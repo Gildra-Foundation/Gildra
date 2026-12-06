@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { apiInternalUrl, checkServerEnv } from "../../lib/env.ts";
+import { apiInternalUrl, checkServerEnv, foreverAuctionUrl } from "../../lib/env.ts";
 
 describe("server environment", () => {
   it("accepts the production shape and names switched-off features", () => {
@@ -21,6 +21,18 @@ describe("server environment", () => {
       INDEXNOW_KEY: "short", WOW_META_API_ENABLED: "yes", SENTRY_DSN: "ftp://x@y/1",
     });
     assert.equal(errors.length, 6, errors.join("\n"));
+  });
+
+  it("keeps Forever markets isolated and supports an explicit off switch", () => {
+    const prod = { NODE_ENV: "production", SITE_PUBLIC_ORIGIN: "https://wowarcana.com" };
+    assert.equal(foreverAuctionUrl(prod), "http://forever-auction:8192");
+    assert.equal(foreverAuctionUrl({ ...prod, FOREVER_AUCTION_URL: "" }), "");
+    assert.equal(foreverAuctionUrl({ ...prod, GILDRA_STAGING: "1" }), "");
+    assert.equal(foreverAuctionUrl({ ...prod, NODE_ENV: "development" }), "");
+    assert.equal(foreverAuctionUrl({ NODE_ENV: "production" }), "");
+    assert.equal(foreverAuctionUrl({ SITE_PUBLIC_ORIGIN: "https://dev.wowarcana.com" }), "");
+    assert.equal(foreverAuctionUrl({ ...prod, FOREVER_AUCTION_URL: " http://other:8192/ " }), "http://other:8192");
+    assert.equal(checkServerEnv({ FOREVER_AUCTION_URL: "not-a-url" }).errors.length, 1);
   });
 
   it("defaults and trims the API base URL", () => {

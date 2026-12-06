@@ -1,6 +1,7 @@
 /** Words of the Forever hub. Names and notes of the section's pages come from the navigation map (foreverRealms). */
 export const foreverCopy = {
   en: {
+    auction: { title: "Auction gear finder", note: "Loadouts within your budget" },
     title: "World of Warcraft: Forever",
     lede: "A new journey through the Eastern Kingdoms and Kalimdor. Explore Azeroth, adventure to level 60 and discover new stories.",
     sections: "Sections of Forever",
@@ -17,6 +18,7 @@ export const foreverCopy = {
     types: "Library sections",
   },
   ru: {
+    auction: { title: "Подбор экипировки с аукциона", note: "Сборки в вашем бюджете" },
     title: "World of Warcraft: Forever",
     lede: "Новое путешествие по Восточным королевствам и Калимдору. Исследуйте Азерот, пройдите путь до 60-го уровня и откройте новые истории.",
     sections: "Разделы Forever",
