@@ -10,6 +10,7 @@
 //   redirect: true when the template only redirects to another checked page
 // Fixture and hidden-game pages answer 404 on the WoW-only site: their 404 state is checked.
 export const footerRoutes = [
+  { template: "/wow/forever/auction", path: "/wow/forever/auction" },
   { template: "/wow/forever/changes", path: "/wow/forever/changes" },
   { template: "/wow/forever/classes", path: "/wow/forever/classes" },
   { template: "/wow/forever/classes/[classSlug]", path: "/wow/forever/classes/warlock" },
