@@ -30,6 +30,8 @@ export function runtimeFlags(env: Env = process.env) {
     catalogPublic: (env.CATALOG_ACCESS_MODE ?? "private").toLowerCase() === "public",
     /** Intent prefetch of routes (off in development, where every prefetch compiles a page). */
     routePrefetch: env.NODE_ENV !== "development",
+    /** Character profile gear planning is opt-in while the tools are under development. */
+    characterUpgrades: env.CHARACTER_UPGRADES_ENABLED === "true" || (env.CHARACTER_UPGRADES_ENABLED === undefined && env.NODE_ENV === "development"),
     /** Staging copy of the site (GILDRA_STAGING=1): never indexed, no analytics, a visible badge. */
     staging: env.GILDRA_STAGING === "1",
   };

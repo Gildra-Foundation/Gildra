@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { auth, isBattleNetAuthConfigured } from "@/auth";
+import { runtimeFlags } from "@/lib/flags";
 import { CharacterAuditPage } from "@/components/wow/audit/CharacterAuditPage";
 import { CharacterProfileFrame } from "@/components/wow/characters/CharacterProfileFrame";
 import { CharacterProfileLoadError } from "@/components/wow/characters/CharacterProfileLoadError";
@@ -41,5 +42,5 @@ export default async function CharacterPage({ params }: PageProps) {
     getMidnightTalentData(snapshot.specialization.slug, snapshot.activeHeroTalentTreeId, "en").catch(() => null),
     getRotationPreset(snapshot.specialization.slug, "en").catch(() => null),
   ]);
-  return <CharacterProfileFrame locale="en"><CharacterAuditPage initialSnapshot={snapshot} initialFingerprint={characterProfileFingerprint(snapshot)} localePrefix="" dataMode="battle-net" talentData={talentData} rotationPreset={rotationPreset} /></CharacterProfileFrame>;
+  return <CharacterProfileFrame locale="en"><CharacterAuditPage upgradesEnabled={runtimeFlags().characterUpgrades} initialSnapshot={snapshot} initialFingerprint={characterProfileFingerprint(snapshot)} localePrefix="" dataMode="battle-net" talentData={talentData} rotationPreset={rotationPreset} /></CharacterProfileFrame>;
 }
