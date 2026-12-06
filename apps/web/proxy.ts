@@ -7,6 +7,12 @@ import { unknownLibraryDataset } from "@/lib/library/routeGuard";
 import { cachedViewRewrite } from "@/lib/routes/cachedViews";
 
 export async function proxy(request: NextRequest) {
+  // Only the profile planner APIs are included by the API matcher below.
+  if (request.nextUrl.pathname.startsWith("/api/")) {
+    return runtimeFlags().characterUpgrades
+      ? NextResponse.next()
+      : NextResponse.json({ error: "not_found" }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  }
   const locale = request.nextUrl.pathname === "/ru" || request.nextUrl.pathname.startsWith("/ru/")
     ? "ru"
     : "en";
@@ -43,5 +49,8 @@ function staging(response: NextResponse) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|monitoring|.*\\..*).*)"],
+  matcher: [
+    "/api/wow/:tool(auction-gear-plans|auction-shopping-list|gear-farm-plans|gear-candidates|gear-simulation)",
+    "/((?!api|_next|monitoring|.*\\..*).*)",
+  ],
 };

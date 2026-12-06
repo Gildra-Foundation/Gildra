@@ -26,20 +26,21 @@ const CharacterLogAnalysis = dynamic(() => import("./CharacterLogAnalysis").then
 const CharacterHistory = dynamic(() => import("./CharacterHistory").then((module) => module.CharacterHistory));
 
 /** The modules of the tools above: warmed in idle time, a tab opens without waiting for the network. */
-const preloadTools = () => Promise.all([
+const preloadTools = (upgradesEnabled: boolean) => Promise.all([
   import("./CharacterTalentSimulator"),
-  import("./CharacterUpgrades"),
+  upgradesEnabled && import("./CharacterUpgrades"),
   import("./CharacterLogAnalysis"),
   import("./CharacterHistory"),
 ]).catch(() => undefined);
 
 const tabIds = ["talents", "upgrades", "logs", "history"] as const;
 type TabId = typeof tabIds[number];
+const tabsWithoutUpgrades = tabIds.filter((id) => id !== "upgrades");
 /** Older links pointed at the chapters of the former single-scroll page. */
 const legacyAnchors: Record<string, TabId> = { "chapter-talents": "talents", "chapter-logs": "logs", "chapter-history": "history" };
-const tabFromHash = (hash: string): TabId | null => {
-  const id = decodeURIComponent(hash.replace(/^#/, ""));
-  return (tabIds as readonly string[]).includes(id) ? id as TabId : legacyAnchors[id] ?? null;
+const tabFromHash = (hash: string, visibleTabs: readonly TabId[]): TabId | null => {
+  const id = hash.replace(/^#/, "");
+  return visibleTabs.find((tab) => tab === id) ?? legacyAnchors[id] ?? null;
 };
 
 type RefreshPayload = { error?: string; reason?: string; snapshot?: CharacterAuditSnapshot; fingerprint?: string };
@@ -50,7 +51,7 @@ type RefreshState = { status: "idle" | "success" | "error"; code?: string; messa
  * class and specialization, level, race and realm, item level and Mythic+ rating, refresh), the equipment, then
  * the character's tools in tabs. Tools mount the first time their tab opens.
  */
-export function CharacterAuditPage({ initialSnapshot, initialFingerprint, localePrefix, talentData = null, rotationPreset = null }: { initialSnapshot: CharacterAuditSnapshot; initialFingerprint?: string; localePrefix: "" | "/ru"; dataMode: "battle-net"; talentData?: TalentCalculatorData | null; rotationPreset?: RotationPreset | null }) {
+export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFingerprint, localePrefix, talentData = null, rotationPreset = null }: { upgradesEnabled: boolean; initialSnapshot: CharacterAuditSnapshot; initialFingerprint?: string; localePrefix: "" | "/ru"; dataMode: "battle-net"; talentData?: TalentCalculatorData | null; rotationPreset?: RotationPreset | null }) {
   const lang: Lang = localePrefix === "/ru" ? "ru" : "en";
   const locale = lang === "ru" ? "ru-RU" : "en-US";
   const copy = characterPageCopy(lang);
@@ -168,7 +169,7 @@ export function CharacterAuditPage({ initialSnapshot, initialFingerprint, locale
 
       <CharacterEquipment key={snapshotKey} snapshot={snapshot} lang={lang} />
 
-      <CharacterTools label={copy.tools} labels={tabLabels} panels={{ talents: tools.talents(), upgrades: tools.upgrades(), logs: tools.logs(), history: tools.history() }} />
+      <CharacterTools upgradesEnabled={upgradesEnabled} label={copy.tools} labels={tabLabels} panels={{ talents: tools.talents(), upgrades: upgradesEnabled && tools.upgrades(), logs: tools.logs(), history: tools.history() }} />
     </div>
   );
 }
@@ -178,7 +179,8 @@ export function CharacterAuditPage({ initialSnapshot, initialFingerprint, locale
  * arrive as ready elements and React skips them. A tool mounts the first time its tab opens, in a
  * transition behind the moved marker; the area keeps its height until the new panel settles.
  */
-function CharacterTools({ label, labels, panels }: { label: string; labels: Record<TabId, string>; panels: Record<TabId, ReactNode> }) {
+function CharacterTools({ upgradesEnabled, label, labels, panels }: { upgradesEnabled: boolean; label: string; labels: Record<TabId, string>; panels: Record<TabId, ReactNode> }) {
+  const visibleTabs: readonly TabId[] = upgradesEnabled ? tabIds : tabsWithoutUpgrades;
   const [tab, setTab] = useState<TabId>("talents");
   const [opened, setOpened] = useState<ReadonlySet<TabId>>(() => new Set(["talents"]));
   const sectionRef = useRef<HTMLElement>(null);
@@ -217,7 +219,7 @@ function CharacterTools({ label, labels, panels }: { label: string; labels: Reco
 
   useEffect(() => {
     const fromHash = () => {
-      const id = tabFromHash(window.location.hash);
+      const id = tabFromHash(window.location.hash, visibleTabs);
       if (!id) return;
       openTab(id);
       document.getElementById("character-tools")?.scrollIntoView({ block: "start" });
@@ -225,10 +227,10 @@ function CharacterTools({ label, labels, panels }: { label: string; labels: Reco
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, [openTab]);
+  }, [openTab, visibleTabs]);
 
   useEffect(() => {
-    const warm = () => void preloadTools();
+    const warm = () => void preloadTools(upgradesEnabled);
     const idle = typeof window.requestIdleCallback === "function";
     const handle = idle ? window.requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 2500);
     return () => {
@@ -236,22 +238,22 @@ function CharacterTools({ label, labels, panels }: { label: string; labels: Reco
       else clearTimeout(handle);
       releaseHold.current?.();
     };
-  }, []);
+  }, [upgradesEnabled]);
 
   const selectTab = (id: string) => {
-    if (!(tabIds as readonly string[]).includes(id)) return;
+    if (!(visibleTabs as readonly string[]).includes(id)) return;
     openTab(id as TabId);
     window.history.replaceState(window.history.state, "", `#${id}`);
   };
 
   return (
-    <section ref={sectionRef} id="character-tools" className={styles.tools} aria-label={label} onPointerEnter={() => void preloadTools()} onFocus={() => void preloadTools()}>
+    <section ref={sectionRef} id="character-tools" className={styles.tools} aria-label={label} onPointerEnter={() => void preloadTools(upgradesEnabled)} onFocus={() => void preloadTools(upgradesEnabled)}>
       <AtlasTabs
         label={label}
         value={tab}
         onChange={selectTab}
         className={styles.tabs}
-        tabs={tabIds.map((id) => ({
+        tabs={visibleTabs.map((id) => ({
           id,
           label: labels[id],
           content: <div className={styles.panel} data-tool-panel={id}>
