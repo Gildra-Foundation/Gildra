@@ -144,7 +144,7 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
           className={styles.hero}
           breadcrumbs={[{ label: "World of Warcraft", href: localePrefix || "/" }, { label: copy.characters, href: `${localePrefix}/wow/characters` }, { label: character.name }]}
           breadcrumbsLabel={copy.breadcrumbs}
-          emblem={<img src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt="" decoding="async" />}
+          emblem={<img className={styles.avatar} src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt="" decoding="async" />}
           eyebrow={character.className}
           title={character.name}
           lede={[`${copy.level} ${character.level}`, character.race, character.realm ?? character.faction].filter(Boolean).join(" · ")}
