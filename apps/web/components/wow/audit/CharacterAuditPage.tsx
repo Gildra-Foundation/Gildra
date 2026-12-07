@@ -2,7 +2,7 @@
 
 import { type CSSProperties, type ReactNode, Suspense, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AlertTriangle, Check, RefreshCw } from "lucide-react";
+import { AlertTriangle, Check, RefreshCw, Search } from "lucide-react";
 import { AtlasHero } from "@gildra/atlas-ui/AtlasHero";
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
@@ -68,6 +68,14 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
 
   const theme = getTalentSpecTheme(snapshot.specialization.slug) ?? defaultTalentSpecTheme;
   const { character } = snapshot;
+
+  const showGearFinder = () => {
+    const tools = document.getElementById("character-tools");
+    tools?.querySelector<HTMLButtonElement>('[data-tab="upgrades"]')?.focus({ preventScroll: true });
+    // A second visit from the hero must also scroll when the hash hasn't changed.
+    if (window.location.hash === "#upgrades") tools?.scrollIntoView({ block: "start" });
+    else window.location.hash = "upgrades";
+  };
 
   const refreshCharacter = async () => {
     if (running) return;
@@ -148,9 +156,15 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
           eyebrow={character.className}
           title={character.name}
           lede={[`${copy.level} ${character.level}`, character.race, character.realm ?? character.faction].filter(Boolean).join(" · ")}
-          actions={<MaterialButton kit={CHARACTERS_KIT} fit="stack" variant="primary" onClick={() => void refreshCharacter()} disabled={running} aria-busy={running} icon={<RefreshCw aria-hidden="true" className={running ? styles.spin : undefined} />}>
-            {running ? copy.refreshing : copy.refresh}
-          </MaterialButton>}
+          actions={<>
+            {upgradesEnabled ? <MaterialButton kit={CHARACTERS_KIT} fit="stack" variant="primary" aria-controls="character-tools" icon={<Search aria-hidden="true" />}
+              onClick={showGearFinder}>
+              {copy.findGear}
+            </MaterialButton> : null}
+            <MaterialButton kit={CHARACTERS_KIT} fit="stack" onClick={() => void refreshCharacter()} disabled={running} aria-busy={running} icon={<RefreshCw aria-hidden="true" className={running ? styles.spin : undefined} />}>
+              {running ? copy.refreshing : copy.refresh}
+            </MaterialButton>
+          </>}
         />
         <AtlasStats className={styles.facts} label={copy.summary} items={[
           { value: character.itemLevel.toLocaleString(locale), label: copy.itemLevel },
