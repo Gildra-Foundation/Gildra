@@ -15,7 +15,7 @@ import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
 import type { RotationPreset } from "@/lib/platform/rotation/types";
 import { abilityIcon, talentAbilityIcon } from "@/lib/games/wow/assets";
 import type { Lang } from "@/lib/i18n";
-import { CharacterEquipment } from "./CharacterEquipment";
+import { CharacterEquipment, type GearSourceRequest } from "./CharacterEquipment";
 import { CharacterUpgradesSkeleton } from "./CharacterUpgradesSkeleton";
 import { characterPageCopy } from "./characterPageCopy";
 import styles from "./characterProfile.module.css";
@@ -69,6 +69,7 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
   const theme = getTalentSpecTheme(snapshot.specialization.slug) ?? defaultTalentSpecTheme;
   const { character } = snapshot;
 
+  const [request, setRequest] = useState<(GearSourceRequest & { profile: string }) | null>(null);
   const showGearFinder = () => {
     const tools = document.getElementById("character-tools");
     tools?.querySelector<HTMLButtonElement>('[data-tab="upgrades"]')?.focus({ preventScroll: true });
@@ -119,7 +120,7 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
 
   const tools: Record<TabId, () => ReactNode> = {
     talents: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterTalentSimulator data={talentData} characterSlug={snapshot.slug} specSlug={snapshot.specialization.slug} loadout={snapshot.activeTalentLoadout} baseStats={snapshot.combatStats} scenario={talentScenario} onScenarioChange={setTalentScenario} dataMode="battle-net" localePrefix={localePrefix} snapshotKey={snapshotKey} /></MaterialPlaque>,
-    upgrades: () => <CharacterUpgrades key={snapshotKey} snapshot={snapshot} snapshotKey={snapshotKey} localePrefix={localePrefix} plaqueClassName={styles.tool} />,
+    upgrades: () => <CharacterUpgrades request={request?.profile === snapshotKey ? request : undefined} key={snapshotKey} snapshot={snapshot} snapshotKey={snapshotKey} localePrefix={localePrefix} plaqueClassName={styles.tool} />,
     logs: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterLogAnalysis characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} localePrefix={localePrefix} simulation={null} abilities={logAbilities} /></MaterialPlaque>,
     history: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterHistory characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} fingerprint={snapshotKey} localePrefix={localePrefix} /></MaterialPlaque>,
   };
@@ -181,7 +182,10 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
         </div> : null}
       </div>
 
-      <CharacterEquipment key={snapshotKey} snapshot={snapshot} lang={lang} />
+      <CharacterEquipment key={snapshotKey} snapshot={snapshot} lang={lang} onPick={upgradesEnabled ? choice => {
+        setRequest({ ...choice, profile: snapshotKey });
+        showGearFinder();
+      } : undefined} />
 
       <CharacterTools upgradesEnabled={upgradesEnabled} label={copy.tools} labels={tabLabels} panels={{ talents: tools.talents(), upgrades: upgradesEnabled && tools.upgrades(), logs: tools.logs(), history: tools.history() }} />
     </div>
