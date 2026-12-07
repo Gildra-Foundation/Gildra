@@ -72,6 +72,10 @@ const nextConfig: NextConfig = {
   cacheHandler: path.join(process.cwd(), "lib/next/memoryCacheHandler.cjs"),
   images: {
     qualities: [50, 75, 90],
+    // Serve small equipment icons from our origin even when the player's network blocks Blizzard.
+    remotePatterns: ["eu", "us", "kr", "tw"].map(region =>
+      new URL(`https://render.worldofwarcraft.com/${region}/icons/56/*.jpg`)),
+    maximumRedirects: 0,
     // Optimized variants of the public art stay fresh for a day (default 4 h), like
     // the files themselves (headers below): fewer re-encodes on the server and
     // fewer revalidations from returning readers.
