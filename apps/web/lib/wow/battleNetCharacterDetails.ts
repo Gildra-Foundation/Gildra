@@ -1,5 +1,6 @@
 import type { BattleNetCharacter } from "./battleNetCharacters";
 
+import { auctionItemIcon } from "./auctionItemDetails";
 import { characterProfessions, type CharacterProfessions } from "./characterProfessions";
 
 type Localized = { name?: string; type?: string };
@@ -10,7 +11,7 @@ type RawItem = {
   name?: string;
   quality?: Localized;
   level?: RawValue;
-  media?: { key?: { href?: string } };
+  media?: { id?: number };
   stats?: Array<{ type?: Localized; value?: number; display?: { display_string?: string } }>;
   enchantments?: Array<{ display_string?: string; enchantment_id?: number }>;
   sockets?: Array<{ socket_type?: Localized; item?: { id?: number; name?: string }; display_string?: string }>;
@@ -217,17 +218,18 @@ export async function getBattleNetCharacterModelItems(token: string, character: 
 /** An item's icon never changes: remembered per item id, so a repeat profile read skips the per-item media calls. */
 const ITEM_ICON_LIMIT = 5000;
 const itemIcons = new Map<number, string>();
-async function itemIcon(item: RawItem, region: string, locale: "en" | "ru", token: string) {
-  const id = item.item?.id ?? 0;
-  const known = id ? itemIcons.get(id) : undefined;
+async function itemIcon(item: RawItem, region: string, token: string) {
+  const id = item.media?.id ?? item.item?.id;
+  if (!id || !Number.isSafeInteger(id) || id <= 0) return undefined;
+  const known = itemIcons.get(id);
   if (known) return known;
-  if (!item.media?.key?.href) return undefined;
-  const media = await api<{ assets?: Array<{ key?: string; value?: string }> }>(withLocale(item.media.key.href, region, locale), token);
-  const icon = media?.assets?.find((asset) => asset.key === "icon")?.value;
-  if (id && icon) {
-    if (itemIcons.size >= ITEM_ICON_LIMIT) itemIcons.delete(itemIcons.keys().next().value!);
-    itemIcons.set(id, icon);
-  }
+  // Equipment may omit the media link or point to a retired patch namespace.
+  const url = `https://${region}.api.blizzard.com/data/wow/media/item/${id}?namespace=static-${region}`;
+  const media = await api(url, token, AbortSignal.timeout(5000)).catch(() => null);
+  const icon = auctionItemIcon(media);
+  if (!icon) return undefined;
+  if (itemIcons.size >= ITEM_ICON_LIMIT) itemIcons.delete(itemIcons.keys().next().value!);
+  itemIcons.set(id, icon);
   return icon;
 }
 
@@ -277,7 +279,7 @@ export async function getBattleNetCharacterDetails(token: string, character: Bat
     return {
       id: item.item?.id ?? 0, slot: item.slot?.name ?? item.slot?.type ?? "—", slotType: item.slot?.type ?? "UNKNOWN",
       name: item.name ?? `${locale === "ru" ? "Предмет" : "Item"} #${item.item?.id ?? ""}`, quality: item.quality?.type || item.quality?.name || "", itemLevel: item.level?.value ?? 0,
-      iconUrl: await itemIcon(item, region, locale, token),
+      iconUrl: await itemIcon(item, region, token),
       stats: (item.stats ?? []).map((stat) => stat.display?.display_string ?? `${stat.type?.name ?? stat.type?.type ?? ""} ${stat.value ?? ""}`.trim()),
       enchantments: (item.enchantments ?? []).map((entry) => entry.display_string ?? `#${entry.enchantment_id}`).filter(Boolean),
       sockets: (item.sockets ?? []).map((socket) => ({ filled: Boolean(socket.item), label: socket.item?.name ?? socket.display_string ?? socket.socket_type?.name ?? (locale === "ru" ? "Гнездо" : "Socket") })),
