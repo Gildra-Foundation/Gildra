@@ -101,7 +101,7 @@ export function RecordTooltip({ record, lang }: { record: ForeverRecord; lang: F
   const name = record.name[lang] || record.name.en;
   return <div data-atlas-scope className={`db-wow-tooltip quality-${record.quality ?? 0} is-detail-page`} role="region" aria-label={`${libraryCopy[lang].tooltip}: ${name}`}>
     <span className="db-tooltip-icon" aria-hidden="true">
-      <ResilientImage src={foreverIconUrl(record.icon)} alt="" fallback={<CatalogGlyph symbol={typeSymbol(record.type)} className="i" />} />
+      <ResilientImage src={record.localIcon??foreverIconUrl(record.icon)} alt="" fallback={<CatalogGlyph symbol={typeSymbol(record.type)} className="i" />} />
     </span>
     <div className="db-tooltip-panel">
       <div className="db-tooltip-name">{name}</div>
