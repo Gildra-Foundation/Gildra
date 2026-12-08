@@ -35,6 +35,7 @@ export const authConfig: NextAuthConfig = {
     jwt({ token, account }) {
       if (account?.provider === "battlenet") {
         token.battleNetAccessToken = account.access_token;
+        token.farmAccount = account.providerAccountId;
         token.battleNetExpiresAt = typeof account.expires_at === "number" ? account.expires_at : undefined;
       }
       if (typeof token.battleNetExpiresAt === "number" && Date.now() >= token.battleNetExpiresAt * 1000) {
@@ -47,6 +48,7 @@ export const authConfig: NextAuthConfig = {
       // This value is consumed only by server components. No client component
       // in Gildra requests or serializes the Auth.js session.
       session.battleNetAccessToken = typeof token.battleNetAccessToken === "string" ? token.battleNetAccessToken : undefined;
+      session.farmAccount = typeof token.farmAccount === "string" ? token.farmAccount : undefined;
       session.battleNetError = token.battleNetError === "AccessTokenExpired" ? token.battleNetError : undefined;
       return session;
     },
