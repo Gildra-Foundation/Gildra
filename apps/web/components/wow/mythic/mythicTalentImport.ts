@@ -70,12 +70,22 @@ function decodeTalents(raw: string, details: boolean): TalentTreeImportResult | 
     if (hashChecked && hash.map(byte => byte.toString(16).padStart(2, "0")).join("") !== tree.hash.toLowerCase()) return { ok: false, error: "tree" };
     const nodes = new Map(spec.nodes.map(node => [node[0], node]));
     const selected: { node: ImportNode; rank: number; choice: number }[] = [];
+    // A verified Mistweaver export can include the unpurchased Shado-Pan
+    // grant (node 101248) from another Monk spec. It must stay inactive.
+    let retainedGrant = false;
     let hero = 0;
     for (const id of tree.order) {
       if (!reader.read(1)) continue;
       const node = nodes.get(id);
-      if (!node || !node[5].length) throw new Error("Foreign or unknown selected node");
       const purchased = reader.read(1) === 1;
+      if (!node && specId === 270 && hashChecked && id === 101248 && !purchased) {
+        const grant = talentImportSnapshot.specs[268].nodes.find(n => n[0] === id);
+        if (grant?.[3] && grant[4] === 65 && grant[5][0]?.[0] === 450615) {
+          retainedGrant = true;
+          continue;
+        }
+      }
+      if (!node || !node[5].length) throw new Error("Foreign or unknown selected node");
       let rank = 1, choice = 0;
       if (purchased) {
         const partial = reader.read(1) === 1;
@@ -93,6 +103,7 @@ function decodeTalents(raw: string, details: boolean): TalentTreeImportResult | 
       }
       selected.push({ node, rank, choice });
     }
+    if (retainedGrant && (!hero || hero === 65)) throw new Error("Unconfirmed inactive hero path");
     const canonicalLength = reader.finish();
     const spells = new Set<number>();
     // Exports can retain purchased ranks in an inactive hero subtree.
