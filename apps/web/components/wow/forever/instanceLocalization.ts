@@ -30,6 +30,17 @@ const names: Record<string, string> = {
   "Stratholme": "Стратхольм",
   "Scholomance": "Некроситет",
   "Sunken Temple": "Затонувший храм",
-  "Alterac Mountains": "Альтеракские горы"
+  "Alterac Mountains": "Альтеракские горы",
+  // Forever NPC pages at warcraft-forever.ru/npc/{id}/, checked 2026-12-08.
+  "Lord Valthalak": "Лорд Вальтхалак", // 16042
+  "Tsu’zee": "Цу'зи", // 11467
+  "Lord Hel’nurath": "Лорд Хел'нурат", // 14506
+  "Ironspine": "Железноспин", // 6489
+  "Fallen Champion": "Павший воитель", // 6488
+  "Azshir the Sleepless": "Азшир Неспящий", // 6490
+  "Hearthsinger Forresten": "Певчий Форрестен", // 10558
+  "Skul": "Череп", // 10393
+  "Stonespine": "Каменный Гребень", // 10809
+  "Miner Johnson": "Шахтер Джонсон", // 3586
 };
 export function instanceName(name: string, lang: Lang) { return lang === "ru" ? name.split(" · ").map(part => names[part.replace(/['‘]/g, "’")] ?? part).join(" · ") : name; }
