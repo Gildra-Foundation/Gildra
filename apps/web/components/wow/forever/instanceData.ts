@@ -46,6 +46,6 @@ export const returningDungeonDetails: readonly ForeverDungeon[] = returningDunge
 /** Encounter names from the BlizzCon/client roster; no combat mechanics inferred. */
 export const raidEncounters: Record<string, readonly string[]> = {
   "barrow-deeps": ["Deepscar Matriarch", "Elder Tangleclaw", "Khalith the Dreadspinner", "Well of Sorrow", "Amethrax", "Del’lynar Songwood", "Ravus and Darlissa", "Sonya Darkhallow"],
-  "hyjal-summit": ["Bandalar", "Ancient of Decay", "Time-Lost Battalion", "Sylvestris Dusksong", "Old Gloomlurker", "Gharalis the Abyssal", "Kathris the Haunted", "Anara Chillwind", "Elder Minderel", "Tracker Stillwind", "Council of Thorns", "Nythus the Dreadmbound", "The Wild King"],
+  "hyjal-summit": ["Bandalar", "Ancient of Decay", "Time-Lost Battalion", "Sylvestris Dusksong", "Old Gloomlurker", "Gharalis the Abyssal", "Kathris the Haunted", "Anara Chillwind", "Elder Minderel", "Tracker Stillwind", "Council of Thorns", "Nythus the Dreambound", "The Wild King"],
   "onyxias-lair": ["Onyxia"],
 };
