@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {decodeMythicTalentImport,talentImportSnapshot} from '../../components/wow/mythic/mythicTalentImport.ts';
+import {decodeMythicTalentImport,decodeMythicTalentTree,talentImportSnapshot} from '../../components/wow/mythic/mythicTalentImport.ts';
 import {playerSpecs,parsePlayerProfile,toolsForMechanic,canHelpWithMechanic} from '../../components/wow/mythic/playerTools.ts';
 import {talentsForProfile} from '../../components/wow/mythic/playerTalents.ts';
 import {pullRoleTasks} from '../../components/wow/mythic/pullRole.ts';import {buildMdtPullIntel} from '../../components/wow/mythic/mdtPullIntel.ts';
@@ -70,4 +70,39 @@ test("57 independently published live exports decode to their source specializat
     assert.equal(decoded.ok, true, entry.source);
     assert.equal(decoded.specId, entry.specId, entry.source);
   }
+});
+
+test('a verified Mistweaver export can retain an unpurchased Shado-Pan grant without learning it',()=>{
+  const tree=talentImportSnapshot.classes[10];
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  function loadout({hash=true,hero=true,purchased=false,foreign=101248}={}){
+    const bits=[];
+    function write(value,n){for(let i=0;i<n;i++)bits.push((value>>i)&1);}
+    write(talentImportSnapshot.serializationVersion,8);
+    write(270,16);
+    for(const byte of tree.hash.match(/../g))write(hash?parseInt(byte,16):0,8);
+    for(const id of tree.order){
+      if(id===101231&&hero){
+        write(1,1);write(1,1);write(0,1);write(1,1);write(1,2);
+      }else if(id===foreign){
+        write(1,1);write(Number(purchased),1);
+        if(purchased)write(0,2);
+      }else write(0,1);
+    }
+    let code='';
+    for(let i=0;i<bits.length;i+=6)code+=alphabet[bits.slice(i,i+6).reduce((n,b,j)=>n+(b<<j),0)];
+    return code;
+  }
+  const clean=decoded(loadout({foreign:0}));
+  const retained=decoded(loadout());
+  assert.equal(retained.specId,270);
+  assert.deepEqual(retained.selectedSpellIds,clean.selectedSpellIds);
+  assert(!retained.selectedSpellIds.includes(450615));
+  const detail=decodeMythicTalentTree(loadout());
+  assert.equal(detail.heroSubtreeId,66);
+  assert.deepEqual(detail.nodes,decodeMythicTalentTree(loadout({foreign:0})).nodes);
+  assert(!detail.nodes.some(n=>n.nodeId===101248));
+  const other=talentImportSnapshot.specs[268].nodes.find(n=>!n[4]&&!talentImportSnapshot.specs[270].nodes.some(x=>x[0]===n[0]));
+  for(const options of [{hash:false},{hero:false},{purchased:true},{foreign:other[0]}])
+    assert.equal(decodeMythicTalentImport(loadout(options)).ok,false);
 });
