@@ -32,6 +32,9 @@ const names: Record<string, string> = {
   "Sunken Temple": "Затонувший храм",
   "Alterac Mountains": "Альтеракские горы",
   // Forever NPC pages at warcraft-forever.ru/npc/{id}/, checked 2026-12-08.
+  // Zone labels at warcraft-forever.ru/npc/250483/ and /npc/261319/.
+  "Ruins of Lordaeron": "Руины Лордерона",
+  "The Hall of Thanes": "Чертоги танов",
   "Lord Valthalak": "Лорд Вальтхалак", // 16042
   "Tsu’zee": "Цу'зи", // 11467
   "Lord Hel’nurath": "Лорд Хел'нурат", // 14506

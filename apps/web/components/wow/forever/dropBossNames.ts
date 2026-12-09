@@ -182,6 +182,17 @@ const bosses:Record<number,readonly [string,string]>={
   14327: ["Lethtendris", "Лефтендрис"],
   14349: ["Pimgib", "Пимгиб"],
   16118: ["Kormok", "Кормок"],
+  // Forever NPC pages at warcraft-forever.ru/npc/{id}/, checked by encounter and zone on 2026-12-09.
+  250483: ["Witherfang", "Сухожвал"],
+  250631: ["The Abandoned", "Покинутый"],
+  250657: ["Rath'mael", "Рат'маэль"],
+  250660: ["The Baron", "Барон"],
+  256035: ["Viktor the Vile", "Виктор Вероломный"],
+  256097: ["Bjork", "Бьорк"],
+  261306: ["Faldrim Anvilmar", "Фалдрим Старая Наковальня"],
+  261311: ["Plunder", "Крад"],
+  261316: ["Magmatus", "Магматий"],
+  261319: ["Durgen Dirgehammer", "Дурген Горемолот"],
 };
 
 export function dropBossName(source:{npcId:number;boss:string},lang:Lang){
