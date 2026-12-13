@@ -201,3 +201,11 @@
   :global(html:not([data-motion="reduced"])) .path polyline + polyline { animation: routeFlow var(--atlas-duration-draw) linear 3; }
 }
 @media (prefers-reduced-motion: reduce) { .spot { transition: none; } }
+
+.panel { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
+@container (max-width: 280px) {
+  .panel :global(.ui-segmented-control__item) { min-width: 0; padding-inline: 3px; flex: 1 1 auto; }
+  .panel :global(.ui-segmented-control__label) { font-size: 12px; }
+  .panel .head h3 { font-size: var(--atlas-text-body); }
+}
+:global(html[data-motion="reduced"]) .spot { transition: none; }
