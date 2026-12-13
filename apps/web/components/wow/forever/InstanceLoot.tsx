@@ -1,3 +1,4 @@
+import itemNames from "./dungeonItemRu.json";
 import type { Lang } from "@/lib/i18n-paths";
 import { foreverRecordPath } from "@/lib/forever/database/contract";
 import { foreverRecord } from "@/lib/forever/database/server";
@@ -10,7 +11,8 @@ export const hasInstanceLoot = (slug: string) => Boolean(supplement[slug]?.loot.
 export async function InstanceLoot({ slug, lang }: { slug: string; lang: Lang }) {
   const loot = supplement[slug]?.loot;
   if (!loot?.length) return null;
-  const items = await Promise.all(loot.map(async item => {
+  const items = await Promise.all(loot.map(async raw => {
+    const item = { ...raw, name: { ...raw.name, ru: itemNames[String(raw.id) as keyof typeof itemNames] ?? raw.name.ru } };
     const record = await foreverRecord("item", item.id).catch(() => null);
     return record ? { ...item, quality: record.quality, url: foreverRecordPath("item", item.id, lang), external: false } : { ...item, external: true };
   }));

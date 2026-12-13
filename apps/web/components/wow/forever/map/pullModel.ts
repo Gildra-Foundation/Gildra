@@ -52,7 +52,7 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
       advice: m.response[lang],
       roles: m.roles ?? (m.audience ? [({ Tank: "tank", Healer: "healer", Damage: "dps" } as Record<string, string>)[m.audience.en]].filter(Boolean) : []),
     })) ?? [];
-    if (enemy) skills.push({ icons: enemy.ability.split(" · ").map(abilityImage), label: enemy.ability, advice: enemy.response[lang], roles: [] });
+    if (enemy) skills.push({ icons: enemy.ability.split(" · ").map(abilityImage), label: instanceName(enemy.ability, lang), advice: enemy.response[lang], roles: [] });
     for (const skill of extraSkills[name] ?? []) {
       skills.push({ icons: [skill.icon], label: instanceName(skill.name, lang), advice: skill[lang], roles: [] });
     }
