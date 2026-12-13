@@ -432,6 +432,7 @@
 .pickArt img { object-fit: cover; }
 .picks[data-kind="art"] .pickArt { width: 52px; height: 32px; border: 1px solid var(--atlas-line-soft); border-radius: calc(var(--atlas-radius-control) - 4px); }
 .picks[data-kind="art"] .pickArt img { filter: contrast(.94) saturate(.9); }
+:is([data-realm="forever-dungeons"], [data-realm="forever-raids"]) .picks[data-kind="art"] .pickArt img { filter: none; }
 .picks[data-kind="art"] .pick:hover .pickArt, .picks[data-kind="art"] .pick[aria-current] .pickArt { border-color: var(--atlas-accent); }
 .picks[data-kind="class"] .pickArt {
   width: 26px;

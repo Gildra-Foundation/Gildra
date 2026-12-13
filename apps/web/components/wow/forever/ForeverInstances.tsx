@@ -31,6 +31,11 @@ export function ForeverInstances({ lang, kind }: { lang: Lang; kind: "raids" | "
         <ForeverPanel><p className={foreverPanelStyles.text}>{t.amuletText}</p></ForeverPanel>
       </AtlasSection>
     </> : <AtlasSection><ForeverDungeonCatalog lang={lang} dungeons={dungeons} /></AtlasSection>}
+    <p className={styles.credits}>
+      {lang === "ru" ? "Снимки из игры" : "In-game screenshots"} · {" "}
+      <a href={raids ? "https://news.blizzard.com/en-us/article/24303009/world-of-warcraft-forever-raid-overviewlocations-raid-sizes-and-attunement" : "https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever"}>Blizzard Entertainment</a>
+      {!raids && <> · <a href="https://tagn.wordpress.com/">The Ancient Gaming Noob</a> ({lang === "ru" ? "классические подземелья" : "classic dungeons"})</>}
+    </p>
   </ForeverFrame>;
 }
 
