@@ -177,3 +177,27 @@
     }
   }
 }
+
+.atlas[data-expanded=true] {
+  position: fixed; inset: 0; z-index: 9999; box-sizing: border-box;
+  width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0;
+  overflow: auto; overscroll-behavior: contain; padding: clamp(12px, 2vw, 36px);
+  border: none; background: var(--dungeon-shadow); color: var(--atlas-text);
+}
+.atlas[data-expanded=true] .workspace { max-width: max(1100px, 145vh); margin-inline: auto; }
+.strip button[data-cleared=true] b, .pin[data-cleared=true] span { color: var(--atlas-positive); }
+.strip button[data-cleared=true] b::after {
+  content: "✓"; position: absolute; right: 0; bottom: 0; border-radius: 50%; background: var(--atlas-bg);
+}
+.strip b { position: relative; }
+.spot {
+  position: absolute; pointer-events: none; width: clamp(70px, 15%, 180px); aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, var(--atlas-accent-strong), transparent 70%);
+  transition: left var(--atlas-duration), top var(--atlas-duration);
+}
+@keyframes routeFlow { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .path polyline + polyline { animation: routeFlow var(--atlas-duration-draw) linear 3; }
+}
+@media (prefers-reduced-motion: reduce) { .spot { transition: none; } }

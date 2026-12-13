@@ -1,4 +1,6 @@
 "use client";
+import { RunControls } from "./RunControls";
+import { useRun } from "./useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { AbilityIcon, DungeonIconFrame } from "./DungeonIcon";
 import { DungeonPortrait } from "./DungeonPortrait";
@@ -18,8 +20,8 @@ import styles from "./map/map.module.css";
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
-export function InstanceMaps({ maps, stops, lang, name, credit }: {
-  credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
+export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
+  slug: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
 }) {
   const url = useDungeonLocation();
   const location = readDungeonLocation(url);
@@ -31,10 +33,28 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
   const index = active ? stops.indexOf(active) : -1;
   const strip = useRef<HTMLElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const [run] = useRun(slug);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    const node = root.current;
+    if (!expanded || !node) return;
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setExpanded(false); };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    node.setAttribute("popover", "manual");
+    node.showPopover?.();
+    window.addEventListener("keydown", escape);
+    return () => {
+      node.hidePopover?.();
+      node.removeAttribute("popover");
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", escape);
+    };
+  }, [expanded]);
   const t = mapCopy[lang];
   const c = dungeonGuideCopy[lang];
   const [role, setRole] = useState("all");
-  const [showRoute, setShowRoute] = useState(false);
+  const [showRoute, setShowRoute] = useState(true);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     const row = strip.current;
@@ -68,13 +88,15 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
           <polyline points={points} vectorEffect="non-scaling-stroke" />
         </g>)}
       </svg>}
-      <Markers stops={stops} floor={i + 1} active={index} select={select} />
+      {active?.floor === i + 1 && <span className={styles.spot} aria-hidden="true" style={{ left: active.x + "%", top: active.y + "%" }} />}
+      <Markers done={run.done} stops={stops} floor={i + 1} active={index} select={select} />
     </MapViewport>;
   }
   const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
-  return <div ref={root} className={styles.atlas} data-instance-map data-floor={floor}>
+  return <div ref={root} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
+    <RunControls slug={slug} ru={lang === "ru"} total={stops.length} index={index} next={select} expanded={expanded} expand={() => setExpanded(!expanded)} />
     <nav ref={strip} className={styles.strip} aria-label={c.pulls} data-pull-strip>
-      {stops.map((stop, i) => <button key={i} type="button" data-pull-choice={i}
+      {stops.map((stop, i) => <button key={i} type="button" data-pull-choice={i} data-cleared={run.done.includes(i)}
         aria-pressed={i === index} title={label(stop)} onClick={() => select(i)}>
         <b>{i + 1}</b>
         <DungeonIconFrame compact><DungeonPortrait src={stop.units[0].portrait} size={28} shape="square" /></DungeonIconFrame>
@@ -110,15 +132,15 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
                 <p>{skill.advice}</p>
               </div>)}
           </section>)}
-          {active.encounter && <a href={`#encounter-${active.encounter}`}>{t.fight} ↓</a>}
+          {active.encounter && <a onClick={() => setExpanded(false)} href={`#encounter-${active.encounter}`}>{t.fight} ↓</a>}
         </div>}
       </aside>
     </div>
   </div>;
 }
 
-function Markers({ stops, floor, active, select }: {
-  stops: Stop[]; floor: number; active: number; select: (i: number) => void;
+function Markers({ done, stops, floor, active, select }: {
+  done: number[]; stops: Stop[]; floor: number; active: number; select: (i: number) => void;
 }) {
   const layer = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -137,9 +159,9 @@ function Markers({ stops, floor, active, select }: {
     {pins.map((s, j) => <button type="button" key={s.i} className={styles.pin}
       style={{ left: spots[j].x, top: spots[j].y, width: radius * 2, height: radius * 2 }}
       title={label(s)} aria-label={`${s.i + 1}. ${label(s)}`} aria-pressed={active === s.i}
-      data-pull-index={s.i} onClick={() => select(s.i)}>
+      data-pull-index={s.i} data-cleared={done.includes(s.i)} onClick={() => select(s.i)}>
       <strong>{s.i + 1}</strong>
-      <span aria-hidden="true">{s.kind === "boss" ? <Skull size={12} /> : `×${s.units.reduce((total, unit) => total + unit.count, 0)}`}</span>
+      <span aria-hidden="true">{done.includes(s.i) ? "✓" : s.kind === "boss" ? <Skull size={12} /> : `×${s.units.reduce((total, unit) => total + unit.count, 0)}`}</span>
     </button>)}
   </div>;
 }

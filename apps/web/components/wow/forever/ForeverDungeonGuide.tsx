@@ -46,7 +46,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
       <ul>{guide.preparation.map(note => <li key={note.en}>{note[lang]}</li>)}</ul>
     </ForeverPanel>}
     <AtlasSection id="map" title={c.map}>
-      <ForeverPanel><InstanceMaps {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
+      <ForeverPanel><InstanceMaps slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
       {!!guide.route?.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
         <DungeonRoute steps={guide.route} bosses={bosses} lang={lang} />
       </ForeverPanel>}
