@@ -204,8 +204,8 @@
 
 .panel { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
 @container (max-width: 280px) {
-  .panel :global(.ui-segmented-control__item) { min-width: 0; padding-inline: 3px; flex: 1 1 auto; }
-  .panel :global(.ui-segmented-control__label) { font-size: 12px; }
+  .atlas .panel :global([data-full-width] .ui-segmented-control__item) { min-width: 0; padding-inline: 3px; flex: 1 1 auto; }
+  .atlas .panel :global([data-full-width] .ui-segmented-control__label) { font-size: 12px; }
   .panel .head h3 { font-size: var(--atlas-text-body); }
 }
 :global(html[data-motion="reduced"]) .spot { transition: none; }
