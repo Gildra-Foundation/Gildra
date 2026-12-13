@@ -142,3 +142,23 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   border: 1px solid var(--metal); border-radius: 3px; opacity: .6;
 }
 @media (forced-colors: active) { .pulls > li::after { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) {
+    & .stepNumber, & .bossSummary, & .mechanics > div {
+      transition: background-color var(--atlas-duration), border-color var(--atlas-duration), color var(--atlas-duration);
+    }
+    & .mechanics > div[data-match] { background-color: var(--atlas-accent-wash); }
+    & .loot tbody tr { transition: background-color var(--atlas-duration-fast); }
+    @starting-style { & .loot tbody tr { background-color: var(--atlas-accent-wash); } }
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      & .boss details::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 280ms var(--atlas-ease), content-visibility 280ms allow-discrete;
+      }
+      & .boss details[open]::details-content { block-size: auto; }
+    }
+  }
+}
