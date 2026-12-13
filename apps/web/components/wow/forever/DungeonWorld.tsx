@@ -1,4 +1,5 @@
 "use client";
+import { ZoneTiles } from "./ZoneTiles";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Map } from "lucide-react";
@@ -27,6 +28,7 @@ export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: L
   if (!rows.length) return null;
   const active = rows.find(d => d.slug === slug) ?? rows[0];
   const continent = coords(active.slug)[0];
+  const base = `/maps/tiles/era/classic/${ru ? "ru/" : ""}${continent}/2`;
   const visible = rows.filter(d => coords(d.slug)[0] === continent);
   // Crop the ocean at both sides while keeping the continent's original aspect ratio.
   const points = visible.map(d => {
@@ -44,8 +46,7 @@ export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: L
             value: String(id), label: id === 12 ? (ru ? "Калимдор" : "Kalimdor") : (ru ? "Восточные королевства" : "Eastern Kingdoms"),
           }))} />
         <div className={css.continent} ref={ref}>
-          <div className={css.tiles}>{Array.from({ length: 12 }, (_, i) =>
-            <img key={i} alt="" src={`/maps/tiles/era/classic/${ru ? "ru/" : ""}${continent}/2/${i%4}_${Math.floor(i/4)}.webp`} />)}</div>
+          <div className={css.tiles}>{<ZoneTiles key={base} base={base} ru={ru} />}</div>
           <svg aria-hidden>{points.map((point,i) => <line key={i} x1={point.x + "%"} y1={point.y + "%"} x2={pins[i].x} y2={pins[i].y} />)}</svg>
           {visible.map((d,i) => <button key={d.slug} type="button" title={d.name} aria-label={d.name} aria-pressed={d === active}
             style={{ left: pins[i].x, top: pins[i].y }} onClick={() => select(d.slug)}>{i+1}</button>)}
