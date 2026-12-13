@@ -26,7 +26,7 @@ export function HallGuide({ lang }: { lang: Lang }) {
   const route = pullModel(hall.slug, { bosses, trash: hallTrash }, lang);
   const pulls = dungeonPulls["hall-of-thanes"];
   return <ForeverFrame lang={lang} page="dungeons" dungeon={hall.slug} art={painting?.src} artPosition={painting?.position}>
-    <InstanceHeading lang={lang} dungeon={hall} lede={t.entrance} players={5} />
+    <InstanceHeading lang={lang} dungeon={hall} />
     <AtlasAnchorNav label={c.sections} items={[
       { href: "#map", label: c.map },
       { href: "#pulls", label: c.pulls },

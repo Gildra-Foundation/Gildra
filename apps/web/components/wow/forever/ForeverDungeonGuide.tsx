@@ -27,14 +27,13 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
   if (!guide || !dungeon) notFound();
   const t = hallGuideCopy[lang];
   const c = dungeonGuideCopy[lang];
-  const fresh = newDungeons.some(item => item.slug === slug);
   const route = pullModel(slug, guide, lang);
   const encounters = guide.bosses.map(boss => ({ ...boss, portrait: boss.portrait || unitImage(boss.name) }));
   const bosses = encounters.map(boss => ({ name: boss.name, label: bossName(boss, lang), portrait: boss.portrait }));
   const painting = instanceArt(slug);
   const pulls = dungeonPulls[slug];
   return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
-    <InstanceHeading lang={lang} dungeon={dungeon} lede={fresh ? guide.entrance[lang] : undefined} players={fresh ? 5 : undefined} />
+    <InstanceHeading lang={lang} dungeon={dungeon} />
     <AtlasAnchorNav label={c.sections} items={[
       { href: "#map", label: c.map },
       ...(guide.route?.length ? [{ href: "#route", label: c.route }] : []),
