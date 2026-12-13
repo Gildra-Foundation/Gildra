@@ -1,3 +1,4 @@
+import { instanceArt } from "./instanceArt";
 import { classicFrameStyle } from "./map/classicFrame";
 import frames from "./map/frames.json";
 import type { CSSProperties } from "react";
@@ -48,6 +49,7 @@ export function dungeonTheme(slug: string) {
   const x = Math.floor(w * .4), y = Math.floor(h * .46);
   return { ...d, crest, style: {
     "--dungeon-shadow": d.shadow,
+    "--dungeon-scene": `url("${instanceArt(slug)?.src}")`,
     "--atlas-accent-wash": `color-mix(in srgb, ${d.accent} 12%, transparent)`,
     "--atlas-accent-wash-strong": `color-mix(in srgb, ${d.accent} 24%, transparent)`,
     "--atlas-ember": d.metal,
