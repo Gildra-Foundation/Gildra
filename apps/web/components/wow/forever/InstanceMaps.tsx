@@ -3,6 +3,7 @@ import { RunControls } from "./RunControls";
 import { useRun } from "./useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { AbilityIcon, DungeonIconFrame } from "./DungeonIcon";
+import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route } from "lucide-react";
@@ -139,7 +140,9 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
           <small>{t[active.kind]}</small>
           {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map(unit => <section key={unit.label}>
-            <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}</h4>
+            <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}
+              <DungeonModel name={unit.name} label={unit.label} lang={lang} portrait={unit.portrait} />
+            </h4>
             {unit.skills.slice().sort((a,b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role))).map(skill =>
               <div key={skill.label} className={styles.skill} data-match={skill.roles.includes(role)}>
                 <strong>
