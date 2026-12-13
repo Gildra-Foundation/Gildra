@@ -202,3 +202,22 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 :global([data-forever-dungeon]) [data-atlas-section] h2[id]:has(.chapter)::before { display: none; }
 :global([data-forever-dungeon]) h2:has(.chapter) { display: flex; align-items: center; gap: .7em; }
 :global([data-forever-dungeon]) h2:has(.chapter)::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, var(--material-line), transparent); }
+
+.tactics { min-width: 0; overflow-wrap: anywhere; }
+.scene { margin-bottom: var(--atlas-space-4); }
+.treasure { align-content: start; margin-top: var(--atlas-space-4); }
+.treasure h4 { flex-basis: 100%; margin: 0; color: var(--atlas-text-strong); }
+.treasure a { min-width: 0; max-width: 100%; }
+.boss details[open] .bossName { color: var(--material-light); }
+@media (min-width: 1101px) {
+  /* Each pair shares one disclosure area while both summaries retain their positions. */
+  .bossBody {
+    display: grid; width: calc(200% + var(--atlas-space-6));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--atlas-space-6);
+  }
+  .boss:nth-child(even) .bossBody { margin-inline-start: calc(-100% - var(--atlas-space-6)); }
+  .bossSummary { min-height: 108px; }
+  .bossBody .treasure { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); }
+  .treasure :is(h4, a:last-child) { grid-column: 1 / -1; }
+  .bossBody:not(:has(.treasure h4)) { display: block; }
+}
