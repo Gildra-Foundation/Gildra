@@ -195,8 +195,8 @@ const bosses:Record<number,readonly [string,string]>={
   261319: ["Durgen Dirgehammer", "Дурген Горемолот"],
 };
 
-export function dropBossName(source:{npcId:number;boss:string},lang:Lang){
+export function dropBossName(source:{npcId:number|null;boss:string},lang:Lang){
   const name=source.boss.trim().replaceAll('\\"','"');
-  const record=bosses[source.npcId];
+  const record=source.npcId===null?undefined:bosses[source.npcId];
   return lang==="ru" && record?.[0]===name ? record[1] : instanceName(name,lang);
 }
