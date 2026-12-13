@@ -24,7 +24,7 @@ export function DungeonSync({ slug, ru, total }: { slug: string; ru: boolean; to
       if (!upload && !cloud.version) return setMessage(ru ? "В облаке пока нет копии." : "No cloud copy yet.");
       if (cloud.version) {
         const stats = (data: { run: typeof run; collected: number[] }) =>
-          data.run.done.length + "/" + total + (ru ? " пулов, предметов " : " pulls, items ") + data.collected.length;
+          data.run.done.length + "/" + total + (ru ? " пулов · Предметы — " : " pulls · Items — ") + data.collected.length;
         const prompt = (ru ? "Устройство — " : "Device — ") + stats({ run, collected }) + "\n" +
           (ru ? "Облако — " : "Cloud — ") + stats(cloud) + "\n" +
           (upload ? (ru ? "Заменить облачную копию?" : "Replace cloud copy?") : (ru ? "Заменить прогресс в браузере?" : "Replace local progress?"));
@@ -45,7 +45,7 @@ export function DungeonSync({ slug, ru, total }: { slug: string; ru: boolean; to
   }
   return <details className={styles.sync}>
     <summary><Cloud size={16} /> {ru ? "Перенести прогресс" : "Transfer progress"}</summary>
-    <p>{ru ? "Пулы, таймер, история и коллекция сохраняются в аккаунте без срока удаления." : "Save pulls, timer, history and collection to your account without an expiry date."}</p>
+    <p>{ru ? "Сохраните пулы, таймер, историю и коллекцию в аккаунте. Копия хранится бессрочно." : "Save pulls, timer, history and collection to your account. The copy never expires."}</p>
     <div className={styles.bar}>
       <AtlasButton disabled={busy} size="sm" onClick={() => transfer(true)}>{ru ? "Сохранить в облаке" : "Save to cloud"}</AtlasButton>
       <AtlasButton disabled={busy} size="sm" onClick={() => transfer(false)}>{ru ? "Загрузить из облака" : "Load from cloud"}</AtlasButton>

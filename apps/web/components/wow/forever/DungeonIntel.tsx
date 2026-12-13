@@ -55,12 +55,12 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         p.type && p.type !== "Unspecified" && (ru ? types[p.type] : p.type),
         p.level && (ru ? "Ур. " : "Lvl ") + p.level,
         p.hp && (ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
-        p.mana && (ru ? "Мана " : "Mana ") + p.mana,
-        p.armor != null && (ru ? "Броня " : "Armor ") + p.armor,
+        p.mana && (ru ? "Мана " + p.mana.replaceAll(",", " ") : "Mana " + p.mana),
+        p.armor != null && (ru ? "Броня " : "Armor ") + p.armor.toLocaleString(lang),
       ].filter(Boolean).join(" · ")}</div>
       <MissingFacts person={p} ru={ru} />
       {p.skills.map(s => <details key={s.id}>
-        <summary>{s.name[lang]} · #{s.id}</summary>
+        <summary>{s.name[lang]}</summary>
         <Cast spell={s} lang={lang} />
       </details>)}
     </div>)}
@@ -78,7 +78,7 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
     {spell.description?.[lang] || (ru ? "Эффект · нет подтверждённых данных" : "Effect · no verified data")}
     <small>{[
       spell.range && spell.range + (ru ? " ярд." : " yd"),
-      spell.castTime === 0 ? (ru ? "Мгновенно" : "Instant") : spell.castTime && spell.castTime > 0 && (ru ? "Применение " : "Cast ") + seconds(spell.castTime),
+      spell.castTime === 0 ? (ru ? "Мгновенно" : "Instant") : spell.castTime && spell.castTime > 0 && (ru ? "Время применения " : "Cast time ") + seconds(spell.castTime),
       !!spell.cooldown && (ru ? "Восстановление " : "Cooldown ") + seconds(spell.cooldown),
     ].filter(Boolean).join(" · ")}</small>
   </span>;
