@@ -3,7 +3,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { mapCopy } from "./mapCopy";
+import { dungeonMapFrameLayout } from "../../shared/dungeonMapFrameLayout";
+import { dungeonFrameArtwork } from "@/lib/wow/dungeonArtDirection";
 import styles from "./map.module.css";
+
+const frame = dungeonMapFrameLayout("ruby-life-pools", dungeonFrameArtwork("ruby-life-pools"));
 
 export function MapViewport({ src, width, height, viewBox, label, lang, children, activePoint, tools }: {
   src: string; width?: number; height?: number; viewBox?: string; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
@@ -59,27 +63,32 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
       <a href={src} target="_blank" rel="noreferrer" aria-label={t.original} title={t.original}><ExternalLink aria-hidden="true" /></a>
     </div>
     {state !== "ready" && <div className={styles.status} role="status">{state === "loading" ? t.loading : <>{t.error} <button type="button" onClick={() => { setState("loading"); setAttempt(value => value + 1); }}>{t.retry}</button></>}</div>}
-    <div ref={viewport} className={styles.viewport} tabIndex={0} role="region" aria-label={label}
-      onKeyDown={event => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === "+" || event.key === "=") { event.preventDefault(); changeZoom(zoom + .5); }
-        if (event.key === "-") { event.preventDefault(); changeZoom(zoom - .5); }
-        if (event.key === "0") { event.preventDefault(); changeZoom(1, true); }
-      }}
-      onPointerDown={event => {
-        if (event.pointerType !== "mouse" || event.button !== 0 || (event.target as HTMLElement).closest("a,button")) return;
-        drag.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, top: event.currentTarget.scrollTop };
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={event => { if (drag.current) { event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX; event.currentTarget.scrollTop = drag.current.top + drag.current.y - event.clientY; } }}
-      onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
-      <div className={styles.canvas} style={{
-        width: width && height ? `min(${zoom * 100}%, ${64 * zoom * width / height}vh)` : `${zoom * 100}%`,
-      }}>
-        {viewBox ? <svg viewBox={viewBox} role="img" aria-label={label}><image key={attempt} href={src} width="2048" height="2048" onLoad={() => setState("ready")} onError={() => setState("error")} /></svg> :
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}
-        {state === "ready" && children}
+    <div className={styles.frameSpace}>
+      <div className={styles.frame} style={frame}>
+        <span aria-hidden="true" className={styles.artwork} />
+        <div ref={viewport} className={styles.viewport} tabIndex={0} role="region" aria-label={label}
+          onKeyDown={event => {
+            if (event.target !== event.currentTarget) return;
+            if (event.key === "+" || event.key === "=") { event.preventDefault(); changeZoom(zoom + .5); }
+            if (event.key === "-") { event.preventDefault(); changeZoom(zoom - .5); }
+            if (event.key === "0") { event.preventDefault(); changeZoom(1, true); }
+          }}
+          onPointerDown={event => {
+            if (event.pointerType !== "mouse" || event.button !== 0 || (event.target as HTMLElement).closest("a,button")) return;
+            drag.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, top: event.currentTarget.scrollTop };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={event => { if (drag.current) { event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX; event.currentTarget.scrollTop = drag.current.top + drag.current.y - event.clientY; } }}
+          onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
+          <div className={styles.canvas} style={{
+            width: `${zoom * 100}%`,
+          }}>
+            {viewBox ? <svg viewBox={viewBox} role="img" aria-label={label}><image key={attempt} href={src} width="2048" height="2048" onLoad={() => setState("ready")} onError={() => setState("error")} /></svg> :
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}
+            {state === "ready" && children}
+          </div>
+        </div>
       </div>
     </div>
   </div>;
