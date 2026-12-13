@@ -1,4 +1,6 @@
 "use client";
+import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
+import { navigateDungeon } from "./map/navigation";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useState } from "react";
@@ -24,10 +26,15 @@ const mechanicRoles = (mechanic: Mechanic): Role[] => mechanic.roles?.length ? m
 const bossRoles = (boss: Boss) => ROLES.filter(role => boss.mechanics?.some((mechanic: Mechanic) => mechanicRoles(mechanic).includes(role)));
 const hasRoles = (bosses: Boss[]) => bosses.some(boss => bossRoles(boss).length);
 const mechanicName = (mechanic: Mechanic, lang: Lang) => lang === "ru" ? mechanic.nameRu ?? instanceName(mechanic.name, lang) : mechanic.name;
-const portraitFrame = foreverIconFrame(56);
+const portraitFrame = foreverIconFrame(80);
 
 /** The bosses in the order of the run: portrait, name, the roles with a job in the fight; the card opens the abilities and what to do. */
-export function DungeonEncounters({ bosses, lang }: { bosses: Boss[]; lang: Lang }) {
+type Page = {
+  pull: number; floor?: number; context?: string;
+  drops: { id: number; icon: string; name: string; url: string; percent?: number }[];
+};
+export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Boss[]; lang: Lang; scene?: string; journal: Page[] }) {
+  const ru = lang === "ru";
   const [role, setRole] = useState<Role | "all">("all");
   const t = dungeonGuideCopy[lang];
   const roleName: Record<Role, string> = { tank: t.tank, healer: t.healer, dps: t.dps };
@@ -47,10 +54,10 @@ export function DungeonEncounters({ bosses, lang }: { bosses: Boss[]; lang: Lang
     <ol className={styles.bosses} data-forever-cascade="">
       {bosses.map((boss, index) => {
         const roles = bossRoles(boss);
-        const open = Boolean(boss.mechanics?.length || boss.preparation?.length);
+        const page = journal[index];
         const head = <>
           <span className={`${foreverPanelStyles.iconFrame} ${styles.portrait}`} style={portraitFrame}>
-            {boss.portrait ? <DungeonPortrait src={boss.portrait} size={56} shape="framed" /> : <Skull aria-hidden="true" />}
+            {boss.portrait ? <DungeonPortrait src={boss.portrait} size={80} shape="framed" /> : <Skull aria-hidden="true" />}
           </span>
           <span className={styles.bossHead}>
             <span className={styles.bossName}><span className={styles.bossOrder}>{index + 1}</span>{bossName(boss, lang)}</span>
@@ -61,20 +68,38 @@ export function DungeonEncounters({ bosses, lang }: { bosses: Boss[]; lang: Lang
             <img key={value} src={WOW_UI_TEXTURES.roles[value]} width={22} height={22} alt={roleName[value]} title={roleName[value]} data-on={role === "all" || role === value ? "" : undefined} loading="lazy" />)}</span>}
         </>;
         return <li key={boss.name} id={`encounter-${index + 1}`} tabIndex={-1} className={styles.boss}>
-          {open ? <details>
+          <details>
             <summary className={styles.bossSummary}>{head}<ChevronDown className={styles.chevron} aria-hidden="true" /></summary>
             <div className={styles.bossBody}>
+              <div className={styles.scene} style={scene ? { backgroundImage: `linear-gradient(95deg, #090e16f5, #090e1699), url("${scene}")` } : undefined}>
+                {page.context && <p>{page.context}</p>}
+                {page.pull ? <a href={`#pull-${page.pull}`} onClick={event => {
+                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  navigateDungeon(event.currentTarget.hash, page.floor);
+                  document.getElementById("map")?.scrollIntoView();
+                }}>{ru ? "На карте · пул" : "Show on map · pull"} {page.pull} ↑</a> :
+                  <a href="#map">{ru ? "Обзор подземелья" : "Dungeon overview"} ↑</a>}
+              </div>
               {!!boss.preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{boss.preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
               {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
                 <dt className={styles.spell}>
                   {mechanic.name.split(" · ").map((name, i) =>
-                    <AbilityIcon key={name} src={(!i && mechanic.icon) || abilityImage(name)} title={name} />)}
+                    <AtlasTooltip key={name} focusable content={<><strong>{mechanicName(mechanic, lang)}</strong><p>{mechanic.response[lang]}</p></>}>
+                      <span aria-label={mechanicName(mechanic, lang)}><AbilityIcon src={(!i && mechanic.icon) || abilityImage(name)} /></span>
+                    </AtlasTooltip>)}
                   <span>{mechanicName(mechanic, lang)}{mechanic.audience && <span className={styles.audience}>{mechanic.audience[lang]}</span>}</span>
                 </dt>
                 <dd>{mechanic.response[lang]}</dd>
               </div>)}</dl>}
+              <div className={styles.treasure}>
+                {page.drops.map(drop => <a key={drop.id} href={drop.url}>
+                  <AbilityIcon src={drop.icon} />{drop.name}{drop.percent != null && ` · ${drop.percent}%`}
+                </a>)}
+                <a href="#loot">{ru ? "Вся добыча подземелья" : "All dungeon loot"} ↓</a>
+              </div>
             </div>
-          </details> : <div className={styles.bossSummary}>{head}</div>}
+          </details>
         </li>;
       })}
     </ol>
