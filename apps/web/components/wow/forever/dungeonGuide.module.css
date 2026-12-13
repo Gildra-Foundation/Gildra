@@ -33,8 +33,7 @@
 .route h4 a { min-height: 36px; text-decoration: none; }
 .route p { margin: 0 0 var(--atlas-space-2); line-height: var(--atlas-leading-body); }
 .routeBosses { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
-.routeBoss { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 36px; padding: var(--atlas-space-1) var(--atlas-space-3) var(--atlas-space-1) var(--atlas-space-1); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 45%, transparent); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); text-decoration: none; }
-.routeBoss img { flex: none; border-radius: 50%; object-fit: cover; }
+.routeBoss { max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 36px; padding: var(--atlas-space-1) var(--atlas-space-3) var(--atlas-space-1) var(--atlas-space-1); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 45%, transparent); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); text-decoration: none; }
 .routeBoss:not(:has(img)) { padding-inline-start: var(--atlas-space-3); }
 .routeBoss:focus-visible { outline: 2px solid var(--material-light); outline-offset: 2px; }
 
@@ -68,7 +67,7 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 .bossPreparation p { margin: 0 0 var(--atlas-space-2); }
 .mechanics { display: grid; gap: var(--atlas-space-4); margin: 0; }
 .mechanics > div[data-match] { margin-inline-start: calc(var(--atlas-space-3) * -1); padding-inline-start: calc(var(--atlas-space-3) - 2px); border-inline-start: 2px solid var(--material-light); }
-.spell { display: flex; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-text-strong); font-weight: 650; line-height: var(--atlas-leading-snug); }
+.spell { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-text-strong); font-weight: 650; line-height: var(--atlas-leading-snug); }
 .spell > span:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--atlas-space-1) var(--atlas-space-2); min-width: 0; }
 .audience { color: var(--material-light); font-size: var(--atlas-text-meta); font-weight: 500; }
 .mechanics dd { margin: var(--atlas-space-2) 0 0; color: var(--atlas-text); line-height: var(--atlas-leading-body); }
@@ -113,7 +112,7 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 }
 @media (forced-colors: active) { .route .step[data-active="true"] .stepNumber { outline: 2px solid Highlight; } .mechanics > div[data-match] { border-color: Highlight; } }
 .ability, .ability span { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
-.ability img { border-radius: var(--atlas-radius-control); }
+.ability img { flex: none; border-radius: var(--atlas-radius-control); }
 .pulls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
 .pulls p { color: var(--atlas-text); line-height: var(--atlas-leading-body); margin: var(--atlas-space-2) 0 0; }
 
@@ -128,5 +127,7 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   filter: saturate(.8) brightness(.88);
 }
 .pulls .routeBoss { border: 0; padding: 0; background: none; font-weight: 650; }
-.pulls .routeBoss img { border: 1px solid var(--metal); }
+.routeBosses > li { min-width: 0; }
 @media (forced-colors: active) { .pulls > li::before { display: none; } }
+.bossName, .enemyName, .enemyText, .ability span, .spell > span:last-child, .pulls p { overflow-wrap: anywhere; }
+.ability span { min-width: 0; max-width: 100%; }

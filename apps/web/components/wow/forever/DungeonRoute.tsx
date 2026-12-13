@@ -1,4 +1,5 @@
 "use client";
+import { DungeonPortrait } from "./DungeonPortrait";
 import type { Lang } from "@/lib/i18n-paths";
 import type { DungeonGuide } from "./dungeonGuides";
 import styles from "./dungeonGuide.module.css";
@@ -40,8 +41,7 @@ export function DungeonRoute({ steps, bosses, lang }: { steps: NonNullable<Dunge
         // The address and the step's mark change together, whatever the browser does with the anchor.
         event.preventDefault(); navigateDungeon(href); revealEncounter(href, true);
       }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {boss.portrait && <img src={boss.portrait} width={28} height={28} alt="" loading="lazy" />}{boss.label}
+        {boss.portrait && <DungeonPortrait src={boss.portrait} size={28} shape="circle" />}{boss.label}
       </a></li>;
     })}</ul>
   </li>)}</ol>;

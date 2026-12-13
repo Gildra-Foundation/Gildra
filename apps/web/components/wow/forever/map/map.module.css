@@ -54,8 +54,8 @@
 .strip { position: relative; display: flex; gap: var(--atlas-space-2); overflow-x: auto; padding: 4px 2px var(--atlas-space-3); margin-bottom: var(--atlas-space-2); scrollbar-width: thin; }
 .strip button, .head button { display: flex; flex: none; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: var(--atlas-space-2); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: var(--atlas-surface-sunken); cursor: pointer; font: inherit; font-size: var(--atlas-text-small); }
 .strip button:is(:hover,[aria-pressed=true]), .head button:hover { border-color: var(--pull); background: color-mix(in srgb, var(--pull) 12%, var(--atlas-bg)); }
-.strip img, .details img { object-fit: cover; border-radius: var(--atlas-radius-control); }
-.strip span { max-width: 15ch; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+
+.strip button > span:last-child { max-width: 15ch; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .atlas button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 .panel { display: grid; gap: var(--atlas-space-3); min-width: 0; color: var(--atlas-text); }
 .head { display: flex; align-items: center; gap: var(--atlas-space-2); }
@@ -67,7 +67,7 @@
 .panel p { margin: var(--atlas-space-1) 0; font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); }
 .details h4, .skill strong { display: flex; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-strong); }
 .details h4 { border-top: 1px solid var(--material-line); padding-top: var(--atlas-space-3); margin: var(--atlas-space-3) 0; font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
-.details h4 img { border-radius: 50%; border: 2px solid var(--pull); background: var(--atlas-surface-sunken); }
+.details h4, .skill strong, .panel p { min-width: 0; overflow-wrap: anywhere; }
 .details a { display: inline-flex; padding-block: var(--atlas-space-3); color: var(--material-light); }
 .skill { margin-block: var(--atlas-space-3); }
 .skill[data-match=true] { border-inline-start: 2px solid var(--pull); padding-left: var(--atlas-space-2); }
@@ -104,7 +104,7 @@
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   .details { max-height: none; overflow: visible; }
-  .strip span { max-width: 10ch; }
+  .strip button > span:last-child { max-width: 10ch; }
 }
 .parchment { background: url("/assets/wow/ui-textures/character/map-parchment-tile-optimized.webp") repeat; }
 
@@ -128,11 +128,11 @@
 }
 .strip button:is(:hover, [aria-pressed=true])::before { filter: drop-shadow(0 0 3px var(--atlas-accent-glow)); }
 .strip button[aria-pressed=true] { color: var(--atlas-accent-strong); box-shadow: inset 0 0 16px var(--atlas-accent-glow); }
-.strip img, .skill img { border-radius: 4px; box-shadow: 0 0 0 1px var(--metal), 0 1px 4px #000; }
-.strip img { margin-right: 3px; }
+.skill img { flex: none; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px var(--metal), 0 1px 4px #000; }
+.strip [data-portrait] { margin-right: 3px; }
 .panel { padding: 18px; }
 .panel::before { inset: -7px; border-width: 32px 42px; filter: saturate(.9); }
-.details h4 img { border-color: var(--metal); flex: none; }
+.details h4 [data-portrait] { border-width: 2px; }
 .skill strong { flex-wrap: wrap; }
 @media (min-width: 901px) { .workspace { grid-template-columns: minmax(0, 1fr) 348px; } }
 @media (forced-colors: active) {
