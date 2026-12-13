@@ -11,3 +11,9 @@ The guide roster controls encounter numbers. The lines show one possible route. 
 - Ezra Grimm, King Op, Mindless Horror and Warpwood Pod use thematic icons. Non-spell instructions such as escorts, environmental hazards and mechanics without a confirmed icon also use representative art. King Op has no confirmed mechanics in this guide.
 
 Run `node --experimental-strip-types --test components/wow/forever/map/positionPins.test.mjs` from apps/web for map bounds, collisions, floor associations and local file checks.
+
+## Pull map data
+
+The Classic layer samples dangerous enemies near the route in the 19 returning dungeons. Coordinates come from the ClassicDB z2815 creature and creature_template tables and Blizzard [UiMapAssignment](https://wago.tools/db2/UiMapAssignment) floor regions. Horizontal position is (maxY − worldY) / (maxY − minY) and vertical position is (maxX − worldX) / (maxX − minX). Wailing Caverns uses an inset for the cropped map. For overlapping floors, prefer the closest route segment. Markers represent nearby enemies within 11 world units of the first one, filtered to avoid crowding. These are Classic references. They do not establish linked aggro, live Forever coordinates, patrol paths or complete counts. IDs 7470 and 6425 are Classic creature display IDs. Swarming Imp uses Method's swarming-imp-60-thumbnail-fa6a1b4d19952fd6.jpg.
+
+Guide groups use the area of a documented fight or approach. The Hall bridge is a staging point on the route before Durgen. Portrait offsets are for readability. Pull numbers refer to the displayed itinerary, while encounter links keep the guide's original boss numbering.
