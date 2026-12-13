@@ -28,6 +28,32 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         p.hp && (ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
         p.armor != null && (ru ? "Броня " : "Armor ") + p.armor,
       ].filter(Boolean).join(" · ") || (ru ? "Характеристики пока неизвестны" : "Stats unavailable")}</div>
+      {p.skills.map(s => <details key={s.id}>
+        <summary>{s.name[lang]} · #{s.id}</summary>
+        <Cast spell={s} lang={lang} />
+      </details>)}
     </div>)}
   </details>;
+}
+
+export function Roster({ value, children }: { value: Records; children: React.ReactNode }) {
+  return <Intel.Provider value={value}>{children}</Intel.Provider>;
+}
+
+function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
+  const ru = lang === "ru";
+  const seconds = (ms: number) => (ms / 1000).toLocaleString(lang) + (ru ? " с" : " s");
+  return <span className={styles.cast}>
+    {spell.description?.[lang]}
+    <small>{[
+      spell.range && spell.range + (ru ? " ярд." : " yd"),
+      spell.castTime === 0 ? (ru ? "Мгновенно" : "Instant") : spell.castTime && spell.castTime > 0 && (ru ? "Применение " : "Cast ") + seconds(spell.castTime),
+      !!spell.cooldown && (ru ? "Восстановление " : "Cooldown ") + seconds(spell.cooldown),
+    ].filter(Boolean).join(" · ")}</small>
+  </span>;
+}
+
+export function SpellTip({ name, ability, lang }: { name: string; ability: string; lang: Lang }) {
+  const spells = useContext(Intel)[name]?.flatMap(p => p.skills).filter(s => s.name.en === ability);
+  return spells?.map(s => <Cast key={s.id} spell={s} lang={lang} />);
 }
