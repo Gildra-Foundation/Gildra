@@ -35,7 +35,16 @@ export default function DungeonModelStage({ display, lang, label, portrait, load
     const node = host.current!;
     let cancelled = false;
     let observer: ResizeObserver | undefined;
+    function lost() {
+      if (cancelled) return;
+      cancelled = true;
+      dispose();
+      setStatus("error");
+      loaded(true);
+    }
+    node.addEventListener("webglcontextlost", lost, true);
     function dispose() {
+      node.removeEventListener("webglcontextlost", lost, true);
       observer?.disconnect();
       const canvas = node.querySelector("canvas");
       const gl = canvas?.getContext("webgl2") ?? canvas?.getContext("webgl");

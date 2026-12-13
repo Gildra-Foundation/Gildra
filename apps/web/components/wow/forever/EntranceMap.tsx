@@ -1,4 +1,5 @@
 "use client";
+import { ZoneTiles } from "./ZoneTiles";
 import { useRef, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { MapPin, X, ZoomIn, ZoomOut } from "lucide-react";
@@ -37,7 +38,7 @@ export function EntranceMap({ slug, lang }: { slug: string; lang: Lang }) {
       </div>
       <div ref={viewport} className={styles.viewport}>
         <div className={styles.zone} style={{ width: zoom ? "max(180%, 820px)" : "100%" }}>
-          {open && Array.from({ length: 12 }, (_, i) => <img alt="" key={i} src={`${base}/${i % 4}_${Math.floor(i / 4)}.webp`} />)}
+          {open && <ZoneTiles key={base} base={base} ru={ru} />}
           <svg viewBox="0 0 1002 668" aria-hidden>
             {trail && <>
               <line x1={area.x + "%"} y1={area.y + "%"} x2={gate.x + "%"} y2={gate.y + "%"} stroke="#201005" strokeWidth="7" strokeDasharray="12 6" />

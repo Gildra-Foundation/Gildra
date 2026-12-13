@@ -14,7 +14,7 @@ export function DungeonSync({ slug, ru, total }: { slug: string; ru: boolean; to
     setBusy(true);
     setMessage("");
     const request = (fields = {}) => fetch("/api/wow/forever/dungeon-progress", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, ...fields }),
+      signal: AbortSignal.timeout(15000), method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, ...fields }),
     });
     try {
       const response = await request();
@@ -40,7 +40,7 @@ export function DungeonSync({ slug, ru, total }: { slug: string; ru: boolean; to
         saveCollected(cloud.collected);
       }
       setMessage(upload ? (ru ? "Копия сохранена" : "Copy saved") : (ru ? "Прогресс загружен" : "Progress restored"));
-    } catch { setMessage(ru ? "Синхронизация недоступна" : "Sync unavailable"); }
+    } catch { setMessage(ru ? "Не удалось синхронизировать. Повторите попытку." : "Sync failed. Please try again."); }
     finally { setBusy(false); }
   }
   return <details className={styles.sync}>
@@ -49,7 +49,7 @@ export function DungeonSync({ slug, ru, total }: { slug: string; ru: boolean; to
     <div className={styles.bar}>
       <AtlasButton disabled={busy} size="sm" onClick={() => transfer(true)}>{ru ? "Сохранить в облаке" : "Save to cloud"}</AtlasButton>
       <AtlasButton disabled={busy} size="sm" onClick={() => transfer(false)}>{ru ? "Загрузить из облака" : "Load from cloud"}</AtlasButton>
-      <span role="status">{message}</span>
+      <span role="status">{busy ? (ru ? "Синхронизация…" : "Syncing…") : message}</span>
     </div>
   </details>;
 }
