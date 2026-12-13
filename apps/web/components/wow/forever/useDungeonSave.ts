@@ -52,3 +52,26 @@ export function usePartyRole() {
   }] as const;
 }
 export const useCollected = (slug: string) => useSaved(`forever:collected:v1:${slug}`, empty);
+
+export function useRunBook(dungeons: readonly { slug: string }[]) {
+  const [book, setBook] = useState<Record<string, Run>>({});
+  useEffect(() => {
+    const refresh = () => setBook(Object.fromEntries(dungeons.map(({ slug }) =>
+      [slug, read(`forever:run:v1:${slug}`, fresh)])));
+    const sync = (event: StorageEvent) => {
+      if (event.key && !event.key.startsWith("forever:run:v1:")) return;
+      for (const { slug } of dungeons) memory.delete(`forever:run:v1:${slug}`);
+      refresh();
+    };
+    refresh();
+    window.addEventListener(change, refresh);
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      window.removeEventListener(change, refresh);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [dungeons]);
+  return book;
+}
