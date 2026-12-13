@@ -1,3 +1,4 @@
+import { DungeonMedia } from "./DungeonMedia";
 import { DungeonWeather } from "./DungeonWeather";
 import { dungeonTheme } from "./dungeonThemes";
 import type { AtlasSceneId } from "@/lib/atlas/scenes";
@@ -35,6 +36,7 @@ export function ForeverFrame({ lang, children, page = "hub", scene, art, artPosi
     className={className ? `${styles.page} ${className}` : styles.page} dataAttributes={{ "data-forever": page, "data-forever-dungeon": dungeon }}
     footer={{ links: <FooterNavigation locale={lang} forever />, language: <ForeverLanguageLinks lang={lang} /> }}>
     <ForeverMotion />
+    {page === "dungeons" && <DungeonMedia />}
     {children}
   </AtlasFrame>;
 }
