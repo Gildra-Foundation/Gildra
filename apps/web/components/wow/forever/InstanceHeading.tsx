@@ -1,4 +1,5 @@
-import { MapPin, Route } from "lucide-react";
+import { StartRun } from "./RunControls";
+import { MapPin } from "lucide-react";
 import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasStats } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
@@ -21,10 +22,10 @@ export function InstanceHeading({ lang, dungeon }: { lang: Lang; dungeon: Foreve
       <AtlasStats className={styles.headingFacts} items={[
         { value: `${dungeon.min}–${dungeon.max}`, label: t.level },
         { value: String(facts.bosses), label: t.encounters },
-        { value: dungeon.slug === "blackrock-spire" ? "5–10" : "5", label: t.players },
+        { value: ["blackrock-spire", "kroldok-stronghold"].includes(dungeon.slug) ? "5–10" : "5", label: t.players },
       ]} />
       <div className={styles.links}>
-        <AtlasLinkButton variant="primary" icon={<Route />} href="#map">{ru ? "Начать прохождение" : "Start run"}</AtlasLinkButton>
+        <StartRun slug={dungeon.slug} ru={ru} />
         <AtlasLinkButton external icon={<MapPin />} href={entry.url}>{ru ? "Вход на карте" : "View entrance"} · {entry.x}, {entry.y}</AtlasLinkButton>
       </div>
     </div>} />;

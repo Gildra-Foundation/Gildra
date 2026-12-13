@@ -1,0 +1,4 @@
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); margin-bottom: var(--atlas-space-3); }
+.track { display: flex; align-items: center; flex: 1 1 15rem; flex-wrap: wrap; gap: var(--atlas-space-2); margin-inline-end: auto; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
+.track span { display: inline-flex; gap: var(--atlas-space-1); align-items: center; color: var(--material-light); }
+.track progress { width: 100%; max-width: 24rem; flex: 1 1 6rem; height: 7px; accent-color: var(--atlas-accent); }
