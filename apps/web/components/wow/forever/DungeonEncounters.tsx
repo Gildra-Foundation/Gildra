@@ -4,6 +4,7 @@ import { RecordTooltip } from "./library/RecordTooltip";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { navigateDungeon } from "./map/navigation";
 import { AbilityIcon } from "./DungeonIcon";
+import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useState } from "react";
 import { ChevronDown, Skull } from "lucide-react";
@@ -76,6 +77,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
             <div className={styles.bossBody}>
               <div className={styles.tactics}>
                 <div className={styles.scene} style={scene ? { backgroundImage: `linear-gradient(95deg, #090e16f5, #090e1699), url("${scene}")` } : undefined}>
+                  {boss.portrait && <DungeonModel name={boss.name} label={bossName(boss, lang)} lang={lang} portrait={boss.portrait} />}
                   {page.context && <p>{page.context}</p>}
                   {page.pull ? <a href={`#pull-${page.pull}`} onClick={event => {
                     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

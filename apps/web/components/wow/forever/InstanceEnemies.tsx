@@ -1,5 +1,6 @@
 import { instanceName } from "./instanceLocalization";
 import { AbilityIcon } from "./DungeonIcon";
+import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { abilityImage, unitImage } from "./dungeonMedia";
 import type { Lang } from "@/lib/i18n-paths";
@@ -17,7 +18,9 @@ export function InstanceEnemies({ enemies, lang }: { enemies: readonly InstanceE
         <DungeonPortrait src={enemy.portrait || unitImage(enemy.name)} size={56} shape="framed" />
       </span>
       <div>
-        <h3 className={styles.enemyName}>{instanceName(enemy.name, lang)}</h3>
+        <h3 className={styles.enemyName}>{instanceName(enemy.name, lang)}{" "}
+          <DungeonModel name={enemy.name} label={instanceName(enemy.name, lang)} lang={lang} portrait={enemy.portrait || unitImage(enemy.name)} />
+        </h3>
         <p className={styles.ability}>{enemy.ability.split(" · ").map(name => <span key={name}>
           <AbilityIcon src={abilityImage(name)} /><span>{instanceName(name, lang)}</span>
         </span>)}</p>
