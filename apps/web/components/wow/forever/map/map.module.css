@@ -128,12 +128,11 @@
 }
 .strip button:is(:hover, [aria-pressed=true])::before { filter: drop-shadow(0 0 3px var(--atlas-accent-glow)); }
 .strip button[aria-pressed=true] { color: var(--atlas-accent-strong); box-shadow: inset 0 0 16px var(--atlas-accent-glow); }
-.skill img { flex: none; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px var(--metal), 0 1px 4px #000; }
-.strip [data-portrait] { margin-right: 3px; }
 .panel { padding: 18px; }
 .panel::before { inset: -7px; border-width: 32px 42px; filter: saturate(.9); }
 .details h4 [data-portrait] { border-width: 2px; }
 .skill strong { flex-wrap: wrap; }
+.skill strong > span:last-child { flex: 1 1 8ch; min-width: 0; }
 @media (min-width: 901px) { .workspace { grid-template-columns: minmax(0, 1fr) 348px; } }
 @media (forced-colors: active) {
   .strip button, .panel, .pin { border: 1px solid ButtonText; }

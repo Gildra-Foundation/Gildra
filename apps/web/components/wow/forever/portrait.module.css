@@ -8,7 +8,7 @@
   clip-path: var(--material-frame-clip);
 }
 .window[data-portrait="circle"] { border-radius: 50%; border: 1px solid var(--metal); }
-.window[data-portrait="square"] { border-radius: 4px; box-shadow: 0 0 0 1px var(--metal); }
+.window[data-portrait="square"] { border-radius: 3px; }
 .window > img {
   display: block; position: absolute; width: auto; max-width: none; max-height: none;
   border: none; border-radius: 0; margin: 0;
