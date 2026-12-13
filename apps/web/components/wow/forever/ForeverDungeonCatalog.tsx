@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { DungeonWorld } from "./DungeonWorld";
 import Link from "next/link";
 import { Star } from "lucide-react";
@@ -45,24 +46,24 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     <ForeverPanel>
       <div className={css.overview}>
         <div className={css.progress}>
-          <strong>{ru ? "Пройдено подземелий" : "Dungeons cleared"} · {complete} / {pages.length}</strong>
-          <progress value={explored} max={total} aria-label={ru ? "Исследовано пулов" : "Pulls explored"} />
-          <small>{ru ? "Исследовано пулов" : "Pulls explored"} · {explored} / {total}</small>
+          <strong>{dungeonText(ru).dungeonsCleared} · {complete} / {pages.length}</strong>
+          <progress value={explored} max={total} aria-label={dungeonText(ru).pullsExplored} />
+          <small>{dungeonText(ru).pullsExplored} · {explored} / {total}</small>
         </div>
         {next && <Link className={css.next} prefetch={false} href={p(lang, "/wow/forever/dungeons/" + next.slug) + (resume && target !== undefined ? "#pull-" + (target + 1) : "")}>
-          <span>{resume ? (ru ? "Продолжить" : "Resume") : next.history.length ? (ru ? "Пройти снова" : "Run again") : (ru ? "Куда дальше" : "Up next")}</span>
+          <span>{resume ? (dungeonText(ru).resume) : next.history.length ? (dungeonText(ru).runAgain) : (dungeonText(ru).upNext)}</span>
           <strong>{next.name} →</strong>
-          <small>{t.level} {next.min}–{next.max}{resume && target !== undefined ? (ru ? " · Пул " : " · Pull ") + (target + 1) : ""}</small>
+          <small>{t.level} {next.min}–{next.max}{resume && target !== undefined ? (dungeonText(ru).pullLabel) + (target + 1) : ""}</small>
         </Link>}
       </div>
       <details className={css.history}>
-        <summary>{ru ? "История прохождений и рекорды" : "Run history and records"}</summary>
-        {!history.length ? <p>{ru ? "Завершите первое прохождение, отметив все пулы на карте." : "Clear every pull on a map to record your first run."}</p> :
+        <summary>{dungeonText(ru).runHistoryAndRecords}</summary>
+        {!history.length ? <p>{dungeonText(ru).clearInstructions}</p> :
           <ol>{history.map(({d, pair}) => <li key={d.slug + pair[0]}>
             <Link href={p(lang, "/wow/forever/dungeons/" + d.slug)}>{d.name}</Link>
             <time dateTime={new Date(pair[1]).toISOString()}>{new Date(pair[1]).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" })}</time>
             <span>{duration(pair)}</span>
-            {pair === bestTime(d.history) && <b>{ru ? "Рекорд" : "Best"}</b>}
+            {pair === bestTime(d.history) && <b>{dungeonText(ru).best}</b>}
           </li>)}</ol>}
       </details>
     </ForeverPanel>
@@ -70,14 +71,14 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
       <ForeverFilters lang={lang} live inline onReset={query || level || favorites ? () => { setQuery(""); setLevel(""); onlyFavorites(false); } : undefined}
         search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => setQuery(e.target.value)} />}>
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
-        <AtlasButton size="sm" aria-pressed={favorites} onClick={() => onlyFavorites(!favorites)} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{ru ? "Избранное" : "Favorites"} · {stars.length}</AtlasButton>
+        <AtlasButton size="sm" aria-pressed={favorites} onClick={() => onlyFavorites(!favorites)} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
       </ForeverFilters>
       <DungeonWorld rows={rows} lang={lang} />
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
     </ForeverPanel>
     {!!rows.length && <InstanceCardGrid>{rows.map(d => <li className={css.tile} key={d.slug}>
       <button type="button" className={css.star} aria-pressed={stars.includes(d.slug)} onClick={() => toggleStar(d.slug)}
-        aria-label={(ru ? "Избранное · " : "Favorite · ") + d.name}><Star size={18} fill={stars.includes(d.slug) ? "currentColor" : "none"} /></button>
+        aria-label={(dungeonText(ru).favorite) + d.name}><Star size={18} fill={stars.includes(d.slug) ? "currentColor" : "none"} /></button>
       <InstanceCard compact art={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)} title={d.name} alias={d.alias} location={d.location}
         tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
     </li>)}</InstanceCardGrid>}

@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { record, historyOf, duration, bestTime } from "./dungeonHistory";
 import { useEffect, useRef, useState } from "react";
 import { Check, Maximize2, Minimize2, RotateCcw, Route, Timer } from "lucide-react";
@@ -24,7 +25,7 @@ export function StartRun({ slug, ru, floors }: { floors: number[]; slug: string;
       map.focus({ preventScroll: true });
       map.scrollIntoView({ behavior: lessMotion() ? "instant" : "smooth" });
     }
-  }}>{run.finished ? (ru ? "Итоги прохождения" : "Run summary") : run.started ? (ru ? "Продолжить" : "Resume run") : (ru ? "Начать прохождение" : "Start run")}</AtlasButton>;
+  }}>{run.finished ? (dungeonText(ru).runSummary) : run.started ? (dungeonText(ru).resumeRun) : (dungeonText(ru).startRun)}</AtlasButton>;
 }
 
 function Elapsed({ start, end }: { start: number; end?: number }) {
@@ -57,31 +58,31 @@ export function RunControls({ visible, title, bosses, loot, slug, ru, total, ind
       if (remaining.length) next(remaining.find(i => i > index) ?? remaining[0]);
     }
   }
-  const screen = expanded ? (ru ? "Свернуть" : "Exit full screen") : (ru ? "На весь экран" : "Full screen");
+  const screen = expanded ? (dungeonText(ru).exitFullScreen) : (dungeonText(ru).fullScreen);
   return <div className={styles.bar}>
     <dialog id="run-summary" ref={summary} className={styles.modal} aria-labelledby="run-title">
       <div className={styles.result}>
         <span aria-hidden />
-        <small>{ru ? "Подземелье пройдено" : "Dungeon complete"}</small>
+        <small>{dungeonText(ru).dungeonComplete}</small>
         <h2 id="run-title">{title}</h2>
-        {!!history.length && <small>{ru ? "Личный рекорд" : "Personal best"} · {duration(bestTime(history))}</small>}
-        <strong>{ru ? "Пулы" : "Pulls"} · {total}　{ru ? "Бои с боссами" : "Boss encounters"} · {bosses}</strong>
+        {!!history.length && <small>{dungeonText(ru).personalBest} · {duration(bestTime(history))}</small>}
+        <strong>{dungeonText(ru).pulls} · {total}　{dungeonText(ru).bossEncounters} · {bosses}</strong>
         {run.started && run.finished && <Elapsed start={run.started} end={run.finished} />}
-        <p>{ru ? "В коллекции подземелья" : "In your dungeon collection"} · {earned.length} / {loot.length}</p>
+        <p>{dungeonText(ru).inYourDungeonCollection} · {earned.length} / {loot.length}</p>
         {!!earned.length && <ul>{earned.map(item => <li key={item.id}>{item.name}</li>)}</ul>}
-        <AtlasButton onClick={() => summary.current?.close()}>{ru ? "Закрыть" : "Close"}</AtlasButton>
+        <AtlasButton onClick={() => summary.current?.close()}>{dungeonText(ru).close}</AtlasButton>
       </div>
     </dialog>
     <div className={styles.track}>
-      <strong aria-live="polite">{done.length === total ? (ru ? "Пройдено" : "Complete") : (ru ? "Пулы" : "Pulls")} {done.length} / {total}</strong>
+      <strong aria-live="polite">{done.length === total ? (dungeonText(ru).complete) : (dungeonText(ru).pulls)} {done.length} / {total}</strong>
       {run.started && <Elapsed start={run.started} end={run.finished} />}
-      <progress aria-label={ru ? "Прогресс" : "Progress"} max={total} value={done.length} />
+      <progress aria-label={dungeonText(ru).progress} max={total} value={done.length} />
     </div>
     <AtlasButton size="sm" disabled={index < 0} icon={<Check />} aria-pressed={marked} onClick={toggle}>
-      {marked ? (ru ? "Снять отметку" : "Undo clear") : (ru ? "Пул пройден" : "Clear pull")}
+      {marked ? (dungeonText(ru).undoClear) : (dungeonText(ru).clearPull)}
     </AtlasButton>
-    {run.started && <AtlasButton size="sm" variant="ghost" aria-label={ru ? "Сбросить" : "Reset run"} title={ru ? "Сбросить" : "Reset run"} onClick={() => {
-      if (window.confirm(ru ? "Сбросить таймер и все отметки этого подземелья?" : "Reset this dungeon’s timer and cleared pulls?")) { save({ done: [], history: historyOf(run) }); next(visible[0]); }
+    {run.started && <AtlasButton size="sm" variant="ghost" aria-label={dungeonText(ru).resetRun} title={dungeonText(ru).resetRun} onClick={() => {
+      if (window.confirm(dungeonText(ru).resetConfirmation)) { save({ done: [], history: historyOf(run) }); next(visible[0]); }
     }}><RotateCcw size={16} /></AtlasButton>}
     <AtlasButton size="sm" aria-label={screen} title={screen} onClick={expand}>{expanded ? <Minimize2 /> : <Maximize2 />}</AtlasButton>
   </div>;
@@ -91,8 +92,8 @@ export function RunProgress({ slug, ru, total }: { slug: string; ru: boolean; to
   const [run] = useRun(slug);
   if (!run.started) return null;
   return <div className={styles.bar}>
-    <strong>{run.finished ? (ru ? "Подземелье пройдено" : "Dungeon complete") : (ru ? "Пройдено пулов" : "Pulls cleared")} · {run.done.length} / {total}</strong>
+    <strong>{run.finished ? (dungeonText(ru).dungeonComplete) : (dungeonText(ru).pullsCleared)} · {run.done.length} / {total}</strong>
     <Elapsed start={run.started} end={run.finished} />
-    <small>{ru ? "Сохранено в этом браузере" : "Saved in this browser"}</small>
+    <small>{dungeonText(ru).savedInThisBrowser}</small>
   </div>;
 }

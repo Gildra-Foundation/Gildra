@@ -1,3 +1,4 @@
+import { dungeonText } from "./dungeonCopy";
 import stories from "./dungeonStories.json";
 import { PartyRole } from "./PartyRole";
 import { partySize } from "./instanceFacts";
@@ -25,25 +26,25 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
   const dangers = advice.filter(m => /interrupt|cleanse|dispel|purge|remove the curse/i.test(m.response.en));
   const threat = (dangers.length ? dangers : advice).slice(0, 2);
   const fire = advice.some(m => /fire damage|fire nova|fireball|flame breath/i.test(m.name));
-  return <ForeverPanel as="section" id="prepare" className={styles.prepare} title={ru ? "Перед походом" : "Before the run"} headingLevel={2}>
+  return <ForeverPanel as="section" id="prepare" className={styles.prepare} title={dungeonText(ru).beforeTheRun} headingLevel={2}>
     <PartyRole lang={lang} />
     <details className={styles.story}>
-      <summary>{ru ? "История подземелья" : "Dungeon history"}</summary>
+      <summary>{dungeonText(ru).dungeonHistory}</summary>
       <p>{stories[slug as keyof typeof stories][lang]}</p>
     </details>
     <div className={styles.columns}>
-      <div><h3><Backpack />{ru ? "Вход и припасы" : "Access and supplies"}</h3>
+      <div><h3><Backpack />{dungeonText(ru).accessAndSupplies}</h3>
         <p>{guide.entrance[lang]}</p>
         {access[slug] && <p>{access[slug][ru ? 1 : 0]}</p>}
         {guide.preparation?.map(note => <p key={note.en}>{note[lang]}</p>)}
-        <p>{fire ? (ru ? "Против огненных атак пригодится зелье защиты от огня." : "Consider a Fire Protection Potion against fire attacks.") : (ru ? "Возьмите лечебные зелья, бинты и воду для восстановления маны." : "Pack healing potions, bandages and water for mana breaks.")}</p>
+        <p>{fire ? (dungeonText(ru).fireSupplies) : (dungeonText(ru).generalSupplies)}</p>
       </div>
-      <div><h3><Shield />{ru ? "Группа и угрозы" : "Party and threats"}</h3>
-        <p>{partySize(slug) === "5" ? (ru ? "Танк, лекарь и три бойца" : "One tank, one healer and three damage dealers")
-          : (ru ? "От 5 до 10 игроков. На каждую пятёрку возьмите танка, лекаря и трёх бойцов." : "5 to 10 players. Plan for a tank, healer and three damage dealers per group of five.")}{entry.time && ` · ≈ ${entry.time} ${ru ? "мин" : "min"}`}</p>
+      <div><h3><Shield />{dungeonText(ru).partyAndThreats}</h3>
+        <p>{partySize(slug) === "5" ? (dungeonText(ru).partyOfFive)
+          : (dungeonText(ru).largeParty)}{entry.time && ` · ≈ ${entry.time} ${dungeonText(ru).minutesSuffix}`}</p>
         {threat.map(m => <p key={m.boss + m.name}><strong>{m.boss} · {m.nameRu && ru ? m.nameRu : instanceName(m.name, lang)}</strong><br />{m.response[lang]}</p>)}
       </div>
-      <div><h3><BookOpen />{ru ? "Задания" : "Quests"}</h3>
+      <div><h3><BookOpen />{dungeonText(ru).quests}</h3>
         {entry.quests.map(q => <a key={q.url} target="_blank" rel="noreferrer" href={q.url}>{q[lang]} ↗</a>)}
       </div>
     </div>

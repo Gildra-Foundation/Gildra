@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";
@@ -30,13 +31,13 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
   ].filter(Boolean);
   return <>
     {!!unknown.length && <small className={styles.note}>
-      {ru ? "Нет подтверждённых данных" : "No verified data"} · {unknown.join(", ")}
+      {dungeonText(ru).noVerifiedData} · {unknown.join(", ")}
     </small>}
     {person.baseline && <small className={styles.note}>
       <a target="_blank" rel="noreferrer" href={`https://foreverdungeons.com/dungeons/${person.baseline}/`}>
-        {ru ? "Архивные данные" : "Historical data"} ↗
+        {dungeonText(ru).historicalData} ↗
       </a> · {person.historical?.map(key => fields[key]).join(", ")}.
-      {" "}{ru ? "Для текущей версии нет подтверждённых данных." : "No verified data for the current version."}
+      {" "}{dungeonText(ru).currentVersionUnverified}
     </small>}
   </>;
 }
@@ -48,15 +49,15 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
   return <>
   <DungeonThreats name={name} lang={lang} />
   <details className={styles.facts}>
-    <summary>{ru ? "Характеристики и умения" : "Stats and abilities"}</summary>
+    <summary>{dungeonText(ru).statsAndAbilities}</summary>
     {people.map(p => <div key={p.url}>
       <a target="_blank" rel="noreferrer" href={`https://azeroth.wiki/forever/creatures/${p.url}`}>{instanceName(p.unit, lang)} ↗</a>
       <div>{[
         p.type && p.type !== "Unspecified" && (ru ? types[p.type] : p.type),
-        p.level && (ru ? "Ур. " : "Lvl ") + p.level,
+        p.level && (dungeonText(ru).levelPrefix) + p.level,
         p.hp && (ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
         p.mana && (ru ? "Мана " + p.mana.replaceAll(",", " ") : "Mana " + p.mana),
-        p.armor != null && (ru ? "Броня " : "Armor ") + p.armor.toLocaleString(lang),
+        p.armor != null && (dungeonText(ru).armor) + p.armor.toLocaleString(lang),
       ].filter(Boolean).join(" · ")}</div>
       <MissingFacts person={p} ru={ru} />
       {p.skills.map(s => <details key={s.id}>
@@ -73,13 +74,13 @@ export function Roster({ value, children }: { value: Records; children: React.Re
 
 function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
   const ru = lang === "ru";
-  const seconds = (ms: number) => (ms / 1000).toLocaleString(lang) + (ru ? " с" : " s");
+  const seconds = (ms: number) => (ms / 1000).toLocaleString(lang) + (dungeonText(ru).secondsSuffix);
   return <span className={styles.cast}>
-    {spell.description?.[lang] || (ru ? "Эффект · нет подтверждённых данных" : "Effect · no verified data")}
+    {spell.description?.[lang] || (dungeonText(ru).effectNoVerifiedData)}
     <small>{[
-      spell.range && spell.range + (ru ? " ярд." : " yd"),
-      spell.castTime === 0 ? (ru ? "Мгновенно" : "Instant") : spell.castTime && spell.castTime > 0 && (ru ? "Время применения " : "Cast time ") + seconds(spell.castTime),
-      !!spell.cooldown && (ru ? "Восстановление " : "Cooldown ") + seconds(spell.cooldown),
+      spell.range && spell.range + (dungeonText(ru).yardsSuffix),
+      spell.castTime === 0 ? (dungeonText(ru).instant) : spell.castTime && spell.castTime > 0 && (dungeonText(ru).castTime) + seconds(spell.castTime),
+      !!spell.cooldown && (dungeonText(ru).cooldown) + seconds(spell.cooldown),
     ].filter(Boolean).join(" · ")}</small>
   </span>;
 }

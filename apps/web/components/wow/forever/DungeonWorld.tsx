@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { ZoneTiles } from "./ZoneTiles";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -37,13 +38,13 @@ export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: L
   });
   const pins = positionPins(points, size.width, size.height, 17, 0);
   return <details className={css.history} open={open} onToggle={e => show(e.currentTarget.open)}>
-    <summary><Map size={17} /> {ru ? "Карта мира" : "World map"}</summary>
+    <summary><Map size={17} /> {dungeonText(ru).worldMap}</summary>
     {open && <div className={css.world}>
       <div>
-        <AtlasSegmented aria-label={ru ? "Материк" : "Continent"} size="sm" value={String(continent)}
+        <AtlasSegmented aria-label={dungeonText(ru).continent} size="sm" value={String(continent)}
           onValueChange={id => select(rows.find(d => coords(d.slug)[0] === Number(id))!.slug)}
           options={[12,13].filter(id => rows.some(d => coords(d.slug)[0] === id)).map(id => ({
-            value: String(id), label: id === 12 ? (ru ? "Калимдор" : "Kalimdor") : (ru ? "Восточные королевства" : "Eastern Kingdoms"),
+            value: String(id), label: id === 12 ? (dungeonText(ru).kalimdor) : (dungeonText(ru).easternKingdoms),
           }))} />
         <div className={css.continent} ref={ref}>
           <div className={css.tiles}>{<ZoneTiles key={base} base={base} ru={ru} />}</div>
@@ -55,9 +56,9 @@ export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: L
       <div className={css.key}>
         <Link prefetch={false} href={p(lang, "/wow/forever/dungeons/" + active.slug)}>{active.name} →</Link>
         <small>{active.location} · {active.min}–{active.max}</small>
-        {active.slug === "kroldok-stronghold" && <small>{ru ? "Положение Ривергледса на материке приблизительное." : "Riverglades is approximate on this continent map."}</small>}
+        {active.slug === "kroldok-stronghold" && <small>{dungeonText(ru).rivergladesNote}</small>}
         <EntranceMap key={active.slug} slug={active.slug} lang={lang} />
-        <nav aria-label={ru ? "Входы" : "Entrances"}>
+        <nav aria-label={dungeonText(ru).entrances}>
           {visible.map((d,i) => <button key={d.slug} type="button" aria-pressed={d === active} onClick={() => select(d.slug)}>{i+1}. {d.name}</button>)}
         </nav>
       </div>

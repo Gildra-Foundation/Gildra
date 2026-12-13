@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { useEffect, useRef, useState } from "react";
 import { Minus, Pause, Play, Plus, RotateCcw, RotateCw, Scan } from "lucide-react";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
@@ -103,7 +104,7 @@ export default function DungeonModelStage({ display, lang, label, portrait, load
     }
     wakeViewerLoop(viewer.current);
   }
-  const motion = paused ? (ru ? "Продолжить" : "Play") : (ru ? "Пауза" : "Pause");
+  const motion = paused ? (dungeonText(ru).play) : (dungeonText(ru).pause);
   return <>
     <div ref={host} className={styles.host} aria-label={label} role="img" data-viewer={status} />
     {status === "ready" && <div className={styles.controls}>
@@ -112,26 +113,26 @@ export default function DungeonModelStage({ display, lang, label, portrait, load
           aria-pressed={name === pose}>{animationLabel(name, lang)}</button>)}
       </div>
       <div className={styles.row}>
-        <select aria-label={ru ? "Все анимации" : "All animations"} value={pose} onChange={event => play(event.target.value)}>
+        <select aria-label={dungeonText(ru).allAnimations} value={pose} onChange={event => play(event.target.value)}>
           {animations.map(name => <option value={name} key={name}>{animationLabel(name, lang)}</option>)}
         </select>
         <button type="button" title={motion} aria-label={motion} onClick={() => {
           pauseViewer(viewer.current, !paused); pause(!paused);
         }}>{paused ? <Play /> : <Pause />}</button>
         <div className={styles.camera}>
-          <button type="button" aria-label={ru ? "Влево" : "Rotate left"} onClick={() => camera(-Math.PI / 6)}><RotateCcw /></button>
-          <button type="button" aria-label={ru ? "Отдалить" : "Zoom out"} onClick={() => camera(0, 1.2)}><Minus /></button>
-          <button type="button" aria-label={ru ? "Сбросить камеру" : "Reset camera"} onClick={() => camera(0)}><Scan /></button>
-          <button type="button" aria-label={ru ? "Приблизить" : "Zoom in"} onClick={() => camera(0, 1 / 1.2)}><Plus /></button>
-          <button type="button" aria-label={ru ? "Вправо" : "Rotate right"} onClick={() => camera(Math.PI / 6)}><RotateCw /></button>
+          <button type="button" aria-label={dungeonText(ru).rotateLeft} onClick={() => camera(-Math.PI / 6)}><RotateCcw /></button>
+          <button type="button" aria-label={dungeonText(ru).zoomOut} onClick={() => camera(0, 1.2)}><Minus /></button>
+          <button type="button" aria-label={dungeonText(ru).resetCamera} onClick={() => camera(0)}><Scan /></button>
+          <button type="button" aria-label={dungeonText(ru).zoomIn} onClick={() => camera(0, 1 / 1.2)}><Plus /></button>
+          <button type="button" aria-label={dungeonText(ru).rotateRight} onClick={() => camera(Math.PI / 6)}><RotateCw /></button>
         </div>
       </div>
     </div>}
     {(status === "unsupported" || status === "error") && <div className={styles.loading} role="status">
       <DungeonPortrait src={portrait} size={112} shape="circle" />
-      {status === "unsupported" ? (ru ? "Для 3D нужен WebGL" : "3D requires WebGL") : <>
-        {ru ? "Модель недоступна" : "Model unavailable"}
-        <button type="button" onClick={() => { setStatus("loading"); loaded(false); retry(n => n + 1); }}>{ru ? "Повторить" : "Retry"}</button>
+      {status === "unsupported" ? (dungeonText(ru).requiresWebGL) : <>
+        {dungeonText(ru).modelUnavailable}
+        <button type="button" onClick={() => { setStatus("loading"); loaded(false); retry(n => n + 1); }}>{dungeonText(ru).retry}</button>
       </>}
     </div>}
   </>;

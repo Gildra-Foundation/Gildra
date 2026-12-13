@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { useEffect, useRef, useState } from "react";
 import { Box, Maximize2, Minimize2, X } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -33,7 +34,7 @@ function ModelDialog({ name, label, portrait, lang, close }: Props & { close: ()
   const [expanded, expand] = useState(false);
   const [variant, choose] = useState(0);
   const [ready, loaded] = useState(false);
-  const size = expanded ? (ru ? "Свернуть" : "Restore") : (ru ? "На весь экран" : "Full screen");
+  const size = expanded ? (dungeonText(ru).restore) : (dungeonText(ru).fullScreen);
   useEffect(() => {
     const node = dialog.current!;
     const previous = document.body.style.overflow;
@@ -48,21 +49,21 @@ function ModelDialog({ name, label, portrait, lang, close }: Props & { close: ()
       <header className={styles.heading}>
         <DungeonPortrait src={portrait} size={44} shape="circle" />
         <div><h3>{label}</h3>
-          <small>{model && "reference" in model ? (ru ? "Похожий облик · Classic" : "Similar appearance · Classic") : "WoW Classic"}</small>
+          <small>{model && "reference" in model ? (dungeonText(ru).similarAppearanceClassic) : "WoW Classic"}</small>
         </div>
         <button type="button" title={size} aria-label={size} onClick={() => expand(!expanded)}>
           {expanded ? <Minimize2 /> : <Maximize2 />}
         </button>
-        <button type="button" aria-label={ru ? "Вернуться к портрету" : "Back to portrait"} onClick={close}>2D <X /></button>
+        <button type="button" aria-label={dungeonText(ru).backToPortrait} onClick={close}>2D <X /></button>
       </header>
       {model?.displays.length > 1 && <div className={styles.variants}>
         {model.displays.map((id, i) => <button key={id} type="button" aria-pressed={i === variant}
-          onClick={() => { if (i !== variant) { loaded(false); choose(i); } }}>{ru ? "Облик" : "Model"} {i + 1}</button>)}
+          onClick={() => { if (i !== variant) { loaded(false); choose(i); } }}>{dungeonText(ru).model} {i + 1}</button>)}
       </div>}
       <div className={styles.stage}>
         {!ready && <div className={styles.loading} role="status">
           <DungeonPortrait src={portrait} size={112} shape="circle" />
-          <span>{ru ? "Загрузка модели…" : "Loading model…"}</span>
+          <span>{dungeonText(ru).loadingModel}</span>
         </div>}
         <Stage key={variant} display={model.displays[variant]} lang={lang} label={label} loaded={loaded} portrait={portrait} />
       </div>

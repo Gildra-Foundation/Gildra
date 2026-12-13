@@ -1,3 +1,4 @@
+import { dungeonCopy } from "./dungeonCopy";
 import { flag } from "./map/layers";
 import intel from "./dungeonIntel.json";
 import { Roster, type Records } from "./DungeonIntel";
@@ -79,7 +80,7 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
       { href: "#bosses", label: chapter("bosses", t.encounters) },
       ...(guide.trash?.length ? [{ href: "#enemies", label: chapter("enemies", c.enemies) }] : []),
       ...(hasInstanceLoot(slug) ? [{ href: "#loot", label: chapter("loot", c.loot) }] : []),
-      { href: "#next", label: chapter("next", lang === "ru" ? "Дальше" : "Next") },
+      { href: "#next", label: chapter("next", dungeonCopy[lang].next) },
     ]} />
     <DungeonPreparation slug={slug} guide={guide} lang={lang} />
     <AtlasSection id="map" title={chapter("map", c.map)}>

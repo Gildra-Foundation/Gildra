@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { UnitFacts, AbilityTip } from "./DungeonIntel";
 import type { LootItem } from "./InstanceLootTable";
 import { RecordTooltip } from "./library/RecordTooltip";
@@ -86,8 +87,8 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                     event.preventDefault();
                     navigateDungeon(event.currentTarget.hash, page.floor);
                     document.getElementById("map")?.scrollIntoView();
-                  }}>{ru ? "На карте · пул" : "Show on map · pull"} {page.pull} ↑</a> :
-                    <a href="#map">{ru ? "Обзор подземелья" : "Dungeon overview"} ↑</a>}
+                  }}>{dungeonText(ru).showOnMapPull} {page.pull} ↑</a> :
+                    <a href="#map">{dungeonText(ru).dungeonOverview} ↑</a>}
                 </div>
                 {!!preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
                 <UnitFacts name={boss.name} lang={lang} />
@@ -106,12 +107,12 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                 {!!page.drops.length && <h4>{t.loot}</h4>}
                 {page.drops.map(drop => <AtlasTooltip key={drop.id} content={drop.record
                   ? <RecordTooltip record={drop.record} lang={lang} />
-                  : <span>{drop.name[lang]} · {ru ? "Уровень предмета" : "Item level"} {drop.itemLevel}</span>}>
+                  : <span>{drop.name[lang]} · {dungeonText(ru).itemLevel} {drop.itemLevel}</span>}>
                   <a href={drop.url} {...(drop.external ? { target: "_blank", rel: "noreferrer" } : {})}>
                     <AbilityIcon src={drop.icon} />{drop.name[lang]}{drop.rate && ` · ${drop.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%`}
                   </a>
                 </AtlasTooltip>)}
-                <a href="#loot">{ru ? "Вся добыча подземелья" : "All dungeon loot"} ↓</a>
+                <a href="#loot">{dungeonText(ru).allDungeonLoot} ↓</a>
               </div>
             </div>
           </details>

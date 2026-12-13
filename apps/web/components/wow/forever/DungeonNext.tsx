@@ -1,3 +1,4 @@
+import { dungeonText } from "./dungeonCopy";
 import { chapter } from "./ChapterTitle";
 import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
@@ -13,7 +14,7 @@ export function DungeonNext({ slug, total, lang }: { slug: string; total: number
   const peers = allDungeons.filter(d => d !== here && d !== next).sort((a, b) => distance(a) - distance(b));
   const picks = next ? [next, ...peers.slice(0, 2)] : peers.slice(0, 3);
   const ru = lang === "ru";
-  const title = ru ? "Куда дальше" : "Where to go next";
+  const title = dungeonText(ru).whereToGoNext;
   return <AtlasSection id="next" title={chapter("next", title)}>
     <RunProgress slug={slug} ru={ru} total={total} />
     <ForeverArtGrid label={title} min={240} fit>
@@ -21,7 +22,7 @@ export function DungeonNext({ slug, total, lang }: { slug: string; total: number
         const d = dungeonFacts(dungeon, lang);
         return <ForeverArtCard key={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)}
           instance={d.slug} art={instanceArt(d.slug)!.src} artPosition={instanceDoorPosition(d.slug)}
-          title={d.name} note={dungeon === next ? (ru ? "Следующее по уровню" : "Next level range") : d.location}
+          title={d.name} note={dungeon === next ? (dungeonText(ru).nextLevelRange) : d.location}
           badge={`${d.min}–${d.max}`} ratio="16 / 9" sizes="(max-width: 700px) 90vw, 420px" />;
       })}
     </ForeverArtGrid>
