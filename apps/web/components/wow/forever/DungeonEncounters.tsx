@@ -108,7 +108,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                   ? <RecordTooltip record={drop.record} lang={lang} />
                   : <span>{drop.name[lang]} · {ru ? "Уровень предмета" : "Item level"} {drop.itemLevel}</span>}>
                   <a href={drop.url} {...(drop.external ? { target: "_blank", rel: "noreferrer" } : {})}>
-                    <AbilityIcon src={drop.icon} />{drop.name[lang]}{drop.rate && ` · ${Number(drop.rate.percent.toFixed(2))}%`}
+                    <AbilityIcon src={drop.icon} />{drop.name[lang]}{drop.rate && ` · ${drop.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%`}
                   </a>
                 </AtlasTooltip>)}
                 <a href="#loot">{ru ? "Вся добыча подземелья" : "All dungeon loot"} ↓</a>
