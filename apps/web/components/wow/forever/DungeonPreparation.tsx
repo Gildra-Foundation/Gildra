@@ -1,3 +1,4 @@
+import stories from "./dungeonStories.json";
 import { PartyRole } from "./PartyRole";
 import { partySize } from "./instanceFacts";
 import { Backpack, BookOpen, Shield } from "lucide-react";
@@ -26,6 +27,10 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
   const fire = advice.some(m => /fire damage|fire nova|fireball|flame breath/i.test(m.name));
   return <ForeverPanel as="section" id="prepare" className={styles.prepare} title={ru ? "Перед походом" : "Before the run"} headingLevel={2}>
     <PartyRole lang={lang} />
+    <details className={styles.story}>
+      <summary>{ru ? "История подземелья" : "Dungeon history"}</summary>
+      <p>{stories[slug as keyof typeof stories][lang]}</p>
+    </details>
     <div className={styles.columns}>
       <div><h3><Backpack />{ru ? "Вход и припасы" : "Access and supplies"}</h3>
         <p>{guide.entrance[lang]}</p>
