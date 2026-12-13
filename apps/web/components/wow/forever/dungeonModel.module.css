@@ -72,3 +72,13 @@ button.launch { flex: none; min-height: 32px; padding: 4px 8px; color: var(--met
 }
 .host canvas { filter: drop-shadow(0 8px 7px #0009); }
 @media (max-width: 500px) { .host::before { inset-block: 74% 13%; } }
+@media (pointer: coarse) {
+  button.launch, .dialog :is(button, select) { min-height: 42px; min-width: 42px; }
+  .camera { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 600px) {
+  .dialog { overflow-y: auto; overscroll-behavior: contain; }
+  .shell { height: auto; min-height: 100%; }
+  .stage { min-height: 380px; }
+  .row select { flex-basis: 65%; }
+}

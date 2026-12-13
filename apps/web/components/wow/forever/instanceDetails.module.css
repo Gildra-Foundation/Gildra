@@ -35,16 +35,16 @@
 .star[aria-pressed=true], .star:hover, .rate { color: var(--metal); }
 @media (max-width: 540px) {
   .tools > * { width: 100%; min-width: 0; white-space: normal; }
-  .loot.loot tbody td:first-of-type { margin-inline-start: calc(36px + var(--atlas-space-2)); }
+  .loot.loot tbody td:first-of-type { margin-inline-start: 46px; }
   .loot.loot tbody td { overflow-wrap: anywhere; }
 }
 .collected { flex: none; display: grid; place-items: center; padding: 0; width: 30px; height: 30px; border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); cursor: pointer; color: var(--atlas-text-muted); background: var(--atlas-bg); }
 .collected[aria-pressed=true] { border-color: var(--metal); color: var(--metal); background: var(--atlas-accent-wash); }
 .collected[aria-pressed=false]:not(:hover) svg { opacity: .24; }
 @media (max-width: 540px) {
-  .choice { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 2px 6px; }
+  .choice { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 6px; }
   .choice > :last-child { grid-column: 2; grid-row: 1 / 3; }
-  .choice .star { width: 30px; height: 30px; }
+  .choice :is(.star, .collected) { width: 40px; height: 40px; }
 }
 .unavailable { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); white-space: normal; }
 @media (min-width: 761px) {
