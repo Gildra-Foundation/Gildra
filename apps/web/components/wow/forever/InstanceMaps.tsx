@@ -18,8 +18,8 @@ const palette = ["#ffcf78", "#71dfd6", "#c5a1ff", "#ff947b", "#9edd84", "#8dbfff
 const accent = (i: number) => ({ "--pull": palette[i % palette.length] } as CSSProperties);
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
-export function InstanceMaps({ maps, stops, lang, name }: {
-  maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
+export function InstanceMaps({ maps, stops, lang, name, credit }: {
+  credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
 }) {
   const url = useDungeonLocation();
   const location = readDungeonLocation(url);
@@ -81,6 +81,7 @@ export function InstanceMaps({ maps, stops, lang, name }: {
         {maps.length === 1 ? content(maps[0], 0) : <AtlasTabs label={t.map} value={String(floor)}
           onChange={id => navigateDungeon(`#map-floor-${id}`, Number(id))}
           tabs={maps.map((map, i) => ({ id: String(i + 1), label: floorName(map, i), content: content(map, i) }))} />}
+        {credit && <small><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></small>}
       </div>
       <aside className={styles.panel} data-testid="pull-selected-panel" style={accent(Math.max(0, index))}>
         <header className={styles.head}>

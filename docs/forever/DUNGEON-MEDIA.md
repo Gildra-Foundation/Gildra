@@ -19,3 +19,7 @@ The Classic layer samples dangerous enemies near the route in the 19 returning d
 Guide groups use the area of a documented fight or approach. The Hall bridge is a staging point on the route before Durgen. Portrait offsets are for readability. Pull numbers refer to the displayed itinerary, while encounter links keep the guide's original boss numbering.
 
 The marked Classic sample excludes neutral scarabs from the pull sequence. [Scarab](https://keldurn.com/en/classic/db/npc/7269-scarab) is a warning in Theka’s fight. [Sandfury Shadowhunter](https://www.wowhead.com/classic/npc=7246/sandfury-shadowhunter) can cast Hex. The Brinescale Priestess uses a healing symbol. See Method's [Drowned City](https://www.method.gg/wow-forever/dungeons/the-drowned-city), [Blackmaw Hold](https://www.method.gg/wow-forever/dungeons/blackmaw-hold) and [Alcaz Prison](https://www.method.gg/wow-forever/dungeons/alcaz-prison) for the additional enemy tactics.
+
+## Illustrated Forever floors
+
+The nine Forever additions use original 3000 × 2000 JPEGs from [Santiago Reyes](https://sreyesmaps.com/galeria). Keep the signatures and the per-map links from the credit field. See [the author's usage terms](https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever). Dalaran starts in the sewers. Pins use percentages of the illustrated floor. The old minimap polylines do not apply to these projections. Locations for Alcaz, Blackmaw, Krol'dok, Shaper's Terrace and The Drowned City are approximate room references.
