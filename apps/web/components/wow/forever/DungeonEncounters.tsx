@@ -4,6 +4,7 @@ import { ChevronDown, Skull } from "lucide-react";
 import { WOW_UI_TEXTURES } from "@/lib/games/wow/assets";
 import type { Lang } from "@/lib/i18n-paths";
 import type { DungeonGuide } from "./dungeonGuides";
+import { abilityImage } from "./dungeonMedia";
 import { revealEncounter } from "./DungeonRoute";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { bossName } from "./encounterNames";
@@ -66,10 +67,10 @@ export function DungeonEncounters({ bosses, lang }: { bosses: Boss[]; lang: Lang
               {!!boss.preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{boss.preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
               {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
                 <dt className={styles.spell}>
-                  {mechanic.icon && <span className={foreverPanelStyles.iconFrame} style={spellFrame}>
+                  {mechanic.name.split(" · ").map((name, i) => <span key={name} className={foreverPanelStyles.iconFrame} style={spellFrame}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={mechanic.icon} width={36} height={36} alt="" loading="lazy" />
-                  </span>}
+                    <img src={(!i && mechanic.icon) || abilityImage(name)} title={name} width={36} height={36} alt="" loading="lazy" />
+                  </span>)}
                   <span>{mechanicName(mechanic, lang)}{mechanic.audience && <span className={styles.audience}>{mechanic.audience[lang]}</span>}</span>
                 </dt>
                 <dd>{mechanic.response[lang]}</dd>
