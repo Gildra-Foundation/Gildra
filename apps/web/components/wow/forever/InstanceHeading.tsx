@@ -6,7 +6,7 @@ import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverHero } from "./shared";
 import { hallGuideCopy } from "./hallGuideCopy";
 import type { ForeverDungeon } from "./instanceData";
-import { dungeonFacts } from "./instanceFacts";
+import { dungeonFacts, partySize } from "./instanceFacts";
 import entries from "./dungeonEntry.json";
 import styles from "./dungeonGuide.module.css";
 
@@ -22,7 +22,7 @@ export function InstanceHeading({ lang, dungeon, floors }: { floors: number[]; l
       <AtlasStats className={styles.headingFacts} items={[
         { value: `${dungeon.min}–${dungeon.max}`, label: t.level },
         { value: String(facts.bosses), label: t.encounters },
-        { value: ["blackrock-spire", "kroldok-stronghold"].includes(dungeon.slug) ? "5–10" : "5", label: t.players },
+        { value: partySize(dungeon.slug), label: t.players },
       ]} />
       <div className={styles.links}>
         <StartRun floors={floors} slug={dungeon.slug} ru={ru} />

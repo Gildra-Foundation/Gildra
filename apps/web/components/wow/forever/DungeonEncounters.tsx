@@ -57,6 +57,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
       {bosses.map((boss, index) => {
         const roles = bossRoles(boss);
         const page = journal[index];
+        const preparation = boss.preparation?.filter(note => note[lang] !== page.context);
         const head = <>
           <span className={`${foreverPanelStyles.iconFrame} ${styles.portrait}`} style={portraitFrame}>
             {boss.portrait ? <DungeonPortrait src={boss.portrait} size={80} shape="framed" /> : <Skull aria-hidden="true" />}
@@ -84,7 +85,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                   }}>{ru ? "На карте · пул" : "Show on map · pull"} {page.pull} ↑</a> :
                     <a href="#map">{ru ? "Обзор подземелья" : "Dungeon overview"} ↑</a>}
                 </div>
-                {!!boss.preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{boss.preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
+                {!!preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
                 {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
                   <dt className={styles.spell}>
                     {mechanic.name.split(" · ").map((name, i) =>
