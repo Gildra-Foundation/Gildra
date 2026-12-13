@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/i18n-paths";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { ForeverFrame } from "./ForeverFrame";
 import { ForeverPanel } from "./shared";
+import { instanceName } from "./instanceLocalization";
 import { instanceArt } from "./instanceArt";
 import { InstanceMaps } from "./InstanceMaps";
 import { DungeonEncounters } from "./DungeonEncounters";
@@ -33,7 +34,7 @@ export function HallGuide({ lang }: { lang: Lang }) {
       { href: "#enemies", label: c.enemies },
       ...(hasInstanceLoot("hall-of-thanes") ? [{ href: "#loot", label: c.loot }] : []),
     ]} />
-    <AtlasSection id="map" title={t.map}><ForeverPanel><InstanceMaps {...route} lang={lang} name={hall.name} /></ForeverPanel></AtlasSection>
+    <AtlasSection id="map" title={t.map}><ForeverPanel><InstanceMaps {...route} lang={lang} name={instanceName(hall.name, lang)} /></ForeverPanel></AtlasSection>
     {pulls && <AtlasSection id="pulls" title={c.pulls}>
       <ForeverPanel><DungeonPulls pulls={pulls} lang={lang} /></ForeverPanel>
     </AtlasSection>}

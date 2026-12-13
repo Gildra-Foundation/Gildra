@@ -268,7 +268,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     ],
     "entrance": {
       "en": "The sewer approach is outside the northwestern gate. Bring the Tome of Dalaran for Lyn the Ignored.",
-      "ru": "Проход в канализацию находится снаружи у северо-западных ворот. Для Lyn the Ignored возьмите Tome of Dalaran."
+      "ru": "Вход в канализацию находится с внешней стороны северо-западных ворот. Для призыва Лин возьмите «Том Даларана»."
     },
     "map": "/images/wow/forever/city-of-dalaran/2.webp",
     "bosses": [
@@ -499,7 +499,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
   "the-drowned-city": {
     "entrance": {
       "en": "Dive into the Sunken Hollow beneath the Vile Reef in Stranglethorn Vale.",
-      "ru": "Ныряйте в Sunken Hollow под Vile Reef в Тернистой долине."
+      "ru": "В Тернистой долине нырните под Коварный риф и плывите в затопленную впадину."
     },
     "map": "/images/wow/forever/the-drowned-city/1.jpg",
     "bosses": [
@@ -692,7 +692,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
   "kroldok-stronghold": {
     "entrance": {
       "en": "An ogre stronghold in Riverglades.",
-      "ru": "Крепость огров в Riverglades."
+      "ru": "Крепость огров в Ривергледсе."
     },
     "map": "/images/wow/forever/kroldok-stronghold/1.jpg",
     "bosses": [
