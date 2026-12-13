@@ -25,6 +25,7 @@ for (const slug of Object.keys(routes)) {
     const units = [...roster[0], ...guide.bosses.map(b => b.name), ...(guide.trash ?? []).map(t => t.name),
       ...(dungeonPulls[slug] ?? []).flatMap(p => p.enemies)];
     for (const raw of new Set(units)) {
+      if (raw === "Warpwood Pod") continue; // Environmental object, not a creature.
       const row = models[raw.replace(/^\d+ × /, "") as keyof typeof models];
       assert.ok(row?.displays.length && row.displays.every(id => Number.isInteger(id) && id > 0), raw);
     }
