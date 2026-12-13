@@ -1,0 +1,188 @@
+{
+  "razorfen-downs": {
+    "src": "/images/wow/forever/scenes/razorfen-downs.webp",
+    "width": 1024,
+    "height": 503,
+    "position": "76% 50%"
+  },
+  "razorfen-kraul": {
+    "src": "/images/wow/forever/scenes/razorfen-kraul.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "74% 50%"
+  },
+  "wailing-caverns": {
+    "src": "/images/wow/forever/scenes/wailing-caverns.webp",
+    "width": 1024,
+    "height": 505,
+    "position": "73% 50%"
+  },
+  "blackmaw-hold": {
+    "src": "/images/wow/forever/scenes/blackmaw-hold.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "80% 50%"
+  },
+  "shapers-terrace": {
+    "src": "/images/wow/forever/scenes/shapers-terrace.webp",
+    "width": 1024,
+    "height": 503,
+    "position": "76% 50%"
+  },
+  "ruins-of-lordaeron": {
+    "src": "/images/wow/forever/scenes/ruins-of-lordaeron.webp",
+    "width": 1024,
+    "height": 505,
+    "position": "73% 50%"
+  },
+  "hall-of-thanes": {
+    "src": "/images/wow/forever/scenes/hall-of-thanes.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "67% 50%"
+  },
+  "excavation-site": {
+    "src": "/images/wow/forever/scenes/excavation-site.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "74% 50%"
+  },
+  "city-of-dalaran": {
+    "src": "/images/wow/forever/scenes/city-of-dalaran.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "73% 50%"
+  },
+  "blackrock-depths": {
+    "src": "/images/wow/forever/scenes/blackrock-depths.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "67% 50%"
+  },
+  "blackrock-spire": {
+    "src": "/images/wow/forever/scenes/blackrock-spire.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "71% 50%"
+  },
+  "ragefire-chasm": {
+    "src": "/images/wow/forever/scenes/ragefire-chasm.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "74% 50%"
+  },
+  "the-drowned-city": {
+    "src": "/images/wow/forever/scenes/the-drowned-city.webp",
+    "width": 1024,
+    "height": 503,
+    "position": "74% 50%"
+  },
+  "kroldok-stronghold": {
+    "src": "/images/wow/forever/scenes/kroldok-stronghold.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "71% 50%"
+  },
+  "alcaz-prison": {
+    "src": "/images/wow/forever/scenes/alcaz-prison.webp",
+    "width": 1024,
+    "height": 505,
+    "position": "69% 50%"
+  },
+  "the-deadmines": {
+    "src": "/images/wow/forever/scenes/the-deadmines.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "70% 50%"
+  },
+  "the-stockade": {
+    "src": "/images/wow/forever/scenes/the-stockade.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "63% 50%"
+  },
+  "gnomeregan": {
+    "src": "/images/wow/forever/scenes/gnomeregan.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "74% 50%"
+  },
+  "dire-maul": {
+    "src": "/images/wow/forever/scenes/dire-maul.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "70% 50%"
+  },
+  "maraudon": {
+    "src": "/images/wow/forever/scenes/maraudon.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "64% 50%"
+  },
+  "blackfathom-deeps": {
+    "src": "/images/wow/forever/scenes/blackfathom-deeps.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "71% 50%"
+  },
+  "shadowfang-keep": {
+    "src": "/images/wow/forever/scenes/shadowfang-keep.webp",
+    "width": 1024,
+    "height": 502,
+    "position": "73% 50%"
+  },
+  "scholomance": {
+    "src": "/images/wow/forever/scenes/scholomance.webp",
+    "width": 1024,
+    "height": 505,
+    "position": "69% 50%"
+  },
+  "stratholme": {
+    "src": "/images/wow/forever/scenes/stratholme.webp",
+    "width": 1024,
+    "height": 505,
+    "position": "71% 50%"
+  },
+  "scarlet-monastery": {
+    "src": "/images/wow/forever/scenes/scarlet-monastery.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "74% 50%"
+  },
+  "barrow-deeps": {
+    "src": "/images/wow/forever/scenes/barrow-deeps.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "76% 50%"
+  },
+  "hyjal-summit": {
+    "src": "/images/wow/forever/scenes/hyjal-summit.webp",
+    "width": 1024,
+    "height": 504,
+    "position": "69% 50%"
+  },
+  "sunken-temple": {
+    "src": "/images/wow/forever/scenes/sunken-temple.webp",
+    "width": 1024,
+    "height": 502,
+    "position": "72% 50%"
+  },
+  "zul-farrak": {
+    "src": "/images/wow/forever/scenes/zul-farrak.webp",
+    "width": 1024,
+    "height": 505,
+    "position": "74% 50%"
+  },
+  "uldaman": {
+    "src": "/images/wow/forever/scenes/uldaman.webp",
+    "width": 1024,
+    "height": 505,
+    "position": "68% 50%"
+  },
+  "onyxias-lair": {
+    "src": "/images/wow/forever/scenes/onyxias-lair.webp",
+    "width": 1024,
+    "height": 503,
+    "position": "71% 50%"
+  }
+}

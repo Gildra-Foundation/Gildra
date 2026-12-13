@@ -6,7 +6,7 @@ import { instanceArt } from "./instanceArt";
 import styles from "./instanceCard.module.css";
 
 export type InstanceCardProps = {
-  /** Slug of the painting (public/assets/wow/ui/forever/instances). */
+  /** Slug of the painting (public/images/wow/forever/scenes). */
   art: string;
   title: string;
   /** The game's English name under a translated title. */
@@ -31,7 +31,7 @@ export function InstanceCard({ art, title, alias, href, location, facts, tag, co
   const painting = instanceArt(art);
   return <ForeverPanel as="article" className={styles.card} data-link={href ? "" : undefined} data-compact={compact ? "" : undefined}>
     <div className={styles.art} aria-hidden="true">
-      {painting && <Image className={styles.scene} src={painting.src} alt="" fill sizes={compact ? `(max-width: 640px) 132px, ${sizes}` : sizes} style={{ objectPosition: painting.position }} />}
+      {painting && <Image className={styles.scene} src={painting.src} quality={90} alt="" fill sizes={compact ? `(max-width: 640px) 132px, ${sizes}` : sizes} style={{ objectPosition: painting.position }} />}
       {tag && <span className={styles.tag}>{tag}</span>}
     </div>
     <div className={styles.body}>
