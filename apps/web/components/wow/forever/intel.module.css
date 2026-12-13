@@ -3,3 +3,5 @@
 .facts summary:hover { color: white; }
 .facts > div { background: #070a1066; border-inline-start: 2px solid var(--metal); padding: 8px 12px; }
 .facts a { color: var(--metal); }
+.cast, .cast small { display: block; margin-block: 4px; white-space: normal; }
+.cast small { color: var(--metal, inherit); font-size: 13px; }
