@@ -1,3 +1,4 @@
+import { dungeonTheme } from "./dungeonThemes";
 import { DungeonPulls, dungeonPulls } from "./DungeonPulls";
 import { notFound } from "next/navigation";
 import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
@@ -46,7 +47,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
       <ul>{guide.preparation.map(note => <li key={note.en}>{note[lang]}</li>)}</ul>
     </ForeverPanel>}
     <AtlasSection id="map" title={c.map}>
-      <ForeverPanel><InstanceMaps {...route} name={dungeon.name} lang={lang} /></ForeverPanel>
+      <ForeverPanel><InstanceMaps corner={dungeonTheme(slug)!.corner} {...route} name={dungeon.name} lang={lang} /></ForeverPanel>
       {!!guide.route?.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
         <DungeonRoute steps={guide.route} bosses={bosses} lang={lang} />
       </ForeverPanel>}

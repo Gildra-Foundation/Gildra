@@ -32,7 +32,7 @@ export function ForeverFrame({ lang, children, page = "hub", scene, art, artPosi
   return <AtlasFrame lang={lang} scene={scene ?? foreverScenes[page]} art={art} artPosition={artPosition} artShade={art ? artShade : undefined}
     artLayer={theme ? <DungeonWeather kind={theme.weather} /> : undefined}
     sceneStyle={theme?.style} tint={theme ? "var(--atlas-accent-glow)" : undefined}
-    className={className ? `${styles.page} ${className}` : styles.page} dataAttributes={{ "data-forever": page, "data-forever-dungeon": dungeon, "data-cut": theme?.cut }}
+    className={className ? `${styles.page} ${className}` : styles.page} dataAttributes={{ "data-forever": page, "data-forever-dungeon": dungeon }}
     footer={{ links: <FooterNavigation locale={lang} forever />, language: <ForeverLanguageLinks lang={lang} /> }}>
     <ForeverMotion />
     {children}

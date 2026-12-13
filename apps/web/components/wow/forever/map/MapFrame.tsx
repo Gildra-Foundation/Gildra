@@ -2,17 +2,7 @@ import { useId } from "react";
 import styles from "./map.module.css";
 
 /** Mirror one cast corner around the 1020 × 680 aperture. All dimensions are in the frame's viewBox. */
-const cuts = {
-  step: "M0 0 H84 L73 10 H49 V19 H29 V29 H19 V49 H10 V73 L0 84 Z",
-  arch: "M0 0 H90 C44 13 13 44 0 90 Z",
-  wing: "M0 0 L99 -7 Q81 6 46 12 L64 13 Q31 28 27 38 L15 33 Q13 58 -4 88 Z",
-  wave: "M0 0 Q28 -9 96 4 Q57 3 48 18 Q43 26 28 24 Q23 25 22 36 Q13 64 0 75 Z",
-  spire: "M-3 -3 L52 -2 L91 8 L42 15 L34 12 L30 30 L12 34 L15 42 L8 91 L-2 52 Z",
-  thorn: "M0 0 L96 -3 Q50 8 44 27 L43 15 Q20 20 15 43 L27 44 Q8 50 -3 96 Z",
-  shield: "M0 0 H86 L55 13 L38 12 L39 22 L22 39 L12 38 L13 55 L0 86 Z",
-};
-
-export function MapFrame() {
+export function MapFrame({ corner }: { corner: string }) {
   const id = useId();
   const metal = `url(#${id}-metal)`;
   const gem = `url(#${id}-gem)`;
@@ -29,11 +19,9 @@ export function MapFrame() {
           <stop offset="1" stopColor="var(--material-base)" />
         </linearGradient>
         <g id={`${id}-corner`} strokeLinejoin="round">
-          {Object.entries(cuts).map(([name, d]) => <g className={styles.cut} data-corner={name} key={name}>
-            <path d={d} fill="#100f12" stroke="#0a0909" strokeWidth="5" />
-            <path d={d} fill={metal} stroke="var(--metal)" strokeWidth="1.5" />
-            <path d={d} transform="translate(5 5) scale(.63)" fill="var(--material-base)" stroke="#352116" strokeWidth="2" />
-          </g>)}
+          <path d={corner} fill="#100f12" stroke="#0a0909" strokeWidth="5" />
+          <path d={corner} fill={metal} stroke="var(--metal)" strokeWidth="1.5" />
+          <path d={corner} transform="translate(5 5) scale(.63)" fill="var(--material-base)" stroke="#352116" strokeWidth="2" />
           <path d="M5 5 L20 8 L23 23 L8 20 Z" fill={gem} stroke="var(--metal)" strokeWidth="2" />
         </g>
       </defs>
