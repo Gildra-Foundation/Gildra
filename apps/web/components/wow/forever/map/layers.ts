@@ -1,0 +1,30 @@
+import positions from "./matchedPositions.json";
+import threats from "../dungeonThreats.json";
+import quests from "./questStops.json";
+import type { Stop } from "./pullModel";
+
+export function nearby(stop: Stop) {
+  return quests[stop.units[0].name.replaceAll("'", "’") as keyof typeof quests] ?? [];
+}
+export function flag(stop: Stop) {
+  const advice = [...stop.notes, ...stop.units.flatMap(u => u.skills.map(s => s.advice))].join(" ");
+  return {
+    boss: stop.kind === "boss",
+    mobs: stop.kind !== "boss" || stop.units.length > 1,
+    patrol: /patrol/i.test(advice),
+    quest: !!nearby(stop).length,
+    danger: stop.units.some(u => Object.hasOwn(threats, u.name)) || /interrupt|dispel|cleanse|fatal|lethal|one.shot|mind control|fear|silence|enrage|heal(s|ing)? the boss/i.test(advice),
+  };
+}
+export const layers = {
+  all: ["All", "Все"], boss: ["Bosses", "Боссы"], mobs: ["Mobs", "Мобы"],
+  patrol: ["Patrols", "Патрули"], quest: ["Nearby quests", "Задания рядом"], danger: ["High priority", "Особое внимание"],
+};
+export type Layer = keyof typeof layers;
+
+// The route audit matched the leading NPC to an archived spawn within 3% of
+// the floor height. A moved pin or a different lead NPC needs a new check.
+export function hasPositionMatch(slug: string, stop: Stop) {
+  const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
+  return positions[slug as keyof typeof positions]?.includes(key) ?? false;
+}

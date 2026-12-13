@@ -36,14 +36,20 @@ export function loadZamViewerScript() {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${VIEWER_SCRIPT}"]`);
     if (existing) {
       existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("viewer script unavailable")), { once: true });
+      existing.addEventListener("error", () => {
+        existing.remove();
+        reject(new Error("viewer script unavailable"));
+      }, { once: true });
       return;
     }
     const script = document.createElement("script");
     script.src = VIEWER_SCRIPT;
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("viewer script unavailable"));
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("viewer script unavailable"));
+    };
     document.head.appendChild(script);
   });
   viewerScriptPromise.catch(() => { viewerScriptPromise = null; });

@@ -24,6 +24,51 @@
   --atlas-surface-sunken: #05080c;
   --atlas-scrim: rgba(7, 11, 16, .92);
 
+  /* Forever dungeon paintings, parchment markers and the 3D stage. */
+  --atlas-font-dungeon-pin: Georgia, serif;
+  --atlas-dungeon-floor-duration: 260ms;
+  --atlas-dungeon-modal-duration: 280ms;
+  --atlas-dungeon-title-shadow: #050708;
+  --atlas-dungeon-night: #030509;
+  --atlas-dungeon-guide-base: #0a0c11;
+  --atlas-dungeon-icon-shadow: #0009;
+  --atlas-dungeon-model-control: #080e17cc;
+  --atlas-dungeon-deep-shadow: #000b;
+  --atlas-dungeon-backdrop: #020409d9;
+  --atlas-dungeon-model-heading: #04081099;
+  --atlas-dungeon-stage-light: #05091222;
+  --atlas-dungeon-stage-dark: #020409b8;
+  --atlas-dungeon-model-toolbar: #060b12c9;
+  --atlas-dungeon-model-menu: #111820;
+  --atlas-dungeon-model-haze: #060910ab;
+  --atlas-dungeon-model-shade: #050711da;
+  --atlas-dungeon-pedestal-core: #030509ed;
+  --atlas-dungeon-pedestal-edge: #090b12;
+  --atlas-dungeon-stats-wash: #070a1066;
+  --atlas-dungeon-danger-text: #ffda9d;
+  --atlas-dungeon-danger-wash: #48261180;
+  --atlas-dungeon-danger-line: #e8a44759;
+  --atlas-dungeon-route-ink: #462509;
+  --atlas-dungeon-pin-text: #fff6df;
+  --atlas-dungeon-pin-shadow: #090706;
+  --atlas-dungeon-pin-top: #242126;
+  --atlas-dungeon-pin-bottom: #09080a;
+  --atlas-dungeon-pin-glow-base: #070506;
+  --atlas-dungeon-pin-outline: #0e0a09;
+  --atlas-dungeon-pin-ink: #100e12;
+  --atlas-dungeon-pull-base: #06080c;
+  --atlas-dungeon-pin-warning: #ffce75;
+  --atlas-dungeon-entrance-base: #080d14;
+  --atlas-dungeon-panel-base: #06080e;
+  --atlas-dungeon-panel-shadow: #040609;
+  --atlas-dungeon-panel-edge: #06090d;
+  --atlas-dungeon-soft-shadow: #0006;
+  --atlas-dungeon-scene-base: #020306;
+  --atlas-dungeon-scene-top: #03050a45;
+  --atlas-dungeon-scene-bottom: #03050965;
+  --atlas-dungeon-mobile-night: #030509db;
+  --atlas-dungeon-mobile-haze: #03050960;
+
   /* Shared Characters material. Page artwork stays behind a readable dark veil;
      these surfaces reveal it without changing game/status colours. */
   /* Denser than a frosted pane: no backdrop blur (see --atlas-glass-filter), so over

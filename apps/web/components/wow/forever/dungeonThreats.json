@@ -1,0 +1,96 @@
+{
+  "Anvilrage Medic": [
+    "interrupt"
+  ],
+  "Arcane Nullifier X-21": [
+    "purge"
+  ],
+  "Atal'ai Deathwalker": [
+    "interrupt",
+    "magic",
+    "fear"
+  ],
+  "Blood Steward of Kirtonos": [
+    "poison"
+  ],
+  "Death’s Head Geomancer": [
+    "magic"
+  ],
+  "Death’s Head Priest": [
+    "interrupt"
+  ],
+  "Defias Evoker": [
+    "interrupt",
+    "purge"
+  ],
+  "Druid of the Fang": [
+    "interrupt",
+    "magic"
+  ],
+  "Jadespine Basilisk": [
+    "interrupt",
+    "magic",
+    "purge"
+  ],
+  "Makrura Snapper · Chasm Crawler": [
+    "interrupt"
+  ],
+  "Mana Phantom": [
+    "magic",
+    "interrupt"
+  ],
+  "Mindless Horror": [
+    "magic",
+    "fear"
+  ],
+  "Phantasm": [
+    "purge"
+  ],
+  "Sandfury Shadowhunter": [
+    "magic"
+  ],
+  "Sandfury Witch Doctor": [
+    "interrupt"
+  ],
+  "Scarlet Torturer": [
+    "interrupt",
+    "magic"
+  ],
+  "Searing Blade Warlock": [
+    "interrupt"
+  ],
+  "Skeletal Soldiers · Skeletal Mages": [
+    "poison",
+    "curse"
+  ],
+  "Spawn of Hakkar": [
+    "interrupt"
+  ],
+  "Spirestone Mystic": [
+    "interrupt"
+  ],
+  "Stonevault Geomancer": [
+    "interrupt"
+  ],
+  "Stonevault Oracle": [
+    "purge"
+  ],
+  "Subterranean Diemetradon": [
+    "magic"
+  ],
+  "Thuzadin Necromancer": [
+    "purge",
+    "interrupt",
+    "magic"
+  ],
+  "Twilight Shadowmage": [
+    "interrupt"
+  ],
+  "Wailing Guardsman": [
+    "magic"
+  ],
+  "Warpwood Tangler": [
+    "magic",
+    "interrupt"
+  ]
+}

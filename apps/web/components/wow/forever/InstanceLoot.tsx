@@ -1,18 +1,43 @@
+import extraRates from "./dungeonRates.json";
+import itemNames from "./dungeonItemRu.json";
 import type { Lang } from "@/lib/i18n-paths";
 import { foreverRecordPath } from "@/lib/forever/database/contract";
 import { foreverRecord } from "@/lib/forever/database/server";
+import { foreverDropRates } from "@/lib/data/wow/foreverDropRates";
+import { frequency } from "@/lib/wow/gear/dropFrequency";
 import rawSupplement from "./instanceSupplement.json";
+import equipment from "./dungeonEquipment.json";
 import { InstanceLootTable, type LootItem } from "./InstanceLootTable";
+
 const supplement = rawSupplement as Record<string, { loot: LootItem[]; source: string }>;
+type Match = Pick<LootItem, "boss" | "id" | "specs" | "bis"> & { dropper?: Record<Lang,string>; npcId?: number | null; encounterId?: number };
+const matches: Record<string, Match[]> = equipment;
+const supplemental: Record<string, Record<string,{ percent: number; url: string }>> = extraRates;
 export const hasInstanceLoot = (slug: string) => Boolean(supplement[slug]?.loot.length);
 
-/** The dungeon's loot; an item the Forever library knows takes its quality from there and opens its library page. */
-export async function InstanceLoot({ slug, lang }: { slug: string; lang: Lang }) {
-  const loot = supplement[slug]?.loot;
-  if (!loot?.length) return null;
-  const items = await Promise.all(loot.map(async item => {
+function dungeonDrops(slug: string): LootItem[] {
+  return (supplement[slug]?.loot ?? []).map(raw => {
+    const meta = matches[slug]?.find(m => m.id === raw.id && m.boss === raw.boss);
+    const src = { location: slug, zone: slug, boss: raw.boss, npcId: meta?.npcId ?? null,
+      encounterId: meta?.encounterId, evidence: supplement[slug].source };
+    const rate = src.npcId || src.encounterId
+      ? frequency(foreverDropRates([{ slot: String(raw.slot), item: raw, sources: [src] }]), src, raw) : undefined;
+    const extra = supplemental[slug]?.[raw.boss + "/" + raw.id];
+    return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href } :
+      extra && { percent: extra.percent, href: "https://azeroth.wiki/forever/creatures/" + extra.url },
+      name: { ...raw.name, ru: itemNames[String(raw.id) as keyof typeof itemNames] ?? raw.name.ru } };
+  });
+}
+
+export async function guideItems(slug: string, lang: Lang): Promise<LootItem[]> {
+  const loot = dungeonDrops(slug);
+  return Promise.all(loot.map(async item => {
     const record = await foreverRecord("item", item.id).catch(() => null);
-    return record ? { ...item, quality: record.quality, url: foreverRecordPath("item", item.id, lang), external: false } : { ...item, external: true };
+    return record ? { ...item, record: { ...record, name: item.name, relations: [] }, quality: record.quality,
+      url: foreverRecordPath("item", item.id, lang), external: false } : { ...item, external: true };
   }));
-  return <InstanceLootTable key={slug} items={items} lang={lang} />;
+}
+
+export function InstanceLoot({ slug, lang, items }: { slug: string; lang: Lang; items: LootItem[] }) {
+  return <InstanceLootTable key={slug} slug={slug} items={items} lang={lang} />;
 }

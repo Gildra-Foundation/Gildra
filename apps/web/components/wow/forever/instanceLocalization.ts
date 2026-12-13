@@ -1,5 +1,6 @@
+import terms from "./dungeonTermsRu.json";
 import type { Lang } from "@/lib/i18n-paths";
-/** Only verified client/source names belong here. English remains the canonical key. */
+/** English remains the canonical key for both client names and community translations. */
 // Map/client names: apps/web/data/wow/map/maps.json (IDs listed in UX research).
 // Alterac: map/eras.json; Sunken Temple: Blizzard ru-ru/news/23739169.
 const names: Record<string, string> = {
@@ -34,6 +35,16 @@ const names: Record<string, string> = {
   // Forever NPC pages at warcraft-forever.ru/npc/{id}/, checked 2026-12-08.
   // Zone labels at warcraft-forever.ru/npc/250483/ and /npc/261319/.
   "Ruins of Lordaeron": "Руины Лордерона",
+  // Forever community names: wow-forever.ru/dungeons/ and warcraftforever.games/ru/guides/dungeons-and-raids.
+  "Hall of Thanes": "Чертоги танов",
+  "Excavation Site": "Раскопки Вельгара",
+  "City of Dalaran": "Город Даларан",
+  "The Drowned City": "Затонувший город",
+  "Krol’dok Stronghold": "Крепость Крол'док",
+  "Alcaz Prison": "Тюрьма Алькац",
+  "Blackmaw Hold": "Крепость Черночревов",
+  "Shaper’s Terrace": "Терраса Создателя",
+  "Riverglades": "Ривергледс",
   "The Hall of Thanes": "Чертоги танов",
   "Lord Valthalak": "Лорд Вальтхалак", // 16042
   "Tsu’zee": "Цу'зи", // 11467
@@ -46,4 +57,11 @@ const names: Record<string, string> = {
   "Stonespine": "Каменный Гребень", // 10809
   "Miner Johnson": "Шахтер Джонсон", // 3586
 };
-export function instanceName(name: string, lang: Lang) { return lang === "ru" ? name.split(" · ").map(part => names[part.replace(/['‘]/g, "’")] ?? part).join(" · ") : name; }
+export function instanceName(name: string, lang: Lang): string {
+  if (lang !== "ru") return name;
+  const count = name.match(/^\d+ × /)?.[0] ?? "";
+  return count + name.slice(count.length).split(" · ").map(part => {
+    const key = part.replace(/['‘]/g, "’");
+    return names[key] ?? terms[key as keyof typeof terms] ?? part;
+  }).join(" · ");
+}

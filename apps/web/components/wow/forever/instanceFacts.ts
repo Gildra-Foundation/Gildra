@@ -23,3 +23,7 @@ export function dungeonFacts(dungeon: ForeverDungeon, lang: Lang): DungeonCardFa
 
 /** Every Forever dungeon by level band, as the catalogue lists them. */
 export const allDungeons: readonly ForeverDungeon[] = [...newDungeons, ...returningDungeonDetails].sort((a, b) => a.min - b.min || a.max - b.max || a.name.localeCompare(b.name));
+
+export function partySize(slug: string) {
+  return ["blackrock-spire", "kroldok-stronghold"].includes(slug) ? "5–10" : "5";
+}

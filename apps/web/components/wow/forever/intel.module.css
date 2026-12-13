@@ -1,0 +1,13 @@
+.facts { font: 500 14px/1.5 var(--atlas-font-body, sans-serif); color: var(--atlas-text); margin: 8px 0; overflow-wrap: anywhere; min-width: 0; }
+.facts summary { cursor: pointer; color: var(--atlas-accent-strong); padding: 5px 0; }
+.facts summary:hover { color: white; }
+.facts > div { background: var(--atlas-dungeon-stats-wash); border-inline-start: 2px solid var(--metal); padding: 8px 12px; }
+.facts a { color: var(--metal); }
+.cast, .cast small { display: block; margin-block: 4px; white-space: normal; }
+.cast small { color: var(--metal, inherit); font-size: 13px; }
+.danger { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 8px; }
+.danger span { color: var(--atlas-dungeon-danger-text); background: var(--atlas-dungeon-danger-wash); border: 1px solid var(--atlas-dungeon-danger-line); border-radius: 4px; padding: 3px 7px; font-size: 13px; }
+.note { display: block; margin-block: 5px; color: var(--atlas-text-muted); font-size: 13px; }
+.tip { max-width: min(32ch, 76vw); max-height: 55dvh; overflow: auto; overflow-wrap: anywhere; }
+.tip strong { color: var(--atlas-accent-strong); }
+.tip p { margin: var(--atlas-space-2) 0 0; padding-top: var(--atlas-space-2); border-top: 1px solid var(--material-line); }

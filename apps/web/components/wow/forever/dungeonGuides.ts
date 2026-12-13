@@ -28,7 +28,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "preparation": [
           {
             "en": "Clear the patrol path before pulling Witherfang and its two escorts. Focus the boss first.",
-            "ru": "Зачистите путь патруля перед пулом Witherfang с двумя спутниками. Сначала убейте босса."
+            "ru": "Зачистите путь патруля перед пулом Сухожвала с двумя спутниками. Сначала убейте босса."
           }
         ],
         "mechanics": [
@@ -60,7 +60,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "preparation": [
           {
             "en": "Use the chimney in the house southwest of Lordamere Overlook to start this optional encounter. Five waves precede Viktor; conserve mana and let the tank pick him up.",
-            "ru": "Для этого необязательного боя активируйте дымоход в доме к юго-западу от Lordamere Overlook. Перед Виктором идут пять волн; берегите ману и дайте танку забрать босса."
+            "ru": "Для этого необязательного боя активируйте дымоход в доме к юго-западу от Лордамерской заставы. Перед Виктором идут пять волн; берегите ману и дайте танку забрать босса."
           }
         ],
         "mechanics": [
@@ -79,7 +79,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "preparation": [
           {
             "en": "The statue in Market Square starts three waves before the boss appears.",
-            "ru": "Статуя на Market Square запускает три волны перед появлением босса."
+            "ru": "Статуя на Рыночной площади запускает три волны перед появлением босса."
           }
         ],
         "mechanics": [
@@ -87,7 +87,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Life Drain",
             "response": {
               "en": "Stun the boss as Life Drain starts to stop it draining the tank.",
-              "ru": "Оглушайте босса в начале Life Drain, чтобы остановить вытягивание жизни из танка."
+              "ru": "Оглушайте босса в начале «Похищения жизни», чтобы остановить вытягивание жизни из танка."
             }
           }
         ]
@@ -150,7 +150,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "ability": "Melee",
         "response": {
           "en": "Kill Ragged Ghoul first. Pull one group back at a time to avoid the nearby packs.",
-          "ru": "Первым убивайте Ragged Ghoul. Отводите по одной группе, чтобы не привлечь соседние."
+          "ru": "Первым убивайте оборванного вурдалака. Отводите по одной группе, чтобы не привлечь соседние."
         }
       },
       {
@@ -186,7 +186,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Dust Storm · Tendon Rip",
             "response": {
               "en": "Keep ranged players outside the dust cloud. The tank is slowed by Tendon Rip.",
-              "ru": "Дальним бойцам держаться вне пыльного облака. Tendon Rip замедляет танка."
+              "ru": "Дальним бойцам держаться вне пыльного облака. «Разрыв сухожилия» замедляет танка."
             }
           }
         ]
@@ -199,7 +199,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "icon": "/images/wow/forever/icons/132111.webp",
             "response": {
               "en": "Clear the nearby bushes first. Control the two Thicket Hunters; save defensive cooldowns for the final enrage.",
-              "ru": "Сначала зачистите кусты рядом. Контролируйте двух Thicket Hunters; оставьте защитные способности на финальное исступление."
+              "ru": "Сначала зачистите кусты рядом. Контролируйте двух охотников из чащи; оставьте защитные способности на финальное исступление."
             }
           }
         ]
@@ -224,7 +224,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Thunderclap · Knockback",
             "response": {
               "en": "Use the Archival Panel to activate the guardian. Keep the tank clear of additional enemies.",
-              "ru": "Активируйте стража через Archival Panel. Выберите для танка место, где отбрасывание не привлечёт новых врагов."
+              "ru": "Активируйте стража через архивную панель. Выберите для танка место, где отбрасывание не привлечёт новых врагов."
             }
           }
         ]
@@ -250,7 +250,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "ability": "Infected Wound",
         "response": {
           "en": "Remove the healing reduction; control or kill the escorts before Shadetooth.",
-          "ru": "Снимайте эффект снижения лечения; контролируйте или убейте свиту перед Shadetooth."
+          "ru": "Снимайте эффект снижения лечения; контролируйте или убейте свиту перед Тенезубом."
         }
       }
     ]
@@ -259,16 +259,16 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "preparation": [
       {
         "en": "Complete the attunement before entering. Alliance: An Alarming Request from Emissary Jacques in Southshore. Horde: Key to the City and Prison Break-In from Magus Wordeen Voidglare in Tarren Mill.",
-        "ru": "Перед входом выполните цепочку допуска. Альянс: An Alarming Request у Emissary Jacques в Южнобережье. Орда: Key to the City и Prison Break-In у Magus Wordeen Voidglare в Мельнице Таррен."
+        "ru": "Перед входом выполните цепочку допуска. Альянс: «Тревожная просьба» у эмиссара Жака в Южнобережье. Орда: «Ключ от города» и «Проникновение в тюрьму» у мага Вордина Пустовзора в Мельнице Таррен."
       },
       {
         "en": "To summon Lyn, take the Black Tome upstairs in Arugal’s room in Shadowfang Keep. Use Ambermill’s Leyline Focus in the town hall to make the Tome of Dalaran. In Dalaran, pass Atrexis and enter the side chamber before the ramp to the streets; use the tome at its summoning circle.",
-        "ru": "Для призыва Lyn возьмите Black Tome наверху комнаты Аругала в Крепости Темного Клыка. Превратите его в Tome of Dalaran у Leyline Focus в ратуше Янтарной Мельницы. В Даларане после Atrexis зайдите в боковую комнату перед подъёмом на улицы и используйте том у круга призыва."
+        "ru": "Для призыва Лин возьмите чёрный фолиант наверху комнаты Аругала в Крепости Темного Клыка. Превратите его в фолиант Даларана у средоточия силовых линий в ратуше Янтарной Мельницы. В Даларане после Атрексиса зайдите в боковую комнату перед подъёмом на улицы и используйте том у круга призыва."
       }
     ],
     "entrance": {
       "en": "The sewer approach is outside the northwestern gate. Bring the Tome of Dalaran for Lyn the Ignored.",
-      "ru": "Проход в канализацию находится снаружи у северо-западных ворот. Для Lyn the Ignored возьмите Tome of Dalaran."
+      "ru": "Вход в канализацию находится с внешней стороны северо-западных ворот. Для призыва Лин возьмите «Том Даларана»."
     },
     "map": "/images/wow/forever/city-of-dalaran/2.webp",
     "bosses": [
@@ -329,7 +329,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "icon": "/images/wow/forever/icons/136116.webp",
             "response": {
               "en": "Dispel the transformation; kill the two Mana Phantoms first.",
-              "ru": "Рассеивайте превращение; сначала убейте двух Mana Phantoms."
+              "ru": "Рассеивайте превращение; сначала убейте двух фантомов маны."
             }
           },
           {
@@ -384,7 +384,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Drain Vitality",
             "response": {
               "en": "Heal the tank’s persistent damage alongside Debilitate’s group damage.",
-              "ru": "Лечите периодический урон танку и групповой урон Debilitate."
+              "ru": "Лечите периодический урон танку и групповой урон «Изнурения»."
             },
             "audience": {
               "en": "Healer",
@@ -499,7 +499,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
   "the-drowned-city": {
     "entrance": {
       "en": "Dive into the Sunken Hollow beneath the Vile Reef in Stranglethorn Vale.",
-      "ru": "Ныряйте в Sunken Hollow под Vile Reef в Тернистой долине."
+      "ru": "В Тернистой долине нырните под Коварный риф и плывите в затопленную впадину."
     },
     "map": "/images/wow/forever/the-drowned-city/1.jpg",
     "bosses": [
@@ -540,7 +540,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Harpoon · Cleave",
             "response": {
               "en": "Control the two Brinescale Priestesses. Face the boss away from the party after a pull.",
-              "ru": "Контролируйте двух Brinescale Priestesses. После притягивания отворачивайте босса от группы."
+              "ru": "Контролируйте двух жриц Соленой Чешуи. После притягивания отворачивайте босса от группы."
             }
           }
         ]
@@ -564,7 +564,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Stun",
             "response": {
               "en": "Control or kill the stunning Guardians while continuing damage on Deathless Marrow, who summons them.",
-              "ru": "Контролируйте или убивайте оглушающих стражей, продолжая наносить урон призывающему их Deathless Marrow."
+              "ru": "Контролируйте или убивайте оглушающих стражей, продолжая наносить урон призывающему их Бессмертному Костяку."
             }
           }
         ]
@@ -574,7 +574,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "preparation": [
           {
             "en": "The optional underwater encounter starts after all Undying Offerings die. Restore resources and refresh underwater breathing before the last one.",
-            "ru": "Необязательный подводный бой начинается после гибели всех Undying Offerings. Перед последним восстановите ресурсы и обновите подводное дыхание."
+            "ru": "Необязательный подводный бой начинается после гибели всех неумирающих жертв. Перед последним восстановите ресурсы и обновите подводное дыхание."
           }
         ],
         "mechanics": [
@@ -582,7 +582,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Waterbolt",
             "response": {
               "en": "Heal the tank through Waterbolt.",
-              "ru": "Поддерживайте здоровье танка под Waterbolt."
+              "ru": "Поддерживайте здоровье танка под «Водяной стрелой»."
             },
             "roles": [
               "healer"
@@ -605,7 +605,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Drench · Deluge",
             "response": {
               "en": "Heal the tank through Drench and the party during Deluge.",
-              "ru": "Восполняйте урон Drench танку, а во время Deluge — всей группе."
+              "ru": "Восполняйте урон «Промокания» танку, а во время «Потопа» — всей группе."
             },
             "roles": [
               "healer"
@@ -692,7 +692,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
   "kroldok-stronghold": {
     "entrance": {
       "en": "An ogre stronghold in Riverglades.",
-      "ru": "Крепость огров в Riverglades."
+      "ru": "Крепость огров в Ривергледсе."
     },
     "map": "/images/wow/forever/kroldok-stronghold/1.jpg",
     "bosses": [
@@ -727,7 +727,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Command: Kill",
             "response": {
               "en": "Snarlfang and Terrorhowl accompany Ashka. Watch for the command targeting a party member.",
-              "ru": "Ashka сопровождают Snarlfang и Terrorhowl. Следите за командой атаковать участника группы."
+              "ru": "Ашку сопровождают Рыкоклык и Жуткий Вой. Следите за командой атаковать участника группы."
             }
           }
         ]
@@ -776,7 +776,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "preparation": [
       {
         "en": "Defeat Overseer Wrex and loot his keyring before descending: it opens the lower floor.",
-        "ru": "Перед спуском победите Overseer Wrex и заберите связку ключей: она открывает нижний этаж."
+        "ru": "Перед спуском победите надзирателя Рекса и заберите связку ключей: она открывает нижний этаж."
       }
     ],
     "entrance": {
@@ -835,6 +835,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "The Questioner",
+        "mechanics": [
+          {"name": "Rend", "icon": "/images/wow/forever/abilities/ability_gouge.jpg", "response": {"en": "Keep the tank healed through the bleed.", "ru": "Лечите танка, пока действует кровотечение."}},
+          {"name": "Drain Life", "icon": "/images/wow/forever/abilities/spell_shadow_lifedrain02.jpg", "response": {"en": "Interrupt the channel or dispel it.", "ru": "Прервите вытягивание жизни или снимите эффект."}}
+        ],
         "preparation": [
           {
             "en": "Restore resources before this prolonged fight.",
@@ -888,11 +892,11 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "preparation": [
       {
         "en": "For Claws That Rend, Tusks that Gore, visit both Withermaw and Bonesnout the Unbroken: the quest needs drops from two separate branches.",
-        "ru": "Для Claws That Rend, Tusks that Gore нужны предметы с Withermaw и Bonesnout the Unbroken. Пройдите обе ветки подземелья."
+        "ru": "Для задания «Рвущие когти, пронзающие клыки» нужны предметы с Гнилопасти и Костерыла Несломленного. Пройдите обе ветки подземелья."
       },
       {
         "en": "Moontouched Wanderer is a rare encounter; it does not appear in every run.",
-        "ru": "Moontouched Wanderer — редкий противник, который появляется не в каждом прохождении."
+        "ru": "Лунный скиталец — редкий противник, который появляется не в каждом прохождении."
       }
     ],
     "map": "/images/wow/forever/blackmaw-hold/1.jpg",
@@ -905,16 +909,25 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "icon": "/images/wow/forever/icons/236553.webp",
             "response": {
               "en": "Summons Flesh Maggots repeatedly. Collect the adds and kill them before they overwhelm the party.",
-              "ru": "Регулярно призывает Flesh Maggots. Собирайте и убивайте их, пока они не заполонили группу."
+              "ru": "Регулярно призывает личинок-плотоядов. Собирайте и убивайте их, пока они не заполонили группу."
             }
           }
         ]
       },
       {
-        "name": "Impaan the Imprisoner"
+        "name": "Impaan the Imprisoner",
+        "mechanics": [
+          {"name": "Imps!!", "icon": "/images/wow/forever/abilities/inv_imp3_purple.jpg", "response": {"en": "Kill the three imps immediately to remove the boss’s protection.", "ru": "Сразу убейте трёх бесов, чтобы снять защиту босса."}},
+          {"name": "Improved Shadowbolt", "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}}
+        ]
       },
       {
-        "name": "Elder Shaman Bloodmane"
+        "name": "Elder Shaman Bloodmane",
+        "mechanics": [
+          {"name": "Feral Spirit", "icon": "/images/wow/forever/abilities/spell_nature_spiritwolf.jpg", "response": {"en": "Let the tank pick up both wolves before using area attacks.", "ru": "Дайте танку забрать обоих волков до массовых атак."}},
+          {"name": "Chain Lightning", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Interrupt and spread out.", "ru": "Прерывайте каст и держите дистанцию друг от друга."}},
+          {"name": "Purge", "icon": "/images/wow/forever/abilities/spell_nature_purge.jpg", "response": {"en": "Heal the stunned player and replace the lost buff.", "ru": "Подлечите оглушённого игрока и верните снятый положительный эффект."}}
+        ]
       },
       {
         "name": "Bonesnout the Unbroken",
@@ -924,7 +937,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "icon": "/images/wow/forever/icons/237180.webp",
             "response": {
               "en": "Satyr rituals stack damage reduction on Bonesnout. Deal with the ritualists before committing damage cooldowns to the boss.",
-              "ru": "Ритуалы сатиров накапливают снижение урона по Bonesnout. Разберитесь с ритуалистами, прежде чем тратить атакующие способности на босса."
+              "ru": "Ритуалы сатиров накапливают снижение урона по Костерылу. Разберитесь с ритуалистами, прежде чем тратить атакующие способности на босса."
             }
           }
         ]
@@ -942,7 +955,14 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         ]
       },
       {
-        "name": "Blackmaw Behemoth"
+        "name": "Blackmaw Behemoth",
+        "mechanics": [
+          {"name": "Improvised Weapon", "icon": "/images/wow/forever/abilities/inv_mace_01.jpg", "response": {"en": "Focus Clawbert first. Use a defensive when the boss picks him up.", "ru": "Первым убейте Клоберта. Включите защиту, когда босс поднимет его."}},
+          {"name": "Bestial Roar", "icon": "/images/wow/forever/abilities/ability_druid_demoralizingroar.jpg", "response": {"en": "Interrupt to prevent the damage penalty.", "ru": "Прерывайте рык, чтобы группа не потеряла урон."}},
+          {"name": "Thunder Roar", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "After Clawbert dies, save an interrupt for the group stun.", "ru": "После гибели Клоберта оставьте прерывание на массовое оглушение."}},
+          {"name": "Whirlwind", "icon": "/images/wow/forever/abilities/ability_whirlwind.jpg", "response": {"en": "Move out of melee range during the spin.", "ru": "Отойдите от босса на время вращения."}},
+          {"name": "Lightning Bolt", "icon": "/images/wow/forever/abilities/spell_nature_lightning.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}}
+        ]
       },
       {
         "name": "Unbound Spirit",
@@ -958,7 +978,11 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         ]
       },
       {
-        "name": "Moontouched Wanderer"
+        "name": "Moontouched Wanderer",
+        "mechanics": [
+          {"name": "Moonfire", "icon": "/images/wow/forever/abilities/spell_nature_starfall.jpg", "response": {"en": "Dispel the periodic magic damage.", "ru": "Рассейте магический эффект периодического урона."}},
+          {"name": "Enrage", "icon": "/images/wow/forever/abilities/spell_shadow_unholyfrenzy.jpg", "response": {"en": "Use a defensive as the boss starts hitting faster.", "ru": "Используйте защиту, когда босс начнёт бить быстрее."}}
+        ]
       }
     ],
     "sources": [
@@ -1006,34 +1030,75 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "map": "/images/wow/forever/shapers-terrace/1.jpg",
     "bosses": [
       {
-        "name": "Titanosaur"
+        "name": "Titanosaur",
+        "mechanics": [
+          {"name": "Terrifying Roar", "icon": "/images/wow/forever/abilities/ability_devour.jpg", "response": {"en": "Clear nearby patrols before the fear.", "ru": "До страха уберите соседние патрули."}},
+          {"name": "Mighty Blow", "icon": "/images/wow/forever/abilities/inv_gauntlets_05.jpg", "response": {"en": "Keep cleared space behind you for the knockback.", "ru": "Встаньте спиной к зачищенной части зала."}}
+        ]
       },
       {
-        "name": "Ravasaur Hunters"
+        "name": "Ravasaur Hunters",
+        "mechanics": [
+          {"name": "Rend", "icon": "/images/wow/forever/abilities/ability_gouge.jpg", "response": {"en": "Keep the tank healed through the bleed.", "ru": "Лечите танка, пока действует кровотечение."}},
+          {"name": "Tendon Rip", "icon": "/images/wow/forever/abilities/ability_criticalstrike.jpg", "response": {"en": "Allow extra time to reposition while slowed.", "ru": "Начинайте отходить заранее из-за замедления."}}
+        ]
       },
       {
-        "name": "Thunderhoof"
+        "name": "Thunderhoof",
+        "mechanics": [
+          {"name": "Lightning Bolt", "icon": "/images/wow/forever/abilities/spell_nature_lightning.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}},
+          {"name": "Shock", "icon": "/images/wow/forever/abilities/spell_nature_wispheal.jpg", "response": {"en": "Top up the tank between casts.", "ru": "Восполняйте здоровье танка между заклинаниями."}},
+          {"name": "Chain Lightning", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
+          {"name": "Lightning Cloud", "icon": "/images/wow/forever/abilities/spell_nature_callstorm.jpg", "response": {"en": "Move the boss out of the cloud.", "ru": "Выведите босса из облака."}},
+          {"name": "Thunderclap", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Dispel the attack speed reduction from melee.", "ru": "Снимайте замедление атак с бойцов ближнего боя."}}
+        ]
       },
       {
-        "name": "Venomridge"
+        "name": "Venomridge",
+        "mechanics": [
+          {"name": "Poison Bolt Volley", "icon": "/images/wow/forever/abilities/spell_nature_corrosivebreath.jpg", "response": {"en": "Remove poison from the party quickly.", "ru": "Сразу снимайте яд с группы."}},
+          {"name": "Tendon Rip", "icon": "/images/wow/forever/abilities/ability_criticalstrike.jpg", "response": {"en": "Allow extra time to reposition while slowed.", "ru": "Начинайте отходить заранее из-за замедления."}}
+        ]
       },
       {
-        "name": "Direhorn Matriarch"
+        "name": "Direhorn Matriarch",
+        "mechanics": [
+          {"name": "Puncture", "icon": "/images/wow/forever/abilities/ability_gouge.jpg", "response": {"en": "Save tank cooldowns for high stacks.", "ru": "Оставьте защиту танка на высокие стаки."}},
+          {"name": "Tail Lash", "icon": "/images/wow/forever/abilities/ability_racial_tailswipe.jpg", "response": {"en": "Stand on either flank, away from the tail.", "ru": "Встаньте сбоку, подальше от хвоста."}},
+          {"name": "Trihorn Charge", "icon": "/images/wow/forever/abilities/ability_warrior_bullrush.jpg", "response": {"en": "Stay within eight yards to avoid a charge.", "ru": "Держитесь в пределах восьми метров, чтобы избежать рывка."}}
+        ]
       },
       {
-        "name": "Cinder"
+        "name": "Cinder",
+        "mechanics": [
+          {"name": "Conflagration", "icon": "/images/wow/forever/abilities/spell_fire_incinerate.jpg", "response": {"en": "Protect the player next on threat while the tank is incapacitated.", "ru": "Пока танк обездвижен, защищайте второго игрока по угрозе."}},
+          {"name": "Radiating Heat", "icon": "/images/wow/forever/abilities/spell_fire_immolation.jpg", "response": {"en": "Ranged players should stay clear of the fire aura.", "ru": "Бойцам дальнего боя стоит выйти из огненной ауры."}},
+          {"name": "Roar", "icon": "/images/wow/forever/abilities/trade_engineering.jpg", "response": {"en": "Prepare for faster melee swings.", "ru": "Подготовьтесь к учащённым ударам по танку."}}
+        ]
       },
       {
         "name": "King Op"
       },
       {
-        "name": "Snowtalon"
+        "name": "Snowtalon",
+        "mechanics": [
+          {"name": "Frost Nova", "icon": "/images/wow/forever/abilities/spell_frost_frostnova.jpg", "response": {"en": "Keep ranged players outside the root.", "ru": "Бойцам дальнего боя стоит держаться вне радиуса приморозки."}},
+          {"name": "Howling Blast", "icon": "/images/wow/forever/abilities/spell_frost_glacier.jpg", "response": {"en": "Heal melee players before the next burst.", "ru": "Подлечите бойцов ближнего боя до следующего взрыва."}}
+        ]
       },
       {
-        "name": "Bolt"
+        "name": "Bolt",
+        "mechanics": [
+          {"name": "Chain Lightning", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
+          {"name": "Thunderclap", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Dispel the attack speed reduction from melee.", "ru": "Снимайте замедление атак с бойцов ближнего боя."}}
+        ]
       },
       {
-        "name": "Vitrix"
+        "name": "Vitrix",
+        "mechanics": [
+          {"name": "Poison Shock", "icon": "/images/wow/forever/abilities/spell_nature_acid_01.jpg", "response": {"en": "Keep tank health near full before the hit.", "ru": "Перед ударом держите здоровье танка близким к максимуму."}},
+          {"name": "Leech Poison", "icon": "/images/wow/forever/abilities/spell_nature_nullifypoison.jpg", "response": {"en": "Remove the poison to stop the boss healing.", "ru": "Снимите яд, чтобы босс не восстанавливал здоровье."}}
+        ]
       },
       {
         "name": "Nanaya",

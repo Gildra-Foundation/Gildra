@@ -19,12 +19,13 @@ export function ForeverArtGrid({ children, label, min = 220, fit = false, strip 
 }
 
 /** A place as a painted door: the painting, its name, one line under it, an optional fact in the corner (level band, players). */
-export function ForeverArtCard({ href, art, artPosition, icon, title, note, badge, accent, ratio, sizes = "(max-width: 700px) 62vw, (max-width: 1200px) 33vw, 300px", priority = false }: {
+export function ForeverArtCard({ href, art, artPosition, instance, icon, title, note, badge, accent, ratio, sizes = "(max-width: 700px) 62vw, (max-width: 1200px) 33vw, 300px", priority = false }: {
   href: string;
   /** Painting under public/ (decor: the title names the card). */
   art: string;
   /** Which part of the painting the card keeps when it crops it (CSS object-position; default: the centre). */
   artPosition?: string;
+  instance?: string;
   /** A game icon in front of the title (a talent tree, a profession). */
   icon?: string;
   title: ReactNode;
@@ -39,8 +40,8 @@ export function ForeverArtCard({ href, art, artPosition, icon, title, note, badg
 }) {
   return <li style={{ ...tone(accent), ...(ratio ? { "--forever-ratio": ratio } as CSSProperties : {}) }}>
     <Link className={styles.artCard} href={href} prefetch={false} data-icon={icon ? "" : undefined}>
-      <Image className={styles.artPainting} src={art} alt="" fill sizes={sizes} quality={50} priority={priority} loading={priority ? undefined : "lazy"}
-        style={artPosition ? { objectPosition: artPosition } : undefined} />
+      <Image className={styles.artPainting} src={art} alt="" fill sizes={sizes} quality={instance ? 90 : 50} priority={priority} loading={priority ? undefined : "lazy"}
+        style={{ objectPosition: artPosition, filter: instance ? "none" : undefined }} />
       {badge ? <span className={styles.artBadge}>{badge}</span> : null}
       {/* eslint-disable-next-line @next/next/no-img-element -- a small game icon from the icon host, served as is */}
       {icon ? <img className={styles.artIcon} src={icon} alt="" width={40} height={40} loading="lazy" decoding="async" /> : null}
