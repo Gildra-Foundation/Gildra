@@ -76,8 +76,8 @@
     },
     {
       "floor": 1,
-      "x": 57.36,
-      "y": 71.66,
+      "x": 58.35,
+      "y": 70.12,
       "enemies": [
         "Goblin Engineer"
       ]
@@ -102,16 +102,16 @@
     },
     {
       "floor": 1,
-      "x": 6.02,
-      "y": 26.35,
+      "x": 6.26,
+      "y": 25.65,
       "enemies": [
         "Druid of the Fang"
       ]
     },
     {
       "floor": 1,
-      "x": 6.56,
-      "y": 38.66,
+      "x": 6.28,
+      "y": 39.11,
       "enemies": [
         "Druid of the Fang"
       ]
@@ -143,16 +143,16 @@
     },
     {
       "floor": 1,
-      "x": 46.43,
-      "y": 43.85,
+      "x": 46.83,
+      "y": 45.35,
       "enemies": [
         "Druid of the Fang"
       ]
     },
     {
       "floor": 1,
-      "x": 36.36,
-      "y": 25.09,
+      "x": 35.58,
+      "y": 24.77,
       "enemies": [
         "Druid of the Fang"
       ]
@@ -167,16 +167,16 @@
     },
     {
       "floor": 2,
-      "x": 71.1,
-      "y": 63.47,
+      "x": 70.51,
+      "y": 63.07,
       "enemies": [
         "Druid of the Fang"
       ]
     },
     {
       "floor": 2,
-      "x": 72.42,
-      "y": 52.49,
+      "x": 72.05,
+      "y": 53.86,
       "enemies": [
         "Deviate Shambler"
       ]
@@ -191,8 +191,8 @@
     },
     {
       "floor": 2,
-      "x": 68.63,
-      "y": 34.44,
+      "x": 67.47,
+      "y": 34.28,
       "enemies": [
         "Deviate Shambler"
       ]
@@ -313,8 +313,8 @@
     },
     {
       "floor": 1,
-      "x": 29.54,
-      "y": 58.24,
+      "x": 28.96,
+      "y": 59.27,
       "enemies": [
         "2 × Wailing Guardsman"
       ]
@@ -353,16 +353,16 @@
     },
     {
       "floor": 7,
-      "x": 41.32,
-      "y": 83.64,
+      "x": 40.25,
+      "y": 83.23,
       "enemies": [
         "Wailing Guardsman"
       ]
     },
     {
       "floor": 7,
-      "x": 46.76,
-      "y": 85.73,
+      "x": 46.65,
+      "y": 84.8,
       "enemies": [
         "2 × Wailing Guardsman"
       ]
@@ -389,8 +389,8 @@
   "the-stockade": [
     {
       "floor": 1,
-      "x": 59.78,
-      "y": 36.59,
+      "x": 59.73,
+      "y": 36.33,
       "enemies": [
         "Defias Insurgent"
       ]
@@ -541,16 +541,16 @@
     },
     {
       "floor": 1,
-      "x": 53.07,
-      "y": 73.49,
+      "x": 54.15,
+      "y": 73.56,
       "enemies": [
         "Stonevault Oracle"
       ]
     },
     {
       "floor": 1,
-      "x": 42.34,
-      "y": 75.28,
+      "x": 42.45,
+      "y": 75.17,
       "enemies": [
         "Stonevault Oracle"
       ]
@@ -567,8 +567,8 @@
   "razorfen-downs": [
     {
       "floor": 1,
-      "x": 32.31,
-      "y": 17.65,
+      "x": 32.39,
+      "y": 17.8,
       "enemies": [
         "Death’s Head Geomancer"
       ]
@@ -635,8 +635,8 @@
     },
     {
       "floor": 2,
-      "x": 47.83,
-      "y": 64.7,
+      "x": 46.7,
+      "y": 64.74,
       "enemies": [
         "Theradrim Guardian"
       ]
@@ -645,8 +645,8 @@
   "sunken-temple": [
     {
       "floor": 2,
-      "x": 77.82,
-      "y": 40.95,
+      "x": 77.22,
+      "y": 41.82,
       "enemies": [
         "Atal'ai Deathwalker"
       ]
@@ -719,16 +719,16 @@
     },
     {
       "floor": 1,
-      "x": 23.07,
-      "y": 56.07,
+      "x": 23.21,
+      "y": 55.93,
       "enemies": [
         "Anvilrage Medic"
       ]
     },
     {
       "floor": 1,
-      "x": 25.63,
-      "y": 47.62,
+      "x": 26.07,
+      "y": 48.81,
       "enemies": [
         "Anvilrage Medic"
       ]
@@ -876,8 +876,8 @@
     },
     {
       "floor": 2,
-      "x": 47.0,
-      "y": 58.16,
+      "x": 47.46,
+      "y": 59.91,
       "enemies": [
         "Warpwood Tangler"
       ]
