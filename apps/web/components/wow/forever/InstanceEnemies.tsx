@@ -19,7 +19,7 @@ export function InstanceEnemies({ enemies, lang }: { enemies: readonly InstanceE
       </span>
       <div>
         <h3 className={styles.enemyName}>{instanceName(enemy.name, lang)}{" "}
-          <DungeonModel name={enemy.name} label={instanceName(enemy.name, lang)} lang={lang} portrait={enemy.portrait || unitImage(enemy.name)} />
+          {enemy.name !== "Warpwood Pod" && <DungeonModel name={enemy.name} label={instanceName(enemy.name, lang)} lang={lang} portrait={enemy.portrait || unitImage(enemy.name)} />}
         </h3>
         <UnitFacts name={enemy.name} lang={lang} />
         <p className={styles.ability}>{enemy.ability.split(" · ").map(name => <span key={name}>

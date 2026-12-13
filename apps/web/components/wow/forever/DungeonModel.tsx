@@ -13,6 +13,7 @@ type Props = { name: string; label: string; portrait: string; lang: Lang };
 export function DungeonModel(props: Props) {
   const [open, setOpen] = useState(false);
   const row = models[props.name.replace(/^\d+ × /, "") as keyof typeof models];
+  if (!row) return null;
   const similar = row && "reference" in row;
   const title = props.lang === "ru" ? (similar ? "Похожий облик в 3D" : "Посмотреть в 3D")
     : (similar ? "Similar appearance in 3D" : "View in 3D");
