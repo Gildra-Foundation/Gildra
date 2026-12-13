@@ -1,0 +1,34 @@
+.weather { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--atlas-accent); }
+.weather i {
+  position: absolute; top: var(--start); width: var(--size); height: var(--size); border-radius: 50%;
+  background: currentColor; box-shadow: 0 0 7px currentColor; opacity: 0;
+  animation: rise var(--period) calc(-1 * var(--period) * var(--phase)) linear infinite;
+}
+.weather[data-weather="rain"] i, .weather[data-weather="snow"] i {
+  top: -70px; color: var(--atlas-accent-strong); animation-name: fall;
+}
+.weather[data-weather="rain"] i { width: 1px; height: 45px; background: linear-gradient(transparent, currentColor); box-shadow: none; rotate: 5deg; }
+.weather[data-weather="sparks"] i { width: 2px; height: 9px; rotate: 14deg; }
+.weather[data-weather="embers"] i { border-radius: 1px; rotate: 45deg; background: var(--metal); }
+.weather[data-weather="sand"] i { height: 1px; width: 9px; animation-name: wind; }
+.weather[data-weather="mist"] i { display: none; }
+.weather[data-weather="mist"]::before {
+  content: ""; position: absolute; inset: 0 -12%; opacity: .16;
+  background: radial-gradient(ellipse 42% 17% at 73% 26%, currentColor, transparent),
+    radial-gradient(ellipse 37% 21% at 26% 74%, currentColor, transparent);
+  animation: mist var(--period) ease-in-out infinite alternate;
+}
+.weather[data-weather="bubbles"] i { background: transparent; padding: 2px; border: 1px solid currentColor; }
+.weather[data-weather="souls"] i { width: 5px; height: 22px; background: linear-gradient(transparent, currentColor); filter: blur(2px); }
+.weather[data-weather="void"] i { width: 8px; height: 12px; clip-path: polygon(50% 0, 62% 40%, 100% 50%, 62% 60%, 50% 100%, 38% 60%, 0 50%, 38% 40%); }
+@keyframes rise {
+  0% { transform: translateY(10vh); opacity: 0; }
+  30%, 64% { opacity: .65; }
+  100% { transform: translate(var(--drift), -26vh); opacity: 0; }
+}
+@keyframes wind { 50% { opacity: .6; } to { transform: translate(var(--drift), -4vh); } }
+@keyframes fall { 12%, 86% { opacity: .48; } to { transform: translate(var(--drift), calc(100lvh + 140px)); } }
+@keyframes mist { to { transform: translateX(var(--drift)); } }
+@media (max-width: 720px) { .weather i:nth-child(even) { display: none; } }
+:global(html[data-motion="reduced"]) .weather { display: none; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print { .weather { display: none; } }
