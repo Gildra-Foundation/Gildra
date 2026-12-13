@@ -11,7 +11,7 @@ import { DungeonPreparation } from "./DungeonPreparation";
 import { hallBosses, hallTrash } from "./hallOfThanes";
 import { dungeonGuides, type DungeonGuide } from "./dungeonGuides";
 import { newDungeons, returningDungeonDetails } from "./instanceData";
-import { InstanceLoot, hasInstanceLoot } from "./InstanceLoot";
+import { InstanceLoot, dungeonDrops, hasInstanceLoot } from "./InstanceLoot";
 import { DungeonEncounters } from "./DungeonEncounters";
 import { bossName } from "./encounterNames";
 import { DungeonRoute } from "./DungeonRoute";
@@ -36,6 +36,19 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
   const encounters = guide.bosses.map(boss => ({ ...boss, portrait: boss.portrait || unitImage(boss.name) }));
   const bosses = encounters.map(boss => ({ name: boss.name, label: bossName(boss, lang), portrait: boss.portrait }));
   const painting = instanceArt(slug);
+  const drops = dungeonDrops(slug);
+  const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const journal = bosses.map((boss, i) => {
+    const index = route.stops.findIndex(stop => stop.encounter === i + 1);
+    const step = guide.route?.find(step => step.bosses.includes(boss.name));
+    return {
+      pull: index + 1, floor: route.stops[index]?.floor,
+      context: step?.description[lang] ?? route.stops[index]?.notes[0],
+      drops: drops.filter(drop => key(drop.boss) === key(boss.name)).map(drop => ({
+        id: drop.id, icon: drop.icon, name: drop.name[lang], url: drop.url, percent: drop.rate?.percent,
+      })),
+    };
+  });
   const pulls = dungeonPulls[slug];
   return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
     <InstanceHeading lang={lang} dungeon={dungeon} />
@@ -59,7 +72,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
       <ForeverPanel><DungeonPulls roster={[...encounters, ...(guide.trash ?? [])]} pulls={pulls} lang={lang} /></ForeverPanel>
     </AtlasSection>}
     <AtlasSection id="bosses" title={t.encounters}>
-      <ForeverPanel><DungeonEncounters bosses={encounters} lang={lang} /></ForeverPanel>
+      <ForeverPanel><DungeonEncounters scene={painting?.src} journal={journal} bosses={encounters} lang={lang} /></ForeverPanel>
     </AtlasSection>
     {!!guide.trash?.length && <AtlasSection id="enemies" title={t.trash}><InstanceEnemies enemies={guide.trash} lang={lang} /></AtlasSection>}
     <InstanceLoot slug={slug} lang={lang} />
