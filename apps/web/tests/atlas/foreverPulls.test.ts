@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { pullModel } from "../../components/wow/forever/map/pullModel.ts";
-import { positionPins } from "../../components/wow/forever/map/positionPins.ts";
+import { pinMetrics, positionPins } from "../../components/wow/forever/map/positionPins.ts";
 import { dungeonGuides } from "../../components/wow/forever/dungeonGuides.ts";
 import { hallBosses, hallTrash } from "../../components/wow/forever/hallOfThanes.ts";
 import routes from "../../components/wow/forever/map/routes.json";
@@ -27,9 +27,9 @@ for (const slug of Object.keys(routes)) {
       }
       maps.forEach((map, i) => {
         const points = stops.filter(stop => stop.floor === i + 1);
-        for (const width of [304, 740]) {
-          const radius = width > 550 ? 23 : 17;
-          const placed = positionPins(points, width, width * map.height / map.width, radius);
+        for (const width of [205, 250, 304, 550, 551, 740]) {
+          const { radius, badge } = pinMetrics(width);
+          const placed = positionPins(points, width, width * map.height / map.width, radius, badge);
           placed.forEach(({ x, y }, j) => {
             for (const other of placed.slice(j + 1)) assert.ok(Math.hypot(x - other.x, y - other.y) >= 2 * radius, `${width} px floor ${i+1}`);
           });

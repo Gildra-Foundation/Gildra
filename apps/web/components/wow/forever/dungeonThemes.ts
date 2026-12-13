@@ -50,6 +50,7 @@ export function dungeonTheme(slug: string) {
   const [top, right, bottom, left] = bands.map(n => n * .055);
   return { ...d, crest, style: {
     "--dungeon-frame": `url("/images/wow/forever/frames/${slug}.webp")`,
+    "--pull-medallion": `url("/images/wow/forever/medallions/${slug}.webp")`,
     "--dungeon-slice": `${y} ${x}`,
     "--dungeon-border": `${cqw(y)} ${cqw(x)}`,
     "--dungeon-window": bands.map(cqw).join(" "),

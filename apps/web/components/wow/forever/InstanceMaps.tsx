@@ -6,7 +6,7 @@ import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
 import { MapViewport } from "./map/MapViewport";
-import { positionPins } from "./map/positionPins";
+import { pinMetrics, positionPins } from "./map/positionPins";
 import { mapCopy } from "./map/mapCopy";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
 import type { Stop } from "./map/pullModel";
@@ -122,14 +122,14 @@ function Markers({ stops, floor, active, select }: {
     return () => observer.disconnect();
   }, []);
   const pins = stops.map((s, i) => ({ ...s, i })).filter(s => s.floor === floor);
-  const radius = size.width > 550 ? 24 : 15;
-  const spots = positionPins(pins, size.width, size.height, radius);
-  return <div ref={layer} className={styles.markers}>
+  const { radius, badge } = pinMetrics(size.width);
+  const spots = positionPins(pins, size.width, size.height, radius, badge);
+  return <div ref={layer} className={styles.markers} data-compact={radius < 22}>
     <svg aria-hidden="true">
       {pins.map((s, j) => <line key={s.i} x1={`${s.x}%`} y1={`${s.y}%`} x2={spots[j].x} y2={spots[j].y} />)}
     </svg>
     {pins.map((s, j) => <button type="button" key={s.i} className={styles.pin}
-      style={{ left: spots[j].x, top: spots[j].y, width: radius * 2 - 8, height: radius * 2 - 8 }}
+      style={{ left: spots[j].x, top: spots[j].y, width: radius * 2, height: radius * 2 }}
       title={label(s)} aria-label={`${s.i + 1}. ${label(s)}`} aria-pressed={active === s.i}
       data-pull-index={s.i} onClick={() => select(s.i)}>
       <strong>{s.i + 1}</strong>

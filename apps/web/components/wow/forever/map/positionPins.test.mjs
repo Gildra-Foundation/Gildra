@@ -19,6 +19,7 @@ for (const [slug, { maps, associations }] of Object.entries(routes)) {
       assert.ok(maps[floor - 1] && x >= 0 && x <= 100 && y >= 0 && y <= 100);
     }
     maps.forEach((map, i) => {
+      if (i === 0) asset(`/images/wow/forever/medallions/${slug}.webp`);
       asset(map.src);
       if (routes[slug].credit) {
         assert.ok(map.src.includes("/illustrated/"));
