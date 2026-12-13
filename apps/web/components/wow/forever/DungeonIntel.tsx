@@ -9,13 +9,37 @@ import styles from "./intel.module.css";
 
 type Text = Record<Lang, string>;
 type Spell = { id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
-type Person = { mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type Person = { historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
   Humanoid: "Гуманоид", Undead: "Нежить", Beast: "Животное", Elemental: "Элементаль",
   Demon: "Демон", Dragonkin: "Дракон", Mechanical: "Механизм", Giant: "Великан",
 };
+
+function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
+  const fields: Record<string, string> = ru
+    ? { level: "уровень", type: "тип", hp: "здоровье", armor: "броня", mana: "мана", skills: "список умений" }
+    : { level: "level", type: "type", hp: "health", armor: "armor", mana: "mana", skills: "ability list" };
+  const unknown = [
+    !person.level && fields.level,
+    (!person.type || person.type === "Unspecified") && fields.type,
+    !person.hp && fields.hp,
+    person.armor == null && fields.armor,
+    !person.skills.length && fields.skills,
+  ].filter(Boolean);
+  return <>
+    {!!unknown.length && <small className={styles.note}>
+      {ru ? "Нет подтверждённых данных" : "No verified data"} · {unknown.join(", ")}
+    </small>}
+    {person.baseline && <small className={styles.note}>
+      <a target="_blank" rel="noreferrer" href={`https://foreverdungeons.com/dungeons/${person.baseline}/`}>
+        {ru ? "Архивные данные" : "Historical data"} ↗
+      </a> · {person.historical?.map(key => fields[key]).join(", ")}.
+      {" "}{ru ? "Для текущей версии нет подтверждённых данных." : "No verified data for the current version."}
+    </small>}
+  </>;
+}
 
 export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
   const people = useContext(Intel)[name];
@@ -33,8 +57,8 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         p.hp && (ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
         p.mana && (ru ? "Мана " : "Mana ") + p.mana,
         p.armor != null && (ru ? "Броня " : "Armor ") + p.armor,
-      ].filter(Boolean).join(" · ") || (ru ? "Характеристики пока неизвестны" : "Stats unavailable")}</div>
-      {p.baseline && <small><a target="_blank" rel="noreferrer" href={`https://foreverdungeons.com/dungeons/${p.baseline}/`}>{ru ? "Базовые данные прошлых сборок" : "Historical baseline data"} ↗</a></small>}
+      ].filter(Boolean).join(" · ")}</div>
+      <MissingFacts person={p} ru={ru} />
       {p.skills.map(s => <details key={s.id}>
         <summary>{s.name[lang]} · #{s.id}</summary>
         <Cast spell={s} lang={lang} />
@@ -51,7 +75,7 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
   const ru = lang === "ru";
   const seconds = (ms: number) => (ms / 1000).toLocaleString(lang) + (ru ? " с" : " s");
   return <span className={styles.cast}>
-    {spell.description?.[lang]}
+    {spell.description?.[lang] || (ru ? "Эффект · нет подтверждённых данных" : "Effect · no verified data")}
     <small>{[
       spell.range && spell.range + (ru ? " ярд." : " yd"),
       spell.castTime === 0 ? (ru ? "Мгновенно" : "Instant") : spell.castTime && spell.castTime > 0 && (ru ? "Применение " : "Cast ") + seconds(spell.castTime),
