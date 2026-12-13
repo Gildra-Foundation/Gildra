@@ -1,4 +1,5 @@
 "use client";
+import { DungeonWorld } from "./DungeonWorld";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -71,6 +72,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
         <AtlasButton size="sm" aria-pressed={favorites} onClick={() => onlyFavorites(!favorites)} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{ru ? "Избранное" : "Favorites"} · {stars.length}</AtlasButton>
       </ForeverFilters>
+      <DungeonWorld rows={rows} lang={lang} />
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
     </ForeverPanel>
     {!!rows.length && <InstanceCardGrid>{rows.map(d => <li className={css.tile} key={d.slug}>
