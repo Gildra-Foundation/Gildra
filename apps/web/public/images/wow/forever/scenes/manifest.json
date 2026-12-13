@@ -18,40 +18,46 @@
     "position": "73% 50%"
   },
   "blackmaw-hold": {
-    "src": "/images/wow/forever/scenes/blackmaw-hold.webp",
-    "width": 1024,
-    "height": 504,
-    "position": "80% 50%"
+    "src": "/images/wow/forever/scenes/blackmaw-hold.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "54% 50%",
+    "brightness": 1.46
   },
   "shapers-terrace": {
-    "src": "/images/wow/forever/scenes/shapers-terrace.webp",
-    "width": 1024,
-    "height": 503,
-    "position": "76% 50%"
+    "src": "/images/wow/forever/scenes/shapers-terrace.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "30% 50%",
+    "brightness": 1.28
   },
   "ruins-of-lordaeron": {
-    "src": "/images/wow/forever/scenes/ruins-of-lordaeron.webp",
-    "width": 1024,
-    "height": 505,
-    "position": "73% 50%"
+    "src": "/images/wow/forever/scenes/ruins-of-lordaeron.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "34% 50%",
+    "brightness": 1.56
   },
   "hall-of-thanes": {
-    "src": "/images/wow/forever/scenes/hall-of-thanes.webp",
-    "width": 1024,
-    "height": 504,
-    "position": "67% 50%"
+    "src": "/images/wow/forever/scenes/hall-of-thanes.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "50% 50%",
+    "brightness": 2.15
   },
   "excavation-site": {
-    "src": "/images/wow/forever/scenes/excavation-site.webp",
-    "width": 1024,
-    "height": 504,
-    "position": "74% 50%"
+    "src": "/images/wow/forever/scenes/excavation-site.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "32% 50%",
+    "brightness": 1.45
   },
   "city-of-dalaran": {
-    "src": "/images/wow/forever/scenes/city-of-dalaran.webp",
-    "width": 1024,
-    "height": 504,
-    "position": "73% 50%"
+    "src": "/images/wow/forever/scenes/city-of-dalaran.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "55% 50%",
+    "brightness": 1.05
   },
   "blackrock-depths": {
     "src": "/images/wow/forever/scenes/blackrock-depths.webp",
@@ -72,22 +78,25 @@
     "position": "74% 50%"
   },
   "the-drowned-city": {
-    "src": "/images/wow/forever/scenes/the-drowned-city.webp",
-    "width": 1024,
-    "height": 503,
-    "position": "74% 50%"
+    "src": "/images/wow/forever/scenes/the-drowned-city.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "50% 50%",
+    "brightness": 1
   },
   "kroldok-stronghold": {
-    "src": "/images/wow/forever/scenes/kroldok-stronghold.webp",
-    "width": 1024,
-    "height": 504,
-    "position": "71% 50%"
+    "src": "/images/wow/forever/scenes/kroldok-stronghold.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "59% 50%",
+    "brightness": 1.46
   },
   "alcaz-prison": {
-    "src": "/images/wow/forever/scenes/alcaz-prison.webp",
-    "width": 1024,
-    "height": 505,
-    "position": "69% 50%"
+    "src": "/images/wow/forever/scenes/alcaz-prison.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "50% 50%",
+    "brightness": 1.95
   },
   "the-deadmines": {
     "src": "/images/wow/forever/scenes/the-deadmines.webp",
@@ -150,16 +159,18 @@
     "position": "74% 50%"
   },
   "barrow-deeps": {
-    "src": "/images/wow/forever/scenes/barrow-deeps.webp",
-    "width": 1024,
-    "height": 504,
-    "position": "76% 50%"
+    "src": "/images/wow/forever/scenes/barrow-deeps.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "50% 50%",
+    "brightness": 1.65
   },
   "hyjal-summit": {
-    "src": "/images/wow/forever/scenes/hyjal-summit.webp",
-    "width": 1024,
-    "height": 504,
-    "position": "69% 50%"
+    "src": "/images/wow/forever/scenes/hyjal-summit.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "50% 50%",
+    "brightness": 1.05
   },
   "sunken-temple": {
     "src": "/images/wow/forever/scenes/sunken-temple.webp",
@@ -180,9 +191,10 @@
     "position": "68% 50%"
   },
   "onyxias-lair": {
-    "src": "/images/wow/forever/scenes/onyxias-lair.webp",
-    "width": 1024,
-    "height": 503,
-    "position": "71% 50%"
+    "src": "/images/wow/forever/scenes/onyxias-lair.jpg",
+    "width": 1280,
+    "height": 720,
+    "position": "50% 50%",
+    "brightness": 1.52
   }
 }

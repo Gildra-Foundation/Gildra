@@ -7,7 +7,7 @@ import { ForeverArtCard, ForeverArtGrid, ForeverHero, ForeverPanel, foreverPanel
 import { bossCount, instanceCopy, playerCount } from "./instanceCopy";
 import { foreverRaids, raidEncounters, newDungeons } from "./instanceData";
 import { ForeverDungeonCatalog } from "./ForeverDungeonCatalog";
-import { instanceArt, instanceDoorPosition } from "./instanceArt";
+import { instanceArt, instanceDoorPosition, instanceFilter } from "./instanceArt";
 import { allDungeons, dungeonFacts } from "./instanceFacts";
 import { instanceName } from "./instanceLocalization";
 import styles from "./foreverInstances.module.css";
@@ -40,7 +40,7 @@ function ForeverRaid({ raid, lang }: { raid: typeof foreverRaids[number]; lang: 
   const painting = instanceArt(raid.id);
   return <article id={raid.id} className={styles.raid} aria-labelledby={`${raid.id}-name`}>
     <ForeverPanel className={styles.raidFrame} aria-hidden="true">
-      <div className={styles.raidArt}>{painting && <Image src={painting.src} quality={90} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectPosition: painting.position }} />}</div>
+      <div className={styles.raidArt}>{painting && <Image src={painting.src} quality={90} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectPosition: painting.position, filter: instanceFilter(painting) }} />}</div>
     </ForeverPanel>
     <ForeverPanel className={styles.raidBody}>
       <p className={styles.location}><MapPin aria-hidden="true" /><span>{instanceName(raid.location, lang)}</span></p>
