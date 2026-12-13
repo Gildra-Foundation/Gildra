@@ -19,7 +19,7 @@ import { instanceName } from "./instanceLocalization";
 import { matchesSearch } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
 export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; external?: boolean;
-  record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { percent: number; href: string } };
+  dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { percent: number; href: string } };
 /** A long list opens with its first rows; the rest is one press away. */
 // Indices correspond to the Forever simulator's equipment-rules.json specializations.
 const specs = [
@@ -98,7 +98,7 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
           <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</a> : "—" },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
-        { key: "boss", header: t.enemy, cell: row => instanceName(row.boss, lang) || "—" },
+        { key: "boss", header: t.enemy, cell: row => row.dropper?.[lang] ?? (instanceName(row.boss, lang) || "—") },
       ]} />
       {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
     </> : <ForeverEmpty lang={lang} title={t.noResults} />}
