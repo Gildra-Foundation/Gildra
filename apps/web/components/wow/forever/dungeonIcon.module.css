@@ -19,3 +19,11 @@
   .frame::after { display: none; }
   .frame { outline: 1px solid CanvasText; }
 }
+
+/* Trace the aperture in CSS so scaling the painted corners never breaks an edge. */
+.frame::before {
+  content: ""; position: absolute; z-index: 1; inset: 5px; pointer-events: none;
+  border: 1px solid var(--metal); border-radius: 3px; opacity: .9;
+}
+.frame[data-dungeon-icon="portrait"]::before { inset: 4px; }
+@media (forced-colors: active) { .frame::before { display: none; } }
