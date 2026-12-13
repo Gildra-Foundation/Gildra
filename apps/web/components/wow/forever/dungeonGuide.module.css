@@ -221,3 +221,4 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   .treasure :is(h4, a:last-child) { grid-column: 1 / -1; }
   .bossBody:not(:has(.treasure h4)) { display: block; }
 }
+.scene > button { margin: 0 var(--atlas-space-3) var(--atlas-space-2) 0; }
