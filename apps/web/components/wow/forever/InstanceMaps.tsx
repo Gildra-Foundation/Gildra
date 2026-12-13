@@ -1,4 +1,5 @@
 "use client";
+import { layers, nearby, type Layer, type flag } from "./map/layers";
 import { UnitFacts } from "./DungeonIntel";
 import { RunControls } from "./RunControls";
 import { useRun, usePartyRole } from "./useDungeonSave";
@@ -22,16 +23,21 @@ import styles from "./map/map.module.css";
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
-export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
-  slug: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
+export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
+  flags: ReturnType<typeof flag>[]; slug: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
 }) {
   const url = useDungeonLocation();
   const location = readDungeonLocation(url);
   const number = Number(url.match(/#pull-([1-9]\d*)$/)?.[1]);
   const explicit = stops[number - 1] ?? (location.encounter ? stops.find(s => s.encounter === location.encounter) : undefined);
+  const selected = new URLSearchParams(url.split("#")[0]).get("layer") as Layer;
+  const layer = selected && Object.hasOwn(layers, selected) && selected !== "all" && flags.some(f => f[selected]) && (!explicit || flags[stops.indexOf(explicit)][selected]) ? selected : "all";
+  const visible = stops.flatMap((_, i) => layer === "all" || flags[i][layer] ? [i] : []);
   const requested = explicit?.floor ?? location.mapFloor ?? location.floor;
   const floor = requested && maps[requested - 1] ? requested : stops[0]?.floor ?? 1;
-  const active = explicit ?? stops.find(s => s.floor === floor);
+  const active = explicit && visible.includes(stops.indexOf(explicit)) ? explicit : stops.find((s, i) => s.floor === floor && visible.includes(i));
+  const previous = visible.filter(i => i < stops.indexOf(active!)).at(-1);
+  const following = visible.find(i => i > stops.indexOf(active!));
   const index = active ? stops.indexOf(active) : -1;
   const strip = useRef<HTMLElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -82,6 +88,16 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
     if (window.location.hash.match(/^#(pull-|map-floor-)\d+$/)) root.current?.scrollIntoView({ block: "start" });
   }, []);
   const select = (i: number) => navigateDungeon(`#pull-${i + 1}`, stops[i].floor);
+  function changeLayer(value: Layer) {
+    const link = new URL(window.location.href);
+    if (value === "all") link.searchParams.delete("layer");
+    else link.searchParams.set("layer", value);
+    const first = value === "all" ? Math.max(index, 0) : flags.findIndex(f => f[value]);
+    link.hash = "pull-" + (first + 1);
+    link.searchParams.set("mapFloor", String(stops[first].floor));
+    window.history.pushState(window.history.state, "", link);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
   const floorName = (map: InstanceMap, i: number) => map.label?.[lang] ?? `${t.floor} ${i + 1}`;
   function content(map: InstanceMap, i: number) {
     return <MapViewport key={map.src} src={map.src} width={map.width} height={map.height}
@@ -108,15 +124,23 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
       {active?.floor === i + 1 && <span className={styles.glowLayer} aria-hidden="true">
         <span className={styles.spot} style={{ left: active.x + "%", top: active.y + "%" }} />
       </span>}
-      <Markers done={run.done} stops={stops} floor={i + 1} active={index} select={select} />
+      <Markers visible={visible} flags={flags} done={run.done} stops={stops} floor={i + 1} active={index} select={select} />
     </MapViewport>;
   }
   const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
   return <div ref={root} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}
     aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
-    <RunControls slug={slug} ru={lang === "ru"} total={stops.length} index={index} next={select} expanded={expanded} expand={() => setExpanded(!expanded)} />
+    <RunControls slug={slug} ru={lang === "ru"} total={stops.length} index={index} next={i => select(visible.find(v => v >= i && !run.done.includes(v) && v !== index) ?? visible.find(v => !run.done.includes(v) && v !== index) ?? visible[0])} expanded={expanded} expand={() => setExpanded(!expanded)} />
+    <div className={styles.layers}>
+      {(Object.keys(layers) as Layer[]).map(key => {
+        const count = key === "all" ? stops.length : flags.filter(f => f[key]).length;
+        return count > 0 && <button key={key} type="button" aria-pressed={key === layer} onClick={() => changeLayer(key)}>
+          {layers[key][lang === "ru" ? 1 : 0]} · {count}
+        </button>;
+      })}
+    </div>
     <nav ref={strip} className={styles.strip} aria-label={c.pulls} data-pull-strip>
-      {stops.map((stop, i) => <button key={i} type="button" data-pull-choice={i} data-cleared={run.done.includes(i)}
+      {stops.map((stop, i) => visible.includes(i) && <button key={i} type="button" data-pull-choice={i} data-cleared={run.done.includes(i)}
         aria-pressed={i === index} title={label(stop)} onClick={() => select(i)}>
         <b>{i + 1}</b>
         <DungeonIconFrame compact><DungeonPortrait src={stop.units[0].portrait} size={28} shape="square" /></DungeonIconFrame>
@@ -133,13 +157,14 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
       <aside className={styles.panel} data-testid="pull-selected-panel">
         <header className={styles.head}>
           <h3 aria-live="polite">{active ? `${t.pull} ${index + 1} / ${stops.length}` : floorName(maps[floor - 1], floor - 1)}</h3>
-          <button type="button" disabled={index <= 0} onClick={() => select(index - 1)} aria-label={t.prev}><ChevronLeft /></button>
-          <button type="button" disabled={index >= stops.length - 1} onClick={() => select(index + 1)} aria-label={t.next}><ChevronRight /></button>
+          <button type="button" disabled={previous === undefined} onClick={() => select(previous!)} aria-label={t.prev}><ChevronLeft /></button>
+          <button type="button" disabled={following === undefined} onClick={() => select(following!)} aria-label={t.next}><ChevronRight /></button>
         </header>
         {hasRoles && <AtlasSegmented aria-label={c.role} size="sm" fullWidth value={role} onValueChange={setRole}
           options={([ "all", "tank", "healer", "dps" ] as const).map(value => ({ value, label: c[value] }))} />}
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
-          <small>{t[active.kind]}</small>
+          <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
+          {nearby(active).map(q => <div key={q.url}><a href={q.url} target="_blank" rel="noreferrer">! {q[lang]} ↗</a></div>)}
           {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map(unit => <section key={unit.label}>
             <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}
@@ -162,8 +187,8 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
   </div>;
 }
 
-function Markers({ done, stops, floor, active, select }: {
-  done: number[]; stops: Stop[]; floor: number; active: number; select: (i: number) => void;
+function Markers({ visible, flags, done, stops, floor, active, select }: {
+  visible: number[]; flags: ReturnType<typeof flag>[]; done: number[]; stops: Stop[]; floor: number; active: number; select: (i: number) => void;
 }) {
   const layer = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -172,7 +197,7 @@ function Markers({ done, stops, floor, active, select }: {
     observer.observe(layer.current!);
     return () => observer.disconnect();
   }, []);
-  const pins = stops.map((s, i) => ({ ...s, i })).filter(s => s.floor === floor);
+  const pins = stops.map((s, i) => ({ ...s, i })).filter(s => s.floor === floor && visible.includes(s.i));
   const { radius, badge } = pinMetrics(size.width);
   const spots = positionPins(pins, size.width, size.height, radius, badge);
   return <div ref={layer} className={styles.markers} data-compact={radius < 22}>
@@ -182,7 +207,7 @@ function Markers({ done, stops, floor, active, select }: {
     {pins.map((s, j) => <button type="button" key={s.i} className={styles.pin}
       style={{ left: spots[j].x, top: spots[j].y, width: radius * 2, height: radius * 2 }}
       title={label(s)} aria-label={`${s.i + 1}. ${label(s)}`} aria-pressed={active === s.i}
-      data-pull-index={s.i} data-cleared={done.includes(s.i)} onClick={() => select(s.i)}>
+      data-danger={flags[s.i].danger} data-pull-index={s.i} data-cleared={done.includes(s.i)} onClick={() => select(s.i)}>
       <strong>{s.i + 1}</strong>
       <span aria-hidden="true">{done.includes(s.i) ? "✓" : s.kind === "boss" ? <Skull size={12} /> : `×${s.units.reduce((total, unit) => total + unit.count, 0)}`}</span>
     </button>)}

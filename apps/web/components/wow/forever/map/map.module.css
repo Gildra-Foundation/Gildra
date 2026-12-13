@@ -210,3 +210,7 @@
   .panel .head h3 { font-size: var(--atlas-text-body); }
 }
 :global(html[data-motion="reduced"]) .spot { transition: none; }
+.layers { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 10px; }
+.layers button { cursor: pointer; color: var(--atlas-text); padding: 8px 12px; background: var(--atlas-bg); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); }
+.layers button:is(:hover,[aria-pressed=true]) { color: var(--atlas-accent-strong); border-color: var(--atlas-accent); background: var(--atlas-accent-wash); }
+.pin[data-danger=true]:not([data-cleared=true]) span { color: #ffce75; }
