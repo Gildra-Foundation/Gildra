@@ -1,3 +1,6 @@
+import { dungeonGuides } from "./dungeonGuides";
+import { hallBosses, hallTrash } from "./hallOfThanes";
+import { pullModel } from "./map/pullModel";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { AtlasSection } from "@/components/atlas";
@@ -14,7 +17,10 @@ import styles from "./foreverInstances.module.css";
 
 export function ForeverInstances({ lang, kind }: { lang: Lang; kind: "raids" | "dungeons" }) {
   const t = instanceCopy[lang];
-  const dungeons = allDungeons.map(dungeon => dungeonFacts(dungeon, lang));
+  const dungeons = allDungeons.map(dungeon => {
+    const guide = dungeon.slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash } : dungeonGuides[dungeon.slug];
+    return { ...dungeonFacts(dungeon, lang), total: kind === "dungeons" ? pullModel(dungeon.slug, guide, lang).stops.length : 0 };
+  });
   const raids = kind === "raids";
   return <ForeverFrame lang={lang} page={kind}>
     <ForeverHero lang={lang} trail={[{ label: t[kind] }]} title={t[kind]} lede={raids ? t.raidLede : t.dungeonLede}
