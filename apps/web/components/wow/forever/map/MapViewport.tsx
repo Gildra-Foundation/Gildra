@@ -3,11 +3,10 @@ import { useId, useEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { mapCopy } from "./mapCopy";
-import { MapFrame } from "./MapFrame";
 import styles from "./map.module.css";
 
-export function MapViewport({ corner, src, width, height, viewBox, label, lang, children, activePoint, tools }: {
-  corner: string; src: string; width?: number; height?: number; viewBox?: string; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
+export function MapViewport({ src, width, height, viewBox, label, lang, children, activePoint, tools }: {
+  src: string; width?: number; height?: number; viewBox?: string; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
   /** More controls of the toolbar (a link to this floor). */
   tools?: ReactNode;
 }) {
@@ -64,7 +63,9 @@ export function MapViewport({ corner, src, width, height, viewBox, label, lang, 
     {state !== "ready" && <div className={styles.status} role="status">{state === "loading" ? t.loading : <>{t.error} <button type="button" onClick={() => { setState("loading"); setAttempt(value => value + 1); }}>{t.retry}</button></>}</div>}
     <div className={styles.frameSpace}>
       <div className={styles.frame}>
-        <MapFrame corner={corner} />
+        <div className={styles.artwork} aria-hidden="true">
+          <span className={styles.crest} />
+        </div>
         <div ref={viewport} className={styles.viewport} tabIndex={0} role="region" aria-label={label}
           onKeyDown={event => {
             if (event.target !== event.currentTarget) return;

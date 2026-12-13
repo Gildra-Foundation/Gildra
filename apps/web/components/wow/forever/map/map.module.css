@@ -11,11 +11,16 @@
 .spacer { flex: 1; }
 .status button { width: auto; padding-inline: var(--atlas-space-3); font-size: var(--atlas-text-small); }
 .frameSpace { container-type: inline-size; }
-.frame { position: relative; aspect-ratio: 1080 / 760; isolation: isolate; }
+.frame { position: relative; aspect-ratio: var(--dungeon-ratio); isolation: isolate; }
 .artwork { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.crest { position: absolute; left: 46%; top: 0; width: 8%; aspect-ratio: 1; background: var(--dungeon-crest) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); }
+.artwork::before {
+  content: ""; position: absolute; inset: 0; border: solid transparent;
+  border-width: var(--dungeon-border); border-image-source: var(--dungeon-frame);
+  border-image-slice: var(--dungeon-slice); border-image-repeat: stretch;
+}
+.crest { position: absolute; left: 46%; top: var(--crest-top); width: 8%; aspect-ratio: 1; background: var(--dungeon-crest) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); }
 .viewport {
-  position: absolute; inset: 7.894737% 2.777778% 2.631579%;
+  position: absolute; inset: var(--dungeon-window);
   overflow: auto; scrollbar-width: none; border-radius: 1%;
   background: var(--atlas-surface-sunken); overscroll-behavior: contain; scroll-behavior: auto; cursor: grab;
 }

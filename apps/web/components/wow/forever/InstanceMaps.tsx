@@ -16,8 +16,8 @@ import styles from "./map/map.module.css";
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
-export function InstanceMaps({ corner, maps, stops, lang, name, credit }: {
-  corner: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
+export function InstanceMaps({ maps, stops, lang, name, credit }: {
+  credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
 }) {
   const url = useDungeonLocation();
   const location = readDungeonLocation(url);
@@ -45,7 +45,7 @@ export function InstanceMaps({ corner, maps, stops, lang, name, credit }: {
   const select = (i: number) => navigateDungeon(`#pull-${i + 1}`, stops[i].floor);
   const floorName = (map: InstanceMap, i: number) => map.label?.[lang] ?? `${t.floor} ${i + 1}`;
   function content(map: InstanceMap, i: number) {
-    return <MapViewport corner={corner} key={map.src} src={map.src} width={map.width} height={map.height}
+    return <MapViewport key={map.src} src={map.src} width={map.width} height={map.height}
       label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={active?.floor === i + 1 ? active : undefined}
       tools={<>
         {!!map.lines?.length && <button type="button" aria-pressed={showRoute} title={t.route} aria-label={t.route}
