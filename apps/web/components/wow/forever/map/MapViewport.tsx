@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { mapCopy } from "./mapCopy";
@@ -14,6 +14,8 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
   /** More controls of the toolbar (a link to this floor). */
   tools?: ReactNode;
 }) {
+  const relief = useId();
+  const plan = /\/(temple-of-atal-hakkar-[13]|wailing-caverns-2)\.en\.webp$/.test(src);
   const t = mapCopy[lang];
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
@@ -83,7 +85,17 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
           <div className={styles.canvas} style={{
             width: `${zoom * 100}%`,
           }}>
-            {viewBox ? <svg viewBox={viewBox} role="img" aria-label={label}><image key={attempt} href={src} width="2048" height="2048" onLoad={() => setState("ready")} onError={() => setState("error")} /></svg> :
+            {plan ? <svg className={styles.parchment} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
+              <defs>
+                <filter id={relief} colorInterpolationFilters="sRGB">
+                  {/* Isolate the light corridors and ink their edges over the game parchment. */}
+                  <feColorMatrix type="matrix" values="0 0 0 0 .94  0 0 0 0 .78  0 0 0 0 .54  3 0 0 0 -1.25" />
+                  <feDropShadow dx="0" dy="0" stdDeviation="1.5" floodColor="#311600" />
+                  <feDropShadow dx="0" dy="2" stdDeviation="5" floodColor="#432004" />
+                </filter>
+              </defs>
+              <image href={src} width={width} height={height} filter={`url(#${relief})`} />
+            </svg> : viewBox ? <svg viewBox={viewBox} role="img" aria-label={label}><image key={attempt} href={src} width="2048" height="2048" onLoad={() => setState("ready")} onError={() => setState("error")} /></svg> :
               /* eslint-disable-next-line @next/next/no-img-element */
               <img key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}
             {state === "ready" && children}

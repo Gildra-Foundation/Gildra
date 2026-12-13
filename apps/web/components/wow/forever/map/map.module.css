@@ -91,3 +91,4 @@
   .details { max-height: none; overflow: visible; }
   .strip span { max-width: 10ch; }
 }
+.parchment { background: url("/assets/wow/ui-textures/character/map-parchment-tile-optimized.webp") repeat; }
