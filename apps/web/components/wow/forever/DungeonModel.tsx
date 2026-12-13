@@ -18,9 +18,14 @@ export function DungeonModel(props: Props) {
   const title = props.lang === "ru" ? (similar ? "Похожий облик в 3D" : "Посмотреть в 3D")
     : (similar ? "Similar appearance in 3D" : "View in 3D");
   return <>
+    {similar && "original" in row && <a className={styles.original}
+      href={`https://azeroth.wiki/forever/creatures/${row.original}`} target="_blank" rel="noreferrer"
+      aria-label={`${props.lang === "ru" ? "Оригинал Forever в 3D" : "Original Forever model in 3D"} · ${props.label}`}>
+      <Box size={15} aria-hidden />3D ↗
+    </a>}
     <button className={styles.launch} type="button" aria-label={`${title} · ${props.label}`} title={title}
       aria-haspopup="dialog" data-model-unit={props.name} onClick={() => setOpen(true)}>
-      <Box size={15} aria-hidden />3D
+      {similar ? "≈ Classic" : <><Box size={15} aria-hidden />3D</>}
     </button>
     {open && <ModelDialog {...props} close={() => setOpen(false)} />}
   </>;

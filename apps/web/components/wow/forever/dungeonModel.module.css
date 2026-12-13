@@ -73,3 +73,5 @@ button.launch { flex: none; min-height: 32px; padding: 4px 8px; color: var(--met
 }
 .host canvas { filter: drop-shadow(0 8px 7px #0009); }
 @media (max-width: 500px) { .host::before { inset-block: 74% 13%; } }
+a.original.original { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .65rem; min-height: 38px; border: 1px solid var(--metal); border-radius: var(--atlas-radius-control); background: var(--atlas-accent-wash); color: var(--atlas-accent-strong); font: 600 14px/1.3 var(--atlas-font-ui); text-decoration: none; }
+.original.original:hover { border-color: var(--atlas-accent-strong); background: var(--atlas-accent-wash-strong); }
