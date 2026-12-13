@@ -1,0 +1,85 @@
+import { historyOf, record, bestTime, duration } from "../../components/wow/forever/dungeonHistory.ts";
+import positions from "../../components/wow/forever/dungeonWorld.json";
+import supplemental from "../../components/wow/forever/dungeonRates.json";
+import approaches from "../../components/wow/forever/dungeonApproaches.json";
+import stories from "../../components/wow/forever/dungeonStories.json";
+import intel from "../../components/wow/forever/dungeonIntel.json";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { allDungeons } from "../../components/wow/forever/instanceFacts.ts";
+import { dungeonGuides } from "../../components/wow/forever/dungeonGuides.ts";
+import { hallBosses, hallTrash } from "../../components/wow/forever/hallOfThanes.ts";
+import { pullModel } from "../../components/wow/forever/map/pullModel.ts";
+import entries from "../../components/wow/forever/dungeonEntry.json";
+import equipment from "../../components/wow/forever/dungeonEquipment.json";
+import supplement from "../../components/wow/forever/instanceSupplement.json";
+import names from "../../components/wow/forever/dungeonItemRu.json";
+import vignettes from "../../components/wow/forever/dungeonVignettes.json";
+
+for (const { slug } of allDungeons) {
+  test(`${slug} shares route progress and has translated encounter and equipment data`, () => {
+    const guide = slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash, route: [] } : dungeonGuides[slug];
+    const entry = entries[slug as keyof typeof entries];
+    assert.match(entry.url, /^https:\/\/azeroth\.wiki\/forever\/map\//);
+    assert.ok(entry.quests.length);
+    const order = (lang: "en" | "ru") => {
+      assert.ok(stories[slug as keyof typeof stories][lang]);
+      const area = approaches[slug as keyof typeof approaches];
+      assert.ok(area.zone[lang] && area.start[lang]);
+      for (const value of [area.x, area.y, entry.x, entry.y]) assert.ok(+value >= 0 && +value <= 100);
+      assert.ok(entry.intro[lang] && entry.quests.every(q => q[lang]));
+      const { stops } = pullModel(slug, guide, lang);
+      guide.bosses.forEach((boss, i) => {
+        const page = vignettes[boss.name as keyof typeof vignettes];
+        assert.ok(page?.[lang], boss.name);
+      });
+      return stops.map(({ encounter, floor, x, y }) => [encounter, floor, x, y]);
+    };
+    assert.deepEqual(order("en"), order("ru"));
+    const gear = equipment[slug as keyof typeof equipment];
+    const loot = supplement[slug as keyof typeof supplement].loot;
+    assert.deepEqual(gear.map(x => [x.id, x.boss]), loot.map(x => [x.id, x.boss]));
+    for (const item of loot) assert.match(names[String(item.id) as keyof typeof names] ?? item.name.ru, /[а-яё]/i);
+  });
+}
+
+test("creature spell variants are unique per record and localized in both languages", () => {
+  for (const people of Object.values(intel)) {
+    for (const person of people) {
+      const ids = new Set<number>();
+      for (const spell of person.skills) {
+        assert.ok(!ids.has(spell.id), person.unit);
+        ids.add(spell.id);
+        assert.ok(spell.name.en && spell.name.ru);
+        if (spell.description) assert.ok(spell.description.en && spell.description.ru);
+      }
+    }
+  }
+});
+
+test("every world entrance is inside the visible continent crop", () => {
+  assert.deepEqual(Object.keys(positions).sort(), allDungeons.map(d => d.slug).sort());
+  for (const [continent, x, y] of Object.values(positions)) {
+    assert.ok([12,13].includes(continent) && x > 25 && x < 75 && y > 0 && y < 100);
+  }
+});
+
+test("clears survive reset, undo removes only the newest finish and legacy runs count once", () => {
+  const prior = historyOf({ started: 100, finished: 70100, done: [0] });
+  const result = record({ started: 80000, done: [], history: prior }, [0], 1, 142000);
+  assert.equal(historyOf(result).length, 2);
+  assert.equal(duration(bestTime(historyOf(result))), "1:02");
+  assert.deepEqual(historyOf(record(result, [], 1, 144000)), prior);
+  assert.deepEqual(historyOf({ done: [], history: historyOf(result) }), historyOf(result));
+});
+
+test("supplemental drop rates point to actual guide rows and valid creature sources", () => {
+  for (const [slug, rates] of Object.entries(supplemental)) {
+    const loot = supplement[slug as keyof typeof supplement].loot;
+    for (const [key, rate] of Object.entries(rates)) {
+      assert.ok(loot.some(row => row.boss + "/" + row.id === key), key);
+      assert.ok(rate.percent > 0 && rate.percent <= 100);
+      assert.match(rate.url, /^[a-z0-9-]+$/);
+    }
+  }
+});

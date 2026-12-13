@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import routes from "./routes.json" with { type: "json" };
+import media from "../dungeonMedia.json" with { type: "json" };
+import { positionPins } from "./positionPins.ts";
+
+const asset = path => assert.ok(existsSync(new URL("../../../../public" + path, import.meta.url)), path);
+test("portraits and ability art resolve locally", () => {
+  for (const file of Object.values(media.units)) asset("/images/wow/forever/units/" + file);
+  for (const file of Object.values(media.abilities)) asset(file.startsWith("/") ? file : "/images/wow/forever/abilities/" + file);
+});
+
+for (const [slug, { maps, associations }] of Object.entries(routes)) {
+  test(slug + " maps have routes and separate encounter targets", () => {
+    assert.ok(associations.length);
+    assert.equal(new Set(associations.map(pin => pin.encounter)).size, associations.length);
+    for (const { floor, x, y } of associations) {
+      assert.ok(maps[floor - 1] && x >= 0 && x <= 100 && y >= 0 && y <= 100);
+    }
+    maps.forEach((map, i) => {
+      if (i === 0) asset(`/images/wow/forever/medallions/${slug}.webp`);
+      asset(map.src);
+      if (routes[slug].credit) {
+        assert.ok(map.src.includes("/illustrated/"));
+        assert.deepEqual([map.width, map.height], [3000, 2000]);
+        assert.deepEqual(map.lines, []);
+      } else assert.ok(map.lines.some(line => line.includes(" ")));
+      const pins = associations.filter(pin => pin.floor === i + 1);
+      for (const available of [225, 304, 740]) {
+        const width = Math.min(available, 576 * map.width / map.height);
+        const height = width * map.height / map.width;
+        const placed = positionPins(pins, width, height);
+        placed.forEach(({ x, y }, j) => {
+          assert.ok(x >= 14 && y >= 14 && x <= width - 14 && y <= height - 14);
+          for (const other of placed.slice(j + 1)) assert.ok(Math.hypot(x - other.x, y - other.y) >= 28);
+        });
+      }
+    });
+  });
+}
+
+test("dungeon portrait windows stay within their source images", async () => {
+  const { default: sharp } = await import("sharp");
+  const { default: focus } = await import("../portraitFocus.json", { with: { type: "json" } });
+  for (const [file, [x, y, side]] of Object.entries(focus)) {
+    const src = ["portraits", "units"].map(dir => new URL("../../../../public/images/wow/forever/" + dir + "/" + file, import.meta.url)).find(url => existsSync(url));
+    assert.ok(src, file);
+    const { width, height } = await sharp(src.pathname).metadata();
+    assert.ok(side > 0 && x >= side / 2 && y >= side / 2, file);
+    assert.ok(x + side / 2 <= width / height * 100 && y + side / 2 <= 100, file);
+  }
+});

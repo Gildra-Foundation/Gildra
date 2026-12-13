@@ -10,9 +10,9 @@ type PlaqueProps = Omit<ComponentProps<typeof MaterialPlaque>, "kit" | "title">;
  * The one panel of the section: the Forever plaque around live HTML. Every block of a Forever
  * page that needs a surface sits on it; panels are never nested (inside — glass rows and lists).
  */
-export function ForeverPanel({ title, headingLevel = 3, children, ...plaque }: PlaqueProps & { title?: ReactNode; headingLevel?: 2 | 3 }) {
+export function ForeverPanel({ title, headingLevel = 3, children, className, ...plaque }: PlaqueProps & { title?: ReactNode; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  return <MaterialPlaque kit={FOREVER_KIT} {...plaque}>
+  return <MaterialPlaque className={className ? `${styles.surface} ${className}` : styles.surface} kit={FOREVER_KIT} {...plaque}>
     {title ? <Heading className={materialStyles.title}>{title}</Heading> : null}
     {children}
   </MaterialPlaque>;

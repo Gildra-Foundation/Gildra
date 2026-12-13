@@ -4,12 +4,15 @@ import { matchesSearch, matchesLevel } from "../../components/wow/forever/foreve
 import { instanceName } from "../../components/wow/forever/instanceLocalization.ts";
 import { newDungeons, returningDungeonDetails } from "../../components/wow/forever/instanceData.ts";
 
-test("all 28 dungeons remain unique and searchable by English and verified Russian names", () => {
+test("all 28 dungeons remain unique and searchable by English and Russian names", () => {
   const rows = [...newDungeons, ...returningDungeonDetails];
   assert.equal(new Set(rows.map(row => row.slug)).size, 28);
-  for (const row of returningDungeonDetails) {
+  for (const row of rows) {
     const ru = instanceName(row.name, "ru");
-    assert.notEqual(ru, row.name);
+    assert.doesNotMatch(ru, /[a-z]/i, row.slug);
+    assert.doesNotMatch(instanceName(row.location, "ru"), /[a-z]/i, row.slug);
+    assert.equal(instanceName(row.name, "en"), row.name);
+    assert.match(ru, /[а-яё]/i);
     assert.ok(matchesSearch(row.name, [row.name, ru]));
     assert.ok(matchesSearch(ru, [row.name, ru]));
   }
@@ -25,8 +28,10 @@ test("recommended level boundaries are inclusive and never replaced with entranc
   assert.equal(matchesLevel("12", 13, 18), false); assert.equal(matchesLevel("19", 13, 18), false);
   assert.ok(matchesLevel("", 13, 18));
 });
-test("unverified names stay English; locations use verified segments", () => {
-  assert.equal(instanceName("Shaper’s Terrace", "ru"), "Shaper’s Terrace");
+test("unknown names stay English and locations translate by segment", () => {
+  assert.equal(instanceName("Unknown", "ru"), "Unknown");
+  assert.equal(instanceName("Shaper's Terrace", "ru"), "Терраса Создателя");
+  assert.equal(instanceName("Hall of Thanes", "ru"), instanceName("The Hall of Thanes", "ru"));
   assert.equal(instanceName("Ironforge · Dun Morogh", "ru"), "Стальгорн · Дун Морог");
   assert.equal(instanceName("The Deadmines", "en"), "The Deadmines");
 });
