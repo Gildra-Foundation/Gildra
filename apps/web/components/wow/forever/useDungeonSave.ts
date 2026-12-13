@@ -51,3 +51,4 @@ export function usePartyRole() {
     if (index >= 0) save([index]);
   }] as const;
 }
+export const useCollected = (slug: string) => useSaved(`forever:collected:v1:${slug}`, empty);

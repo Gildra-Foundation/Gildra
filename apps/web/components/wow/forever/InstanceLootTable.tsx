@@ -2,10 +2,10 @@
 import { chapter } from "./ChapterTitle";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
-import { Star } from "lucide-react";
+import { Check, Star } from "lucide-react";
 import { RecordTooltip } from "./library/RecordTooltip";
 import type { ForeverRecord } from "@/lib/forever/database/contract";
-import { useFavorites } from "./useDungeonSave";
+import { useCollected, useFavorites } from "./useDungeonSave";
 import { useState } from "react";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
@@ -40,14 +40,17 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
   const [level, setLevel] = useState("");
   const [all, setAll] = useState(false);
   const [favorites, save] = useFavorites();
+  const [obtained, collect] = useCollected(slug);
+  const [missing, showMissing] = useState(false);
+  const unique = new Set(items.map(item => item.id));
   const [onlyStars, stars] = useState(false);
   const [spec, setSpec] = useState("");
   const ru = lang === "ru";
   if (!items?.length) return null;
   const t = instanceDetailCopy[lang];
-  const filtered = Boolean(onlyStars || spec || query || slot || boss || level);
-  const reset = () => { stars(false); setSpec(""); setQuery(""); setSlot(""); setBoss(""); setLevel(""); };
-  const rows = items.filter(row => (!onlyStars || favorites.includes(row.id)) &&
+  const filtered = Boolean(missing || onlyStars || spec || query || slot || boss || level);
+  const reset = () => { showMissing(false); stars(false); setSpec(""); setQuery(""); setSlot(""); setBoss(""); setLevel(""); };
+  const rows = items.filter(row => (!missing || !obtained.includes(row.id)) && (!onlyStars || favorites.includes(row.id)) &&
     (!spec || row.specs?.includes(Number(spec))) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || row.boss === boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
@@ -63,11 +66,19 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
       <ForeverSelect id="loot-spec" label={ru ? "Класс и специализация" : "Class and specialization"} value={spec} onChange={e => setSpec(e.target.value)}
         options={[{ value: "", label: ru ? "Все классы" : "All classes" }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />
       <AtlasButton size="sm" aria-pressed={onlyStars} onClick={() => stars(!onlyStars)} icon={<Star fill={onlyStars ? "currentColor" : "none"} />}>{ru ? "Избранное" : "Favorites"}</AtlasButton>
+      <AtlasButton size="sm" aria-pressed={missing} onClick={() => showMissing(!missing)}>
+        {ru ? "Осталось собрать" : "Missing"} · {unique.size - obtained.filter(id => unique.has(id)).length}
+      </AtlasButton>
       <AtlasLinkButton size="sm" prefetch={false} href={`${ru ? "/ru" : ""}/wow/forever/auction?dungeon=${slug}`}>{ru ? "Сравнить в симуляторе" : "Compare in simulator"}</AtlasLinkButton>
     </div>
     {rows.length ? <>
       <AtlasTable className={styles.loot} label={t.loot} rows={shown} rowKey={row => `${row.id}-${row.boss}`} columns={[
         { key: "item", header: t.item, rowHeader: true, cell: row => <div className={styles.choice}>
+          <button type="button" className={styles.collected} aria-pressed={obtained.includes(row.id)}
+            title={ru ? "Получено" : "Collected"} aria-label={(ru ? "Получено · " : "Collected · ") + row.name[lang]}
+            onClick={() => collect(obtained.includes(row.id) ? obtained.filter(id => id !== row.id) : [...obtained, row.id])}>
+            <Check size={16} />
+          </button>
           <button type="button" className={styles.star} aria-pressed={favorites.includes(row.id)}
             aria-label={(ru ? "Избранное · " : "Favorite · ") + row.name[lang]}
             onClick={() => save(favorites.includes(row.id) ? favorites.filter(id => id !== row.id) : [...favorites, row.id])}>
