@@ -448,6 +448,16 @@
 /* Class names: 62 % class colour into the heading white (AA on every surface, tests/atlas/palette). */
 .picks[data-kind="class"] .pickLabel { color: color-mix(in srgb, var(--pick-tint) 62%, var(--atlas-text-strong)); }
 
+[data-realm="forever-dungeons"] .group[data-picks="art"] { width: 100%; }
+[data-realm="forever-dungeons"] .picks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, 24%)), 1fr));
+}
+[data-realm="forever-dungeons"] .pickLabel {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Laptops: the brand row keeps its controls; the tabs tighten a little. */
 @media (min-width: 1180px) and (max-width: 1365px) {
   .tab { padding-inline: 10px; }

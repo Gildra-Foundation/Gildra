@@ -7,7 +7,7 @@ import { professionIndex } from "@/lib/data/wow/professionIndex";
 import { professionIconUrl } from "@/lib/wow/professions/leveling";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { instanceArt } from "@/components/wow/forever/instanceArt";
-import { foreverRaids, newDungeons } from "@/components/wow/forever/instanceData";
+import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
 import { instanceName } from "@/components/wow/forever/instanceLocalization";
 
 /** Signs the bar draws for picks without a picture of their own (tier lists, library collections). */
@@ -119,11 +119,12 @@ export function navigationPicks(): NavigationPicks {
       return image ? [{ href: `/wow/forever/classes/${entry.slug}`, label: entry.name, image, tint: classColors[entry.slug as keyof typeof classColors] }] : [];
     }),
   };
-  // The nine dungeons new in Forever and its three raids, with the game's own paintings.
   const foreverDungeons: NavigationPickGroup = {
     kind: "art",
-    title: { en: "New dungeons", ru: "Новые подземелья" },
-    picks: newDungeons.map(dungeon => ({ href: `/wow/forever/dungeons/${dungeon.slug}`, label: { en: dungeon.name, ru: instanceName(dungeon.name, "ru") }, image: instanceArt(dungeon.slug)?.src })),
+    title: { en: "All dungeons", ru: "Все подземелья" },
+    picks: [...newDungeons, ...returningDungeonDetails]
+      .sort((a, b) => a.min - b.min || a.max - b.max)
+      .map(dungeon => ({ href: `/wow/forever/dungeons/${dungeon.slug}`, label: { en: dungeon.name, ru: instanceName(dungeon.name, "ru") }, image: instanceArt(dungeon.slug)?.src })),
   };
   const foreverRaidDoors: NavigationPickGroup = {
     kind: "art",
