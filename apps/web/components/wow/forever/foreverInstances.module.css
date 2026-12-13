@@ -41,6 +41,3 @@
 @media (max-width: 760px) { .raidFrame.raidFrame { padding: var(--atlas-space-3); } }
 @media (max-width: 480px) { .roster { grid-template-columns: minmax(0, 1fr); } }
 @media (forced-colors: active) { .raidArt::after { display: none; } }
-
-.credits { margin-block: var(--atlas-space-5); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-.credits a { text-decoration: underline; text-underline-offset: .2em; }

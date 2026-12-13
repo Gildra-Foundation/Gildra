@@ -1,5 +1,3 @@
-import { InstanceLight } from "../InstanceLight";
-import { instanceArt, instanceFilter } from "../instanceArt";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,8 +41,7 @@ export function ForeverArtCard({ href, art, artPosition, instance, icon, title, 
   return <li style={{ ...tone(accent), ...(ratio ? { "--forever-ratio": ratio } as CSSProperties : {}) }}>
     <Link className={styles.artCard} href={href} prefetch={false} data-icon={icon ? "" : undefined}>
       <Image className={styles.artPainting} src={art} alt="" fill sizes={sizes} quality={instance ? 90 : 50} priority={priority} loading={priority ? undefined : "lazy"}
-        style={{ objectPosition: artPosition, filter: instance ? instanceFilter(instanceArt(instance)) : undefined }} />
-      {instance && <InstanceLight slug={instance} />}
+        style={{ objectPosition: artPosition, filter: instance ? "none" : undefined }} />
       {badge ? <span className={styles.artBadge}>{badge}</span> : null}
       {/* eslint-disable-next-line @next/next/no-img-element -- a small game icon from the icon host, served as is */}
       {icon ? <img className={styles.artIcon} src={icon} alt="" width={40} height={40} loading="lazy" decoding="async" /> : null}
