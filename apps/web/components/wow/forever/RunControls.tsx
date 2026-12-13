@@ -1,15 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Maximize2, Minimize2, RotateCcw, Route, Timer } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { navigateDungeon } from "./map/navigation";
-import { useRun } from "./useDungeonSave";
+import { useCollected, useRun } from "./useDungeonSave";
 import styles from "./run.module.css";
 
 export function StartRun({ slug, ru, floors }: { floors: number[]; slug: string; ru: boolean }) {
   const [run, save] = useRun(slug);
   return <AtlasButton variant="primary" icon={<Route />} onClick={() => {
+    if (run.finished) {
+      (document.getElementById("run-summary") as HTMLDialogElement | null)?.showModal();
+      return;
+    }
     if (!run.started) save({ ...run, started: Date.now() });
     const index = floors.findIndex((_, i) => !run.done.includes(i));
     if (index >= 0) navigateDungeon(`#pull-${index + 1}`, floors[index]);
@@ -33,15 +37,19 @@ function Elapsed({ start, end }: { start: number; end?: number }) {
   return <span><Timer size={15} /> {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>;
 }
 
-type Props = { slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
-export function RunControls({ slug, ru, total, index, next, expanded, expand }: Props) {
+type Props = { title: string; bosses: number; loot: { id: number; name: string }[]; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
+export function RunControls({ title, bosses, loot, slug, ru, total, index, next, expanded, expand }: Props) {
   const [run, save] = useRun(slug);
+  const summary = useRef<HTMLDialogElement>(null);
+  const [collected] = useCollected(slug);
+  const earned = loot.filter(item => collected.includes(item.id));
   const done = run.done.filter(i => i >= 0 && i < total);
   const marked = done.includes(index);
   function toggle() {
     const updated = marked ? done.filter(i => i !== index) : [...done, index];
     const now = Date.now();
     save({ started: run.started ?? now, done: updated, finished: updated.length === total ? now : undefined });
+    if (updated.length === total) summary.current?.showModal();
     if (!marked && updated.length < total) {
       let i = (index + 1) % total;
       while (updated.includes(i)) i = (i + 1) % total;
@@ -50,6 +58,18 @@ export function RunControls({ slug, ru, total, index, next, expanded, expand }: 
   }
   const screen = expanded ? (ru ? "Свернуть" : "Exit full screen") : (ru ? "На весь экран" : "Full screen");
   return <div className={styles.bar}>
+    <dialog id="run-summary" ref={summary} className={styles.modal} aria-labelledby="run-title">
+      <div className={styles.result}>
+        <span aria-hidden />
+        <small>{ru ? "Подземелье пройдено" : "Dungeon complete"}</small>
+        <h2 id="run-title">{title}</h2>
+        <strong>{ru ? "Пулы" : "Pulls"} · {total}　{ru ? "Бои с боссами" : "Boss encounters"} · {bosses}</strong>
+        {run.started && run.finished && <Elapsed start={run.started} end={run.finished} />}
+        <p>{ru ? "В коллекции подземелья" : "In your dungeon collection"} · {earned.length} / {loot.length}</p>
+        {!!earned.length && <ul>{earned.map(item => <li key={item.id}>{item.name}</li>)}</ul>}
+        <AtlasButton onClick={() => summary.current?.close()}>{ru ? "Закрыть" : "Close"}</AtlasButton>
+      </div>
+    </dialog>
     <div className={styles.track}>
       <strong aria-live="polite">{done.length === total ? (ru ? "Пройдено" : "Complete") : (ru ? "Пулы" : "Pulls")} {done.length} / {total}</strong>
       {run.started && <Elapsed start={run.started} end={run.finished} />}
