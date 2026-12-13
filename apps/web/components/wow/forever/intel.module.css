@@ -8,3 +8,6 @@
 .danger { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 8px; }
 .danger span { color: #ffda9d; background: #48261180; border: 1px solid #e8a44759; border-radius: 4px; padding: 3px 7px; font-size: 13px; }
 .note { display: block; margin-block: 5px; color: var(--atlas-text-muted); font-size: 13px; }
+.tip { max-width: min(32ch, 76vw); max-height: 55dvh; overflow: auto; overflow-wrap: anywhere; }
+.tip strong { color: var(--atlas-accent-strong); }
+.tip p { margin: var(--atlas-space-2) 0 0; padding-top: var(--atlas-space-2); border-top: 1px solid var(--material-line); }

@@ -86,18 +86,18 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
 
 export function SpellTip({ name, ability, lang }: { name: string; ability: string; lang: Lang }) {
   const spells = useContext(Intel)[name]?.flatMap(p => p.skills).filter(s => s.name.en === ability);
-  return spells?.map(s => <Cast key={s.id} spell={s} lang={lang} />);
+  return spells?.filter((s, i, all) => all.findIndex(other => other.id === s.id) === i).map(s => <Cast key={s.id} spell={s} lang={lang} />);
 }
 
-export function AbilityTip({ name, ability, lang, advice, icon }: {
-  name: string; ability: string; lang: Lang; advice: string; icon: string;
+export function AbilityTip({ name, ability, lang, advice, icon, label }: {
+  name: string; ability: string; lang: Lang; advice: string; icon: string; label?: string;
 }) {
-  const title = instanceName(ability, lang);
-  return <AtlasTooltip focusable content={<>
+  const title = label ?? instanceName(ability, lang);
+  return <AtlasTooltip focusable content={<div className={styles.tip}>
     <strong>{title}</strong>
     <SpellTip name={name} ability={ability} lang={lang} />
     <p>{advice}</p>
-  </>}>
+  </div>}>
     <span aria-label={title}><AbilityIcon src={icon} /></span>
   </AtlasTooltip>;
 }
