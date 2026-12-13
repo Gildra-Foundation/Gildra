@@ -1,15 +1,18 @@
 {
   "barrow-deeps": {
     "259866/278661": {
-      "percent": 25.0
+      "percent": 12.5
     },
     "259866/278931": {
       "anchor": "well-of-sorrow",
       "kills": 3,
       "seen": 1
     },
+    "259866/278932": {
+      "percent": 7.5
+    },
     "259866/278933": {
-      "percent": 25.0
+      "percent": 15.0
     },
     "259867/18204": {
       "anchor": "chillhowl",
@@ -67,7 +70,7 @@
       "seen": 2
     },
     "259902/278660": {
-      "percent": 10.0
+      "percent": 11.0
     },
     "259902/278664": {
       "anchor": "khalith-the-dreadspinner",
@@ -80,7 +83,7 @@
       "seen": 3
     },
     "259902/278935": {
-      "percent": 15.0
+      "percent": 5.93
     },
     "259902/278938": {
       "anchor": "khalith-the-dreadspinner",
@@ -143,13 +146,13 @@
       "seen": 3
     },
     "259904/279497": {
-      "percent": 5.0
+      "percent": 3.02
     },
     "259907/278614": {
-      "percent": 7.69
+      "percent": 14.72
     },
     "259907/278658": {
-      "percent": 15.38
+      "percent": 8.26
     },
     "259907/278662": {
       "anchor": "amethrax",
@@ -162,7 +165,10 @@
       "seen": 1
     },
     "259907/278919": {
-      "percent": 7.69
+      "percent": 10.66
+    },
+    "259907/278920": {
+      "percent": 7.44
     },
     "259907/278921": {
       "anchor": "amethrax",
@@ -172,7 +178,10 @@
   },
   "hyjal-summit": {
     "249787/278221": {
-      "percent": 14.29
+      "percent": 13.04
+    },
+    "249787/278299": {
+      "percent": 8.7
     },
     "249787/278300": {
       "anchor": "anara-chillwind",
@@ -210,7 +219,7 @@
       "seen": 1
     },
     "249787/278307": {
-      "percent": 14.29
+      "percent": 17.65
     },
     "249787/278309": {
       "anchor": "anara-chillwind",
@@ -218,7 +227,13 @@
       "seen": 1
     },
     "249787/278310": {
-      "percent": 14.29
+      "percent": 17.39
+    },
+    "249787/278311": {
+      "percent": 4.35
+    },
+    "249787/278538": {
+      "percent": 13.04
     },
     "249790/278202": {
       "anchor": "bandalar",
@@ -381,7 +396,7 @@
       "seen": 12
     },
     "250070/278503": {
-      "percent": 2.17
+      "percent": 3.53
     },
     "250070/278508": {
       "anchor": "old-gloomlurker",
@@ -397,9 +412,6 @@
       "anchor": "old-gloomlurker",
       "kills": 76,
       "seen": 13
-    },
-    "250074/278389": {
-      "percent": 33.33
     },
     "250074/278390": {
       "anchor": "tracker-stillwind",
@@ -421,6 +433,9 @@
       "kills": 7,
       "seen": 2
     },
+    "250075/278432": {
+      "percent": 6.25
+    },
     "250075/278434": {
       "anchor": "gharalis-the-abyssal",
       "kills": 7,
@@ -436,6 +451,9 @@
       "kills": 7,
       "seen": 1
     },
+    "250075/278440": {
+      "percent": 10.42
+    },
     "250075/278442": {
       "anchor": "gharalis-the-abyssal",
       "kills": 7,
@@ -447,7 +465,7 @@
       "seen": 1
     },
     "250075/278545": {
-      "percent": 12.5
+      "percent": 8.33
     },
     "250075/279491": {
       "anchor": "gharalis-the-abyssal",
@@ -458,7 +476,7 @@
       "percent": 12.5
     },
     "250076/278216": {
-      "percent": 5.26
+      "percent": 14.9
     },
     "250076/278217": {
       "anchor": "ancient-of-decay",
@@ -551,29 +569,38 @@
       "seen": 4
     },
     "250077/278445": {
-      "percent": 6.67
+      "percent": 2.56
     },
     "250077/278449": {
       "anchor": "kathris-the-haunted",
       "kills": 11,
       "seen": 3
     },
+    "250077/278450": {
+      "percent": 3.33
+    },
     "250077/278453": {
       "percent": 20.0
     },
     "250077/278474": {
-      "percent": 6.67
+      "percent": 20.0
+    },
+    "253861/278312": {
+      "percent": 15.38
     },
     "253861/278313": {
       "anchor": "elder-minderel",
       "kills": 3,
       "seen": 1
     },
+    "253861/278317": {
+      "percent": 22.22
+    },
     "253861/278318": {
-      "percent": 33.33
+      "percent": 22.22
     },
     "253861/278320": {
-      "percent": 33.33
+      "percent": 22.22
     },
     "253861/278541": {
       "anchor": "elder-minderel",
@@ -585,16 +612,19 @@
       "kills": 3,
       "seen": 2
     },
+    "257638/278219": {
+      "percent": 5.56
+    },
     "257638/278220": {
       "anchor": "sylvestris-dusksong",
       "kills": 6,
       "seen": 1
     },
     "257638/278272": {
-      "percent": 11.11
+      "percent": 13.33
     },
     "257638/278273": {
-      "percent": 11.11
+      "percent": 3.33
     },
     "257638/278275": {
       "anchor": "sylvestris-dusksong",
@@ -612,7 +642,7 @@
       "seen": 1
     },
     "257638/278294": {
-      "percent": 11.11
+      "percent": 10.0
     },
     "257638/278546": {
       "anchor": "sylvestris-dusksong",
@@ -620,7 +650,7 @@
       "seen": 2
     },
     "encounter-3339/278218": {
-      "percent": 7.69
+      "percent": 8.82
     },
     "encounter-3339/278254": {
       "anchor": "time-lost-battalion",
@@ -628,16 +658,16 @@
       "seen": 3
     },
     "encounter-3339/278256": {
-      "percent": 15.38
+      "percent": 11.76
     },
     "encounter-3339/278257": {
-      "percent": 7.69
+      "percent": 10.29
     },
     "encounter-3339/278259": {
-      "percent": 7.69
+      "percent": 1.82
     },
     "encounter-3339/278260": {
-      "percent": 7.69
+      "percent": 12.73
     },
     "encounter-3339/278264": {
       "anchor": "time-lost-battalion",
@@ -665,10 +695,10 @@
       "seen": 2
     },
     "encounter-3339/278539": {
-      "percent": 7.69
+      "percent": 7.35
     },
     "encounter-3339/279489": {
-      "percent": 7.69
+      "percent": 10.29
     }
   },
   "onyxias-lair": {
