@@ -68,3 +68,17 @@
 @media (prefers-reduced-transparency: reduce) { .art::before { display: none; } }
 :global([data-transparency="reduced"]) .art::before { display: none; }
 @media (forced-colors: active) { .card[data-instance-frame]::after, .art::before, .art::after { display: none; } .card { border: 1px solid CanvasText; } .tag { border-color: CanvasText; background: Canvas; color: CanvasText; } }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .card[data-instance-frame] {
+    transition: translate var(--atlas-duration) var(--atlas-ease), scale var(--atlas-duration-fast) var(--atlas-ease);
+    &:active { scale: .985; }
+    &::after { transition: filter var(--atlas-duration) var(--atlas-ease); }
+    &:is(:hover, :focus-within)::after { filter: brightness(1.16); }
+  }
+  /* A filter can reinsert items after the initial cascade has finished. */
+  :global(html:not([data-motion="reduced"])) [data-forever-landed] .grid > li {
+    transition: translate var(--atlas-duration) var(--atlas-ease), opacity var(--atlas-duration);
+    @starting-style { opacity: .4; translate: 0 6px; }
+  }
+}

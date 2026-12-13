@@ -629,3 +629,25 @@
   .tab::before, .top::after, .featureArt::after { display: none; }
   .panel::before, .feature { border: 1px solid CanvasText; }
 }
+
+/* The menu panel already has its own arrival. Bring in the row art in short waves. */
+@keyframes dungeonPickIn {
+  from { opacity: .35; translate: -5px 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) [data-realm="forever-dungeons"] {
+    & .panel[data-state="open"] .pickArt {
+      animation: dungeonPickIn 240ms var(--atlas-ease) backwards;
+    }
+    & .picks > :nth-child(n+5) .pickArt { animation-delay: 35ms; }
+    & .picks > :nth-child(n+13) .pickArt { animation-delay: 70ms; }
+    & .picks > :nth-child(n+21) .pickArt { animation-delay: 105ms; }
+    & .pickArt { transition: border-color var(--atlas-duration) var(--atlas-ease); }
+    & .pickArt img { transition: scale 320ms var(--atlas-ease); }
+    & :is(.pick, .feature) {
+      transition: background-color var(--atlas-duration-fast), border-color var(--atlas-duration), scale var(--atlas-duration-fast) var(--atlas-ease);
+    }
+    & :is(.pick, .feature):active { scale: .98; }
+    & .pick:is(:hover, :focus-visible) .pickArt img { scale: 1.09; }
+  }
+}
