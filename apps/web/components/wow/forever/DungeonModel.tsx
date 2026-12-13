@@ -48,6 +48,7 @@ function ModelDialog({ name, label, portrait, lang, close }: Props & { close: ()
         <DungeonPortrait src={portrait} size={44} shape="circle" />
         <div><h3>{label}</h3>
           <small>{model && "reference" in model ? (ru ? "Похожий облик · Classic" : "Similar appearance · Classic") : "WoW Classic"}</small>
+          {model && "original" in model && <a href={`https://azeroth.wiki/forever/creatures/${model.original}`} target="_blank" rel="noreferrer">{ru ? "Оригинал Forever" : "Forever original"} ↗</a>}
         </div>
         <button type="button" title={size} aria-label={size} onClick={() => expand(!expanded)}>
           {expanded ? <Minimize2 /> : <Maximize2 />}

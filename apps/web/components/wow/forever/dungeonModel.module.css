@@ -54,3 +54,4 @@ button.launch { flex: none; min-height: 32px; padding: 4px 8px; color: var(--met
 @media (prefers-reduced-motion:no-preference) {
   :global(html:not([data-motion="reduced"])) .host { transition: opacity var(--atlas-duration-enter) var(--atlas-ease); }
 }
+.heading a { display: block; font-size: 13px; color: var(--atlas-accent-strong); }
