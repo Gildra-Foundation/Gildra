@@ -278,5 +278,709 @@
   "Nanaya": {
     "en": "Nanaya meets challengers with a crushing blow.",
     "ru": "Наная встречает соперников сокрушительным ударом."
+  },
+  "Oggleflint": {
+    "en": "The trogg chieftain guards the first lava crossing.",
+    "ru": "Вождь троггов сторожит первую переправу через лаву."
+  },
+  "Taragaman the Hungerer": {
+    "en": "The cult feeds a demon in the heart of Orgrimmar.",
+    "ru": "В самом сердце Оргриммара культисты кормят демона."
+  },
+  "Jergosh the Invoker": {
+    "en": "An orcish invoker keeps the rites of the Searing Blade alive.",
+    "ru": "Орк-заклинатель хранит обряды Пламенеющего Клинка."
+  },
+  "Bazzalan": {
+    "en": "A satyr directs the cult from the shadows above the chasm.",
+    "ru": "Из теней над пропастью культом управляет сатир."
+  },
+  "Rhahk'Zor": {
+    "en": "An ogre foreman keeps the Defias miners in line.",
+    "ru": "Огр-надсмотрщик следит за порядком среди рудокопов Братства."
+  },
+  "Sneed": {
+    "en": "Sneed brought a lumber shredder underground.",
+    "ru": "Снид спустил под землю машину для валки леса."
+  },
+  "Miner Johnson": {
+    "en": "Even the side shaft has its own watchman.",
+    "ru": "Свой дозорный есть даже в боковой штольне."
+  },
+  "Gilnid": {
+    "en": "The goblin smelter supplies metal for the ship below.",
+    "ru": "Гоблин-плавильщик готовит металл для корабля внизу."
+  },
+  "Captain Greenskin": {
+    "en": "The captain has a fine view of the deck from the upper rail.",
+    "ru": "С верхнего борта капитану видна вся палуба."
+  },
+  "Mr. Smite": {
+    "en": "The first mate keeps spare weapons close to the gangplank.",
+    "ru": "Первый помощник хранит запас оружия у сходней."
+  },
+  "Cookie": {
+    "en": "The ship’s cook is a murloc with a very heavy ladle.",
+    "ru": "Коком на судне служит мурлок с увесистым черпаком."
+  },
+  "Edwin VanCleef": {
+    "en": "Stormwind’s former master mason leads the Defias Brotherhood.",
+    "ru": "Во главе Братства Справедливости стоит бывший глава каменщиков Штормграда."
+  },
+  "Lady Anacondra": {
+    "en": "The first of the Fanglords watches the water’s edge.",
+    "ru": "Первая из повелителей Клыка сторожит берег."
+  },
+  "Lord Cobrahn": {
+    "en": "The druid takes the shape of the serpents he once studied.",
+    "ru": "Друид принимает облик змей, которых когда-то изучал."
+  },
+  "Kresh": {
+    "en": "An ancient turtle drifts beneath the cavern ledges.",
+    "ru": "Под уступами пещер медленно плывёт древняя черепаха."
+  },
+  "Lord Pythas": {
+    "en": "The fallen druid still commands the storm.",
+    "ru": "Падшему друиду по-прежнему подвластны грозы."
+  },
+  "Skum": {
+    "en": "A thunder lizard has made a den among the winding passages.",
+    "ru": "Грозовой ящер устроил логово среди извилистых ходов."
+  },
+  "Lord Serpentis": {
+    "en": "The last Fanglord stands between the party and the sleeper.",
+    "ru": "Последний повелитель Клыка преграждает путь к спящему друиду."
+  },
+  "Verdan the Everliving": {
+    "en": "A towering guardian draws life from the cavern floor.",
+    "ru": "Исполинский страж черпает жизнь из земли под ногами."
+  },
+  "Mutanus the Devourer": {
+    "en": "The nightmare takes shape as Naralex begins to stir.",
+    "ru": "Когда Наралекс начинает просыпаться, его кошмар обретает плоть."
+  },
+  "Rethilgore": {
+    "en": "A worgen jailer holds the keys to the keep’s prisoners.",
+    "ru": "Ключи от камер хранятся у тюремщика-воргена."
+  },
+  "Razorclaw the Butcher": {
+    "en": "The butcher’s knives still ring in the abandoned kitchen.",
+    "ru": "На заброшенной кухне всё ещё звенят ножи мясника."
+  },
+  "Baron Silverlaine": {
+    "en": "The former lord of the keep haunts his own dining hall.",
+    "ru": "Призрак прежнего хозяина крепости бродит по своей трапезной."
+  },
+  "Commander Springvale": {
+    "en": "The commander leads his guards even in death.",
+    "ru": "Командир ведёт стражу за собой и после смерти."
+  },
+  "Odo the Blindwatcher": {
+    "en": "Two bats watch the battlements for their blind master.",
+    "ru": "Две летучие мыши несут дозор за слепого хозяина."
+  },
+  "Fenrus the Devourer": {
+    "en": "Arugal’s great wolf lies between the library and the tower.",
+    "ru": "Волк Аругала залёг на пути из библиотеки в башню."
+  },
+  "Wolf Master Nandos": {
+    "en": "The howls of the pack follow the kennel master’s call.",
+    "ru": "На зов псаря отзывается воем вся стая."
+  },
+  "Archmage Arugal": {
+    "en": "From his tower the archmage surveys the land his summons cursed.",
+    "ru": "Из башни архимаг видит земли, проклятые призванными им тварями."
+  },
+  "Ghamoo-ra": {
+    "en": "The turtle’s shell rises like a rock from the shallows.",
+    "ru": "Панцирь черепахи возвышается над мелководьем словно скала."
+  },
+  "Lady Sarevess": {
+    "en": "A naga sorceress holds court in the flooded ruins.",
+    "ru": "Колдунья из народа наг правит в затопленных руинах."
+  },
+  "Geilhast": {
+    "en": "A murloc champion patrols the shore with blades drawn.",
+    "ru": "Воитель мурлоков обходит берег с обнажёнными клинками."
+  },
+  "Lorgus Jett": {
+    "en": "The cult’s shaman plants his totems among the old stones.",
+    "ru": "Шаман культа расставляет тотемы среди древних камней."
+  },
+  "Old Serra'kis": {
+    "en": "A threshadon circles in the dark below the surface.",
+    "ru": "В тёмной воде под ногами кружит крепкозуб."
+  },
+  "Twilight Lord Kelris": {
+    "en": "The Twilight lord guards the altar and its four flames.",
+    "ru": "Владыка Сумрака охраняет алтарь и четыре огня."
+  },
+  "Aku'mai": {
+    "en": "The cult worships the many-headed beast in the innermost pool.",
+    "ru": "В дальнем бассейне живёт многоглавое чудовище, которому поклоняется культ."
+  },
+  "Targorr the Dread": {
+    "en": "The orc prisoner has traded his chains for a place in the uprising.",
+    "ru": "Орк-заключённый сбросил цепи и примкнул к бунту."
+  },
+  "Kam Deepfury": {
+    "en": "A Dark Iron dwarf waits in a cell beneath the human capital.",
+    "ru": "В камере под столицей людей затаился дворф Чёрного Железа."
+  },
+  "Hamhock": {
+    "en": "The ogre’s broad shoulders fill the doorway of the cell.",
+    "ru": "Плечи огра занимают весь дверной проём камеры."
+  },
+  "Dextren Ward": {
+    "en": "Ward made his fortune trafficking in the dead.",
+    "ru": "Уорд нажил состояние на торговле телами покойников."
+  },
+  "Bazil Thredd": {
+    "en": "VanCleef’s lieutenant directs the riot from behind bars.",
+    "ru": "Сподвижник ван Клифа руководит мятежом из-за решётки."
+  },
+  "Bruegal Ironknuckle": {
+    "en": "The prison brawler rarely shows his face in the corridors.",
+    "ru": "Тюремный забияка редко показывается в коридорах."
+  },
+  "Viscous Fallout": {
+    "en": "The runoff from the workshops has begun to move on its own.",
+    "ru": "Отходы из цехов начали двигаться сами по себе."
+  },
+  "Electrocutioner 6000": {
+    "en": "The machine still carries the key to the workshop.",
+    "ru": "Ключ от мастерской всё ещё при машине."
+  },
+  "Crowd Pummeler 9-60": {
+    "en": "The crowd-control unit has forgotten who built it.",
+    "ru": "Машина для разгона толпы забыла, кто её построил."
+  },
+  "Mekgineer Thermaplugg": {
+    "en": "The engineer who ordered the irradiation stayed behind at the controls.",
+    "ru": "Инженер, приказавший облучить город, остался у пульта."
+  },
+  "Grubbis": {
+    "en": "Blasting open the tunnels draws a trogg and his pet into the light.",
+    "ru": "Взрыв в туннеле выгоняет на свет трогга с питомцем."
+  },
+  "Roogug": {
+    "en": "A quilboar geomancer listens for movement in the rock.",
+    "ru": "Геомант свинобразов прислушивается к движению камней."
+  },
+  "Aggem Thorncurse": {
+    "en": "The thorns shelter a keeper of old quilboar curses.",
+    "ru": "Шипы укрывают хранителя древних проклятий свинобразов."
+  },
+  "Death Speaker Jargba": {
+    "en": "The Death Speaker’s voice can turn a friend into a foe.",
+    "ru": "Голос вестника смерти способен обратить друга во врага."
+  },
+  "Overlord Ramtusk": {
+    "en": "Spear carriers flank the warlord of the kraul.",
+    "ru": "По бокам от полководца лабиринтов стоят копьеносцы."
+  },
+  "Agathelos the Raging": {
+    "en": "The great boar wears a path through the brambles.",
+    "ru": "Огромный вепрь протоптал тропу сквозь колючки."
+  },
+  "Charlga Razorflank": {
+    "en": "The matriarch rules the kraul from its deepest den.",
+    "ru": "Прародительница правит лабиринтами из самой глубокой норы."
+  },
+  "Interrogator Vishas": {
+    "en": "The interrogator keeps Vorrel chained within earshot of the chapel.",
+    "ru": "Дознаватель держит Воррела в цепях там, где слышен колокол часовни."
+  },
+  "Bloodmage Thalnos": {
+    "en": "The bloodmage’s fire still burns in the crypt.",
+    "ru": "В склепе до сих пор горит огонь мага крови."
+  },
+  "Houndmaster Loksey": {
+    "en": "The library sentry hunts intruders with trained hounds.",
+    "ru": "Караульный библиотеки выслеживает чужаков с обученными псами."
+  },
+  "Arcanist Doan": {
+    "en": "The arcanist guards the library and the Scarlet Key.",
+    "ru": "Чародей охраняет библиотеку и Алый ключ."
+  },
+  "Herod": {
+    "en": "Scarlet trainees gather to watch their champion fight.",
+    "ru": "Новобранцы Алого ордена собираются посмотреть на бой своего чемпиона."
+  },
+  "High Inquisitor Fairbanks": {
+    "en": "The crusaders sealed their former inquisitor behind a hidden door.",
+    "ru": "Крестоносцы заперли бывшего инквизитора за потайной дверью."
+  },
+  "High Inquisitor Whitemane": {
+    "en": "At the cathedral altar, Whitemane can call her fallen champion back to life.",
+    "ru": "У алтаря собора Вайтмейн может вернуть погибшего защитника к жизни."
+  },
+  "Revelosh": {
+    "en": "A trogg has carried off the shaft of the ancient staff.",
+    "ru": "Трог утащил древко старинного посоха."
+  },
+  "The Lost Dwarves": {
+    "en": "Three explorers found the other half of the staff.",
+    "ru": "Трое исследователей нашли вторую часть посоха."
+  },
+  "Ironaya": {
+    "en": "The seal of the chamber answers to a titan keeper.",
+    "ru": "Печать на двери зала подчиняется хранительнице титанов."
+  },
+  "Ancient Stone Keeper": {
+    "en": "The stone guardian stirs when the altar wakes.",
+    "ru": "Вместе с алтарём пробуждается каменный страж."
+  },
+  "Galgann Firehammer": {
+    "en": "The Dark Iron expedition brought its own master of flame.",
+    "ru": "С экспедицией Чёрного Железа прибыл повелитель огня."
+  },
+  "Grimlok": {
+    "en": "The trogg chief carries the lost amulet fragment.",
+    "ru": "У вождя троггов хранится пропавший обломок амулета."
+  },
+  "Archaedas": {
+    "en": "The titan keeper sleeps among silent ranks of earthen.",
+    "ru": "Хранитель титанов спит среди безмолвных шеренг земельников."
+  },
+  "Tuten'kash": {
+    "en": "A gong calls the spider and its brood from below.",
+    "ru": "Удар гонга выманивает паука и его выводок из глубины."
+  },
+  "Plaguemaw the Rotting": {
+    "en": "The ritual to cleanse the downs draws out the rot.",
+    "ru": "Обряд очищения курганов выманивает на свет источник гнили."
+  },
+  "Mordresh Fire Eye": {
+    "en": "The dead gather at the foot of the speaker’s bone pile.",
+    "ru": "Мертвецы собираются у подножия груды костей, с которой вещает оратор."
+  },
+  "Glutton": {
+    "en": "The abomination’s hunger outlasted its mortal parts.",
+    "ru": "Голод поганища пережил тех, из кого его сшили."
+  },
+  "Amnennar the Coldbringer": {
+    "en": "The lich commands the Scourge from the summit of the downs.",
+    "ru": "Лич повелевает Плетью с вершины курганов."
+  },
+  "Hydromancer Velratha": {
+    "en": "The hydromancer keeps her rites beside the sacred pool.",
+    "ru": "Гидромант проводит обряды у священного бассейна."
+  },
+  "Gahz'rilla": {
+    "en": "The sound of the gong brings three heads to the surface.",
+    "ru": "На звук гонга из воды поднимаются три головы."
+  },
+  "Antu'sul": {
+    "en": "The beastmaster’s call brings basilisks out of the sand.",
+    "ru": "На зов укротителя из песка вылезают василиски."
+  },
+  "Theka the Martyr": {
+    "en": "The fallen martyr walks among scarabs.",
+    "ru": "Павший мученик бродит среди скарабеев."
+  },
+  "Witch Doctor Zum'rah": {
+    "en": "The witch doctor keeps watch over shallow graves.",
+    "ru": "Знахарь сторожит неглубокие могилы."
+  },
+  "Nekrum Gutchewer": {
+    "en": "A dead troll fights beside the shadow priest at the pyramid.",
+    "ru": "У пирамиды мёртвый тролль сражается рядом с жрецом Тьмы."
+  },
+  "Shadowpriest Sezz'ziz": {
+    "en": "The priest sends wave after wave against the pyramid stairs.",
+    "ru": "Жрец посылает на ступени пирамиды один отряд за другим."
+  },
+  "Chief Ukorz Sandscalp": {
+    "en": "The chief waits behind the sealed gates of the city.",
+    "ru": "Вождь ждёт за запертыми воротами города."
+  },
+  "Noxxion": {
+    "en": "The foul water gathers into a single living mass.",
+    "ru": "Заражённая вода собирается в живой сгусток."
+  },
+  "Razorlash": {
+    "en": "A lashvine has taken root across the path.",
+    "ru": "Хищная лоза пустила корни прямо поперёк тропы."
+  },
+  "Tinkerer Gizlock": {
+    "en": "A goblin inventor tests explosives beneath the roots.",
+    "ru": "Изобретатель-гоблин испытывает взрывчатку под корнями."
+  },
+  "Lord Vyletongue": {
+    "en": "The satyr holds a piece of Celebras’s lost scepter.",
+    "ru": "Сатир хранит часть потерянного скипетра Келебраса."
+  },
+  "Celebras the Cursed": {
+    "en": "The keeper of the scepter is trapped inside a curse.",
+    "ru": "Хранитель скипетра скован проклятием."
+  },
+  "Landslide": {
+    "en": "An avalanche of living rock guards the inner cavern.",
+    "ru": "Внутреннюю пещеру охраняет лавина живого камня."
+  },
+  "Rotgrip": {
+    "en": "A crocolisk lurks beneath the waterfall.",
+    "ru": "Под водопадом притаился кроколиск."
+  },
+  "Princess Theradras": {
+    "en": "The earth princess remains beside the resting place of Zaetar.",
+    "ru": "Принцесса земли осталась у места упокоения Зейтара."
+  },
+  "Atal'alarion": {
+    "en": "The statues awaken the guardian of the lower shrine.",
+    "ru": "Статуи пробуждают хранителя нижнего святилища."
+  },
+  "Avatar of Hakkar": {
+    "en": "A blood rite gives the Soulflayer a body inside the temple.",
+    "ru": "Кровавый обряд даёт Свежевателю Душ тело в стенах храма."
+  },
+  "Shade of Eranikus": {
+    "en": "A corrupted echo of the green dragon sleeps in the sanctuary.",
+    "ru": "В святилище дремлет осквернённая тень зелёного дракона."
+  },
+  "Hazzas": {
+    "en": "One of the green sentinels prowls the central chamber.",
+    "ru": "Один из зелёных стражей рыщет по центральному залу."
+  },
+  "Morphaz": {
+    "en": "Morphaz shares the temple watch with Hazzas.",
+    "ru": "Морфаз делит караул в храме с Хаззасом."
+  },
+  "Weaver": {
+    "en": "A sweep of wings echoes through the sunken halls.",
+    "ru": "По затопленным залам разносится шум крыльев."
+  },
+  "Dreamscythe": {
+    "en": "The dragon patrols the ruins alongside Weaver.",
+    "ru": "Дракон обходит руины вместе с Ткачиком."
+  },
+  "Jammal'an the Prophet": {
+    "en": "The prophet promised his people immortality through Hakkar.",
+    "ru": "Пророк обещал своему народу бессмертие через служение Хаккару."
+  },
+  "High Interrogator Gerstahn": {
+    "en": "The interrogator keeps the prison key close at hand.",
+    "ru": "Ключ от тюрьмы всегда под рукой у дознавательницы."
+  },
+  "Lord Roccor": {
+    "en": "A living boulder patrols the prison approaches.",
+    "ru": "Живая глыба обходит подступы к тюрьме."
+  },
+  "Houndmaster Grebmar": {
+    "en": "The kennel master breeds hounds for the Dark Iron guard.",
+    "ru": "Псарь растит гончих для стражи Чёрного Железа."
+  },
+  "Ring of Law": {
+    "en": "The spectators of the arena have a say in every sentence.",
+    "ru": "Зрители арены участвуют в вынесении каждого приговора."
+  },
+  "Lord Incendius": {
+    "en": "A fire elemental watches the Black Anvil.",
+    "ru": "Огненный элементаль сторожит Чёрную наковальню."
+  },
+  "Warder Stilgiss": {
+    "en": "The keeper of the vault fights alongside his hound.",
+    "ru": "Смотритель хранилища сражается рядом с верным псом."
+  },
+  "Fineous Darkvire": {
+    "en": "The chief architect carries the hammer Ironfel.",
+    "ru": "Главный архитектор носит при себе молот Железный Друг."
+  },
+  "Bael'Gar": {
+    "en": "A molten giant walks the length of the highway.",
+    "ru": "По широкому тракту бродит расплавленный великан."
+  },
+  "General Angerforge": {
+    "en": "The general commands the garrison from the upper galleries.",
+    "ru": "Генерал командует гарнизоном с верхних галерей."
+  },
+  "Golem Lord Argelmach": {
+    "en": "The golem lord has given his machines a second purpose as bodyguards.",
+    "ru": "Повелитель големов приспособил свои машины для личной охраны."
+  },
+  "Hurley Blackbreath": {
+    "en": "Break enough kegs and the brewer comes looking for trouble.",
+    "ru": "Стоит разбить несколько бочек, и пивовар сам выйдет разбираться."
+  },
+  "Phalanx": {
+    "en": "The tavern employs a golem to keep order.",
+    "ru": "За порядком в таверне следит голем."
+  },
+  "The Vault": {
+    "en": "The coffers have one last line of defense.",
+    "ru": "У сундуков есть последний рубеж защиты."
+  },
+  "Ambassador Flamelash": {
+    "en": "The firelord’s envoy receives visitors amid living flames.",
+    "ru": "Посланник повелителя огня принимает гостей среди живого пламени."
+  },
+  "The Seven": {
+    "en": "Seven dwarves still keep vigil in the Summoners’ Tomb.",
+    "ru": "Семеро дворфов по-прежнему несут караул в Гробнице Призывателей."
+  },
+  "Magmus": {
+    "en": "The molten guard bars the final approach to the throne.",
+    "ru": "Раскалённый страж перекрывает последний проход к трону."
+  },
+  "Princess Moira Bronzebeard": {
+    "en": "The daughter of Ironforge stands at the emperor’s side by choice.",
+    "ru": "Дочь Стальгорна осталась рядом с императором по своей воле."
+  },
+  "Emperor Dagran Thaurissan": {
+    "en": "The Dark Iron emperor rules from the heart of Shadowforge.",
+    "ru": "Император Чёрного Железа правит из сердца Тенегорна."
+  },
+  "Highlord Omokk": {
+    "en": "The ogres settle disputes over leadership with a club.",
+    "ru": "Споры о власти огры решают палицей."
+  },
+  "Shadow Hunter Vosh'gajin": {
+    "en": "The shadow hunter keeps the old hexes of the forest trolls.",
+    "ru": "Тёмная охотница хранит древние проклятия лесных троллей."
+  },
+  "War Master Voone": {
+    "en": "The war master drills the trolls of the lower spire.",
+    "ru": "Воевода муштрует троллей нижнего яруса."
+  },
+  "Mother Smolderweb": {
+    "en": "Webs mark the boundaries of the spider’s nursery.",
+    "ru": "Паутина отмечает границы паучьего гнезда."
+  },
+  "Halycon": {
+    "en": "The pack mother guards a litter of worg pups.",
+    "ru": "Мать стаи охраняет выводок детёнышей ворга."
+  },
+  "Gizrul the Slavener": {
+    "en": "The great worg answers the cry of his mate.",
+    "ru": "На крик самки спешит могучий ворг."
+  },
+  "Overlord Wyrmthalak": {
+    "en": "The overlord commands the stronghold at the end of the lower spire.",
+    "ru": "Владыка командует укреплениями в конце нижнего яруса."
+  },
+  "Pyroguard Emberseer": {
+    "en": "Blackhand jailers keep the elemental bound in flame.",
+    "ru": "Тюремщики Чернорука держат элементаля в огненных оковах."
+  },
+  "Warchief Rend Blackhand": {
+    "en": "The leader of the Dark Horde enters the arena astride Gyth.",
+    "ru": "Предводитель Тёмной Орды выезжает на арену верхом на Гите."
+  },
+  "The Beast": {
+    "en": "The core hound has swallowed more than one visitor.",
+    "ru": "Гончая Недр проглотила уже не одного гостя."
+  },
+  "General Drakkisath": {
+    "en": "The general and his chromatic guards defend the upper halls.",
+    "ru": "Генерал и его хроматические стражи защищают верхние залы."
+  },
+  "Zevrim Thornhoof": {
+    "en": "The satyr tends a sacrificial altar above the garden.",
+    "ru": "Сатир служит у жертвенного алтаря над садом."
+  },
+  "Hydrospawn": {
+    "en": "Water from the courtyard pool rises to defend itself.",
+    "ru": "Вода во дворе поднимается из бассейна живой волной."
+  },
+  "Pusillin": {
+    "en": "The imp has stolen a book and dearly wants a chase.",
+    "ru": "Бес украл книгу и теперь мечтает о погоне."
+  },
+  "Alzzin the Wildshaper": {
+    "en": "The garden’s corruption has taken root in its keeper.",
+    "ru": "Порча сада пустила корни в самом хранителе."
+  },
+  "Tendris Warpwood": {
+    "en": "The ancient tree still watches over the ruined courtyard.",
+    "ru": "Древнее дерево всё ещё сторожит разрушенный двор."
+  },
+  "Illyanna Ravenoak": {
+    "en": "The huntress walks the terraces with her bear.",
+    "ru": "Охотница обходит террасы с медведем."
+  },
+  "Magister Kalendris": {
+    "en": "A dead magister keeps watch over the halls of the Highborne.",
+    "ru": "Мёртвый магистр охраняет залы высокорождённых."
+  },
+  "Immol'thar": {
+    "en": "The Highborne drained their captive demon for centuries.",
+    "ru": "Высокорождённые веками вытягивали силы из пленённого демона."
+  },
+  "Prince Tortheldrin": {
+    "en": "The prince sacrificed his own subjects to keep the magic flowing.",
+    "ru": "Принц жертвовал подданными, чтобы сохранить приток магии."
+  },
+  "Guard Mol'dar": {
+    "en": "The first Gordok sentry patrols the courtyard.",
+    "ru": "Первый часовой Гордока обходит двор."
+  },
+  "Stomper Kreeg": {
+    "en": "The ogre brewer samples his own stock.",
+    "ru": "Огр-пивовар сам пробует каждую партию."
+  },
+  "Guard Fengus": {
+    "en": "A key lies in the courtyard under Fengus’s watch.",
+    "ru": "Во дворе под присмотром Фенгуса лежит ключ."
+  },
+  "Guard Slip'kik": {
+    "en": "A broken trap lies along the guard’s patrol.",
+    "ru": "На пути часового стоит сломанная ловушка."
+  },
+  "Captain Kromcrush": {
+    "en": "The captain takes insults to his king personally.",
+    "ru": "Капитан принимает оскорбления короля на свой счёт."
+  },
+  "Cho'Rush the Observer": {
+    "en": "The king’s adviser keeps a close eye on challengers.",
+    "ru": "Советник короля внимательно следит за претендентами."
+  },
+  "King Gordok": {
+    "en": "Among the Gordok, victory in combat can win a crown.",
+    "ru": "У огров Гордока победа в поединке приносит корону."
+  },
+  "Timmy the Cruel": {
+    "en": "The ghoul emerges when the courtyard falls quiet.",
+    "ru": "Когда во дворе стихает бой, появляется вурдалак."
+  },
+  "Cannon Master Willey": {
+    "en": "The crusader keeps the cannons trained down the corridor.",
+    "ru": "Крестоносец держит коридор под прицелом пушек."
+  },
+  "Archivist Galford": {
+    "en": "The archivist guards the records of the Scarlet Crusade.",
+    "ru": "Архивариус хранит летописи Алого ордена."
+  },
+  "Balnazzar": {
+    "en": "A dreadlord hides behind the face of a crusader.",
+    "ru": "Под личиной крестоносца скрывается натрезим."
+  },
+  "Baroness Anastari": {
+    "en": "The banshee borrows the bodies of the living.",
+    "ru": "Банши вселяется в тела живых."
+  },
+  "Nerub'enkan": {
+    "en": "The crypt fiend guards a ziggurat of the Scourge.",
+    "ru": "Могильщик охраняет зиккурат Плети."
+  },
+  "Maleki the Pallid": {
+    "en": "The necromancer keeps his vigil over the frozen dead.",
+    "ru": "Некромант несёт дозор среди замёрзших мертвецов."
+  },
+  "Magistrate Barthilas": {
+    "en": "The former magistrate still carries the city key.",
+    "ru": "У бывшего судьи всё ещё хранится ключ от города."
+  },
+  "Ramstein the Gorger": {
+    "en": "The slaughterhouse doors open to release a stitched giant.",
+    "ru": "Из дверей бойни выходит сшитый из тел исполин."
+  },
+  "Baron Rivendare": {
+    "en": "The death knight commands the city’s undead from his steed.",
+    "ru": "Рыцарь смерти командует нежитью города из седла."
+  },
+  "Kirtonos": {
+    "en": "A blood offering brings the herald down to the balcony.",
+    "ru": "Подношение крови приманивает глашатая на балкон."
+  },
+  "Jandice Barov": {
+    "en": "The Barov illusionist hides in a crowd of her own reflections.",
+    "ru": "Иллюзионистка из рода Баровых прячется среди собственных отражений."
+  },
+  "Rattlegore": {
+    "en": "The bones in the basement fit together into a towering skeleton.",
+    "ru": "Кости в подвале складываются в исполинский скелет."
+  },
+  "Marduk Blackpool": {
+    "en": "The death knight keeps watch in the training hall.",
+    "ru": "Рыцарь смерти сторожит учебный зал."
+  },
+  "Vectus": {
+    "en": "The lecturer presides over a classroom of necromancers.",
+    "ru": "Лектор ведёт занятие у будущих некромантов."
+  },
+  "Ras Frostwhisperer": {
+    "en": "The lich left his mortal life behind in pursuit of power.",
+    "ru": "В погоне за силой лич расстался со смертной жизнью."
+  },
+  "Instructor Malicia": {
+    "en": "The instructor teaches her pupils the art of curses.",
+    "ru": "Наставница обучает учеников искусству проклятий."
+  },
+  "Doctor Theolen Krastinov": {
+    "en": "The Butcher of Scholomance keeps his victims close.",
+    "ru": "Мясник Некроситета держит жертв поблизости."
+  },
+  "Lorekeeper Polkelt": {
+    "en": "The lorekeeper studies decay at close quarters.",
+    "ru": "Хранитель знаний изучает разложение вблизи."
+  },
+  "The Ravenian": {
+    "en": "An insatiable creature occupies one of the school’s chambers.",
+    "ru": "В одной из комнат школы поселилась ненасытная тварь."
+  },
+  "Lord Alexei Barov": {
+    "en": "The lord of House Barov still walks the halls of his estate.",
+    "ru": "Глава рода Баровых всё ещё бродит по залам поместья."
+  },
+  "Lady Illucia Barov": {
+    "en": "The lady of the house shares her family’s undead fate.",
+    "ru": "Хозяйка дома разделила посмертную участь своей семьи."
+  },
+  "Darkmaster Gandling": {
+    "en": "The headmaster gives his final lesson behind locked doors.",
+    "ru": "Последний урок директор проводит за запертыми дверями."
+  },
+  "Witherfang": {
+    "en": "Two escorts pace the ruins beside the hunter.",
+    "ru": "Двое спутников обходят руины рядом с охотником."
+  },
+  "Viktor the Vile": {
+    "en": "Viktor’s footsteps echo over the broken paving.",
+    "ru": "Шаги Виктора гулко отдаются на разбитой мостовой."
+  },
+  "The Abandoned": {
+    "en": "The ruined capital still holds those left behind.",
+    "ru": "Разрушенная столица всё ещё держит тех, кого здесь оставили."
+  },
+  "Shadetooth": {
+    "en": "A pair of hunters stalks the tunnels with Shadetooth.",
+    "ru": "Вместе с охотником в туннелях крадутся два сородича."
+  },
+  "Var’Taka": {
+    "en": "Two priestesses attend the ruler of the flooded chamber.",
+    "ru": "Две жрицы сопровождают повелителя затопленного зала."
+  },
+  "Primeval Elemental": {
+    "en": "An ancient force stirs under the drowned streets.",
+    "ru": "Под затопленными улицами пробуждается древняя сила."
+  },
+  "Katerina the Cleaner": {
+    "en": "The cleaner’s rounds reach the deepest cells.",
+    "ru": "Уборщица обходит даже самые дальние камеры."
+  },
+  "The Questioner": {
+    "en": "The prison has a room where only the jailer asks questions.",
+    "ru": "В тюрьме есть комната, где вопросы задаёт только тюремщик."
+  },
+  "Elder Shaman Bloodmane": {
+    "en": "The elder keeps the clan’s rites alive underground.",
+    "ru": "Под землёй старейшина хранит обряды клана."
+  },
+  "Faldrim Anvilmar": {
+    "en": "The name Anvilmar reaches back to the earliest kings of Ironforge.",
+    "ru": "Имя Старой Наковальни напоминает о первых королях Стальгорна."
+  },
+  "Magmatus": {
+    "en": "The stone of the old halls glows around Magmatus.",
+    "ru": "Камень древних залов раскаляется вокруг Магматуса."
+  },
+  "Plunder": {
+    "en": "The treasures of the thanes have drawn other visitors.",
+    "ru": "Сокровища танов привлекли в гробницы и других гостей."
+  },
+  "Durgen Dirgehammer": {
+    "en": "The trail of the Dark Iron looters leads to Durgen.",
+    "ru": "След мародёров Чёрного Железа приводит к Дургену."
   }
 }
