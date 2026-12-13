@@ -1,7 +1,8 @@
 "use client";
-import { useId, useEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
+import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { mapCopy } from "./mapCopy";
 import styles from "./map.module.css";
 
@@ -33,20 +34,46 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
     let frame = 0;
     const center = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => element.scrollTo({ left: element.scrollWidth * pointX / 100 - element.clientWidth / 2, top: element.scrollHeight * pointY / 100 - element.clientHeight / 2, behavior: "instant" }));
+      frame = requestAnimationFrame(() => element.scrollTo({ left: element.scrollWidth * pointX / 100 - element.clientWidth / 2, top: element.scrollHeight * pointY / 100 - element.clientHeight / 2, behavior: lessMotion() ? "instant" : "smooth" }));
     };
     center();
     window.addEventListener("hashchange", center);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange", center); };
   }, [pointX, pointY, state]);
+  // Commit one layout at the new zoom. Animate from the previous visible rectangle
+  // so the markers and painting move together, even on consecutive clicks.
+  const canvas = useRef<HTMLDivElement>(null);
+  const previous = useRef<{ rect: DOMRect; left: number; top: number } | null>(null);
+  const motion = useRef<Animation | undefined>(undefined);
+  useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = null;
+    const layer = canvas.current;
+    const view = viewport.current;
+    if (!before || !layer || !view) return;
+    view.scrollTo({ left: before.left, top: before.top, behavior: "instant" });
+    if (lessMotion() || !layer.animate) return;
+    const after = layer.getBoundingClientRect();
+    if (!after.width || !before.rect.width) return;
+    const x = before.rect.left - after.left, y = before.rect.top - after.top;
+    motion.current = layer.animate([
+      { transform: `translate(${x}px, ${y}px) scale(${before.rect.width / after.width})` },
+      { transform: "none" },
+    ], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+    return () => motion.current?.cancel();
+  }, [zoom]);
+
   function changeZoom(next: number, reset = false) {
     const element = viewport.current;
     const value = Math.max(1, Math.min(4, next));
+    if (value === zoom || !element || !canvas.current) return;
     const ratio = value / zoom;
-    const left = element && !reset ? (element.scrollLeft + element.clientWidth / 2) * ratio - element.clientWidth / 2 : 0;
-    const top = element && !reset ? (element.scrollTop + element.clientHeight / 2) * ratio - element.clientHeight / 2 : 0;
+    previous.current = {
+      rect: canvas.current.getBoundingClientRect(),
+      left: reset ? 0 : (element.scrollLeft + element.clientWidth / 2) * ratio - element.clientWidth / 2,
+      top: reset ? 0 : (element.scrollTop + element.clientHeight / 2) * ratio - element.clientHeight / 2,
+    };
     setZoom(value);
-    requestAnimationFrame(() => element?.scrollTo({ left, top, behavior: "instant" }));
   }
   return <div className={styles.root}>
     <div className={styles.controls}>
@@ -75,12 +102,13 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
           }}
           onPointerDown={event => {
             if (event.pointerType !== "mouse" || event.button !== 0 || (event.target as HTMLElement).closest("a,button")) return;
+            motion.current?.cancel();
             drag.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, top: event.currentTarget.scrollTop };
             event.currentTarget.setPointerCapture(event.pointerId);
           }}
           onPointerMove={event => { if (drag.current) { event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX; event.currentTarget.scrollTop = drag.current.top + drag.current.y - event.clientY; } }}
           onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
-          <div className={styles.canvas} style={{
+          <div ref={canvas} className={styles.canvas} style={{
             width: `${zoom * 100}%`,
           }}>
             {plan ? <svg className={styles.parchment} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>

@@ -1,4 +1,5 @@
 "use client";
+import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { AbilityIcon, DungeonIconFrame } from "./DungeonIcon";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
@@ -38,7 +39,7 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
   useEffect(() => {
     const row = strip.current;
     const item = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (row && item) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2;
+    if (row && item) row.scrollTo({ left: item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2, behavior: lessMotion() ? "instant" : "smooth" });
   }, [index]);
   useEffect(() => {
     if (window.location.hash.match(/^#(pull-|map-floor-)\d+$/)) root.current?.scrollIntoView({ block: "start" });

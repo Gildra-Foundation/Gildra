@@ -27,7 +27,7 @@
 }
 .controls button[aria-pressed=true] { border-color: var(--atlas-accent); color: var(--atlas-accent); }
 .viewport:active { cursor: grabbing; }
-.canvas { position: relative; margin-inline: auto; }
+.canvas { transform-origin: top left; position: relative; margin-inline: auto; }
 .canvas > img, .canvas > svg { display: block; width: 100%; height: auto; user-select: none; }
 .canvas img { max-width: none; }
 .controls :focus-visible, .status button:focus-visible, .viewport:focus-visible, .pin:focus-visible, .step a:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
@@ -150,4 +150,30 @@
 .panel::after { inset: 5px; opacity: .6; }
 @media (forced-colors: active) {
   .strip button::after, .panel::after { display: none; }
+}
+
+@keyframes pullIn {
+  from { opacity: .35; translate: 0 7px; }
+}
+@keyframes markerIn {
+  from { opacity: .4; scale: .84; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .atlas {
+    & .details, & .path, & .frameSpace { animation: pullIn 260ms var(--atlas-ease); }
+    & .pin[aria-pressed=true]::before { animation: markerIn 240ms var(--atlas-ease); }
+    & .strip button::before, & .strip button::after, & .pin span, & .skill {
+      transition: opacity 180ms, filter 220ms, color 180ms, background-color 200ms, border-color 180ms;
+    }
+    & .skill[data-match=true] { background-color: var(--atlas-accent-wash); }
+    & .strip button b, & .head button svg, & .controls svg {
+      transition: scale 200ms var(--atlas-ease), translate 200ms var(--atlas-ease);
+    }
+    & .strip button[aria-pressed=true] b { scale: 1.09; }
+    @media (hover: hover) and (pointer: fine) {
+      & .head button:enabled:hover svg { translate: 2px 0; }
+      & .head button:first-of-type:enabled:hover svg { translate: -2px 0; }
+      & .controls :is(a, button:enabled):hover svg { scale: 1.1; }
+    }
+  }
 }
