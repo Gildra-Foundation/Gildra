@@ -15,7 +15,7 @@ import { DungeonPreparation } from "./DungeonPreparation";
 import { hallBosses, hallTrash } from "./hallOfThanes";
 import { dungeonGuides, type DungeonGuide } from "./dungeonGuides";
 import { newDungeons, returningDungeonDetails } from "./instanceData";
-import { InstanceLoot, dungeonDrops, hasInstanceLoot } from "./InstanceLoot";
+import { InstanceLoot, guideItems, hasInstanceLoot } from "./InstanceLoot";
 import { DungeonEncounters } from "./DungeonEncounters";
 import { bossName } from "./encounterNames";
 import { DungeonRoute } from "./DungeonRoute";
@@ -27,7 +27,7 @@ import { InstanceMaps } from "./InstanceMaps";
 import { hallGuideCopy } from "./hallGuideCopy";
 import styles from "./dungeonGuide.module.css";
 
-export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }) {
+export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }) {
   const guide: DungeonGuide = slug === "hall-of-thanes" ? {
     entrance: { ru: hallGuideCopy.ru.entrance, en: hallGuideCopy.en.entrance },
     bosses: hallBosses, trash: hallTrash, map: "", sources: [],
@@ -40,7 +40,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
   const encounters = guide.bosses.map(boss => ({ ...boss, portrait: boss.portrait || unitImage(boss.name) }));
   const bosses = encounters.map(boss => ({ name: boss.name, label: bossName(boss, lang), portrait: boss.portrait }));
   const painting = instanceArt(slug);
-  const drops = dungeonDrops(slug);
+  const drops = await guideItems(slug, lang);
   const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
   const journal = bosses.map((boss, i) => {
     const index = route.stops.findIndex(stop => stop.encounter === i + 1);
@@ -48,9 +48,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
     return {
       pull: index + 1, floor: route.stops[index]?.floor,
       context: vignettes[boss.name as keyof typeof vignettes]?.[lang] ?? step?.description[lang] ?? route.stops[index]?.notes[0],
-      drops: drops.filter(drop => key(drop.boss) === key(boss.name)).map(drop => ({
-        id: drop.id, icon: drop.icon, name: drop.name[lang], url: drop.url, percent: drop.rate ? Number(drop.rate.percent.toFixed(2)) : undefined,
-      })),
+      drops: drops.filter(drop => key(drop.boss) === key(boss.name)),
     };
   });
   const steps = guide.route?.length ? guide.route : route.stops.flatMap((stop, i) => {
@@ -90,7 +88,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
       <ForeverPanel><DungeonEncounters scene={painting?.src} journal={journal} bosses={encounters} lang={lang} /></ForeverPanel>
     </AtlasSection>
     {!!guide.trash?.length && <AtlasSection id="enemies" title={chapter("enemies", t.trash)}><InstanceEnemies enemies={guide.trash} lang={lang} /></AtlasSection>}
-    <InstanceLoot slug={slug} lang={lang} />
+    <InstanceLoot items={drops} slug={slug} lang={lang} />
     <DungeonNext slug={slug} total={route.stops.length} lang={lang} />
   </ForeverFrame>;
 }
