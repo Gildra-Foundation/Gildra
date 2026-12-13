@@ -39,7 +39,8 @@ const approaches: Record<string, string[]> = {
 };
 
 export function pullModel(slug: string, guide: Guide, lang: Lang) {
-  const { maps, associations } = routes[slug as keyof typeof routes];
+  const route = routes[slug as keyof typeof routes];
+  const { maps, associations } = route;
   const notes = dungeonPulls[slug] ?? [];
   function unit(raw: string): Unit {
     const name = raw.replace(/^\d+ × /, "");
@@ -70,7 +71,7 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     }
     if (boss.name === "Durgen Dirgehammer") {
       const bridge = notes.find(note => note.enemies.includes("Dark Iron Looter"))!;
-      stops.push({ floor, x: 50, y: 50, kind: "area", units: bridge.enemies.map(unit), notes: [bridge[lang]] });
+      stops.push({ floor, x: 50.9, y: 36, kind: "area", units: bridge.enemies.map(unit), notes: [bridge[lang]] });
     }
     const names = new Set([boss.name, ...(linked?.enemies ?? []), ...(escorts[boss.name] ?? [])]);
     const tip = linked ?? notes.find(n => n.enemies.some(name => names.has(name)));
@@ -103,5 +104,5 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     const tip = notes.find(n => n.enemies[0] === enemies[0]);
     stops.splice(index, 0, { floor, x, y, kind: "classic", units: enemies.map(unit), notes: tip ? [tip[lang]] : [] });
   }
-  return { maps, stops };
+  return { maps, stops, credit: "credit" in route ? route.credit : undefined };
 }

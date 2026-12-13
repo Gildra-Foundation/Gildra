@@ -20,7 +20,11 @@ for (const [slug, { maps, associations }] of Object.entries(routes)) {
     }
     maps.forEach((map, i) => {
       asset(map.src);
-      assert.ok(map.lines.some(line => line.includes(" ")));
+      if (routes[slug].credit) {
+        assert.ok(map.src.includes("/illustrated/"));
+        assert.deepEqual([map.width, map.height], [3000, 2000]);
+        assert.deepEqual(map.lines, []);
+      } else assert.ok(map.lines.some(line => line.includes(" ")));
       const pins = associations.filter(pin => pin.floor === i + 1);
       for (const available of [225, 304, 740]) {
         const width = Math.min(available, 576 * map.width / map.height);
