@@ -18,7 +18,7 @@ import { instanceName } from "./instanceLocalization";
 import { matchesSearch } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
 export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; external?: boolean;
-  record?: ForeverRecord; specs?: number[]; bis?: Record<string, string>; rate?: { percent: number; href: string } };
+  record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { percent: number; href: string } };
 /** A long list opens with its first rows; the rest is one press away. */
 // Indices correspond to the Forever simulator's equipment-rules.json specializations.
 const specs = [
