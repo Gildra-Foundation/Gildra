@@ -214,3 +214,15 @@
 .layers button { cursor: pointer; color: var(--atlas-text); padding: 8px 12px; background: var(--atlas-bg); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); }
 .layers button:is(:hover,[aria-pressed=true]) { color: var(--atlas-accent-strong); border-color: var(--atlas-accent); background: var(--atlas-accent-wash); }
 .pin[data-danger=true]:not([data-cleared=true]) span { color: #ffce75; }
+@keyframes floorReveal {
+  from { opacity: .42; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .root [role="tabpanel"]:not([hidden]) {
+    animation: floorReveal 260ms var(--atlas-ease) backwards;
+  }
+  :global(html:not([data-motion="reduced"])) .layers button {
+    transition: color 160ms, background-color 160ms, border-color 160ms;
+  }
+}
