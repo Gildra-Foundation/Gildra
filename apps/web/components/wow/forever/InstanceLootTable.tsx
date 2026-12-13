@@ -88,8 +88,7 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => instanceName(row.boss, lang) || "—" },
-        { href: "#next", label: chapter("next", lang === "ru" ? "Дальше" : "Next") },
-    ]} />
+      ]} />
       {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
     </> : <ForeverEmpty lang={lang} title={t.noResults} />}
   </ForeverPanel></AtlasSection>;
