@@ -1,4 +1,3 @@
-import { instanceArt, instanceFilter } from "./instanceArt";
 import frames from "./map/frames.json";
 import type { CSSProperties } from "react";
 import type routes from "./map/routes.json";
@@ -50,7 +49,6 @@ export function dungeonTheme(slug: string) {
   const cqw = (px: number) => `${px * .055}cqw`;
   const [top, right, bottom, left] = bands.map(n => n * .055);
   return { ...d, crest, style: {
-    "--dungeon-art-filter": instanceFilter(instanceArt(slug)),
     "--dungeon-shadow": d.shadow,
     "--atlas-accent-wash": `color-mix(in srgb, ${d.accent} 12%, transparent)`,
     "--atlas-accent-wash-strong": `color-mix(in srgb, ${d.accent} 24%, transparent)`,

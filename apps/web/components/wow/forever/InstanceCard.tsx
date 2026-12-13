@@ -1,9 +1,8 @@
-import { InstanceLight } from "./InstanceLight";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { ArrowRight, MapPin } from "lucide-react";
 import { ForeverPanel } from "./shared/ForeverPanel";
-import { instanceArt, instanceFilter } from "./instanceArt";
+import { instanceArt } from "./instanceArt";
 import styles from "./instanceCard.module.css";
 
 export type InstanceCardProps = {
@@ -32,8 +31,7 @@ export function InstanceCard({ art, title, alias, href, location, facts, tag, co
   const painting = instanceArt(art);
   return <ForeverPanel as="article" className={styles.card} data-link={href ? "" : undefined} data-compact={compact ? "" : undefined}>
     <div className={styles.art} aria-hidden="true">
-      {painting && <Image className={styles.scene} src={painting.src} quality={90} alt="" fill sizes={compact ? `(max-width: 640px) 132px, ${sizes}` : sizes} style={{ objectPosition: painting.position, filter: instanceFilter(painting) }} />}
-      <InstanceLight slug={art} />
+      {painting && <Image className={styles.scene} src={painting.src} quality={90} alt="" fill sizes={compact ? `(max-width: 640px) 132px, ${sizes}` : sizes} style={{ objectPosition: painting.position }} />}
       {tag && <span className={styles.tag}>{tag}</span>}
     </div>
     <div className={styles.body}>

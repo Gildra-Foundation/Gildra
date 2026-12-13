@@ -1,4 +1,3 @@
-import { InstanceLight } from "./InstanceLight";
 import { DungeonWeather } from "./DungeonWeather";
 import { dungeonTheme } from "./dungeonThemes";
 import type { AtlasSceneId } from "@/lib/atlas/scenes";
@@ -31,7 +30,7 @@ type Props = {
 export function ForeverFrame({ lang, children, page = "hub", scene, art, artPosition, dungeon, artShade = "deep", className }: Props) {
   const theme = dungeon ? dungeonTheme(dungeon) : undefined;
   return <AtlasFrame lang={lang} scene={scene ?? foreverScenes[page]} art={art} artPosition={artPosition} artShade={art ? artShade : undefined}
-    artLayer={theme && dungeon ? <><InstanceLight slug={dungeon} /><DungeonWeather kind={theme.weather} /></> : undefined}
+    artLayer={theme ? <DungeonWeather kind={theme.weather} /> : undefined}
     sceneStyle={theme?.style} tint={theme ? "var(--atlas-accent-glow)" : undefined}
     className={className ? `${styles.page} ${className}` : styles.page} dataAttributes={{ "data-forever": page, "data-forever-dungeon": dungeon }}
     footer={{ links: <FooterNavigation locale={lang} forever />, language: <ForeverLanguageLinks lang={lang} /> }}>

@@ -1,4 +1,3 @@
-import { InstanceLight } from "./InstanceLight";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { AtlasSection } from "@/components/atlas";
@@ -8,7 +7,7 @@ import { ForeverArtCard, ForeverArtGrid, ForeverHero, ForeverPanel, foreverPanel
 import { bossCount, instanceCopy, playerCount } from "./instanceCopy";
 import { foreverRaids, raidEncounters, newDungeons } from "./instanceData";
 import { ForeverDungeonCatalog } from "./ForeverDungeonCatalog";
-import { instanceArt, instanceDoorPosition, instanceFilter } from "./instanceArt";
+import { instanceArt, instanceDoorPosition } from "./instanceArt";
 import { allDungeons, dungeonFacts } from "./instanceFacts";
 import { instanceName } from "./instanceLocalization";
 import styles from "./foreverInstances.module.css";
@@ -32,11 +31,6 @@ export function ForeverInstances({ lang, kind }: { lang: Lang; kind: "raids" | "
         <ForeverPanel><p className={foreverPanelStyles.text}>{t.amuletText}</p></ForeverPanel>
       </AtlasSection>
     </> : <AtlasSection><ForeverDungeonCatalog lang={lang} dungeons={dungeons} /></AtlasSection>}
-    <p className={styles.credits}>
-      {lang === "ru" ? "Снимки из игры" : "In-game screenshots"} · {" "}
-      <a href={raids ? "https://news.blizzard.com/en-us/article/24303009/world-of-warcraft-forever-raid-overviewlocations-raid-sizes-and-attunement" : "https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever"}>Blizzard Entertainment</a>
-      {!raids && <> · <a href="https://tagn.wordpress.com/">The Ancient Gaming Noob</a> ({lang === "ru" ? "классические подземелья" : "classic dungeons"})</>}
-    </p>
   </ForeverFrame>;
 }
 
@@ -46,7 +40,7 @@ function ForeverRaid({ raid, lang }: { raid: typeof foreverRaids[number]; lang: 
   const painting = instanceArt(raid.id);
   return <article id={raid.id} className={styles.raid} aria-labelledby={`${raid.id}-name`}>
     <ForeverPanel className={styles.raidFrame} aria-hidden="true">
-      <div className={styles.raidArt}>{painting && <Image src={painting.src} quality={90} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectPosition: painting.position, filter: instanceFilter(painting) }} />}<InstanceLight slug={raid.id} /></div>
+      <div className={styles.raidArt}>{painting && <Image src={painting.src} quality={90} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectPosition: painting.position }} />}</div>
     </ForeverPanel>
     <ForeverPanel className={styles.raidBody}>
       <p className={styles.location}><MapPin aria-hidden="true" /><span>{instanceName(raid.location, lang)}</span></p>

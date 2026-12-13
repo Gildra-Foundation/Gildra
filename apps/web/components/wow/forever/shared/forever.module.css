@@ -76,7 +76,6 @@
 .artGrid[data-fit] { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--forever-min, 220px)), 1fr)); }
 .artGrid > li { min-width: 0; }
 .artCard { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--atlas-space-1); height: 100%; aspect-ratio: var(--forever-ratio, 3 / 2); padding: var(--atlas-space-3); overflow: hidden; border: 1px solid var(--atlas-glass-edge); border-radius: var(--atlas-radius); background: var(--atlas-surface-sunken); box-shadow: var(--atlas-glass-depth); color: var(--atlas-text-strong); text-decoration: none; }
-.artCard > [data-scene-light] { z-index: -2; }
 .artPainting { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: contrast(.94) saturate(.9); }
 /* With a game icon the name and its line stand beside it. */
 .artCard[data-icon] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: end; align-items: center; gap: var(--atlas-space-1) var(--atlas-space-3); }
