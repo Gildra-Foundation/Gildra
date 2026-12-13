@@ -1,0 +1,21 @@
+/* One square aperture for all languages, independent of the translated label. */
+.frame {
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: 44px; height: 44px; vertical-align: middle;
+}
+.frame > img {
+  display: block; width: 34px; height: 34px; object-fit: cover; border-radius: 3px;
+  background: var(--atlas-surface-sunken);
+}
+.frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: solid transparent; border-width: 13px 17px;
+  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
+  filter: drop-shadow(0 1px 1px #0009);
+}
+.frame[data-dungeon-icon="portrait"] { width: 36px; height: 36px; }
+.frame[data-dungeon-icon="portrait"]::after { border-width: 11px 14px; }
+@media (forced-colors: active) {
+  .frame::after { display: none; }
+  .frame { outline: 1px solid CanvasText; }
+}

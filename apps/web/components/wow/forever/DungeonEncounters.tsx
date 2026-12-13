@@ -1,4 +1,5 @@
 "use client";
+import { AbilityIcon } from "./DungeonIcon";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useState } from "react";
 import { ChevronDown, Skull } from "lucide-react";
@@ -24,7 +25,6 @@ const bossRoles = (boss: Boss) => ROLES.filter(role => boss.mechanics?.some((mec
 const hasRoles = (bosses: Boss[]) => bosses.some(boss => bossRoles(boss).length);
 const mechanicName = (mechanic: Mechanic, lang: Lang) => lang === "ru" ? mechanic.nameRu ?? instanceName(mechanic.name, lang) : mechanic.name;
 const portraitFrame = foreverIconFrame(56);
-const spellFrame = foreverIconFrame(36);
 
 /** The bosses in the order of the run: portrait, name, the roles with a job in the fight; the card opens the abilities and what to do. */
 export function DungeonEncounters({ bosses, lang }: { bosses: Boss[]; lang: Lang }) {
@@ -67,10 +67,8 @@ export function DungeonEncounters({ bosses, lang }: { bosses: Boss[]; lang: Lang
               {!!boss.preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{boss.preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
               {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
                 <dt className={styles.spell}>
-                  {mechanic.name.split(" · ").map((name, i) => <span key={name} className={foreverPanelStyles.iconFrame} style={spellFrame}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={(!i && mechanic.icon) || abilityImage(name)} title={name} width={36} height={36} alt="" loading="lazy" />
-                  </span>)}
+                  {mechanic.name.split(" · ").map((name, i) =>
+                    <AbilityIcon key={name} src={(!i && mechanic.icon) || abilityImage(name)} title={name} />)}
                   <span>{mechanicName(mechanic, lang)}{mechanic.audience && <span className={styles.audience}>{mechanic.audience[lang]}</span>}</span>
                 </dt>
                 <dd>{mechanic.response[lang]}</dd>

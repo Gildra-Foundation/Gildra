@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- Local game portraits and spell icons. */
+import { AbilityIcon, DungeonIconFrame } from "./DungeonIcon";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route } from "lucide-react";
@@ -75,7 +75,8 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
     <nav ref={strip} className={styles.strip} aria-label={c.pulls} data-pull-strip>
       {stops.map((stop, i) => <button key={i} type="button" data-pull-choice={i}
         aria-pressed={i === index} title={label(stop)} onClick={() => select(i)}>
-        <b>{i + 1}</b><DungeonPortrait src={stop.units[0].portrait} size={28} shape="square" />
+        <b>{i + 1}</b>
+        <DungeonIconFrame compact><DungeonPortrait src={stop.units[0].portrait} size={28} shape="square" /></DungeonIconFrame>
         <span>{stop.units[0].label}</span>
       </button>)}
     </nav>
@@ -101,7 +102,10 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
             <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}</h4>
             {unit.skills.slice().sort((a,b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role))).map(skill =>
               <div key={skill.label} className={styles.skill} data-match={skill.roles.includes(role)}>
-                <strong>{skill.icons.map((icon, i) => <img key={i} src={icon} width={29} height={29} alt="" />)}{skill.label}</strong>
+                <strong>
+                  {skill.icons.map((icon, i) => <AbilityIcon key={i} src={icon} />)}
+                  <span>{skill.label}</span>
+                </strong>
                 <p>{skill.advice}</p>
               </div>)}
           </section>)}

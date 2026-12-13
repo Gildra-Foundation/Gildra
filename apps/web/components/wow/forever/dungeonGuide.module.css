@@ -68,7 +68,7 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 .mechanics { display: grid; gap: var(--atlas-space-4); margin: 0; }
 .mechanics > div[data-match] { margin-inline-start: calc(var(--atlas-space-3) * -1); padding-inline-start: calc(var(--atlas-space-3) - 2px); border-inline-start: 2px solid var(--material-light); }
 .spell { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-text-strong); font-weight: 650; line-height: var(--atlas-leading-snug); }
-.spell > span:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--atlas-space-1) var(--atlas-space-2); min-width: 0; }
+.spell > span:last-child { flex: 1 1 8ch; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--atlas-space-1) var(--atlas-space-2); min-width: 0; }
 .audience { color: var(--material-light); font-size: var(--atlas-text-meta); font-weight: 500; }
 .mechanics dd { margin: var(--atlas-space-2) 0 0; color: var(--atlas-text); line-height: var(--atlas-leading-body); }
 
@@ -111,8 +111,8 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   .routeBoss:is(a):hover { border-color: var(--material-light); }
 }
 @media (forced-colors: active) { .route .step[data-active="true"] .stepNumber { outline: 2px solid Highlight; } .mechanics > div[data-match] { border-color: Highlight; } }
-.ability, .ability span { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
-.ability img { flex: none; border-radius: var(--atlas-radius-control); }
+.ability { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
+.ability > span { display: inline-flex; gap: var(--atlas-space-2); align-items: center; }
 .pulls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
 .pulls p { color: var(--atlas-text); line-height: var(--atlas-leading-body); margin: var(--atlas-space-2) 0 0; }
 
@@ -130,4 +130,4 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 .routeBosses > li { min-width: 0; }
 @media (forced-colors: active) { .pulls > li::before { display: none; } }
 .bossName, .enemyName, .enemyText, .ability span, .spell > span:last-child, .pulls p { overflow-wrap: anywhere; }
-.ability span { min-width: 0; max-width: 100%; }
+.ability > span, .ability > span > span:last-child { min-width: 0; max-width: 100%; }

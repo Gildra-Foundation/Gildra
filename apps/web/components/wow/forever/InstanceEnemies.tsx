@@ -1,3 +1,4 @@
+import { AbilityIcon } from "./DungeonIcon";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { abilityImage, unitImage } from "./dungeonMedia";
 import type { Lang } from "@/lib/i18n-paths";
@@ -17,8 +18,7 @@ export function InstanceEnemies({ enemies, lang }: { enemies: readonly InstanceE
       <div>
         <h3 className={styles.enemyName}>{enemy.name}</h3>
         <p className={styles.ability}>{enemy.ability.split(" · ").map(name => <span key={name}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={abilityImage(name)} width={30} height={30} alt="" loading="lazy" />{name}
+          <AbilityIcon src={abilityImage(name)} /><span>{name}</span>
         </span>)}</p>
         <p className={styles.enemyText}>{enemy.response[lang]}</p>
       </div>
