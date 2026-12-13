@@ -593,46 +593,6 @@
   "zul-farrak": [
     {
       "floor": 1,
-      "x": 57.92,
-      "y": 57.96,
-      "enemies": [
-        "Scarab"
-      ]
-    },
-    {
-      "floor": 1,
-      "x": 53.29,
-      "y": 39.67,
-      "enemies": [
-        "Scarab"
-      ]
-    },
-    {
-      "floor": 1,
-      "x": 58.33,
-      "y": 43.24,
-      "enemies": [
-        "Scarab"
-      ]
-    },
-    {
-      "floor": 1,
-      "x": 55.2,
-      "y": 30.14,
-      "enemies": [
-        "2 × Scarab"
-      ]
-    },
-    {
-      "floor": 1,
-      "x": 48.41,
-      "y": 24.68,
-      "enemies": [
-        "Scarab"
-      ]
-    },
-    {
-      "floor": 1,
       "x": 32.22,
       "y": 18.48,
       "enemies": [
@@ -641,42 +601,10 @@
     },
     {
       "floor": 1,
-      "x": 29.38,
-      "y": 43.67,
-      "enemies": [
-        "Scarab"
-      ]
-    },
-    {
-      "floor": 1,
       "x": 40.98,
       "y": 31.83,
       "enemies": [
         "2 × Sandfury Shadowhunter"
-      ]
-    },
-    {
-      "floor": 1,
-      "x": 53.79,
-      "y": 47.87,
-      "enemies": [
-        "Scarab"
-      ]
-    },
-    {
-      "floor": 1,
-      "x": 47.3,
-      "y": 47.07,
-      "enemies": [
-        "Scarab"
-      ]
-    },
-    {
-      "floor": 1,
-      "x": 46.27,
-      "y": 57.81,
-      "enemies": [
-        "2 × Scarab"
       ]
     }
   ],

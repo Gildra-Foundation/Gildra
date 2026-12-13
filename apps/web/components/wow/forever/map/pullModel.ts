@@ -1,0 +1,107 @@
+import type { Lang } from "@/lib/i18n-paths";
+import { dungeonPulls, extraSkills, scarabWarning } from "./pullNotes";
+import type { DungeonGuide } from "../dungeonGuides";
+import { bossName } from "../encounterNames";
+import { instanceName } from "../instanceLocalization";
+import { unitImage, abilityImage } from "../dungeonMedia";
+import routes from "./routes.json";
+import classic from "./classicGroups.json";
+
+type Unit = { label: string; portrait: string; count: number; skills: {
+  icons: string[]; label: string; advice: string; roles: string[];
+}[] };
+type Point = { x: number; y: number; floor: number };
+export type Stop = Point & {
+  encounter?: number; kind: "boss" | "classic" | "area"; units: Unit[]; notes: string[];
+};
+type Guide = Pick<DungeonGuide, "bosses" | "trash">;
+const escorts: Record<string, string[]> = {
+  "Var’Taka": ["2 × Brinescale Priestess"],
+  Shadetooth: ["2 × Thicket Hunter"],
+  "Impaan the Imprisoner": ["3 × Swarming Imp"],
+  Gilnid: ["Goblin Engineer"],
+  "Edwin VanCleef": ["Defias Blackguards"],
+  "Commander Springvale": ["Wailing Guardsman"],
+  "Overlord Ramtusk": ["Razorfen Spearhides"],
+  "Houndmaster Loksey": ["Scarlet Tracking Hounds"],
+  Grimlok: ["Stonevault Geomancer", "Stonevault Brawler", "Jadespine Basilisk"],
+  "General Drakkisath": ["Chromatic Elite Guards"],
+};
+
+// A guide note can belong to a room without implying a spawn at a particular pixel.
+const approaches: Record<string, string[]> = {
+  "The Baron": ["Skeletal Soldiers · Skeletal Mages"],
+  Bjork: ["Ragged Ghoul · Ghoul"],
+  "Atrexis the Grave Knight": ["3 × Kirin Tor Necromancer"],
+  "Slavecrusher Grox": ["3 × Twilight Outrider"],
+  "Ravasaur Hunters": ["Ravasaur Stalker", "Ravasaur Juvenile"],
+  "Tidemistress Ca’zass": ["Strashaz Enchantress"],
+};
+
+export function pullModel(slug: string, guide: Guide, lang: Lang) {
+  const { maps, associations } = routes[slug as keyof typeof routes];
+  const notes = dungeonPulls[slug] ?? [];
+  function unit(raw: string): Unit {
+    const name = raw.replace(/^\d+ × /, "");
+    const boss = guide.bosses.find(b => b.name === name);
+    const enemy = guide.trash?.find(e => e.name === name);
+    const skills = boss?.mechanics?.map(m => ({
+      icons: m.name.split(" · ").map((part, i) => (!i && m.icon) || abilityImage(part)),
+      label: lang === "ru" && m.nameRu ? m.nameRu : instanceName(m.name, lang),
+      advice: m.response[lang],
+      roles: m.roles ?? (m.audience ? [({ Tank: "tank", Healer: "healer", Damage: "dps" } as Record<string, string>)[m.audience.en]].filter(Boolean) : []),
+    })) ?? [];
+    if (enemy) skills.push({ icons: enemy.ability.split(" · ").map(abilityImage), label: enemy.ability, advice: enemy.response[lang], roles: [] });
+    for (const skill of extraSkills[name] ?? []) {
+      skills.push({ icons: [skill.icon], label: instanceName(skill.name, lang), advice: skill[lang], roles: [] });
+    }
+    return { label: boss ? bossName(boss, lang) : instanceName(name, lang), portrait: boss?.portrait || enemy?.portrait || unitImage(name), count: Number(raw.match(/^(\d+) × /)?.[1] ?? 1), skills };
+  }
+
+  const stops: Stop[] = [];
+  for (const point of associations) {
+    const boss = guide.bosses[point.encounter - 1];
+    const linked = notes.find(n => n.enemies.includes(boss.name));
+    const { floor, x, y } = point;
+    const before = approaches[boss.name];
+    if (before) {
+      stops.push({ floor, x, y, kind: "area", units: before.map(unit),
+        notes: notes.filter(note => before.includes(note.enemies[0])).map(note => note[lang]) });
+    }
+    if (boss.name === "Durgen Dirgehammer") {
+      const bridge = notes.find(note => note.enemies.includes("Dark Iron Looter"))!;
+      stops.push({ floor, x: 50, y: 50, kind: "area", units: bridge.enemies.map(unit), notes: [bridge[lang]] });
+    }
+    const names = new Set([boss.name, ...(linked?.enemies ?? []), ...(escorts[boss.name] ?? [])]);
+    const tip = linked ?? notes.find(n => n.enemies.some(name => names.has(name)));
+    const units = [...names].map(unit);
+    if (boss.name === "Theka the Martyr") {
+      // Scarabs are neutral, so they are not a separate pull.
+      units[0].skills.push({ icons: [unitImage("Scarab")], ...scarabWarning[lang], roles: [] });
+    }
+    stops.push({ ...point, kind: "boss", units,
+      notes: tip && boss.name !== "Theka the Martyr" ? [tip[lang]] : (boss.preparation ?? []).map(p => p[lang]) });
+  }
+
+  // Insert Classic references along the drawn path without reordering the guide's bosses.
+  const paths = maps.map(map => map.lines.flatMap(line => line.split(" ").map(pair => {
+    const [x, y] = pair.split(",").map(Number);
+    return { x: x / map.width * 100, y: y / map.height * 100 };
+  })));
+  function progress(point: Point) {
+    const path = paths[point.floor - 1];
+    const distance = (p: typeof path[number]) => Math.hypot((p.x - point.x) * 1.5, p.y - point.y);
+    return path.reduce((best, p, i) => distance(p) < distance(path[best]) ? i : best, 0);
+  }
+  const groups = classic[slug as keyof typeof classic] ?? [];
+  for (const group of groups) {
+    const { floor, x, y, enemies } = group;
+    const spot = progress(group);
+    const next = stops.findIndex(s => s.floor === floor && progress(s) > spot);
+    const last = stops.map(s => s.floor).lastIndexOf(floor);
+    const index = next >= 0 ? next : last >= 0 ? last + 1 : stops.filter(s => s.floor < floor).length;
+    const tip = notes.find(n => n.enemies[0] === enemies[0]);
+    stops.splice(index, 0, { floor, x, y, kind: "classic", units: enemies.map(unit), notes: tip ? [tip[lang]] : [] });
+  }
+  return { maps, stops };
+}

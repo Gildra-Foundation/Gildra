@@ -1,3 +1,4 @@
+import { unitImage } from "./dungeonMedia";
 import type { Lang } from "@/lib/i18n-paths";
 type Text = Record<Lang, string>;
 export type HallMechanic = { name: string; role: "tank" | "healer" | "dps" | "all"; response: Text };
@@ -36,3 +37,8 @@ export const hallTrash = [
 // Where the guide's facts come from: Phylactery (https://phylactery.io/instance/3065), Method
 // (https://www.method.gg/wow-forever/dungeons/hall-of-thanes), Icy Veins (https://www.icy-veins.com/wow-forever/hall-of-thanes-guide),
 // ForeverDB (https://foreverdb.net/dungeon/3065-the-hall-of-thanes), ForG (https://forg.gg/en/forever/dungeons/hall-of-thanes).
+
+export const hallBosses = hallEncounters.map(boss => ({
+    name: boss.name, portrait: unitImage(boss.name), preparation: [boss.preparation],
+    mechanics: boss.mechanics.map(m => ({ ...m, roles: m.role === "all" ? [] : [m.role] })),
+  }));
