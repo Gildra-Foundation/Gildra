@@ -64,3 +64,13 @@ export function RunControls({ slug, ru, total, index, next, expanded, expand }: 
     <AtlasButton size="sm" aria-label={screen} title={screen} onClick={expand}>{expanded ? <Minimize2 /> : <Maximize2 />}</AtlasButton>
   </div>;
 }
+
+export function RunProgress({ slug, ru, total }: { slug: string; ru: boolean; total: number }) {
+  const [run] = useRun(slug);
+  if (!run.started) return null;
+  return <div className={styles.bar}>
+    <strong>{run.finished ? (ru ? "Подземелье пройдено" : "Dungeon complete") : (ru ? "Пройдено пулов" : "Pulls cleared")} · {run.done.length} / {total}</strong>
+    <Elapsed start={run.started} end={run.finished} />
+    <small>{ru ? "Сохранено в этом браузере" : "Saved in this browser"}</small>
+  </div>;
+}

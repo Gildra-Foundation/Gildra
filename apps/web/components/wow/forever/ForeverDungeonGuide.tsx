@@ -1,3 +1,4 @@
+import { DungeonNext } from "./DungeonNext";
 import { dungeonPulls } from "./map/pullNotes";
 import { DungeonPulls } from "./DungeonPulls";
 import { notFound } from "next/navigation";
@@ -87,5 +88,6 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
     </AtlasSection>
     {!!guide.trash?.length && <AtlasSection id="enemies" title={t.trash}><InstanceEnemies enemies={guide.trash} lang={lang} /></AtlasSection>}
     <InstanceLoot slug={slug} lang={lang} />
+    <DungeonNext slug={slug} total={route.stops.length} lang={lang} />
   </ForeverFrame>;
 }
