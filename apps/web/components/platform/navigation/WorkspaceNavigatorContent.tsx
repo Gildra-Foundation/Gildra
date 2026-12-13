@@ -66,6 +66,7 @@ function FeatureCard({ link, realm, lang, barePath, art, onNavigate }: { link: N
     <span className={toolbarStyles.featureArt} aria-hidden="true">
       {art && realm.art ? (realm.art.startsWith("/maps/tiles/")
         ? <MapArt base={realm.art} lang={lang} />
+        : realm.id === "forever-dungeons" ? <Image src={realm.art} alt="" fill unoptimized />
         : <Image src={realm.art} alt="" fill sizes="(min-width: 1180px) 264px, 72px" quality={50} />) : null}
       {art && <span className={toolbarStyles.featureIcon}><Icon size={18} /></span>}
     </span>
