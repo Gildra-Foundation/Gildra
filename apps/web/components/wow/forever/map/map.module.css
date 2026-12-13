@@ -14,14 +14,6 @@
 .frame { position: relative; aspect-ratio: 1080 / 760; isolation: isolate; }
 .artwork { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .crest { position: absolute; left: 46%; top: 0; width: 8%; aspect-ratio: 1; background: var(--dungeon-crest) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); }
-.cut { display: none; }
-[data-cut="step"] .cut[data-corner="step"],
-[data-cut="arch"] .cut[data-corner="arch"],
-[data-cut="wing"] .cut[data-corner="wing"],
-[data-cut="spire"] .cut[data-corner="spire"],
-[data-cut="thorn"] .cut[data-corner="thorn"],
-[data-cut="wave"] .cut[data-corner="wave"],
-[data-cut="shield"] .cut[data-corner="shield"] { display: inline; }
 .viewport {
   position: absolute; inset: 7.894737% 2.777778% 2.631579%;
   overflow: auto; scrollbar-width: none; border-radius: 1%;

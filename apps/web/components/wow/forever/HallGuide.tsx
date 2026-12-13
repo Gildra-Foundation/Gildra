@@ -1,3 +1,4 @@
+import { dungeonTheme } from "./dungeonThemes";
 import { DungeonPulls, dungeonPulls } from "./DungeonPulls";
 import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
 import type { Lang } from "@/lib/i18n-paths";
@@ -33,7 +34,7 @@ export function HallGuide({ lang }: { lang: Lang }) {
       { href: "#enemies", label: c.enemies },
       ...(hasInstanceLoot("hall-of-thanes") ? [{ href: "#loot", label: c.loot }] : []),
     ]} />
-    <AtlasSection id="map" title={t.map}><ForeverPanel><InstanceMaps {...route} lang={lang} name={hall.name} /></ForeverPanel></AtlasSection>
+    <AtlasSection id="map" title={t.map}><ForeverPanel><InstanceMaps corner={dungeonTheme(hall.slug)!.corner} {...route} lang={lang} name={hall.name} /></ForeverPanel></AtlasSection>
     {pulls && <AtlasSection id="pulls" title={c.pulls}>
       <ForeverPanel><DungeonPulls pulls={pulls} lang={lang} /></ForeverPanel>
     </AtlasSection>}
