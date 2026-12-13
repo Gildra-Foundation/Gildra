@@ -113,3 +113,29 @@
   .controls :is(button, a) { width: 38px; }
   .zoom output { min-width: 3em; }
 }
+
+/* Smaller castings of the dungeon frame around the pull selector and combat details. */
+.strip button, .panel {
+  position: relative; isolation: isolate; border: 0; border-radius: 5px;
+  background: linear-gradient(120deg, var(--material-base), #0a0c11 75%);
+}
+.strip button { padding: 6px 14px 6px 8px; gap: 6px; }
+.strip button::before, .panel::before {
+  content: ""; position: absolute; inset: -3px; pointer-events: none;
+  border: solid transparent; border-width: 14px 18px;
+  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
+  filter: saturate(.72) brightness(.74);
+}
+.strip button:is(:hover, [aria-pressed=true])::before { filter: drop-shadow(0 0 3px var(--atlas-accent-glow)); }
+.strip button[aria-pressed=true] { color: var(--atlas-accent-strong); box-shadow: inset 0 0 16px var(--atlas-accent-glow); }
+.strip img, .skill img { border-radius: 4px; box-shadow: 0 0 0 1px var(--metal), 0 1px 4px #000; }
+.strip img { margin-right: 3px; }
+.panel { padding: 18px; }
+.panel::before { inset: -7px; border-width: 32px 42px; filter: saturate(.9); }
+.details h4 img { border-color: var(--metal); flex: none; }
+.skill strong { flex-wrap: wrap; }
+@media (min-width: 901px) { .workspace { grid-template-columns: minmax(0, 1fr) 348px; } }
+@media (forced-colors: active) {
+  .strip button, .panel, .pin { border: 1px solid ButtonText; }
+  .strip button::before, .panel::before { display: none; }
+}

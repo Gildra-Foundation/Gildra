@@ -116,3 +116,17 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 .ability img { border-radius: var(--atlas-radius-control); }
 .pulls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
 .pulls p { color: var(--atlas-text); line-height: var(--atlas-leading-body); margin: var(--atlas-space-2) 0 0; }
+
+.pulls > li {
+  position: relative; padding: 17px; border-radius: 5px;
+  background: linear-gradient(120deg, var(--material-base), #0a0c11 75%);
+}
+.pulls > li::before {
+  content: ""; position: absolute; inset: -6px; pointer-events: none;
+  border: solid transparent; border-width: 28px 36px;
+  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
+  filter: saturate(.8) brightness(.88);
+}
+.pulls .routeBoss { border: 0; padding: 0; background: none; font-weight: 650; }
+.pulls .routeBoss img { border: 1px solid var(--metal); }
+@media (forced-colors: active) { .pulls > li::before { display: none; } }
