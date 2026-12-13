@@ -32,7 +32,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
   const bosses = encounters.map(boss => ({ name: boss.name, label: bossName(boss, lang), portrait: boss.portrait }));
   const painting = instanceArt(slug);
   const pulls = dungeonPulls[slug];
-  return <ForeverFrame lang={lang} page="dungeons" art={painting?.src} artPosition={painting?.position}>
+  return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
     <InstanceHeading lang={lang} dungeon={dungeon} lede={fresh ? guide.entrance[lang] : undefined} players={fresh ? 5 : undefined} />
     <AtlasAnchorNav label={c.sections} items={[
       { href: "#map", label: c.map },
