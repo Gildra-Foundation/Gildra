@@ -1,4 +1,5 @@
 "use client";
+import { DungeonThreats } from "./DungeonThreats";
 import { createContext, useContext } from "react";
 import type { Lang } from "@/lib/i18n-paths";
 import { instanceName } from "./instanceLocalization";
@@ -18,7 +19,9 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
   const people = useContext(Intel)[name];
   const ru = lang === "ru";
   if (!people) return null;
-  return <details className={styles.facts}>
+  return <>
+  <DungeonThreats name={name} lang={lang} />
+  <details className={styles.facts}>
     <summary>{ru ? "Характеристики и умения" : "Stats and abilities"}</summary>
     {people.map(p => <div key={p.url}>
       <a target="_blank" rel="noreferrer" href={`https://azeroth.wiki/forever/creatures/${p.url}`}>{instanceName(p.unit, lang)} ↗</a>
@@ -33,7 +36,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         <Cast spell={s} lang={lang} />
       </details>)}
     </div>)}
-  </details>;
+  </details></>;
 }
 
 export function Roster({ value, children }: { value: Records; children: React.ReactNode }) {

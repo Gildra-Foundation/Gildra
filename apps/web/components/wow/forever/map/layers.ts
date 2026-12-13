@@ -1,3 +1,4 @@
+import threats from "../dungeonThreats.json";
 import quests from "./questStops.json";
 import type { Stop } from "./pullModel";
 
@@ -11,7 +12,7 @@ export function flag(stop: Stop) {
     mobs: stop.kind !== "boss" || stop.units.length > 1,
     patrol: /patrol/i.test(advice),
     quest: !!nearby(stop).length,
-    danger: /interrupt|dispel|cleanse|fatal|lethal|one.shot|mind control|fear|silence|enrage|heal(s|ing)? the boss/i.test(advice),
+    danger: stop.units.some(u => Object.hasOwn(threats, u.name)) || /interrupt|dispel|cleanse|fatal|lethal|one.shot|mind control|fear|silence|enrage|heal(s|ing)? the boss/i.test(advice),
   };
 }
 export const layers = {
