@@ -18,6 +18,10 @@ it("every published Forever dungeon describes its own guide in EN/RU metadata", 
       assert.equal(meta.alternates?.canonical, path);
       assert.equal(meta.openGraph?.url, path);
       assert.equal(meta.openGraph?.description, description);
+      assert.deepEqual(meta.twitter?.images, meta.openGraph?.images);
+      const [image] = meta.openGraph?.images as { url: string; width: number }[];
+      assert.ok(image.url.includes("/forever/scenes/") && image.width >= 900, slug);
+      assert.ok(readFileSync(new URL("../../public" + image.url, import.meta.url)).length);
       const page = readFileSync(new URL(`../../app/${lang === "ru" ? "ru" : "(site)"}/wow/forever/dungeons/${slug}/page.tsx`, import.meta.url), "utf8");
       assert.ok(page.includes(`foreverDungeonMetadata(lang, "${slug}")`), path);
     }
