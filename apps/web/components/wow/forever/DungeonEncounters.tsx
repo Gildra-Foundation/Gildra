@@ -1,5 +1,5 @@
 "use client";
-import { UnitFacts, SpellTip } from "./DungeonIntel";
+import { UnitFacts, AbilityTip } from "./DungeonIntel";
 import type { LootItem } from "./InstanceLootTable";
 import { RecordTooltip } from "./library/RecordTooltip";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
@@ -94,9 +94,9 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                 {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
                   <dt className={styles.spell}>
                     {mechanic.name.split(" · ").map((name, i) =>
-                      <AtlasTooltip key={name} focusable content={<><strong>{mechanicName(mechanic, lang)}</strong><SpellTip name={boss.name} ability={name} lang={lang} /><p>{mechanic.response[lang]}</p></>}>
-                        <span aria-label={mechanicName(mechanic, lang)}><AbilityIcon src={(!i && mechanic.icon) || abilityImage(name)} /></span>
-                      </AtlasTooltip>)}
+                      <AbilityTip key={name} name={boss.name} ability={name} lang={lang}
+                        label={mechanicName(mechanic, lang).split(" · ")[i]} advice={mechanic.response[lang]}
+                        icon={(!i && mechanic.icon) || abilityImage(name)} />)}
                     <span>{mechanicName(mechanic, lang)}{mechanic.audience && <span className={styles.audience}>{mechanic.audience[lang]}</span>}</span>
                   </dt>
                   <dd>{mechanic.response[lang]}</dd>
