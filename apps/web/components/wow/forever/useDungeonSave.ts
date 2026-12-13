@@ -11,9 +11,9 @@ function read<T>(key: string, initial: T): T {
     const raw = memory.get(key) ?? localStorage.getItem(key);
     if (!raw) return initial;
     const value = JSON.parse(raw);
-    if (key === "forever:starred-dungeons:v1") return Array.isArray(value) && value.every(s => typeof s === "string") ? value : initial;
+    if (key === "forever:starred-dungeons:v1") return Array.isArray(value) && value.every(s => typeof s === "string") ? value as T : initial;
     const numbers = Array.isArray(initial) ? value : value?.done;
-    return Array.isArray(numbers) && numbers.every(Number.isSafeInteger) ? value : initial;
+    return Array.isArray(numbers) && numbers.every(Number.isSafeInteger) ? value as T : initial;
   } catch { return initial; }
 }
 
