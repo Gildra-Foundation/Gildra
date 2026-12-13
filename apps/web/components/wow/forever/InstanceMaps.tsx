@@ -76,7 +76,7 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
       {stops.map((stop, i) => <button key={i} type="button" data-pull-choice={i}
         aria-pressed={i === index} title={label(stop)} onClick={() => select(i)}>
         <b>{i + 1}</b>
-        <DungeonIconFrame compact><DungeonPortrait src={stop.units[0].portrait} size={28} shape="square" /></DungeonIconFrame>
+        <DungeonIconFrame compact><DungeonPortrait src={stop.units[0].portrait} size={34} shape="square" /></DungeonIconFrame>
         <span>{stop.units[0].label}</span>
       </button>)}
     </nav>
