@@ -6,6 +6,10 @@ export function DungeonMedia() {
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('[data-forever="dungeons"]');
     if (!root) return;
+    const visibility = () => { root.dataset.weatherPaused = String(document.hidden); };
+    visibility();
+    root.dataset.lightEffects = String(navigator.hardwareConcurrency <= 4);
+    document.addEventListener("visibilitychange", visibility);
     const fallback = (image: EventTarget | null) => {
       if (!(image instanceof HTMLImageElement)) return;
       const card = image.closest("[data-instance-frame]");
@@ -25,7 +29,12 @@ export function DungeonMedia() {
     for (const image of root.querySelectorAll("img")) {
       if (image.complete && !image.naturalWidth) fallback(image);
     }
-    return () => root.removeEventListener("error", handle, true);
+    return () => {
+      root.removeEventListener("error", handle, true);
+      document.removeEventListener("visibilitychange", visibility);
+      delete root.dataset.weatherPaused;
+      delete root.dataset.lightEffects;
+    };
   }, []);
   return null;
 }
