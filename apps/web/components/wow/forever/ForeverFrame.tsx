@@ -18,15 +18,16 @@ type Props = {
   /** The painting of one entity (a dungeon, a raid) instead of a scene. */
   art?: string;
   artPosition?: string;
+  dungeon?: string;
   /** How far that painting is dimmed behind the hero (default "deep": a game painting is brighter than the site's scenes). */
   artShade?: ComponentProps<typeof AtlasFrame>["artShade"];
   className?: string;
 };
 
 /** The site frame of every Forever page: its scene, the section's motion and the shared footer; the footer language links keep the open dungeon and floor. */
-export function ForeverFrame({ lang, children, page = "hub", scene, art, artPosition, artShade = "deep", className }: Props) {
+export function ForeverFrame({ lang, children, page = "hub", scene, art, artPosition, dungeon, artShade = "deep", className }: Props) {
   return <AtlasFrame lang={lang} scene={scene ?? foreverScenes[page]} art={art} artPosition={artPosition} artShade={art ? artShade : undefined}
-    className={className ? `${styles.page} ${className}` : styles.page} dataAttributes={{ "data-forever": page }}
+    className={className ? `${styles.page} ${className}` : styles.page} dataAttributes={{ "data-forever": page, "data-forever-dungeon": dungeon }}
     footer={{ links: <FooterNavigation locale={lang} forever />, language: <ForeverLanguageLinks lang={lang} /> }}>
     <ForeverMotion />
     {children}
