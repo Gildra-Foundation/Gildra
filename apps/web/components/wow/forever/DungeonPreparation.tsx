@@ -1,3 +1,4 @@
+import { PartyRole } from "./PartyRole";
 import { partySize } from "./instanceFacts";
 import { Backpack, BookOpen, Shield } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
@@ -24,6 +25,7 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
   const threat = (dangers.length ? dangers : advice).slice(0, 2);
   const fire = advice.some(m => /fire damage|fire nova|fireball|flame breath/i.test(m.name));
   return <ForeverPanel as="section" id="prepare" className={styles.prepare} title={ru ? "Перед походом" : "Before the run"} headingLevel={2}>
+    <PartyRole lang={lang} />
     <div className={styles.columns}>
       <div><h3><Backpack />{ru ? "Вход и припасы" : "Access and supplies"}</h3>
         <p>{guide.entrance[lang]}</p>

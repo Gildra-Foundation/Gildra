@@ -6,7 +6,8 @@ import { navigateDungeon } from "./map/navigation";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "./DungeonPortrait";
-import { useEffect, useState } from "react";
+import { usePartyRole } from "./useDungeonSave";
+import { useEffect } from "react";
 import { ChevronDown, Skull } from "lucide-react";
 import { WOW_UI_TEXTURES } from "@/lib/games/wow/assets";
 import type { Lang } from "@/lib/i18n-paths";
@@ -38,7 +39,7 @@ type Page = {
 };
 export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Boss[]; lang: Lang; scene?: string; journal: Page[] }) {
   const ru = lang === "ru";
-  const [role, setRole] = useState<Role | "all">("all");
+  const [role, setRole] = usePartyRole();
   const t = dungeonGuideCopy[lang];
   const roleName: Record<Role, string> = { tank: t.tank, healer: t.healer, dps: t.dps };
   useEffect(() => {
