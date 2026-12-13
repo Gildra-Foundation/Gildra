@@ -15,8 +15,9 @@
 .artwork { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .artwork::before {
   content: ""; position: absolute; inset: 0; border: solid transparent;
-  border-width: var(--dungeon-border); border-image-source: var(--dungeon-frame);
-  border-image-slice: var(--dungeon-slice); border-image-repeat: stretch;
+  border-width: var(--dungeon-border); border-image-source: var(--map-frame);
+  border-image-slice: var(--map-slice); border-image-repeat: stretch;
+  filter: drop-shadow(0 2px 3px var(--atlas-bg));
 }
 .crest { position: absolute; left: 46%; top: var(--crest-top); width: 8%; aspect-ratio: 1; background: var(--dungeon-crest) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); }
 .viewport {
