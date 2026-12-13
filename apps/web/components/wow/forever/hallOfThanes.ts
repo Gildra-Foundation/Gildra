@@ -12,7 +12,7 @@ export const hallEncounters: HallEncounter[] = [
       { name: "Anvilmar’s Curse", role: "tank", response: text("Slows attacks and casting; watch threat.", "Замедляет атаки и заклинания; следите за угрозой.") },
     ] },
   { id: "magmatus", name: "Magmatus", area: "Dark Iron Ingress", enemies: ["Magmatus", "Dark Iron Summoner"],
-    preparation: text("Kill the patrolling Summoner before engaging.", "Убейте патрульного Summoner до начала боя."),
+    preparation: text("Kill the patrolling Summoner before engaging.", "Убейте патрульного призывателя до начала боя."),
     mechanics: [
       { name: "Dark Iron Summoner", role: "dps", response: text("Focus the accompanying caster first.", "Первым убейте сопровождающего заклинателя.") },
       { name: "Fire Nova", role: "tank", response: text("Keep the elemental away from the party.", "Держите элементаля в стороне от группы.") },

@@ -6,7 +6,7 @@ export const dungeonPulls: Record<string, Pull[]> = {
     { enemies: ["Durgen Dirgehammer", "2 × Lesser Stone Golem"], en: "Clear the edges before the fear. Pick up both golems.", ru: "Зачистите края зала до страха. Заберите обоих големов." },
   ],
   "ruins-of-lordaeron": [
-    { enemies: ["Witherfang"], en: "Pull the patrol with both escorts and focus Witherfang.", ru: "Заберите патруль с двумя спутниками. Сначала убейте Witherfang." },
+    { enemies: ["Witherfang"], en: "Pull the patrol with both escorts and focus Witherfang.", ru: "Заберите патруль с двумя спутниками. Сначала убейте Сухожвала." },
     { enemies: ["Skeletal Soldiers · Skeletal Mages"], en: "Clear the groups of three before The Baron.", ru: "Перед Бароном зачищайте скелетов по три за раз." },
     { enemies: ["Ragged Ghoul · Ghoul"], en: "Separate the groups of three or four. Pull back into cleared ground.", ru: "Отводите группы по 3–4 вурдалака на зачищенное место." },
   ],
@@ -89,7 +89,7 @@ export const dungeonPulls: Record<string, Pull[]> = {
     { enemies: ["Shadetooth"], en: "Clear the patrol path and leave room for fear away from hidden raptors.", ru: "Расчистите путь патруля, чтобы во время страха не задеть скрытых ящеров." },
   ],
   "the-drowned-city": [
-    { enemies: ["Var’Taka"], en: "Control both Brinescale Priestesses and turn the boss away from the party.", ru: "Держите обеих жриц Brinescale в контроле и отверните босса от группы." },
+    { enemies: ["Var’Taka"], en: "Control both Brinescale Priestesses and turn the boss away from the party.", ru: "Держите обеих жриц Соленой Чешуи в контроле и отверните босса от группы." },
   ],
   "blackmaw-hold": [
     { enemies: ["Elder Shaman Bloodmane"], en: "Clear the devotees first. Leave both summoned wolves to the tank before using area attacks.", ru: "Сначала убейте послушников. Дайте танку забрать обоих призванных волков до массовых атак." },
