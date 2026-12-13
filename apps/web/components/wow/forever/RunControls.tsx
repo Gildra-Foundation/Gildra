@@ -1,4 +1,5 @@
 "use client";
+import { record, historyOf, duration, bestTime } from "./dungeonHistory";
 import { useEffect, useRef, useState } from "react";
 import { Check, Maximize2, Minimize2, RotateCcw, Route, Timer } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -40,6 +41,7 @@ function Elapsed({ start, end }: { start: number; end?: number }) {
 type Props = { visible: number[]; title: string; bosses: number; loot: { id: number; name: string }[]; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
 export function RunControls({ visible, title, bosses, loot, slug, ru, total, index, next, expanded, expand }: Props) {
   const [run, save] = useRun(slug);
+  const history = historyOf(run);
   const summary = useRef<HTMLDialogElement>(null);
   const [collected] = useCollected(slug);
   const earned = loot.filter(item => collected.includes(item.id));
@@ -48,7 +50,7 @@ export function RunControls({ visible, title, bosses, loot, slug, ru, total, ind
   function toggle() {
     const updated = marked ? done.filter(i => i !== index) : [...done, index];
     const now = Date.now();
-    save({ started: run.started ?? now, done: updated, finished: updated.length === total ? now : undefined });
+    save(record(run, updated, total, now));
     if (updated.length === total) summary.current?.showModal();
     if (!marked && updated.length < total) {
       const remaining = visible.filter(i => !updated.includes(i));
@@ -62,6 +64,7 @@ export function RunControls({ visible, title, bosses, loot, slug, ru, total, ind
         <span aria-hidden />
         <small>{ru ? "Подземелье пройдено" : "Dungeon complete"}</small>
         <h2 id="run-title">{title}</h2>
+        {!!history.length && <small>{ru ? "Личный рекорд" : "Personal best"} · {duration(bestTime(history))}</small>
         <strong>{ru ? "Пулы" : "Pulls"} · {total}　{ru ? "Бои с боссами" : "Boss encounters"} · {bosses}</strong>
         {run.started && run.finished && <Elapsed start={run.started} end={run.finished} />}
         <p>{ru ? "В коллекции подземелья" : "In your dungeon collection"} · {earned.length} / {loot.length}</p>
@@ -78,7 +81,7 @@ export function RunControls({ visible, title, bosses, loot, slug, ru, total, ind
       {marked ? (ru ? "Снять отметку" : "Undo clear") : (ru ? "Пул пройден" : "Clear pull")}
     </AtlasButton>
     {run.started && <AtlasButton size="sm" variant="ghost" aria-label={ru ? "Сбросить" : "Reset run"} title={ru ? "Сбросить" : "Reset run"} onClick={() => {
-      if (window.confirm(ru ? "Сбросить таймер и все отметки этого подземелья?" : "Reset this dungeon’s timer and cleared pulls?")) { save({ done: [] }); next(visible[0]); }
+      if (window.confirm(ru ? "Сбросить таймер и все отметки этого подземелья?" : "Reset this dungeon’s timer and cleared pulls?")) { save({ done: [], history: historyOf(run) }); next(visible[0]); }
     }}><RotateCcw size={16} /></AtlasButton>}
     <AtlasButton size="sm" aria-label={screen} title={screen} onClick={expand}>{expanded ? <Minimize2 /> : <Maximize2 />}</AtlasButton>
   </div>;

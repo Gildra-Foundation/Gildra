@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Run = { done: number[]; started?: number; finished?: number };
+import type { Run } from "./dungeonHistory";
 const fresh: Run = { done: [] };
 const memory = new Map<string, string>();
 const change = "forever-dungeon-save";
