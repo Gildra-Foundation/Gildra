@@ -45,7 +45,7 @@ export function DungeonSync({ slug, ru, total }: { slug: string; ru: boolean; to
   }
   return <details className={styles.sync}>
     <summary><Cloud size={16} /> {ru ? "Перенести прогресс" : "Transfer progress"}</summary>
-    <p>{ru ? "Пулы, таймер и коллекция этого подземелья. Копия Battle.net доступна до 7 дней." : "Pulls, timer and collection for this dungeon. Battle.net account copy available for up to 7 days."}</p>
+    <p>{ru ? "Пулы, таймер, история и коллекция сохраняются в аккаунте без срока удаления." : "Save pulls, timer, history and collection to your account without an expiry date."}</p>
     <div className={styles.bar}>
       <AtlasButton disabled={busy} size="sm" onClick={() => transfer(true)}>{ru ? "Сохранить в облаке" : "Save to cloud"}</AtlasButton>
       <AtlasButton disabled={busy} size="sm" onClick={() => transfer(false)}>{ru ? "Загрузить из облака" : "Load from cloud"}</AtlasButton>
