@@ -1,3 +1,4 @@
+import positions from "./matchedPositions.json";
 import threats from "../dungeonThreats.json";
 import quests from "./questStops.json";
 import type { Stop } from "./pullModel";
@@ -20,3 +21,10 @@ export const layers = {
   patrol: ["Patrols", "Патрули"], quest: ["Nearby quests", "Задания рядом"], danger: ["High priority", "Особое внимание"],
 };
 export type Layer = keyof typeof layers;
+
+// The route audit matched the leading NPC to an archived spawn within 3% of
+// the floor height. A moved pin or a different lead NPC needs a new check.
+export function hasPositionMatch(slug: string, stop: Stop) {
+  const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
+  return positions[slug as keyof typeof positions]?.includes(key) ?? false;
+}
