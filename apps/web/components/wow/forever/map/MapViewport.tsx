@@ -3,11 +3,8 @@ import { useId, useEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { mapCopy } from "./mapCopy";
-import { dungeonMapFrameLayout } from "../../shared/dungeonMapFrameLayout";
-import { dungeonFrameArtwork } from "@/lib/wow/dungeonArtDirection";
+import { MapFrame } from "./MapFrame";
 import styles from "./map.module.css";
-
-const frame = dungeonMapFrameLayout("ruby-life-pools", dungeonFrameArtwork("ruby-life-pools"));
 
 export function MapViewport({ src, width, height, viewBox, label, lang, children, activePoint, tools }: {
   src: string; width?: number; height?: number; viewBox?: string; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
@@ -66,8 +63,8 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
     </div>
     {state !== "ready" && <div className={styles.status} role="status">{state === "loading" ? t.loading : <>{t.error} <button type="button" onClick={() => { setState("loading"); setAttempt(value => value + 1); }}>{t.retry}</button></>}</div>}
     <div className={styles.frameSpace}>
-      <div className={styles.frame} style={frame}>
-        <span aria-hidden="true" className={styles.artwork} />
+      <div className={styles.frame}>
+        <MapFrame />
         <div ref={viewport} className={styles.viewport} tabIndex={0} role="region" aria-label={label}
           onKeyDown={event => {
             if (event.target !== event.currentTarget) return;

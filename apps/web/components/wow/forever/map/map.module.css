@@ -11,15 +11,20 @@
 .spacer { flex: 1; }
 .status button { width: auto; padding-inline: var(--atlas-space-3); font-size: var(--atlas-text-small); }
 .frameSpace { container-type: inline-size; }
-.frame { position: relative; aspect-ratio: var(--frame-aspect); isolation: isolate; }
-.artwork {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none; box-sizing: border-box;
-  border: solid transparent; border-width: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
-  border-image-source: var(--frame-art); border-image-slice: var(--frame-slice) fill;
-}
+.frame { position: relative; aspect-ratio: 1080 / 760; isolation: isolate; }
+.artwork { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.crest { position: absolute; left: 46%; top: 0; width: 8%; aspect-ratio: 1; background: var(--dungeon-crest) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); }
+.cut { display: none; }
+[data-cut="step"] .cut[data-corner="step"],
+[data-cut="arch"] .cut[data-corner="arch"],
+[data-cut="wing"] .cut[data-corner="wing"],
+[data-cut="spire"] .cut[data-corner="spire"],
+[data-cut="thorn"] .cut[data-corner="thorn"],
+[data-cut="wave"] .cut[data-corner="wave"],
+[data-cut="shield"] .cut[data-corner="shield"] { display: inline; }
 .viewport {
-  position: absolute; inset: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
-  overflow: auto; scrollbar-width: none; border-radius: var(--frame-window-radius);
+  position: absolute; inset: 7.894737% 2.777778% 2.631579%;
+  overflow: auto; scrollbar-width: none; border-radius: 1%;
   background: var(--atlas-surface-sunken); overscroll-behavior: contain; scroll-behavior: auto; cursor: grab;
 }
 .controls button[aria-pressed=true] { border-color: var(--atlas-accent); color: var(--atlas-accent); }
@@ -47,7 +52,7 @@
 .markers, .markers > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .markers line { stroke: #462509; stroke-width: 1.5; }
 .markers .pin { pointer-events: auto; }
-.atlas { min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
+.atlas { --pull: var(--atlas-accent); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: var(--atlas-space-5); }
 .strip { position: relative; display: flex; gap: var(--atlas-space-2); overflow-x: auto; padding: 4px 2px var(--atlas-space-3); margin-bottom: var(--atlas-space-2); scrollbar-width: thin; }
 .strip button, .head button { display: flex; flex: none; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: var(--atlas-space-2); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: var(--atlas-surface-sunken); cursor: pointer; font: inherit; font-size: var(--atlas-text-small); }
@@ -73,14 +78,15 @@
 .pin {
   position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%);
   margin: 0; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
-  background: #211916 url("/assets/wow/mythic/pull-art/markers/ruby-life-pools.webp") center / contain no-repeat;
+  background: radial-gradient(circle, #131418 52%, #050607 54%, transparent 57%),
+    conic-gradient(from 45deg, var(--metal), var(--pull), #362f2b, var(--metal), var(--pull), #362f2b, var(--metal));
   color: #fff4df; font: bold 19px/1 Georgia, serif; box-shadow: 0 1px 3px #241408;
 }
 .pin span {
   position: absolute; top: 88%; display: grid; place-items: center; min-width: 22px;
   padding: 2px 3px; border-radius: 1px; background: #180f0b; font: bold 12px/1 var(--atlas-font-ui);
 }
-.pin[aria-pressed=true] { z-index: 3; box-shadow: 0 0 0 2px #ffe2a0, 0 0 0 3px #742707, 0 0 12px #ffc14c; }
+.pin[aria-pressed=true] { z-index: 3; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--pull), 0 0 15px var(--pull); }
 @container (max-width: 605px) {
   .pin { font-size: 13px; }
   .pin span { top: 90%; min-width: 15px; padding: 1px; font-size: 9px; }
@@ -92,3 +98,9 @@
   .strip span { max-width: 10ch; }
 }
 .parchment { background: url("/assets/wow/ui-textures/character/map-parchment-tile-optimized.webp") repeat; }
+
+@media (max-width: 470px) {
+  .controls { gap: 3px; }
+  .controls :is(button, a) { width: 38px; }
+  .zoom output { min-width: 3em; }
+}
