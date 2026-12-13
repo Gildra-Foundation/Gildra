@@ -1,11 +1,11 @@
 "use client";
 import { DungeonSync } from "./DungeonSync";
 import { layers, nearby, type Layer, type flag } from "./map/layers";
-import { UnitFacts } from "./DungeonIntel";
+import { AbilityTip, UnitFacts } from "./DungeonIntel";
 import { RunControls } from "./RunControls";
 import { useRun, usePartyRole } from "./useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { AbilityIcon, DungeonIconFrame } from "./DungeonIcon";
+import { DungeonIconFrame } from "./DungeonIcon";
 import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
@@ -178,7 +178,7 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
             {unit.skills.slice().sort((a,b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role))).map(skill =>
               <div key={skill.label} className={styles.skill} data-match={skill.roles.includes(role)}>
                 <strong>
-                  {skill.icons.map((icon, i) => <AbilityIcon key={i} src={icon} />)}
+                  {skill.icons.map((icon, i) => <AbilityTip key={i} name={unit.name} ability={skill.ability.split(" · ")[i]} lang={lang} advice={skill.advice} icon={icon} />)}
                   <span>{skill.label}</span>
                 </strong>
                 <p>{skill.advice}</p>

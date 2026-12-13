@@ -1,4 +1,6 @@
 "use client";
+import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
+import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";
 import { createContext, useContext } from "react";
 import type { Lang } from "@/lib/i18n-paths";
@@ -59,4 +61,17 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
 export function SpellTip({ name, ability, lang }: { name: string; ability: string; lang: Lang }) {
   const spells = useContext(Intel)[name]?.flatMap(p => p.skills).filter(s => s.name.en === ability);
   return spells?.map(s => <Cast key={s.id} spell={s} lang={lang} />);
+}
+
+export function AbilityTip({ name, ability, lang, advice, icon }: {
+  name: string; ability: string; lang: Lang; advice: string; icon: string;
+}) {
+  const title = instanceName(ability, lang);
+  return <AtlasTooltip focusable content={<>
+    <strong>{title}</strong>
+    <SpellTip name={name} ability={ability} lang={lang} />
+    <p>{advice}</p>
+  </>}>
+    <span aria-label={title}><AbilityIcon src={icon} /></span>
+  </AtlasTooltip>;
 }

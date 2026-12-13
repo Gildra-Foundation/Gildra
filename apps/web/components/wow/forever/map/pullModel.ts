@@ -8,7 +8,7 @@ import routes from "./routes.json";
 import classic from "./classicGroups.json";
 
 type Unit = { name: string; label: string; portrait: string; count: number; skills: {
-  icons: string[]; label: string; advice: string; roles: string[];
+  ability: string; icons: string[]; label: string; advice: string; roles: string[];
 }[] };
 type Point = { x: number; y: number; floor: number };
 export type Stop = Point & {
@@ -47,14 +47,14 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     const boss = guide.bosses.find(b => b.name === name);
     const enemy = guide.trash?.find(e => e.name === name);
     const skills = boss?.mechanics?.map(m => ({
-      icons: m.name.split(" · ").map((part, i) => (!i && m.icon) || abilityImage(part)),
+      ability: m.name, icons: m.name.split(" · ").map((part, i) => (!i && m.icon) || abilityImage(part)),
       label: lang === "ru" && m.nameRu ? m.nameRu : instanceName(m.name, lang),
       advice: m.response[lang],
       roles: m.roles ?? (m.audience ? [({ Tank: "tank", Healer: "healer", Damage: "dps" } as Record<string, string>)[m.audience.en]].filter(Boolean) : []),
     })) ?? [];
-    if (enemy) skills.push({ icons: enemy.ability.split(" · ").map(abilityImage), label: instanceName(enemy.ability, lang), advice: enemy.response[lang], roles: [] });
+    if (enemy) skills.push({ ability: enemy.ability, icons: enemy.ability.split(" · ").map(abilityImage), label: instanceName(enemy.ability, lang), advice: enemy.response[lang], roles: [] });
     for (const skill of extraSkills[name] ?? []) {
-      skills.push({ icons: [skill.icon], label: instanceName(skill.name, lang), advice: skill[lang], roles: [] });
+      skills.push({ ability: skill.name, icons: [skill.icon], label: instanceName(skill.name, lang), advice: skill[lang], roles: [] });
     }
     return { name, label: boss ? bossName(boss, lang) : instanceName(name, lang), portrait: boss?.portrait || enemy?.portrait || unitImage(name), count: Number(raw.match(/^(\d+) × /)?.[1] ?? 1), skills };
   }
