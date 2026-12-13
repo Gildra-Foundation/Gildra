@@ -1,0 +1,282 @@
+{
+  "Deviate Faerie Dragon": {
+    "en": "A rare flicker of wings among the serpents of the caverns.",
+    "ru": "Среди змеев пещеры изредка мелькают крылья дракончика."
+  },
+  "Deathsworn Captain": {
+    "en": "Death never relieved the captain of his watch at Shadowfang.",
+    "ru": "Даже смерть не освободила капитана от караула в крепости."
+  },
+  "Dark Iron Ambassador": {
+    "en": "The Dark Iron envoy brings his own fire to the workshops of Gnomeregan.",
+    "ru": "Посол Черного Железа принёс в мастерские Гномрегана свой огонь."
+  },
+  "Blind Hunter": {
+    "en": "A shriek echoes through the thorns before the hunter comes into view.",
+    "ru": "Пронзительный крик разносится над терновником ещё до появления охотника."
+  },
+  "Earthcaller Halmgar": {
+    "en": "The earth beneath the kraul answers Halmgar’s call.",
+    "ru": "На зов Халмгара откликается сама земля под лабиринтами."
+  },
+  "Obsidian Sentinel": {
+    "en": "The sentinel splinters into shards as its obsidian shell cracks.",
+    "ru": "Обсидиановый панцирь часового трескается и рассыпается на осколки."
+  },
+  "Ragglesnout": {
+    "en": "Among the thorny paths, even a familiar face can turn against you.",
+    "ru": "На тропах среди шипов даже старый товарищ может обернуться врагом."
+  },
+  "Pyromancer Loregrain": {
+    "en": "Loregrain’s totem burns as hot as the forges of the mountain.",
+    "ru": "Тотем пироманта пылает жарче горнов Черной горы."
+  },
+  "Ribbly Screwspigot": {
+    "en": "A bar fight is familiar ground for Ribbly and his crew.",
+    "ru": "Риббли и его товарищи отлично знают, как вести драку в таверне."
+  },
+  "Plugger Spazzring": {
+    "en": "The barkeep has a curse ready for troublesome guests.",
+    "ru": "Для буйных гостей у трактирщика припасено проклятие."
+  },
+  "Urok Doomhowl": {
+    "en": "Urok’s howl sends challengers fleeing through the spire.",
+    "ru": "От рёва Аррока его противники разбегаются по коридорам пика."
+  },
+  "Quartermaster Zigris": {
+    "en": "Zigris keeps a few explosives among the garrison supplies.",
+    "ru": "Среди гарнизонных припасов Зигрис держит несколько бомб."
+  },
+  "Lord Valthalak": {
+    "en": "The shadow of Valthalak still haunts Blackrock Spire.",
+    "ru": "Тень Вальтхалака до сих пор бродит по Пику Черной горы."
+  },
+  "Lethtendris": {
+    "en": "Lethtendris draws on the Void in the ruins of Eldre’Thalas.",
+    "ru": "Среди руин Эльдре'Таласа Лефтендрис черпает силу из Бездны."
+  },
+  "Lord Hel'nurath": {
+    "en": "The dreadsteed ritual draws a visitor from beyond Dire Maul.",
+    "ru": "Ритуал призыва коня погибели привлекает гостя из другого мира."
+  },
+  "Tsu'zee": {
+    "en": "A rare ambusher waits in the shadows of the ruined city.",
+    "ru": "В тени разрушенного города порой поджидает засада."
+  },
+  "Hearthsinger Forresten": {
+    "en": "A lullaby drifts through the streets of a city that never sleeps.",
+    "ru": "По улицам города, который никогда не спит, разносится колыбельная."
+  },
+  "Malor the Zealous": {
+    "en": "Malor clings to the Light in the Scarlet stronghold.",
+    "ru": "В оплоте Алого ордена Малор по-прежнему уповает на Свет."
+  },
+  "The Unforgiven": {
+    "en": "Restless phantoms gather around the Unforgiven.",
+    "ru": "Вокруг Непрощенного теснятся неприкаянные духи."
+  },
+  "Black Guard Swordsmith": {
+    "en": "Even in death, the swordsmith guards the plans of the Black Guard.",
+    "ru": "Даже после смерти оружейник хранит чертежи Черной Стражи."
+  },
+  "Crimson Hammersmith": {
+    "en": "In the burning city, the smith’s craft has taken a gruesome turn.",
+    "ru": "В горящем городе кузнец научился плавить даже кости."
+  },
+  "Ezra Grimm": {
+    "en": "A breath of fire betrays another danger in the burning streets.",
+    "ru": "Среди пылающих улиц огненное дыхание выдаёт ещё одного врага."
+  },
+  "Postmaster Malown": {
+    "en": "Opening the city’s mailboxes brings the postmaster back on duty.",
+    "ru": "Стоит потревожить почтовые ящики, и почтальон возвращается на службу."
+  },
+  "Skul": {
+    "en": "Even amid the fires of Stratholme, Skul leaves a trail of frost.",
+    "ru": "Даже в огне Стратхольма за Черепом тянется ледяной след."
+  },
+  "Stonespine": {
+    "en": "Look up among the ruins for the silhouette of a gargoyle.",
+    "ru": "Вглядитесь в силуэты над руинами, чтобы заметить горгулью."
+  },
+  "Kormok": {
+    "en": "A guard of skeletal mages surrounds this master of bone magic.",
+    "ru": "Мастера костяной магии окружают маги-скелеты."
+  },
+  "The Baron": {
+    "en": "The Baron’s heavy blows can knock a fighter senseless.",
+    "ru": "Тяжёлый удар Барона способен лишить бойца сознания."
+  },
+  "Bjork": {
+    "en": "Bjork shelters behind a ward against magic in the fallen capital.",
+    "ru": "В павшей столице Бьорк укрывается за щитом от заклинаний."
+  },
+  "Rath’mael": {
+    "en": "Pillars of flame rise from the broken paving of Lordaeron.",
+    "ru": "Между расколотых плит Лордерона вырываются столбы огня."
+  },
+  "Saltspine": {
+    "en": "A cloud of dust is the first sign of Saltspine in the tunnels.",
+    "ru": "Облако пыли в тоннеле выдаёт приближение Соленого Шипа."
+  },
+  "Highland Horror": {
+    "en": "Roots burst through the dig site as the beast regains its strength.",
+    "ru": "Пока зверь восстанавливает силы, сквозь землю на раскопках пробиваются корни."
+  },
+  "Relic Guardian": {
+    "en": "An ancient sentry still answers the commands of the archive panel.",
+    "ru": "Древний страж всё ещё подчиняется командам архивной панели."
+  },
+  "Atrexis the Grave Knight": {
+    "en": "The fallen rise again at the grave knight’s command.",
+    "ru": "По приказу могильного рыцаря павшие вновь поднимаются на бой."
+  },
+  "Lyn the Ignored": {
+    "en": "A forgotten tome holds the key to calling Lyn back to Dalaran.",
+    "ru": "Забытый фолиант поможет вновь призвать Лин в Даларане."
+  },
+  "Arcane Anomaly": {
+    "en": "Loose arcane energy gathers into a single destructive blast.",
+    "ru": "Разрозненные потоки тайной магии сливаются в один разрушительный удар."
+  },
+  "Arcanic Enigma": {
+    "en": "A swarm of tiny mana creatures spills out of the spellwork.",
+    "ru": "Из магического плетения вырывается рой крохотных созданий маны."
+  },
+  "Unstable Sentinel": {
+    "en": "A faltering construct still swings at intruders in the city.",
+    "ru": "Несмотря на поломку, страж города всё ещё атакует чужаков."
+  },
+  "Fel Ancient": {
+    "en": "Fel magic has twisted the roots of this ancient tree.",
+    "ru": "Скверна искривила корни древнего дерева."
+  },
+  "Mana Devourer": {
+    "en": "The devourer feeds on the vitality of those who approach.",
+    "ru": "Пожиратель вытягивает жизненную силу из каждого, кто подходит близко."
+  },
+  "Shade of the Archmage": {
+    "en": "An echo of the archmage’s power still bends the shape of living things.",
+    "ru": "Отголосок силы верховного мага всё ещё способен менять облик живых существ."
+  },
+  "Zul’Alai": {
+    "en": "An oath outlasted the city that sank beneath the reef.",
+    "ru": "Клятва пережила город, затонувший под рифом."
+  },
+  "Captain Dreadrise": {
+    "en": "The captain commands the waters that swallowed the city.",
+    "ru": "Капитан повелевает водами, поглотившими город."
+  },
+  "Deathless Guardians": {
+    "en": "The sentries have kept their watch long after the flood.",
+    "ru": "Даже после потопа стражи не покинули свой пост."
+  },
+  "Min’loth the Serpent": {
+    "en": "The rising tide heralds the serpent’s change of form.",
+    "ru": "Прилив предвещает новое обличье змея."
+  },
+  "Slavecrusher Grox": {
+    "en": "Grox stands between the party and the heart of the ogre stronghold.",
+    "ru": "Грокс преграждает группе дорогу в глубь крепости огров."
+  },
+  "Twilight Commander Zarmok": {
+    "en": "The commander’s strikes leave wounds that refuse to close.",
+    "ru": "Удары командира оставляют кровоточащие раны."
+  },
+  "Handler Ashka": {
+    "en": "Both beasts turn on a single target at Ashka’s order.",
+    "ru": "По приказу Ашки оба зверя бросаются на одну цель."
+  },
+  "Nar’gurk": {
+    "en": "Nar’gurk can turn the party’s own strength against it.",
+    "ru": "Нар'гурк умеет обращать силу группы против неё самой."
+  },
+  "Overseer Mugg": {
+    "en": "The overseer’s fury awaits those who break through the ogre lines.",
+    "ru": "Тех, кто прорвётся через ряды огров, ждёт ярость надзирателя."
+  },
+  "Overseer Wrex": {
+    "en": "Wrex holds the keys to the lower cells of Alcaz.",
+    "ru": "У Рекса хранятся ключи от нижних камер Алькаца."
+  },
+  "Tidemistress Ca’zass": {
+    "en": "An icy squall sweeps through the island prison at her command.",
+    "ru": "По приказу повелительницы по тюрьме проносится ледяная буря."
+  },
+  "Blazeroar": {
+    "en": "The fires of the prison cannot harm Blazeroar.",
+    "ru": "Огнерыку не страшно пламя тюрьмы."
+  },
+  "Withermaw": {
+    "en": "A writhing mass stirs in the tunnels of Blackmaw Hold.",
+    "ru": "В тоннелях Черночревов шевелится клубок живой плоти."
+  },
+  "Impaan the Imprisoner": {
+    "en": "A swarm of imps answers the jailer’s call.",
+    "ru": "На зов тюремщика слетается стая бесов."
+  },
+  "Bonesnout the Unbroken": {
+    "en": "Satyr rituals lend strength to Bonesnout’s unholy bulwark.",
+    "ru": "Ритуалы сатиров питают нечестивую защиту Костерыла."
+  },
+  "Varrox Bleakhoof": {
+    "en": "A crimson grip drags the unwary into reach.",
+    "ru": "Багровая хватка притягивает неосторожных прямо под удар."
+  },
+  "Blackmaw Behemoth": {
+    "en": "In the behemoth’s grasp, anything becomes a weapon.",
+    "ru": "В руках исполина любой предмет превращается в оружие."
+  },
+  "Unbound Spirit": {
+    "en": "The spirit has broken free, yet its profane ward remains.",
+    "ru": "Дух вырвался на свободу, но сохранил нечестивую защиту."
+  },
+  "Moontouched Wanderer": {
+    "en": "Only a few visitors see moonfire light up these tunnels.",
+    "ru": "Лишь немногим доводится увидеть, как лунный огонь озаряет тоннели."
+  },
+  "Titanosaur": {
+    "en": "A thunderous roar rolls across the hunting grounds of the terrace.",
+    "ru": "Над охотничьими угодьями террасы прокатывается грозный рёв."
+  },
+  "Ravasaur Hunters": {
+    "en": "The ravasaurs tear at the legs of fleeing prey.",
+    "ru": "Равазавры метят в ноги убегающей добычи."
+  },
+  "Thunderhoof": {
+    "en": "The crack of lightning follows the sound of hooves.",
+    "ru": "Вслед за стуком копыт раздаётся треск молнии."
+  },
+  "Venomridge": {
+    "en": "A spray of venom reaches even distant prey.",
+    "ru": "Ядовитые брызги настигают добычу даже издалека."
+  },
+  "Direhorn Matriarch": {
+    "en": "A lowered crown of horns signals the matriarch’s charge.",
+    "ru": "Склонив рогатую голову, матриарх готовится к рывку."
+  },
+  "Cinder": {
+    "en": "The air around Cinder shimmers with heat.",
+    "ru": "Над Угольком дрожит раскалённый воздух."
+  },
+  "King Op": {
+    "en": "King Op shares the high terrace with Un’Goro’s great beasts.",
+    "ru": "Король Оп делит высокую террасу с огромными зверями Ун'Горо."
+  },
+  "Snowtalon": {
+    "en": "A ring of frost spreads beneath Snowtalon’s claws.",
+    "ru": "Из-под когтей зверя расползается кольцо льда."
+  },
+  "Bolt": {
+    "en": "One flash of lightning leaps from hunter to hunter.",
+    "ru": "Одна вспышка молнии перескакивает с охотника на охотника."
+  },
+  "Vitrix": {
+    "en": "Vitrix draws strength from poisoned prey.",
+    "ru": "Витрикс черпает силу из отравленной добычи."
+  },
+  "Nanaya": {
+    "en": "Nanaya meets challengers with a crushing blow.",
+    "ru": "Наная встречает соперников сокрушительным ударом."
+  }
+}

@@ -1,3 +1,4 @@
+import vignettes from "./dungeonVignettes.json";
 import { chapter } from "./ChapterTitle";
 import { DungeonNext } from "./DungeonNext";
 import { dungeonPulls } from "./map/pullNotes";
@@ -46,9 +47,9 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
     const step = guide.route?.find(step => step.bosses.includes(boss.name));
     return {
       pull: index + 1, floor: route.stops[index]?.floor,
-      context: step?.description[lang] ?? route.stops[index]?.notes[0],
+      context: vignettes[boss.name as keyof typeof vignettes]?.[lang] ?? step?.description[lang] ?? route.stops[index]?.notes[0],
       drops: drops.filter(drop => key(drop.boss) === key(boss.name)).map(drop => ({
-        id: drop.id, icon: drop.icon, name: drop.name[lang], url: drop.url, percent: drop.rate?.percent,
+        id: drop.id, icon: drop.icon, name: drop.name[lang], url: drop.url, percent: drop.rate ? Number(drop.rate.percent.toFixed(2)) : undefined,
       })),
     };
   });
