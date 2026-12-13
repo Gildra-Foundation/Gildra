@@ -46,6 +46,9 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
   const [onlyStars, stars] = useState(false);
   const [spec, setSpec] = useState("");
   const ru = lang === "ru";
+  const unavailable = (field: string) => <span className={styles.unavailable}>
+    <span>{field} · </span>{ru ? "Нет подтверждённых данных" : "No verified data"}
+  </span>;
   if (!items?.length) return null;
   const t = instanceDetailCopy[lang];
   const filtered = Boolean(missing || onlyStars || spec || query || slot || boss || level);
@@ -97,10 +100,10 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
         { key: "rate", header: ru ? "Частота" : "Drop rate", cell: row => row.rate ?
-          <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</a> : "—" },
+          <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</a> : unavailable(ru ? "Частота" : "Drop rate") },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
-        { key: "boss", header: t.enemy, cell: row => sourceName(row) || "—" },
+        { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },
       ]} />
       {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
     </> : <ForeverEmpty lang={lang} title={t.noResults} />}
