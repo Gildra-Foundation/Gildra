@@ -1,0 +1,936 @@
+{
+  "ragefire-chasm": {
+    "Oggleflint/3040": {
+      "percent": 0.0136,
+      "url": "oggleflint"
+    },
+    "Oggleflint/3653": {
+      "percent": 0.0136,
+      "url": "oggleflint"
+    },
+    "Taragaman the Hungerer/2073": {
+      "percent": 0.0136,
+      "url": "taragaman-the-hungerer"
+    },
+    "Taragaman the Hungerer/3040": {
+      "percent": 0.0136,
+      "url": "taragaman-the-hungerer"
+    },
+    "Taragaman the Hungerer/15491": {
+      "percent": 0.0136,
+      "url": "taragaman-the-hungerer"
+    },
+    "Jergosh the Invoker/15012": {
+      "percent": 0.0136,
+      "url": "jergosh-the-invoker"
+    },
+    "Jergosh the Invoker/15487": {
+      "percent": 0.0136,
+      "url": "jergosh-the-invoker"
+    },
+    "Oggleflint/3307": {
+      "percent": 0.0136,
+      "url": "oggleflint"
+    },
+    "Searing Blade Warlock/4570": {
+      "percent": 0.0567,
+      "url": "searing-blade-warlock"
+    },
+    "Searing Blade Enforcer/14364": {
+      "percent": 0.0567,
+      "url": "searing-blade-enforcer"
+    },
+    "Searing Blade Enforcer/15268": {
+      "percent": 0.0567,
+      "url": "searing-blade-enforcer"
+    },
+    "Searing Blade Enforcer/15309": {
+      "percent": 0.0567,
+      "url": "searing-blade-enforcer"
+    },
+    "Searing Blade Enforcer/15495": {
+      "percent": 0.0567,
+      "url": "searing-blade-enforcer"
+    },
+    "Oggleflint/14723": {
+      "percent": 0.0136,
+      "url": "oggleflint"
+    }
+  },
+  "the-deadmines": {
+    "Rhahk'Zor/2982": {
+      "percent": 0.04409,
+      "url": "rhahk-zor"
+    },
+    "Edwin VanCleef/6564": {
+      "percent": 0.09037,
+      "url": "edwin-vancleef"
+    },
+    "Defias Evoker/4701": {
+      "percent": 0.0114,
+      "url": "defias-evoker"
+    },
+    "Cookie/11982": {
+      "percent": 0.045,
+      "url": "cookie"
+    }
+  },
+  "wailing-caverns": {
+    "Lady Anacondra/6446": {
+      "percent": 8.52523,
+      "url": "lady-anacondra"
+    },
+    "Druid of the Fang/3040": {
+      "percent": 2.38095,
+      "url": "druid-of-the-fang"
+    },
+    "Deviate Shambler/14129": {
+      "percent": 0.0113,
+      "url": "deviate-shambler"
+    },
+    "Druid of the Fang/14564": {
+      "percent": 0.0138,
+      "url": "druid-of-the-fang"
+    },
+    "Druid of the Fang/15018": {
+      "percent": 0.0138,
+      "url": "druid-of-the-fang"
+    },
+    "Deviate Shambler/15110": {
+      "percent": 0.0113,
+      "url": "deviate-shambler"
+    },
+    "Druid of the Fang/15510": {
+      "percent": 0.0138,
+      "url": "druid-of-the-fang"
+    },
+    "Mutanus the Devourer/15503": {
+      "percent": 0.14631,
+      "url": "mutanus-the-devourer"
+    }
+  },
+  "shadowfang-keep": {
+    "Odo the Blindwatcher/1483": {
+      "percent": 0.0227,
+      "url": "odo-the-blindwatcher"
+    },
+    "Wolf Master Nandos/1935": {
+      "percent": 0.0227,
+      "url": "wolf-master-nandos"
+    },
+    "Lupine Horror/6381": {
+      "percent": 0.0134,
+      "url": "lupine-horror"
+    },
+    "Rethilgore/3194": {
+      "percent": 0.0227,
+      "url": "rethilgore"
+    },
+    "Wolf Master Nandos/2292": {
+      "percent": 0.0227,
+      "url": "wolf-master-nandos"
+    }
+  },
+  "blackfathom-deeps": {
+    "Geilhast/273840": {
+      "percent": 31.49226,
+      "url": "gelihast"
+    },
+    "Geilhast/6906": {
+      "percent": 30.69373,
+      "url": "gelihast"
+    },
+    "Geilhast/6905": {
+      "percent": 31.6919,
+      "url": "gelihast"
+    },
+    "Old Serra'kis/14373": {
+      "percent": 0.0115,
+      "url": "old-serra-kis"
+    },
+    "Twilight Shadowmage/3415": {
+      "percent": 0.0227,
+      "url": "twilight-shadowmage"
+    },
+    "Lorgus Jett/1454": {
+      "percent": 0.0227,
+      "url": "lorgus-jett"
+    },
+    "Lorgus Jett/3415": {
+      "percent": 0.0227,
+      "url": "lorgus-jett"
+    },
+    "Lorgus Jett/1486": {
+      "percent": 0.0227,
+      "url": "lorgus-jett"
+    },
+    "Lorgus Jett/2271": {
+      "percent": 0.0227,
+      "url": "lorgus-jett"
+    },
+    "Lorgus Jett/3413": {
+      "percent": 0.0227,
+      "url": "lorgus-jett"
+    },
+    "Lorgus Jett/3414": {
+      "percent": 0.0227,
+      "url": "lorgus-jett"
+    },
+    "Lorgus Jett/3416": {
+      "percent": 0.0227,
+      "url": "lorgus-jett"
+    },
+    "Lorgus Jett/3417": {
+      "percent": 0.0227,
+      "url": "lorgus-jett"
+    },
+    "Lorgus Jett/14163": {
+      "percent": 0.0115,
+      "url": "lorgus-jett"
+    },
+    "Old Serra'kis/14163": {
+      "percent": 0.0115,
+      "url": "old-serra-kis"
+    }
+  },
+  "the-stockade": {
+    "Hamhock/11983": {
+      "percent": 0.011,
+      "url": "hamhock"
+    },
+    "Targorr the Dread/9802": {
+      "percent": 0.0115,
+      "url": "targorr-the-dread"
+    },
+    "Kam Deepfury/9802": {
+      "percent": 0.0102,
+      "url": "kam-deepfury"
+    },
+    "Bazil Thredd/4716": {
+      "percent": 0.0095,
+      "url": "bazil-thredd"
+    }
+  },
+  "gnomeregan": {
+    "Mekgineer Thermaplugg/9861": {
+      "percent": 0.4329,
+      "url": "mekgineer-thermaplugg"
+    },
+    "Mekgineer Thermaplugg/9461": {
+      "percent": 24.58935,
+      "url": "mekgineer-thermaplugg"
+    },
+    "Grubbis/6400": {
+      "percent": 0.393,
+      "url": "grubbis"
+    },
+    "Grubbis/6407": {
+      "percent": 0.393,
+      "url": "grubbis"
+    },
+    "Grubbis/12039": {
+      "percent": 0.393,
+      "url": "grubbis"
+    },
+    "Grubbis/15928": {
+      "percent": 0.393,
+      "url": "grubbis"
+    },
+    "Grubbis/4716": {
+      "percent": 0.393,
+      "url": "grubbis"
+    },
+    "Electrocutioner 6000/9510": {
+      "percent": 0.025,
+      "url": "electrocutioner-6000"
+    },
+    "Crowd Pummeler 9-60/4716": {
+      "percent": 0.0131,
+      "url": "crowd-pummeler-9-60"
+    },
+    "Crowd Pummeler 9-60/5007": {
+      "percent": 0.0131,
+      "url": "crowd-pummeler-9-60"
+    },
+    "Crowd Pummeler 9-60/6396": {
+      "percent": 0.0131,
+      "url": "crowd-pummeler-9-60"
+    },
+    "Crowd Pummeler 9-60/9819": {
+      "percent": 0.0131,
+      "url": "crowd-pummeler-9-60"
+    },
+    "Crowd Pummeler 9-60/10408": {
+      "percent": 0.0131,
+      "url": "crowd-pummeler-9-60"
+    },
+    "Crowd Pummeler 9-60/15928": {
+      "percent": 0.0131,
+      "url": "crowd-pummeler-9-60"
+    },
+    "Mekgineer Thermaplugg/4717": {
+      "percent": 0.4329,
+      "url": "mekgineer-thermaplugg"
+    }
+  },
+  "razorfen-kraul": {
+    "Roogug/1488": {
+      "percent": 0.025,
+      "url": "roogug"
+    },
+    "Roogug/1727": {
+      "percent": 0.025,
+      "url": "roogug"
+    },
+    "Roogug/1976": {
+      "percent": 0.025,
+      "url": "roogug"
+    },
+    "Roogug/2264": {
+      "percent": 0.025,
+      "url": "roogug"
+    },
+    "Roogug/4438": {
+      "percent": 0.025,
+      "url": "roogug"
+    }
+  },
+  "scarlet-monastery": {
+    "Arcanist Doan/7711": {
+      "percent": 31.90916,
+      "url": "arcanist-doan"
+    },
+    "Arcanist Doan/7712": {
+      "percent": 31.19707,
+      "url": "arcanist-doan"
+    },
+    "Arcanist Doan/274294": {
+      "percent": 29.29176,
+      "url": "arcanist-doan"
+    }
+  },
+  "uldaman": {
+    "Revelosh/9387": {
+      "percent": 23.70005,
+      "url": "revelosh"
+    },
+    "Revelosh/9388": {
+      "percent": 24.30213,
+      "url": "revelosh"
+    },
+    "Revelosh/9389": {
+      "percent": 23.09797,
+      "url": "revelosh"
+    },
+    "Revelosh/9390": {
+      "percent": 22.22222,
+      "url": "revelosh"
+    },
+    "The Lost Dwarves/9399": {
+      "percent": 82.63708,
+      "url": "baelog"
+    },
+    "The Lost Dwarves/9400": {
+      "percent": 41.12272,
+      "url": "baelog"
+    },
+    "The Lost Dwarves/9401": {
+      "percent": 48.43342,
+      "url": "baelog"
+    },
+    "Ironaya/9409": {
+      "percent": 30.39686,
+      "url": "ironaya"
+    },
+    "Ancient Stone Keeper/9410": {
+      "percent": 31.90722,
+      "url": "ancient-stone-keeper"
+    },
+    "Archaedas/11118": {
+      "percent": 94.03974,
+      "url": "archaedas"
+    },
+    "Obsidian Sentinel/7482": {
+      "percent": 0.007,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9384": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9393": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9396": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9420": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9424": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9425": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9426": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9427": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9428": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Obsidian Sentinel/9431": {
+      "percent": 0.0109,
+      "url": "obsidian-sentinel"
+    },
+    "Ancient Stone Keeper/9425": {
+      "percent": 0.0109,
+      "url": "ancient-stone-keeper"
+    },
+    "Grimlok/9425": {
+      "percent": 0.0109,
+      "url": "grimlok"
+    }
+  },
+  "razorfen-downs": {
+    "Tuten'kash/10777": {
+      "percent": 32.00134,
+      "url": "tuten-kash"
+    }
+  },
+  "zul-farrak": {
+    "Hydromancer Velratha/9243": {
+      "percent": 0.6993,
+      "url": "hydromancer-velratha"
+    },
+    "Antu'sul/9243": {
+      "percent": 2,
+      "url": "antu-sul"
+    },
+    "Antu'sul/9640": {
+      "percent": 25.30392,
+      "url": "antu-sul"
+    },
+    "Theka the Martyr/9243": {
+      "percent": 0.5594,
+      "url": "theka-the-martyr"
+    },
+    "Witch Doctor Zum'rah/9243": {
+      "percent": 2,
+      "url": "witch-doctor-zum-rah"
+    },
+    "Nekrum Gutchewer/9243": {
+      "percent": 0.6426,
+      "url": "nekrum-gutchewer"
+    },
+    "Shadowpriest Sezz'ziz/9243": {
+      "percent": 2,
+      "url": "shadowpriest-sezz-ziz"
+    },
+    "Chief Ukorz Sandscalp/9243": {
+      "percent": 2,
+      "url": "chief-ukorz-sandscalp"
+    },
+    "Hydromancer Velratha/1447": {
+      "percent": 0.0011,
+      "url": "hydromancer-velratha"
+    },
+    "Hydromancer Velratha/9481": {
+      "percent": 0.0227,
+      "url": "hydromancer-velratha"
+    },
+    "Hydromancer Velratha/9512": {
+      "percent": 0.0227,
+      "url": "hydromancer-velratha"
+    },
+    "Theka the Martyr/2040": {
+      "percent": 0.0227,
+      "url": "theka-the-martyr"
+    },
+    "Theka the Martyr/9480": {
+      "percent": 0.0227,
+      "url": "theka-the-martyr"
+    },
+    "Theka the Martyr/9482": {
+      "percent": 0.0227,
+      "url": "theka-the-martyr"
+    },
+    "Theka the Martyr/9511": {
+      "percent": 0.0227,
+      "url": "theka-the-martyr"
+    },
+    "Theka the Martyr/9512": {
+      "percent": 0.0227,
+      "url": "theka-the-martyr"
+    },
+    "Theka the Martyr/14660": {
+      "percent": 0.0072,
+      "url": "theka-the-martyr"
+    },
+    "Theka the Martyr/15166": {
+      "percent": 0.0072,
+      "url": "theka-the-martyr"
+    },
+    "Theka the Martyr/15373": {
+      "percent": 0.0072,
+      "url": "theka-the-martyr"
+    },
+    "Nekrum Gutchewer/9480": {
+      "percent": 0.0227,
+      "url": "nekrum-gutchewer"
+    },
+    "Nekrum Gutchewer/9482": {
+      "percent": 0.0227,
+      "url": "nekrum-gutchewer"
+    },
+    "Nekrum Gutchewer/9511": {
+      "percent": 0.0227,
+      "url": "nekrum-gutchewer"
+    },
+    "Nekrum Gutchewer/14907": {
+      "percent": 0.006,
+      "url": "nekrum-gutchewer"
+    },
+    "Chief Ukorz Sandscalp/6440": {
+      "percent": 0.0227,
+      "url": "chief-ukorz-sandscalp"
+    },
+    "Chief Ukorz Sandscalp/9511": {
+      "percent": 0.0227,
+      "url": "chief-ukorz-sandscalp"
+    },
+    "Chief Ukorz Sandscalp/9512": {
+      "percent": 0.0227,
+      "url": "chief-ukorz-sandscalp"
+    },
+    "Hydromancer Velratha/5616": {
+      "percent": 0.0227,
+      "url": "hydromancer-velratha"
+    },
+    "Hydromancer Velratha/9483": {
+      "percent": 0.0227,
+      "url": "hydromancer-velratha"
+    },
+    "Theka the Martyr/5616": {
+      "percent": 0.0227,
+      "url": "theka-the-martyr"
+    },
+    "Theka the Martyr/9483": {
+      "percent": 0.0227,
+      "url": "theka-the-martyr"
+    },
+    "Chief Ukorz Sandscalp/5616": {
+      "percent": 0.0227,
+      "url": "chief-ukorz-sandscalp"
+    }
+  },
+  "maraudon": {
+    "Princess Theradras/14904": {
+      "percent": 0.1889,
+      "url": "princess-theradras"
+    },
+    "Princess Theradras/14922": {
+      "percent": 0.1889,
+      "url": "princess-theradras"
+    }
+  },
+  "sunken-temple": {
+    "Atal'alarion/10800": {
+      "percent": 30.66667,
+      "url": "atal-alarion"
+    },
+    "Jammal'an the Prophet/10110": {
+      "percent": 0.008,
+      "url": "jammal-an-the-prophet"
+    }
+  },
+  "blackrock-depths": {
+    "Lord Roccor/11630": {
+      "percent": 87.57102,
+      "url": "lord-roccor"
+    },
+    "Lord Incendius/11764": {
+      "percent": 22.10256,
+      "url": "lord-incendius"
+    },
+    "Lord Incendius/11765": {
+      "percent": 24.10256,
+      "url": "lord-incendius"
+    },
+    "Lord Incendius/11766": {
+      "percent": 23.28205,
+      "url": "lord-incendius"
+    },
+    "Lord Incendius/11767": {
+      "percent": 23.48718,
+      "url": "lord-incendius"
+    },
+    "Hurley Blackbreath/11735": {
+      "percent": 24.01549,
+      "url": "hurley-blackbreath"
+    },
+    "Hurley Blackbreath/18043": {
+      "percent": 20.72305,
+      "url": "hurley-blackbreath"
+    },
+    "Hurley Blackbreath/18044": {
+      "percent": 22.53066,
+      "url": "hurley-blackbreath"
+    },
+    "Hurley Blackbreath/22275": {
+      "percent": 20.52937,
+      "url": "hurley-blackbreath"
+    },
+    "Ribbly Screwspigot/2662": {
+      "percent": 20.77105,
+      "url": "ribbly-screwspigot"
+    },
+    "Ribbly Screwspigot/2663": {
+      "percent": 20.77105,
+      "url": "ribbly-screwspigot"
+    },
+    "Ribbly Screwspigot/11742": {
+      "percent": 20.9284,
+      "url": "ribbly-screwspigot"
+    },
+    "Princess Moira Bronzebeard/22206": {
+      "percent": 2.28758,
+      "url": "princess-moira-bronzebeard"
+    },
+    "Emperor Dagran Thaurissan/11934": {
+      "percent": 19.29275,
+      "url": "emperor-dagran-thaurissan"
+    },
+    "The Vault/4500": {
+      "percent": 0.075,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12528": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12550": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/22205": {
+      "percent": 1.83,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/22254": {
+      "percent": 0.75,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/22255": {
+      "percent": 0.2227,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/22256": {
+      "percent": 1.91,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/10096": {
+      "percent": 0.008,
+      "url": "watchman-doomgrip"
+    },
+    "Plugger Spazzring/12791": {
+      "percent": 25.96685,
+      "url": "plugger-spazzring"
+    },
+    "The Vault/12527": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12547": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12552": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12531": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12532": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12535": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12542": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12546": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12549": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12551": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "The Vault/12555": {
+      "percent": 0.0192,
+      "url": "watchman-doomgrip"
+    },
+    "Plugger Spazzring/12793": {
+      "percent": 24.30939,
+      "url": "plugger-spazzring"
+    }
+  },
+  "blackrock-spire": {
+    "Shadow Hunter Vosh'gajin/12654": {
+      "percent": 85.29412,
+      "url": "shadow-hunter-vosh-gajin"
+    },
+    "Urok Doomhowl/13258": {
+      "percent": 20.60547,
+      "url": "urok-doomhowl"
+    },
+    "Pyroguard Emberseer/12926": {
+      "percent": 18.59813,
+      "url": "pyroguard-emberseer"
+    }
+  },
+  "dire-maul": {
+    "Zevrim Thornhoof/18319": {
+      "percent": 20.77748,
+      "url": "zevrim-thornhoof"
+    },
+    "Illyanna Ravenoak/22206": {
+      "percent": 1.22549,
+      "url": "illyanna-ravenoak"
+    },
+    "Cho'Rush the Observer/18483": {
+      "percent": 40.2439,
+      "url": "cho-rush-the-observer"
+    },
+    "Cho'Rush the Observer/18485": {
+      "percent": 50.60976,
+      "url": "cho-rush-the-observer"
+    },
+    "Prince Tortheldrin/18382": {
+      "percent": 18.37838,
+      "url": "prince-tortheldrin"
+    },
+    "Cho'Rush the Observer/18484": {
+      "percent": 40.2439,
+      "url": "cho-rush-the-observer"
+    },
+    "Cho'Rush the Observer/18490": {
+      "percent": 41.46341,
+      "url": "cho-rush-the-observer"
+    }
+  },
+  "stratholme": {
+    "Cannon Master Willey/13377": {
+      "percent": 86.1024,
+      "url": "cannon-master-willey"
+    },
+    "Archivist Galford/13386": {
+      "percent": 18.6686,
+      "url": "archivist-galford"
+    },
+    "Archivist Galford/13387": {
+      "percent": 18.08973,
+      "url": "archivist-galford"
+    },
+    "Balnazzar/16725": {
+      "percent": 19.8,
+      "url": "balnazzar"
+    },
+    "Balnazzar/12103": {
+      "percent": 20,
+      "url": "balnazzar"
+    },
+    "Balnazzar/13348": {
+      "percent": 19.8,
+      "url": "balnazzar"
+    },
+    "Balnazzar/13358": {
+      "percent": 19.8,
+      "url": "balnazzar"
+    },
+    "Balnazzar/13359": {
+      "percent": 20,
+      "url": "balnazzar"
+    },
+    "Balnazzar/13360": {
+      "percent": 19.8,
+      "url": "balnazzar"
+    },
+    "Balnazzar/13369": {
+      "percent": 20,
+      "url": "balnazzar"
+    },
+    "Balnazzar/18717": {
+      "percent": 20,
+      "url": "balnazzar"
+    },
+    "Balnazzar/18718": {
+      "percent": 19.8,
+      "url": "balnazzar"
+    },
+    "Malor the Zealous/4500": {
+      "percent": 0.075,
+      "url": "malor-the-zealous"
+    },
+    "Malor the Zealous/10374": {
+      "percent": 0.0083,
+      "url": "malor-the-zealous"
+    },
+    "Malor the Zealous/18745": {
+      "percent": 0.02,
+      "url": "malor-the-zealous"
+    },
+    "Magistrate Barthilas/13002": {
+      "percent": 0.0029,
+      "url": "magistrate-barthilas"
+    },
+    "The Unforgiven/13409": {
+      "percent": 17.83537,
+      "url": "the-unforgiven"
+    },
+    "Skul/13394": {
+      "percent": 35.65891,
+      "url": "skul"
+    },
+    "Skul/13396": {
+      "percent": 29.45736,
+      "url": "skul"
+    },
+    "Timmy the Cruel/13400": {
+      "percent": 16.49485,
+      "url": "timmy-the-cruel"
+    },
+    "Timmy the Cruel/13401": {
+      "percent": 20.9622,
+      "url": "timmy-the-cruel"
+    },
+    "Timmy the Cruel/13402": {
+      "percent": 17.26804,
+      "url": "timmy-the-cruel"
+    },
+    "Malor the Zealous/18742": {
+      "percent": 0.02,
+      "url": "malor-the-zealous"
+    },
+    "Balnazzar/13353": {
+      "percent": 1,
+      "url": "balnazzar"
+    },
+    "Balnazzar/18720": {
+      "percent": 20,
+      "url": "balnazzar"
+    },
+    "Stonespine/13397": {
+      "percent": 33.64198,
+      "url": "stonespine"
+    },
+    "Stonespine/13399": {
+      "percent": 30.8642,
+      "url": "stonespine"
+    }
+  },
+  "scholomance": {
+    "Kirtonos/16734": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Kirtonos/13957": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Kirtonos/13967": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Kirtonos/13969": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Kirtonos/13983": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Kirtonos/14024": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Ras Frostwhisperer/16689": {
+      "percent": 16.6667,
+      "url": "ras-frostwhisper"
+    },
+    "Ras Frostwhisperer/13314": {
+      "percent": 2,
+      "url": "ras-frostwhisper"
+    },
+    "Darkmaster Gandling/21525": {
+      "percent": 3.39614,
+      "url": "darkmaster-gandling"
+    },
+    "Kirtonos/13955": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Kirtonos/13956": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Kirtonos/13960": {
+      "percent": 11.1111,
+      "url": "kirtonos-the-herald"
+    },
+    "Jandice Barov/14543": {
+      "percent": 11.8571,
+      "url": "jandice-barov"
+    }
+  },
+  "blackmaw-hold": {
+    "Moontouched Wanderer/280080": {
+      "percent": 49.15825,
+      "url": "moontouched-wanderer"
+    },
+    "Moontouched Wanderer/280079": {
+      "percent": 48.14815,
+      "url": "moontouched-wanderer"
+    }
+  },
+  "shapers-terrace": {
+    "Titanosaur/280011": {
+      "percent": 54.18502,
+      "url": "titanosaur"
+    },
+    "Thunderhoof/280019": {
+      "percent": 31.61954,
+      "url": "thunderhoof"
+    },
+    "Nanaya/280023": {
+      "percent": 38.32685,
+      "url": "nanaya"
+    },
+    "Venomridge/280015": {
+      "percent": 33.03769,
+      "url": "venomridge"
+    }
+  }
+}

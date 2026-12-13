@@ -95,7 +95,7 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
         { key: "rate", header: ru ? "Частота" : "Drop rate", cell: row => row.rate ?
-          <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{Number(row.rate.percent.toFixed(2))}%</a> : "—" },
+          <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</a> : "—" },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => instanceName(row.boss, lang) || "—" },
