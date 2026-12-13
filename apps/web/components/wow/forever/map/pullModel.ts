@@ -78,7 +78,7 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     const units = [...names].map(unit);
     if (boss.name === "Theka the Martyr") {
       // Scarabs are neutral, so they are not a separate pull.
-      units[0].skills.push({ icons: [unitImage("Scarab")], ...scarabWarning[lang], roles: [] });
+      units[0].skills.push({ ability: scarabWarning[lang].label, icons: [unitImage("Scarab")], ...scarabWarning[lang], roles: [] });
     }
     stops.push({ ...point, kind: "boss", units,
       notes: tip && boss.name !== "Theka the Martyr" ? [tip[lang]] : (boss.preparation ?? []).map(p => p[lang]) });
