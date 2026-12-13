@@ -1,18 +1,28 @@
 /* atlas:strict — a Forever dungeon page: map beside the route, bosses, dangerous enemies. */
-/* Heading: the facts under the name, the dungeon crest beside them. */
-/* The name stands at one height on every dungeon page, however many lines stand beside the painting. */
-.heading > div:last-child { align-items: start; }
-.headingFacts { margin-top: calc(var(--atlas-space-1) * -1); }
-.crest {
-  width: 62px; height: 62px; position: relative; z-index: 1;
-  background: var(--dungeon-crest) center / contain no-repeat;
-  filter: drop-shadow(0 2px 3px #000);
-}
+/* Keep the left edge clear from the trail down to the section tabs. */
 .heading { text-shadow: 0 2px 6px #050708, 0 1px 16px #030509; }
-.heading h1 { color: color-mix(in srgb, var(--atlas-accent) 16%, white); }
+.heading h1 {
+  max-inline-size: 23ch;
+  color: color-mix(in srgb, var(--atlas-accent) 16%, white);
+}
 .heading p { color: var(--atlas-text-strong); }
+.heading p:has(+ h1) {
+  flex-wrap: nowrap;
+  gap: var(--atlas-space-3);
+  color: var(--atlas-accent-strong);
+}
+.heading p:has(+ h1)::before {
+  order: 1;
+  width: clamp(32px, 8vw, 124px);
+  background: linear-gradient(90deg, var(--metal), transparent);
+}
+.headingFacts { margin-top: var(--atlas-space-1); }
+.headingFacts [role="listitem"] + [role="listitem"] {
+  border-color: color-mix(in srgb, var(--metal) 38%, transparent);
+}
+.headingFacts :global(.ui-stats-card__label) { color: var(--atlas-accent-strong); }
 @media (min-width: 900px) {
-  .heading { padding-block-end: clamp(24px, 5vh, 60px); }
+  .heading { padding-block-end: clamp(20px, 4vh, 48px); }
 }
 
 .preparation.preparation { margin-top: var(--atlas-space-5); }
