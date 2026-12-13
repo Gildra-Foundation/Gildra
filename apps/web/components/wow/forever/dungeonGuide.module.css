@@ -110,3 +110,7 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   .routeBoss:is(a):hover { border-color: var(--material-light); }
 }
 @media (forced-colors: active) { .route .step[data-active="true"] .stepNumber { outline: 2px solid Highlight; } .mechanics > div[data-match] { border-color: Highlight; } }
+.ability, .ability span { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
+.ability img { border-radius: var(--atlas-radius-control); }
+.pulls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
+.pulls p { color: var(--atlas-text); line-height: var(--atlas-leading-body); margin: var(--atlas-space-2) 0 0; }
