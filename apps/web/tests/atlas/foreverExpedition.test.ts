@@ -1,3 +1,6 @@
+import { historyOf, record, bestTime, duration } from "../../components/wow/forever/dungeonHistory.ts";
+import positions from "../../components/wow/forever/dungeonWorld.json";
+import supplemental from "../../components/wow/forever/dungeonRates.json";
 import approaches from "../../components/wow/forever/dungeonApproaches.json";
 import stories from "../../components/wow/forever/dungeonStories.json";
 import intel from "../../components/wow/forever/dungeonIntel.json";
@@ -50,6 +53,33 @@ test("creature spell variants are unique per record and localized in both langua
         assert.ok(spell.name.en && spell.name.ru);
         if (spell.description) assert.ok(spell.description.en && spell.description.ru);
       }
+    }
+  }
+});
+
+test("every world entrance is inside the visible continent crop", () => {
+  assert.deepEqual(Object.keys(positions).sort(), allDungeons.map(d => d.slug).sort());
+  for (const [continent, x, y] of Object.values(positions)) {
+    assert.ok([12,13].includes(continent) && x > 25 && x < 75 && y > 0 && y < 100);
+  }
+});
+
+test("clears survive reset, undo removes only the newest finish and legacy runs count once", () => {
+  const prior = historyOf({ started: 100, finished: 70100, done: [0] });
+  const result = record({ started: 80000, done: [], history: prior }, [0], 1, 142000);
+  assert.equal(historyOf(result).length, 2);
+  assert.equal(duration(bestTime(historyOf(result))), "1:02");
+  assert.deepEqual(historyOf(record(result, [], 1, 144000)), prior);
+  assert.deepEqual(historyOf({ done: [], history: historyOf(result) }), historyOf(result));
+});
+
+test("supplemental drop rates point to actual guide rows and valid creature sources", () => {
+  for (const [slug, rates] of Object.entries(supplemental)) {
+    const loot = supplement[slug as keyof typeof supplement].loot;
+    for (const [key, rate] of Object.entries(rates)) {
+      assert.ok(loot.some(row => row.boss + "/" + row.id === key), key);
+      assert.ok(rate.percent > 0 && rate.percent <= 100);
+      assert.match(rate.url, /^[a-z0-9-]+$/);
     }
   }
 });
