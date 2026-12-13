@@ -156,7 +156,7 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
         interpolate-size: allow-keywords;
         block-size: 0;
         overflow: clip;
-        transition: block-size 280ms var(--atlas-ease), content-visibility 280ms allow-discrete;
+        transition: block-size var(--atlas-duration-slow) var(--atlas-ease), content-visibility var(--atlas-duration-slow) allow-discrete;
       }
       & .boss details[open]::details-content { block-size: auto; }
     }
