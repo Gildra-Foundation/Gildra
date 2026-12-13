@@ -17,7 +17,7 @@
 .raid:nth-child(even) .raidFrame { order: 2; }
 .raidFrame.raidFrame { display: flex; padding: var(--atlas-space-4); }
 .raidArt { position: relative; flex: 1; min-height: 320px; overflow: hidden; border-radius: var(--atlas-radius); background: var(--material-base); }
-.raidArt img { object-fit: cover; filter: contrast(.94) saturate(.9); }
+.raidArt img { object-fit: cover; }
 .raidArt::after { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--material-line); content: ""; pointer-events: none; }
 .raidBody { display: flex; flex-direction: column; }
 .raidName { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h2) / var(--atlas-leading-snug) var(--atlas-font-display); text-shadow: 0 1px 3px var(--atlas-bg); text-wrap: balance; }

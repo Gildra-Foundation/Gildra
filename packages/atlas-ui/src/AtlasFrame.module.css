@@ -254,7 +254,7 @@
 }
 
 /* The full dungeon painting stays in the viewport as the player scrolls through the guide. */
-.frame[data-forever-dungeon] .art { filter: none; scale: none; }
+.frame[data-forever-dungeon] .art { filter: var(--dungeon-art-filter, none); scale: none; }
 .frame[data-forever-dungeon] .scene::after {
   --night: color-mix(in srgb, var(--dungeon-shadow) 55%, #020306);
   background:
