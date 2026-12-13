@@ -68,31 +68,34 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
             <img key={value} src={WOW_UI_TEXTURES.roles[value]} width={22} height={22} alt={roleName[value]} title={roleName[value]} data-on={role === "all" || role === value ? "" : undefined} loading="lazy" />)}</span>}
         </>;
         return <li key={boss.name} id={`encounter-${index + 1}`} tabIndex={-1} className={styles.boss}>
-          <details>
+          <details name={`boss-pair-${Math.floor(index / 2)}`}>
             <summary className={styles.bossSummary}>{head}<ChevronDown className={styles.chevron} aria-hidden="true" /></summary>
             <div className={styles.bossBody}>
-              <div className={styles.scene} style={scene ? { backgroundImage: `linear-gradient(95deg, #090e16f5, #090e1699), url("${scene}")` } : undefined}>
-                {page.context && <p>{page.context}</p>}
-                {page.pull ? <a href={`#pull-${page.pull}`} onClick={event => {
-                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-                  event.preventDefault();
-                  navigateDungeon(event.currentTarget.hash, page.floor);
-                  document.getElementById("map")?.scrollIntoView();
-                }}>{ru ? "На карте · пул" : "Show on map · pull"} {page.pull} ↑</a> :
-                  <a href="#map">{ru ? "Обзор подземелья" : "Dungeon overview"} ↑</a>}
+              <div className={styles.tactics}>
+                <div className={styles.scene} style={scene ? { backgroundImage: `linear-gradient(95deg, #090e16f5, #090e1699), url("${scene}")` } : undefined}>
+                  {page.context && <p>{page.context}</p>}
+                  {page.pull ? <a href={`#pull-${page.pull}`} onClick={event => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    navigateDungeon(event.currentTarget.hash, page.floor);
+                    document.getElementById("map")?.scrollIntoView();
+                  }}>{ru ? "На карте · пул" : "Show on map · pull"} {page.pull} ↑</a> :
+                    <a href="#map">{ru ? "Обзор подземелья" : "Dungeon overview"} ↑</a>}
+                </div>
+                {!!boss.preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{boss.preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
+                {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
+                  <dt className={styles.spell}>
+                    {mechanic.name.split(" · ").map((name, i) =>
+                      <AtlasTooltip key={name} focusable content={<><strong>{mechanicName(mechanic, lang)}</strong><p>{mechanic.response[lang]}</p></>}>
+                        <span aria-label={mechanicName(mechanic, lang)}><AbilityIcon src={(!i && mechanic.icon) || abilityImage(name)} /></span>
+                      </AtlasTooltip>)}
+                    <span>{mechanicName(mechanic, lang)}{mechanic.audience && <span className={styles.audience}>{mechanic.audience[lang]}</span>}</span>
+                  </dt>
+                  <dd>{mechanic.response[lang]}</dd>
+                </div>)}</dl>}
               </div>
-              {!!boss.preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{boss.preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
-              {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
-                <dt className={styles.spell}>
-                  {mechanic.name.split(" · ").map((name, i) =>
-                    <AtlasTooltip key={name} focusable content={<><strong>{mechanicName(mechanic, lang)}</strong><p>{mechanic.response[lang]}</p></>}>
-                      <span aria-label={mechanicName(mechanic, lang)}><AbilityIcon src={(!i && mechanic.icon) || abilityImage(name)} /></span>
-                    </AtlasTooltip>)}
-                  <span>{mechanicName(mechanic, lang)}{mechanic.audience && <span className={styles.audience}>{mechanic.audience[lang]}</span>}</span>
-                </dt>
-                <dd>{mechanic.response[lang]}</dd>
-              </div>)}</dl>}
               <div className={styles.treasure}>
+                {!!page.drops.length && <h4>{t.loot}</h4>}
                 {page.drops.map(drop => <a key={drop.id} href={drop.url}>
                   <AbilityIcon src={drop.icon} />{drop.name}{drop.percent != null && ` · ${drop.percent}%`}
                 </a>)}
