@@ -9,3 +9,13 @@
 .history li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--atlas-space-2); padding-block: var(--atlas-space-2); }
 .history a { color: var(--atlas-text-strong); margin-right: auto; }
 .history b { color: var(--material-light); }
+.tile { position: relative; }
+.tile .star {
+  display: grid; place-items: center; position: absolute; z-index: 5; top: 24px; right: 24px;
+  width: 40px; height: 40px; cursor: pointer; border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control);
+  background: color-mix(in srgb,var(--atlas-bg) 86%,transparent); color: var(--atlas-text-strong);
+}
+.star:is(:hover,[aria-pressed=true]) { color: var(--material-light); border-color: currentColor; }
+@media (max-width: 640px) {
+  .tile .star { inset: auto auto 18px 18px; }
+}

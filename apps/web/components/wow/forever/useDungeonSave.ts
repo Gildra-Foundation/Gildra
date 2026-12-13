@@ -11,6 +11,7 @@ function read<T>(key: string, initial: T): T {
     const raw = memory.get(key) ?? localStorage.getItem(key);
     if (!raw) return initial;
     const value = JSON.parse(raw);
+    if (key === "forever:starred-dungeons:v1") return Array.isArray(value) && value.every(s => typeof s === "string") ? value : initial;
     const numbers = Array.isArray(initial) ? value : value?.done;
     return Array.isArray(numbers) && numbers.every(Number.isSafeInteger) ? value : initial;
   } catch { return initial; }
@@ -74,4 +75,10 @@ export function useRunBook(dungeons: readonly { slug: string }[]) {
     };
   }, [dungeons]);
   return book;
+}
+
+const noStars: string[] = [];
+export function useDungeonStars() {
+  const [values, save] = useSaved("forever:starred-dungeons:v1", noStars);
+  return [values, (slug: string) => save(values.includes(slug) ? values.filter(s => s !== slug) : [...values, slug])] as const;
 }

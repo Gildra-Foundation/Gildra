@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useRunBook } from "./useDungeonSave";
+import { Star } from "lucide-react";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { useDungeonStars, useRunBook } from "./useDungeonSave";
 import { historyOf, duration, bestTime } from "./dungeonHistory";
 import css from "./catalog.module.css";
 import { useState } from "react";
@@ -21,6 +23,8 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   const [level, setLevel] = useState("");
   const ru = lang === "ru";
   const book = useRunBook(dungeons);
+  const [stars, toggleStar] = useDungeonStars();
+  const [favorites, onlyFavorites] = useState(false);
   const pages = dungeons.map(d => {
     const run = book[d.slug] ?? { done: [] };
     const history = historyOf(run);
@@ -31,7 +35,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   const complete = pages.filter(d => d.history.length).length;
   const explored = pages.reduce((n,d) => n + (d.history.length ? d.total : d.cleared), 0);
   const total = pages.reduce((n,d) => n + d.total, 0);
-  const rows = pages.filter(d => matchesSearch(query, d.search) && matchesLevel(level, d.min, d.max));
+  const rows = pages.filter(d => (!favorites || stars.includes(d.slug)) && matchesSearch(query, d.search) && matchesLevel(level, d.min, d.max));
   return <div className={styles.catalog}>
     <ForeverPanel>
       <div className={css.overview}>
@@ -53,13 +57,16 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
       </details>
     </ForeverPanel>
     <ForeverPanel>
-      <ForeverFilters lang={lang} live inline onReset={query || level ? () => { setQuery(""); setLevel(""); } : undefined}
+      <ForeverFilters lang={lang} live inline onReset={query || level || favorites ? () => { setQuery(""); setLevel(""); onlyFavorites(false); } : undefined}
         search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => setQuery(e.target.value)} />}>
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
+        <AtlasButton size="sm" aria-pressed={favorites} onClick={() => onlyFavorites(!favorites)} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{ru ? "Избранное" : "Favorites"} · {stars.length}</AtlasButton>
       </ForeverFilters>
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
     </ForeverPanel>
-    {!!rows.length && <InstanceCardGrid>{rows.map(d => <li key={d.slug}>
+    {!!rows.length && <InstanceCardGrid>{rows.map(d => <li className={css.tile} key={d.slug}>
+      <button type="button" className={css.star} aria-pressed={stars.includes(d.slug)} onClick={() => toggleStar(d.slug)}
+        aria-label={(ru ? "Избранное · " : "Favorite · ") + d.name}><Star size={18} fill={stars.includes(d.slug) ? "currentColor" : "none"} /></button>
       <InstanceCard compact art={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)} title={d.name} alias={d.alias} location={d.location}
         tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
     </li>)}</InstanceCardGrid>}
