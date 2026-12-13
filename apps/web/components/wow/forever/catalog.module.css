@@ -19,3 +19,8 @@
 @media (max-width: 640px) {
   .tile .star { inset: auto auto 18px 18px; }
 }
+.next { display: grid; gap: 4px; padding: 6px 16px; border-inline-start: 2px solid var(--atlas-accent); text-decoration: none; background: linear-gradient(90deg,var(--atlas-accent-wash),transparent); }
+.next span { color: var(--atlas-accent-strong); font-size: var(--atlas-text-meta); }
+.next strong { color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3)/1.2 var(--atlas-font-display); }
+.next:hover strong { color: var(--atlas-accent-strong); }
+.next small { color: var(--atlas-text-muted); }
