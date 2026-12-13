@@ -196,3 +196,9 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   .route .step::before { display: none; }
   .route .step { padding-bottom: var(--atlas-space-1); }
 }
+
+.chapter { display: inline-flex; align-items: center; gap: .55em; vertical-align: middle; }
+.chapter svg { width: 1.18em; height: 1.18em; color: var(--material-light); flex: none; stroke-width: 1.7; }
+:global([data-forever-dungeon]) [data-atlas-section] h2[id]:has(.chapter)::before { display: none; }
+:global([data-forever-dungeon]) h2:has(.chapter) { display: flex; align-items: center; gap: .7em; }
+:global([data-forever-dungeon]) h2:has(.chapter)::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, var(--material-line), transparent); }

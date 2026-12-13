@@ -1,4 +1,5 @@
 "use client";
+import { chapter } from "./ChapterTitle";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { Star } from "lucide-react";
@@ -51,7 +52,7 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   const enemies = [...new Set(items.map(row => row.boss).filter(Boolean))];
-  return <AtlasSection id="loot" title={t.loot}><ForeverPanel>
+  return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
     <ForeverFilters lang={lang} live inline onReset={filtered ? reset : undefined}
       search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => setQuery(e.target.value)} />}>
       <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => setSlot(e.target.value)} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
@@ -87,7 +88,8 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => instanceName(row.boss, lang) || "—" },
-      ]} />
+        { href: "#next", label: chapter("next", lang === "ru" ? "Дальше" : "Next") },
+    ]} />
       {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
     </> : <ForeverEmpty lang={lang} title={t.noResults} />}
   </ForeverPanel></AtlasSection>;
