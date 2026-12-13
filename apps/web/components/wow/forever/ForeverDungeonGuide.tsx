@@ -1,3 +1,4 @@
+import { flag } from "./map/layers";
 import intel from "./dungeonIntel.json";
 import { Roster, type Records } from "./DungeonIntel";
 import vignettes from "./dungeonVignettes.json";
@@ -82,7 +83,7 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
     ]} />
     <DungeonPreparation slug={slug} guide={guide} lang={lang} />
     <AtlasSection id="map" title={chapter("map", c.map)}>
-      <ForeverPanel><InstanceMaps slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
+      <ForeverPanel><InstanceMaps flags={(lang === "en" ? route : pullModel(slug, guide, "en")).stops.map(flag)} slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
       {!!chapters.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
         <DungeonRoute steps={chapters} bosses={bosses} lang={lang} />
       </ForeverPanel>}
