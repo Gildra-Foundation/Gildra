@@ -1,4 +1,5 @@
 "use client";
+import { UnitFacts } from "./DungeonIntel";
 import { RunControls } from "./RunControls";
 import { useRun, usePartyRole } from "./useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
@@ -144,6 +145,7 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
             <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}
               <DungeonModel name={unit.name} label={unit.label} lang={lang} portrait={unit.portrait} />
             </h4>
+            <UnitFacts name={unit.name} lang={lang} />
             {unit.skills.slice().sort((a,b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role))).map(skill =>
               <div key={skill.label} className={styles.skill} data-match={skill.roles.includes(role)}>
                 <strong>

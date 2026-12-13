@@ -1,0 +1,5 @@
+.facts { font: 500 14px/1.5 var(--atlas-font-body, sans-serif); color: var(--atlas-text); margin: 8px 0; overflow-wrap: anywhere; min-width: 0; }
+.facts summary { cursor: pointer; color: var(--atlas-accent-strong); padding: 5px 0; }
+.facts summary:hover { color: white; }
+.facts > div { background: #070a1066; border-inline-start: 2px solid var(--metal); padding: 8px 12px; }
+.facts a { color: var(--metal); }
