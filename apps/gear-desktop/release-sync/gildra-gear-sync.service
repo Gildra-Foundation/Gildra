@@ -1,0 +1,14 @@
+[Unit]
+Description=Sync Gildra Gear with healthy web deployments
+After=docker.service network-online.target
+ConditionPathExists=/run/docker.sock
+
+[Service]
+Type=oneshot
+StateDirectory=gildra-gear-sync
+ExecStart=/usr/bin/python3 -I /usr/local/lib/gildra-gear-sync/sync.py
+TimeoutStartSec=5min
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+NoNewPrivileges=true
