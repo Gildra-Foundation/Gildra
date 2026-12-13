@@ -24,7 +24,7 @@ export function EntranceMap({ slug, lang }: { slug: string; lang: Lang }) {
     }}>{label} · {gate.x}, {gate.y}</AtlasButton>
     <dialog ref={dialog} className={styles.modal} aria-label={label} onClose={() => setOpen(false)}>
       <div className={styles.bar}>
-        <strong>{area.zone[lang]}</strong>
+        <strong className={styles.zoneTitle}>{area.zone[lang]}</strong>
         <AtlasButton size="sm" aria-pressed={trail} onClick={() => show(!trail)}>{ru ? "Направление" : "Bearing"}</AtlasButton>
         <AtlasButton size="sm" aria-label={ru ? "Масштаб" : "Zoom"} aria-pressed={zoom} onClick={() => {
           setZoom(!zoom);
