@@ -50,16 +50,18 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
   const t = instanceDetailCopy[lang];
   const filtered = Boolean(missing || onlyStars || spec || query || slot || boss || level);
   const reset = () => { showMissing(false); stars(false); setSpec(""); setQuery(""); setSlot(""); setBoss(""); setLevel(""); };
+  const source = (row: LootItem) => row.dropper?.en ?? row.boss;
+  const sourceName = (row: LootItem) => row.dropper?.[lang] ?? instanceName(row.boss, lang);
   const rows = items.filter(row => (!missing || !obtained.includes(row.id)) && (!onlyStars || favorites.includes(row.id)) &&
-    (!spec || row.specs?.includes(Number(spec))) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || row.boss === boss) && (!level || row.level <= Number(level)));
+    (!spec || row.specs?.includes(Number(spec))) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
-  const enemies = [...new Set(items.map(row => row.boss).filter(Boolean))];
+  const enemies = new Map(items.filter(row => source(row)).map(row => [source(row), sourceName(row)]));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
     <ForeverFilters lang={lang} live inline onReset={filtered ? reset : undefined}
       search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => setQuery(e.target.value)} />}>
       <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => setSlot(e.target.value)} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
-      <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => setBoss(e.target.value)} options={[{ value: "", label: t.allEnemies }, ...enemies.map(value => ({ value, label: instanceName(value, lang) }))]} />
+      <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => setBoss(e.target.value)} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
       <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
     </ForeverFilters>
     <div className={styles.tools}>
@@ -98,7 +100,7 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
           <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</a> : "—" },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
-        { key: "boss", header: t.enemy, cell: row => row.dropper?.[lang] ?? (instanceName(row.boss, lang) || "—") },
+        { key: "boss", header: t.enemy, cell: row => sourceName(row) || "—" },
       ]} />
       {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
     </> : <ForeverEmpty lang={lang} title={t.noResults} />}
