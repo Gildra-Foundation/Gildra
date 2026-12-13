@@ -1,3 +1,5 @@
+import intel from "./dungeonIntel.json";
+import { Intel, type Records } from "./DungeonIntel";
 import vignettes from "./dungeonVignettes.json";
 import { chapter } from "./ChapterTitle";
 import { DungeonNext } from "./DungeonNext";
@@ -63,6 +65,10 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
   });
   const pulls = dungeonPulls[slug];
   return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
+    <Intel.Provider value={Object.fromEntries([...new Set([
+      ...bosses.map(b => b.name), ...(guide.trash ?? []).map(e => e.name),
+      ...route.stops.flatMap(s => s.units.map(u => u.name)),
+    ])].map(name => [name, (intel as Records)[name]]))}>
     <InstanceHeading floors={route.stops.map(stop => stop.floor)} lang={lang} dungeon={dungeon} />
     <AtlasAnchorNav label={c.sections} items={[
       { href: "#prepare", label: chapter("prepare", c.preparation) },
@@ -90,5 +96,6 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
     {!!guide.trash?.length && <AtlasSection id="enemies" title={chapter("enemies", t.trash)}><InstanceEnemies enemies={guide.trash} lang={lang} /></AtlasSection>}
     <InstanceLoot items={drops} slug={slug} lang={lang} />
     <DungeonNext slug={slug} total={route.stops.length} lang={lang} />
+    </Intel.Provider>
   </ForeverFrame>;
 }

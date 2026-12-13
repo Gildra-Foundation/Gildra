@@ -1,4 +1,5 @@
 "use client";
+import { UnitFacts } from "./DungeonIntel";
 import type { LootItem } from "./InstanceLootTable";
 import { RecordTooltip } from "./library/RecordTooltip";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
@@ -89,6 +90,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                     <a href="#map">{ru ? "Обзор подземелья" : "Dungeon overview"} ↑</a>}
                 </div>
                 {!!preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
+                <UnitFacts name={boss.name} lang={lang} />
                 {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
                   <dt className={styles.spell}>
                     {mechanic.name.split(" · ").map((name, i) =>
