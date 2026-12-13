@@ -54,7 +54,6 @@
 .strip { position: relative; display: flex; gap: var(--atlas-space-2); overflow-x: auto; padding: 4px 2px var(--atlas-space-3); margin-bottom: var(--atlas-space-2); scrollbar-width: thin; }
 .strip button, .head button { display: flex; flex: none; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: var(--atlas-space-2); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: var(--atlas-surface-sunken); cursor: pointer; font: inherit; font-size: var(--atlas-text-small); }
 .strip button:is(:hover,[aria-pressed=true]), .head button:hover { border-color: var(--pull); background: color-mix(in srgb, var(--pull) 12%, var(--atlas-bg)); }
-.strip b { color: var(--pull); font-variant-numeric: lining-nums; }
 .strip img, .details img { object-fit: cover; border-radius: var(--atlas-radius-control); }
 .strip span { max-width: 15ch; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .atlas button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
@@ -72,23 +71,36 @@
 .details a { display: inline-flex; padding-block: var(--atlas-space-3); color: var(--material-light); }
 .skill { margin-block: var(--atlas-space-3); }
 .skill[data-match=true] { border-inline-start: 2px solid var(--pull); padding-left: var(--atlas-space-2); }
+.pin, .strip b {
+  display: grid; place-items: center; flex: none; border-radius: 50%;
+  color: #fff6df; background: var(--pull-medallion) center / contain no-repeat;
+  font: bold 18px/1 Georgia, serif; font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 2px #000; filter: drop-shadow(0 2px 2px #090706);
+}
 .pin {
-  position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%);
-  margin: 0; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
-  background: radial-gradient(circle, #131418 52%, #050607 54%, transparent 57%),
-    conic-gradient(from 45deg, var(--metal), var(--pull), #362f2b, var(--metal), var(--pull), #362f2b, var(--metal));
-  color: #fff4df; font: bold 19px/1 Georgia, serif; box-shadow: 0 1px 3px #241408;
+  position: absolute; transform: translate(-50%, -50%);
+  margin: 0; padding: 0; border: 0; cursor: pointer;
 }
+.pin strong { font: inherit; }
 .pin span {
-  position: absolute; top: 88%; display: grid; place-items: center; min-width: 22px;
-  padding: 2px 3px; border-radius: 1px; background: #180f0b; font: bold 12px/1 var(--atlas-font-ui);
+  position: absolute; top: calc(100% - 4px); display: grid; place-items: center;
+  min-width: 23px; height: 17px; padding-inline: 3px; box-sizing: border-box;
+  background: linear-gradient(#242126, #09080a); border: 1px solid var(--metal);
+  border-radius: 3px 3px 7px 7px; font: bold 12px/1 var(--atlas-font-ui);
 }
-.pin[aria-pressed=true] { z-index: 3; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--pull), 0 0 15px var(--pull); }
-@container (max-width: 605px) {
-  .pin { font-size: 13px; }
-  .pin span { top: 90%; min-width: 15px; padding: 1px; font-size: 9px; }
-  .pin span svg { width: 9px; height: 9px; }
+.pin[aria-pressed=true] {
+  z-index: 3; color: var(--atlas-accent-strong);
+  filter: drop-shadow(0 0 2px #070506) drop-shadow(0 0 4px var(--pull));
 }
+.pin[aria-pressed=true]::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid var(--atlas-accent-strong); box-shadow: 0 0 0 1px #0e0a09;
+}
+.pin[aria-pressed=true] span { background: var(--atlas-accent-strong); color: #100e12; border-color: #100e12; text-shadow: none; }
+.markers[data-compact=true] .pin { font-size: 12px; }
+.markers[data-compact=true] .pin span { top: calc(100% - 3px); height: 12px; min-width: 16px; padding-inline: 1px; font-size: 9px; }
+.markers[data-compact=true] .pin span svg { width: 9px; height: 9px; }
+.strip b { width: 36px; height: 36px; font-size: 15px; }
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   .details { max-height: none; overflow: visible; }
