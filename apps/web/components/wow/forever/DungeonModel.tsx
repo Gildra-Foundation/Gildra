@@ -14,18 +14,13 @@ export function DungeonModel(props: Props) {
   const [open, setOpen] = useState(false);
   const row = models[props.name.replace(/^\d+ × /, "") as keyof typeof models];
   if (!row) return null;
-  const similar = row && "reference" in row;
+  const similar = "reference" in row;
   const title = props.lang === "ru" ? (similar ? "Похожий облик в 3D" : "Посмотреть в 3D")
     : (similar ? "Similar appearance in 3D" : "View in 3D");
   return <>
-    {similar && "original" in row && <a className={styles.original}
-      href={`https://azeroth.wiki/forever/creatures/${row.original}`} target="_blank" rel="noreferrer"
-      aria-label={`${props.lang === "ru" ? "Оригинал Forever в 3D" : "Original Forever model in 3D"} · ${props.label}`}>
-      <Box size={15} aria-hidden />3D ↗
-    </a>}
     <button className={styles.launch} type="button" aria-label={`${title} · ${props.label}`} title={title}
       aria-haspopup="dialog" data-model-unit={props.name} onClick={() => setOpen(true)}>
-      {similar ? "≈ Classic" : <><Box size={15} aria-hidden />3D</>}
+      <Box size={15} aria-hidden />3D
     </button>
     {open && <ModelDialog {...props} close={() => setOpen(false)} />}
   </>;
@@ -54,7 +49,6 @@ function ModelDialog({ name, label, portrait, lang, close }: Props & { close: ()
         <DungeonPortrait src={portrait} size={44} shape="circle" />
         <div><h3>{label}</h3>
           <small>{model && "reference" in model ? (ru ? "Похожий облик · Classic" : "Similar appearance · Classic") : "WoW Classic"}</small>
-          {model && "original" in model && <a href={`https://azeroth.wiki/forever/creatures/${model.original}`} target="_blank" rel="noreferrer">{ru ? "Оригинал Forever" : "Forever original"} ↗</a>}
         </div>
         <button type="button" title={size} aria-label={size} onClick={() => expand(!expanded)}>
           {expanded ? <Minimize2 /> : <Maximize2 />}
