@@ -38,16 +38,30 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
   useEffect(() => {
     const node = root.current;
     if (!expanded || !node) return;
-    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setExpanded(false); };
+    const trigger = document.activeElement;
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+      if (e.key !== "Tab") return;
+      const controls = Array.from(node.querySelectorAll<HTMLElement>("button:enabled, a[href], [tabindex]"))
+        .filter(el => el.tabIndex >= 0 && el.getClientRects().length);
+      const first = controls[0], last = controls[controls.length - 1];
+      if (!first || !last) return;
+      if (!node.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     node.setAttribute("popover", "manual");
     node.showPopover?.();
+    if (trigger instanceof HTMLElement && node.contains(trigger)) trigger.focus({ preventScroll: true });
     window.addEventListener("keydown", escape);
     return () => {
       node.hidePopover?.();
       node.removeAttribute("popover");
       document.body.style.overflow = previous;
+      if (trigger instanceof HTMLElement && node.contains(trigger)) trigger.focus({ preventScroll: true });
       window.removeEventListener("keydown", escape);
     };
   }, [expanded]);
@@ -93,7 +107,8 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
     </MapViewport>;
   }
   const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
-  return <div ref={root} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
+  return <div ref={root} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}
+    aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
     <RunControls slug={slug} ru={lang === "ru"} total={stops.length} index={index} next={select} expanded={expanded} expand={() => setExpanded(!expanded)} />
     <nav ref={strip} className={styles.strip} aria-label={c.pulls} data-pull-strip>
       {stops.map((stop, i) => <button key={i} type="button" data-pull-choice={i} data-cleared={run.done.includes(i)}
