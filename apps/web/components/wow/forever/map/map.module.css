@@ -52,11 +52,11 @@
 .markers .pin { pointer-events: auto; }
 .atlas { --pull: var(--atlas-accent); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: var(--atlas-space-5); }
-.strip { position: relative; display: flex; gap: var(--atlas-space-2); overflow-x: auto; padding: 4px 2px var(--atlas-space-3); margin-bottom: var(--atlas-space-2); scrollbar-width: thin; }
+.strip { position: relative; display: flex; gap: var(--atlas-space-2); overflow-x: auto; padding: 6px 6px var(--atlas-space-3); scroll-padding-inline: 6px; margin-bottom: var(--atlas-space-2); scrollbar-width: thin; }
 .strip button, .head button { display: flex; flex: none; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: var(--atlas-space-2); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: var(--atlas-surface-sunken); cursor: pointer; font: inherit; font-size: var(--atlas-text-small); }
 .strip button:is(:hover,[aria-pressed=true]), .head button:hover { border-color: var(--pull); background: color-mix(in srgb, var(--pull) 12%, var(--atlas-bg)); }
 
-.strip button > span:last-child { max-width: 15ch; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.strip button > span:last-child { min-width: 0; max-width: 18ch; overflow-wrap: anywhere; text-align: start; line-height: 1.2; }
 .atlas button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 .panel { display: grid; gap: var(--atlas-space-3); min-width: 0; color: var(--atlas-text); }
 .head { display: flex; align-items: center; gap: var(--atlas-space-2); }
@@ -105,7 +105,6 @@
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   .details { max-height: none; overflow: visible; }
-  .strip button > span:last-child { max-width: 10ch; }
 }
 .parchment { background: url("/assets/wow/ui-textures/character/map-parchment-tile-optimized.webp") repeat; }
 
@@ -120,17 +119,17 @@
   position: relative; isolation: isolate; border: 0; border-radius: 5px;
   background: linear-gradient(120deg, var(--material-base), color-mix(in srgb, var(--dungeon-shadow) 42%, #06080c) 75%);
 }
-.strip button { padding: 6px 14px 6px 8px; gap: 6px; }
+.strip button { max-width: 100%; padding: 10px 16px 10px 12px; gap: 6px; }
 .strip button::before, .panel::before {
-  content: ""; position: absolute; inset: -3px; pointer-events: none;
-  border: solid transparent; border-width: 14px 18px;
-  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: solid transparent; border-width: 19px 24px;
+  border-image-source: var(--map-frame); border-image-slice: var(--map-slice);
   filter: saturate(.72) brightness(.74);
 }
 .strip button:is(:hover, [aria-pressed=true])::before { filter: drop-shadow(0 0 3px var(--atlas-accent-glow)); }
 .strip button[aria-pressed=true] { color: var(--atlas-accent-strong); box-shadow: inset 0 0 16px var(--atlas-accent-glow); }
 .panel { padding: 18px; }
-.panel::before { inset: -7px; border-width: 32px 42px; filter: saturate(.9); }
+.panel::before { inset: -7px; border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice); border-width: 32px 42px; filter: saturate(.9); }
 .details h4 [data-portrait] { border-width: 2px; }
 .skill strong { flex-wrap: wrap; }
 .skill strong > span:last-child { flex: 1 1 8ch; min-width: 0; }
