@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local game portraits and spell icons. */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ChevronLeft, ChevronRight, Link2, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route } from "lucide-react";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
@@ -34,6 +34,7 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
   const t = mapCopy[lang];
   const c = dungeonGuideCopy[lang];
   const [role, setRole] = useState("all");
+  const [showRoute, setShowRoute] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     const row = strip.current;
@@ -48,7 +49,10 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
   function content(map: InstanceMap, i: number) {
     return <MapViewport key={map.src} src={map.src} width={map.width} height={map.height}
       label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={active?.floor === i + 1 ? active : undefined}
-      tools={<button type="button" aria-label={t.share} title={t.share} onClick={async () => {
+      tools={<>
+        {!!map.lines?.length && <button type="button" aria-pressed={showRoute} title={t.route} aria-label={t.route}
+          onClick={() => setShowRoute(value => !value)}><Route /></button>}
+        <button type="button" aria-label={t.share} title={t.share} onClick={async () => {
         const link = new URL(window.location.href);
         link.searchParams.set("mapFloor", String(i + 1));
         link.hash = active ? `pull-${index + 1}` : `map-floor-${i + 1}`;
@@ -57,13 +61,13 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
           setCopied(true);
           window.setTimeout(() => setCopied(false), 1600);
         } catch { window.prompt(t.share, link.href); }
-      }}>{copied ? <Check /> : <Link2 />}</button>}>
-      <svg aria-hidden="true" className={styles.path} viewBox={`0 0 ${map.width} ${map.height}`}>
+      }}>{copied ? <Check /> : <Link2 />}</button></>}>
+      {showRoute && <svg aria-hidden="true" className={styles.path} viewBox={`0 0 ${map.width} ${map.height}`}>
         {map.lines?.map((points, j) => <g key={j}>
           <polyline points={points} vectorEffect="non-scaling-stroke" />
           <polyline points={points} vectorEffect="non-scaling-stroke" />
         </g>)}
-      </svg>
+      </svg>}
       <Markers stops={stops} floor={i + 1} active={index} select={select} />
     </MapViewport>;
   }
@@ -120,18 +124,18 @@ function Markers({ stops, floor, active, select }: {
     return () => observer.disconnect();
   }, []);
   const pins = stops.map((s, i) => ({ ...s, i })).filter(s => s.floor === floor);
-  const radius = size.width > 550 ? 23 : 17;
+  const radius = size.width > 550 ? 24 : 15;
   const spots = positionPins(pins, size.width, size.height, radius);
   return <div ref={layer} className={styles.markers}>
     <svg aria-hidden="true">
       {pins.map((s, j) => <line key={s.i} x1={`${s.x}%`} y1={`${s.y}%`} x2={spots[j].x} y2={spots[j].y} />)}
     </svg>
     {pins.map((s, j) => <button type="button" key={s.i} className={styles.pin}
-      style={{ ...accent(s.i), left: spots[j].x, top: spots[j].y, width: radius * 2 - 4, height: radius * 2 - 4 }}
+      style={{ left: spots[j].x, top: spots[j].y, width: radius * 2 - 8, height: radius * 2 - 8 }}
       title={label(s)} aria-label={`${s.i + 1}. ${label(s)}`} aria-pressed={active === s.i}
       data-pull-index={s.i} onClick={() => select(s.i)}>
-      <img src={s.units[0].portrait} alt="" /><b>{s.i + 1}</b>
-      {active === s.i && s.units.slice(1).map(unit => <img key={unit.label} src={unit.portrait} alt="" />)}
+      <strong>{s.i + 1}</strong>
+      <span aria-hidden="true">{s.kind === "boss" ? <Skull size={12} /> : `×${s.units.reduce((total, unit) => total + unit.count, 0)}`}</span>
     </button>)}
   </div>;
 }

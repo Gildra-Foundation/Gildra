@@ -1,7 +1,7 @@
 /* atlas:strict — map viewport, its toolbar and route navigation. */
 .root { min-width: 0; }
 /* Toolbar: zoom on the left, links on the right; every control is a labelled 40 px button (44 px under a finger). */
-.controls { display: flex; align-items: center; gap: var(--atlas-space-2); margin-block-end: var(--atlas-space-3); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); margin-block-end: var(--atlas-space-3); }
 .controls :is(button, a), .status button { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--material-line, var(--atlas-line)); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 55%, transparent); color: var(--atlas-text-strong); cursor: pointer; text-decoration: none; }
 .controls svg { width: 18px; height: 18px; }
 .controls button:disabled { opacity: .4; cursor: default; }
@@ -10,7 +10,19 @@
 .zoom output { min-width: 3.4em; color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; text-align: center; }
 .spacer { flex: 1; }
 .status button { width: auto; padding-inline: var(--atlas-space-3); font-size: var(--atlas-text-small); }
-.viewport { width: 100%; max-height: 65vh; overflow: auto; position: relative; border: 1px solid var(--material-line, var(--atlas-line)); border-radius: var(--atlas-radius); background: var(--atlas-surface-sunken); overscroll-behavior: contain; scroll-behavior: auto; cursor: grab; }
+.frameSpace { container-type: inline-size; }
+.frame { position: relative; aspect-ratio: var(--frame-aspect); isolation: isolate; }
+.artwork {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; box-sizing: border-box;
+  border: solid transparent; border-width: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
+  border-image-source: var(--frame-art); border-image-slice: var(--frame-slice) fill;
+}
+.viewport {
+  position: absolute; inset: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
+  overflow: auto; scrollbar-width: none; border-radius: var(--frame-window-radius);
+  background: var(--atlas-surface-sunken); overscroll-behavior: contain; scroll-behavior: auto; cursor: grab;
+}
+.controls button[aria-pressed=true] { border-color: var(--atlas-accent); color: var(--atlas-accent); }
 .viewport:active { cursor: grabbing; }
 .canvas { position: relative; margin-inline: auto; }
 .canvas > img, .canvas > svg { display: block; width: 100%; height: auto; user-select: none; }
@@ -32,11 +44,11 @@
 .path { position: absolute; inset: 0; pointer-events: none; fill: none; stroke: var(--atlas-bg); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
 .path polyline + polyline { stroke: var(--material-light, var(--atlas-accent)); stroke-width: 3; stroke-dasharray: 6 6; }
 .pin:is(:hover, :focus-visible) { z-index: 2; }
-.markers, .markers svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.markers line { stroke: var(--material-light, var(--atlas-accent)); stroke-width: 2; }
+.markers, .markers > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.markers line { stroke: #462509; stroke-width: 1.5; }
 .markers .pin { pointer-events: auto; }
 .atlas { min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
-.workspace { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr); align-items: start; gap: var(--atlas-space-5); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: var(--atlas-space-5); }
 .strip { position: relative; display: flex; gap: var(--atlas-space-2); overflow-x: auto; padding: 4px 2px var(--atlas-space-3); margin-bottom: var(--atlas-space-2); scrollbar-width: thin; }
 .strip button, .head button { display: flex; flex: none; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: var(--atlas-space-2); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: var(--atlas-surface-sunken); cursor: pointer; font: inherit; font-size: var(--atlas-text-small); }
 .strip button:is(:hover,[aria-pressed=true]), .head button:hover { border-color: var(--pull); background: color-mix(in srgb, var(--pull) 12%, var(--atlas-bg)); }
@@ -58,11 +70,22 @@
 .details a { display: inline-flex; padding-block: var(--atlas-space-3); color: var(--material-light); }
 .skill { margin-block: var(--atlas-space-3); }
 .skill[data-match=true] { border-inline-start: 2px solid var(--pull); padding-left: var(--atlas-space-2); }
-.pin { display: flex; position: absolute; transform: translate(-50%, -50%); isolation: isolate; align-items: center; margin: 0; padding: 0; border-radius: 50%; border: 2px solid var(--pull); background: var(--atlas-bg); cursor: pointer; box-shadow: 0 0 0 2px var(--atlas-bg); }
-.pin img { flex: none; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.pin b { position: absolute; z-index: 1; bottom: -5px; right: -5px; background: var(--pull); color: var(--atlas-bg); border: 1px solid var(--atlas-bg); border-radius: 50%; min-width: 18px; font: 750 12px / 17px var(--atlas-font-ui); font-variant-numeric: lining-nums; }
-.pin[aria-pressed=true] { z-index: 3; box-shadow: 0 0 0 3px var(--atlas-bg), 0 0 0 5px var(--pull), 0 0 18px 5px var(--atlas-bg); }
-.pin img:not(:first-child) { width: 72%; height: 72%; background: var(--atlas-bg); border: 2px solid var(--pull); margin-left: -3px; transform: translateY(-70%); pointer-events: none; }
+.pin {
+  position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%);
+  margin: 0; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
+  background: #211916 url("/assets/wow/mythic/pull-art/markers/ruby-life-pools.webp") center / contain no-repeat;
+  color: #fff4df; font: bold 19px/1 Georgia, serif; box-shadow: 0 1px 3px #241408;
+}
+.pin span {
+  position: absolute; top: 88%; display: grid; place-items: center; min-width: 22px;
+  padding: 2px 3px; border-radius: 1px; background: #180f0b; font: bold 12px/1 var(--atlas-font-ui);
+}
+.pin[aria-pressed=true] { z-index: 3; box-shadow: 0 0 0 2px #ffe2a0, 0 0 0 3px #742707, 0 0 12px #ffc14c; }
+@container (max-width: 605px) {
+  .pin { font-size: 13px; }
+  .pin span { top: 90%; min-width: 15px; padding: 1px; font-size: 9px; }
+  .pin span svg { width: 9px; height: 9px; }
+}
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   .details { max-height: none; overflow: visible; }
