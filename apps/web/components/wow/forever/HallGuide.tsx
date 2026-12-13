@@ -1,8 +1,9 @@
+import { DungeonPulls, dungeonPulls } from "./DungeonPulls";
 import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
 import type { Lang } from "@/lib/i18n-paths";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { ForeverFrame } from "./ForeverFrame";
-import { ForeverPanel, ForeverStack, foreverPanelStyles } from "./shared";
+import { ForeverPanel } from "./shared";
 import { instanceArt } from "./instanceArt";
 import { HallGuideClient } from "./HallGuideClient";
 import { hallGuideCopy } from "./hallGuideCopy";
@@ -19,22 +20,21 @@ export function HallGuide({ lang }: { lang: Lang }) {
   const t = hallGuideCopy[lang];
   const c = dungeonGuideCopy[lang];
   const painting = instanceArt(hall.slug);
+  const pulls = dungeonPulls["hall-of-thanes"];
   return <ForeverFrame lang={lang} page="dungeons" art={painting?.src} artPosition={painting?.position}>
     <InstanceHeading lang={lang} dungeon={hall} lede={t.entrance} players={5} />
     <AtlasAnchorNav label={c.sections} items={[
       { href: "#map", label: c.map },
+      { href: "#pulls", label: c.pulls },
       { href: "#enemies", label: c.enemies },
       ...(hasInstanceLoot("hall-of-thanes") ? [{ href: "#loot", label: c.loot }] : []),
     ]} />
     <AtlasSection id="map" title={t.map}><HallGuideClient lang={lang} /></AtlasSection>
+    {pulls && <AtlasSection id="pulls" title={c.pulls}>
+      <ForeverPanel><DungeonPulls pulls={pulls} lang={lang} /></ForeverPanel>
+    </AtlasSection>}
     <AtlasSection id="enemies" title={t.trash}>
-      <ForeverStack>
-        <InstanceEnemies enemies={hallTrash} lang={lang} />
-        <ForeverPanel as="section" title={t.before} aria-label={t.before}>
-          <p className={foreverPanelStyles.text}><strong>{t.pack}</strong></p>
-          <p className={foreverPanelStyles.text}>{t.packText}</p>
-        </ForeverPanel>
-      </ForeverStack>
+      <InstanceEnemies enemies={hallTrash} lang={lang} />
     </AtlasSection>
     <InstanceLoot slug="hall-of-thanes" lang={lang} />
   </ForeverFrame>;
