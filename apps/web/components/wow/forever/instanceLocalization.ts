@@ -1,3 +1,4 @@
+import terms from "./dungeonTermsRu.json";
 import type { Lang } from "@/lib/i18n-paths";
 /** English remains the canonical key for both client names and community translations. */
 // Map/client names: apps/web/data/wow/map/maps.json (IDs listed in UX research).
@@ -56,4 +57,11 @@ const names: Record<string, string> = {
   "Stonespine": "Каменный Гребень", // 10809
   "Miner Johnson": "Шахтер Джонсон", // 3586
 };
-export function instanceName(name: string, lang: Lang) { return lang === "ru" ? name.split(" · ").map(part => names[part.replace(/['‘]/g, "’")] ?? part).join(" · ") : name; }
+export function instanceName(name: string, lang: Lang): string {
+  if (lang !== "ru") return name;
+  const count = name.match(/^\d+ × /)?.[0] ?? "";
+  return count + name.slice(count.length).split(" · ").map(part => {
+    const key = part.replace(/['‘]/g, "’");
+    return names[key] ?? terms[key as keyof typeof terms] ?? part;
+  }).join(" · ");
+}
