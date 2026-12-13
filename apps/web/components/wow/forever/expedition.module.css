@@ -7,3 +7,8 @@
 .columns a { display: block; color: var(--atlas-accent-strong); text-underline-offset: 4px; }
 .columns strong { color: var(--atlas-text-strong); }
 @media (max-width: 900px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.party { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 0 var(--atlas-space-4); }
+.party > * { min-width: 0; max-width: 100%; }
+@media (max-width: 420px) {
+  .prepare .party :global([data-size] .ui-segmented-control__item) { padding-inline: 5px; font-size: 12px; }
+}

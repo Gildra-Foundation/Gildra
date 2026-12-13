@@ -1,6 +1,6 @@
 "use client";
 import { RunControls } from "./RunControls";
-import { useRun } from "./useDungeonSave";
+import { useRun, usePartyRole } from "./useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { AbilityIcon, DungeonIconFrame } from "./DungeonIcon";
 import { DungeonModel } from "./DungeonModel";
@@ -69,7 +69,7 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
   }, [expanded]);
   const t = mapCopy[lang];
   const c = dungeonGuideCopy[lang];
-  const [role, setRole] = useState("all");
+  const [role, setRole] = usePartyRole();
   const [showRoute, setShowRoute] = useState(true);
   const [copied, setCopied] = useState(false);
   useEffect(() => {

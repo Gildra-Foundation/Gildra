@@ -40,3 +40,14 @@ function useSaved<T>(key: string, initial: T) {
 export const useRun = (slug: string) => useSaved<Run>(`forever:run:v1:${slug}`, fresh);
 const empty: number[] = [];
 export const useFavorites = () => useSaved("forever:loot:v1", empty);
+
+export type PartyRole = "all" | "tank" | "healer" | "dps";
+const roles: PartyRole[] = ["all", "tank", "healer", "dps"];
+export function usePartyRole() {
+  const [values, save] = useSaved("forever:party-role:v1", empty);
+  const role = roles[values[0]] ?? "all";
+  return [role, (value: string) => {
+    const index = roles.indexOf(value as PartyRole);
+    if (index >= 0) save([index]);
+  }] as const;
+}
