@@ -4,6 +4,7 @@ import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverFrame } from "./ForeverFrame";
 import { ForeverPanel } from "./shared";
+import { instanceName } from "./instanceLocalization";
 import { instanceArt } from "./instanceArt";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { dungeonGuides } from "./dungeonGuides";
@@ -46,7 +47,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
       <ul>{guide.preparation.map(note => <li key={note.en}>{note[lang]}</li>)}</ul>
     </ForeverPanel>}
     <AtlasSection id="map" title={c.map}>
-      <ForeverPanel><InstanceMaps {...route} name={dungeon.name} lang={lang} /></ForeverPanel>
+      <ForeverPanel><InstanceMaps {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
       {!!guide.route?.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
         <DungeonRoute steps={guide.route} bosses={bosses} lang={lang} />
       </ForeverPanel>}
