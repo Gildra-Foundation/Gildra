@@ -1,4 +1,6 @@
 "use client";
+import type { LootItem } from "./InstanceLootTable";
+import { RecordTooltip } from "./library/RecordTooltip";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { navigateDungeon } from "./map/navigation";
 import { AbilityIcon } from "./DungeonIcon";
@@ -31,7 +33,7 @@ const portraitFrame = foreverIconFrame(80);
 /** The bosses in the order of the run: portrait, name, the roles with a job in the fight; the card opens the abilities and what to do. */
 type Page = {
   pull: number; floor?: number; context?: string;
-  drops: { id: number; icon: string; name: string; url: string; percent?: number }[];
+  drops: LootItem[];
 };
 export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Boss[]; lang: Lang; scene?: string; journal: Page[] }) {
   const ru = lang === "ru";
@@ -96,9 +98,13 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
               </div>
               <div className={styles.treasure}>
                 {!!page.drops.length && <h4>{t.loot}</h4>}
-                {page.drops.map(drop => <a key={drop.id} href={drop.url}>
-                  <AbilityIcon src={drop.icon} />{drop.name}{drop.percent != null && ` · ${drop.percent}%`}
-                </a>)}
+                {page.drops.map(drop => <AtlasTooltip key={drop.id} content={drop.record
+                  ? <RecordTooltip record={drop.record} lang={lang} />
+                  : <span>{drop.name[lang]} · {ru ? "Уровень предмета" : "Item level"} {drop.itemLevel}</span>}>
+                  <a href={drop.url} {...(drop.external ? { target: "_blank", rel: "noreferrer" } : {})}>
+                    <AbilityIcon src={drop.icon} />{drop.name[lang]}{drop.rate && ` · ${Number(drop.rate.percent.toFixed(2))}%`}
+                  </a>
+                </AtlasTooltip>)}
                 <a href="#loot">{ru ? "Вся добыча подземелья" : "All dungeon loot"} ↓</a>
               </div>
             </div>

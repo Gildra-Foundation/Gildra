@@ -13,7 +13,7 @@ type Match = Pick<LootItem, "boss" | "id" | "specs" | "bis"> & { npcId?: number 
 const matches: Record<string, Match[]> = equipment;
 export const hasInstanceLoot = (slug: string) => Boolean(supplement[slug]?.loot.length);
 
-export function dungeonDrops(slug: string): LootItem[] {
+function dungeonDrops(slug: string): LootItem[] {
   return (supplement[slug]?.loot ?? []).map(raw => {
     const meta = matches[slug]?.find(m => m.id === raw.id && m.boss === raw.boss);
     const src = { location: slug, zone: slug, boss: raw.boss, npcId: meta?.npcId ?? null,
@@ -25,13 +25,15 @@ export function dungeonDrops(slug: string): LootItem[] {
   });
 }
 
-export async function InstanceLoot({ slug, lang }: { slug: string; lang: Lang }) {
+export async function guideItems(slug: string, lang: Lang): Promise<LootItem[]> {
   const loot = dungeonDrops(slug);
-  if (!loot.length) return null;
-  const items = await Promise.all(loot.map(async item => {
+  return Promise.all(loot.map(async item => {
     const record = await foreverRecord("item", item.id).catch(() => null);
     return record ? { ...item, record: { ...record, name: item.name, relations: [] }, quality: record.quality,
       url: foreverRecordPath("item", item.id, lang), external: false } : { ...item, external: true };
   }));
+}
+
+export function InstanceLoot({ slug, lang, items }: { slug: string; lang: Lang; items: LootItem[] }) {
   return <InstanceLootTable key={slug} slug={slug} items={items} lang={lang} />;
 }
