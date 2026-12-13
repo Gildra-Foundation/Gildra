@@ -1,6 +1,5 @@
-import { UnitFacts } from "./DungeonIntel";
+import { AbilityTip, UnitFacts } from "./DungeonIntel";
 import { instanceName } from "./instanceLocalization";
-import { AbilityIcon } from "./DungeonIcon";
 import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "./DungeonPortrait";
 import { abilityImage, unitImage } from "./dungeonMedia";
@@ -24,7 +23,7 @@ export function InstanceEnemies({ enemies, lang }: { enemies: readonly InstanceE
         </h3>
         <UnitFacts name={enemy.name} lang={lang} />
         <p className={styles.ability}>{enemy.ability.split(" · ").map(name => <span key={name}>
-          <AbilityIcon src={abilityImage(name)} /><span>{instanceName(name, lang)}</span>
+          <AbilityTip name={enemy.name} ability={name} lang={lang} advice={enemy.response[lang]} icon={abilityImage(name)} /><span>{instanceName(name, lang)}</span>
         </span>)}</p>
         <p className={styles.enemyText}>{enemy.response[lang]}</p>
       </div>
