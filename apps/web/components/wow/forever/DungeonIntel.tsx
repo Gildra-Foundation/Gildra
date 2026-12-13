@@ -9,7 +9,7 @@ import styles from "./intel.module.css";
 
 type Text = Record<Lang, string>;
 type Spell = { id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
-type Person = { unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type Person = { mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
@@ -28,11 +28,13 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
     {people.map(p => <div key={p.url}>
       <a target="_blank" rel="noreferrer" href={`https://azeroth.wiki/forever/creatures/${p.url}`}>{instanceName(p.unit, lang)} ↗</a>
       <div>{[
-        p.type && (ru ? types[p.type] : p.type),
+        p.type && p.type !== "Unspecified" && (ru ? types[p.type] : p.type),
         p.level && (ru ? "Ур. " : "Lvl ") + p.level,
         p.hp && (ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
+        p.mana && (ru ? "Мана " : "Mana ") + p.mana,
         p.armor != null && (ru ? "Броня " : "Armor ") + p.armor,
       ].filter(Boolean).join(" · ") || (ru ? "Характеристики пока неизвестны" : "Stats unavailable")}</div>
+      {p.baseline && <small><a target="_blank" rel="noreferrer" href={`https://foreverdungeons.com/dungeons/${p.baseline}/`}>{ru ? "Базовые данные прошлых сборок" : "Historical baseline data"} ↗</a></small>}
       {p.skills.map(s => <details key={s.id}>
         <summary>{s.name[lang]} · #{s.id}</summary>
         <Cast spell={s} lang={lang} />
