@@ -3,13 +3,16 @@ import { useEffect, useState } from "react";
 import { Check, Maximize2, Minimize2, RotateCcw, Route, Timer } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { navigateDungeon } from "./map/navigation";
 import { useRun } from "./useDungeonSave";
 import styles from "./run.module.css";
 
-export function StartRun({ slug, ru }: { slug: string; ru: boolean }) {
+export function StartRun({ slug, ru, floors }: { floors: number[]; slug: string; ru: boolean }) {
   const [run, save] = useRun(slug);
   return <AtlasButton variant="primary" icon={<Route />} onClick={() => {
     if (!run.started) save({ ...run, started: Date.now() });
+    const index = floors.findIndex((_, i) => !run.done.includes(i));
+    if (index >= 0) navigateDungeon(`#pull-${index + 1}`, floors[index]);
     const map = document.getElementById("map");
     if (map) {
       map.tabIndex = -1;
