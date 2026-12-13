@@ -5,9 +5,11 @@ import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { ForeverFrame } from "./ForeverFrame";
 import { ForeverPanel } from "./shared";
 import { instanceArt } from "./instanceArt";
-import { HallGuideClient } from "./HallGuideClient";
+import { InstanceMaps } from "./InstanceMaps";
+import { DungeonEncounters } from "./DungeonEncounters";
+import { pullModel } from "./map/pullModel";
 import { hallGuideCopy } from "./hallGuideCopy";
-import { hallTrash } from "./hallOfThanes";
+import { hallBosses as bosses, hallTrash } from "./hallOfThanes";
 import { newDungeons } from "./instanceData";
 import { InstanceEnemies } from "./InstanceEnemies";
 import { InstanceHeading } from "./InstanceHeading";
@@ -20,19 +22,24 @@ export function HallGuide({ lang }: { lang: Lang }) {
   const t = hallGuideCopy[lang];
   const c = dungeonGuideCopy[lang];
   const painting = instanceArt(hall.slug);
+  const route = pullModel(hall.slug, { bosses, trash: hallTrash }, lang);
   const pulls = dungeonPulls["hall-of-thanes"];
   return <ForeverFrame lang={lang} page="dungeons" art={painting?.src} artPosition={painting?.position}>
     <InstanceHeading lang={lang} dungeon={hall} lede={t.entrance} players={5} />
     <AtlasAnchorNav label={c.sections} items={[
       { href: "#map", label: c.map },
       { href: "#pulls", label: c.pulls },
+      { href: "#bosses", label: t.encounters },
       { href: "#enemies", label: c.enemies },
       ...(hasInstanceLoot("hall-of-thanes") ? [{ href: "#loot", label: c.loot }] : []),
     ]} />
-    <AtlasSection id="map" title={t.map}><HallGuideClient lang={lang} /></AtlasSection>
+    <AtlasSection id="map" title={t.map}><ForeverPanel><InstanceMaps {...route} lang={lang} name={hall.name} /></ForeverPanel></AtlasSection>
     {pulls && <AtlasSection id="pulls" title={c.pulls}>
       <ForeverPanel><DungeonPulls pulls={pulls} lang={lang} /></ForeverPanel>
     </AtlasSection>}
+    <AtlasSection id="bosses" title={t.encounters}>
+      <ForeverPanel><DungeonEncounters bosses={bosses} lang={lang} /></ForeverPanel>
+    </AtlasSection>
     <AtlasSection id="enemies" title={t.trash}>
       <InstanceEnemies enemies={hallTrash} lang={lang} />
     </AtlasSection>

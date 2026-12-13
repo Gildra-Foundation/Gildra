@@ -14,7 +14,7 @@ import { bossName } from "./encounterNames";
 import { DungeonRoute } from "./DungeonRoute";
 import { InstanceEnemies } from "./InstanceEnemies";
 import { InstanceHeading } from "./InstanceHeading";
-import routes from "./map/routes.json";
+import { pullModel } from "./map/pullModel";
 import { unitImage } from "./dungeonMedia";
 import { InstanceMaps } from "./InstanceMaps";
 import { hallGuideCopy } from "./hallGuideCopy";
@@ -27,7 +27,7 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
   const t = hallGuideCopy[lang];
   const c = dungeonGuideCopy[lang];
   const fresh = newDungeons.some(item => item.slug === slug);
-  const route = routes[slug as keyof typeof routes];
+  const route = pullModel(slug, guide, lang);
   const encounters = guide.bosses.map(boss => ({ ...boss, portrait: boss.portrait || unitImage(boss.name) }));
   const bosses = encounters.map(boss => ({ name: boss.name, label: bossName(boss, lang), portrait: boss.portrait }));
   const painting = instanceArt(slug);
@@ -46,15 +46,10 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
       <ul>{guide.preparation.map(note => <li key={note.en}>{note[lang]}</li>)}</ul>
     </ForeverPanel>}
     <AtlasSection id="map" title={c.map}>
-      <div className={styles.workspace} data-route={guide.route?.length ? "" : undefined}>
-        <ForeverPanel className={styles.mapPanel}>
-          <InstanceMaps maps={route?.maps ?? guide.maps} associations={route?.associations} portraits={encounters.map(boss => boss.portrait)} src={guide.map} viewBox={guide.viewBox}
-            name={dungeon.name} lang={lang} bosses={bosses.map(boss => boss.label)} />
-        </ForeverPanel>
-        {!!guide.route?.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
-          <DungeonRoute steps={guide.route} bosses={bosses} lang={lang} />
-        </ForeverPanel>}
-      </div>
+      <ForeverPanel><InstanceMaps {...route} name={dungeon.name} lang={lang} /></ForeverPanel>
+      {!!guide.route?.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
+        <DungeonRoute steps={guide.route} bosses={bosses} lang={lang} />
+      </ForeverPanel>}
     </AtlasSection>
     {pulls && <AtlasSection id="pulls" title={c.pulls}>
       <ForeverPanel><DungeonPulls roster={[...encounters, ...(guide.trash ?? [])]} pulls={pulls} lang={lang} /></ForeverPanel>
