@@ -190,6 +190,7 @@
   content: "✓"; position: absolute; right: 0; bottom: 0; border-radius: 50%; background: var(--atlas-bg);
 }
 .strip b { position: relative; }
+.glowLayer { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .spot {
   position: absolute; pointer-events: none; width: clamp(70px, 15%, 180px); aspect-ratio: 1;
   translate: -50% -50%; border-radius: 50%;
