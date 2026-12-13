@@ -7,3 +7,4 @@
 .cast small { color: var(--metal, inherit); font-size: 13px; }
 .danger { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 8px; }
 .danger span { color: #ffda9d; background: #48261180; border: 1px solid #e8a44759; border-radius: 4px; padding: 3px 7px; font-size: 13px; }
+.note { display: block; margin-block: 5px; color: var(--atlas-text-muted); font-size: 13px; }
