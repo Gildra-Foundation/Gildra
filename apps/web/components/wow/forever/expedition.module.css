@@ -12,3 +12,6 @@
 @media (max-width: 420px) {
   .prepare .party :global([data-size] .ui-segmented-control__item) { padding-inline: 5px; font-size: 12px; }
 }
+.story { margin-bottom: var(--atlas-space-5); padding-inline-start: 14px; border-inline-start: 2px solid var(--metal); }
+.story summary { color: var(--metal); cursor: pointer; padding: 6px 0; }
+.story p { max-width: 76ch; margin-block: 4px; line-height: var(--atlas-leading-body); }
