@@ -54,7 +54,8 @@ button.launch { flex: none; min-height: 32px; padding: 4px 8px; color: var(--met
 @media (prefers-reduced-motion:no-preference) {
   :global(html:not([data-motion="reduced"])) .host { transition: opacity var(--atlas-duration-enter) var(--atlas-ease); }
 }
-.heading a { display: block; font-size: 13px; color: var(--atlas-accent-strong); }
+.dialog .heading a, .dialog .heading small { display: block; padding: 0; font: 500 13px/1.4 var(--atlas-font-body, sans-serif); overflow-wrap: anywhere; }
+.dialog .heading a { color: var(--atlas-accent-strong); margin-top: 3px; }
 .dialog::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
   border: solid transparent; border-width: clamp(9px, 2vw, 20px);
@@ -71,3 +72,4 @@ button.launch { flex: none; min-height: 32px; padding: 4px 8px; color: var(--met
   background: radial-gradient(ellipse, #030509ed 10%, var(--dungeon-shadow) 55%, var(--atlas-accent-wash-strong) 64%, #090b12 66%);
 }
 .host canvas { filter: drop-shadow(0 8px 7px #0009); }
+@media (max-width: 500px) { .host::before { inset-block: 74% 13%; } }
