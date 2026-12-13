@@ -11,7 +11,7 @@ const frame = foreverIconFrame(56);
 /** Dangerous enemies between the bosses: every entry has the same build — portrait, name, ability, what to do. */
 export function InstanceEnemies({ enemies, lang }: { enemies: readonly InstanceEnemy[]; lang: Lang }) {
   return <ForeverPanel>
-    <ul className={styles.enemies}>{enemies.map(enemy => <li key={enemy.name}>
+    <ul className={styles.enemies} data-forever-cascade="">{enemies.map(enemy => <li key={enemy.name}>
       <span className={`${foreverPanelStyles.iconFrame} ${styles.portrait}`} style={frame}>
         <DungeonPortrait src={enemy.portrait || unitImage(enemy.name)} size={56} shape="framed" />
       </span>

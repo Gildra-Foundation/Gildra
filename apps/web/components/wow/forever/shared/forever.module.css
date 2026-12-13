@@ -322,3 +322,20 @@
   .page[data-forever-dungeon] .surface::after { display: none; }
   .page[data-forever-dungeon] .surface { border: 1px solid CanvasText; }
 }
+
+/* Scope feedback to the dungeon catalog and guides, including touch and keyboard use. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .page[data-forever="dungeons"] {
+    & :where(button, summary, input, select, a[href]) {
+      transition: color 160ms, background-color 160ms, border-color 160ms, box-shadow 200ms,
+        scale 160ms var(--atlas-ease), filter 200ms var(--atlas-ease);
+    }
+    & :where(button:enabled, summary, a[href]):focus-visible { outline-offset: 3px; }
+    & :where(button:enabled, summary):active { scale: .975; }
+    & :where(input, select):focus { box-shadow: 0 0 0 3px var(--atlas-accent-wash); }
+    @media (hover: hover) and (pointer: fine) {
+      & :where(button:enabled, summary):hover { filter: brightness(1.13); }
+      & :where(a[href]):hover { color: var(--atlas-accent-strong); }
+    }
+  }
+}

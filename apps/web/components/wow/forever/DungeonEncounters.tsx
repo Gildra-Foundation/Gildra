@@ -44,7 +44,7 @@ export function DungeonEncounters({ bosses, lang }: { bosses: Boss[]; lang: Lang
         ...ROLES.map(value => ({ label: roleName[value], icon: WOW_UI_TEXTURES.roles[value], active: role === value, onClick: () => setRole(value) })),
       ]} />
     </div>}
-    <ol className={styles.bosses}>
+    <ol className={styles.bosses} data-forever-cascade="">
       {bosses.map((boss, index) => {
         const roles = bossRoles(boss);
         const open = Boolean(boss.mechanics?.length || boss.preparation?.length);
