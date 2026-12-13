@@ -25,3 +25,6 @@
   :global(html:not([data-motion="reduced"])) .modal[open] { animation: reveal 280ms var(--atlas-ease); }
 }
 @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
+.sync { font-size: 14px; margin-block: 8px; }
+.sync summary { color: var(--atlas-accent-strong); cursor: pointer; width: fit-content; }
+.sync svg { display: inline-block; vertical-align: middle; }
