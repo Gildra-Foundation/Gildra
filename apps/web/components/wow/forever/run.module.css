@@ -16,3 +16,12 @@
 .zone { position: relative; display: grid; grid-template-columns: repeat(4,25.549%); grid-template-rows: repeat(3,38.323%); aspect-ratio: 3/2; overflow: hidden; }
 .zone img { width: 100%; height: 100%; display: block; }
 .zone svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.result { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 18px; background: radial-gradient(ellipse at top,var(--atlas-accent-glow),transparent 68%); }
+.result > span:first-child { width: 92px; height: 92px; background: var(--dungeon-crest) center / contain no-repeat; }
+.result strong { margin: 0; color: var(--metal); }
+.result ul { text-align: start; max-height: 24dvh; overflow: auto; }
+.result h2, .result p { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .modal[open] { animation: reveal 280ms var(--atlas-ease); }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(6px); } }

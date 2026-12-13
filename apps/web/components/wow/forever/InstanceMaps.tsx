@@ -23,8 +23,8 @@ import styles from "./map/map.module.css";
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
-export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
-  flags: ReturnType<typeof flag>[]; slug: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
+export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credit }: {
+  loot: { id: number; name: string }[]; flags: ReturnType<typeof flag>[]; slug: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
 }) {
   const url = useDungeonLocation();
   const location = readDungeonLocation(url);
@@ -130,7 +130,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
   return <div ref={root} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}
     aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
-    <RunControls slug={slug} ru={lang === "ru"} total={stops.length} index={index} next={i => select(visible.find(v => v >= i && !run.done.includes(v) && v !== index) ?? visible.find(v => !run.done.includes(v) && v !== index) ?? visible[0])} expanded={expanded} expand={() => setExpanded(!expanded)} />
+    <RunControls title={name} bosses={stops.filter(s => s.kind === "boss").length} loot={loot} slug={slug} ru={lang === "ru"} total={stops.length} index={index} next={i => select(visible.find(v => v >= i && !run.done.includes(v) && v !== index) ?? visible.find(v => !run.done.includes(v) && v !== index) ?? visible[0])} expanded={expanded} expand={() => setExpanded(!expanded)} />
     <div className={styles.layers}>
       {(Object.keys(layers) as Layer[]).map(key => {
         const count = key === "all" ? stops.length : flags.filter(f => f[key]).length;
