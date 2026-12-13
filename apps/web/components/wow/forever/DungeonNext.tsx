@@ -1,3 +1,4 @@
+import { chapter } from "./ChapterTitle";
 import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverArtCard, ForeverArtGrid } from "./shared";
@@ -13,7 +14,7 @@ export function DungeonNext({ slug, total, lang }: { slug: string; total: number
   const picks = next ? [next, ...peers.slice(0, 2)] : peers.slice(0, 3);
   const ru = lang === "ru";
   const title = ru ? "Куда дальше" : "Where to go next";
-  return <AtlasSection id="next" title={title}>
+  return <AtlasSection id="next" title={chapter("next", title)}>
     <RunProgress slug={slug} ru={ru} total={total} />
     <ForeverArtGrid label={title} min={240} fit>
       {picks.map(dungeon => {

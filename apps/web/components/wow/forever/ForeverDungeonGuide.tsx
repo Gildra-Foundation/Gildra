@@ -1,3 +1,4 @@
+import { chapter } from "./ChapterTitle";
 import { DungeonNext } from "./DungeonNext";
 import { dungeonPulls } from "./map/pullNotes";
 import { DungeonPulls } from "./DungeonPulls";
@@ -65,28 +66,29 @@ export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }
   return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
     <InstanceHeading floors={route.stops.map(stop => stop.floor)} lang={lang} dungeon={dungeon} />
     <AtlasAnchorNav label={c.sections} items={[
-      { href: "#prepare", label: c.preparation },
-      { href: "#map", label: c.map },
-      ...(chapters.length ? [{ href: "#route", label: c.route }] : []),
-      ...(pulls ? [{ href: "#pulls", label: c.pulls }] : []),
-      { href: "#bosses", label: t.encounters },
-      ...(guide.trash?.length ? [{ href: "#enemies", label: c.enemies }] : []),
-      ...(hasInstanceLoot(slug) ? [{ href: "#loot", label: c.loot }] : []),
+      { href: "#prepare", label: chapter("prepare", c.preparation) },
+      { href: "#map", label: chapter("map", c.map) },
+      ...(chapters.length ? [{ href: "#route", label: chapter("route", c.route) }] : []),
+      ...(pulls ? [{ href: "#pulls", label: chapter("pulls", c.pulls) }] : []),
+      { href: "#bosses", label: chapter("bosses", t.encounters) },
+      ...(guide.trash?.length ? [{ href: "#enemies", label: chapter("enemies", c.enemies) }] : []),
+      ...(hasInstanceLoot(slug) ? [{ href: "#loot", label: chapter("loot", c.loot) }] : []),
+      { href: "#next", label: chapter("next", lang === "ru" ? "Дальше" : "Next") },
     ]} />
     <DungeonPreparation slug={slug} guide={guide} lang={lang} />
-    <AtlasSection id="map" title={c.map}>
+    <AtlasSection id="map" title={chapter("map", c.map)}>
       <ForeverPanel><InstanceMaps slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
       {!!chapters.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
         <DungeonRoute steps={chapters} bosses={bosses} lang={lang} />
       </ForeverPanel>}
     </AtlasSection>
-    {pulls && <AtlasSection id="pulls" title={c.pulls}>
+    {pulls && <AtlasSection id="pulls" title={chapter("pulls", c.pulls)}>
       <ForeverPanel><DungeonPulls positions={pulls.map(pull => route.stops.findIndex(stop => stop.notes.includes(pull[lang])) + 1)} roster={[...encounters, ...(guide.trash ?? [])]} pulls={pulls} lang={lang} /></ForeverPanel>
     </AtlasSection>}
-    <AtlasSection id="bosses" title={t.encounters}>
+    <AtlasSection id="bosses" title={chapter("bosses", t.encounters)}>
       <ForeverPanel><DungeonEncounters scene={painting?.src} journal={journal} bosses={encounters} lang={lang} /></ForeverPanel>
     </AtlasSection>
-    {!!guide.trash?.length && <AtlasSection id="enemies" title={t.trash}><InstanceEnemies enemies={guide.trash} lang={lang} /></AtlasSection>}
+    {!!guide.trash?.length && <AtlasSection id="enemies" title={chapter("enemies", t.trash)}><InstanceEnemies enemies={guide.trash} lang={lang} /></AtlasSection>}
     <InstanceLoot slug={slug} lang={lang} />
     <DungeonNext slug={slug} total={route.stops.length} lang={lang} />
   </ForeverFrame>;
