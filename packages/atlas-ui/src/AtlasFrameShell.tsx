@@ -36,6 +36,7 @@ export type AtlasFrameShellProps = {
   /** Rendered element (default <main>). Use "div" when the route already owns <main>. */
   as?: "main" | "div";
   className?: string;
+  sceneStyle?: CSSProperties;
   lang?: string;
   id?: string;
   /** Extra attributes for page-level hooks (data-*). */
@@ -95,14 +96,14 @@ function FrameArt({ art, position }: { art: string; position?: string }) {
  * The app wraps it as `AtlasFrame` (components/atlas), which resolves section
  * scenes and supplies the legal line.
  */
-export function AtlasFrameShell({ children, art, artPosition, artShade = "default", tint, ember, horizon, glow, still = false, artLayer, morphKey, as: Element = "main", className, lang, id, dataAttributes, footer = false, foot = true }: AtlasFrameShellProps) {
+export function AtlasFrameShell({ children, art, artPosition, artShade = "default", tint, ember, horizon, glow, still = false, artLayer, morphKey, as: Element = "main", className, sceneStyle, lang, id, dataAttributes, footer = false, foot = true }: AtlasFrameShellProps) {
   const locale = lang === "ru" ? "ru" : "en";
   const layer = artLayer ?? (glow ? <AtlasArtGlow imageSize={glow.size} focus={objectFocus(artPosition)} points={glow.points} /> : null);
   const picture = art ? <FrameArt art={art} position={artPosition} /> : null;
   // Section sparks: the spark and its halo in the section's colour.
   const vars: Record<string, string | undefined> = { "--atlas-frame-tint": tint, "--atlas-frame-horizon": horizon, "--atlas-frame-art-position": artPosition };
   if (ember) Object.assign(vars, { "--atlas-ember": ember, "--atlas-ember-halo": `color-mix(in srgb, ${ember} 24%, transparent)` });
-  const style = vars as CSSProperties;
+  const style = { ...vars, ...sceneStyle } as CSSProperties;
   // With morphKey the whole atmosphere (art, shade, embers) is the receiving end of
   // the tapped card's picture, so it lands on exactly what the page shows.
   const atmosphere = (
