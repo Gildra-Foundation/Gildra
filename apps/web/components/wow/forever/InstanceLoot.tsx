@@ -10,7 +10,7 @@ import equipment from "./dungeonEquipment.json";
 import { InstanceLootTable, type LootItem } from "./InstanceLootTable";
 
 const supplement = rawSupplement as Record<string, { loot: LootItem[]; source: string }>;
-type Match = Pick<LootItem, "boss" | "id" | "specs" | "bis"> & { npcId?: number | null; encounterId?: number };
+type Match = Pick<LootItem, "boss" | "id" | "specs" | "bis"> & { dropper?: Record<Lang,string>; npcId?: number | null; encounterId?: number };
 const matches: Record<string, Match[]> = equipment;
 const supplemental: Record<string, Record<string,{ percent: number; url: string }>> = extraRates;
 export const hasInstanceLoot = (slug: string) => Boolean(supplement[slug]?.loot.length);
@@ -23,7 +23,7 @@ function dungeonDrops(slug: string): LootItem[] {
     const rate = src.npcId || src.encounterId
       ? frequency(foreverDropRates([{ slot: String(raw.slot), item: raw, sources: [src] }]), src, raw) : undefined;
     const extra = supplemental[slug]?.[raw.boss + "/" + raw.id];
-    return { ...raw, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href } :
+    return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href } :
       extra && { percent: extra.percent, href: "https://azeroth.wiki/forever/creatures/" + extra.url },
       name: { ...raw.name, ru: itemNames[String(raw.id) as keyof typeof itemNames] ?? raw.name.ru } };
   });
