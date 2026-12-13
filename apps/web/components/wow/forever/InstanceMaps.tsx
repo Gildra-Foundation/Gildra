@@ -41,6 +41,7 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
     if (!expanded || !node) return;
     const trigger = document.activeElement;
     const escape = (e: KeyboardEvent) => {
+      if (node.querySelector("dialog[open]")) return;
       if (e.key === "Escape") setExpanded(false);
       if (e.key !== "Tab") return;
       const controls = Array.from(node.querySelectorAll<HTMLElement>("button:enabled, a[href], [tabindex]"))
