@@ -1,77 +1,115 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { positionPins } from "./map/positionPins";
-import { Link2 } from "lucide-react";
+/* eslint-disable @next/next/no-img-element -- Local game portraits and spell icons. */
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ChevronLeft, ChevronRight, Link2, Check } from "lucide-react";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
+import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
 import { MapViewport } from "./map/MapViewport";
+import { positionPins } from "./map/positionPins";
 import { mapCopy } from "./map/mapCopy";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
-import { revealEncounter } from "./DungeonRoute";
+import type { Stop } from "./map/pullModel";
+import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import styles from "./map/map.module.css";
 
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
-/** One-based encounter/floor indexes; positions are optional verified area anchors, never inferred. */
-export type MapAssociation = { encounter: number; floor: number; x?: number; y?: number };
-export function InstanceMaps({ maps, src, viewBox, name, lang, portraits = [], bosses = [], associations = [], selectedEncounter }: {
-  maps?: InstanceMap[]; src?: string; viewBox?: string; name: string; lang: Lang; portraits?: string[]; bosses?: string[]; associations?: MapAssociation[]; selectedEncounter?: number;
+const palette = ["#ffcf78", "#71dfd6", "#c5a1ff", "#ff947b", "#9edd84", "#8dbfff"];
+const accent = (i: number) => ({ "--pull": palette[i % palette.length] } as CSSProperties);
+const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
+
+export function InstanceMaps({ maps, stops, lang, name }: {
+  maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
 }) {
-  const location = readDungeonLocation(useDungeonLocation());
+  const url = useDungeonLocation();
+  const location = readDungeonLocation(url);
+  const number = Number(url.match(/#pull-([1-9]\d*)$/)?.[1]);
+  const explicit = stops[number - 1] ?? (location.encounter ? stops.find(s => s.encounter === location.encounter) : undefined);
+  const requested = explicit?.floor ?? location.mapFloor ?? location.floor;
+  const floor = requested && maps[requested - 1] ? requested : stops[0]?.floor ?? 1;
+  const active = explicit ?? stops.find(s => s.floor === floor);
+  const index = active ? stops.indexOf(active) : -1;
+  const strip = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const t = mapCopy[lang];
-  const floors = maps?.length ? maps : src ? [{ src, lines: undefined, width: undefined, height: undefined, label: undefined }] : [];
-  const valid = associations.filter(item => Number.isInteger(item.floor) && item.floor > 0 && item.floor <= floors.length && Number.isInteger(item.encounter) && item.encounter > 0 && item.encounter <= bosses.length);
-  const associatedFloor = valid.find(item => item.encounter === location.encounter)?.floor;
-  const requested = location.mapFloor ?? associatedFloor ?? location.floor ?? 1;
-  const floor = requested >= 1 && requested <= floors.length ? requested : 1;
-  const initialFloor = useRef<number | null | undefined>(undefined);
+  const c = dungeonGuideCopy[lang];
+  const [role, setRole] = useState("all");
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
-    if (initialFloor.current === undefined) initialFloor.current = readDungeonLocation(window.location.search + window.location.hash).mapFloor ?? null;
-    if (initialFloor.current !== floor) return;
-    initialFloor.current = null;
-    document.getElementById(`map-floor-${floor}`)?.scrollIntoView({ block: "start", behavior: "instant" });
-  }, [floor]);
-  if (!floors.length) return null;
-  const content = (map: typeof floors[number], index: number) => {
-    const selected = valid.find(item => item.encounter === (location.encounter ?? selectedEncounter) && item.floor === index + 1);
-    const activePoint = selected && Number.isFinite(selected.x) && Number.isFinite(selected.y) ? { x: selected.x!, y: selected.y! } : undefined;
-    const label = map.label?.[lang] ?? `${t.floor} ${index + 1}`;
-    const pins = valid.filter(item => item.floor === index + 1 && Number.isFinite(item.x) && Number.isFinite(item.y) && item.x! >= 0 && item.x! <= 100 && item.y! >= 0 && item.y! <= 100);
-    return <div id={`map-floor-${index + 1}`} className={styles.step}>
-      <MapViewport key={map.src} src={map.src} width={map.width} height={map.height} viewBox={maps?.length ? undefined : viewBox} label={`${t.map}: ${name} — ${label}`} lang={lang} activePoint={activePoint}
-        tools={floors.length > 1 && <a href={`?mapFloor=${index + 1}#map-floor-${index + 1}`} aria-label={t.link} title={t.link} onClick={event => {
-          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-          event.preventDefault(); navigateDungeon(`#map-floor-${index + 1}`, index + 1);
-        }}><Link2 aria-hidden="true" /></a>}>
-        {!!map.lines?.length && <svg aria-hidden="true" className={styles.path} viewBox={`0 0 ${map.width} ${map.height}`}>
-          {map.lines.map((points, i) => <g key={i}>
-            <polyline points={points} vectorEffect="non-scaling-stroke" />
-            <polyline points={points} vectorEffect="non-scaling-stroke" />
-          </g>)}
-        </svg>}
-        <EncounterPins pins={pins} bosses={bosses} area={t.area} active={location.encounter ?? selectedEncounter} />
-      </MapViewport>
-      {!!portraits.length && !!pins.length && <div className={styles.legend}>
-        {pins.slice().sort((a, b) => a.encounter - b.encounter).map(({ encounter }) =>
-          <a key={encounter} href={`?mapFloor=${index + 1}#encounter-${encounter}`} aria-current={location.encounter === encounter} onClick={event => {
-            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            navigateDungeon(`#encounter-${encounter}`, index + 1);
-            revealEncounter(`#encounter-${encounter}`, true);
-          }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={portraits[encounter - 1]} width={32} height={32} alt="" loading="lazy" />
-            {encounter}. {bosses[encounter - 1]}
-          </a>)}
-      </div>}
-    </div>;
-  };
-  return <div className={styles.root} data-instance-map data-floor={floor}>
-    {floors.length === 1 ? content(floors[0], 0) : <AtlasTabs label={t.map} value={String(floor)} onChange={id => navigateDungeon(`#map-floor-${id}`, Number(id))} tabs={floors.map((map, index) => ({ id: String(index + 1), label: map.label?.[lang] ?? `${t.floor} ${index + 1}`, content: content(map, index) }))} />}
+    const row = strip.current;
+    const item = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && item) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2;
+  }, [index]);
+  useEffect(() => {
+    if (window.location.hash.match(/^#(pull-|map-floor-)\d+$/)) root.current?.scrollIntoView({ block: "start" });
+  }, []);
+  const select = (i: number) => navigateDungeon(`#pull-${i + 1}`, stops[i].floor);
+  const floorName = (map: InstanceMap, i: number) => map.label?.[lang] ?? `${t.floor} ${i + 1}`;
+  function content(map: InstanceMap, i: number) {
+    return <MapViewport key={map.src} src={map.src} width={map.width} height={map.height}
+      label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={active?.floor === i + 1 ? active : undefined}
+      tools={<button type="button" aria-label={t.share} title={t.share} onClick={async () => {
+        const link = new URL(window.location.href);
+        link.searchParams.set("mapFloor", String(i + 1));
+        link.hash = active ? `pull-${index + 1}` : `map-floor-${i + 1}`;
+        try {
+          await navigator.clipboard.writeText(link.href);
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1600);
+        } catch { window.prompt(t.share, link.href); }
+      }}>{copied ? <Check /> : <Link2 />}</button>}>
+      <svg aria-hidden="true" className={styles.path} viewBox={`0 0 ${map.width} ${map.height}`}>
+        {map.lines?.map((points, j) => <g key={j}>
+          <polyline points={points} vectorEffect="non-scaling-stroke" />
+          <polyline points={points} vectorEffect="non-scaling-stroke" />
+        </g>)}
+      </svg>
+      <Markers stops={stops} floor={i + 1} active={index} select={select} />
+    </MapViewport>;
+  }
+  const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
+  return <div ref={root} className={styles.atlas} data-instance-map data-floor={floor}>
+    <nav ref={strip} className={styles.strip} aria-label={c.pulls} data-pull-strip>
+      {stops.map((stop, i) => <button key={i} type="button" style={accent(i)} data-pull-choice={i}
+        aria-pressed={i === index} title={label(stop)} onClick={() => select(i)}>
+        <b>{i + 1}</b><img src={stop.units[0].portrait} alt="" width={28} height={28} />
+        <span>{stop.units[0].label}</span>
+      </button>)}
+    </nav>
+    <div className={styles.workspace}>
+      <div className={styles.root}>
+        {maps.length === 1 ? content(maps[0], 0) : <AtlasTabs label={t.map} value={String(floor)}
+          onChange={id => navigateDungeon(`#map-floor-${id}`, Number(id))}
+          tabs={maps.map((map, i) => ({ id: String(i + 1), label: floorName(map, i), content: content(map, i) }))} />}
+      </div>
+      <aside className={styles.panel} data-testid="pull-selected-panel" style={accent(Math.max(0, index))}>
+        <header className={styles.head}>
+          <h3 aria-live="polite">{active ? `${t.pull} ${index + 1} / ${stops.length}` : floorName(maps[floor - 1], floor - 1)}</h3>
+          <button type="button" disabled={index <= 0} onClick={() => select(index - 1)} aria-label={t.prev}><ChevronLeft /></button>
+          <button type="button" disabled={index >= stops.length - 1} onClick={() => select(index + 1)} aria-label={t.next}><ChevronRight /></button>
+        </header>
+        {hasRoles && <AtlasSegmented aria-label={c.role} size="sm" fullWidth value={role} onValueChange={setRole}
+          options={([ "all", "tank", "healer", "dps" ] as const).map(value => ({ value, label: c[value] }))} />}
+        {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
+          <small>{t[active.kind]}</small>
+          {active.notes.map(note => <p key={note}>{note}</p>)}
+          {active.units.map(unit => <section key={unit.label}>
+            <h4><img src={unit.portrait} alt="" width={48} height={48} />{unit.count > 1 && `${unit.count} × `}{unit.label}</h4>
+            {unit.skills.slice().sort((a,b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role))).map(skill =>
+              <div key={skill.label} className={styles.skill} data-match={skill.roles.includes(role)}>
+                <strong>{skill.icons.map((icon, i) => <img key={i} src={icon} width={29} height={29} alt="" />)}{skill.label}</strong>
+                <p>{skill.advice}</p>
+              </div>)}
+          </section>)}
+          {active.encounter && <a href={`#encounter-${active.encounter}`}>{t.fight} ↓</a>}
+        </div>}
+      </aside>
+    </div>
   </div>;
 }
 
-function EncounterPins({ pins, bosses, area, active }: {
-  pins: MapAssociation[]; bosses: string[]; area: string; active?: number;
+function Markers({ stops, floor, active, select }: {
+  stops: Stop[]; floor: number; active: number; select: (i: number) => void;
 }) {
   const layer = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -80,14 +118,19 @@ function EncounterPins({ pins, bosses, area, active }: {
     observer.observe(layer.current!);
     return () => observer.disconnect();
   }, []);
-  const spots = positionPins(pins.map(pin => ({ x: pin.x!, y: pin.y! })), size.width, size.height);
+  const pins = stops.map((s, i) => ({ ...s, i })).filter(s => s.floor === floor);
+  const radius = size.width > 550 ? 23 : 17;
+  const spots = positionPins(pins, size.width, size.height, radius);
   return <div ref={layer} className={styles.markers}>
     <svg aria-hidden="true">
-      {pins.map((item, i) => <line key={item.encounter} x1={`${item.x}%`} y1={`${item.y}%`} x2={spots[i].x} y2={spots[i].y} />)}
+      {pins.map((s, j) => <line key={s.i} x1={`${s.x}%`} y1={`${s.y}%`} x2={spots[j].x} y2={spots[j].y} />)}
     </svg>
-        {pins.map((item, i) => <a
-          key={item.encounter} className={styles.pin} style={{ left: spots[i].x, top: spots[i].y }} href={`?mapFloor=${item.floor}#encounter-${item.encounter}`}
-          title={bosses[item.encounter - 1]} aria-label={`${item.encounter}. ${area}: ${bosses[item.encounter - 1]}`} aria-current={active === item.encounter ? "true" : undefined}
-          onClick={event => { if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigateDungeon(`#encounter-${item.encounter}`, item.floor); requestAnimationFrame(() => revealEncounter(`#encounter-${item.encounter}`, true)); }}>{item.encounter}</a>)}
+    {pins.map((s, j) => <button type="button" key={s.i} className={styles.pin}
+      style={{ ...accent(s.i), left: spots[j].x, top: spots[j].y, width: radius * 2 - 4, height: radius * 2 - 4 }}
+      title={label(s)} aria-label={`${s.i + 1}. ${label(s)}`} aria-pressed={active === s.i}
+      data-pull-index={s.i} onClick={() => select(s.i)}>
+      <img src={s.units[0].portrait} alt="" /><b>{s.i + 1}</b>
+      {active === s.i && s.units.slice(1).map(unit => <img key={unit.label} src={unit.portrait} alt="" />)}
+    </button>)}
   </div>;
 }
