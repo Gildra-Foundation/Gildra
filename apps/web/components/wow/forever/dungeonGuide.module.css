@@ -222,3 +222,4 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   .bossBody:not(:has(.treasure h4)) { display: block; }
 }
 .scene > button { margin: 0 var(--atlas-space-3) var(--atlas-space-2) 0; }
+.pulls .routeBoss { flex-wrap: wrap; }
