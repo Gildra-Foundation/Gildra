@@ -1,6 +1,6 @@
 /* atlas:strict — a Forever dungeon page: map beside the route, bosses, dangerous enemies. */
 /* Keep the left edge clear from the trail down to the section tabs. */
-.heading { text-shadow: 0 2px 6px #050708, 0 1px 16px #030509; }
+.heading { text-shadow: 0 2px 6px var(--atlas-dungeon-title-shadow), 0 1px 16px var(--atlas-dungeon-night); }
 .heading h1 {
   max-inline-size: 23ch;
   color: color-mix(in srgb, var(--atlas-accent) 16%, white);
@@ -133,7 +133,7 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 
 .pulls > li {
   position: relative; padding: 17px; border-radius: 5px;
-  background: linear-gradient(120deg, var(--material-base), #0a0c11 75%);
+  background: linear-gradient(120deg, var(--material-base), var(--atlas-dungeon-guide-base) 75%);
 }
 .pulls > li::before {
   content: ""; position: absolute; inset: -6px; pointer-events: none;

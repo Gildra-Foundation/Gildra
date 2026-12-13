@@ -49,7 +49,7 @@
 .path polyline + polyline { stroke: var(--material-light, var(--atlas-accent)); stroke-width: 3; stroke-dasharray: 6 6; }
 .pin:is(:hover, :focus-visible) { z-index: 2; }
 .markers, .markers > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.markers line { stroke: #462509; stroke-width: 1.5; }
+.markers line { stroke: var(--atlas-dungeon-route-ink); stroke-width: 1.5; }
 .markers .pin { pointer-events: auto; }
 .atlas { --pull: var(--atlas-accent); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: var(--atlas-space-5); }
@@ -75,9 +75,9 @@
 .skill[data-match=true] { border-inline-start: 2px solid var(--pull); padding-left: var(--atlas-space-2); }
 .pin, .strip b {
   display: grid; place-items: center; flex: none; border-radius: 50%;
-  color: #fff6df; background: var(--pull-medallion) center / contain no-repeat;
-  font: bold 18px/1 Georgia, serif; font-variant-numeric: lining-nums tabular-nums;
-  text-shadow: 0 1px 2px #000; filter: drop-shadow(0 2px 2px #090706);
+  color: var(--atlas-dungeon-pin-text); background: var(--pull-medallion) center / contain no-repeat;
+  font: bold 18px/1 var(--atlas-font-dungeon-pin); font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 2px #000; filter: drop-shadow(0 2px 2px var(--atlas-dungeon-pin-shadow));
 }
 .pin {
   position: absolute; transform: translate(-50%, -50%);
@@ -87,20 +87,20 @@
 .pin span {
   position: absolute; top: calc(100% - 4px); display: grid; place-items: center;
   min-width: 23px; height: 17px; padding-inline: 3px; box-sizing: border-box;
-  background: linear-gradient(#242126, #09080a); border: 1px solid var(--metal);
+  background: linear-gradient(var(--atlas-dungeon-pin-top), var(--atlas-dungeon-pin-bottom)); border: 1px solid var(--metal);
   border-radius: 3px 3px 7px 7px; font: bold 12px/1 var(--atlas-font-ui);
 }
 .pin[aria-pressed=true] {
   z-index: 3; color: var(--atlas-accent-strong);
-  filter: drop-shadow(0 0 2px #070506) drop-shadow(0 0 4px var(--pull));
+  filter: drop-shadow(0 0 2px var(--atlas-dungeon-pin-glow-base)) drop-shadow(0 0 4px var(--pull));
 }
 .pin[aria-pressed=true]::before {
   content: ""; position: absolute; inset: -2px; border-radius: 50%;
-  border: 2px solid var(--atlas-accent-strong); box-shadow: 0 0 0 1px #0e0a09;
+  border: 2px solid var(--atlas-accent-strong); box-shadow: 0 0 0 1px var(--atlas-dungeon-pin-outline);
 }
-.pin[aria-pressed=true] span { background: var(--atlas-accent-strong); color: #100e12; border-color: #100e12; text-shadow: none; }
+.pin[aria-pressed=true] span { background: var(--atlas-accent-strong); color: var(--atlas-dungeon-pin-ink); border-color: var(--atlas-dungeon-pin-ink); text-shadow: none; }
 .markers[data-compact=true] .pin { font-size: 12px; }
-.markers[data-compact=true] .pin span { top: calc(100% - 3px); height: 12px; min-width: 16px; padding-inline: 1px; font-size: 9px; }
+.markers[data-compact=true] .pin span { top: calc(100% - 3px); height: 12px; min-width: 16px; padding-inline: 1px; font-size: var(--atlas-text-label); }
 .markers[data-compact=true] .pin span svg { width: 9px; height: 9px; }
 .strip b { width: 36px; height: 36px; font-size: 15px; }
 @media (max-width: 900px) {
@@ -119,7 +119,7 @@
 /* Smaller castings of the dungeon frame around the pull selector and combat details. */
 .strip button, .panel {
   position: relative; isolation: isolate; border: 0; border-radius: 5px;
-  background: linear-gradient(120deg, var(--material-base), color-mix(in srgb, var(--dungeon-shadow) 42%, #06080c) 75%);
+  background: linear-gradient(120deg, var(--material-base), color-mix(in srgb, var(--dungeon-shadow) 42%, var(--atlas-dungeon-pull-base)) 75%);
 }
 .strip button { padding: 6px 14px 6px 8px; gap: 6px; }
 .strip button::before, .panel::before {
@@ -214,17 +214,17 @@
 .layers { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 10px; }
 .layers button { cursor: pointer; color: var(--atlas-text); padding: 8px 12px; background: var(--atlas-bg); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); }
 .layers button:is(:hover,[aria-pressed=true]) { color: var(--atlas-accent-strong); border-color: var(--atlas-accent); background: var(--atlas-accent-wash); }
-.pin[data-danger=true]:not([data-cleared=true]) span { color: #ffce75; }
+.pin[data-danger=true]:not([data-cleared=true]) span { color: var(--atlas-dungeon-pin-warning); }
 @keyframes floorReveal {
   from { opacity: .42; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: no-preference) {
   :global(html:not([data-motion="reduced"])) .root [role="tabpanel"]:not([hidden]) {
-    animation: floorReveal 260ms var(--atlas-ease) backwards;
+    animation: floorReveal var(--atlas-dungeon-floor-duration) var(--atlas-ease) backwards;
   }
   :global(html:not([data-motion="reduced"])) .layers button {
-    transition: color 160ms, background-color 160ms, border-color 160ms;
+    transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast), border-color var(--atlas-duration-fast);
   }
 }
 .details h4 { flex-wrap: wrap; }

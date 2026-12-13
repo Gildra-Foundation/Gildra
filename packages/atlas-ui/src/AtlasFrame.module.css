@@ -256,14 +256,14 @@
 /* The full dungeon painting stays in the viewport as the player scrolls through the catalog or guide. */
 .frame[data-forever="dungeons"] .art { filter: var(--dungeon-art-filter, none); scale: none; }
 .frame[data-forever="dungeons"] .scene::after {
-  --night: color-mix(in srgb, var(--dungeon-shadow, var(--atlas-bg)) 55%, #020306);
+  --night: color-mix(in srgb, var(--dungeon-shadow, var(--atlas-bg)) 55%, var(--atlas-dungeon-scene-base));
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--night) 94%, transparent), color-mix(in srgb, var(--night) 72%, transparent) 33%, transparent 72%),
-    linear-gradient(180deg, #03050a45, transparent 31%, #03050965 65%, var(--night));
+    linear-gradient(180deg, var(--atlas-dungeon-scene-top), transparent 31%, var(--atlas-dungeon-scene-bottom) 65%, var(--night));
 }
 @media (max-width: 899px), (prefers-contrast: more) {
   .frame[data-forever="dungeons"] .scene::after {
-    background: linear-gradient(90deg, #030509db, #03050960), linear-gradient(transparent, var(--dungeon-shadow, var(--atlas-bg)));
+    background: linear-gradient(90deg, var(--atlas-dungeon-mobile-night), var(--atlas-dungeon-mobile-haze)), linear-gradient(transparent, var(--dungeon-shadow, var(--atlas-bg)));
   }
 }
 .frame[data-forever="dungeons"] .embers { display: none; }

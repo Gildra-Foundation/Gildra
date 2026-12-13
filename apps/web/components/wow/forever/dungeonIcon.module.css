@@ -11,7 +11,7 @@
   content: ""; position: absolute; inset: 0; pointer-events: none;
   border: solid transparent; border-width: 13px 17px;
   border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
-  filter: drop-shadow(0 1px 1px #0009);
+  filter: drop-shadow(0 1px 1px var(--atlas-dungeon-icon-shadow));
 }
 .frame[data-dungeon-icon="portrait"] { width: 36px; height: 36px; }
 .frame[data-dungeon-icon="portrait"]::after { border-width: 11px 14px; }

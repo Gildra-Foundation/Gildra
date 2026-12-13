@@ -5,10 +5,10 @@
 .modal {
   position: fixed; inset: 0; width: min(94vw, 880px); max-height: 92dvh; margin: auto;
   box-sizing: border-box; padding: clamp(12px, 2vw, 24px); color: var(--atlas-text);
-  background: linear-gradient(130deg,var(--dungeon-shadow),#080d14 80%); border: 1px solid var(--metal);
+  background: linear-gradient(130deg,var(--dungeon-shadow),var(--atlas-dungeon-entrance-base) 80%); border: 1px solid var(--metal);
   text-align: start; font: 500 15px/1.45 var(--atlas-font-body,sans-serif); overscroll-behavior: contain;
 }
-.modal::backdrop { background: #020409d9; }
+.modal::backdrop { background: var(--atlas-dungeon-backdrop); }
 .modal strong { margin-inline-end: auto; }
 .modal small { color: var(--atlas-text-muted); }
 .modal a { color: var(--metal); }
@@ -22,7 +22,7 @@
 .result ul { text-align: start; max-height: 24dvh; overflow: auto; }
 .result h2, .result p { margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .modal[open] { animation: reveal 280ms var(--atlas-ease); }
+  :global(html:not([data-motion="reduced"])) .modal[open] { animation: reveal var(--atlas-dungeon-modal-duration) var(--atlas-ease); }
 }
 @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
 .sync { font-size: 14px; margin-block: 8px; }
