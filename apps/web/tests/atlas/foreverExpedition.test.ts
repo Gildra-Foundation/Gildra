@@ -1,3 +1,6 @@
+import approaches from "../../components/wow/forever/dungeonApproaches.json";
+import stories from "../../components/wow/forever/dungeonStories.json";
+import intel from "../../components/wow/forever/dungeonIntel.json";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { allDungeons } from "../../components/wow/forever/instanceFacts.ts";
@@ -17,12 +20,15 @@ for (const { slug } of allDungeons) {
     assert.match(entry.url, /^https:\/\/azeroth\.wiki\/forever\/map\//);
     assert.ok(entry.quests.length);
     const order = (lang: "en" | "ru") => {
+      assert.ok(stories[slug as keyof typeof stories][lang]);
+      const area = approaches[slug as keyof typeof approaches];
+      assert.ok(area.zone[lang] && area.start[lang]);
+      for (const value of [area.x, area.y, entry.x, entry.y]) assert.ok(+value >= 0 && +value <= 100);
       assert.ok(entry.intro[lang] && entry.quests.every(q => q[lang]));
       const { stops } = pullModel(slug, guide, lang);
       guide.bosses.forEach((boss, i) => {
-        const step = guide.route?.find(r => r.bosses.includes(boss.name));
         const page = vignettes[boss.name as keyof typeof vignettes];
-        assert.ok(page?.[lang] || step?.description[lang] || stops.find(s => s.encounter === i + 1)?.notes[0], boss.name);
+        assert.ok(page?.[lang], boss.name);
       });
       return stops.map(({ encounter, floor, x, y }) => [encounter, floor, x, y]);
     };
@@ -33,3 +39,17 @@ for (const { slug } of allDungeons) {
     for (const item of loot) assert.match(names[String(item.id) as keyof typeof names] ?? item.name.ru, /[а-яё]/i);
   });
 }
+
+test("creature spell variants are unique per record and localized in both languages", () => {
+  for (const people of Object.values(intel)) {
+    for (const person of people) {
+      const ids = new Set<number>();
+      for (const spell of person.skills) {
+        assert.ok(!ids.has(spell.id), person.unit);
+        ids.add(spell.id);
+        assert.ok(spell.name.en && spell.name.ru);
+        if (spell.description) assert.ok(spell.description.en && spell.description.ru);
+      }
+    }
+  }
+});
