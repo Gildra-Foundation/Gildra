@@ -35,8 +35,8 @@ button.launch { flex: none; min-height: 32px; padding: 4px 8px; color: var(--met
 .host:active { cursor: grabbing; }
 .host > *, .host canvas { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; }
 .loading { position: absolute; inset: 0; display: flex; z-index: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
-.controls { display: grid; gap: 10px; padding: 12px; background: #060b12c9; border-top: 1px solid var(--material-line); }
-.row { justify-content: center; flex-wrap: wrap; }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; background: #060b12c9; border-top: 1px solid var(--material-line); }
+.row { min-width: 0; justify-content: center; flex-wrap: wrap; }
 .row select { max-width: 320px; min-width: 0; flex: 1; background-color: #111820; }
 @media (max-width: 600px) {
   .dialog:not([data-full=true]) { width: calc(100% - 12px); height: min(91dvh, 760px); }
@@ -80,5 +80,5 @@ button.launch { flex: none; min-height: 32px; padding: 4px 8px; color: var(--met
   .dialog { overflow-y: auto; overscroll-behavior: contain; }
   .shell { height: auto; min-height: 100%; }
   .stage { min-height: 380px; }
-  .row select { flex-basis: 65%; }
+  .row select { width: 0; max-width: 100%; flex-basis: 65%; }
 }
