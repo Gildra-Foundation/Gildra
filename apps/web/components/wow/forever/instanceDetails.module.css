@@ -26,3 +26,10 @@
 @media (hover: hover) and (pointer: fine) {
   .item:hover .itemName { text-decoration: underline; text-underline-offset: 3px; }
 }
+.tools, .choice { display: flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; }
+.tools { flex-wrap: wrap; align-items: end; margin-block: var(--atlas-space-4); }
+.tools > * { max-width: 100%; }
+.choice > :last-child { min-width: 0; }
+.choice .item { white-space: normal; overflow-wrap: anywhere; }
+.star { display: grid; place-items: center; width: 36px; height: 40px; flex: none; background: none; border: 0; color: var(--atlas-text-muted); cursor: pointer; }
+.star[aria-pressed=true], .star:hover, .rate { color: var(--metal); }

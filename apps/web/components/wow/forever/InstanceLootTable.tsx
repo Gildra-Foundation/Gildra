@@ -1,4 +1,10 @@
 "use client";
+import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
+import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
+import { Star } from "lucide-react";
+import { RecordTooltip } from "./library/RecordTooltip";
+import type { ForeverRecord } from "@/lib/forever/database/contract";
+import { useFavorites } from "./useDungeonSave";
 import { useState } from "react";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
@@ -11,21 +17,37 @@ import { instanceDetailCopy } from "./instanceDetailCopy";
 import { instanceName } from "./instanceLocalization";
 import { matchesSearch } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
-export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; external?: boolean };
+export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; external?: boolean;
+  record?: ForeverRecord; specs?: number[]; bis?: Record<string, string>; rate?: { percent: number; href: string } };
 /** A long list opens with its first rows; the rest is one press away. */
+// Indices correspond to the Forever simulator's equipment-rules.json specializations.
+const specs = [
+  ["Druid · Balance", "Друид · Баланс"], ["Priest · Shadow", "Жрец · Тьма"], ["Warrior · Damage", "Воин · Урон"],
+  ["Shaman · Elemental", "Шаман · Стихии"], ["Shaman · Enhancement", "Шаман · Совершенствование"],
+  ["Druid · Bear", "Друид · Медведь"], ["Druid · Cat", "Друид · Кошка"], ["Priest · Healing", "Жрец · Исцеление"],
+  ["Paladin · Holy", "Паладин · Свет"], ["Hunter", "Охотник"], ["Mage", "Маг"], ["Paladin · Protection", "Паладин · Защита"],
+  ["Warrior · Protection", "Воин · Защита"], ["Druid · Restoration", "Друид · Исцеление"],
+  ["Shaman · Restoration", "Шаман · Исцеление"], ["Paladin · Retribution", "Паладин · Воздаяние"],
+  ["Rogue", "Разбойник"], ["Warlock", "Чернокнижник"],
+];
 const FIRST_ROWS = 12;
 const iconFrame = foreverIconFrame(40);
-export function InstanceLootTable({ items, lang }: { items: LootItem[]; lang: Lang }) {
+export function InstanceLootTable({ slug, items, lang }: { slug: string; items: LootItem[]; lang: Lang }) {
   const [query, setQuery] = useState("");
   const [slot, setSlot] = useState("");
   const [boss, setBoss] = useState("");
   const [level, setLevel] = useState("");
   const [all, setAll] = useState(false);
+  const [favorites, save] = useFavorites();
+  const [onlyStars, stars] = useState(false);
+  const [spec, setSpec] = useState("");
+  const ru = lang === "ru";
   if (!items?.length) return null;
   const t = instanceDetailCopy[lang];
-  const filtered = Boolean(query || slot || boss || level);
-  const reset = () => { setQuery(""); setSlot(""); setBoss(""); setLevel(""); };
-  const rows = items.filter(row => matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || row.boss === boss) && (!level || row.level <= Number(level)));
+  const filtered = Boolean(onlyStars || spec || query || slot || boss || level);
+  const reset = () => { stars(false); setSpec(""); setQuery(""); setSlot(""); setBoss(""); setLevel(""); };
+  const rows = items.filter(row => (!onlyStars || favorites.includes(row.id)) &&
+    (!spec || row.specs?.includes(Number(spec))) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || row.boss === boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   const enemies = [...new Set(items.map(row => row.boss).filter(Boolean))];
@@ -36,15 +58,32 @@ export function InstanceLootTable({ items, lang }: { items: LootItem[]; lang: La
       <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => setBoss(e.target.value)} options={[{ value: "", label: t.allEnemies }, ...enemies.map(value => ({ value, label: instanceName(value, lang) }))]} />
       <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
     </ForeverFilters>
+    <div className={styles.tools}>
+      <ForeverSelect id="loot-spec" label={ru ? "Класс и специализация" : "Class and specialization"} value={spec} onChange={e => setSpec(e.target.value)}
+        options={[{ value: "", label: ru ? "Все классы" : "All classes" }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />
+      <AtlasButton size="sm" aria-pressed={onlyStars} onClick={() => stars(!onlyStars)} icon={<Star fill={onlyStars ? "currentColor" : "none"} />}>{ru ? "Избранное" : "Favorites"}</AtlasButton>
+      <AtlasLinkButton size="sm" prefetch={false} href={`${ru ? "/ru" : ""}/wow/forever/auction?dungeon=${slug}`}>{ru ? "Сравнить в симуляторе" : "Compare in simulator"}</AtlasLinkButton>
+    </div>
     {rows.length ? <>
       <AtlasTable className={styles.loot} label={t.loot} rows={shown} rowKey={row => `${row.id}-${row.boss}`} columns={[
-        { key: "item", header: t.item, rowHeader: true, cell: row => <a className={styles.item} href={row.url} {...(row.external ? { target: "_blank", rel: "noreferrer" } : {})}>
+        { key: "item", header: t.item, rowHeader: true, cell: row => <div className={styles.choice}>
+          <button type="button" className={styles.star} aria-pressed={favorites.includes(row.id)}
+            aria-label={(ru ? "Избранное · " : "Favorite · ") + row.name[lang]}
+            onClick={() => save(favorites.includes(row.id) ? favorites.filter(id => id !== row.id) : [...favorites, row.id])}>
+            <Star size={18} fill={favorites.includes(row.id) ? "currentColor" : "none"} />
+          </button>
+          <AtlasTooltip content={row.record ? <RecordTooltip record={row.record} lang={lang} /> :
+            <span>{row.name[lang]} · {ru ? "Уровень предмета" : "Item level"} {row.itemLevel}</span>}>
+          <a className={styles.item} href={row.url} {...(row.external ? { target: "_blank", rel: "noreferrer" } : {})}>
           <span className={foreverPanelStyles.iconFrame} style={iconFrame}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={row.icon} alt="" width={40} height={40} loading="lazy" />
           </span>
-          <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}{lang === "ru" && row.name.ru !== row.name.en && <span className={styles.alias} lang="en">{row.name.en}</span>}</span>
-        </a> },
+          <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}{Object.entries(row.bis ?? {}).filter(([i]) => !spec || spec === i).map(([i, label]) =>
+            <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
+        </a></AtlasTooltip></div> },
+        { key: "rate", header: ru ? "Частота" : "Drop rate", cell: row => row.rate ?
+          <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{Number(row.rate.percent.toFixed(2))}%</a> : "—" },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => instanceName(row.boss, lang) || "—" },
