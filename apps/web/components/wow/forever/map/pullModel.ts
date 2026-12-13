@@ -7,7 +7,7 @@ import { unitImage, abilityImage } from "../dungeonMedia";
 import routes from "./routes.json";
 import classic from "./classicGroups.json";
 
-type Unit = { label: string; portrait: string; count: number; skills: {
+type Unit = { name: string; label: string; portrait: string; count: number; skills: {
   icons: string[]; label: string; advice: string; roles: string[];
 }[] };
 type Point = { x: number; y: number; floor: number };
@@ -56,7 +56,7 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     for (const skill of extraSkills[name] ?? []) {
       skills.push({ icons: [skill.icon], label: instanceName(skill.name, lang), advice: skill[lang], roles: [] });
     }
-    return { label: boss ? bossName(boss, lang) : instanceName(name, lang), portrait: boss?.portrait || enemy?.portrait || unitImage(name), count: Number(raw.match(/^(\d+) × /)?.[1] ?? 1), skills };
+    return { name, label: boss ? bossName(boss, lang) : instanceName(name, lang), portrait: boss?.portrait || enemy?.portrait || unitImage(name), count: Number(raw.match(/^(\d+) × /)?.[1] ?? 1), skills };
   }
 
   const stops: Stop[] = [];
