@@ -37,8 +37,8 @@ function Elapsed({ start, end }: { start: number; end?: number }) {
   return <span><Timer size={15} /> {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>;
 }
 
-type Props = { title: string; bosses: number; loot: { id: number; name: string }[]; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
-export function RunControls({ title, bosses, loot, slug, ru, total, index, next, expanded, expand }: Props) {
+type Props = { visible: number[]; title: string; bosses: number; loot: { id: number; name: string }[]; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
+export function RunControls({ visible, title, bosses, loot, slug, ru, total, index, next, expanded, expand }: Props) {
   const [run, save] = useRun(slug);
   const summary = useRef<HTMLDialogElement>(null);
   const [collected] = useCollected(slug);
@@ -51,9 +51,8 @@ export function RunControls({ title, bosses, loot, slug, ru, total, index, next,
     save({ started: run.started ?? now, done: updated, finished: updated.length === total ? now : undefined });
     if (updated.length === total) summary.current?.showModal();
     if (!marked && updated.length < total) {
-      let i = (index + 1) % total;
-      while (updated.includes(i)) i = (i + 1) % total;
-      next(i);
+      const remaining = visible.filter(i => !updated.includes(i));
+      if (remaining.length) next(remaining.find(i => i > index) ?? remaining[0]);
     }
   }
   const screen = expanded ? (ru ? "Свернуть" : "Exit full screen") : (ru ? "На весь экран" : "Full screen");
@@ -79,7 +78,7 @@ export function RunControls({ title, bosses, loot, slug, ru, total, index, next,
       {marked ? (ru ? "Снять отметку" : "Undo clear") : (ru ? "Пул пройден" : "Clear pull")}
     </AtlasButton>
     {run.started && <AtlasButton size="sm" variant="ghost" aria-label={ru ? "Сбросить" : "Reset run"} title={ru ? "Сбросить" : "Reset run"} onClick={() => {
-      if (window.confirm(ru ? "Сбросить таймер и все отметки этого подземелья?" : "Reset this dungeon’s timer and cleared pulls?")) { save({ done: [] }); next(0); }
+      if (window.confirm(ru ? "Сбросить таймер и все отметки этого подземелья?" : "Reset this dungeon’s timer and cleared pulls?")) { save({ done: [] }); next(visible[0]); }
     }}><RotateCcw size={16} /></AtlasButton>}
     <AtlasButton size="sm" aria-label={screen} title={screen} onClick={expand}>{expanded ? <Minimize2 /> : <Maximize2 />}</AtlasButton>
   </div>;

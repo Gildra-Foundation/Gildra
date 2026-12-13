@@ -37,9 +37,9 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
   const requested = explicit?.floor ?? location.mapFloor ?? location.floor;
   const floor = requested && maps[requested - 1] ? requested : stops[0]?.floor ?? 1;
   const active = explicit && visible.includes(stops.indexOf(explicit)) ? explicit : stops.find((s, i) => s.floor === floor && visible.includes(i));
-  const previous = visible.filter(i => i < stops.indexOf(active!)).at(-1);
-  const following = visible.find(i => i > stops.indexOf(active!));
   const index = active ? stops.indexOf(active) : -1;
+  const previous = visible.filter(i => i < index).at(-1);
+  const following = visible.find(i => i > index);
   const strip = useRef<HTMLElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [run] = useRun(slug);
@@ -84,7 +84,7 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
     const row = strip.current;
     const item = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (row && item) row.scrollTo({ left: item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2, behavior: lessMotion() ? "instant" : "smooth" });
-  }, [index]);
+  }, [index, layer]);
   useEffect(() => {
     if (window.location.hash.match(/^#(pull-|map-floor-)\d+$/)) root.current?.scrollIntoView({ block: "start" });
   }, []);
@@ -131,7 +131,9 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
   const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
   return <div ref={root} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}
     aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
-    <RunControls title={name} bosses={stops.filter(s => s.kind === "boss").length} loot={loot} slug={slug} ru={lang === "ru"} total={stops.length} index={index} next={i => select(visible.find(v => v >= i && !run.done.includes(v) && v !== index) ?? visible.find(v => !run.done.includes(v) && v !== index) ?? visible[0])} expanded={expanded} expand={() => setExpanded(!expanded)} />
+    <RunControls title={name} bosses={stops.filter(s => s.kind === "boss").length} loot={loot}
+      slug={slug} ru={lang === "ru"} total={stops.length} index={index} visible={visible}
+      next={select} expanded={expanded} expand={() => setExpanded(!expanded)} />
     <DungeonSync key={slug} slug={slug} ru={lang === "ru"} total={stops.length} />
     <div className={styles.layers}>
       {(Object.keys(layers) as Layer[]).map(key => {
