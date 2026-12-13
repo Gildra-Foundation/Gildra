@@ -21,6 +21,7 @@
 }
 .crest { position: absolute; left: 46%; top: var(--crest-top); width: 8%; aspect-ratio: 1; background: var(--dungeon-crest) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); }
 .viewport {
+  outline: 1px solid var(--metal); outline-offset: -1px;
   position: absolute; inset: var(--dungeon-window);
   overflow: auto; scrollbar-width: none; border-radius: 1%;
   background: var(--atlas-surface-sunken); overscroll-behavior: contain; scroll-behavior: auto; cursor: grab;
