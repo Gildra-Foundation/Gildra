@@ -226,3 +226,4 @@
     transition: color 160ms, background-color 160ms, border-color 160ms;
   }
 }
+.details h4 { flex-wrap: wrap; }
