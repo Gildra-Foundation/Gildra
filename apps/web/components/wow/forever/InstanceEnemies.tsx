@@ -1,3 +1,4 @@
+import { DungeonPortrait } from "./DungeonPortrait";
 import { abilityImage, unitImage } from "./dungeonMedia";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverPanel, foreverIconFrame, foreverPanelStyles } from "./shared";
@@ -11,8 +12,7 @@ export function InstanceEnemies({ enemies, lang }: { enemies: readonly InstanceE
   return <ForeverPanel>
     <ul className={styles.enemies}>{enemies.map(enemy => <li key={enemy.name}>
       <span className={`${foreverPanelStyles.iconFrame} ${styles.portrait}`} style={frame}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={enemy.portrait || unitImage(enemy.name)} width={56} height={56} alt="" loading="lazy" />
+        <DungeonPortrait src={enemy.portrait || unitImage(enemy.name)} size={56} shape="framed" />
       </span>
       <div>
         <h3 className={styles.enemyName}>{enemy.name}</h3>

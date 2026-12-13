@@ -1,4 +1,5 @@
 "use client";
+import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useState } from "react";
 import { ChevronDown, Skull } from "lucide-react";
 import { WOW_UI_TEXTURES } from "@/lib/games/wow/assets";
@@ -49,8 +50,7 @@ export function DungeonEncounters({ bosses, lang }: { bosses: Boss[]; lang: Lang
         const open = Boolean(boss.mechanics?.length || boss.preparation?.length);
         const head = <>
           <span className={`${foreverPanelStyles.iconFrame} ${styles.portrait}`} style={portraitFrame}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {boss.portrait ? <img src={boss.portrait} width={56} height={56} alt="" loading="lazy" /> : <Skull aria-hidden="true" />}
+            {boss.portrait ? <DungeonPortrait src={boss.portrait} size={56} shape="framed" /> : <Skull aria-hidden="true" />}
           </span>
           <span className={styles.bossHead}>
             <span className={styles.bossName}><span className={styles.bossOrder}>{index + 1}</span>{bossName(boss, lang)}</span>

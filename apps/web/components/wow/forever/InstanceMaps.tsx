@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local game portraits and spell icons. */
+import { DungeonPortrait } from "./DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route } from "lucide-react";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
@@ -74,7 +75,7 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
     <nav ref={strip} className={styles.strip} aria-label={c.pulls} data-pull-strip>
       {stops.map((stop, i) => <button key={i} type="button" data-pull-choice={i}
         aria-pressed={i === index} title={label(stop)} onClick={() => select(i)}>
-        <b>{i + 1}</b><img src={stop.units[0].portrait} alt="" width={28} height={28} />
+        <b>{i + 1}</b><DungeonPortrait src={stop.units[0].portrait} size={28} shape="square" />
         <span>{stop.units[0].label}</span>
       </button>)}
     </nav>
@@ -97,7 +98,7 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
           <small>{t[active.kind]}</small>
           {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map(unit => <section key={unit.label}>
-            <h4><img src={unit.portrait} alt="" width={48} height={48} />{unit.count > 1 && `${unit.count} × `}{unit.label}</h4>
+            <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}</h4>
             {unit.skills.slice().sort((a,b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role))).map(skill =>
               <div key={skill.label} className={styles.skill} data-match={skill.roles.includes(role)}>
                 <strong>{skill.icons.map((icon, i) => <img key={i} src={icon} width={29} height={29} alt="" />)}{skill.label}</strong>
