@@ -1,6 +1,5 @@
 import { StartRun } from "./RunControls";
-import { MapPin } from "lucide-react";
-import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
+import { EntranceMap } from "./EntranceMap";
 import { AtlasStats } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverHero } from "./shared";
@@ -26,7 +25,7 @@ export function InstanceHeading({ lang, dungeon, floors }: { floors: number[]; l
       ]} />
       <div className={styles.links}>
         <StartRun floors={floors} slug={dungeon.slug} ru={ru} />
-        <AtlasLinkButton external icon={<MapPin />} href={entry.url}>{ru ? "Вход на карте" : "View entrance"} · {entry.x}, {entry.y}</AtlasLinkButton>
+        <EntranceMap slug={dungeon.slug} lang={lang} />
       </div>
     </div>} />;
 }

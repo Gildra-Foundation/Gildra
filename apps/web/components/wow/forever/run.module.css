@@ -2,3 +2,17 @@
 .track { display: flex; align-items: center; flex: 1 1 15rem; flex-wrap: wrap; gap: var(--atlas-space-2); margin-inline-end: auto; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
 .track span { display: inline-flex; gap: var(--atlas-space-1); align-items: center; color: var(--material-light); }
 .track progress { width: 100%; max-width: 24rem; flex: 1 1 6rem; height: 7px; accent-color: var(--atlas-accent); }
+.modal {
+  position: fixed; inset: 0; width: min(94vw, 880px); max-height: 92dvh; margin: auto;
+  box-sizing: border-box; padding: clamp(12px, 2vw, 24px); color: var(--atlas-text);
+  background: linear-gradient(130deg,var(--dungeon-shadow),#080d14 80%); border: 1px solid var(--metal);
+  text-align: start; font: 500 15px/1.45 var(--atlas-font-body,sans-serif); overscroll-behavior: contain;
+}
+.modal::backdrop { background: #020409d9; }
+.modal strong { margin-inline-end: auto; }
+.modal small { color: var(--atlas-text-muted); }
+.modal a { color: var(--metal); }
+.viewport { overflow: auto; max-height: 58dvh; }
+.zone { position: relative; display: grid; grid-template-columns: repeat(4,25.549%); grid-template-rows: repeat(3,38.323%); aspect-ratio: 3/2; overflow: hidden; }
+.zone img { width: 100%; height: 100%; display: block; }
+.zone svg { position: absolute; inset: 0; width: 100%; height: 100%; }
