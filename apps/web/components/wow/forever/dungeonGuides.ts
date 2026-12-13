@@ -28,7 +28,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "preparation": [
           {
             "en": "Clear the patrol path before pulling Witherfang and its two escorts. Focus the boss first.",
-            "ru": "Зачистите путь патруля перед пулом Witherfang с двумя спутниками. Сначала убейте босса."
+            "ru": "Зачистите путь патруля перед пулом Сухожвала с двумя спутниками. Сначала убейте босса."
           }
         ],
         "mechanics": [
@@ -60,7 +60,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "preparation": [
           {
             "en": "Use the chimney in the house southwest of Lordamere Overlook to start this optional encounter. Five waves precede Viktor; conserve mana and let the tank pick him up.",
-            "ru": "Для этого необязательного боя активируйте дымоход в доме к юго-западу от Lordamere Overlook. Перед Виктором идут пять волн; берегите ману и дайте танку забрать босса."
+            "ru": "Для этого необязательного боя активируйте дымоход в доме к юго-западу от Лордамерской заставы. Перед Виктором идут пять волн; берегите ману и дайте танку забрать босса."
           }
         ],
         "mechanics": [
@@ -79,7 +79,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "preparation": [
           {
             "en": "The statue in Market Square starts three waves before the boss appears.",
-            "ru": "Статуя на Market Square запускает три волны перед появлением босса."
+            "ru": "Статуя на Рыночной площади запускает три волны перед появлением босса."
           }
         ],
         "mechanics": [
@@ -87,7 +87,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Life Drain",
             "response": {
               "en": "Stun the boss as Life Drain starts to stop it draining the tank.",
-              "ru": "Оглушайте босса в начале Life Drain, чтобы остановить вытягивание жизни из танка."
+              "ru": "Оглушайте босса в начале «Похищения жизни», чтобы остановить вытягивание жизни из танка."
             }
           }
         ]
@@ -150,7 +150,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "ability": "Melee",
         "response": {
           "en": "Kill Ragged Ghoul first. Pull one group back at a time to avoid the nearby packs.",
-          "ru": "Первым убивайте Ragged Ghoul. Отводите по одной группе, чтобы не привлечь соседние."
+          "ru": "Первым убивайте оборванного вурдалака. Отводите по одной группе, чтобы не привлечь соседние."
         }
       },
       {
@@ -186,7 +186,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Dust Storm · Tendon Rip",
             "response": {
               "en": "Keep ranged players outside the dust cloud. The tank is slowed by Tendon Rip.",
-              "ru": "Дальним бойцам держаться вне пыльного облака. Tendon Rip замедляет танка."
+              "ru": "Дальним бойцам держаться вне пыльного облака. «Разрыв сухожилия» замедляет танка."
             }
           }
         ]
@@ -199,7 +199,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "icon": "/images/wow/forever/icons/132111.webp",
             "response": {
               "en": "Clear the nearby bushes first. Control the two Thicket Hunters; save defensive cooldowns for the final enrage.",
-              "ru": "Сначала зачистите кусты рядом. Контролируйте двух Thicket Hunters; оставьте защитные способности на финальное исступление."
+              "ru": "Сначала зачистите кусты рядом. Контролируйте двух охотников из чащи; оставьте защитные способности на финальное исступление."
             }
           }
         ]
@@ -224,7 +224,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Thunderclap · Knockback",
             "response": {
               "en": "Use the Archival Panel to activate the guardian. Keep the tank clear of additional enemies.",
-              "ru": "Активируйте стража через Archival Panel. Выберите для танка место, где отбрасывание не привлечёт новых врагов."
+              "ru": "Активируйте стража через архивную панель. Выберите для танка место, где отбрасывание не привлечёт новых врагов."
             }
           }
         ]
@@ -250,7 +250,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "ability": "Infected Wound",
         "response": {
           "en": "Remove the healing reduction; control or kill the escorts before Shadetooth.",
-          "ru": "Снимайте эффект снижения лечения; контролируйте или убейте свиту перед Shadetooth."
+          "ru": "Снимайте эффект снижения лечения; контролируйте или убейте свиту перед Тенезубом."
         }
       }
     ]
@@ -259,11 +259,11 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "preparation": [
       {
         "en": "Complete the attunement before entering. Alliance: An Alarming Request from Emissary Jacques in Southshore. Horde: Key to the City and Prison Break-In from Magus Wordeen Voidglare in Tarren Mill.",
-        "ru": "Перед входом выполните цепочку допуска. Альянс: An Alarming Request у Emissary Jacques в Южнобережье. Орда: Key to the City и Prison Break-In у Magus Wordeen Voidglare в Мельнице Таррен."
+        "ru": "Перед входом выполните цепочку допуска. Альянс: «Тревожная просьба» у эмиссара Жака в Южнобережье. Орда: «Ключ от города» и «Проникновение в тюрьму» у мага Вордина Пустовзора в Мельнице Таррен."
       },
       {
         "en": "To summon Lyn, take the Black Tome upstairs in Arugal’s room in Shadowfang Keep. Use Ambermill’s Leyline Focus in the town hall to make the Tome of Dalaran. In Dalaran, pass Atrexis and enter the side chamber before the ramp to the streets; use the tome at its summoning circle.",
-        "ru": "Для призыва Lyn возьмите Black Tome наверху комнаты Аругала в Крепости Темного Клыка. Превратите его в Tome of Dalaran у Leyline Focus в ратуше Янтарной Мельницы. В Даларане после Atrexis зайдите в боковую комнату перед подъёмом на улицы и используйте том у круга призыва."
+        "ru": "Для призыва Лин возьмите чёрный фолиант наверху комнаты Аругала в Крепости Темного Клыка. Превратите его в фолиант Даларана у средоточия силовых линий в ратуше Янтарной Мельницы. В Даларане после Атрексиса зайдите в боковую комнату перед подъёмом на улицы и используйте том у круга призыва."
       }
     ],
     "entrance": {
@@ -329,7 +329,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "icon": "/images/wow/forever/icons/136116.webp",
             "response": {
               "en": "Dispel the transformation; kill the two Mana Phantoms first.",
-              "ru": "Рассеивайте превращение; сначала убейте двух Mana Phantoms."
+              "ru": "Рассеивайте превращение; сначала убейте двух фантомов маны."
             }
           },
           {
@@ -384,7 +384,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Drain Vitality",
             "response": {
               "en": "Heal the tank’s persistent damage alongside Debilitate’s group damage.",
-              "ru": "Лечите периодический урон танку и групповой урон Debilitate."
+              "ru": "Лечите периодический урон танку и групповой урон «Изнурения»."
             },
             "audience": {
               "en": "Healer",
@@ -540,7 +540,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Harpoon · Cleave",
             "response": {
               "en": "Control the two Brinescale Priestesses. Face the boss away from the party after a pull.",
-              "ru": "Контролируйте двух Brinescale Priestesses. После притягивания отворачивайте босса от группы."
+              "ru": "Контролируйте двух жриц Соленой Чешуи. После притягивания отворачивайте босса от группы."
             }
           }
         ]
@@ -564,7 +564,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Stun",
             "response": {
               "en": "Control or kill the stunning Guardians while continuing damage on Deathless Marrow, who summons them.",
-              "ru": "Контролируйте или убивайте оглушающих стражей, продолжая наносить урон призывающему их Deathless Marrow."
+              "ru": "Контролируйте или убивайте оглушающих стражей, продолжая наносить урон призывающему их Бессмертному Костяку."
             }
           }
         ]
@@ -574,7 +574,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "preparation": [
           {
             "en": "The optional underwater encounter starts after all Undying Offerings die. Restore resources and refresh underwater breathing before the last one.",
-            "ru": "Необязательный подводный бой начинается после гибели всех Undying Offerings. Перед последним восстановите ресурсы и обновите подводное дыхание."
+            "ru": "Необязательный подводный бой начинается после гибели всех неумирающих жертв. Перед последним восстановите ресурсы и обновите подводное дыхание."
           }
         ],
         "mechanics": [
@@ -582,7 +582,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Waterbolt",
             "response": {
               "en": "Heal the tank through Waterbolt.",
-              "ru": "Поддерживайте здоровье танка под Waterbolt."
+              "ru": "Поддерживайте здоровье танка под «Водяной стрелой»."
             },
             "roles": [
               "healer"
@@ -605,7 +605,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Drench · Deluge",
             "response": {
               "en": "Heal the tank through Drench and the party during Deluge.",
-              "ru": "Восполняйте урон Drench танку, а во время Deluge — всей группе."
+              "ru": "Восполняйте урон «Промокания» танку, а во время «Потопа» — всей группе."
             },
             "roles": [
               "healer"
@@ -727,7 +727,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "name": "Command: Kill",
             "response": {
               "en": "Snarlfang and Terrorhowl accompany Ashka. Watch for the command targeting a party member.",
-              "ru": "Ashka сопровождают Snarlfang и Terrorhowl. Следите за командой атаковать участника группы."
+              "ru": "Ашку сопровождают Рыкоклык и Жуткий Вой. Следите за командой атаковать участника группы."
             }
           }
         ]
@@ -776,7 +776,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "preparation": [
       {
         "en": "Defeat Overseer Wrex and loot his keyring before descending: it opens the lower floor.",
-        "ru": "Перед спуском победите Overseer Wrex и заберите связку ключей: она открывает нижний этаж."
+        "ru": "Перед спуском победите надзирателя Рекса и заберите связку ключей: она открывает нижний этаж."
       }
     ],
     "entrance": {
@@ -892,11 +892,11 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "preparation": [
       {
         "en": "For Claws That Rend, Tusks that Gore, visit both Withermaw and Bonesnout the Unbroken: the quest needs drops from two separate branches.",
-        "ru": "Для Claws That Rend, Tusks that Gore нужны предметы с Withermaw и Bonesnout the Unbroken. Пройдите обе ветки подземелья."
+        "ru": "Для задания «Рвущие когти, пронзающие клыки» нужны предметы с Гнилопасти и Костерыла Несломленного. Пройдите обе ветки подземелья."
       },
       {
         "en": "Moontouched Wanderer is a rare encounter; it does not appear in every run.",
-        "ru": "Moontouched Wanderer — редкий противник, который появляется не в каждом прохождении."
+        "ru": "Лунный скиталец — редкий противник, который появляется не в каждом прохождении."
       }
     ],
     "map": "/images/wow/forever/blackmaw-hold/1.jpg",
@@ -909,7 +909,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "icon": "/images/wow/forever/icons/236553.webp",
             "response": {
               "en": "Summons Flesh Maggots repeatedly. Collect the adds and kill them before they overwhelm the party.",
-              "ru": "Регулярно призывает Flesh Maggots. Собирайте и убивайте их, пока они не заполонили группу."
+              "ru": "Регулярно призывает личинок-плотоядов. Собирайте и убивайте их, пока они не заполонили группу."
             }
           }
         ]
@@ -937,7 +937,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
             "icon": "/images/wow/forever/icons/237180.webp",
             "response": {
               "en": "Satyr rituals stack damage reduction on Bonesnout. Deal with the ritualists before committing damage cooldowns to the boss.",
-              "ru": "Ритуалы сатиров накапливают снижение урона по Bonesnout. Разберитесь с ритуалистами, прежде чем тратить атакующие способности на босса."
+              "ru": "Ритуалы сатиров накапливают снижение урона по Костерылу. Разберитесь с ритуалистами, прежде чем тратить атакующие способности на босса."
             }
           }
         ]
