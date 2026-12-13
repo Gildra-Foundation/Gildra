@@ -1,6 +1,7 @@
 import { classicFrameStyle } from "./map/classicFrame";
 import type { ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { ForeverPanel } from "./shared/ForeverPanel";
 import { instanceArt } from "./instanceArt";
@@ -38,7 +39,7 @@ export function InstanceCard({ art, title, alias, href, location, facts, tag, co
     </div>
     <div className={styles.body}>
       {location && <p className={styles.location}><MapPin aria-hidden="true" /><span>{location}</span></p>}
-      <h3 className={styles.title}>{href ? <a href={href}>{title}</a> : title}</h3>
+      <h3 className={styles.title}>{href ? <Link href={href} prefetch={false}>{title}</Link> : title}</h3>
       {alias && <p className={styles.alias} lang="en">{alias}</p>}
       <p className={styles.facts}>
         {facts.map((fact, index) => <span key={index}>{fact}</span>)}
