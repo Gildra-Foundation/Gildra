@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local game portraits and spell icons. */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route } from "lucide-react";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
@@ -14,8 +14,6 @@ import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import styles from "./map/map.module.css";
 
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
-const palette = ["#ffcf78", "#71dfd6", "#c5a1ff", "#ff947b", "#9edd84", "#8dbfff"];
-const accent = (i: number) => ({ "--pull": palette[i % palette.length] } as CSSProperties);
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
 export function InstanceMaps({ maps, stops, lang, name, credit }: {
@@ -74,7 +72,7 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
   const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
   return <div ref={root} className={styles.atlas} data-instance-map data-floor={floor}>
     <nav ref={strip} className={styles.strip} aria-label={c.pulls} data-pull-strip>
-      {stops.map((stop, i) => <button key={i} type="button" style={accent(i)} data-pull-choice={i}
+      {stops.map((stop, i) => <button key={i} type="button" data-pull-choice={i}
         aria-pressed={i === index} title={label(stop)} onClick={() => select(i)}>
         <b>{i + 1}</b><img src={stop.units[0].portrait} alt="" width={28} height={28} />
         <span>{stop.units[0].label}</span>
@@ -87,7 +85,7 @@ export function InstanceMaps({ maps, stops, lang, name, credit }: {
           tabs={maps.map((map, i) => ({ id: String(i + 1), label: floorName(map, i), content: content(map, i) }))} />}
         {credit && <small><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></small>}
       </div>
-      <aside className={styles.panel} data-testid="pull-selected-panel" style={accent(Math.max(0, index))}>
+      <aside className={styles.panel} data-testid="pull-selected-panel">
         <header className={styles.head}>
           <h3 aria-live="polite">{active ? `${t.pull} ${index + 1} / ${stops.length}` : floorName(maps[floor - 1], floor - 1)}</h3>
           <button type="button" disabled={index <= 0} onClick={() => select(index - 1)} aria-label={t.prev}><ChevronLeft /></button>
