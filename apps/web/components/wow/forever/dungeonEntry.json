@@ -23,7 +23,8 @@
     "intro": {
       "en": "Under Orgrimmar, the Searing Blade gathers on narrow ledges above the lava.",
       "ru": "Под Оргриммаром, на узких уступах над лавой, собираются сектанты Пламенеющего Клинка."
-    }
+    },
+    "time": ""
   },
   "the-deadmines": {
     "x": "42.5",
@@ -49,7 +50,8 @@
     "intro": {
       "en": "A trail through Westfall’s abandoned mines leads to a ship hidden by the Defias Brotherhood.",
       "ru": "В заброшенных шахтах Западного Края Братство Справедливости прячет целый корабль."
-    }
+    },
+    "time": "20–30"
   },
   "wailing-caverns": {
     "x": "46.0",
@@ -75,7 +77,8 @@
     "intro": {
       "en": "Beyond the oasis, the dream of Naralex is twisting the creatures of the Barrens.",
       "ru": "Под оазисом сон Наралекса меняет облик обитателей Степей."
-    }
+    },
+    "time": "30–40"
   },
   "shadowfang-keep": {
     "x": "44.7",
@@ -101,7 +104,8 @@
     "intro": {
       "en": "Above Pyrewood Village, Arugal’s worgen prowl the halls of a fallen keep.",
       "ru": "Над деревней Погребальных Костров возвышается крепость, по залам которой рыщут воргены Аругала."
-    }
+    },
+    "time": "20–30"
   },
   "blackfathom-deeps": {
     "x": "14.5",
@@ -127,7 +131,8 @@
     "intro": {
       "en": "The Twilight’s Hammer tends its braziers among the drowned ruins of an elven temple.",
       "ru": "Среди затопленных руин эльфийского храма пылают жаровни Сумеречного Молота."
-    }
+    },
+    "time": "25–35"
   },
   "the-stockade": {
     "x": "50.4",
@@ -153,7 +158,8 @@
     "intro": {
       "en": "A prison uprising has put the cell blocks beneath Stormwind in the hands of the inmates.",
       "ru": "После бунта тюремные коридоры под Штормградом захватили заключенные."
-    }
+    },
+    "time": "15–25"
   },
   "gnomeregan": {
     "x": "24.3",
@@ -179,7 +185,8 @@
     "intro": {
       "en": "The machines of the irradiated gnomish capital still obey Thermaplugg.",
       "ru": "Механизмы облученной столицы гномов по-прежнему исполняют приказы Термоштепселя."
-    }
+    },
+    "time": ""
   },
   "razorfen-kraul": {
     "x": "42.3",
@@ -205,7 +212,8 @@
     "intro": {
       "en": "Thorn walls hide the quilboar warrens and the path to Charlga Razorflank.",
       "ru": "За стенами колючего терновника скрываются норы свинобразов и тропа к Чарлге Остробок."
-    }
+    },
+    "time": "20–30"
   },
   "scarlet-monastery": {
     "x": "85.1",
@@ -231,7 +239,8 @@
     "intro": {
       "en": "The Scarlet Crusade trains its champions between the library and the cathedral.",
       "ru": "Между библиотекой и собором Алый орден готовит своих лучших бойцов."
-    }
+    },
+    "time": ""
   },
   "uldaman": {
     "x": "44.3",
@@ -257,7 +266,8 @@
     "intro": {
       "en": "Beneath the dig site, the watchers of the titans still guard the secrets of the dwarves.",
       "ru": "Под раскопками хранители титанов до сих пор оберегают тайны происхождения дворфов."
-    }
+    },
+    "time": "40–50"
   },
   "razorfen-downs": {
     "x": "50.9",
@@ -283,7 +293,8 @@
     "intro": {
       "en": "The Scourge has taken root in the burial grounds of the quilboar.",
       "ru": "Плеть пустила корни в древних погребальных курганах свинобразов."
-    }
+    },
+    "time": "20–30"
   },
   "zul-farrak": {
     "x": "38.7",
@@ -309,7 +320,8 @@
     "intro": {
       "en": "The Sandfury defend a sun-baked city where a single gong can wake the depths.",
       "ru": "Тролли Песчаной Бури охраняют город, где один удар гонга пробуждает чудовище из глубин."
-    }
+    },
+    "time": ""
   },
   "maraudon": {
     "x": "29.1",
@@ -330,7 +342,8 @@
     "intro": {
       "en": "Two winding caverns converge at the waterfalls of Princess Theradras.",
       "ru": "Два извилистых прохода сходятся у водопадов принцессы Терадрас."
-    }
+    },
+    "time": ""
   },
   "sunken-temple": {
     "x": "69.5",
@@ -356,7 +369,8 @@
     "intro": {
       "en": "Below the Pool of Tears, the Atal’ai prepare a ritual for Hakkar.",
       "ru": "Под Озером Слез жрецы Атал'ай готовят ритуал призыва Хаккара."
-    }
+    },
+    "time": ""
   },
   "blackrock-depths": {
     "x": "34.8",
@@ -382,7 +396,8 @@
     "intro": {
       "en": "Prison blocks, forges and a royal court fill the Dark Iron city under Blackrock Mountain.",
       "ru": "Под Черной горой раскинулся город дворфов Черного Железа с тюрьмами, кузнями и императорским двором."
-    }
+    },
+    "time": ""
   },
   "blackrock-spire": {
     "x": "34.8",
@@ -408,7 +423,8 @@
     "intro": {
       "en": "The Dark Horde holds the lower halls while the black dragonflight watches from above.",
       "ru": "Нижние залы удерживает Темная Орда, а с вершины за ней наблюдают черные драконы."
-    }
+    },
+    "time": ""
   },
   "dire-maul": {
     "x": "59.0",
@@ -434,7 +450,8 @@
     "intro": {
       "en": "Ogres, wandering spirits and wild magic divide the ruins of Eldre’Thalas.",
       "ru": "Огры, беспокойные духи и дикая магия делят между собой руины Эльдре'Таласа."
-    }
+    },
+    "time": ""
   },
   "stratholme": {
     "x": "26.5",
@@ -460,7 +477,8 @@
     "intro": {
       "en": "Beyond the burning streets lie the bastion of the Scarlet Crusade and the gates of the dead.",
       "ru": "За горящими улицами вас ждут бастион Алого ордена и ворота города мертвых."
-    }
+    },
+    "time": ""
   },
   "scholomance": {
     "x": "69.1",
@@ -486,7 +504,8 @@
     "intro": {
       "en": "Below Caer Darrow, the Cult of the Damned trains a new generation of necromancers.",
       "ru": "В подвалах Каэр Дарроу Культ Проклятых обучает новое поколение некромантов."
-    }
+    },
+    "time": ""
   },
   "ruins-of-lordaeron": {
     "x": "72.5",
@@ -512,7 +531,8 @@
     "intro": {
       "en": "The dead still patrol the courtyards of Lordaeron’s shattered capital.",
       "ru": "Среди развалин столицы Лордерона до сих пор несут дозор мертвецы."
-    }
+    },
+    "time": ""
   },
   "excavation-site": {
     "x": "47.8",
@@ -538,7 +558,8 @@
     "intro": {
       "en": "The tunnels beyond the Wetlands dig site are hunting grounds for hungry beasts.",
       "ru": "В тоннелях за раскопками Болотины охотятся голодные хищники."
-    }
+    },
+    "time": "20–35"
   },
   "city-of-dalaran": {
     "x": "8.5",
@@ -564,7 +585,8 @@
     "intro": {
       "en": "A passage through the sewers leads to the arcane guardians of the Violet City.",
       "ru": "Путь через канализацию ведет к чародейским стражам лилового города."
-    }
+    },
+    "time": "30–40"
   },
   "the-drowned-city": {
     "x": "21.3",
@@ -590,7 +612,8 @@
     "intro": {
       "en": "A dive below the Vile Reef reveals a city claimed by the tides.",
       "ru": "Под Гибельным рифом покоится город, поглощенный морем."
-    }
+    },
+    "time": "30–40"
   },
   "kroldok-stronghold": {
     "x": "37.5",
@@ -611,7 +634,8 @@
     "intro": {
       "en": "The ogres of Riverglades have fortified the approaches to Mugg’s stronghold.",
       "ru": "Огры Ривергледса укрепили подступы к цитадели Магга."
-    }
+    },
+    "time": "40–50"
   },
   "alcaz-prison": {
     "x": "75.3",
@@ -637,7 +661,8 @@
     "intro": {
       "en": "Beyond the marsh coast, the cells of Alcaz Island descend deep below the guard posts.",
       "ru": "У берегов Пылевых топей тюремные казематы острова Алькац уходят глубоко под сторожевые посты."
-    }
+    },
+    "time": "25–35"
   },
   "blackmaw-hold": {
     "x": "38.7",
@@ -658,7 +683,8 @@
     "intro": {
       "en": "A furbolg tunnel opens into the branching dens of the Blackmaw clan.",
       "ru": "Тоннель фурболгов ведет в разветвленные логова клана Черночревов."
-    }
+    },
+    "time": "50–70"
   },
   "shapers-terrace": {
     "x": "48.1",
@@ -684,7 +710,8 @@
     "intro": {
       "en": "Above Un’Goro, ancient consoles overlook the hunting grounds of giant reptiles.",
       "ru": "Над кратером Ун'Горо среди охотничьих угодий гигантских ящеров стоят древние пульты титанов."
-    }
+    },
+    "time": "20–30"
   },
   "hall-of-thanes": {
     "x": "27.7",
@@ -710,6 +737,7 @@
     "intro": {
       "en": "The tombs of Old Ironforge stir as Dark Iron dwarves descend into the mountain.",
       "ru": "Дворфы Черного Железа спускаются в недра горы, тревожа покой гробниц Старого Стальгорна."
-    }
+    },
+    "time": ""
   }
 }
