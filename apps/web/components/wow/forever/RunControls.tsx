@@ -64,7 +64,7 @@ export function RunControls({ visible, title, bosses, loot, slug, ru, total, ind
         <span aria-hidden />
         <small>{ru ? "Подземелье пройдено" : "Dungeon complete"}</small>
         <h2 id="run-title">{title}</h2>
-        {!!history.length && <small>{ru ? "Личный рекорд" : "Personal best"} · {duration(bestTime(history))}</small>
+        {!!history.length && <small>{ru ? "Личный рекорд" : "Personal best"} · {duration(bestTime(history))}</small>}
         <strong>{ru ? "Пулы" : "Pulls"} · {total}　{ru ? "Бои с боссами" : "Boss encounters"} · {bosses}</strong>
         {run.started && run.finished && <Elapsed start={run.started} end={run.finished} />}
         <p>{ru ? "В коллекции подземелья" : "In your dungeon collection"} · {earned.length} / {loot.length}</p>
