@@ -1,3 +1,4 @@
+import { classicFrameStyle } from "./map/classicFrame";
 import frames from "./map/frames.json";
 import type { CSSProperties } from "react";
 import type routes from "./map/routes.json";
@@ -43,11 +44,8 @@ export function dungeonTheme(slug: string) {
   const d = themes[slug as keyof typeof themes];
   if (!d) return;
   const crest = `/images/wow/forever/crests/${slug}.webp`;
-  // Stretch the straight rails only. The inner map stays at 3:2 while corner caps retain their native proportions.
   const { w, h, bands } = frames[slug as keyof typeof frames];
   const x = Math.floor(w * .4), y = Math.floor(h * .46);
-  const cqw = (px: number) => `${px * .055}cqw`;
-  const [top, right, bottom, left] = bands.map(n => n * .055);
   return { ...d, crest, style: {
     "--dungeon-shadow": d.shadow,
     "--atlas-accent-wash": `color-mix(in srgb, ${d.accent} 12%, transparent)`,
@@ -57,10 +55,7 @@ export function dungeonTheme(slug: string) {
     "--dungeon-frame": `url("/images/wow/forever/frames/${slug}.webp")`,
     "--pull-medallion": `url("/images/wow/forever/medallions/${slug}.webp")`,
     "--dungeon-slice": `${y} ${x}`,
-    "--dungeon-border": `${cqw(y)} ${cqw(x)}`,
-    "--dungeon-window": bands.map(cqw).join(" "),
-    "--dungeon-ratio": 100 / ((100 - left - right) / 1.5 + top + bottom),
-    "--crest-top": `${top - 5.8}cqw`,
+    ...classicFrameStyle(slug, "map"),
     "--panel-border": `${y * .21}px ${x * .21}px`,
     "--panel-inset": bands.map(n => `${-n * .105}px`).join(" "),
     "--dungeon-crest": `url("${crest}")`, "--metal": d.metal,
