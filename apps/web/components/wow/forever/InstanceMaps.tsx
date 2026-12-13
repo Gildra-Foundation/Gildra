@@ -1,4 +1,5 @@
 "use client";
+import { DungeonSync } from "./DungeonSync";
 import { layers, nearby, type Layer, type flag } from "./map/layers";
 import { UnitFacts } from "./DungeonIntel";
 import { RunControls } from "./RunControls";
@@ -131,6 +132,7 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
   return <div ref={root} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}
     aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
     <RunControls title={name} bosses={stops.filter(s => s.kind === "boss").length} loot={loot} slug={slug} ru={lang === "ru"} total={stops.length} index={index} next={i => select(visible.find(v => v >= i && !run.done.includes(v) && v !== index) ?? visible.find(v => !run.done.includes(v) && v !== index) ?? visible[0])} expanded={expanded} expand={() => setExpanded(!expanded)} />
+    <DungeonSync key={slug} slug={slug} ru={lang === "ru"} total={stops.length} />
     <div className={styles.layers}>
       {(Object.keys(layers) as Layer[]).map(key => {
         const count = key === "all" ? stops.length : flags.filter(f => f[key]).length;
