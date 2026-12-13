@@ -1,3 +1,4 @@
+import { partySize } from "./instanceFacts";
 import { Backpack, BookOpen, Shield } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverPanel } from "./shared";
@@ -31,7 +32,8 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
         <p>{fire ? (ru ? "Против огненных атак пригодится зелье защиты от огня." : "Consider a Fire Protection Potion against fire attacks.") : (ru ? "Возьмите лечебные зелья, бинты и воду для восстановления маны." : "Pack healing potions, bandages and water for mana breaks.")}</p>
       </div>
       <div><h3><Shield />{ru ? "Группа и угрозы" : "Party and threats"}</h3>
-        <p>{ru ? "Танк, лекарь и три бойца" : "One tank, one healer and three damage dealers"}{entry.time && ` · ≈ ${entry.time} ${ru ? "мин" : "min"}`}</p>
+        <p>{partySize(slug) === "5" ? (ru ? "Танк, лекарь и три бойца" : "One tank, one healer and three damage dealers")
+          : (ru ? "От 5 до 10 игроков. На каждую пятёрку возьмите танка, лекаря и трёх бойцов." : "5 to 10 players. Plan for a tank, healer and three damage dealers per group of five.")}{entry.time && ` · ≈ ${entry.time} ${ru ? "мин" : "min"}`}</p>
         {threat.map(m => <p key={m.boss + m.name}><strong>{m.boss} · {m.nameRu && ru ? m.nameRu : instanceName(m.name, lang)}</strong><br />{m.response[lang]}</p>)}
       </div>
       <div><h3><BookOpen />{ru ? "Задания" : "Quests"}</h3>
