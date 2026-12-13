@@ -10,7 +10,7 @@ import { dungeonFacts } from "./instanceFacts";
 import entries from "./dungeonEntry.json";
 import styles from "./dungeonGuide.module.css";
 
-export function InstanceHeading({ lang, dungeon }: { lang: Lang; dungeon: ForeverDungeon }) {
+export function InstanceHeading({ lang, dungeon, floors }: { floors: number[]; lang: Lang; dungeon: ForeverDungeon }) {
   const t = hallGuideCopy[lang];
   const facts = dungeonFacts(dungeon, lang);
   const entry = entries[dungeon.slug as keyof typeof entries];
@@ -25,7 +25,7 @@ export function InstanceHeading({ lang, dungeon }: { lang: Lang; dungeon: Foreve
         { value: ["blackrock-spire", "kroldok-stronghold"].includes(dungeon.slug) ? "5–10" : "5", label: t.players },
       ]} />
       <div className={styles.links}>
-        <StartRun slug={dungeon.slug} ru={ru} />
+        <StartRun floors={floors} slug={dungeon.slug} ru={ru} />
         <AtlasLinkButton external icon={<MapPin />} href={entry.url}>{ru ? "Вход на карте" : "View entrance"} · {entry.x}, {entry.y}</AtlasLinkButton>
       </div>
     </div>} />;
