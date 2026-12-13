@@ -3,6 +3,7 @@ import { constants, createBrotliCompress } from "node:zlib";
 import { NextRequest, NextResponse } from "next/server";
 
 const MODEL_ORIGIN = "https://wow.zamimg.com/modelviewer/live/";
+const CLASSIC_ORIGIN = "https://wow.zamimg.com/modelviewer/classic/";
 const SAFE_PATH = /^[a-zA-Z0-9._/-]+$/;
 
 export const dynamic = "force-dynamic";
@@ -35,8 +36,10 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> },
 ) {
-  const path = (await context.params).path.join("/");
-  if (!path || path.includes("..") || !SAFE_PATH.test(path)) {
+  const parts = (await context.params).path;
+  const classic = parts[0] === "classic";
+  const path = (classic ? parts.slice(1) : parts).join("/");
+  if (!path || path.startsWith("/") || path.includes("..") || !SAFE_PATH.test(path)) {
     return NextResponse.json({ message: "Invalid model asset path" }, { status: 400 });
   }
 
@@ -46,7 +49,7 @@ export async function GET(
   const headersTimeout = new AbortController();
   const timer = setTimeout(() => headersTimeout.abort(), 20_000);
   try {
-    upstream = await fetch(new URL(path, MODEL_ORIGIN), {
+    upstream = await fetch(new URL(path, classic ? CLASSIC_ORIGIN : MODEL_ORIGIN), {
       headers: { "User-Agent": "Gildra character model viewer" },
       cache: "no-store",
       signal: AbortSignal.any([headersTimeout.signal, request.signal]),
