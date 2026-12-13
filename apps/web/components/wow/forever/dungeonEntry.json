@@ -1,0 +1,715 @@
+{
+  "ragefire-chasm": {
+    "x": "53.0",
+    "y": "48.9",
+    "url": "https://azeroth.wiki/forever/map/orgrimmar/ragefire-chasm",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/hidden-enemies",
+        "en": "Hidden Enemies",
+        "ru": "Тайные враги"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/testing-an-enemy-s-strength",
+        "en": "Testing an Enemy's Strength",
+        "ru": "Проверка сил врага"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/slaying-the-beast",
+        "en": "Slaying the Beast",
+        "ru": "Убийство зверя"
+      }
+    ],
+    "intro": {
+      "en": "Under Orgrimmar, the Searing Blade gathers on narrow ledges above the lava.",
+      "ru": "Под Оргриммаром, на узких уступах над лавой, собираются сектанты Пламенеющего Клинка."
+    }
+  },
+  "the-deadmines": {
+    "x": "42.5",
+    "y": "71.7",
+    "url": "https://azeroth.wiki/forever/map/westfall",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/explosive-consultation-92752",
+        "en": "Explosive Consultation",
+        "ru": "Взрывная консультация"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/red-silk-bandanas",
+        "en": "Red Silk Bandanas",
+        "ru": "Красные шелковые банданы"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-test-of-righteousness-1654",
+        "en": "The Test of Righteousness, Alliance",
+        "ru": "Испытание доблести · Альянс"
+      }
+    ],
+    "intro": {
+      "en": "A trail through Westfall’s abandoned mines leads to a ship hidden by the Defias Brotherhood.",
+      "ru": "В заброшенных шахтах Западного Края Братство Справедливости прячет целый корабль."
+    }
+  },
+  "wailing-caverns": {
+    "x": "46.0",
+    "y": "36.4",
+    "url": "https://azeroth.wiki/forever/map/the-barrens",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/hamuul-runetotem",
+        "en": "Hamuul Runetotem",
+        "ru": "Хамуул Рунический Тотем"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/deviate-hides",
+        "en": "Deviate Hides",
+        "ru": "Искаженные шкуры"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/raptor-horns",
+        "en": "Raptor Horns",
+        "ru": "Рога ящеров"
+      }
+    ],
+    "intro": {
+      "en": "Beyond the oasis, the dream of Naralex is twisting the creatures of the Barrens.",
+      "ru": "Под оазисом сон Наралекса меняет облик обитателей Степей."
+    }
+  },
+  "shadowfang-keep": {
+    "x": "44.7",
+    "y": "67.8",
+    "url": "https://azeroth.wiki/forever/map/silverpine-forest/shadowfang-keep",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-test-of-righteousness-1654",
+        "en": "The Test of Righteousness",
+        "ru": "Испытание доблести"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-horn-of-xelthos",
+        "en": "The Horn of Xelthos",
+        "ru": "Рог Кселтоса"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/deathstalkers-in-shadowfang",
+        "en": "Deathstalkers in Shadowfang",
+        "ru": "Ловчие смерти в крепости Темного Клыка"
+      }
+    ],
+    "intro": {
+      "en": "Above Pyrewood Village, Arugal’s worgen prowl the halls of a fallen keep.",
+      "ru": "Над деревней Погребальных Костров возвышается крепость, по залам которой рыщут воргены Аругала."
+    }
+  },
+  "blackfathom-deeps": {
+    "x": "14.5",
+    "y": "14.2",
+    "url": "https://azeroth.wiki/forever/map/ashenvale",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-test-of-righteousness-1654",
+        "en": "The Test of Righteousness",
+        "ru": "Испытание доблести"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/trouble-in-the-deeps",
+        "en": "Trouble in the Deeps",
+        "ru": "Беда в глубинах"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/allegiance-to-the-old-gods",
+        "en": "Allegiance to the Old Gods, Horde",
+        "ru": "Верность Древним богам · Орда"
+      }
+    ],
+    "intro": {
+      "en": "The Twilight’s Hammer tends its braziers among the drowned ruins of an elven temple.",
+      "ru": "Среди затопленных руин эльфийского храма пылают жаровни Сумеречного Молота."
+    }
+  },
+  "the-stockade": {
+    "x": "50.4",
+    "y": "66.2",
+    "url": "https://azeroth.wiki/forever/map/stormwind-city/stormwind-stockade",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/what-comes-around",
+        "en": "What Comes Around...",
+        "ru": "Что посеешь…"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/crime-and-punishment",
+        "en": "Crime and Punishment",
+        "ru": "Преступление и наказание"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/quell-the-uprising",
+        "en": "Quell the Uprising",
+        "ru": "Подавление бунта"
+      }
+    ],
+    "intro": {
+      "en": "A prison uprising has put the cell blocks beneath Stormwind in the hands of the inmates.",
+      "ru": "После бунта тюремные коридоры под Штормградом захватили заключенные."
+    }
+  },
+  "gnomeregan": {
+    "x": "24.3",
+    "y": "39.8",
+    "url": "https://azeroth.wiki/forever/map/dun-morogh",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/data-hoarders",
+        "en": "Data Hoarders",
+        "ru": "Собиратели данных"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/save-techbot-s-brain",
+        "en": "Save Techbot's Brain!",
+        "ru": "Спасти мозг Техбота!"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-grand-betrayal",
+        "en": "The Grand Betrayal",
+        "ru": "Великое предательство"
+      }
+    ],
+    "intro": {
+      "en": "The machines of the irradiated gnomish capital still obey Thermaplugg.",
+      "ru": "Механизмы облученной столицы гномов по-прежнему исполняют приказы Термоштепселя."
+    }
+  },
+  "razorfen-kraul": {
+    "x": "42.3",
+    "y": "89.9",
+    "url": "https://azeroth.wiki/forever/map/the-barrens/razorfen-kraul",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/blueleaf-tubers",
+        "en": "Blueleaf Tubers",
+        "ru": "Клубни синелиста"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/fire-hardened-mail",
+        "en": "Fire Hardened Mail",
+        "ru": "Закаленная огнем кольчуга"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/elemental-aid",
+        "en": "Elemental Aid",
+        "ru": "Помощь стихий"
+      }
+    ],
+    "intro": {
+      "en": "Thorn walls hide the quilboar warrens and the path to Charlga Razorflank.",
+      "ru": "За стенами колючего терновника скрываются норы свинобразов и тропа к Чарлге Остробок."
+    }
+  },
+  "scarlet-monastery": {
+    "x": "85.1",
+    "y": "31.4",
+    "url": "https://azeroth.wiki/forever/map/tirisfal-glades/scarlet-monastery",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/hearts-of-zeal",
+        "en": "Hearts of Zeal",
+        "ru": "Сердца ревнителей"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-eye-of-bhossca",
+        "en": "The Eye of Bhossca",
+        "ru": "Око Босски"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/test-of-lore-1160",
+        "en": "Test of Lore",
+        "ru": "Испытание знаний"
+      }
+    ],
+    "intro": {
+      "en": "The Scarlet Crusade trains its champions between the library and the cathedral.",
+      "ru": "Между библиотекой и собором Алый орден готовит своих лучших бойцов."
+    }
+  },
+  "uldaman": {
+    "x": "44.3",
+    "y": "12.0",
+    "url": "https://azeroth.wiki/forever/map/badlands",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/power-stones",
+        "en": "Power Stones",
+        "ru": "Камни Силы"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/agmond-s-fate",
+        "en": "Agmond's Fate",
+        "ru": "Судьба Эгмонда"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/restoring-the-necklace",
+        "en": "Restoring the Necklace, Alliance",
+        "ru": "Возвращение ожерелья · Альянс"
+      }
+    ],
+    "intro": {
+      "en": "Beneath the dig site, the watchers of the titans still guard the secrets of the dwarves.",
+      "ru": "Под раскопками хранители титанов до сих пор оберегают тайны происхождения дворфов."
+    }
+  },
+  "razorfen-downs": {
+    "x": "50.9",
+    "y": "92.9",
+    "url": "https://azeroth.wiki/forever/map/the-barrens/razorfen-downs",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/a-host-of-evil",
+        "en": "A Host of Evil",
+        "ru": "Сонм зла"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/an-unholy-alliance",
+        "en": "An Unholy Alliance",
+        "ru": "Нечестивый союз"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-coldbringer-s-eye",
+        "en": "The Coldbringer's Eye",
+        "ru": "Око Хладовея"
+      }
+    ],
+    "intro": {
+      "en": "The Scourge has taken root in the burial grounds of the quilboar.",
+      "ru": "Плеть пустила корни в древних погребальных курганах свинобразов."
+    }
+  },
+  "zul-farrak": {
+    "x": "38.7",
+    "y": "19.9",
+    "url": "https://azeroth.wiki/forever/map/tanaris/zul-farrak",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/scarab-shells",
+        "en": "Scarab Shells",
+        "ru": "Панцири скарабеев"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/troll-temper",
+        "en": "Troll Temper",
+        "ru": "Троллье месиво"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/tiara-of-the-deep",
+        "en": "Tiara of the Deep",
+        "ru": "Тиара глубин"
+      }
+    ],
+    "intro": {
+      "en": "The Sandfury defend a sun-baked city where a single gong can wake the depths.",
+      "ru": "Тролли Песчаной Бури охраняют город, где один удар гонга пробуждает чудовище из глубин."
+    }
+  },
+  "maraudon": {
+    "x": "29.1",
+    "y": "62.9",
+    "url": "https://azeroth.wiki/forever/map/desolace/maraudon",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/twisted-evils",
+        "en": "Twisted Evils",
+        "ru": "Зло в глубинах"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/vyletongue-corruption-7041",
+        "en": "Vyletongue Corruption",
+        "ru": "Порча Злоязыкого"
+      }
+    ],
+    "intro": {
+      "en": "Two winding caverns converge at the waterfalls of Princess Theradras.",
+      "ru": "Два извилистых прохода сходятся у водопадов принцессы Терадрас."
+    }
+  },
+  "sunken-temple": {
+    "x": "69.5",
+    "y": "53.5",
+    "url": "https://azeroth.wiki/forever/map/swamp-of-sorrows",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-temple-of-atal-hakkar",
+        "en": "The Temple of Atal'Hakkar",
+        "ru": "Храм Атал'Хаккара"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/into-the-temple-of-atal-hakkar",
+        "en": "Into The Temple of Atal'Hakkar",
+        "ru": "В храм Атал'Хаккара"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-sunken-temple",
+        "en": "The Sunken Temple",
+        "ru": "Затонувший храм"
+      }
+    ],
+    "intro": {
+      "en": "Below the Pool of Tears, the Atal’ai prepare a ritual for Hakkar.",
+      "ru": "Под Озером Слез жрецы Атал'ай готовят ритуал призыва Хаккара."
+    }
+  },
+  "blackrock-depths": {
+    "x": "34.8",
+    "y": "84.0",
+    "url": "https://azeroth.wiki/forever/map/searing-gorge",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/dark-iron-legacy",
+        "en": "Dark Iron Legacy",
+        "ru": "Наследие Черного Железа"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/commander-gor-shak",
+        "en": "Commander Gor'shak",
+        "ru": "Командир Гор'шак"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/kill-on-sight-dark-iron-dwarves",
+        "en": "KILL ON SIGHT: Dark Iron Dwarves",
+        "ru": "Разыскиваются дворфы Черного Железа"
+      }
+    ],
+    "intro": {
+      "en": "Prison blocks, forges and a royal court fill the Dark Iron city under Blackrock Mountain.",
+      "ru": "Под Черной горой раскинулся город дворфов Черного Железа с тюрьмами, кузнями и императорским двором."
+    }
+  },
+  "blackrock-spire": {
+    "x": "34.8",
+    "y": "84.0",
+    "url": "https://azeroth.wiki/forever/map/searing-gorge",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-final-tablets",
+        "en": "The Final Tablets",
+        "ru": "Последние таблички"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/put-her-down",
+        "en": "Put Her Down",
+        "ru": "Устранение угрозы"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/seal-of-ascension",
+        "en": "Seal of Ascension",
+        "ru": "Печать Вознесения"
+      }
+    ],
+    "intro": {
+      "en": "The Dark Horde holds the lower halls while the black dragonflight watches from above.",
+      "ru": "Нижние залы удерживает Темная Орда, а с вершины за ней наблюдают черные драконы."
+    }
+  },
+  "dire-maul": {
+    "x": "59.0",
+    "y": "45.0",
+    "url": "https://azeroth.wiki/forever/map/feralas",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/lethtendris-s-web",
+        "en": "Lethtendris's Web",
+        "ru": "Сеть Лефтендрис"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/camp-mojache",
+        "en": "Camp Mojache",
+        "ru": "Лагерь Мохаче"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-forging-of-quel-serrar",
+        "en": "The Forging of Quel'Serrar",
+        "ru": "Закалка Кель'Серрара"
+      }
+    ],
+    "intro": {
+      "en": "Ogres, wandering spirits and wild magic divide the ruins of Eldre’Thalas.",
+      "ru": "Огры, беспокойные духи и дикая магия делят между собой руины Эльдре'Таласа."
+    }
+  },
+  "stratholme": {
+    "x": "26.5",
+    "y": "10.4",
+    "url": "https://azeroth.wiki/forever/map/eastern-plaguelands",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/a-wee-bit-o-necromancy",
+        "en": "A Wee Bit O' Necromancy",
+        "ru": "Немного некромантии"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-flesh-does-not-lie",
+        "en": "The Flesh Does Not Lie",
+        "ru": "Плоть не лжет"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-active-agent",
+        "en": "The Active Agent",
+        "ru": "Активный агент"
+      }
+    ],
+    "intro": {
+      "en": "Beyond the burning streets lie the bastion of the Scarlet Crusade and the gates of the dead.",
+      "ru": "За горящими улицами вас ждут бастион Алого ордена и ворота города мертвых."
+    }
+  },
+  "scholomance": {
+    "x": "69.1",
+    "y": "73.0",
+    "url": "https://azeroth.wiki/forever/map/western-plaguelands/scholomance",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/plagued-hatchlings",
+        "en": "Plagued Hatchlings",
+        "ru": "Чумные детеныши"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/dawn-s-gambit",
+        "en": "Dawn's Gambit",
+        "ru": "Гамбит Рассвета"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/barov-family-fortune",
+        "en": "Barov Family Fortune",
+        "ru": "Семейное состояние Баровых"
+      }
+    ],
+    "intro": {
+      "en": "Below Caer Darrow, the Cult of the Damned trains a new generation of necromancers.",
+      "ru": "В подвалах Каэр Дарроу Культ Проклятых обучает новое поколение некромантов."
+    }
+  },
+  "ruins-of-lordaeron": {
+    "x": "72.5",
+    "y": "11.4",
+    "url": "https://azeroth.wiki/forever/map/undercity/ruins-of-lordaeron",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/abominable-creatures",
+        "en": "Abominable Creatures",
+        "ru": "Чудовищные создания"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/a-frightened-request",
+        "en": "A Frightened Request",
+        "ru": "Просьба испуганного"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/unending-torment",
+        "en": "Unending Torment, Horde",
+        "ru": "Бесконечные муки · Орда"
+      }
+    ],
+    "intro": {
+      "en": "The dead still patrol the courtyards of Lordaeron’s shattered capital.",
+      "ru": "Среди развалин столицы Лордерона до сих пор несут дозор мертвецы."
+    }
+  },
+  "excavation-site": {
+    "x": "47.8",
+    "y": "56.2",
+    "url": "https://azeroth.wiki/forever/map/wetlands/excavation-site-wetlands",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/highland-hides",
+        "en": "Highland Hides",
+        "ru": "Шкуры нагорья"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/horrors-in-the-highland",
+        "en": "Horrors in the Highland",
+        "ru": "Ужасы нагорья"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/open-the-maw",
+        "en": "Open the Maw",
+        "ru": "Разверзнуть пасть"
+      }
+    ],
+    "intro": {
+      "en": "The tunnels beyond the Wetlands dig site are hunting grounds for hungry beasts.",
+      "ru": "В тоннелях за раскопками Болотины охотятся голодные хищники."
+    }
+  },
+  "city-of-dalaran": {
+    "x": "8.5",
+    "y": "59.3",
+    "url": "https://azeroth.wiki/forever/map/alterac-mountains/city-of-dalaran",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/an-alarming-request",
+        "en": "An Alarming Request",
+        "ru": "Тревожная просьба"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/a-green-sample",
+        "en": "A Green Sample",
+        "ru": "Зеленый образец"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/heart-of-disruption",
+        "en": "Heart of Disruption",
+        "ru": "Сердце разлада"
+      }
+    ],
+    "intro": {
+      "en": "A passage through the sewers leads to the arcane guardians of the Violet City.",
+      "ru": "Путь через канализацию ведет к чародейским стражам лилового города."
+    }
+  },
+  "the-drowned-city": {
+    "x": "21.3",
+    "y": "27.8",
+    "url": "https://azeroth.wiki/forever/map/stranglethorn-vale/the-drowned-city",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-only-good-brinescale",
+        "en": "The Only Good Brinescale...",
+        "ru": "Хорошая Соленая Чешуя…"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-drowned-city",
+        "en": "The Drowned City",
+        "ru": "Затонувший город"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/take-two-with-water",
+        "en": "Take Two With Water",
+        "ru": "Две штуки запить водой"
+      }
+    ],
+    "intro": {
+      "en": "A dive below the Vile Reef reveals a city claimed by the tides.",
+      "ru": "Под Гибельным рифом покоится город, поглощенный морем."
+    }
+  },
+  "kroldok-stronghold": {
+    "x": "37.5",
+    "y": "37.3",
+    "url": "https://azeroth.wiki/forever/map/riverglades/krol-dok-stronghold",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/key-ingredients-94981",
+        "en": "Key Ingredients",
+        "ru": "Главные ингредиенты"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/a-token-of-vengeance",
+        "en": "A Token of Vengeance",
+        "ru": "Символ возмездия"
+      }
+    ],
+    "intro": {
+      "en": "The ogres of Riverglades have fortified the approaches to Mugg’s stronghold.",
+      "ru": "Огры Ривергледса укрепили подступы к цитадели Магга."
+    }
+  },
+  "alcaz-prison": {
+    "x": "75.3",
+    "y": "14.1",
+    "url": "https://azeroth.wiki/forever/map/dustwallow-marsh/alcaz-prison",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-secret-prison",
+        "en": "The Secret Prison",
+        "ru": "Тайная тюрьма"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/no-orc-left-behind",
+        "en": "No Orc Left Behind",
+        "ru": "Своих орков не бросаем"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/a-little-payback",
+        "en": "A Little Payback",
+        "ru": "Небольшая расплата"
+      }
+    ],
+    "intro": {
+      "en": "Beyond the marsh coast, the cells of Alcaz Island descend deep below the guard posts.",
+      "ru": "У берегов Пылевых топей тюремные казематы острова Алькац уходят глубоко под сторожевые посты."
+    }
+  },
+  "blackmaw-hold": {
+    "x": "38.7",
+    "y": "33.4",
+    "url": "https://azeroth.wiki/forever/map/azshara/blackmaw-hold",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-twin-bears",
+        "en": "The Twin Bears",
+        "ru": "Два медведя"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/get-to-the-roots-of-it-92344",
+        "en": "Get to the Roots of It",
+        "ru": "До самых корней"
+      }
+    ],
+    "intro": {
+      "en": "A furbolg tunnel opens into the branching dens of the Blackmaw clan.",
+      "ru": "Тоннель фурболгов ведет в разветвленные логова клана Черночревов."
+    }
+  },
+  "shapers-terrace": {
+    "x": "48.1",
+    "y": "6.1",
+    "url": "https://azeroth.wiki/forever/map/un-goro-crater/the-shaper-s-terrace",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/panic-at-the-digsite",
+        "en": "Panic at the Digsite",
+        "ru": "Паника на раскопках"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/mapping-the-way-forward",
+        "en": "Mapping the Way Forward",
+        "ru": "Наметить путь"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-dark-crystal",
+        "en": "The Dark Crystal",
+        "ru": "Темный кристалл"
+      }
+    ],
+    "intro": {
+      "en": "Above Un’Goro, ancient consoles overlook the hunting grounds of giant reptiles.",
+      "ru": "Над кратером Ун'Горо среди охотничьих угодий гигантских ящеров стоят древние пульты титанов."
+    }
+  },
+  "hall-of-thanes": {
+    "x": "27.7",
+    "y": "47.9",
+    "url": "https://azeroth.wiki/forever/map/ironforge/the-hall-of-thanes",
+    "quests": [
+      {
+        "url": "https://azeroth.wiki/forever/quests/underground-map",
+        "en": "Underground Map",
+        "ru": "Подземная карта"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-restless-dead",
+        "en": "The Restless Dead",
+        "ru": "Неупокоенные мертвецы"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/an-ancient-grudge",
+        "en": "An Ancient Grudge",
+        "ru": "Древняя обида"
+      }
+    ],
+    "intro": {
+      "en": "The tombs of Old Ironforge stir as Dark Iron dwarves descend into the mountain.",
+      "ru": "Дворфы Черного Железа спускаются в недра горы, тревожа покой гробниц Старого Стальгорна."
+    }
+  }
+}

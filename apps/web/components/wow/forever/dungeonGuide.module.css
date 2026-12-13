@@ -172,3 +172,12 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
     }
   }
 }
+
+.departure { display: grid; gap: var(--atlas-space-5); min-width: 0; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); }
+.heading h1 + p { max-inline-size: 58ch; }
+@media (max-width: 480px) {
+  .links > a { width: 100%; }
+  .headingFacts.headingFacts { column-gap: var(--atlas-space-3); }
+  .headingFacts [role="listitem"] + [role="listitem"] { padding-inline-start: var(--atlas-space-3); }
+}
