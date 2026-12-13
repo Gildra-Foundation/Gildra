@@ -12,7 +12,10 @@ type Props = { name: string; label: string; portrait: string; lang: Lang };
 
 export function DungeonModel(props: Props) {
   const [open, setOpen] = useState(false);
-  const title = props.lang === "ru" ? "Посмотреть в 3D" : "View in 3D";
+  const row = models[props.name.replace(/^\d+ × /, "") as keyof typeof models];
+  const similar = row && "reference" in row;
+  const title = props.lang === "ru" ? (similar ? "Похожий облик в 3D" : "Посмотреть в 3D")
+    : (similar ? "Similar appearance in 3D" : "View in 3D");
   return <>
     <button className={styles.launch} type="button" aria-label={`${title} · ${props.label}`} title={title}
       aria-haspopup="dialog" data-model-unit={props.name} onClick={() => setOpen(true)}>
