@@ -8,7 +8,8 @@ import { pairedAlternates, pageOpenGraph } from "./metadata";
 export function dungeonPreview(lang: Lang, title: string, description: string, path: string, slug?: string): Metadata {
   const scene = slug && instanceArt(slug);
   const { src, width, height } = scene || { src: "/assets/wow/loading/dungeon.webp", width: 1920, height: 1080 };
-  const images = [{ url: src, width, height, alt: title }];
+  const url = process.env.GILDRA_DEV_DUNGEON_PREVIEWS === "1" ? `https://dev.wowarcana.com${src}` : src;
+  const images = [{ url, width, height, alt: title }];
   return {
     openGraph: { ...pageOpenGraph(lang, { title, description, path }), images },
     twitter: { card: "summary_large_image", title, description, images },
