@@ -23,3 +23,5 @@
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .encounter { position: relative; top: auto; }
 }
+.enemies li, .mechanics dt { display: flex; align-items: center; gap: var(--atlas-space-2); }
+.enemies img, .mechanics img { object-fit: cover; border-radius: var(--atlas-radius-control); }

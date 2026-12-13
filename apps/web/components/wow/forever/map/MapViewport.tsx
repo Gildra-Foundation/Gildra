@@ -73,7 +73,9 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
       }}
       onPointerMove={event => { if (drag.current) { event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX; event.currentTarget.scrollTop = drag.current.top + drag.current.y - event.clientY; } }}
       onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
-      <div className={styles.canvas} style={{ width: `${zoom * 100}%` }}>
+      <div className={styles.canvas} style={{
+        width: width && height ? `min(${zoom * 100}%, ${64 * zoom * width / height}vh)` : `${zoom * 100}%`,
+      }}>
         {viewBox ? <svg viewBox={viewBox} role="img" aria-label={label}><image key={attempt} href={src} width="2048" height="2048" onLoad={() => setState("ready")} onError={() => setState("error")} /></svg> :
           /* eslint-disable-next-line @next/next/no-img-element */
           <img key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}

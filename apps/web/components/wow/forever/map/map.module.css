@@ -12,11 +12,11 @@
 .status button { width: auto; padding-inline: var(--atlas-space-3); font-size: var(--atlas-text-small); }
 .viewport { width: 100%; max-height: 65vh; overflow: auto; position: relative; border: 1px solid var(--material-line, var(--atlas-line)); border-radius: var(--atlas-radius); background: var(--atlas-surface-sunken); overscroll-behavior: contain; scroll-behavior: auto; cursor: grab; }
 .viewport:active { cursor: grabbing; }
-.canvas { position: relative; min-width: 100%; }
-.canvas img, .canvas svg { display: block; width: 100%; height: auto; user-select: none; }
+.canvas { position: relative; margin-inline: auto; }
+.canvas > img, .canvas > svg { display: block; width: 100%; height: auto; user-select: none; }
 .canvas img { max-width: none; }
-.pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--material-light, var(--atlas-accent)); border-radius: 50%; background: var(--atlas-bg); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1 var(--atlas-font-display); font-variant-numeric: lining-nums; text-decoration: none; cursor: pointer; }
-.pin[aria-current="true"] { background: var(--material-light, var(--atlas-accent)); color: var(--atlas-bg); }
+.pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--material-light, var(--atlas-accent)); border-radius: 50%; background: var(--atlas-bg); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-small) / 1 var(--atlas-font-display); font-variant-numeric: lining-nums; text-decoration: none; cursor: pointer; }
+.pin[aria-current="true"] { z-index: 1; background: var(--material-light, var(--atlas-accent)); color: var(--atlas-bg); }
 .controls :focus-visible, .status button:focus-visible, .viewport:focus-visible, .pin:focus-visible, .step a:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 .status { padding: var(--atlas-space-3); color: var(--atlas-text-muted); }
 .step { scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
@@ -31,3 +31,13 @@
   :global(html:not([data-motion="reduced"])) .pin:hover { scale: 1.1; }
 }
 @media (forced-colors: active) { .pin[aria-current="true"] { outline: 3px solid Highlight; } }
+.path { position: absolute; inset: 0; pointer-events: none; fill: none; stroke: var(--atlas-bg); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.path polyline + polyline { stroke: var(--material-light, var(--atlas-accent)); stroke-width: 3; stroke-dasharray: 6 6; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: var(--atlas-space-1); margin-top: var(--atlas-space-3); max-height: 19vh; overflow: auto; }
+.legend a { display: flex; align-items: center; gap: var(--atlas-space-2); padding: var(--atlas-space-1); color: var(--atlas-text); font-size: var(--atlas-text-small); text-decoration: none; }
+.legend img { object-fit: cover; border-radius: 50%; }
+.legend a:is(:hover, [aria-current="true"]) { color: var(--material-light); background: var(--atlas-surface-sunken); }
+.pin:is(:hover, :focus-visible) { z-index: 2; }
+.markers, .markers svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.markers line { stroke: var(--material-light, var(--atlas-accent)); stroke-width: 2; }
+.markers .pin { pointer-events: auto; }
