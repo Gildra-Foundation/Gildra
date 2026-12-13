@@ -24,18 +24,30 @@ export default function DungeonModelStage({ display, lang, label, portrait, load
   const [status, setStatus] = useState<"loading" | "ready" | "error" | "unsupported">("loading");
   const [attempt, retry] = useState(0);
   useEffect(() => {
+    if (status !== "ready") return;
+    const sync = () => pauseViewer(viewer.current, paused || document.hidden);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, [paused, status]);
+
+  useEffect(() => {
     const node = host.current!;
     let cancelled = false;
     let observer: ResizeObserver | undefined;
     function dispose() {
       observer?.disconnect();
+      const canvas = node.querySelector("canvas");
+      const gl = canvas?.getContext("webgl2") ?? canvas?.getContext("webgl");
       viewer.current?.destroy?.();
+      if (gl && !gl.isContextLost()) gl.getExtension("WEBGL_lose_context")?.loseContext();
       viewer.current = null;
       node.replaceChildren();
     }
     async function boot() {
       if (!webglAvailable()) { setStatus("unsupported"); loaded(true); return; }
       await prepareZamViewer();
+      if (cancelled) return;
       await loadZamViewerScript();
       if (cancelled) return;
       const view = createZamViewer(node, { contentPath: ZAM_CONTENT_PATH + "classic/", hd: true,
@@ -55,7 +67,7 @@ export default function DungeonModelStage({ display, lang, label, portrait, load
       pause(lessMotion());
       pauseViewer(view, lessMotion());
       observer = new ResizeObserver(() => {
-        const scale = Math.min(2, window.devicePixelRatio || 1, 2000 / Math.max(node.clientWidth, node.clientHeight));
+        const scale = Math.min(navigator.hardwareConcurrency <= 4 ? 1.25 : 2, window.devicePixelRatio || 1, 2000 / Math.max(node.clientWidth, node.clientHeight));
         resizeViewer(view, node.clientWidth * scale, node.clientHeight * scale);
       });
       observer.observe(node);
