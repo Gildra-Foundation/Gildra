@@ -637,13 +637,13 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :global(html:not([data-motion="reduced"])) [data-realm="forever-dungeons"] {
     & .panel[data-state="open"] .pickArt {
-      animation: dungeonPickIn 240ms var(--atlas-ease) backwards;
+      animation: dungeonPickIn var(--atlas-duration) var(--atlas-ease) backwards;
     }
-    & .picks > :nth-child(n+5) .pickArt { animation-delay: 35ms; }
-    & .picks > :nth-child(n+13) .pickArt { animation-delay: 70ms; }
-    & .picks > :nth-child(n+21) .pickArt { animation-delay: 105ms; }
+    & .picks > :nth-child(n+5) .pickArt { animation-delay: calc(var(--atlas-stagger) * .5); }
+    & .picks > :nth-child(n+13) .pickArt { animation-delay: var(--atlas-stagger); }
+    & .picks > :nth-child(n+21) .pickArt { animation-delay: calc(var(--atlas-stagger) * 1.5); }
     & .pickArt { transition: border-color var(--atlas-duration) var(--atlas-ease); }
-    & .pickArt img { transition: scale 320ms var(--atlas-ease); }
+    & .pickArt img { transition: scale var(--atlas-duration-slow) var(--atlas-ease); }
     & :is(.pick, .feature) {
       transition: background-color var(--atlas-duration-fast), border-color var(--atlas-duration), scale var(--atlas-duration-fast) var(--atlas-ease);
     }

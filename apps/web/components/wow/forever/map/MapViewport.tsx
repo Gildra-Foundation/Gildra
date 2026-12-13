@@ -1,4 +1,5 @@
 "use client";
+import { ATLAS_DURATION, ATLAS_EASE } from "@gildra/atlas-ui/motionTokens";
 import { useId, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
@@ -59,7 +60,7 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
     motion.current = layer.animate([
       { transform: `translate(${x}px, ${y}px) scale(${before.rect.width / after.width})` },
       { transform: "none" },
-    ], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+    ], { duration: ATLAS_DURATION, easing: ATLAS_EASE });
     return () => motion.current?.cancel();
   }, [zoom]);
 

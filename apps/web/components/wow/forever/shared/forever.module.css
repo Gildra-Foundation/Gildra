@@ -327,8 +327,8 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :global(html:not([data-motion="reduced"])) .page[data-forever="dungeons"] {
     & :where(button, summary, input, select, a[href]) {
-      transition: color 160ms, background-color 160ms, border-color 160ms, box-shadow 200ms,
-        scale 160ms var(--atlas-ease), filter 200ms var(--atlas-ease);
+      transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast), border-color var(--atlas-duration-fast), box-shadow var(--atlas-duration),
+        scale var(--atlas-duration-fast) var(--atlas-ease), filter var(--atlas-duration) var(--atlas-ease);
     }
     & :where(button:enabled, summary, a[href]):focus-visible { outline-offset: 3px; }
     & :where(button:enabled, summary):active { scale: .975; }

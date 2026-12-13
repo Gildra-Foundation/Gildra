@@ -160,14 +160,14 @@
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :global(html:not([data-motion="reduced"])) .atlas {
-    & .details, & .path, & .frameSpace { animation: pullIn 260ms var(--atlas-ease); }
-    & .pin[aria-pressed=true]::before { animation: markerIn 240ms var(--atlas-ease); }
+    & .details, & .path, & .frameSpace { animation: pullIn var(--atlas-duration) var(--atlas-ease); }
+    & .pin[aria-pressed=true]::before { animation: markerIn var(--atlas-duration) var(--atlas-ease); }
     & .strip button::before, & .strip button::after, & .pin span, & .skill {
-      transition: opacity 180ms, filter 220ms, color 180ms, background-color 200ms, border-color 180ms;
+      transition: opacity var(--atlas-duration-fast), filter var(--atlas-duration), color var(--atlas-duration-fast), background-color var(--atlas-duration), border-color var(--atlas-duration-fast);
     }
     & .skill[data-match=true] { background-color: var(--atlas-accent-wash); }
     & .strip button b, & .head button svg, & .controls svg {
-      transition: scale 200ms var(--atlas-ease), translate 200ms var(--atlas-ease);
+      transition: scale var(--atlas-duration) var(--atlas-ease), translate var(--atlas-duration) var(--atlas-ease);
     }
     & .strip button[aria-pressed=true] b { scale: 1.09; }
     @media (hover: hover) and (pointer: fine) {
