@@ -1,12 +1,29 @@
 /* atlas:strict — a Forever dungeon page: map beside the route, bosses, dangerous enemies. */
-/* Heading: the facts under the name, the dungeon's painting in the section's frame beside them. */
-/* The name stands at one height on every dungeon page, however many lines stand beside the painting. */
-.heading > div:last-child { align-items: start; }
-.headingFacts { margin-top: calc(var(--atlas-space-1) * -1); }
-.headingArt.headingArt { width: min(460px, 34vw); padding: var(--atlas-space-3); }
-.headingArt > div { position: relative; overflow: hidden; aspect-ratio: 2 / 1; border-radius: var(--atlas-radius); background: var(--material-base); box-shadow: inset 0 0 0 1px var(--material-line); }
-.headingArt img { object-fit: cover; filter: contrast(.94) saturate(.9); }
-@media (max-width: 1100px) { .headingArt.headingArt { width: 100%; max-width: 560px; } }
+/* Keep the left edge clear from the trail down to the section tabs. */
+.heading { text-shadow: 0 2px 6px var(--atlas-dungeon-title-shadow), 0 1px 16px var(--atlas-dungeon-night); }
+.heading h1 {
+  max-inline-size: 23ch;
+  color: color-mix(in srgb, var(--atlas-accent) 16%, white);
+}
+.heading p { color: var(--atlas-text-strong); }
+.heading p:has(+ h1) {
+  flex-wrap: nowrap;
+  gap: var(--atlas-space-3);
+  color: var(--atlas-accent-strong);
+}
+.heading p:has(+ h1)::before {
+  order: 1;
+  width: clamp(32px, 8vw, 124px);
+  background: linear-gradient(90deg, var(--metal), transparent);
+}
+.headingFacts { margin-top: var(--atlas-space-1); }
+.headingFacts [role="listitem"] + [role="listitem"] {
+  border-color: color-mix(in srgb, var(--metal) 38%, transparent);
+}
+.headingFacts :global(.ui-stats-card__label) { color: var(--atlas-accent-strong); }
+@media (min-width: 900px) {
+  .heading { padding-block-end: clamp(20px, 4vh, 48px); }
+}
 
 .preparation.preparation { margin-top: var(--atlas-space-5); }
 .preparation ul { display: grid; list-style: disc; gap: var(--atlas-space-2); margin: 0; padding-inline-start: var(--atlas-space-5); color: var(--atlas-text); line-height: var(--atlas-leading-body); }
@@ -31,8 +48,7 @@
 .route h4 a { min-height: 36px; text-decoration: none; }
 .route p { margin: 0 0 var(--atlas-space-2); line-height: var(--atlas-leading-body); }
 .routeBosses { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
-.routeBoss { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 36px; padding: var(--atlas-space-1) var(--atlas-space-3) var(--atlas-space-1) var(--atlas-space-1); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 45%, transparent); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); text-decoration: none; }
-.routeBoss img { flex: none; border-radius: 50%; object-fit: cover; }
+.routeBoss { max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 36px; padding: var(--atlas-space-1) var(--atlas-space-3) var(--atlas-space-1) var(--atlas-space-1); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 45%, transparent); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); text-decoration: none; }
 .routeBoss:not(:has(img)) { padding-inline-start: var(--atlas-space-3); }
 .routeBoss:focus-visible { outline: 2px solid var(--material-light); outline-offset: 2px; }
 
@@ -60,14 +76,14 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 .bossRoles img[data-on] { opacity: 1; filter: none; }
 .chevron { width: 18px; height: 18px; color: var(--material-light); }
 .boss details[open] .chevron { rotate: 180deg; }
-.bossBody { padding: var(--atlas-space-1) 0 var(--atlas-space-5) calc(56px + var(--atlas-space-3)); }
+.bossBody { padding: var(--atlas-space-1) 0 var(--atlas-space-5) 0; }
 .bossPreparation { margin-bottom: var(--atlas-space-4); color: var(--atlas-text); line-height: var(--atlas-leading-body); }
 .bossPreparation h4 { margin: 0 0 var(--atlas-space-1); color: var(--material-light); font: 650 var(--atlas-text-label) / 1.3 var(--atlas-font-ui); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
 .bossPreparation p { margin: 0 0 var(--atlas-space-2); }
 .mechanics { display: grid; gap: var(--atlas-space-4); margin: 0; }
 .mechanics > div[data-match] { margin-inline-start: calc(var(--atlas-space-3) * -1); padding-inline-start: calc(var(--atlas-space-3) - 2px); border-inline-start: 2px solid var(--material-light); }
-.spell { display: flex; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-text-strong); font-weight: 650; line-height: var(--atlas-leading-snug); }
-.spell > span:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--atlas-space-1) var(--atlas-space-2); min-width: 0; }
+.spell { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-text-strong); font-weight: 650; line-height: var(--atlas-leading-snug); }
+.spell > span:last-child { flex: 1 1 8ch; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--atlas-space-1) var(--atlas-space-2); min-width: 0; }
 .audience { color: var(--material-light); font-size: var(--atlas-text-meta); font-weight: 500; }
 .mechanics dd { margin: var(--atlas-space-2) 0 0; color: var(--atlas-text); line-height: var(--atlas-leading-body); }
 
@@ -110,3 +126,100 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   .routeBoss:is(a):hover { border-color: var(--material-light); }
 }
 @media (forced-colors: active) { .route .step[data-active="true"] .stepNumber { outline: 2px solid Highlight; } .mechanics > div[data-match] { border-color: Highlight; } }
+.ability { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
+.ability > span { display: inline-flex; gap: var(--atlas-space-2); align-items: center; }
+.pulls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
+.pulls p { color: var(--atlas-text); line-height: var(--atlas-leading-body); margin: var(--atlas-space-2) 0 0; }
+
+.pulls > li {
+  position: relative; padding: 17px; border-radius: 5px;
+  background: linear-gradient(120deg, var(--material-base), var(--atlas-dungeon-guide-base) 75%);
+}
+.pulls > li::before {
+  content: ""; position: absolute; inset: -6px; pointer-events: none;
+  border: solid transparent; border-width: 28px 36px;
+  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
+  filter: saturate(.8) brightness(.88);
+}
+.pulls .routeBoss { border: 0; padding: 0; background: none; font-weight: 650; }
+.routeBosses > li { min-width: 0; }
+@media (forced-colors: active) { .pulls > li::before { display: none; } }
+.bossName, .enemyName, .enemyText, .ability span, .spell > span:last-child, .pulls p { overflow-wrap: anywhere; }
+.ability > span, .ability > span > span:last-child { min-width: 0; max-width: 100%; }
+
+.pulls > li::after {
+  content: ""; position: absolute; inset: 5px; pointer-events: none;
+  border: 1px solid var(--metal); border-radius: 3px; opacity: .6;
+}
+@media (forced-colors: active) { .pulls > li::after { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) {
+    & .stepNumber, & .bossSummary, & .mechanics > div {
+      transition: background-color var(--atlas-duration), border-color var(--atlas-duration), color var(--atlas-duration);
+    }
+    & .mechanics > div[data-match] { background-color: var(--atlas-accent-wash); }
+    & .loot tbody tr { transition: background-color var(--atlas-duration-fast); }
+    @starting-style { & .loot tbody tr { background-color: var(--atlas-accent-wash); } }
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      & .boss details::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        transition: block-size var(--atlas-duration-slow) var(--atlas-ease), content-visibility var(--atlas-duration-slow) allow-discrete;
+      }
+      & .boss details[open]::details-content { block-size: auto; }
+    }
+  }
+}
+
+.departure { display: grid; gap: var(--atlas-space-5); min-width: 0; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); }
+.heading h1 + p { max-inline-size: 58ch; }
+@media (max-width: 480px) {
+  .links > :is(a, button) { width: 100%; white-space: normal; }
+  .headingFacts.headingFacts { column-gap: var(--atlas-space-3); }
+  .headingFacts [role="listitem"] + [role="listitem"] { padding-inline-start: var(--atlas-space-3); }
+}
+
+.scene { padding: var(--atlas-space-4); background-size: cover; background-position: center; color: var(--atlas-text-strong); }
+.scene p { margin: 0 0 var(--atlas-space-2); }
+.treasure { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); padding-block-start: var(--atlas-space-3); border-top: 1px solid var(--material-line); }
+.treasure a, .scene a { display: inline-flex; gap: var(--atlas-space-2); align-items: center; color: var(--material-light); overflow-wrap: anywhere; font-size: var(--atlas-text-small); }
+.treasure a:last-child { flex-basis: 100%; }
+@media (max-width: 550px) {
+  .bossSummary .portrait { zoom: .7; }
+  .bossSummary .bossRoles { grid-row: 2; grid-column: 2; }
+}
+@media (min-width: 900px) {
+  .route { grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr)); gap: var(--atlas-space-4); }
+  .route .step::before { display: none; }
+  .route .step { padding-bottom: var(--atlas-space-1); }
+}
+
+.chapter { display: inline-flex; align-items: center; gap: .55em; vertical-align: middle; }
+.chapter svg { width: 1.18em; height: 1.18em; color: var(--material-light); flex: none; stroke-width: 1.7; }
+:global([data-forever-dungeon]) [data-atlas-section] h2[id]:has(.chapter)::before { display: none; }
+:global([data-forever-dungeon]) h2:has(.chapter) { display: flex; align-items: center; gap: .7em; }
+:global([data-forever-dungeon]) h2:has(.chapter)::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, var(--material-line), transparent); }
+
+.tactics { min-width: 0; overflow-wrap: anywhere; }
+.scene { margin-bottom: var(--atlas-space-4); }
+.treasure { align-content: start; margin-top: var(--atlas-space-4); }
+.treasure h4 { flex-basis: 100%; margin: 0; color: var(--atlas-text-strong); }
+.treasure a { min-width: 0; max-width: 100%; }
+.boss details[open] .bossName { color: var(--material-light); }
+@media (min-width: 1101px) {
+  /* Each pair shares one disclosure area while both summaries retain their positions. */
+  .bossBody {
+    display: grid; width: calc(200% + var(--atlas-space-6));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--atlas-space-6);
+  }
+  .boss:nth-child(even) .bossBody { margin-inline-start: calc(-100% - var(--atlas-space-6)); }
+  .bossSummary { min-height: 108px; }
+  .bossBody .treasure { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); }
+  .treasure :is(h4, a:last-child) { grid-column: 1 / -1; }
+  .bossBody:not(:has(.treasure h4)) { display: block; }
+}
+.scene > button { margin: 0 var(--atlas-space-3) var(--atlas-space-2) 0; }
+.pulls .routeBoss { flex-wrap: wrap; }

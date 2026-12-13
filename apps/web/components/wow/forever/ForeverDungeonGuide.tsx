@@ -1,58 +1,103 @@
+import { dungeonCopy } from "./dungeonCopy";
+import { flag } from "./map/layers";
+import intel from "./dungeonIntel.json";
+import { Roster, type Records } from "./DungeonIntel";
+import vignettes from "./dungeonVignettes.json";
+import { chapter } from "./ChapterTitle";
+import { DungeonNext } from "./DungeonNext";
+import { dungeonPulls } from "./map/pullNotes";
+import { DungeonPulls } from "./DungeonPulls";
 import { notFound } from "next/navigation";
 import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverFrame } from "./ForeverFrame";
 import { ForeverPanel } from "./shared";
+import { instanceName } from "./instanceLocalization";
 import { instanceArt } from "./instanceArt";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
-import { dungeonGuides } from "./dungeonGuides";
+import { DungeonPreparation } from "./DungeonPreparation";
+import { hallBosses, hallTrash } from "./hallOfThanes";
+import { dungeonGuides, type DungeonGuide } from "./dungeonGuides";
 import { newDungeons, returningDungeonDetails } from "./instanceData";
-import { InstanceLoot, hasInstanceLoot } from "./InstanceLoot";
+import { InstanceLoot, guideItems, hasInstanceLoot } from "./InstanceLoot";
 import { DungeonEncounters } from "./DungeonEncounters";
 import { bossName } from "./encounterNames";
 import { DungeonRoute } from "./DungeonRoute";
 import { InstanceEnemies } from "./InstanceEnemies";
 import { InstanceHeading } from "./InstanceHeading";
+import { pullModel } from "./map/pullModel";
+import { unitImage } from "./dungeonMedia";
 import { InstanceMaps } from "./InstanceMaps";
 import { hallGuideCopy } from "./hallGuideCopy";
 import styles from "./dungeonGuide.module.css";
 
-export function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }) {
-  const guide = dungeonGuides[slug];
+export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }) {
+  const guide: DungeonGuide = slug === "hall-of-thanes" ? {
+    entrance: { ru: hallGuideCopy.ru.entrance, en: hallGuideCopy.en.entrance },
+    bosses: hallBosses, trash: hallTrash, map: "", sources: [],
+  } : dungeonGuides[slug];
   const dungeon = [...newDungeons, ...returningDungeonDetails].find(item => item.slug === slug);
   if (!guide || !dungeon) notFound();
   const t = hallGuideCopy[lang];
   const c = dungeonGuideCopy[lang];
-  const fresh = newDungeons.some(item => item.slug === slug);
-  const bosses = guide.bosses.map(boss => ({ name: boss.name, label: bossName(boss, lang), portrait: boss.portrait }));
+  const route = pullModel(slug, guide, lang);
+  const encounters = guide.bosses.map(boss => ({ ...boss, portrait: boss.portrait || unitImage(boss.name) }));
+  const bosses = encounters.map(boss => ({ name: boss.name, label: bossName(boss, lang), portrait: boss.portrait }));
   const painting = instanceArt(slug);
-  return <ForeverFrame lang={lang} page="dungeons" art={painting?.src} artPosition={painting?.position}>
-    <InstanceHeading lang={lang} dungeon={dungeon} lede={fresh ? guide.entrance[lang] : undefined} players={fresh ? 5 : undefined} />
+  const drops = await guideItems(slug, lang);
+  const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const journal = bosses.map((boss, i) => {
+    const index = route.stops.findIndex(stop => stop.encounter === i + 1);
+    const step = guide.route?.find(step => step.bosses.includes(boss.name));
+    return {
+      pull: index + 1, floor: route.stops[index]?.floor,
+      context: vignettes[boss.name as keyof typeof vignettes]?.[lang] ?? step?.description[lang] ?? route.stops[index]?.notes[0],
+      drops: drops.filter(drop => key(drop.boss) === key(boss.name)),
+    };
+  });
+  const steps = guide.route?.length ? guide.route : route.stops.flatMap((stop, i) => {
+    if (!stop.encounter) return [];
+    const title = { en: `Pull ${i + 1} · Floor ${stop.floor}`, ru: `Пул ${i + 1} · Этаж ${stop.floor}` };
+    const note = stop.notes[0] ?? "";
+    return [{ title, description: { en: note, ru: note }, bosses: [bosses[stop.encounter - 1].name] }];
+  });
+  const chapters = steps.map(step => {
+    const index = route.stops.findIndex(stop => stop.encounter && step.bosses.includes(bosses[stop.encounter - 1].name));
+    return { ...step, pull: index + 1, floor: route.stops[index]?.floor };
+  });
+  const pulls = dungeonPulls[slug];
+  return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
+    <Roster value={Object.fromEntries([...new Set([
+      ...bosses.map(b => b.name), ...(guide.trash ?? []).map(e => e.name),
+      ...route.stops.flatMap(s => s.units.map(u => u.name)),
+    ])].map(name => [name, (intel as Records)[name]]))}>
+    <InstanceHeading floors={route.stops.map(stop => stop.floor)} lang={lang} dungeon={dungeon} />
     <AtlasAnchorNav label={c.sections} items={[
-      { href: "#map", label: c.map },
-      ...(guide.route?.length ? [{ href: "#route", label: c.route }] : []),
-      { href: "#bosses", label: t.encounters },
-      ...(guide.trash?.length ? [{ href: "#enemies", label: c.enemies }] : []),
-      ...(hasInstanceLoot(slug) ? [{ href: "#loot", label: c.loot }] : []),
+      { href: "#prepare", label: chapter("prepare", c.preparation) },
+      { href: "#map", label: chapter("map", c.map) },
+      ...(chapters.length ? [{ href: "#route", label: chapter("route", c.route) }] : []),
+      ...(pulls ? [{ href: "#pulls", label: chapter("pulls", c.pulls) }] : []),
+      { href: "#bosses", label: chapter("bosses", t.encounters) },
+      ...(guide.trash?.length ? [{ href: "#enemies", label: chapter("enemies", c.enemies) }] : []),
+      ...(hasInstanceLoot(slug) ? [{ href: "#loot", label: chapter("loot", c.loot) }] : []),
+      { href: "#next", label: chapter("next", dungeonCopy[lang].next) },
     ]} />
-    {!!guide.preparation?.length && <ForeverPanel as="section" className={styles.preparation} title={c.preparation} headingLevel={2}>
-      <ul>{guide.preparation.map(note => <li key={note.en}>{note[lang]}</li>)}</ul>
-    </ForeverPanel>}
-    <AtlasSection id="map" title={c.map}>
-      <div className={styles.workspace} data-route={guide.route?.length ? "" : undefined}>
-        <ForeverPanel className={styles.mapPanel}>
-          <InstanceMaps maps={guide.maps} src={guide.map} viewBox={guide.viewBox}
-            name={dungeon.name} lang={lang} bosses={guide.bosses.map(boss => boss.name)} />
-        </ForeverPanel>
-        {!!guide.route?.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
-          <DungeonRoute steps={guide.route} bosses={bosses} lang={lang} />
-        </ForeverPanel>}
-      </div>
+    <DungeonPreparation slug={slug} guide={guide} lang={lang} />
+    <AtlasSection id="map" title={chapter("map", c.map)}>
+      <ForeverPanel><InstanceMaps loot={Array.from(new Map(drops.map(d => [d.id, { id: d.id, name: d.name[lang] }])).values())} flags={(lang === "en" ? route : pullModel(slug, guide, "en")).stops.map(flag)} slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
+      {!!chapters.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
+        <DungeonRoute steps={chapters} bosses={bosses} lang={lang} />
+      </ForeverPanel>}
     </AtlasSection>
-    <AtlasSection id="bosses" title={t.encounters}>
-      <ForeverPanel><DungeonEncounters bosses={guide.bosses} lang={lang} /></ForeverPanel>
+    {pulls && <AtlasSection id="pulls" title={chapter("pulls", c.pulls)}>
+      <ForeverPanel><DungeonPulls positions={pulls.map(pull => route.stops.findIndex(stop => stop.notes.includes(pull[lang])) + 1)} roster={[...encounters, ...(guide.trash ?? [])]} pulls={pulls} lang={lang} /></ForeverPanel>
+    </AtlasSection>}
+    <AtlasSection id="bosses" title={chapter("bosses", t.encounters)}>
+      <ForeverPanel><DungeonEncounters scene={painting?.src} journal={journal} bosses={encounters} lang={lang} /></ForeverPanel>
     </AtlasSection>
-    {!!guide.trash?.length && <AtlasSection id="enemies" title={t.trash}><InstanceEnemies enemies={guide.trash} lang={lang} /></AtlasSection>}
-    <InstanceLoot slug={slug} lang={lang} />
+    {!!guide.trash?.length && <AtlasSection id="enemies" title={chapter("enemies", t.trash)}><InstanceEnemies enemies={guide.trash} lang={lang} /></AtlasSection>}
+    <InstanceLoot items={drops} slug={slug} lang={lang} />
+    <DungeonNext slug={slug} total={route.stops.length} lang={lang} />
+    </Roster>
   </ForeverFrame>;
 }

@@ -1,28 +1,31 @@
-import type { ReactNode } from "react";
-import Image from "next/image";
+import { StartRun } from "./RunControls";
+import { EntranceMap } from "./EntranceMap";
 import { AtlasStats } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
-import { ForeverHero, ForeverPanel } from "./shared";
+import { ForeverHero } from "./shared";
 import { hallGuideCopy } from "./hallGuideCopy";
-import { instanceArt } from "./instanceArt";
 import type { ForeverDungeon } from "./instanceData";
-import { dungeonFacts } from "./instanceFacts";
+import { dungeonFacts, partySize } from "./instanceFacts";
+import entries from "./dungeonEntry.json";
 import styles from "./dungeonGuide.module.css";
 
-/** Heading of a dungeon page: where it is, its name, one row of facts (level band, bosses, group size) and the dungeon's painting. */
-export function InstanceHeading({ lang, dungeon, lede, players }: { lang: Lang; dungeon: ForeverDungeon; lede?: ReactNode; players?: number }) {
+export function InstanceHeading({ lang, dungeon, floors }: { floors: number[]; lang: Lang; dungeon: ForeverDungeon }) {
   const t = hallGuideCopy[lang];
   const facts = dungeonFacts(dungeon, lang);
-  const painting = instanceArt(dungeon.slug);
+  const entry = entries[dungeon.slug as keyof typeof entries];
+  const ru = lang === "ru";
   return <ForeverHero lang={lang} className={styles.heading} title={facts.name} eyebrow={facts.location || undefined}
-    lede={lede ?? (facts.alias ? <span lang="en">{facts.alias}</span> : undefined)}
+    lede={entry.intro[lang]}
     trail={[{ label: t.dungeons, href: p(lang, "/wow/forever/dungeons") }, { label: facts.name }]}
-    actions={<AtlasStats className={styles.headingFacts} items={[
-      { value: `${dungeon.min}–${dungeon.max}`, label: t.level },
-      { value: String(facts.bosses), label: t.encounters },
-      ...(players ? [{ value: String(players), label: t.players }] : []),
-    ]} />}
-    aside={painting && <ForeverPanel className={styles.headingArt} aria-hidden="true">
-      <div><Image src={painting.src} alt="" fill priority sizes="(max-width: 1100px) 100vw, 460px" style={{ objectPosition: painting.position }} /></div>
-    </ForeverPanel>} />;
+    actions={<div className={styles.departure}>
+      <AtlasStats className={styles.headingFacts} items={[
+        { value: `${dungeon.min}–${dungeon.max}`, label: t.level },
+        { value: String(facts.bosses), label: t.encounters },
+        { value: partySize(dungeon.slug), label: t.players },
+      ]} />
+      <div className={styles.links}>
+        <StartRun floors={floors} slug={dungeon.slug} ru={ru} />
+        <EntranceMap slug={dungeon.slug} lang={lang} />
+      </div>
+    </div>} />;
 }

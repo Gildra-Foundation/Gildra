@@ -1,0 +1,285 @@
+{
+  "Oggleflint": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/searching-for-the-lost-satchel",
+      "en": "Searching for the Lost Satchel",
+      "ru": "Поиски потерянного ранца"
+    }
+  ],
+  "Commander Springvale": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-test-of-righteousness-1654",
+      "en": "The Test of Righteousness",
+      "ru": "Испытание доблести"
+    }
+  ],
+  "Fel Steed": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-test-of-righteousness-1654",
+      "en": "The Test of Righteousness",
+      "ru": "Испытание доблести"
+    }
+  ],
+  "Interrogator Vishas": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/vorrel-s-revenge",
+      "en": "Vorrel's Revenge",
+      "ru": "Месть Воррела"
+    }
+  ],
+  "Ironaya": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-hidden-chamber",
+      "en": "The Hidden Chamber",
+      "ru": "Потайная комната"
+    }
+  ],
+  "Revelosh": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/back-to-uldaman",
+      "en": "Back to Uldaman",
+      "ru": "Возвращение в Ульдаман"
+    }
+  ],
+  "Baelog": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/find-the-gems",
+      "en": "Find the Gems",
+      "ru": "Поиск самоцветов"
+    }
+  ],
+  "Galgann Firehammer": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-lost-tablets-of-will",
+      "en": "The Lost Tablets of Will",
+      "ru": "Утерянные таблички Воли"
+    }
+  ],
+  "Grimlok": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-lost-tablets-of-will",
+      "en": "The Lost Tablets of Will",
+      "ru": "Утерянные таблички Воли"
+    }
+  ],
+  "Plaguemaw the Rotting": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/extinguishing-the-idol",
+      "en": "Extinguishing the Idol",
+      "ru": "Погасить идола"
+    }
+  ],
+  "Dreamscythe": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/into-the-depths",
+      "en": "Into the Depths",
+      "ru": "В глубины"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/secret-of-the-circle",
+      "en": "Secret of the Circle",
+      "ru": "Тайна круга"
+    }
+  ],
+  "Weaver": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/into-the-depths",
+      "en": "Into the Depths",
+      "ru": "В глубины"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/secret-of-the-circle",
+      "en": "Secret of the Circle",
+      "ru": "Тайна круга"
+    }
+  ],
+  "Atal’alarion": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/into-the-depths",
+      "en": "Into the Depths",
+      "ru": "В глубины"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/secret-of-the-circle",
+      "en": "Secret of the Circle",
+      "ru": "Тайна круга"
+    }
+  ],
+  "High Interrogator Gerstahn": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/commander-gor-shak",
+      "en": "Commander Gor'shak",
+      "ru": "Командир Гор’шак"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/marshal-windsor",
+      "en": "Marshal Windsor",
+      "ru": "Маршал Виндзор"
+    }
+  ],
+  "Warder Stilgiss": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-love-potion",
+      "en": "The Love Potion",
+      "ru": "Любовный эликсир"
+    }
+  ],
+  "Golem Lord Argelmach": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-love-potion",
+      "en": "The Love Potion",
+      "ru": "Любовный эликсир"
+    }
+  ],
+  "Phalanx": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-love-potion",
+      "en": "The Love Potion",
+      "ru": "Любовный эликсир"
+    }
+  ],
+  "Ribbly Screwspigot": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-love-potion",
+      "en": "The Love Potion",
+      "ru": "Любовный эликсир"
+    }
+  ],
+  "Plugger Spazzring": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-love-potion",
+      "en": "The Love Potion",
+      "ru": "Любовный эликсир"
+    }
+  ],
+  "Ambassador Flamelash": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-love-potion",
+      "en": "The Love Potion",
+      "ru": "Любовный эликсир"
+    }
+  ],
+  "Hurley Blackbreath": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-love-potion",
+      "en": "The Love Potion",
+      "ru": "Любовный эликсир"
+    }
+  ],
+  "Doom’rel": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-spectral-chalice",
+      "en": "The Spectral Chalice",
+      "ru": "Призрачный кубок"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/attunement-to-the-core",
+      "en": "Attunement to the Core",
+      "ru": "Сродство с недрами"
+    }
+  ],
+  "Guard Slip’kik": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-gordok-ogre-suit",
+      "en": "The Gordok Ogre Suit",
+      "ru": "Броня огров Гордока"
+    }
+  ],
+  "Captain Kromcrush": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-gordok-ogre-suit",
+      "en": "The Gordok Ogre Suit",
+      "ru": "Броня огров Гордока"
+    }
+  ],
+  "Prince Tortheldrin": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/holy-bologna-what-the-light-won-t-tell-you",
+      "en": "Holy Bologna: What the Light Won't Tell You",
+      "ru": "Святая Болонья. О чём умалчивает Свет"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-light-and-how-to-swing-it",
+      "en": "The Light and How To Swing It",
+      "ru": "Свет и как его раскачать"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/arcane-refreshment",
+      "en": "Arcane Refreshment",
+      "ru": "Магическая вода"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/garona-a-study-on-stealth-and-treachery",
+      "en": "Garona: A Study on Stealth and Treachery",
+      "ru": "Гарона. Исследование уловок и предательства"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/unfinished-gordok-business",
+      "en": "Unfinished Gordok Business",
+      "ru": "Незаконченное дело в Гордоке"
+    }
+  ],
+  "Malor the Zealous": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-medallion-of-faith",
+      "en": "The Medallion of Faith",
+      "ru": "Медальон веры"
+    }
+  ],
+  "Archivist Galford": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-archivist",
+      "en": "The Archivist",
+      "ru": "Архивариус"
+    }
+  ],
+  "Balnazzar": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-archivist",
+      "en": "The Archivist",
+      "ru": "Архивариус"
+    }
+  ],
+  "Nerub’enkan": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-active-agent",
+      "en": "The Active Agent",
+      "ru": "Активный компонент"
+    }
+  ],
+  "Baroness Anastari": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-active-agent",
+      "en": "The Active Agent",
+      "ru": "Активный компонент"
+    }
+  ],
+  "Maleki the Pallid": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-active-agent",
+      "en": "The Active Agent",
+      "ru": "Активный компонент"
+    }
+  ],
+  "Magistrate Barthilas": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-medallion-of-faith",
+      "en": "The Medallion of Faith",
+      "ru": "Медальон веры"
+    }
+  ],
+  "Baron Rivendare": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/menethil-s-gift",
+      "en": "Menethil's Gift",
+      "ru": "Дар Менетила"
+    }
+  ],
+  "Ramstein the Gorger": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/menethil-s-gift",
+      "en": "Menethil's Gift",
+      "ru": "Дар Менетила"
+    }
+  ]
+}

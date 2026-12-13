@@ -1,0 +1,366 @@
+{
+  "ragefire-chasm": {
+    "id": 85,
+    "zone": {
+      "en": "Orgrimmar",
+      "ru": "Оргриммар"
+    },
+    "x": 54,
+    "y": 68,
+    "start": {
+      "en": "Valley of Strength",
+      "ru": "Аллея Силы"
+    }
+  },
+  "the-deadmines": {
+    "id": 52,
+    "zone": {
+      "en": "Westfall",
+      "ru": "Западный Край"
+    },
+    "x": 56,
+    "y": 48,
+    "start": {
+      "en": "Sentinel Hill",
+      "ru": "Сторожевой холм"
+    }
+  },
+  "wailing-caverns": {
+    "id": 10,
+    "zone": {
+      "en": "The Barrens",
+      "ru": "Степи"
+    },
+    "x": 52,
+    "y": 30,
+    "start": {
+      "en": "The Crossroads",
+      "ru": "Перекрёсток"
+    }
+  },
+  "shadowfang-keep": {
+    "id": 21,
+    "zone": {
+      "en": "Silverpine Forest",
+      "ru": "Серебряный бор"
+    },
+    "x": 43,
+    "y": 41,
+    "start": {
+      "en": "The Sepulcher",
+      "ru": "Гробница"
+    }
+  },
+  "blackfathom-deeps": {
+    "id": 63,
+    "zone": {
+      "en": "Ashenvale",
+      "ru": "Ясеневый лес"
+    },
+    "x": 12,
+    "y": 34,
+    "start": {
+      "en": "Zoram’gar Outpost",
+      "ru": "Застава Зорам’гар"
+    }
+  },
+  "the-stockade": {
+    "id": 84,
+    "zone": {
+      "en": "Stormwind City",
+      "ru": "Штормград"
+    },
+    "x": 61,
+    "y": 74,
+    "start": {
+      "en": "Trade District",
+      "ru": "Торговый квартал"
+    }
+  },
+  "gnomeregan": {
+    "id": 27,
+    "zone": {
+      "en": "Dun Morogh",
+      "ru": "Дун Морог"
+    },
+    "x": 47,
+    "y": 52,
+    "start": {
+      "en": "Kharanos",
+      "ru": "Каранос"
+    }
+  },
+  "razorfen-kraul": {
+    "id": 10,
+    "zone": {
+      "en": "The Barrens",
+      "ru": "Степи"
+    },
+    "x": 45,
+    "y": 59,
+    "start": {
+      "en": "Camp Taurajo",
+      "ru": "Лагерь Таурахо"
+    }
+  },
+  "scarlet-monastery": {
+    "id": 18,
+    "zone": {
+      "en": "Tirisfal Glades",
+      "ru": "Тирисфальские леса"
+    },
+    "x": 61,
+    "y": 52,
+    "start": {
+      "en": "Brill",
+      "ru": "Брилл"
+    }
+  },
+  "uldaman": {
+    "id": 15,
+    "zone": {
+      "en": "Badlands",
+      "ru": "Бесплодные земли"
+    },
+    "x": 4,
+    "y": 46,
+    "start": {
+      "en": "Kargath",
+      "ru": "Каргат"
+    }
+  },
+  "razorfen-downs": {
+    "id": 10,
+    "zone": {
+      "en": "The Barrens",
+      "ru": "Степи"
+    },
+    "x": 45,
+    "y": 59,
+    "start": {
+      "en": "Camp Taurajo",
+      "ru": "Лагерь Таурахо"
+    }
+  },
+  "zul-farrak": {
+    "id": 71,
+    "zone": {
+      "en": "Tanaris",
+      "ru": "Танарис"
+    },
+    "x": 52,
+    "y": 28,
+    "start": {
+      "en": "Gadgetzan",
+      "ru": "Прибамбасск"
+    }
+  },
+  "maraudon": {
+    "id": 66,
+    "zone": {
+      "en": "Desolace",
+      "ru": "Пустоши"
+    },
+    "x": 24,
+    "y": 68,
+    "start": {
+      "en": "Shadowprey Village",
+      "ru": "Деревня Ночных Охотников"
+    }
+  },
+  "sunken-temple": {
+    "id": 51,
+    "zone": {
+      "en": "Swamp of Sorrows",
+      "ru": "Болото Печали"
+    },
+    "x": 45,
+    "y": 55,
+    "start": {
+      "en": "Stonard",
+      "ru": "Каменор"
+    }
+  },
+  "blackrock-depths": {
+    "id": 32,
+    "zone": {
+      "en": "Searing Gorge",
+      "ru": "Тлеющее ущелье"
+    },
+    "x": 38,
+    "y": 28,
+    "start": {
+      "en": "Thorium Point",
+      "ru": "Лагерь Братства Тория"
+    }
+  },
+  "blackrock-spire": {
+    "id": 32,
+    "zone": {
+      "en": "Searing Gorge",
+      "ru": "Тлеющее ущелье"
+    },
+    "x": 38,
+    "y": 28,
+    "start": {
+      "en": "Thorium Point",
+      "ru": "Лагерь Братства Тория"
+    }
+  },
+  "dire-maul": {
+    "id": 69,
+    "zone": {
+      "en": "Feralas",
+      "ru": "Фералас"
+    },
+    "x": 75,
+    "y": 44,
+    "start": {
+      "en": "Camp Mojache",
+      "ru": "Лагерь Мохаче"
+    }
+  },
+  "stratholme": {
+    "id": 23,
+    "zone": {
+      "en": "Eastern Plaguelands",
+      "ru": "Восточные Чумные земли"
+    },
+    "x": 81,
+    "y": 59,
+    "start": {
+      "en": "Light’s Hope Chapel",
+      "ru": "Часовня Последней Надежды"
+    }
+  },
+  "scholomance": {
+    "id": 22,
+    "zone": {
+      "en": "Western Plaguelands",
+      "ru": "Западные Чумные земли"
+    },
+    "x": 43,
+    "y": 85,
+    "start": {
+      "en": "Chillwind Camp",
+      "ru": "Лагерь Промозглого Ветра"
+    }
+  },
+  "ruins-of-lordaeron": {
+    "id": 90,
+    "zone": {
+      "en": "Undercity",
+      "ru": "Подгород"
+    },
+    "x": 65,
+    "y": 43,
+    "start": {
+      "en": "Trade Quarter",
+      "ru": "Торговый квартал"
+    }
+  },
+  "excavation-site": {
+    "id": 56,
+    "zone": {
+      "en": "Wetlands",
+      "ru": "Болотина"
+    },
+    "x": 10,
+    "y": 60,
+    "start": {
+      "en": "Menethil Harbor",
+      "ru": "Гавань Менетилов"
+    }
+  },
+  "city-of-dalaran": {
+    "id": "classic-1416",
+    "zone": {
+      "en": "Alterac Mountains",
+      "ru": "Альтеракские горы"
+    },
+    "x": 36,
+    "y": 93,
+    "start": {
+      "en": "Hillsbrad border",
+      "ru": "Граница Хилсбрада"
+    }
+  },
+  "the-drowned-city": {
+    "id": 50,
+    "zone": {
+      "en": "Stranglethorn Vale",
+      "ru": "Тернистая долина"
+    },
+    "x": 32,
+    "y": 29,
+    "start": {
+      "en": "Grom’gol",
+      "ru": "Гром’гол"
+    }
+  },
+  "kroldok-stronghold": {
+    "id": "river",
+    "zone": {
+      "en": "Riverglades",
+      "ru": "Ривергледс"
+    },
+    "x": 14,
+    "y": 34,
+    "start": {
+      "en": "Twilight Summit",
+      "ru": "Сумеречная вершина"
+    }
+  },
+  "alcaz-prison": {
+    "id": 70,
+    "zone": {
+      "en": "Dustwallow Marsh",
+      "ru": "Пылевые топи"
+    },
+    "x": 67,
+    "y": 50,
+    "start": {
+      "en": "Theramore",
+      "ru": "Терамор"
+    }
+  },
+  "blackmaw-hold": {
+    "id": 76,
+    "zone": {
+      "en": "Azshara",
+      "ru": "Азшара"
+    },
+    "x": 22,
+    "y": 51,
+    "start": {
+      "en": "Valormok",
+      "ru": "Храбростан"
+    }
+  },
+  "shapers-terrace": {
+    "id": 78,
+    "zone": {
+      "en": "Un'Goro Crater",
+      "ru": "Кратер Ун'Горо"
+    },
+    "x": 43,
+    "y": 8,
+    "start": {
+      "en": "Marshal’s Refuge",
+      "ru": "Укрытие Маршалла"
+    }
+  },
+  "hall-of-thanes": {
+    "id": 87,
+    "zone": {
+      "en": "Ironforge",
+      "ru": "Стальгорн"
+    },
+    "x": 24,
+    "y": 72,
+    "start": {
+      "en": "The Commons",
+      "ru": "Общий зал"
+    }
+  }
+}

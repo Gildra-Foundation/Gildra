@@ -277,3 +277,65 @@
   .filters.filters :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select) { font-size: max(16px, 1em); }
   .chip { min-height: 44px; }
 }
+
+/* Each guide inherits its own enamel and metal from the page, including client-rendered loot. */
+.page[data-forever-dungeon] .surface {
+  --material-light: var(--atlas-accent-strong);
+  --material-line: color-mix(in srgb, var(--atlas-accent) 32%, transparent);
+  --material-base: color-mix(in srgb, var(--dungeon-shadow) 80%, var(--atlas-dungeon-panel-base));
+}
+.page[data-forever-dungeon] .surface::before {
+  border: 1px solid var(--material-line);
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 98% 0%, var(--atlas-accent-wash), transparent 56%),
+    linear-gradient(115deg, var(--material-base), color-mix(in srgb, var(--dungeon-shadow) 45%, var(--atlas-dungeon-panel-shadow)) 60%, var(--material-base));
+  filter: none; opacity: .89;
+  box-shadow: inset 0 0 0 3px var(--atlas-dungeon-panel-edge), inset 0 0 0 4px var(--material-line), 0 12px 35px var(--atlas-dungeon-soft-shadow);
+}
+.page[data-forever-dungeon] h2 { text-shadow: 0 2px 6px #000, 0 1px 14px #000; }
+.page[data-forever-dungeon] [data-atlas-section] h2[id]::before {
+  width: 1.18em; height: 1.18em; margin: 0 .36em .08em 0; rotate: none; box-shadow: none;
+  background: var(--dungeon-crest) center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #000);
+}
+@media (prefers-contrast: more) {
+  .page[data-forever-dungeon] .surface::before { opacity: 1; }
+}
+.page[data-forever-dungeon] .surface::after {
+  content: ""; pointer-events: none; position: absolute; inset: 0 8% auto; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--metal), transparent);
+}
+/* The guide's smaller panels carry the same cast corners. The map already has a full-size frame. */
+.page[data-forever-dungeon] .surface:not(:has([data-instance-map]))::after {
+  inset: var(--panel-inset); height: auto; background: none;
+  border: solid transparent; border-width: var(--panel-border);
+  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
+  filter: brightness(.84) saturate(.8);
+}
+@media (max-width: 720px) {
+  .page[data-forever-dungeon] .surface:not(:has([data-instance-map]))::after {
+    inset: -6px; border-width: 28px 36px;
+  }
+}
+@media (forced-colors: active) {
+  .page[data-forever-dungeon] .surface::after { display: none; }
+  .page[data-forever-dungeon] .surface { border: 1px solid CanvasText; }
+}
+
+/* Scope feedback to the dungeon catalog and guides, including touch and keyboard use. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .page[data-forever="dungeons"] {
+    & :where(button, summary, input, select, a[href]) {
+      transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast), border-color var(--atlas-duration-fast), box-shadow var(--atlas-duration),
+        scale var(--atlas-duration-fast) var(--atlas-ease), filter var(--atlas-duration) var(--atlas-ease);
+    }
+    & :where(button:enabled, summary, a[href]):focus-visible { outline-offset: 3px; }
+    & :where(button:enabled, summary):active { scale: .975; }
+    & :where(input, select):focus { box-shadow: 0 0 0 3px var(--atlas-accent-wash); }
+    @media (hover: hover) and (pointer: fine) {
+      & :where(button:enabled, summary):hover { filter: brightness(1.13); }
+      & :where(a[href]):hover { color: var(--atlas-accent-strong); }
+    }
+  }
+}

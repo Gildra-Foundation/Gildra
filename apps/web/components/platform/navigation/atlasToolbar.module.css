@@ -432,6 +432,7 @@
 .pickArt img { object-fit: cover; }
 .picks[data-kind="art"] .pickArt { width: 52px; height: 32px; border: 1px solid var(--atlas-line-soft); border-radius: calc(var(--atlas-radius-control) - 4px); }
 .picks[data-kind="art"] .pickArt img { filter: contrast(.94) saturate(.9); }
+:is([data-realm="forever-dungeons"], [data-realm="forever-raids"]) .picks[data-kind="art"] .pickArt img { filter: none; }
 .picks[data-kind="art"] .pick:hover .pickArt, .picks[data-kind="art"] .pick[aria-current] .pickArt { border-color: var(--atlas-accent); }
 .picks[data-kind="class"] .pickArt {
   width: 26px;
@@ -447,6 +448,16 @@
 .picks[data-kind="art"] .pickLabel, .picks[data-kind="class"] .pickLabel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; }
 /* Class names: 62 % class colour into the heading white (AA on every surface, tests/atlas/palette). */
 .picks[data-kind="class"] .pickLabel { color: color-mix(in srgb, var(--pick-tint) 62%, var(--atlas-text-strong)); }
+
+[data-realm="forever-dungeons"] .group[data-picks="art"] { width: 100%; }
+[data-realm="forever-dungeons"] .picks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, 24%)), 1fr));
+}
+[data-realm="forever-dungeons"] .pickLabel {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 /* Laptops: the brand row keeps its controls; the tabs tighten a little. */
 @media (min-width: 1180px) and (max-width: 1365px) {
@@ -617,4 +628,26 @@
   .tab[aria-current]::after, [data-open] > .tab::after { background: Highlight; forced-color-adjust: none; }
   .tab::before, .top::after, .featureArt::after { display: none; }
   .panel::before, .feature { border: 1px solid CanvasText; }
+}
+
+/* The menu panel already has its own arrival. Bring in the row art in short waves. */
+@keyframes dungeonPickIn {
+  from { opacity: .35; translate: -5px 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) [data-realm="forever-dungeons"] {
+    & .panel[data-state="open"] .pickArt {
+      animation: dungeonPickIn var(--atlas-duration) var(--atlas-ease) backwards;
+    }
+    & .picks > :nth-child(n+5) .pickArt { animation-delay: calc(var(--atlas-stagger) * .5); }
+    & .picks > :nth-child(n+13) .pickArt { animation-delay: var(--atlas-stagger); }
+    & .picks > :nth-child(n+21) .pickArt { animation-delay: calc(var(--atlas-stagger) * 1.5); }
+    & .pickArt { transition: border-color var(--atlas-duration) var(--atlas-ease); }
+    & .pickArt img { transition: scale var(--atlas-duration-slow) var(--atlas-ease); }
+    & :is(.pick, .feature) {
+      transition: background-color var(--atlas-duration-fast), border-color var(--atlas-duration), scale var(--atlas-duration-fast) var(--atlas-ease);
+    }
+    & :is(.pick, .feature):active { scale: .98; }
+    & .pick:is(:hover, :focus-visible) .pickArt img { scale: 1.09; }
+  }
 }
