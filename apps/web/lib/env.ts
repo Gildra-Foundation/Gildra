@@ -21,6 +21,7 @@ export const serverEnvSchema: readonly Variable[] = [
   { key: "API_INTERNAL_URL", kind: "url", default: "http://api:8080" },
   { key: "SITE_PUBLIC_ORIGIN", kind: "url", default: "https://wowarcana.com" },
   { key: "ROTATION_WORKER_URL", kind: "url" },
+  { key: "FOREVER_AUCTION_URL", kind: "url" },
   { key: "CATALOG_ACCESS_MODE", kind: "enum", values: ["public", "private"], warnUnset: "the library treats the catalog as private" },
   { key: "INDEXNOW_KEY", kind: "indexnow", warnUnset: "IndexNow key file (/<key>.txt) answers 404" },
   { key: "AUTH_SECRET", kind: "secret", warnUnset: "Battle.net sign-in is reported as not configured" },
@@ -34,6 +35,7 @@ export const serverEnvSchema: readonly Variable[] = [
   { key: "SENTRY_DSN", kind: "url", warnUnset: "server errors are not reported to GlitchTip" },
   { key: "NEXT_PUBLIC_SENTRY_DSN", kind: "url", warnUnset: "/monitoring refuses browser error reports" },
   { key: "SENTRY_TRACES_SAMPLE_RATE", kind: "rate", default: "0" },
+  { key: "CHARACTER_UPGRADES_ENABLED", kind: "bool" },
   { key: "WOW_META_API_ENABLED", kind: "bool", default: "false" },
   { key: "PLATFORM_HOME_API_ENABLED", kind: "bool", default: "false" },
 ];
@@ -98,4 +100,12 @@ function value(key: string, env: Env = process.env): string {
 /** Base URL of the Go API on the internal network, without a trailing slash. */
 export function apiInternalUrl(env: Env = process.env): string {
   return value("API_INTERNAL_URL", env).replace(/\/+$/, "");
+}
+
+/** Only the public production installation has a default worker on its private network. */
+export function foreverAuctionUrl(env: Env = process.env): string {
+  if (env.FOREVER_AUCTION_URL !== undefined) return env.FOREVER_AUCTION_URL.trim().replace(/\/+$/, "");
+  return env.NODE_ENV === "production" && env.GILDRA_STAGING !== "1" && env.SITE_PUBLIC_ORIGIN === "https://wowarcana.com"
+    ? "http://forever-auction:8192"
+    : "";
 }

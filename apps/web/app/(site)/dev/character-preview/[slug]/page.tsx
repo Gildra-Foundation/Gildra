@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { runtimeFlags } from "@/lib/flags";
 import { CharacterAuditPage } from "@/components/wow/audit/CharacterAuditPage";
 import { CharacterProfileFrame } from "@/components/wow/characters/CharacterProfileFrame";
 import { furybarFixture } from "@/lib/wow/characterAudit";
@@ -29,5 +30,5 @@ export default async function CharacterPreviewPage({ params }: { params: Promise
     getMidnightTalentData(snapshot.specialization.slug, snapshot.activeHeroTalentTreeId, "en").catch(() => null),
     getRotationPreset(snapshot.specialization.slug, "en").catch(() => null),
   ]);
-  return <CharacterProfileFrame locale="en"><CharacterAuditPage initialSnapshot={snapshot} initialFingerprint={characterProfileFingerprint(snapshot)} localePrefix={""} dataMode="battle-net" talentData={talentData} rotationPreset={rotationPreset} /></CharacterProfileFrame>;
+  return <CharacterProfileFrame locale="en"><CharacterAuditPage upgradesEnabled={runtimeFlags().characterUpgrades} initialSnapshot={snapshot} initialFingerprint={characterProfileFingerprint(snapshot)} localePrefix={""} dataMode="battle-net" talentData={talentData} rotationPreset={rotationPreset} /></CharacterProfileFrame>;
 }

@@ -100,6 +100,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/desktop/gear-planner-windows" --jq .object.sha)" = "$GITHUB_SHA"
+          echo "$GITHUB_SHA" > portable/gear-revision.txt
           echo "$GITHUB_RUN_NUMBER" > portable/gear-build.txt
           unzip -o release/Gildra-Gear-Launcher.zip -d portable
           python3 apps/gear-desktop/launcher/package.py portable release

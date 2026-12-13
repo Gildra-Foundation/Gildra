@@ -54,6 +54,7 @@ try{
      if(path.startsWith('/api/wow/characters/'))return Response.json({snapshot:{slug,character:{name:char.name,itemLevel:270},gear:[],specialization:{slug:'fury-warrior'}},fingerprint:'test-fingerprint'});
      if(path.endsWith('gear-desktop-data')){
        const kind=q.get('read');qa.reads.push(kind);
+       if(kind==='item'&&q.get('id')==='251098')return Response.json({id:251098,required_level:90,_links:{self:{href:'https://eu.api.blizzard.com/data/wow/item/251098?namespace=static-12.1.7_71401-eu'}},preview_item:{item:{id:251098},level:{value:250},bonus_list:[13663]}});
        const data={session:{protocol:1,owner:'3'.repeat(64)},character:char,snapshot:armory,market,equipment:armory.equipment,icon:{assets:[]},prices:{prices:{},sourceUpdatedAt:market.sourceUpdatedAt}}[kind];
        return Response.json(data??{},{status:data?200:404});
      }
@@ -100,6 +101,7 @@ try{
  await page.waitForURL('gear://local/**');
  await page.locator('[data-tool-panel="upgrades"] h3').first().waitFor();
  await new Promise(r=>setTimeout(r,500));
+ await page.getByRole('tab',{name:'Аукцион'}).click();
  const budget=page.locator('[name="budgetGold"]');
  await budget.fill('7250');
  await page.getByRole('textbox',{name:'Название профиля'}).fill('Рейд');
@@ -109,6 +111,8 @@ try{
  await page.waitForFunction(()=>document.querySelector('[name="budgetGold"]').value==='7250');
  const posted=()=>app.evaluate(()=>globalThis.testGear.cloud.filter(([method])=>method==='POST').length);
  const before=await posted();
+ await page.getByRole('tab',{name:'Подземелья и рейды'}).click();
+ await page.locator('[data-gear-farm] [data-upgrade-slot="HEAD"] label').first().click();
  const accepted=page.waitForResponse(r=>r.url()==='gear://local/api/wow/gear-farm-plans' && r.request().method()==='POST');
  await page.getByRole('button',{name:'Проверить добычу'}).click();
  const farmResponse=await accepted;

@@ -29,7 +29,9 @@ class Test {
         try {
             var u=new Updates(root,root);
             var old=Package(1); var next=Package(2); var build=Describe(2,next);
+            if(u.ShouldAutoUpdate(build)) throw new Exception("Unattended first installation");
             u.Install(Describe(1,old),new MemoryStream(old),old.Length,s=>{});
+            if(!u.ShouldAutoUpdate(build)) throw new Exception("Skipped update");
             foreach(var bad in new[]{new byte[10],old}) {
                 try { u.Install(build,new MemoryStream(bad),next.Length,s=>{}); throw new Exception("Accepted corrupt archive"); }
                 catch(InvalidDataException) {}
@@ -37,6 +39,7 @@ class Test {
             }
             u.Install(build,new MemoryStream(next),next.Length,s=>{});
             long current; string exe=u.Current(out current);
+            if(u.ShouldAutoUpdate(build) || u.ShouldAutoUpdate(Describe(1,old))) throw new Exception("Repeated or older update");
             if(current!=2) throw new Exception("Update not activated");
             u.Launch();
             for(int i=0;i<100 && !File.Exists(Path.Combine(Path.GetDirectoryName(exe),"started"));i++) System.Threading.Thread.Sleep(50);

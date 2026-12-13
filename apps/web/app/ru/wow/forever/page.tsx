@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ForeverHome } from "@/components/wow/forever/ForeverHome";
 import { foreverCopy } from "@/components/wow/forever/foreverCopy";
 import { pairedAlternates, pageOpenGraph } from "@/lib/seo/metadata";
+export const dynamic = "force-dynamic";
 const lang = "ru";
 const copy = foreverCopy[lang];
 export const metadata: Metadata = {

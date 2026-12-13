@@ -60,6 +60,10 @@ namespace GildraLauncher {
             if (File.Exists(marker)) long.TryParse(File.ReadAllText(marker), out number);
             return Path.Combine(portable, Exe);
         }
+        public bool ShouldAutoUpdate(Build candidate) {
+            long version;
+            return candidate!=null && Current(out version)!=null && version>0 && candidate.Number>version;
+        }
         public void Launch() {
             long version;
             string exe = Current(out version);

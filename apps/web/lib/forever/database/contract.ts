@@ -16,6 +16,7 @@ export function foreverRecordPath(type: ForeverType, id: number, locale: Forever
 }
 export interface ForeverRelation { type: ForeverType; id: number; kind: string; quantity?: number; quantityRange?: [number, number] }
 export interface ForeverRecord {
+  localIcon?: string;
   edition: typeof FOREVER_EDITION; build: string; type: ForeverType; id: number;
   name: { en: string; ru?: string }; icon?: number;
   level?: number; requiredLevel?: number; quality?: number; category?: string; categories?: string[];

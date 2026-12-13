@@ -37,6 +37,12 @@
       add('item',payload.item.name,[text(row.firstElementChild?.lastElementChild),text(row.querySelector('[data-shopping-status]'))].filter(Boolean).join(' · '),payload);
     }
   }
+  for (const slot of [...root.querySelectorAll('[data-upgrade-slot][data-replacement]')].filter(visible)) {
+    const buttons=slot.querySelectorAll('[data-overlay-item]');
+    if (!buttons.length) continue;
+    const payload=JSON.parse(buttons[buttons.length-1].dataset.overlayItem);
+    add('item',payload.item.name,[payload.item.source,text(slot.querySelector('strong'))].filter(Boolean).join(' · '),payload);
+  }
   for (const badge of [...root.querySelectorAll('[data-upgrade-slot] [data-source]')].filter(visible)) {
     const payload=descriptor(badge);
     const worn=badge.closest('[data-upgrade-slot]')?.querySelector('b[title]')?.textContent;

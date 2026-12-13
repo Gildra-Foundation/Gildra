@@ -17,6 +17,7 @@ namespace GildraLauncher {
         readonly Bitmap backdrop=new Bitmap(W,H);
         readonly IceButton play, update;
         readonly System.Windows.Forms.Timer animation=new System.Windows.Forms.Timer {Interval=50};
+        readonly System.Windows.Forms.Timer poll=new System.Windows.Forms.Timer {Interval=15*60*1000};
         readonly Stopwatch clock=new Stopwatch();
         readonly Font titleFont=new Font("Georgia",43,FontStyle.Regular,GraphicsUnit.Pixel);
         readonly Font chromeFont=new Font("Segoe UI Semibold",10);
@@ -60,7 +61,8 @@ namespace GildraLauncher {
             Microsoft.Win32.SystemEvents.UserPreferenceChanged+=PreferencesChanged;
             play.Click += (s,e) => { try { updates.Launch(); Close(); } catch(Exception ex) { status.Text=ex.Message; } };
             update.Click += async (s,e) => { if (latest == null) await Check(); else await Install(); };
-            Shown += async (s,e) => await Check();
+            poll.Tick += async (s,e) => await Check(true);
+            Shown += async (s,e) => { poll.Start(); await Check(true); };
             FormClosing += (s,e) => { if(installing) e.Cancel=true; };
         }
         void Animate() {
@@ -72,7 +74,7 @@ namespace GildraLauncher {
         protected override void Dispose(bool disposing) {
             if(disposing) {
                 Microsoft.Win32.SystemEvents.UserPreferenceChanged-=PreferencesChanged;
-                animation.Dispose(); backdrop.Dispose(); castle.Dispose(); action.Dispose(); shield.Dispose();
+                poll.Dispose(); animation.Dispose(); backdrop.Dispose(); castle.Dispose(); action.Dispose(); shield.Dispose();
                 titleFont.Dispose(); chromeFont.Dispose(); barFont.Dispose(); nameFont.Dispose();
             }
             base.Dispose(disposing);
@@ -135,15 +137,21 @@ namespace GildraLauncher {
             if(latest!=null && latest.Number<=number) latest=null;
             update.Text=latest==null ? "Проверить обновления" : present ? "Обновить" : "Установить";
         }
-        async Task Check() {
+        async Task Check(bool automatic=false) {
+            if(loading || installing || IsDisposed) return;
             loading=true; RefreshState(); status.Text="Проверяем обновления…";
             try {
                 latest=await Updates.Latest();
+                if(IsDisposed) return;
                 await updates.Plan(latest);
                 if(IsDisposed) return;
                 long n; updates.Current(out n);
+                if(automatic && updates.ShouldAutoUpdate(latest)) {
+                    await Install();
+                    return;
+                }
                 status.Text=n>=latest.Number ? "У вас актуальная версия." : "Доступна сборка " + latest.Number + " · " + Updates.Size(latest.Bytes);
-            } catch(Exception ex) { if(!IsDisposed) status.Text="Не удалось проверить обновления. " + ex.Message; }
+            } catch(Exception ex) { latest=null; if(!IsDisposed) status.Text="Не удалось проверить обновления. " + ex.Message; }
             finally { loading=false; if(!IsDisposed) RefreshState(); }
         }
         async Task Install() {
