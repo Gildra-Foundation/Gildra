@@ -254,9 +254,17 @@
 }
 
 /* The full dungeon painting stays in the viewport as the player scrolls through the guide. */
+.frame[data-forever-dungeon] .art { filter: none; scale: none; }
 .frame[data-forever-dungeon] .scene::after {
-  background: linear-gradient(90deg, rgb(5 8 12 / .86), rgb(5 8 12 / .62) 38%, rgb(5 8 12 / .22) 78%, rgb(5 8 12 / .38)),
-    linear-gradient(180deg, transparent, rgb(5 8 12 / .48));
+  --night: color-mix(in srgb, var(--dungeon-shadow) 55%, #020306);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--night) 94%, transparent), color-mix(in srgb, var(--night) 72%, transparent) 33%, transparent 72%),
+    linear-gradient(180deg, #03050a45, transparent 31%, #03050965 65%, var(--night));
+}
+@media (max-width: 899px), (prefers-contrast: more) {
+  .frame[data-forever-dungeon] .scene::after {
+    background: linear-gradient(90deg, #030509db, #03050960), linear-gradient(transparent, var(--dungeon-shadow));
+  }
 }
 .frame[data-forever-dungeon] .embers { display: none; }
 .frame[data-forever-dungeon] .artLayer { z-index: 1; }

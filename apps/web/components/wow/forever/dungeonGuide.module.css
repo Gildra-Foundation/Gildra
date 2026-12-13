@@ -8,7 +8,12 @@
   background: var(--dungeon-crest) center / contain no-repeat;
   filter: drop-shadow(0 2px 3px #000);
 }
-.heading { text-shadow: 0 2px 6px #050708; }
+.heading { text-shadow: 0 2px 6px #050708, 0 1px 16px #030509; }
+.heading h1 { color: color-mix(in srgb, var(--atlas-accent) 16%, white); }
+.heading p { color: var(--atlas-text-strong); }
+@media (min-width: 900px) {
+  .heading { padding-block-end: clamp(24px, 5vh, 60px); }
+}
 
 .preparation.preparation { margin-top: var(--atlas-space-5); }
 .preparation ul { display: grid; list-style: disc; gap: var(--atlas-space-2); margin: 0; padding-inline-start: var(--atlas-space-5); color: var(--atlas-text); line-height: var(--atlas-leading-body); }

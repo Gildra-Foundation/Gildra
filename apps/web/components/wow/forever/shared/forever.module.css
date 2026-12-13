@@ -282,18 +282,26 @@
 .page[data-forever-dungeon] .surface {
   --material-light: var(--atlas-accent-strong);
   --material-line: color-mix(in srgb, var(--atlas-accent) 32%, transparent);
-  --material-base: color-mix(in srgb, var(--atlas-accent) 9%, #080b10);
+  --material-base: color-mix(in srgb, var(--dungeon-shadow) 80%, #06080e);
 }
 .page[data-forever-dungeon] .surface::before {
-  border: 1px solid transparent;
+  border: 1px solid var(--material-line);
   border-radius: 9px;
   background:
-    linear-gradient(118deg, color-mix(in srgb, var(--atlas-accent) 9%, #0c1015) 0%, #0a0d12 64%, var(--material-base)) padding-box,
-    linear-gradient(138deg, var(--metal), var(--material-base) 27%, var(--material-line) 75%, var(--metal)) border-box;
-  filter: none; opacity: .94;
-  box-shadow: inset 0 0 0 3px #06090d, inset 0 0 0 4px var(--material-line), 0 12px 35px #0005;
+    radial-gradient(ellipse at 98% 0%, var(--atlas-accent-wash), transparent 56%),
+    linear-gradient(115deg, var(--material-base), color-mix(in srgb, var(--dungeon-shadow) 45%, #040609) 60%, var(--material-base));
+  filter: none; opacity: .89;
+  box-shadow: inset 0 0 0 3px #06090d, inset 0 0 0 4px var(--material-line), 0 12px 35px #0006;
 }
-.page[data-forever-dungeon] h2 { text-shadow: 0 2px 7px #000; }
+.page[data-forever-dungeon] h2 { text-shadow: 0 2px 6px #000, 0 1px 14px #000; }
+.page[data-forever-dungeon] [data-atlas-section] h2[id]::before {
+  width: 1.18em; height: 1.18em; margin: 0 .36em .08em 0; rotate: none; box-shadow: none;
+  background: var(--dungeon-crest) center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #000);
+}
+@media (prefers-contrast: more) {
+  .page[data-forever-dungeon] .surface::before { opacity: 1; }
+}
 .page[data-forever-dungeon] .surface::after {
   content: ""; pointer-events: none; position: absolute; inset: 0 8% auto; height: 1px;
   background: linear-gradient(90deg, transparent, var(--metal), transparent);
