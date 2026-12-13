@@ -5,6 +5,12 @@
 
 /* The plaque's rail is the picture frame: the painting stands inside it on a narrow mat of the plaque's face. */
 .card.card { --instance-mat: var(--atlas-space-4); position: relative; display: flex; flex-direction: column; padding: var(--instance-mat); }
+.card[data-instance-frame]::before { inset: var(--dungeon-window); border: none; filter: none; }
+.card[data-instance-frame]::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border: solid transparent; border-width: var(--dungeon-border);
+  border-image-source: var(--map-frame); border-image-slice: var(--map-slice);
+}
 .art { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--atlas-radius); background: var(--material-base); }
 .art::after { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--material-line), inset 0 -36px 36px -24px var(--material-base); content: ""; pointer-events: none; }
 /* One pass of light over the painting when the card is pointed at. */
@@ -33,9 +39,10 @@
 @media (max-width: 640px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   /* Compact: the painting beside the text, so a long list stays short. */
-  .card[data-compact] { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: stretch; }
+  .card[data-compact] { display: grid; grid-template-columns: min(38%, 132px) minmax(0, 1fr); align-items: stretch; }
   .card[data-compact] .art { aspect-ratio: auto; min-height: 96px; }
   .card[data-compact] .body { padding: var(--atlas-space-1) 0 var(--atlas-space-1) var(--atlas-space-3); }
+  .card[data-compact] .body { overflow-wrap: anywhere; padding-right: var(--atlas-space-1); }
   .card[data-compact] .title { font-size: var(--atlas-text-title); }
   .card[data-compact] .facts { padding-top: var(--atlas-space-2); gap: var(--atlas-space-1) var(--atlas-space-3); }
   .card[data-compact] .arrow { display: none; }
@@ -55,9 +62,9 @@
   :global(html:not([data-motion="reduced"])) .card[data-link]:active { translate: none; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .card[data-link]:hover::before { filter: contrast(.88) saturate(.84) brightness(1); }
+  .card[data-link]:not([data-instance-frame]):hover::before { filter: contrast(.88) saturate(.84) brightness(1); }
   .card[data-link]:hover .title a { color: var(--material-light); }
 }
 @media (prefers-reduced-transparency: reduce) { .art::before { display: none; } }
 :global([data-transparency="reduced"]) .art::before { display: none; }
-@media (forced-colors: active) { .art::before, .art::after { display: none; } .card { border: 1px solid CanvasText; } .tag { border-color: CanvasText; background: Canvas; color: CanvasText; } }
+@media (forced-colors: active) { .card[data-instance-frame]::after, .art::before, .art::after { display: none; } .card { border: 1px solid CanvasText; } .tag { border-color: CanvasText; background: Canvas; color: CanvasText; } }
