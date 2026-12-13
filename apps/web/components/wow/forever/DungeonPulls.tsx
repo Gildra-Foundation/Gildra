@@ -1,4 +1,5 @@
 "use client";
+import { dungeonCopy } from "./dungeonCopy";
 import { navigateDungeon } from "./map/navigation";
 import { instanceName } from "./instanceLocalization";
 import { DungeonModel } from "./DungeonModel";
@@ -21,6 +22,6 @@ export function DungeonPulls({ pulls, lang, positions = [], roster = [] }: { pos
       event.preventDefault();
       navigateDungeon(event.currentTarget.hash);
       document.getElementById("map")?.scrollIntoView();
-    }}>{lang === "ru" ? "Пул" : "Pull"} {positions[i]} ↑</a>}</p>
+    }}>{dungeonCopy[lang].pull} {positions[i]} ↑</a>}</p>
   </li>)}</ul>;
 }

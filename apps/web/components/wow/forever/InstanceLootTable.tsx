@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { chapter } from "./ChapterTitle";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
@@ -47,7 +48,7 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
   const [spec, setSpec] = useState("");
   const ru = lang === "ru";
   const unavailable = (field: string) => <span className={styles.unavailable}>
-    <span>{field} · </span>{ru ? "Нет подтверждённых данных" : "No verified data"}
+    <span>{field} · </span>{dungeonText(ru).noVerifiedData}
   </span>;
   if (!items?.length) return null;
   const t = instanceDetailCopy[lang];
@@ -68,29 +69,29 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
       <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
     </ForeverFilters>
     <div className={styles.tools}>
-      <ForeverSelect id="loot-spec" label={ru ? "Класс и специализация" : "Class and specialization"} value={spec} onChange={e => setSpec(e.target.value)}
-        options={[{ value: "", label: ru ? "Все классы" : "All classes" }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />
-      <AtlasButton size="sm" aria-pressed={onlyStars} onClick={() => stars(!onlyStars)} icon={<Star fill={onlyStars ? "currentColor" : "none"} />}>{ru ? "Избранное" : "Favorites"}</AtlasButton>
+      <ForeverSelect id="loot-spec" label={dungeonText(ru).classAndSpecialization} value={spec} onChange={e => setSpec(e.target.value)}
+        options={[{ value: "", label: dungeonText(ru).allClasses }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />
+      <AtlasButton size="sm" aria-pressed={onlyStars} onClick={() => stars(!onlyStars)} icon={<Star fill={onlyStars ? "currentColor" : "none"} />}>{dungeonText(ru).favorites}</AtlasButton>
       <AtlasButton size="sm" aria-pressed={missing} onClick={() => showMissing(!missing)}>
-        {ru ? "Осталось собрать" : "Missing"} · {unique.size - obtained.filter(id => unique.has(id)).length}
+        {dungeonText(ru).missing} · {unique.size - obtained.filter(id => unique.has(id)).length}
       </AtlasButton>
-      <AtlasLinkButton size="sm" prefetch={false} href={`${ru ? "/ru" : ""}/wow/forever/auction?dungeon=${slug}`}>{ru ? "Сравнить в симуляторе" : "Compare in simulator"}</AtlasLinkButton>
+      <AtlasLinkButton size="sm" prefetch={false} href={`${ru ? "/ru" : ""}/wow/forever/auction?dungeon=${slug}`}>{dungeonText(ru).compareInSimulator}</AtlasLinkButton>
     </div>
     {rows.length ? <>
       <AtlasTable className={styles.loot} label={t.loot} rows={shown} rowKey={row => `${row.id}-${row.boss}`} columns={[
         { key: "item", header: t.item, rowHeader: true, cell: row => <div className={styles.choice}>
           <button type="button" className={styles.collected} aria-pressed={obtained.includes(row.id)}
-            title={ru ? "Получено" : "Collected"} aria-label={(ru ? "Получено · " : "Collected · ") + row.name[lang]}
+            title={dungeonText(ru).collected} aria-label={(dungeonText(ru).collectedLabel) + row.name[lang]}
             onClick={() => collect(obtained.includes(row.id) ? obtained.filter(id => id !== row.id) : [...obtained, row.id])}>
             <Check size={16} />
           </button>
           <button type="button" className={styles.star} aria-pressed={favorites.includes(row.id)}
-            aria-label={(ru ? "Избранное · " : "Favorite · ") + row.name[lang]}
+            aria-label={(dungeonText(ru).favorite) + row.name[lang]}
             onClick={() => save(favorites.includes(row.id) ? favorites.filter(id => id !== row.id) : [...favorites, row.id])}>
             <Star size={18} fill={favorites.includes(row.id) ? "currentColor" : "none"} />
           </button>
           <AtlasTooltip content={row.record ? <RecordTooltip record={row.record} lang={lang} /> :
-            <span>{row.name[lang]} · {ru ? "Уровень предмета" : "Item level"} {row.itemLevel}</span>}>
+            <span>{row.name[lang]} · {dungeonText(ru).itemLevel} {row.itemLevel}</span>}>
           <a className={styles.item} href={row.url} {...(row.external ? { target: "_blank", rel: "noreferrer" } : {})}>
           <span className={foreverPanelStyles.iconFrame} style={iconFrame}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -99,8 +100,8 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
           <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}{Object.entries(row.bis ?? {}).filter(([i]) => !spec || spec === i).map(([i, label]) =>
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
-        { key: "rate", header: ru ? "Частота" : "Drop rate", cell: row => row.rate ?
-          <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</a> : unavailable(ru ? "Частота" : "Drop rate") },
+        { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
+          <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</a> : unavailable(dungeonText(ru).dropRate) },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },

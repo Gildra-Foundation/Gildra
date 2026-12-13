@@ -1,4 +1,5 @@
 "use client";
+import { dungeonText } from "./dungeonCopy";
 import { ZoneTiles } from "./ZoneTiles";
 import { useRef, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -17,7 +18,7 @@ export function EntranceMap({ slug, lang }: { slug: string; lang: Lang }) {
   const ru = lang === "ru";
   const area = approaches[slug as keyof typeof approaches];
   const gate = entries[slug as keyof typeof entries];
-  const label = ru ? "Вход на карте" : "View entrance";
+  const label = dungeonText(ru).viewEntrance;
   const base = area.id === "river" ? "/images/wow/forever/riverglades" : `/maps/tiles/era/classic/${ru ? "ru/" : ""}${area.id}/2`;
   return <>
     <AtlasButton icon={<MapPin />} aria-haspopup="dialog" onClick={() => {
@@ -26,15 +27,15 @@ export function EntranceMap({ slug, lang }: { slug: string; lang: Lang }) {
     <dialog ref={dialog} className={styles.modal} aria-label={label} onClose={() => setOpen(false)}>
       <div className={styles.bar}>
         <strong className={styles.zoneTitle}>{area.zone[lang]}</strong>
-        <AtlasButton size="sm" aria-pressed={trail} onClick={() => show(!trail)}>{ru ? "Направление" : "Bearing"}</AtlasButton>
-        <AtlasButton size="sm" aria-label={ru ? "Масштаб" : "Zoom"} aria-pressed={zoom} onClick={() => {
+        <AtlasButton size="sm" aria-pressed={trail} onClick={() => show(!trail)}>{dungeonText(ru).bearing}</AtlasButton>
+        <AtlasButton size="sm" aria-label={dungeonText(ru).zoom} aria-pressed={zoom} onClick={() => {
           setZoom(!zoom);
           requestAnimationFrame(() => {
             const node = viewport.current;
             if (node) node.scrollTo(node.scrollWidth * Number(gate.x) / 100 - node.clientWidth / 2, node.scrollHeight * Number(gate.y) / 100 - node.clientHeight / 2);
           });
         }}>{zoom ? <ZoomOut /> : <ZoomIn />}</AtlasButton>
-        <AtlasButton size="sm" aria-label={ru ? "Закрыть" : "Close"} onClick={() => dialog.current?.close()}><X /></AtlasButton>
+        <AtlasButton size="sm" aria-label={dungeonText(ru).close} onClick={() => dialog.current?.close()}><X /></AtlasButton>
       </div>
       <div ref={viewport} className={styles.viewport}>
         <div className={styles.zone} style={{ width: zoom ? "max(180%, 820px)" : "100%" }}>
@@ -48,8 +49,8 @@ export function EntranceMap({ slug, lang }: { slug: string; lang: Lang }) {
           </svg>
         </div>
       </div>
-      <p>{trail && <><span style={{color:"#6efaff"}}>●</span> {area.start[lang]} → </>}<a href={gate.url} target="_blank" rel="noreferrer">{ru ? "Вход" : "Entrance"} · {gate.x}, {gate.y} ↗</a></p>
-      {trail && <small>{ru ? "Пунктир показывает направление по прямой. Учитывайте рельеф и доступ вашей фракции." : "The dotted line shows the bearing. Allow for terrain and faction access."}</small>}
+      <p>{trail && <><span style={{color:"#6efaff"}}>●</span> {area.start[lang]} → </>}<a href={gate.url} target="_blank" rel="noreferrer">{dungeonText(ru).entrance} · {gate.x}, {gate.y} ↗</a></p>
+      {trail && <small>{dungeonText(ru).bearingNote}</small>}
     </dialog>
   </>;
 }
