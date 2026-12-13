@@ -1,6 +1,6 @@
 "use client";
 import { DungeonSync } from "./DungeonSync";
-import { layers, nearby, type Layer, type flag } from "./map/layers";
+import { hasPositionMatch, layers, nearby, type Layer, type flag } from "./map/layers";
 import { AbilityTip, UnitFacts } from "./DungeonIntel";
 import { RunControls } from "./RunControls";
 import { useRun, usePartyRole } from "./useDungeonSave";
@@ -168,6 +168,9 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
           options={([ "all", "tank", "healer", "dps" ] as const).map(value => ({ value, label: c[value] }))} />}
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
           <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
+          {!hasPositionMatch(slug, active) && <p><small>{lang === "ru"
+            ? "Метка примерная. Нет подтверждённых данных о точном месте пула."
+            : "Approximate marker. No verified data for this pull’s exact location."}</small></p>}
           {nearby(active).map(q => <div key={q.url}><a href={q.url} target="_blank" rel="noreferrer">! {q[lang]} ↗</a></div>)}
           {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map(unit => <section key={unit.label}>

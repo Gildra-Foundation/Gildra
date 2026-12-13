@@ -1,3 +1,4 @@
+import { hasPositionMatch } from "../../components/wow/forever/map/layers.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -43,4 +44,19 @@ test("Hall of Thanes includes the pull before Durgen and both golems in the last
   assert.equal(stops[3].units.length, 3);
   assert.equal(stops[4].units[1].count, 2);
   assert.equal(stops[4].encounter, 4);
+});
+
+test("route position matches are language-independent and cannot follow a moved marker", () => {
+  for (const lang of ["en", "ru"] as const) {
+    let matched = 0, unverified = 0;
+    for (const slug of Object.keys(routes)) {
+      const guide = slug === "hall-of-thanes" ? hall : dungeonGuides[slug];
+      for (const stop of pullModel(slug, guide, lang).stops) {
+        if (hasPositionMatch(slug, stop)) matched++;
+        else unverified++;
+        assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
+      }
+    }
+    assert.deepEqual({ matched, unverified }, { matched: 218, unverified: 134 });
+  }
 });
