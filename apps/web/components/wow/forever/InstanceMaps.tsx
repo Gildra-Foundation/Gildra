@@ -102,7 +102,9 @@ export function InstanceMaps({ slug, maps, stops, lang, name, credit }: {
           <polyline points={points} vectorEffect="non-scaling-stroke" />
         </g>)}
       </svg>}
-      {active?.floor === i + 1 && <span className={styles.spot} aria-hidden="true" style={{ left: active.x + "%", top: active.y + "%" }} />}
+      {active?.floor === i + 1 && <span className={styles.glowLayer} aria-hidden="true">
+        <span className={styles.spot} style={{ left: active.x + "%", top: active.y + "%" }} />
+      </span>}
       <Markers done={run.done} stops={stops} floor={i + 1} active={index} select={select} />
     </MapViewport>;
   }
