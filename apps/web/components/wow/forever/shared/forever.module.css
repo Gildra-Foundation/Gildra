@@ -298,6 +298,19 @@
   content: ""; pointer-events: none; position: absolute; inset: 0 8% auto; height: 1px;
   background: linear-gradient(90deg, transparent, var(--metal), transparent);
 }
+/* The guide's smaller panels carry the same cast corners. The map already has a full-size frame. */
+.page[data-forever-dungeon] .surface:not(:has([data-instance-map]))::after {
+  inset: var(--panel-inset); height: auto; background: none;
+  border: solid transparent; border-width: var(--panel-border);
+  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
+  filter: brightness(.84) saturate(.8);
+}
+@media (max-width: 720px) {
+  .page[data-forever-dungeon] .surface:not(:has([data-instance-map]))::after {
+    inset: -6px; border-width: 28px 36px;
+  }
+}
 @media (forced-colors: active) {
+  .page[data-forever-dungeon] .surface::after { display: none; }
   .page[data-forever-dungeon] .surface { border: 1px solid CanvasText; }
 }
