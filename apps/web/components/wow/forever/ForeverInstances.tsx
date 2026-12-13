@@ -1,3 +1,4 @@
+import { InstanceLight } from "./InstanceLight";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { AtlasSection } from "@/components/atlas";
@@ -45,7 +46,7 @@ function ForeverRaid({ raid, lang }: { raid: typeof foreverRaids[number]; lang: 
   const painting = instanceArt(raid.id);
   return <article id={raid.id} className={styles.raid} aria-labelledby={`${raid.id}-name`}>
     <ForeverPanel className={styles.raidFrame} aria-hidden="true">
-      <div className={styles.raidArt}>{painting && <Image src={painting.src} quality={90} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectPosition: painting.position, filter: instanceFilter(painting) }} />}</div>
+      <div className={styles.raidArt}>{painting && <Image src={painting.src} quality={90} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" style={{ objectPosition: painting.position, filter: instanceFilter(painting) }} />}<InstanceLight slug={raid.id} /></div>
     </ForeverPanel>
     <ForeverPanel className={styles.raidBody}>
       <p className={styles.location}><MapPin aria-hidden="true" /><span>{instanceName(raid.location, lang)}</span></p>
@@ -62,7 +63,7 @@ function ForeverRaid({ raid, lang }: { raid: typeof foreverRaids[number]; lang: 
 export function ForeverRaidCards({ lang }: { lang: Lang }) {
   const t = instanceCopy[lang];
   return <ForeverArtGrid label={t.raids} min={240} fit strip>
-    {foreverRaids.map(raid => <ForeverArtCard key={raid.id} href={`${p(lang, "/wow/forever/raids")}#${raid.id}`} art={instanceArt(raid.id)!.src} artPosition={instanceDoorPosition(raid.id)}
+    {foreverRaids.map(raid => <ForeverArtCard key={raid.id} href={`${p(lang, "/wow/forever/raids")}#${raid.id}`} instance={raid.id} art={instanceArt(raid.id)!.src} artPosition={instanceDoorPosition(raid.id)}
       title={raid.name} note={instanceName(raid.location, lang)} badge={playerCount(raid.players, lang)} sizes="(max-width: 700px) 62vw, 33vw" />)}
   </ForeverArtGrid>;
 }
@@ -71,7 +72,7 @@ export function ForeverRaidCards({ lang }: { lang: Lang }) {
 export function ForeverDungeonCards({ lang }: { lang: Lang }) {
   const t = instanceCopy[lang];
   return <ForeverArtGrid className={styles.nine} label={t.newDungeons} min={140} strip>
-    {newDungeons.map(dungeon => dungeonFacts(dungeon, lang)).map(d => <ForeverArtCard key={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)} art={instanceArt(d.slug)!.src} artPosition={instanceDoorPosition(d.slug)}
+    {newDungeons.map(dungeon => dungeonFacts(dungeon, lang)).map(d => <ForeverArtCard key={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)} instance={d.slug} art={instanceArt(d.slug)!.src} artPosition={instanceDoorPosition(d.slug)}
       title={d.name} note={d.location} badge={`${d.min}–${d.max}`} ratio="3 / 4" sizes="(max-width: 700px) 62vw, (max-width: 1100px) 25vw, 160px" />)}
   </ForeverArtGrid>;
 }

@@ -267,7 +267,7 @@
   }
 }
 .frame[data-forever-dungeon] .embers { display: none; }
-.frame[data-forever-dungeon] .artLayer { z-index: 1; }
+.frame[data-forever-dungeon] .artLayer { z-index: 1; scale: none; }
 
 .frame[data-roster-view] .art { filter: saturate(.72) contrast(1.02) brightness(.82); }
 
