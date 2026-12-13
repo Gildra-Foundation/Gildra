@@ -34,7 +34,7 @@ export function InstanceCard({ art, title, alias, href, location, facts, tag, co
   const frame = classicFrameStyle(art, "card");
   return <ForeverPanel as="article" style={frame} data-instance-frame={frame ? art : undefined} className={styles.card} data-link={href ? "" : undefined} data-compact={compact ? "" : undefined}>
     <div className={styles.art} aria-hidden="true">
-      {painting && <Image className={styles.scene} src={painting.src} quality={90} alt="" fill sizes={compact ? `(max-width: 640px) 132px, ${sizes}` : sizes} style={{ objectPosition: painting.position }} />}
+      {painting && <Image className={styles.scene} src={painting.src} quality={90} alt="" fill sizes={compact ? `(max-width: 640px) 132px, (min-width: 1440px) 440px, ${sizes}` : sizes} style={{ objectPosition: painting.position }} />}
       {tag && <span className={styles.tag}>{tag}</span>}
     </div>
     <div className={styles.body}>

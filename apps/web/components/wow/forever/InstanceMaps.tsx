@@ -155,7 +155,7 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
       <div className={styles.root}>
         {maps.length === 1 ? content(maps[0], 0) : <AtlasTabs label={t.map} value={String(floor)}
           onChange={id => navigateDungeon(`#map-floor-${id}`, Number(id))}
-          tabs={maps.map((map, i) => ({ id: String(i + 1), label: floorName(map, i), content: content(map, i) }))} />}
+          tabs={maps.map((map, i) => ({ id: String(i + 1), label: floorName(map, i), content: floor === i + 1 ? content(map, i) : null }))} />}
         {credit && <small><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></small>}
       </div>
       <aside className={styles.panel} data-testid="pull-selected-panel">

@@ -20,13 +20,6 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
   const [zoom, setZoom] = useState(1);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const probe = new Image();
-    probe.onload = () => setState("ready");
-    probe.onerror = () => setState("error");
-    probe.src = src;
-    return () => { probe.onload = null; probe.onerror = null; };
-  }, [src, attempt]);
   const pointX = activePoint?.x;
   const pointY = activePoint?.y;
   useEffect(() => {
@@ -121,10 +114,10 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
                   <feDropShadow dx="0" dy="2" stdDeviation="5" floodColor="#432004" />
                 </filter>
               </defs>
-              <image href={src} width={width} height={height} filter={`url(#${relief})`} />
+              <image key={attempt} onLoad={() => setState("ready")} onError={() => setState("error")} href={src} width={width} height={height} filter={`url(#${relief})`} />
             </svg> : viewBox ? <svg viewBox={viewBox} role="img" aria-label={label}><image key={attempt} href={src} width="2048" height="2048" onLoad={() => setState("ready")} onError={() => setState("error")} /></svg> :
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}
+              <img decoding="async" key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}
             {state === "ready" && children}
           </div>
         </div>
