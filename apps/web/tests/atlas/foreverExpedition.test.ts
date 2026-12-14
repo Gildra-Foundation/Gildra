@@ -193,7 +193,11 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 80);
+  assert.equal(total, 84);
+  const sword = collectorSample("ruins-of-lordaeron", "Skeletal Soldier", 3196);
+  assert.ok(sword);
+  assert.equal(lootFrequency(sword, "ru"), "1 / 17");
+  assert.match(sword.href, /foreverfraddons/);
   const spider = collectorSample("excavation-site", "Highland Spider", 9799);
   const snapper = collectorSample("excavation-site", "Highland Snapper", 9799);
   assert.ok(spider && snapper);

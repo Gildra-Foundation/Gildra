@@ -369,6 +369,30 @@
       "seen": 1,
       "trials": 22,
       "source": "Forever Drop Tables"
+    },
+    "Skeletal Soldier/3196": {
+      "npc": 250626,
+      "seen": 1,
+      "trials": 17,
+      "source": "ForeverDB Collector"
+    },
+    "Deep Widow/3652": {
+      "npc": 256040,
+      "seen": 1,
+      "trials": 3,
+      "source": "ForeverDB Collector"
+    },
+    "Fallen Necromancer/9786": {
+      "npc": 255964,
+      "seen": 1,
+      "trials": 3,
+      "source": "ForeverDB Collector"
+    },
+    "Skeletal Mage/9786": {
+      "npc": 250624,
+      "seen": 1,
+      "trials": 5,
+      "source": "ForeverDB Collector"
     }
   },
   "city-of-dalaran": {

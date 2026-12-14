@@ -9,7 +9,7 @@ type Sample = { seen?: number; trials?: number; percent: number; source?: string
 // the percentage until its own minimum of 100 looted corpses.
 export function countsOnly({ seen, trials, source }: Sample) {
   return seen !== undefined && trials !== undefined && trials > 0 &&
-    (source === dropTables || trials < (source === "Forever Twinking" ? 100 : 10));
+    (source === dropTables || source === "ForeverDB Collector" || trials < (source === "Forever Twinking" ? 100 : 10));
 }
 
 export function lootFrequency(sample: Sample, lang: Lang) {
