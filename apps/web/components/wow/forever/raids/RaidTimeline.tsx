@@ -32,7 +32,7 @@ export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
   const c = timelineCopy[lang];
   return <details ref={ref} className={s.events}>
     <summary>{c.title} · {block.events.length}</summary>
-    <p>{c[block.base as keyof typeof c]}. {c.caution}</p>
+    <p>{c[block.base as Exclude<keyof typeof c, "damage">]}. {c.caution}</p>
     <ol>{block.events.map((event, i) => <li id={`ability-${i + 1}`} aria-current={target === `ability-${i + 1}` ? "location" : undefined} key={i}>
       <strong>{event.at}</strong>
       <span>{event.name[lang]}{lang === "ru" && <small lang="en">{event.name.en}</small>}
