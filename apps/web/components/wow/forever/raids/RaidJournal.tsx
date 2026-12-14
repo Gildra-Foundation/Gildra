@@ -1,5 +1,6 @@
 "use client";
 
+import { RaidProgress } from "./RaidProgress";
 import { RaidTimeline } from "./RaidTimeline";
 import { usePartyRole } from "../../shared/dungeons/useDungeonSave";
 import { PartyRole } from "../PartyRole";
@@ -77,6 +78,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
             <div>
               {ru && <small lang="en">{boss}</small>}
               <h3>{ru ? name : boss}</h3>
+              <RaidProgress slug={slug} lang={lang} boss={boss} />
               <a href="#route">← {routeCopy[lang].map}</a>
               {entries && summary ? <>
                 {!phases && <PartyRole lang={lang} />}

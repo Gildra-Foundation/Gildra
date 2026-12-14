@@ -56,3 +56,7 @@
 .events li > span { border-inline-start: 2px solid var(--material-line); padding-inline-start: var(--atlas-space-3); overflow-wrap: anywhere; color: var(--atlas-text-strong); }
 .events li span span, .events li small { display: block; color: var(--atlas-text-muted); }
 .events p, .events a { font-size: var(--atlas-text-meta); }
+.week.week { flex: none; display: grid; gap: var(--atlas-space-2); padding: var(--atlas-space-3); background: color-mix(in srgb,var(--atlas-bg) 85%,transparent); font-size: var(--atlas-text-meta); color: var(--atlas-text); }
+.week > div { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
+.week progress { width: 100%; accent-color: var(--atlas-accent); }
+.week summary, .week a { color: var(--atlas-accent-strong); cursor: pointer; padding-block: var(--atlas-space-1); }

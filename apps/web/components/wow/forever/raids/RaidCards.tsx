@@ -1,3 +1,4 @@
+import { RaidProgress } from "./RaidProgress";
 import Link from "next/link";
 import { Route, Skull, Gem } from "lucide-react";
 import { catalogCopy } from "./catalogCopy";
@@ -22,6 +23,7 @@ export function RaidCards({ lang, except }: { lang: Lang; except?: RaidId }) {
           <Link prefetch={false} href={p(lang, raidPath(r.id)) + "#bosses"}><Skull aria-hidden />{raidCopy[lang].bosses}</Link>
           <Link prefetch={false} href={p(lang, raidPath(r.id)) + "#loot"}><Gem aria-hidden />{raidCopy[lang].loot}</Link>
         </nav>}
+        {!except && <RaidProgress slug={r.id} lang={lang} />}
       </li>)}
   </InstanceCardGrid>;
 }
