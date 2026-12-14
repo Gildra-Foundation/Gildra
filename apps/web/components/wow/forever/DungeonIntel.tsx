@@ -10,7 +10,7 @@ import styles from "./intel.module.css";
 
 type Text = Record<Lang, string>;
 type Spell = { id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
-type Person = { npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type Person = { observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
@@ -25,7 +25,7 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
   const unknown = [
     !person.level && fields.level,
     !person.type && fields.type,
-    !person.hp && fields.hp,
+    !person.hp && !person.observedHealth && fields.hp,
     person.armor == null && fields.armor,
     !person.skills.length && fields.skills,
   ].filter(Boolean);
@@ -59,10 +59,18 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         p.type && (ru ? types[p.type] : p.type),
         dungeonText(ru).creatureRanks[p.rank as keyof typeof dungeonCopy.en.creatureRanks],
         p.level && (dungeonText(ru).levelPrefix) + p.level,
-        p.hp && (ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
+        p.hp && (p.observedHealth ? dungeonText(ru).referenceHealth + p.hp.replaceAll(",", ru ? " " : ",") : ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
         p.mana && (ru ? "Мана " + p.mana.replaceAll(",", " ") : "Mana " + p.mana),
         p.armor != null && (dungeonText(ru).armor) + p.armor.toLocaleString(lang),
       ].filter(Boolean).join(" · ")}</div>
+      {p.observedHealth && <small className={styles.note} data-health-build={p.observedHealth.build}>
+        {dungeonText(ru).loggedHealth} · {p.observedHealth.build}<br />
+        {p.observedHealth.levels.map(({ level, hp }) =>
+          dungeonText(ru).levelPrefix + level + " — " + hp.map(n => n.toLocaleString(lang)).join(" / ")
+        ).join(" · ")}<br />
+        <a href="https://efficient.games" target="_blank" rel="noreferrer">Efficient Games</a>
+        {" · "}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+      </small>}
       <MissingFacts person={p} ru={ru} />
       {p.skills.map(s => <details key={s.id}>
         <summary>{s.name[lang]}</summary>

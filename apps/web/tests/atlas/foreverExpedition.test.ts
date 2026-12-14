@@ -242,3 +242,18 @@ test("encounter links retain every dropper without changing individual NPC links
   }
   assert.equal(total, 7);
 });
+
+test("observed health is bound to the exact NPC, build and sampled levels", () => {
+  const people = Object.values(intel).flat();
+  const logs = people.flatMap(p => "observedHealth" in p && p.observedHealth ? [[p.npcId, p.observedHealth] as const] : []);
+  assert.equal(logs.length, 306);
+  assert.ok(people.every(p => p.hp || "observedHealth" in p));
+  for (const [, log] of logs) {
+    assert.match(log.build, /^1\.60\.1\.\d{5}$/);
+    assert.ok(log.levels.length && log.levels.every(row => row.level > 0 && row.hp.length && row.hp.every(n => n > 0)));
+  }
+  const health = new Map(logs);
+  assert.deepEqual(health.get(250483)?.levels, [{ level: 17, hp: [3310] }]);
+  assert.deepEqual(health.get(250619)?.levels, [{ level: 16, hp: [982] }]);
+  assert.deepEqual(health.get(256097)?.levels, [{ level: 19, hp: [4404] }]);
+});
