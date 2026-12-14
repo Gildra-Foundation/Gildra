@@ -62,3 +62,5 @@
 .week summary, .week a { color: var(--atlas-accent-strong); cursor: pointer; padding-block: var(--atlas-space-1); }
 .events label { display: flex; align-items: baseline; gap: var(--atlas-space-2); padding-block: var(--atlas-space-2); cursor: pointer; }
 .events input { flex: none; accent-color: var(--atlas-accent); }
+.events li:target { background: var(--atlas-accent-wash); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height)); }
+.events li:target > span { border-color: var(--material-light); }

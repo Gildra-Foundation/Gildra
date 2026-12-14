@@ -24,6 +24,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
   const t = instanceCopy[lang];
   const bosses: RaidResult[] = [];
   const loot: RaidResult[] = [];
+  const abilities: RaidResult[] = [];
   const groups = await Promise.all(foreverRaids.map(async raid => {
     const title = instanceName(raid.name, lang);
     const path = p(lang, raidPath(raid.id));
@@ -42,15 +43,21 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       const drops = items.filter(row => row.boss === boss).map(row => ({
         name: row.name, note: title + " · " + name[lang], href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: row.id,
       }));
-      const skills = timeline[boss as keyof typeof timeline]?.events.flatMap(event => [event.name.en, event.name.ru]);
-      return { result: { name, note: title, href, icon, skills }, drops };
+      const events = timeline[boss as keyof typeof timeline]?.events ?? [];
+      const skills = events.flatMap((event, eventIndex) =>
+        events.findIndex(e => e.name.en === event.name.en) !== eventIndex ? [] : [{
+          name: event.name, note: title + " · " + name[lang],
+          href: url + "#ability-" + (eventIndex + 1), icon,
+        }]);
+      return { result: { name, note: title, href, icon }, drops, skills };
     });
     return { title, id: raid.id, roster, entry, enemies };
   }));
   const guides = groups.map(({title, id, roster}) => ({
-    title, id, encounters: roster.map(({ result, drops }) => {
+    title, id, encounters: roster.map(({ result, drops, skills }) => {
       bosses.push(result);
       loot.push(...drops);
+      abilities.push(...skills);
       return { name: result.name[lang], href: result.href, icon: result.icon };
     }),
   }));
@@ -58,7 +65,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     <ForeverHero lang={lang} trail={[{ label: t.raids }]} title={t.raids}
       actions={<div className={s.tools}>
         <AtlasStats items={[{ value: groups.length, label: t.raids }, { value: bosses.length, label: t.bosses }, { value: 60, label: t.level }]} />
-        <RaidFinder lang={lang} entries={[...groups.map(g => g.entry), ...bosses, ...groups.flatMap(g => g.enemies), ...loot]} />
+        <RaidFinder lang={lang} entries={[...groups.map(g => g.entry), ...bosses, ...groups.flatMap(g => g.enemies), ...abilities, ...loot]} />
         <RaidReset lang={lang} />
       </div>} />
     <AtlasSection><RaidCards lang={lang} /></AtlasSection>
