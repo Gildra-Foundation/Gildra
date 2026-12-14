@@ -1,4 +1,5 @@
 "use client";
+import { lootFrequency } from "./lootFrequency";
 import { encounterSource } from "./lootSource";
 import { DungeonCasts } from "./DungeonCasts";
 import { Formation } from "./Formation";
@@ -124,7 +125,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                   ? <RecordTooltip record={drop.record} lang={lang} />
                   : <span>{drop.name[lang]} · {dungeonText(ru).itemLevel} {drop.itemLevel}</span>}>
                   <a href={drop.url} {...(drop.external ? { target: "_blank", rel: "noreferrer" } : {})}>
-                    <AbilityIcon src={drop.icon} />{drop.name[lang]}{drop.rate && ` · ${drop.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%`}
+                    <AbilityIcon src={drop.icon} />{drop.name[lang]}{drop.rate && ` · ${lootFrequency(drop.rate, lang)}`}
                   </a>
                 </AtlasTooltip>)}
                 {source ? <a href={`?lootFrom=${encodeURIComponent(source)}#loot`} onClick={event => {

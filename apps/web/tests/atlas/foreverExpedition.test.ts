@@ -308,3 +308,14 @@ test("every distinct NPC spell ID has an available local icon", () => {
     assert.ok(existsSync("public/images/wow/forever/" + icon), icon);
   }
 });
+
+import { lootFrequency } from "../../components/wow/forever/lootFrequency.ts";
+
+test("tiny observed samples show counts instead of precise-looking percentages", () => {
+  for (const lang of ["ru", "en"] as const) {
+    assert.equal(lootFrequency({ seen: 1, trials: 1, percent: 100 }, lang), "1 / 1");
+    assert.equal(lootFrequency({ seen: 2, trials: 3, percent: 200 / 3 }, lang), "2 / 3");
+    assert.equal(lootFrequency({ percent: 25 }, lang), "25%");
+    assert.equal(lootFrequency({ seen: 1, trials: 10, percent: 10 }, lang), "10%");
+  }
+});
