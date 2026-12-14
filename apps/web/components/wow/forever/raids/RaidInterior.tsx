@@ -1,6 +1,6 @@
 "use client";
 import { MapViewport } from "../../shared/dungeons/foreverMap/MapViewport";
-import { useDungeonLocation } from "../map/navigation";
+import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, DoorOpen, LockKeyhole, Expand, X, Route } from "lucide-react";
 import { AtlasSection } from "@/components/atlas";
