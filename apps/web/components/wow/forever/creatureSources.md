@@ -153,3 +153,11 @@ From the health build use positive, distinct combatLog.maxPower["0"]
 ([PowerType.Mana](https://warcraft.wiki.gg/wiki/Enum.PowerType)).
 The 156 readings cover 125 NPCs. Do not assign these values to levels
 by array index. The export only keys them by resource type.
+
+### Level conflicts
+
+For 17 of the 20 conflicts, combatLog.levels contains positive counts.
+Group the 25 observed NPC and level pairs by the exact set of wowf
+build numbers. For example, Theka (7272) appears at level 45 on 70938
+and 46 on 71091. Do not treat either build as proof of the full current
+range. No positive level samples were available for 6228, 11501 or 16118.
