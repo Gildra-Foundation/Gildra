@@ -54,3 +54,5 @@
     transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast);
   }
 }
+.filters summary { color: var(--atlas-accent-strong); cursor: pointer; font-size: var(--atlas-text-small); font-weight: 600; padding-block: var(--atlas-space-2); }
+.filters summary:hover { color: var(--atlas-text-strong); }
