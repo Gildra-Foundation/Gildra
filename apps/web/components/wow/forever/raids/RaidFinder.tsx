@@ -15,7 +15,7 @@ import { catalogCopy } from "./catalogCopy";
 import s from "./catalog.module.css";
 
 export type RaidResult = {
-  name: Record<Lang, string>; note: string; href: string; icon?: string; item?: number;
+  name: Record<Lang, string>; note: string; href: string; icon?: string; item?: number; skills?: string[];
 };
 
 export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[] }) {
@@ -26,8 +26,8 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
   const gear = selectedGear(params);
   const g = gearCopy[lang];
   const active = Boolean(query.trim() || gear.player);
-  const matches = active ? entries.filter(({name, item}) =>
-    (!gear.player || (item && matchesGear(item, gear))) && matchesSearch(query, [name.en, name.ru])) : [];
+  const matches = active ? entries.filter(({name, item, note, skills}) =>
+    (!gear.player || (item && matchesGear(item, gear))) && matchesSearch(query, [name.en, name.ru, note, ...skills ?? []])) : [];
   function search(text: string) {
     updateGuide({ q: text });
     show(6);
@@ -42,7 +42,7 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
       <div aria-live="polite">
         {!matches.length && <p>{gear.player ? g.empty : c.empty}</p>}
         {matches.slice(0, limit).map(row =>
-          <Link href={row.href} key={row.href} prefetch={false}>
+          <Link href={row.item && gear.player ? row.href.replace("#loot", "&player=" + gear.player + (gear.spec ? "&spec=" + gear.spec : "") + "#loot") : row.href} key={row.href} prefetch={false}>
             {row.icon ? row.item ? <ForeverIcon src={row.icon} size={38} /> :
               // eslint-disable-next-line @next/next/no-img-element
               <img src={row.icon} alt="" width="44" height="44" /> : <LockKeyhole aria-hidden />}
