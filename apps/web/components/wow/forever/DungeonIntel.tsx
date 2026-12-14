@@ -1,6 +1,7 @@
 "use client";
 import { dungeonCopy, dungeonText } from "../shared/dungeons/dungeonCopy";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
+import { archiveEvidence } from "./creatureEvidence";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";
 import { createContext, useContext } from "react";
@@ -56,6 +57,7 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
   const fields: Record<string, string> = ru
     ? { level: "уровень", type: "тип", hp: "здоровье", armor: "броня", mana: "мана", skills: "список умений" }
     : { level: "level", type: "type", hp: "health", armor: "armor", mana: "mana", skills: "ability list" };
+  const archive = archiveEvidence(person.historical, person.skills);
   const unknown = [
     !person.level && fields.level,
     !person.type && fields.type,
@@ -70,11 +72,14 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
     {!!unknown.length && <small className={styles.note}>
       {dungeonText(ru).noVerifiedData} · {unknown.join(", ")}
     </small>}
-    {person.baseline && <small className={styles.note}>
+    {archive.logged > 0 && <small className={styles.note} data-logged-skills={archive.logged}>
+      {dungeonText(ru).loggedSkills} · {archive.logged} / {person.skills.length}
+    </small>}
+    {person.baseline && archive.fields.length > 0 && <small className={styles.note} data-archive-fields={archive.fields.join(",")}>
       <a target="_blank" rel="noreferrer" href={`https://foreverdungeons.com/dungeons/${person.baseline}/`}>
         {dungeonText(ru).historicalData} ↗
-      </a> · {person.historical?.map(key => fields[key]).join(", ")}.
-      {" "}{dungeonText(ru).currentVersionUnverified}
+      </a> · {archive.fields.map(key => fields[key]).join(", ")}.
+      {" "}{dungeonText(ru).archiveCaution}
     </small>}
   </>;
 }
