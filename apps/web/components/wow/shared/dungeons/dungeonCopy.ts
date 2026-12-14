@@ -1,5 +1,8 @@
 export const dungeonCopy = {
   en: {
+    startsOnly: "Cast starts only",
+    startsNote: "No successful cast was recorded. The reason is unknown.",
+    startedLabel: "Started",
     showOnMapPull: "Show on map · pull",
     dungeonOverview: "Dungeon overview",
     itemLevel: "Item level",
@@ -166,6 +169,9 @@ export const dungeonCopy = {
     mapUnavailable: "Map unavailable",
   },
   ru: {
+    startsOnly: "Зафиксировано только начало каста",
+    startsNote: "В журнале нет успешного применения. Причина неизвестна.",
+    startedLabel: "Начато",
     showOnMapPull: "На карте · пул",
     dungeonOverview: "Обзор подземелья",
     itemLevel: "Уровень предмета",

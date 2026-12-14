@@ -14,16 +14,14 @@ import styles from "./intel.module.css";
 function StartedCasts({ npc, lang }: { npc: number; lang: Lang }) {
   const rows = starts[String(npc) as keyof typeof starts];
   if (!rows) return null;
-  const ru = lang === "ru";
+  const c = dungeonCopy[lang];
   return <details>
-    <summary>{ru ? "Зафиксировано только начало каста" : "Cast starts only"}</summary>
-    <small>{ru
-      ? "В журнале нет успешного применения. Причина неизвестна."
-      : "No successful cast was recorded. The reason is unknown."}</small>
+    <summary>{c.startsOnly}</summary>
+    <small>{c.startsNote}</small>
     {rows.map(({ id, name, starts, build, icon }) =>
       <div key={id + build} data-cast-start={id} className={styles.started}>
         <AbilityIcon src={"/images/wow/forever/" + icon} />
-        <span>{name[lang]} · #{id}<br /><small>{ru ? "Начато" : "Started"} {starts} · {build}</small></span>
+        <span>{name[lang]} · #{id}<br /><small>{c.startedLabel} {starts} · {build}</small></span>
       </div>)}
   </details>;
 }
