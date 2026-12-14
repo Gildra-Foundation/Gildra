@@ -16,7 +16,7 @@ export type GuideHit = [name: string, alias: string, anchor: string];
 export type ItemHit = [id: number, name: string, alias: string, source: string, label: string, slot: number, level: number];
 export type GuideIndex = { route: [string,number][]; time: string; hits: GuideHit[]; items: ItemHit[] };
 
-export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide, "bosses">, stops: Stop[]): GuideIndex {
+export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide, "bosses" | "trash">, stops: Stop[]): GuideIndex {
   const hits: GuideHit[] = [];
   const seen = new Set<string>();
   function add(en: string, ru: string, anchor: string) {
@@ -28,6 +28,11 @@ export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide,
   function addMembers(group: string, anchor: string) {
     for (const person of intel[group as keyof typeof intel] ?? []) {
       if ("unitName" in person) add(person.unitName.en, person.unitName.ru, anchor);
+    }
+  }
+  for (const enemy of guide.trash ?? []) {
+    if (!stops.some(stop => stop.units.some(unit => unit.name === enemy.name))) {
+      add(enemy.name, instanceName(enemy.name, "ru"), "enemies");
     }
   }
   guide.bosses.forEach((boss, i) => {

@@ -2510,6 +2510,14 @@
           "en": "Clear before Vishas.",
           "ru": "Убейте до Вишаса."
         }
+      },
+      {
+        "name": "Scarlet Scryer",
+        "ability": "Sleep · Shadow Bolt",
+        "response": {
+          "en": "Vishas may have a scryer instead of a torturer. Keep Vishas on the tank, focus the scryer and save an interrupt for Sleep so the healer can keep casting.",
+          "ru": "Вместо истязателя с Вишасом может прийти провидец. Танк удерживает Вишаса, бойцы убивают провидца. Оставьте прерывание на «Сон», чтобы лекарь не потерял контроль."
+        }
       }
     ],
     "preparation": [
