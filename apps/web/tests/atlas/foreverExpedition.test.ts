@@ -257,3 +257,11 @@ test("observed health is bound to the exact NPC, build and sampled levels", () =
   assert.deepEqual(health.get(250619)?.levels, [{ level: 16, hp: [982] }]);
   assert.deepEqual(health.get(256097)?.levels, [{ level: 19, hp: [4404] }]);
 });
+
+test("the Seven chest and the Vault are distinct, including the shared Hammer", () => {
+  const rows = equipment["blackrock-depths"];
+  const chest = rows.filter(row => row.boss === "The Seven");
+  assert.deepEqual(chest.map(row => row.id), [11920, 11921, 11922, 11923, 11925, 11926, 11927, 11929]);
+  const vault = rows.filter(row => row.boss === "The Vault");
+  assert.deepEqual(chest.filter(row => vault.some(v => v.id === row.id)).map(row => row.id), [11923]);
+});
