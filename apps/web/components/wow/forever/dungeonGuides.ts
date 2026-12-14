@@ -708,14 +708,11 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "bosses": [
       {
         "name": "Slavecrusher Grox",
+        "preparation": [{"en": "Clear the gnolls in a pocket off the mine path. Wait for the mounted patrol to pass and pull Grox back into that pocket.", "ru": "Уберите гноллов в нише у дороги в шахте. Дождитесь, пока пройдёт конный патруль, и отведите Грокса в зачищенную нишу."}],
         "mechanics": [
-          {
-            "name": "Approach",
-            "response": {
-              "en": "Wait for the long patrol to pass before pulling the boss.",
-              "ru": "Перед пулом босса дождитесь, пока пройдёт дальний патруль."
-            }
-          }
+          {"name": "Bloodlust", "nameRu": "Кровожадность", "icon": "/images/wow/forever/abilities/spell_nature_bloodlust.jpg", "response": {"en": "When attack speed rises, use a defensive and keep the tank topped up for the stun.", "ru": "При ускорении атак включите защиту и подлечите танка до оглушения."}, "roles": ["tank", "healer"]},
+          {"name": "Knockdown", "nameRu": "Нокдаун", "icon": "/images/wow/forever/abilities/ability_golemthunderclap.jpg", "response": {"en": "Shield the tank before the knockdown. Keep healing through the two-second stun.", "ru": "До сбивания с ног дайте танку щит. Продолжайте лечить его во время двухсекундного оглушения."}, "roles": ["healer"]},
+          {"name": "Force Compliance", "nameRu": "Вынужденное подчинение", "icon": "/images/wow/forever/abilities/ability_hunter_killcommand.jpg", "response": {"en": "Collect the prisoners on the tank. Kill them together before switching back to Grox.", "ru": "Соберите пленников на танке. Быстро убейте их всей группой и вернитесь к Гроксу."}, "roles": ["tank", "dps"]}
         ]
       },
       {
