@@ -7,7 +7,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
 import { historyOf, duration, bestTime } from "../shared/dungeons/dungeonHistory";
 import css from "./catalog.module.css";
-import { useState } from "react";
+import { useGuideQuery, updateGuide } from "./guideQuery";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverFilters, ForeverLevel, ForeverSearch } from "./shared/ForeverFilters";
 import { ForeverPanel } from "./shared/ForeverPanel";
@@ -21,12 +21,13 @@ import styles from "./foreverInstances.module.css";
 /** Every dungeon as a card with its painting; search by name or place, filter by the player's level. */
 export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons: readonly (DungeonCardFacts & { total: number })[] }) {
   const t = instanceCopy[lang];
-  const [query, setQuery] = useState("");
-  const [level, setLevel] = useState("");
+  const params = useGuideQuery();
+  const query = params.get("q") ?? "";
+  const level = params.get("level") ?? "";
   const ru = lang === "ru";
   const book = useRunBook(dungeons);
   const [stars, toggleStar] = useDungeonStars();
-  const [favorites, onlyFavorites] = useState(false);
+  const favorites = params.get("favorites") === "1";
   const pages = dungeons.map(d => {
     const run = book[d.slug] ?? { done: [] };
     const history = historyOf(run);
@@ -68,10 +69,10 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
       </details>
     </ForeverPanel>
     <ForeverPanel>
-      <ForeverFilters lang={lang} live inline onReset={query || level || favorites ? () => { setQuery(""); setLevel(""); onlyFavorites(false); } : undefined}
-        search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => setQuery(e.target.value)} />}>
-        <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
-        <AtlasButton size="sm" aria-pressed={favorites} onClick={() => onlyFavorites(!favorites)} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
+      <ForeverFilters lang={lang} live inline onReset={query || level || favorites ? () => updateGuide({ q: "", level: "", favorites: "" }) : undefined}
+        search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => updateGuide({ q: e.target.value })} />}>
+        <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
+        <AtlasButton size="sm" aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
       </ForeverFilters>
       <DungeonWorld rows={rows} lang={lang} />
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
