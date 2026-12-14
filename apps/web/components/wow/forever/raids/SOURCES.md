@@ -59,3 +59,15 @@ Only show a number from the separate item-specific rates pipeline.
 - [Nythus the Dreambound](https://www.icy-veins.com/wow-forever/nythus-the-dreambound-boss-guide) — Dream Prison Shackles (278507)
 - [The Wild King](https://www.icy-veins.com/wow-forever/the-wild-king-boss-guide) — Thaloruun, Crown of the Wild King (278488)
 - [Onyxia](https://www.icy-veins.com/wow-forever/onyxia-boss-guide) — Black Court Bindings (279047)
+
+## Recorded raid opponents
+
+Data from [Efficient Games](https://efficient.games), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[EG Link combatLog](https://github.com/JIVESCORP/eg-link-output-wowf/blob/main/data/wowf/1.60.1.71346/creatures.json),
+build 1.60.1.71346. combatLog.json selects NPCs with positions exclusively on
+249 or 3052, excluding critters 4075, 16068, 266345. Grouped by raid and
+NPC ID, translated for RU (editorial names where client names are missing).
+Keep each level's maxHealth and melee range together. Entries count sessions.
+Neither spell starts nor successes imply an interrupt, a timer, or a kill.
+These records include summons. They do not prove pack membership or spawn points.
