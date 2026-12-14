@@ -41,9 +41,9 @@ test("quest facts cover preparation and pull links without inventing rewards", (
 
 import { dungeonLayouts } from "../../components/wow/forever/formationCopy.ts";
 
-test("each dungeon has a boss positioning example", () => {
+test("each dungeon boss has a suggested party setup", () => {
   for (const {slug} of allDungeons) {
     const bosses = slug === "hall-of-thanes" ? hallBosses : dungeonGuides[slug].bosses;
-    assert.ok(bosses.some(boss => dungeonLayouts[boss.name]), slug);
+    assert.ok(bosses.every(boss => dungeonLayouts[boss.name]), slug);
   }
 });
