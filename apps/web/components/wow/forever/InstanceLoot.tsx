@@ -1,3 +1,4 @@
+import { chestSample } from "./chestSamples";
 import { collectorSample } from "./collectorSamples";
 import { observedDrop } from "./observedDrops";
 import extraRates from "./dungeonRates.json";
@@ -33,7 +34,7 @@ function dungeonDrops(slug: string): LootItem[] {
     const extra = supplemental[slug]?.[raw.boss + "/" + raw.id];
     return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href, rare: rate.rare, trials: "kills" in rate ? rate.kills : undefined, seen: "seen" in rate && typeof rate.seen === "number" ? rate.seen : undefined } :
       extra ? { percent: extra.percent, rare: extra.rare, href: sampleUrl(extra),
-        seen: extra.seen, trials: extra.trials } : observedDrop(slug, raw.boss, raw.id) ?? collectorSample(slug, raw.boss, raw.id),
+        seen: extra.seen, trials: extra.trials } : observedDrop(slug, raw.boss, raw.id) ?? collectorSample(slug, raw.boss, raw.id) ?? chestSample(slug, raw.boss, raw.id),
       name: { ...raw.name, ru: itemNames[String(raw.id) as keyof typeof itemNames] ?? raw.name.ru } };
   });
 }
