@@ -15,7 +15,7 @@ import { catalogCopy } from "./catalogCopy";
 import s from "./catalog.module.css";
 
 export type RaidResult = {
-  name: Record<Lang, string>; note: string; href: string; icon?: string; item?: number;
+  name: Record<Lang, string>; note: string; href: string; icon?: string; item?: number; spell?: number;
 };
 
 export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[] }) {
@@ -26,8 +26,10 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
   const gear = selectedGear(params);
   const g = gearCopy[lang];
   const active = Boolean(query.trim() || gear.player);
-  const matches = active ? entries.filter(({name, item, note}) =>
-    (!gear.player || (item && matchesGear(item, gear))) && matchesSearch(query, [name.en, name.ru, item ? note : ""])) : [];
+  const id = /^#?(\d+)$/.exec(query.trim())?.[1];
+  const matches = active ? entries.filter(({name, item, spell, note}) =>
+    (!gear.player || (item && matchesGear(item, gear))) &&
+    (id ? Number(id) === (item ?? spell) : matchesSearch(query, [name.en, name.ru, item ? note : ""]))) : [];
   function search(text: string) {
     updateGuide({ q: text });
     show(6);
@@ -46,7 +48,7 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
             {row.icon ? row.item ? <ForeverIcon src={row.icon} size={38} /> :
               // eslint-disable-next-line @next/next/no-img-element
               <img src={row.icon} alt="" width="44" height="44" /> : <LockKeyhole aria-hidden />}
-            <span>{row.name[lang]}<small>{row.note}</small></span>
+            <span>{row.name[lang]}<small>{row.note}{id && " · #" + id}</small></span>
           </Link>)}
       </div>
       {matches.length > limit && <AtlasButton size="sm" onClick={() => show(limit + 12)}>{c.more}</AtlasButton>}
