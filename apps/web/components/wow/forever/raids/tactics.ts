@@ -2,7 +2,7 @@ type Tactic = { ru: string; notes?: [string, string][]; client?: boolean };
 
 // Each pair is a short callout for the same mechanic in English and Russian.
 export const tactics: Record<string, Tactic> = {
-  "Chillhowl": { ru: "Ледовой", notes: [
+  "Chillhowl": { ru: "Ледяной Вой", notes: [
     ["Leave five yards between players so the stalagmites hit only their targets.", "Держите дистанцию в пять метров, чтобы сталагмиты не задевали соседей."],
     ["After the squall, clear the impact zone and lead the boss along the edge of the ice.", "После шквала выйдите из зоны удара и ведите босса вдоль края льда."],
   ] },

@@ -15,14 +15,14 @@ import { RaidMap } from "./RaidMap";
 import { RaidJournal } from "./RaidJournal";
 import { approach, raidPath, type RaidId } from "./raidInfo";
 import { raidLoot } from "./raidLoot";
+import { raidCopy } from "./raidCopy";
 import s from "./raid.module.css";
 
 export function raidMetadata(lang: Lang, slug: RaidId) {
   const raid = foreverRaids.find(r => r.id === slug)!;
   const name = instanceName(raid.name, lang);
-  const title = name + (lang === "ru" ? " — гайд по рейду" : " raid guide") + " — WoW Forever — WowArcana";
-  const description = lang === "ru" ? `${name} в WoW Forever. Карта входа, подготовка рейда на ${raid.players} игроков, тактики и добыча боссов.`
-    : `${name} in WoW Forever. Entrance map, preparation for ${raid.players} players, encounter strategies and boss loot.`;
+  const title = name + raidCopy[lang].title + " — WoW Forever — WowArcana";
+  const description = raidCopy[lang].description(name, raid.players);
   const alternates = pairedAlternates(lang, raidPath(slug));
   return { title, description, alternates, ...dungeonPreview(lang, title, description, String(alternates.canonical), slug) };
 }
@@ -32,18 +32,18 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
   const name = instanceName(raid.name, lang);
   const art = instanceArt(slug);
   const t = instanceCopy[lang];
-  const ru = lang === "ru";
-  const entrance = ru ? "Как добраться" : "Getting there";
-  const next = ru ? "Другие рейды" : "Other raids";
+  const c = raidCopy[lang];
+  const entrance = c.entrance;
+  const next = c.next;
   const items = await raidLoot(slug);
   return <ForeverFrame lang={lang} page="raids" dungeon={slug} art={art?.src} artPosition={art?.position}>
     <ForeverHero lang={lang} className={styles.heading} title={name} eyebrow={instanceName(raid.location, lang)}
       trail={[{ label: t.raids, href: p(lang, "/wow/forever/raids") }, { label: name }]} lede={raid.text[lang]}
-      stats={[{ value: 60, label: t.level }, { value: raid.players, label: ru ? "Игроки" : "Players" }, { value: raid.bosses, label: t.bosses }]} />
+      stats={[{ value: 60, label: t.level }, { value: raid.players, label: c.players }, { value: raid.bosses, label: t.bosses }]} />
     <AtlasAnchorNav label={t.raids} items={[
       { href: "#map", label: chapter("map", entrance) },
       { href: "#bosses", label: chapter("bosses", t.bosses) },
-      { href: "#loot", label: chapter("loot", ru ? "Добыча" : "Loot") },
+      { href: "#loot", label: chapter("loot", c.loot) },
       { href: "#next", label: chapter("next", next) },
     ]} />
     <AtlasSection id="map" title={chapter("map", entrance)}>
@@ -53,7 +53,7 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
           <div>
             <h3>{instanceName(approach[slug].zone, lang)}</h3>
             <p>{approach[slug][lang][0]}</p>
-            <h3>{ru ? "Перед рейдом" : "Before the raid"}</h3>
+            <h3>{c.prepare}</h3>
             <p>{approach[slug][lang][1]}</p>
           </div>
         </div>
