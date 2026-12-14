@@ -1070,8 +1070,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Titanosaur",
         "mechanics": [
-          {"name": "Terrifying Roar", "icon": "/images/wow/forever/abilities/ability_devour.jpg", "response": {"en": "Clear nearby patrols before the fear.", "ru": "До страха уберите соседние патрули."}},
-          {"name": "Mighty Blow", "icon": "/images/wow/forever/abilities/inv_gauntlets_05.jpg", "response": {"en": "Keep cleared space behind you for the knockback.", "ru": "Встаньте спиной к зачищенной части зала."}}
+          {"name": "Terrifying Roar", "nameRu": "Ужасающий рев", "icon": "/images/wow/forever/abilities/ability_devour.jpg", "response": {"en": "Clear nearby patrols before the fear.", "ru": "До страха уберите соседние патрули."}},
+          {"name": "Mighty Blow", "nameRu": "Могучий удар", "icon": "/images/wow/forever/abilities/inv_gauntlets_05.jpg", "response": {"en": "Keep cleared space behind you for the knockback.", "ru": "Встаньте спиной к зачищенной части зала."}}
         ]
       },
       {
@@ -1084,26 +1084,26 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Thunderhoof",
         "mechanics": [
-          {"name": "Lightning Bolt", "icon": "/images/wow/forever/abilities/spell_nature_lightning.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}},
-          {"name": "Shock", "icon": "/images/wow/forever/abilities/spell_nature_wispheal.jpg", "response": {"en": "Top up the tank between casts.", "ru": "Восполняйте здоровье танка между заклинаниями."}},
-          {"name": "Chain Lightning", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
-          {"name": "Lightning Cloud", "icon": "/images/wow/forever/abilities/spell_nature_callstorm.jpg", "response": {"en": "Move the boss out of the cloud.", "ru": "Выведите босса из облака."}},
-          {"name": "Thunderclap", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Dispel the attack speed reduction from melee.", "ru": "Снимайте замедление атак с бойцов ближнего боя."}}
+          {"name": "Lightning Bolt", "nameRu": "Молния", "icon": "/images/wow/forever/abilities/spell_nature_lightning.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}},
+          {"name": "Shock", "nameRu": "Шок", "icon": "/images/wow/forever/abilities/spell_nature_wispheal.jpg", "response": {"en": "Top up the tank between casts.", "ru": "Восполняйте здоровье танка между заклинаниями."}},
+          {"name": "Chain Lightning", "nameRu": "Цепная молния", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
+          {"name": "Thunderclap", "nameRu": "Раскат грома", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Dispel the attack speed reduction from melee.", "ru": "Снимайте замедление атак с бойцов ближнего боя."}},
+          {"name": "Lightning Cloud", "nameRu": "Грозовая туча", "icon": "/images/wow/forever/abilities/spell_nature_callstorm.jpg", "response": {"en": "Move the boss out of the cloud.", "ru": "Выведите босса из облака."}}
         ]
       },
       {
         "name": "Venomridge",
         "mechanics": [
-          {"name": "Poison Bolt Volley", "icon": "/images/wow/forever/abilities/spell_nature_corrosivebreath.jpg", "response": {"en": "Remove poison from the party quickly.", "ru": "Сразу снимайте яд с группы."}},
-          {"name": "Tendon Rip", "icon": "/images/wow/forever/abilities/ability_criticalstrike.jpg", "response": {"en": "Allow extra time to reposition while slowed.", "ru": "Начинайте отходить заранее из-за замедления."}}
+          {"name": "Poison Bolt Volley", "nameRu": "Ядовитый град", "icon": "/images/wow/forever/abilities/spell_nature_corrosivebreath.jpg", "response": {"en": "Remove poison from the party quickly.", "ru": "Сразу снимайте яд с группы."}},
+          {"name": "Tendon Rip", "nameRu": "Повреждение сухожилий", "icon": "/images/wow/forever/abilities/ability_criticalstrike.jpg", "response": {"en": "Allow extra time to reposition while slowed.", "ru": "Начинайте отходить заранее из-за замедления."}}
         ]
       },
       {
         "name": "Direhorn Matriarch",
         "mechanics": [
-          {"name": "Puncture", "icon": "/images/wow/forever/abilities/ability_gouge.jpg", "response": {"en": "Save tank cooldowns for high stacks.", "ru": "Оставьте защиту танка на высокие стаки."}},
-          {"name": "Tail Lash", "icon": "/images/wow/forever/abilities/ability_racial_tailswipe.jpg", "response": {"en": "Stand on either flank, away from the tail.", "ru": "Встаньте сбоку, подальше от хвоста."}},
-          {"name": "Trihorn Charge", "icon": "/images/wow/forever/abilities/ability_warrior_bullrush.jpg", "response": {"en": "Stay within eight yards to avoid a charge.", "ru": "Держитесь в пределах восьми метров, чтобы избежать рывка."}}
+          {"name": "Puncture", "nameRu": "Прокол", "icon": "/images/wow/forever/abilities/ability_warrior_shieldbreak.jpg", "response": {"en": "Save tank cooldowns for high stacks.", "ru": "Оставьте защиту танка на высокие стаки."}},
+          {"name": "Tail Lash", "nameRu": "Удар хвостом", "icon": "/images/wow/forever/abilities/ability_racial_tailswipe.jpg", "response": {"en": "Stand on either flank, away from the tail.", "ru": "Встаньте сбоку, подальше от хвоста."}},
+          {"name": "Trihorn Charge", "nameRu": "Рывок трирога", "icon": "/images/wow/forever/abilities/ability_warrior_bullrush.jpg", "response": {"en": "Stay within eight yards to avoid a charge.", "ru": "Держитесь в пределах восьми метров, чтобы избежать рывка."}}
         ]
       },
       {
@@ -1113,9 +1113,9 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
           "ru": "У западного рубинового источника убейте огненных элементалей. Дайте стрелкам и заклинателям отойти, затем вставьте в панель 15 красных кристаллов."
         }],
         "mechanics": [
-          {"name": "Conflagration", "icon": "/images/wow/forever/abilities/spell_fire_incinerate.jpg", "response": {"en": "Protect the player next on threat while the tank is incapacitated.", "ru": "Пока танк обездвижен, защищайте второго игрока по угрозе."}},
-          {"name": "Radiating Heat", "icon": "/images/wow/forever/abilities/spell_fire_immolation.jpg", "response": {"en": "Ranged players should stay clear of the fire aura.", "ru": "Бойцам дальнего боя стоит выйти из огненной ауры."}},
-          {"name": "Roar", "icon": "/images/wow/forever/abilities/trade_engineering.jpg", "response": {"en": "Prepare for faster melee swings.", "ru": "Подготовьтесь к учащённым ударам по танку."}}
+          {"name": "Conflagration", "nameRu": "Воспламенение", "icon": "/images/wow/forever/abilities/spell_fire_incinerate.jpg", "response": {"en": "Protect the player next on threat while the tank is incapacitated.", "ru": "Пока танк обездвижен, защищайте второго игрока по угрозе."}},
+          {"name": "Roar", "nameRu": "Рык", "icon": "/images/wow/forever/abilities/ability_druid_demoralizingroar.jpg", "response": {"en": "Prepare for faster melee swings.", "ru": "Подготовьтесь к учащённым ударам по танку."}},
+          {"name": "Radiating Heat", "nameRu": "Излучение жара", "icon": "/images/wow/forever/abilities/spell_fire_immolation.jpg", "response": {"en": "Ranged players should stay clear of the fire aura.", "ru": "Бойцам дальнего боя стоит выйти из огненной ауры."}}
         ]
       },
       {
@@ -1128,8 +1128,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
           "ru": "На северо-западе у Трибунала веков вставьте 15 синих кристаллов. Выведите босса из-под купола, чтобы дальняя группа могла избежать приморозки."
         }],
         "mechanics": [
-          {"name": "Frost Nova", "icon": "/images/wow/forever/abilities/spell_frost_frostnova.jpg", "response": {"en": "Keep ranged players outside the root.", "ru": "Бойцам дальнего боя стоит держаться вне радиуса приморозки."}},
-          {"name": "Howling Blast", "icon": "/images/wow/forever/abilities/spell_frost_glacier.jpg", "response": {"en": "Heal melee players before the next burst.", "ru": "Подлечите бойцов ближнего боя до следующего взрыва."}}
+          {"name": "Frost Nova", "nameRu": "Кольцо льда", "icon": "/images/wow/forever/abilities/spell_frost_frostnova.jpg", "response": {"en": "Keep ranged players outside the root.", "ru": "Бойцам дальнего боя стоит держаться вне радиуса приморозки."}},
+          {"name": "Howling Blast", "nameRu": "Воющий ветер", "icon": "/images/wow/forever/abilities/spell_frost_glacier.jpg", "response": {"en": "Heal melee players before the next burst.", "ru": "Подлечите бойцов ближнего боя до следующего взрыва."}}
         ]
       },
       {
@@ -1139,8 +1139,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
           "ru": "У южных смоляных ям найдите панель перед двойными воротами рядом с Ядовитым Гребнем. Уберите соседние группы по одной и разойдитесь до активации панели за 15 жёлтых кристаллов."
         }],
         "mechanics": [
-          {"name": "Chain Lightning", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
-          {"name": "Thunderclap", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Dispel the attack speed reduction from melee.", "ru": "Снимайте замедление атак с бойцов ближнего боя."}}
+          {"name": "Chain Lightning", "nameRu": "Цепная молния", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
+          {"name": "Thunderclap", "nameRu": "Раскат грома", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Dispel the attack speed reduction from melee.", "ru": "Снимайте замедление атак с бойцов ближнего боя."}}
         ]
       },
       {
@@ -1150,24 +1150,23 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
           "ru": "На севере найдите пещеру под большим деревом. Освободите путь для отхода и назначьте игрока для снятия яда, затем вставьте 15 зелёных кристаллов."
         }],
         "mechanics": [
-          {"name": "Poison Shock", "icon": "/images/wow/forever/abilities/spell_nature_acid_01.jpg", "response": {"en": "Keep tank health near full before the hit.", "ru": "Перед ударом держите здоровье танка близким к максимуму."}},
-          {"name": "Leech Poison", "icon": "/images/wow/forever/abilities/spell_nature_nullifypoison.jpg", "response": {"en": "Remove the poison to stop the boss healing.", "ru": "Снимите яд, чтобы босс не восстанавливал здоровье."}}
+          {"name": "Poison Shock", "nameRu": "Ядовитый шок", "icon": "/images/wow/forever/abilities/spell_nature_acid_01.jpg", "response": {"en": "Keep tank health near full before the hit.", "ru": "Перед ударом держите здоровье танка близким к максимуму."}},
+          {"name": "Leech Poison", "nameRu": "Яд пиявки", "icon": "/images/wow/forever/abilities/spell_nature_nullifypoison.jpg", "response": {"en": "Remove the poison to stop the boss healing.", "ru": "Снимите яд, чтобы босс не восстанавливал здоровье."}}
         ]
       },
       {
         "name": "Nanaya",
         "preparation": [{
-          "en": "Activate all four colored panels. Take the northern causeway to the island and use the Titan Panel at the Pillar of Assimilation. Leave room for melee to retreat from the slam.",
-          "ru": "Активируйте все четыре цветные панели. По северной дамбе выйдите на остров и используйте панель титанов у Столпа ассимиляции. Оставьте бойцам ближнего боя место для отхода от удара."
+          "en": "Activate all four colored panels. Take the northern causeway to the island and use the Titan Panel at the Pillar of Assimilation. Watch which crystal she draws power from. Only the matching color effect is active alongside the screech and slam.",
+          "ru": "Активируйте все четыре цветные панели. По северной дамбе выйдите на остров и используйте панель титанов у Столпа ассимиляции. Следите, от какого кристалла она получает силу. К визгу и удару добавится эффект выбранного цвета."
         }],
         "mechanics": [
-          {
-            "name": "Powerful Slam",
-            "response": {
-              "en": "Keep clear of the 15-yard slam that stuns nearby targets.",
-              "ru": "Держитесь вне 15-метрового радиуса удара, оглушающего ближайшие цели."
-            }
-          }
+          {"name": "Powerful Slam", "nameRu": "Сильный удар", "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg", "response": {"en": "As soon as the slam starts, run beyond 15 yards. Regroup after impact to avoid the two-second stun.", "ru": "В начале замаха отойдите дальше чем на 15 метров. Возвращайтесь после удара, иначе получите оглушение на 2 секунды."}, "roles": ["tank", "healer", "dps"]},
+          {"name": "Sonic Screech", "nameRu": "Ультразвуковой визг", "icon": "/images/wow/forever/abilities/ability_vehicle_sonicshockwave.jpg", "response": {"en": "Keep Nanaya facing away from the party. Melee stand on her flanks to avoid the frontal wave.", "ru": "Разверните Нанаю спиной к группе. Бойцам ближнего боя встать сбоку, чтобы не попасть под волну."}, "roles": ["tank", "dps"]},
+          {"name": "Poison", "nameRu": "Яд", "icon": "/images/wow/forever/abilities/inv_ability_poison_groundstate.jpg", "response": {"en": "Green crystal. Step out of the pool. The tank moves along the edge to keep the middle clear.", "ru": "Зелёный кристалл. Выйдите из лужи. Танку стоит вести босса по краю, оставляя центр свободным."}, "roles": ["tank", "healer", "dps"]},
+          {"name": "Blast Wave", "nameRu": "Взрывная волна", "icon": "/images/wow/forever/abilities/spell_holy_excorcism_02.jpg", "response": {"en": "Red crystal. Melee step back from the fire wave. Heal anyone caught near Nanaya.", "ru": "Красный кристалл. Выйдите из ближнего боя перед огненной волной. Подлечите тех, кто остался рядом."}, "roles": ["healer", "dps"]},
+          {"name": "Chain Lightning", "nameRu": "Цепная молния", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Yellow crystal. Spread before the cast so the lightning cannot jump through the party.", "ru": "Жёлтый кристалл. Разойдитесь до завершения каста, чтобы молния не прошла по всей группе."}, "roles": ["healer", "dps"]},
+          {"name": "Blizzard", "nameRu": "Снежная буря", "icon": "/images/wow/forever/abilities/spell_frost_icestorm.jpg", "response": {"en": "Blue crystal. Leave the blizzard to the side. Stay behind Nanaya as you move.", "ru": "Синий кристалл. Выйдите из снежной бури вбок, обходя босса со спины."}, "roles": ["tank", "healer", "dps"]}
         ]
       }
     ],
