@@ -1,4 +1,5 @@
 "use client";
+import {guideSlot} from "@/lib/wow/guideSlot";
 
 import { type CSSProperties, type ReactNode, Suspense, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -70,6 +71,10 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
   const { character } = snapshot;
 
   const [request, setRequest] = useState<(GearSourceRequest & { profile: string }) | null>(null);
+  useEffect(() => {
+    const slot = guideSlot(window.location.search);
+    if (slot && window.location.hash === "#upgrades") setRequest({slot, source:"loot", profile:snapshotKey});
+  }, [snapshotKey]);
   const showGearFinder = () => {
     const tools = document.getElementById("character-tools");
     tools?.querySelector<HTMLButtonElement>('[data-tab="upgrades"]')?.focus({ preventScroll: true });
