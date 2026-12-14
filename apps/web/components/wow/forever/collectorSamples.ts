@@ -16,5 +16,5 @@ export function collectorSample(slug: string, boss: string, id: number) {
   if (!sample) return undefined;
   const { seen, trials, member, source } = sample;
   return { percent: 100 * seen / trials, seen, trials, member, source,
-    href: "https://everlookdb.com/item/" + id };
+    href: source === "Forever Twinking" ? "https://www.forevertwinking.com/items/" + id : "https://everlookdb.com/item/" + id };
 }

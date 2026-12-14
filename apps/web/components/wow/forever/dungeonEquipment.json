@@ -88,7 +88,7 @@
     {"id":5191,"boss":"Edwin VanCleef","npcId":639,"specs":[2,8,9,10,11,12,15,16,17]},
     {"id":5193,"boss":"Edwin VanCleef","npcId":639,"specs":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]},
     {"id":6564,"boss":"Edwin VanCleef"},
-    {"id":2983,"boss":""},
+    {"id":2983,"boss":"Defias Overseer","npcId":634},
     {"id":2987,"boss":"Defias Strip Miner"},
     {"id":6379,"boss":"Rhahk'Zor"},
     {"id":4571,"boss":"Sneed"},
