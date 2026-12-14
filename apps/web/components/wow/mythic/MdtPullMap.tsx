@@ -1,4 +1,5 @@
 "use client";
+import {SeasonLoot} from "./SeasonLoot";
 import {RouteTools,RouteLine} from "./RouteTools";
 import {RunControls,StartRun} from "../forever/RunControls";
 import {DungeonSync} from "../forever/DungeonSync";
@@ -172,5 +173,5 @@ export default function MdtPullMap({ name,keyLevel,slug, locale, routeUrl, data,
     </div>)}</div></details>
     <RunJournal id={id} locale={locale}/>
     <DungeonSync slug={id} ru={locale==="ru"} total={pulls.length}/>
-  </section>{combatIntel.guide && combatIntel.reviewed && <Bestiary guide={combatIntel.guide} enemies={combatIntel.reviewed.enemies} pulls={pulls} locale={locale} label={label} role={activeRole} go={i=>{selectPull(i,true);root.current?.scrollIntoView()}}/>}</>;
+  </section>{combatIntel.guide && combatIntel.reviewed && <Bestiary guide={combatIntel.guide} enemies={combatIntel.reviewed.enemies} pulls={pulls} locale={locale} label={label} role={activeRole} go={i=>{selectPull(i,true);root.current?.scrollIntoView()}}/>}{combatIntel.guide&&<SeasonLoot guide={combatIntel.guide} id={id} locale={locale} level={keyLevel} profile={profile}/>}</>;
 }
