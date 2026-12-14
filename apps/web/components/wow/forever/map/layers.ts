@@ -1,3 +1,4 @@
+import combatPositions from "./combatPositions.json";
 import positions from "./matchedPositions.json";
 import threats from "../dungeonThreats.json";
 import quests from "./questStops.json";
@@ -22,9 +23,14 @@ export const layers = {
 };
 export type Layer = keyof typeof layers;
 
-// The route audit matched the leading NPC to an archived spawn within 3% of
-// the floor height. A moved pin or a different lead NPC needs a new check.
-export function hasPositionMatch(slug: string, stop: Stop) {
+// A moved pin or a different lead NPC needs a new check.
+export function positionSource(slug: string, stop: Stop) {
   const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
-  return positions[slug as keyof typeof positions]?.includes(key) ?? false;
+  if (combatPositions[slug as keyof typeof combatPositions]?.includes(key)) return "loggedMarker";
+  if (positions[slug as keyof typeof positions]?.includes(key)) return "archivedMarker";
+  return "approximateMarker";
+}
+
+export function hasPositionMatch(slug: string, stop: Stop) {
+  return positionSource(slug, stop) !== "approximateMarker";
 }
