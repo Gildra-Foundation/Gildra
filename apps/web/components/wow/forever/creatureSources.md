@@ -92,3 +92,13 @@ whose mana is recorded without an armor reading.
 (9035) in Blackrock Depths. All three are in-instance reports of one hit
 in two kills. Display counts scoped to the named member only. No inference
 about the chance per chest opening. Exclude the Classic estimate for 11923.
+
+### WoWCensus armor readings
+
+Checked the [Forever bestiary](https://wowcensus.io/forever/npc/) on 14 Dec 2026.
+The census slug on each unit points to its Health by level table. Match one
+NPC ID, the name and EG Link maximum health on the same level. Exclude Magmatus
+(no ID) and Mana Phantom (multiple IDs). Keep the number of measurements,
+which is distinct from a kill count. Skip levels already covered by ArmorDex.
+The 47 additional readings cover 37 NPCs, including 19 without any armor data.
+They reflect the logs, including atypical values such as Ghamoo-ra.

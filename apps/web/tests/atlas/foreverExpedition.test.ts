@@ -413,3 +413,28 @@ test("Forever mana readings distinguish no mana, missing observations and positi
   assert.equal(statRecords.find(p => p.npcId === 636)?.combatStats?.[0].mana, undefined);
   assert.equal(statRecords.find(p => p.npcId === 247206)?.combatStats?.[0].mana, 0);
 });
+
+type CensusRecord = {
+  npcId: number;
+  armor: number | null;
+  observedHealth?: { levels: { level: number }[] };
+  combatStats?: Reading[];
+  census?: { slug: string; levels?: { level: number; armor: number; measurements: number }[] };
+};
+const censusUnits: CensusRecord[] = Object.values(intel).flat();
+
+test("WoWCensus armor samples fill uncovered levels only and require matching health logs", () => {
+  const measured = censusUnits.filter(p => p.census?.levels?.length);
+  assert.equal(measured.length, 37);
+  assert.equal(measured.filter(p => p.armor == null && !p.combatStats?.some(r => r.armor)).length, 19);
+  assert.equal(measured.flatMap(p => p.census?.levels ?? []).length, 47);
+  for (const p of measured) {
+    for (const row of p.census!.levels!) {
+      assert.ok(row.armor > 0 && row.measurements > 0);
+      assert.ok(p.observedHealth?.levels.some(v => v.level === row.level));
+      assert.ok(!p.combatStats?.some(v => v.level === row.level && v.armor !== undefined));
+    }
+  }
+  assert.deepEqual(measured.find(p => p.npcId === 261306)?.census?.levels, [{ level: 16, armor: 584, measurements: 151 }]);
+  assert.ok(!measured.some(p => p.npcId === 246683));
+});

@@ -13,13 +13,34 @@ const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
 type Spell = { channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
 type StatSample = { level: number; armor?: number; mana?: number };
-type Person = { combatStats?: StatSample[]; observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type Census = {
+  slug: string;
+  levels?: { level: number; armor: number; measurements: number }[];
+};
+type Person = { census?: Census; combatStats?: StatSample[]; observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
   Unspecified: "Без категории", Humanoid: "Гуманоид", Undead: "Нежить", Beast: "Животное", Elemental: "Элементаль",
   Demon: "Демон", Dragonkin: "Дракон", Mechanical: "Механизм", Giant: "Великан",
 };
+
+function hasArmorReadings(person: Person) {
+  return person.combatStats?.some(row => row.armor !== undefined) || !!person.census?.levels?.length;
+}
+
+function CensusReadings({ data, lang }: { data: Census; lang: Lang }) {
+  const copy = dungeonText(lang === "ru");
+  return <div className={styles.readings} data-census={data.slug}>
+    <small>{copy.logReadings} · <a href={`https://wowcensus.io/forever/npc/${data.slug}/`}
+      target="_blank" rel="noreferrer">WoWCensus ↗</a></small>
+    {data.levels?.map(row => <div data-census-level={row.level} key={row.level}>
+      <strong>{copy.levelPrefix}{row.level}</strong>
+      <span data-armor={row.armor}>{copy.armor}{row.armor.toLocaleString(lang)}</span>
+      <small>{copy.measurements} {row.measurements.toLocaleString(lang)}</small>
+    </div>)}
+  </div>;
+}
 
 function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
   const fields: Record<string, string> = ru
@@ -29,7 +50,7 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
     !person.level && fields.level,
     !person.type && fields.type,
     !person.hp && !person.observedHealth && fields.hp,
-    person.armor == null && !person.combatStats?.some(row => row.armor !== undefined) && fields.armor,
+    person.armor == null && !hasArmorReadings(person) && fields.armor,
     !person.skills.length && fields.skills,
   ].filter(Boolean);
   return <>
@@ -77,9 +98,10 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         p.level && (dungeonText(ru).levelPrefix) + p.level,
         p.hp && (p.observedHealth ? dungeonText(ru).referenceHealth + p.hp.replaceAll(",", ru ? " " : ",") : ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
         p.mana && (p.combatStats?.some(row => row.mana !== undefined) ? dungeonText(ru).referenceMana : dungeonText(ru).mana) + p.mana.replaceAll(",", ru ? " " : ","),
-        p.armor != null && (p.combatStats?.some(row => row.armor !== undefined) ? dungeonText(ru).referenceArmor : dungeonText(ru).armor) + p.armor.toLocaleString(lang),
+        p.armor != null && (hasArmorReadings(p) ? dungeonText(ru).referenceArmor : dungeonText(ru).armor) + p.armor.toLocaleString(lang),
       ].filter(Boolean).join(" · ")}</div>
       {p.combatStats && <CombatReadings rows={p.combatStats} lang={lang} />}
+      {p.census && <CensusReadings data={p.census} lang={lang} />}
       {p.observedHealth && <small className={styles.note} data-health-build={p.observedHealth.build}>
         {dungeonText(ru).loggedHealth} · {p.observedHealth.build}<br />
         {p.observedHealth.levels.map(({ level, hp }) =>
