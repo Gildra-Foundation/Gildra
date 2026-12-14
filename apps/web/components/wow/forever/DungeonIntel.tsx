@@ -10,7 +10,7 @@ import styles from "./intel.module.css";
 
 type Text = Record<Lang, string>;
 type Spell = { id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
-type Person = { historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type Person = { unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
@@ -51,7 +51,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
   <details className={styles.facts}>
     <summary>{dungeonText(ru).statsAndAbilities}</summary>
     {people.map(p => <div key={p.url}>
-      <a target="_blank" rel="noreferrer" href={`https://azeroth.wiki/forever/creatures/${p.url}`}>{instanceName(p.unit, lang)} ↗</a>
+      <a target="_blank" rel="noreferrer" href={`https://azeroth.wiki/forever/creatures/${p.url}`}>{p.unitName?.[lang] ?? instanceName(p.unit, lang)} ↗</a>
       <div>{[
         p.type && p.type !== "Unspecified" && (ru ? types[p.type] : p.type),
         p.level && (dungeonText(ru).levelPrefix) + p.level,
