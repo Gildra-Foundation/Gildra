@@ -1,0 +1,23 @@
+type Drop = { boss: string; dropper?: { en: string } };
+
+export function lootSource(row: Drop) {
+  return row.dropper?.en ?? row.boss;
+}
+
+// Keep plain NPC links working when an encounter and its lead share a name.
+export function encounterSource(rows: Drop[]) {
+  if (!rows.length) return "";
+  const first = lootSource(rows[0]);
+  return rows.some(row => lootSource(row) !== first) ? "encounter:" + rows[0].boss : first;
+}
+
+export function groupedSources(rows: Drop[]) {
+  const sources = new Map<string, string>();
+  const first = new Map<string, string>();
+  for (const row of rows) {
+    if (!row.boss) continue;
+    if (!first.has(row.boss)) first.set(row.boss, lootSource(row));
+    else if (first.get(row.boss) !== lootSource(row)) sources.set("encounter:" + row.boss, row.boss);
+  }
+  return sources;
+}

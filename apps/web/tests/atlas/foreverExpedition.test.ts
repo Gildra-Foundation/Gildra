@@ -226,3 +226,19 @@ test("creature ranks and competing levels belong to individual NPCs", () => {
   assert.equal(intel["Crowd Pummeler 9-60"][0].npcId, 6229);
   assert.equal(intel["Electrocutioner 6000"][0].npcId, 6235);
 });
+
+import { encounterSource, groupedSources, lootSource } from "../../components/wow/forever/lootSource.ts";
+
+test("encounter links retain every dropper without changing individual NPC links", () => {
+  let total = 0;
+  for (const rows of Object.values(equipment)) {
+    const groups = groupedSources(rows);
+    for (const [key, name] of groups) {
+      const group = rows.filter(row => row.boss === name);
+      assert.equal(encounterSource(group), key);
+      for (const row of group) assert.equal(encounterSource([row]), lootSource(row));
+      total++;
+    }
+  }
+  assert.equal(total, 7);
+});
