@@ -713,6 +713,15 @@
               "en": "Remove the accompanying druids first.",
               "ru": "Сначала убейте сопровождающих друидов."
             }
+          },
+          {
+            "name": "Dazed",
+            "nameRu": "Замедление",
+            "response": {
+              "en": "Pull the pack to a cleared spot before the slow. Keep the sleeping druid outside area attacks.",
+              "ru": "До замедления отведите группу в зачищенную зону. Не зацепите подконтрольного друида уроном по площади."
+            },
+            "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg"
           }
         ],
         "preparation": [
