@@ -564,5 +564,13 @@
         "ru": "Запись по Гнев'релу. Шанс из сундука неизвестен."
       }
     }
+  },
+  "wailing-caverns": {
+    "Druid of the Fang/3198": {
+      "npc": 3840,
+      "seen": 1,
+      "trials": 9,
+      "source": "ForeverDB Collector"
+    }
   }
 }
