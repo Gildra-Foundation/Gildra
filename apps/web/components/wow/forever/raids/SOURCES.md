@@ -23,3 +23,12 @@ Weekly regional reset hours follow [Blizzard 24320506](https://news.blizzard.com
 Role counts are suggested starting groups, not fixed requirements. Compared with [Barrow Deeps](https://wowhandbook.com/raids/barrow-deeps/) and [raid composition examples](https://theforeverguides.com/tools/raid-comp/).
 
 Each entry in timeline.json links to the encounter analysis on PullPlan. The first occurrence of a cast is an example from recorded fights. The anchor can be a mechanic or a phase change. Health transitions use percentages. Do not extrapolate the sample into a fixed timer or predict prison mechanics.
+
+For 69 occurrences across 19 fights, spell IDs follow the encounter-specific
+PullPlan references, verified against the Forever tooltip endpoint
+https://nether.wowhead.com/forever/tooltip/spell/1302882?locale=0
+(substitute the spell ID, checked 14 Dec 2026). Cast and channel times are
+in seconds. Zero denotes an explicitly instant cast. Damage types refer to
+the tooltip effect only. Omit unconfirmed fields and phase transitions.
+Stalagmite is Stalagmite Upheaval, Horror is Beseech the Mists, Treants is
+the Force of Nature seed and Unstable Dream uses the boss cast.
