@@ -12,6 +12,16 @@ type Diagram = { spots: Spot[]; path?: string; hazard?: string; wall?: boolean }
 const standard: Spot[] = [["boss",160,80],["tank",160,43],["healer",160,155],["dps",116,113],["dps",204,113]];
 const spread: Spot[] = [["boss",160,80],["tank",160,43],["healer",160,163],["dps",72,113],["dps",248,113]];
 const charts: Record<Layout,Diagram> = {
+  anchor: { spots: standard },
+  pair: { spots: [...standard.slice(1),["boss",137,80],["boss",183,80]] },
+  clear: { spots: standard, path: "M45 150Q-22 12 100 20M220 20Q342 12 275 150" },
+  cast: { spots: [["boss",160,80],["tank",160,43],["dps",128,92],["dps",240,123],["healer",163,157]] },
+  dive: { spots: standard, path: "M227 131L270 38M259 43L270 38L273 49" },
+  flank: { spots: [["boss",160,80],["tank",160,43],["dps",120,86],["dps",90,115],["healer",60,143]], hazard: "M160 80L116 10H204ZM160 80L112 185H208Z" },
+  lane: { spots: standard, hazard: "M0 0H63V200H0ZM257 0H320V200H257Z" },
+  avoid: { spots: standard.map(([actor,x,y]) => [actor,x-63,y]), path:"M167 98H263", hazard:"M160 97a63 63 0 1 1-126 0a63 63 0 1 1 126 0" },
+  nova: { spots: [["boss",160,80],["tank",160,43],["dps",121,104],["dps",199,104],["healer",160,175]], path: "M106 115L59 150M214 115L261 150", hazard: "M223 80a63 63 0 1 1-126 0a63 63 0 1 1 126 0" },
+  reinforce: { spots: [...spread,["boss",264,45]], path:"M245 45H181" },
   centre: { spots: standard, hazard: "M0 0H320V200H0ZM160 10a112 90 0 1 0 0 180a112 90 0 1 0 0 -180" },
   corridor: { spots: [["boss",160,27],["tank",160,101],["dps",121,137],["dps",199,137],["healer",160,173]], path: "M160 45V82", hazard: "M0 0H86V200H0ZM234 0H320V200H234Z" },
   pack: { spots: [...standard,["boss",116,61],["boss",204,61]] },
