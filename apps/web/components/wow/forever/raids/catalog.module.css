@@ -61,3 +61,10 @@
 .compare > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: var(--atlas-space-3); }
 .compare section { display: grid; justify-items: start; grid-template-rows: auto auto auto 1fr auto; padding: var(--atlas-space-3); background: var(--atlas-accent-wash); border-top: 1px solid var(--atlas-line); }
 .compare h3 { margin: 0 0 var(--atlas-space-2); color: var(--atlas-accent-strong); }
+.region { min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-content: start; gap: var(--atlas-space-2); }
+.region figcaption { color: var(--atlas-text-strong); font-weight: 700; }
+.region > div { width: 100%; position: relative; }
+.region img { width: 100%; height: auto; display: block; }
+.region small { flex-basis: 100%; color: var(--atlas-text-muted); }
+.region > div button { position: absolute; transform: translate(-50%,-50%); display: grid; place-items: center; padding: 0; width: clamp(32px, 4vw, 42px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--atlas-accent-strong); color: var(--atlas-text-strong); background: var(--atlas-bg); cursor: pointer; font-weight: 700; }
+.region > div button:is(:hover, :focus-visible, [aria-pressed=true]) { color: var(--atlas-bg); background: var(--atlas-accent-strong); }

@@ -1,4 +1,5 @@
 "use client";
+import { instanceName } from "../instanceLocalization";
 import { RaidComposition } from "./RaidComposition";
 import { RaidAccess } from "./RaidAccess";
 import { updateGuide, useGuideQuery } from "../guideQuery";
@@ -25,6 +26,11 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
   const params = useGuideQuery();
   const index = Math.max(0, guides.findIndex(g => g.id === params.get("raid")));
   const select = (i: number) => updateGuide({ raid: guides[i].id });
+  const regions = [...new Set(guides.map(g => approach[g.id].map))];
+  function visit(i: number) {
+    select(i);
+    document.getElementById("raid-selection")?.scrollIntoView({ block: "center" });
+  }
   const a = accessCopy[lang];
   const { id, encounters } = guides[index];
   const c = catalogCopy[lang];
@@ -32,6 +38,25 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
   const order = stops[id].map(([i]) => i);
   const list = [...order, ...encounters.map((_, i) => i).filter(i => !order.includes(i))];
   return <ForeverPanel>
+    <details className={s.compare}>
+      <summary>{c.overview}</summary>
+      <div>{regions.map(map => {
+        const markers = guides.map((guide, i) => ({ ...guide, ...approach[guide.id], i })).filter(g => g.map === map);
+        return <figure className={s.region} key={map}>
+          <figcaption>{instanceName(markers[0].zone, lang)}</figcaption>
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img loading="lazy" src={"/images/wow/forever/raids/map-" + map + ".webp"} alt="" width={1002} height={668} />
+            {markers.map(({ id, title, gate, i }) => <button key={id} type="button" aria-label={title} aria-pressed={i === index}
+              style={{ left: gate[0] + "%", top: gate[1] + "%" }} onClick={() => visit(i)}>{i + 1}</button>)}
+          </div>
+          {markers.map(({ id, title, i }) => <AtlasButton size="sm" key={id} aria-pressed={i === index} onClick={() => visit(i)}>
+            {i + 1} · {title}
+          </AtlasButton>)}
+          {markers[0].id !== "onyxias-lair" && <small>{raidCopy[lang].approximate}</small>}
+        </figure>;
+      })}</div>
+    </details>
     <details className={s.compare}>
       <summary>{a.compare}</summary>
       <div>{guides.map((guide, i) => {
@@ -41,10 +66,7 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
           <strong>{playerCount(raid.players, lang)} · {bossCount(raid.bosses, lang)}</strong>
           <p>{roles.map(role => compositionCopy[lang][role] + " " + composition[guide.id][role]).join(" · ")}</p>
           <p>{a[guide.id].gate}</p>
-          <AtlasButton size="sm" onClick={() => {
-            select(i);
-            document.getElementById("raid-selection")?.scrollIntoView({block: "center"});
-          }}>{a.selected}</AtlasButton>
+          <AtlasButton size="sm" onClick={() => visit(i)}>{a.selected}</AtlasButton>
         </section>;
       })}</div>
     </details>
