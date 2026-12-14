@@ -1,0 +1,130 @@
+{
+  "ruby-life-pools": {
+    "zone": {
+      "en": "The Waking Shores",
+      "ru": "Берега Пробуждения"
+    },
+    "map": 2022,
+    "slug": "the-waking-shores",
+    "x": 0.603463,
+    "y": 0.753331,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Dragon Isles",
+      "ru": "Драконьи острова"
+    }
+  },
+  "altar-of-fangs": {
+    "zone": {
+      "en": "Vaults of Atal'Utek",
+      "ru": "Хранилища Атал'Утека"
+    },
+    "map": 2509,
+    "slug": "vaults-of-atalutek",
+    "x": 0.472414,
+    "y": 0.681292,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "The Coiled Isle",
+      "ru": "Спиральный остров"
+    }
+  },
+  "murder-row": {
+    "zone": {
+      "en": "Silvermoon City",
+      "ru": "Луносвет"
+    },
+    "map": 2393,
+    "slug": "silvermoon-city",
+    "x": 0.572221,
+    "y": 0.610485,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Eversong Woods",
+      "ru": "Леса Вечной Песни"
+    }
+  },
+  "den-of-nalorakk": {
+    "zone": {
+      "en": "Zul'Aman",
+      "ru": "Зул'Аман"
+    },
+    "map": 2437,
+    "slug": "zulaman",
+    "x": 0.298319,
+    "y": 0.845031,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Quel'Thalas",
+      "ru": "Кель'Талас"
+    }
+  },
+  "the-blinding-vale": {
+    "zone": {
+      "en": "Harandar",
+      "ru": "Харандар"
+    },
+    "map": 2413,
+    "slug": "harandar",
+    "x": 0.26467,
+    "y": 0.780473,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Quel'Thalas",
+      "ru": "Кель'Талас"
+    }
+  },
+  "voidscar-arena": {
+    "zone": {
+      "en": "Slayer's Rise",
+      "ru": "Зубец убийцы"
+    },
+    "map": 2444,
+    "slug": "slayers-rise",
+    "x": 0.536537,
+    "y": 0.333909,
+    "width": 1002,
+    "height": 668,
+    "region": {
+      "en": "Voidstorm",
+      "ru": "Буря Бездны"
+    }
+  },
+  "kings-rest": {
+    "zone": {
+      "en": "Zuldazar",
+      "ru": "Зулдазар"
+    },
+    "map": 862,
+    "slug": "zuldazar",
+    "x": 0.373112,
+    "y": 0.395002,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Zandalar",
+      "ru": "Зандалар"
+    }
+  },
+  "temple-of-sethraliss": {
+    "zone": {
+      "en": "Vol'dun",
+      "ru": "Вол'дун"
+    },
+    "map": 864,
+    "slug": "voldun",
+    "x": 0.519311,
+    "y": 0.243106,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Zandalar",
+      "ru": "Зандалар"
+    }
+  }
+}
