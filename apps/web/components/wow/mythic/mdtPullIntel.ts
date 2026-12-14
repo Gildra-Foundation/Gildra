@@ -5,7 +5,7 @@ import type { DungeonCombatIntel } from "./dungeonCombatIntel.types";
 export type PullRole = "tank" | "healer" | "dps";
 export type PullMechanic = { name: string; source: string; action: RouteAbility["action"]; role: PullRole | "all"; response?: string; npcId?: number; spellId?: number; iconUrl?: string; url?: string; guideUrl?: string };
 export type PullIntel = {
-  enemies: { name: string; count: number; covered: boolean; npcId?: number; portraitUrl?: string; note?: string; url?: string }[];
+  enemies: { name: string; count: number; displayId?: number; covered: boolean; npcId?: number; portraitUrl?: string; note?: string; url?: string }[];
   checkedAt?: string;
   patch?: string;
   sources?: string[];
@@ -97,7 +97,7 @@ function buildReviewedPull(members: MdtNode[], catalogue: NonNullable<DungeonCom
       npcId, response: ability.response[locale], spellId: ability.spellId, iconUrl: ability.iconUrl ?? undefined,
       url: ability.url, guideUrl: ability.source,
     });
-    return { name: localizedName, count, npcId, covered: Boolean(entry), portraitUrl: entry?.portraitUrl ?? undefined, note: entry?.note?.[locale], url: entry?.url };
+    return { name: localizedName, count, npcId, displayId: entry?.displayId ?? undefined, covered: Boolean(entry), portraitUrl: entry?.portraitUrl ?? undefined, note: entry?.note?.[locale], url: entry?.url };
   });
   return {
     enemies, mechanics, roleNotes: { tank: [], healer: [], dps: [] }, facts: [], hasConflicts: false,
