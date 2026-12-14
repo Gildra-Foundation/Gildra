@@ -9,13 +9,15 @@ import { InstanceLootTable, type LootItem } from "../InstanceLootTable";
 import { instanceArt } from "../instanceArt";
 import { raidEncounters } from "../instanceData";
 import { chapter } from "../ChapterTitle";
-import { useDungeonLocation } from "../map/navigation";
+import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
 import { notifyForeverNavigation } from "@/lib/forever/navigation";
 import { tactics } from "./tactics";
 import type { RaidId } from "./raidInfo";
+import { raidCopy } from "./raidCopy";
 import s from "./raid.module.css";
 
 export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; items: LootItem[] }) {
+  const c = raidCopy[lang];
   const ru = lang === "ru";
   const roster = raidEncounters[slug];
   const search = useDungeonLocation().split("#")[0];
@@ -33,9 +35,9 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
     notifyForeverNavigation();
   }
   return <>
-    <AtlasSection id="bosses" title={chapter("bosses", ru ? "Боссы" : "Bosses")}>
+    <AtlasSection id="bosses" title={chapter("bosses", c.bosses)}>
       <ForeverPanel>
-        {roster.length > 1 && <div className={s.strip} role="group" aria-label={ru ? "Выбрать босса" : "Choose boss"}>
+        {roster.length > 1 && <div className={s.strip} role="group" aria-label={c.choose}>
           {roster.map((key, i) => <button type="button" key={key} aria-pressed={i === index} aria-controls="raid-boss" onClick={() => select(i)}>
             <b>{i + 1}</b><span>{ru ? tactics[key].ru : key}</span>
           </button>)}
@@ -47,14 +49,14 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
             <div>
               {ru && <small lang="en">{boss}</small>}
               <h3>{ru ? name : boss}</h3>
-              {client && <small>{ru ? "По данным клиента · Тактика в бою не подтверждена" : "Client data · Unconfirmed in combat"}</small>}
+              {client && <small>{c.client}</small>}
               {notes ? <ul>{notes.map(pair => <li key={pair[0]}>{pair[ru ? 1 : 0]}</li>)}</ul> :
-                <p>{ru ? "Подтверждённых данных о тактике и добыче пока нет." : "No verified strategy or loot data yet."}</p>}
+                <p>{c.unknown}</p>}
               {items.some(row => row.boss === boss) && <AtlasButton size="sm" onClick={() => {
                 setFilter(prev => ({ name: boss, key: prev.key + 1 }));
                 location.hash = "loot";
                 document.querySelector<HTMLElement>("#loot")?.scrollIntoView();
-              }}>{ru ? "Добыча босса" : "Boss loot"}</AtlasButton>}
+              }}>{c.bossLoot}</AtlasButton>}
             </div>
           </div>
         </div>

@@ -1,11 +1,11 @@
 import { pickerRecord } from "@/lib/forever/database/picker";
 import { foreverDropRates } from "@/lib/data/wow/foreverDropRates";
 import { frequency } from "@/lib/wow/gear/dropFrequency";
-import media from "@/data/wow/forever/picker-media.json";
 import type { LootItem } from "../InstanceLootTable";
 import type { RaidId } from "./raidInfo";
 import { tactics } from "./tactics";
 import drops from "./drops.json";
+import itemRu from "./itemRu.json";
 
 export async function raidLoot(slug: RaidId): Promise<LootItem[]> {
   const rows = drops[slug].flatMap(({ boss, npcId, encounterId, items }) => {
@@ -16,14 +16,15 @@ export async function raidLoot(slug: RaidId): Promise<LootItem[]> {
   return Promise.all(rows.map(async ({ item, source }) => {
     const { id, slot } = item;
     const { boss } = source;
-    const [en, icon, quality, itemLevel, level] = media.extra[String(id) as keyof typeof media.extra];
-    if (typeof en !== "string" || typeof icon !== "string") throw new Error("Missing raid equipment " + id);
     const record = await pickerRecord(id);
+    if (!record?.localIcon) throw new Error("Missing raid equipment " + id);
+    const { name: { en }, localIcon: icon, quality, level: itemLevel, requiredLevel: level } = record;
+    const name = { en, ru: record.name.ru ?? itemRu[String(id) as keyof typeof itemRu] ?? en };
     const rate = frequency(book, source, item);
     return {
-      id, slot, boss, icon, name: { en, ru: record?.name.ru ?? en }, dropper: { en: boss, ru: tactics[boss].ru },
+      id, slot, boss, icon, name, dropper: { en: boss, ru: tactics[boss].ru },
       quality: Number(quality), level: Number(level), itemLevel: Number(itemLevel), url: "",
-      record: record ? { ...record, slotId: slot, relations: [] } : undefined,
+      record: { ...record, name, slotId: slot, relations: [] },
       rate: rate && { percent: rate.percent, href: rate.href },
     };
   }));
