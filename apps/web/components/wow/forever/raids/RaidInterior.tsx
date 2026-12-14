@@ -1,4 +1,5 @@
 "use client";
+import { GuideValue } from "../shared/GuideValue";
 import { RaidObservations } from "./RaidObservations";
 import { RaidChanges } from "./RaidChanges";
 import { positionPins } from "../../shared/dungeons/foreverMap/positionPins";
@@ -106,7 +107,7 @@ export function RaidInterior({ slug, index, lang, select }: {
   const notes = approaches[roster[index]][lang];
   const navigation = <div className={s.navigation}>
     <AtlasButton size="sm" disabled={current <= 0} onClick={() => move(sequence[current-1])}>← {c.previous}</AtlasButton>
-    <strong>{step >= 0 ? step + 1 + " / " + route.length : c.gate + " · " + (current - route.length + 1) + "/3"}</strong>
+    <strong>{step >= 0 ? <GuideValue>{step + 1} / {route.length}</GuideValue> : c.gate + " · " + (current - route.length + 1) + "/3"}</strong>
     <AtlasButton size="sm" disabled={current === sequence.length - 1} onClick={() => move(sequence[current+1])}>{c.next} →</AtlasButton>
   </div>;
   return <AtlasSection id="route" title={chapter("route", c.inside)}>

@@ -1,4 +1,5 @@
 "use client";
+import { GuideValue } from "./shared/GuideValue";
 import { openingSamples } from "./map/encounterStarts";
 import { RouteLines } from "./map/RouteLines";
 import { DungeonQuest } from "./DungeonQuest";
@@ -174,7 +175,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
             {opening && cursor !== undefined && openings.length > 1 && <>
               <button type="button" aria-label={copy.previousLocation}
                 onClick={() => setInspection({ slug, pull: index, sample: (cursor + openings.length - 1) % openings.length })}><ChevronLeft /></button>
-              <span>{cursor + 1} / {openings.length}</span>
+              <span><GuideValue>{cursor + 1} / {openings.length}</GuideValue></span>
               <button type="button" aria-label={copy.nextLocation}
                 onClick={() => setInspection({ slug, pull: index, sample: (cursor + 1) % openings.length })}><ChevronRight /></button>
             </>}
@@ -190,7 +191,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
       </div>
       <aside className={styles.panel} data-testid="pull-selected-panel">
         <header className={styles.head}>
-          <h3 aria-live="polite">{active ? `${t.pull} ${index + 1} / ${stops.length}` : floorName(maps[floor - 1], floor - 1)}</h3>
+          <h3 aria-live="polite">{active ? <>{t.pull} <GuideValue>{index + 1} / {stops.length}</GuideValue></> : floorName(maps[floor - 1], floor - 1)}</h3>
           <button type="button" disabled={previous === undefined} onClick={() => select(previous!)} aria-label={t.prev}><ChevronLeft /></button>
           <button type="button" disabled={following === undefined} onClick={() => select(following!)} aria-label={t.next}><ChevronRight /></button>
         </header>
