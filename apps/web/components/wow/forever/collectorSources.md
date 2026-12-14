@@ -5,3 +5,11 @@ Retrieved 2026-12-14 from [EverlookDB](https://everlookdb.com/), client build 1.
 - For ForeverDB.net and [Efficient Games EG Link](https://github.com/JIVESCORP/eg-link-output-wowf) entries, match classic_db.eg_dropped_by by NPC ID and original source. Use drops and n only where both are positive and their ratio agrees with the published chance after rounding. Exclude Classic estimates, including the unrelated classic_db.dropped_by list. EG Link data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). ForeverDB.net records are attributed to [ForeverDB.net](https://foreverdb.net/) under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). The selected numerical observations were regrouped by dungeon and translated. Percentages are recomputed from counts.
 - For EverlookDB Collector, use players.dropped_by for the matching NPC, map and corpse. The denominator counts looted corpses. [Alcaz Jailer](https://everlookdb.com/npc/255377/alcaz-jailer) is one recorded source, not a claim that the boots are exclusive. The [Shaper’s Terrace sample](https://everlookdb.com/item/280014.json) belongs only to Tor'Rel (261811).
 - To resolve unnamed rows, require the NPC ID in that dungeon's [historical spawn records](https://assets.foreverdungeons.com/fc88df8ff5ac8f89ac3d7e29/catalog.json) or its existing encounter records. Each NPC keeps its own observation. Counts are not official chances.
+
+## NPC matches for 13 unnamed items
+
+Match item ID and looted NPC ID against the Forever Dungeons spawn list of
+the same dungeon. Use one row per NPC and retain the original item and gear
+metadata. These matches use the December 14 snapshots of Forever Drop Tables
+and ForeverDB Collector identified below. Russian NPC names use the existing
+Forever glossary or the matching locale 7 NPC tooltip by ID.
