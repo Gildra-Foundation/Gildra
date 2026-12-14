@@ -29,15 +29,18 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   const number = (i: number) => stops[slug].findIndex(([id]) => id === i) + 1 || i + 1;
   const order = roster.map((key,i) => ({key,i})).sort((a,b) => number(a.i) - number(b.i));
   const search = useDungeonLocation().split("#")[0];
-  const requested = Number(new URLSearchParams(search).get("boss")) - 1;
+  const params = new URLSearchParams(search);
+  const requested = Number(params.get("boss")) - 1;
   const index = roster[requested] ? requested : slug === "barrow-deeps" ? 2 : 0;
   const boss = roster[index];
+  const item = items.find(row => row.id === Number(params.get("raidItem")) && row.boss === boss);
   const { notes, ru: name } = tactics[boss];
   const [filter, setFilter] = useState({ name: "", key: 0 });
   const image = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : instanceArt(slug)?.src;
   function select(i: number, hash = "bosses") {
     const url = new URL(location.href);
     url.searchParams.set("boss", String(i + 1));
+    url.searchParams.delete("raidItem");
     url.hash = hash;
     if (location.href !== url.href) history.pushState(history.state, "", url);
     notifyForeverNavigation();
@@ -76,6 +79,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
               </div>)}</dl> :
                 <p>{c.unknown}</p>}
               {items.some(row => row.boss === boss) && <AtlasButton size="sm" onClick={() => {
+                if (item) select(index, "loot");
                 setFilter(prev => ({ name: boss, key: prev.key + 1 }));
                 location.hash = "loot";
                 document.querySelector<HTMLElement>("#loot")?.scrollIntoView();
@@ -85,6 +89,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
         </div>
       </ForeverPanel>
     </AtlasSection>
-    <InstanceLootTable key={filter.key} slug={slug} lang={lang} items={items} raidBoss={filter.name} />
+    <InstanceLootTable key={item ? "item-" + item.id + "-" + index : filter.key} slug={slug} lang={lang} items={items}
+      initialQuery={item?.name[lang]} raidBoss={item?.boss ?? filter.name} />
   </>;
 }
