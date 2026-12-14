@@ -1,3 +1,4 @@
+import { dropTables, dropTablesSource } from "./lootFrequency.ts";
 import samples from "./collectorSamples.json";
 import type { Lang } from "@/lib/i18n-paths";
 
@@ -16,5 +17,6 @@ export function collectorSample(slug: string, boss: string, id: number) {
   if (!sample) return undefined;
   const { seen, trials, member, source } = sample;
   return { percent: 100 * seen / trials, seen, trials, member, source,
-    href: source === "Forever Twinking" ? "https://www.forevertwinking.com/items/" + id : "https://everlookdb.com/item/" + id };
+    href: source === dropTables ? dropTablesSource
+      : source === "Forever Twinking" ? "https://www.forevertwinking.com/items/" + id : "https://everlookdb.com/item/" + id };
 }

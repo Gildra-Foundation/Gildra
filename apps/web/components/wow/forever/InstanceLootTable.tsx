@@ -1,5 +1,5 @@
 "use client";
-import { countsOnly, lootFrequency } from "./lootFrequency";
+import { countsOnly, lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
 import { groupedSources, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { selectedGear, matchesGear } from "./raids/gearFilter";
@@ -107,6 +107,11 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
         { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? <><span className={styles.levelLabel}>{dungeonText(ru).itemLevel} </span>{row.itemLevel}</> : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },
       ]} />
+      {shown.some(row => row.rate?.source === dropTables) && <p className={styles.alias}>
+        {dungeonText(ru).openedLootWindows}{" "}
+        <a href={dropTablesSource} target="_blank" rel="noreferrer">Forever Drop Tables contributors</a>
+        {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
+      </p>}
       {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => updateGuide({ showDrops: all ? "" : "all" })}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
     </> : <ForeverEmpty lang={lang} title={t.noResults} />}
   </ForeverPanel></AtlasSection>;

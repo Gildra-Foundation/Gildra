@@ -193,7 +193,14 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 57);
+  assert.equal(total, 80);
+  const spider = collectorSample("excavation-site", "Highland Spider", 9799);
+  const snapper = collectorSample("excavation-site", "Highland Snapper", 9799);
+  assert.ok(spider && snapper);
+  assert.equal(lootFrequency(spider, "ru"), "1 / 57");
+  assert.equal(lootFrequency(snapper, "en"), "1 / 5");
+  assert.equal(collectorSample("hall-of-thanes", "Dark Iron Looter", 3651)?.trials, 42);
+  assert.equal(collectorSample("shapers-terrace", "Izha'Rel and Tor'Rel", 280012)?.member?.en, "Tor'Rel");
   const boots = collectorSample("the-deadmines", "Defias Overseer", 2983);
   assert.ok(boots);
   assert.equal(boots.href, "https://www.forevertwinking.com/items/2983");
