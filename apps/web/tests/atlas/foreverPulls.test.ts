@@ -64,3 +64,21 @@ test("route position matches are language-independent and cannot follow a moved 
     assert.deepEqual({ matched, unverified }, { matched: 239, unverified: 113 });
   }
 });
+
+test("Blackrock Spire keeps shared pull numbers across stacked floors", () => {
+  const slug = "blackrock-spire";
+  for (const locale of ["ru", "en"] as const) {
+    const { stops } = pullModel(slug, dungeonGuides[slug], locale);
+    assert.equal(stops.length, 21);
+    assert.deepEqual(stops.slice(3, 8).map(s => [s.floor, s.units[0].name]), [
+      [3, "Shadow Hunter Vosh'gajin"], [4, "Firebrand Invoker"], [4, "Firebrand Invoker"],
+      [4, "Firebrand Invoker"], [4, "War Master Voone"],
+    ]);
+    assert.deepEqual(stops.slice(11, 16).map(s => s.units[0].name), [
+      "Halycon", "Gizrul the Slavener", "Bloodaxe Veteran", "Bloodaxe Veteran", "Overlord Wyrmthalak",
+    ]);
+    assert.deepEqual(stops.slice(13, 15).map(s => s.floor), [5, 6]);
+    assert.equal(stops[13].units[0].skills[0].icons.length, 2);
+    assert.ok(Math.abs(stops[12].x - stops[11].x) < 1);
+  }
+});
