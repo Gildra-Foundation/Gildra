@@ -55,3 +55,8 @@ Cross-checks for scripted actions and context:
 [Deluge](https://mobalytics.gg/wow-forever/dungeons/the-drowned-city-guide),
 [Scholomance](https://undying.app/dungeons/scholomance),
 [Blackmaw Hold](https://www.method.gg/wow-forever/dungeons/blackmaw-hold).
+
+Effect 165 takes base points as percent of maximum health before mitigation.
+For Vicious Maul (1245164) distinguish the initial 30% from periodic damage
+(aura 89, base points 10, period 1000 ms, duration 10000 ms). These are client
+values, not damage measured on players after mitigation.
