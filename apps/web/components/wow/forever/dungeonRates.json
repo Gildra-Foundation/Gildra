@@ -268,6 +268,12 @@
       "url": "43-wailing-caverns",
       "seen": 2,
       "trials": 43
+    },
+    "Lady Anacondra/14568": {
+      "percent": 0.9,
+      "url": "3671",
+      "source": "ahledger",
+      "lootWindows": 320
     }
   },
   "shadowfang-keep": {
@@ -457,6 +463,12 @@
       "url": "48-blackfathom-deeps",
       "seen": 2,
       "trials": 53
+    },
+    "Old Serra'kis/252455": {
+      "percent": 0.4,
+      "url": "4830",
+      "source": "ahledger",
+      "lootWindows": 243
     }
   },
   "the-stockade": {
@@ -565,6 +577,18 @@
     "Mekgineer Thermaplugg/4717": {
       "percent": 0.4329,
       "url": "mekgineer-thermaplugg"
+    },
+    "Viscous Fallout/6388": {
+      "percent": 1.1,
+      "url": "7079",
+      "source": "ahledger",
+      "lootWindows": 367
+    },
+    "Viscous Fallout/7330": {
+      "percent": 0.3,
+      "url": "7079",
+      "source": "ahledger",
+      "lootWindows": 367
     }
   },
   "razorfen-kraul": {
@@ -1081,6 +1105,12 @@
       "url": "229-blackrock-spire",
       "seen": 1,
       "trials": 25
+    },
+    "War Master Voone/10374": {
+      "percent": 0.1,
+      "url": "9237",
+      "source": "ahledger",
+      "lootWindows": 687
     }
   },
   "dire-maul": {

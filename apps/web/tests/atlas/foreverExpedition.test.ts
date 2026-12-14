@@ -493,3 +493,22 @@ test("WoWCensus damage samples belong to the exact NPC and spell, independent of
   assert.deepEqual(boss?.skills.find(s => s.id === 11970)?.damageSample, { min: 86, max: 105, avg: 98.2, hits: 25 });
   assert.deepEqual(boss?.skills.find(s => s.id === 1293228)?.damageSample, { min: 17, max: 90, avg: 27.3, hits: 21 });
 });
+
+test("AHledger rates keep published loot window counts separate from kills and exact drop counts", () => {
+  const values = [];
+  for (const [slug, group] of Object.entries(supplemental)) {
+    for (const [key, rate] of Object.entries(group)) {
+      if (!("source" in rate) || rate.source !== "ahledger") continue;
+      assert.ok(!("trials" in rate) && !("seen" in rate));
+      assert.ok("lootWindows" in rate && Number.isSafeInteger(rate.lootWindows));
+      values.push([slug, key, rate.url, rate.percent, rate.lootWindows]);
+    }
+  }
+  assert.deepEqual(values.sort(), [
+    ["wailing-caverns", "Lady Anacondra/14568", "3671", 0.9, 320],
+    ["blackfathom-deeps", "Old Serra'kis/252455", "4830", 0.4, 243],
+    ["gnomeregan", "Viscous Fallout/6388", "7079", 1.1, 367],
+    ["gnomeregan", "Viscous Fallout/7330", "7079", 0.3, 367],
+    ["blackrock-spire", "War Master Voone/10374", "9237", 0.1, 687],
+  ].sort());
+});

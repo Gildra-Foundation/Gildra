@@ -125,3 +125,15 @@ Store Hit for, Avg. damage per hit and Hits. One hit can be a periodic
 tick or one target of an area effect. Never multiply by cast count.
 Exclude rows with zero hits and unmatched IDs 1308474, 1240687 and 6547.
 These logs are independent of the client descriptions and EG Link casts.
+
+### AHledger loot windows
+
+Matched the creature ID, instance and item link on 14 Dec 2026.
+Preserve the rounded percentage and number of loot windows as published.
+Do not infer a kill count, exact number of drops or personal chance.
+
+- [Lady Anacondra](https://ahledger.com/wow-forever/npcs/3671) — item 14568, 0.9% of 320 windows.
+- [Old Serra'kis](https://ahledger.com/wow-forever/npcs/4830) — item 252455, 0.4% of 243 windows.
+- [Viscous Fallout](https://ahledger.com/wow-forever/npcs/7079) — item 6388, 1.1% of 367 windows.
+- [Viscous Fallout](https://ahledger.com/wow-forever/npcs/7079) — item 7330, 0.3% of 367 windows.
+- [War Master Voone](https://ahledger.com/wow-forever/npcs/9237) — item 10374, 0.1% of 687 windows.

@@ -23,7 +23,7 @@ import { instanceName } from "./instanceLocalization";
 import { matchesLoot } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
 export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; chase?: boolean; external?: boolean;
-  dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { source?: string; member?: Record<Lang, string>; percent: number; href: string; rare?: boolean; seen?: number; trials?: number } };
+  dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { lootWindows?: number; source?: string; member?: Record<Lang, string>; percent: number; href: string; rare?: boolean; seen?: number; trials?: number } };
 /** A long list opens with its first rows; the rest is one press away. */
 // Indices correspond to the Forever simulator's equipment-rules.json specializations.
 const specs = [
@@ -99,6 +99,9 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
           <DropSource href={row.rate.href} className={styles.rate}>{lootFrequency(row.rate, lang)}
             {row.rate.member && <small className={styles.alias}>{row.rate.member[lang]}</small>}
+            {row.rate.lootWindows && <small className={styles.alias}>
+              AHledger · {dungeonText(ru).lootWindows} {row.rate.lootWindows.toLocaleString(lang)}
+            </small>}
             {row.rate.trials && !countsOnly(row.rate) && <small className={styles.alias}>
               {row.rate.seen !== undefined ? row.rate.seen + " / " : dungeonText(ru).killSample + " "}{row.rate.trials.toLocaleString(lang)}
             </small>}
