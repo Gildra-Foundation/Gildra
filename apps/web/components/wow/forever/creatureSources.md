@@ -83,3 +83,12 @@ Use the same release's bundledPowerProfiles for maximum mana at each level.
 An explicit zero denotes a creature with no mana. Omitted values remain
 unknown. Keep all 158 observations across 133 NPCs, including Warder Stilgiss
 whose mana is recorded without an armor reading.
+
+### Forever Scout encounter observations, 14 Dec 2026
+
+[280013](https://guide.wow4ever.se/en/items/280013) is attributed to Tor'Rel
+(261811). [11921](https://guide.wow4ever.se/en/items/11921) and
+[11925](https://guide.wow4ever.se/en/items/11925) are attributed to Anger'rel
+(9035) in Blackrock Depths. All three are in-instance reports of one hit
+in two kills. Display counts scoped to the named member only. No inference
+about the chance per chest opening. Exclude the Classic estimate for 11923.

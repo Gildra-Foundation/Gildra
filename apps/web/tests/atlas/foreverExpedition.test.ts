@@ -193,7 +193,19 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 84);
+  assert.equal(total, 87);
+  for (const id of [11921, 11925, 280013]) {
+    const row = id === 280013 ? collectorSample("shapers-terrace", "Izha'Rel and Tor'Rel", id)
+      : collectorSample("blackrock-depths", "The Seven", id);
+    assert.ok(row);
+    assert.equal(row.href, "https://guide.wow4ever.se/en/items/" + id);
+    assert.equal(lootFrequency(row, "en"), "1 / 2");
+    assert.equal(lootFrequency(row, "ru"), "1 / 2");
+    if (id !== 280013) {
+      assert.match(row.member!.en, /Chest odds unknown/);
+      assert.match(row.member!.ru, /сундука неизвестен/);
+    }
+  }
   const sword = collectorSample("ruins-of-lordaeron", "Skeletal Soldier", 3196);
   assert.ok(sword);
   assert.equal(lootFrequency(sword, "ru"), "1 / 17");
