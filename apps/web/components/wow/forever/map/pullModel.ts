@@ -14,7 +14,7 @@ type Unit = { name: string; label: string; portrait: string; count: number; skil
 }[] };
 type Point = { x: number; y: number; floor: number };
 export type Stop = Point & {
-  patrol?: string; encounter?: number; kind: "boss" | "classic" | "area"; units: Unit[]; notes: string[];
+  patrol?: string; routeAnchor?: boolean; encounter?: number; kind: "boss" | "classic" | "area"; units: Unit[]; notes: string[];
 };
 type Guide = Pick<DungeonGuide, "bosses" | "trash">;
 const escorts: Record<string, string[]> = {

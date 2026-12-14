@@ -159,7 +159,7 @@ test("split encounters keep every observation but only corroborated patrol sight
           assert.ok(Math.hypot((stop.x - ref.x) * 1.5, stop.y - ref.y) <= 3);
           assert.ok(point.samples.some(([, x, y]) => x === stop.x && y === stop.y));
           assert.ok(point.samples.some(([, x, y]) => Math.hypot((stop.x - x) * 1.5, stop.y - y) > 3));
-        } else assert.equal(positionSource(slug, stop), "approximateMarker");
+        } else assert.equal(positionSource(slug, stop), slug === "blackmaw-hold" ? "routeMarker" : "approximateMarker");
       }
     }
     assert.equal(count, 16);
