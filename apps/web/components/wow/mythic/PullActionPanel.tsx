@@ -26,7 +26,7 @@ export function PullActionPanel({ themeClassName, title, intel, locale, role, sp
       <h5>{t.composition}</h5>
       <ul>{intel.enemies.map(enemy => <li key={enemy.npcId ?? enemy.name}>
         <OptimizedResilientImage src={enemy.portraitUrl} width={40} height={40} sizes="40px" alt="" loading="lazy" fallback={<span className={styles.portraitFallback} aria-hidden="true">{enemy.name.slice(0, 1)}</span>} />
-        <span>{enemy.name}</span><b>×{enemy.count}</b>
+        <span>{enemy.npcId ? <a href={"#npc-"+enemy.npcId}>{enemy.name}</a> : enemy.name}</span><b>×{enemy.count}</b>
         {enemy.displayId && enemy.portraitUrl && <DungeonModel name={enemy.name} label={enemy.name} portrait={enemy.portraitUrl} retailDisplay={enemy.displayId} lang={locale} />}
       </li>)}</ul>
     </section>
