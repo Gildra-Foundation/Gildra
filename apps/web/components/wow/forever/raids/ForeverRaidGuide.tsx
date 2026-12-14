@@ -48,6 +48,7 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
     <AtlasAnchorNav label={t.raids} items={[
       { href: "#map", label: chapter("map", entrance) },
       { href: "#route", label: chapter("route", routeCopy[lang].inside) },
+      { href: "#enemies", label: chapter("enemies", routeCopy[lang].packs) },
       { href: "#bosses", label: chapter("bosses", t.bosses) },
       { href: "#loot", label: chapter("loot", c.loot) },
       { href: "#next", label: chapter("next", next) },

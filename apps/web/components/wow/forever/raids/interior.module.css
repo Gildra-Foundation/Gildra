@@ -40,3 +40,4 @@
 .packs p { margin: 0 0 var(--atlas-space-3); }
 .packs details > div { display: flex; align-items: center; gap: var(--atlas-space-3); padding-bottom: var(--atlas-space-4); }
 .packs small { color: var(--atlas-text-muted); }
+.packs, .packs details { scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
