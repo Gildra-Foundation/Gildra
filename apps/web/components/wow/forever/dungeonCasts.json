@@ -876,5 +876,35 @@
         "interval": 2
       }
     ]
+  },
+  "The Baron": {
+    "source": "https://foreverdb.net/dungeon/2999-ruins-of-lordaeron",
+    "fights": 2,
+    "events": [
+      {
+        "id": 1326990,
+        "en": "Mind Blast",
+        "ru": "Взрыв разума",
+        "icon": "spell_shadow_unholyfrenzy.jpg",
+        "at": 5,
+        "interval": 29
+      },
+      {
+        "id": 17307,
+        "en": "Knockout",
+        "ru": "Нокаут",
+        "icon": "inv_gauntlets_05.jpg",
+        "at": 15,
+        "interval": 16
+      },
+      {
+        "id": 5568,
+        "en": "Trample",
+        "ru": "Топот",
+        "icon": "spell_nature_natureswrath.jpg",
+        "at": 16,
+        "interval": 13
+      }
+    ]
   }
 }
