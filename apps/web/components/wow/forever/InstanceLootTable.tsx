@@ -63,6 +63,11 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
+    {(slug === "hyjal-summit" || slug === "barrow-deeps") && <p className={styles.alias}>
+      <a href="https://us.forums.blizzard.com/en/wow/t/wow-forever-raid-items-update-incoming/2447823/1" target="_blank" rel="noreferrer">
+        {dungeonText(ru).raidChanges} ↗
+      </a>
+    </p>}
     <ForeverFilters lang={lang} live inline onReset={filtered ? reset : undefined}
       search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => updateGuide({ lootSearch: e.target.value, raidItem: "", lootFrom: boss })} />}>
       <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => updateGuide({ lootSlot: e.target.value ? String(items.find(row => (t.slots[row.slot] || t.other) === e.target.value)?.slot) : "" })} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
