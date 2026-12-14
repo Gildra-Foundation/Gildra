@@ -1,3 +1,4 @@
+import { GuideValue } from "../shared/GuideValue";
 import { useEffect, useRef } from "react";
 import type { Lang } from "@/lib/i18n-paths";
 import type { RaidId } from "./raidInfo";
@@ -42,12 +43,12 @@ export function RaidObservations({ slug, lang, hash }: { slug: RaidId; lang: Lan
       <small>{lang === "ru" && row.name.en + " · "}{c.sessions} {row.sessions}</small>
       {row.levels.map(({ level, health, melee }) => <p key={level}>
         {c.level} {level} · {c.hp} {format.format(health)}
-        {melee && <span>{c.melee} {format.format(melee.low)}–{format.format(melee.high)} · {c.hits} {melee.hits}</span>}
+        {melee && <span>{c.melee} <GuideValue>{format.format(melee.low)}–{format.format(melee.high)}</GuideValue> · {c.hits} {melee.hits}</span>}
       </p>)}
       {!row.casts.length && <p>{c.empty}</p>}
       {row.casts.map(cast => <div key={cast.id} id={`npc-${row.id}-spell-${cast.id}`}>
         {cast.name[lang]} <small>#{cast.id}</small>
-        <span>{c.starts} {cast.starts} · {c.successes} {cast.successes}</span>
+        <span><GuideValue>{c.starts} {cast.starts}</GuideValue> · <GuideValue>{c.successes} {cast.successes}</GuideValue></span>
       </div>)}
     </details>)}
     <p>1.60.1.71346 · <a href="https://efficient.games" rel="noreferrer" target="_blank">Efficient Games</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
