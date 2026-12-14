@@ -4206,6 +4206,20 @@
               "ru": "Соберитесь перед началом."
             }
           }
+        ],
+        "preparation": [
+          {
+            "en": "Bring everyone inside before stepping on the central grate. The gates close. Hold the waves near their entry gate, away from the healer, and save cooldowns for one of six opponents.",
+            "ru": "До активации решётки в центре заведите всех внутрь. Ворота закроются. Танк встречает волны у ворот, подальше от лекаря. Сохраните сильные способности на бой с одним из шести противников."
+          },
+          {
+            "en": "Against Gorosh, back out of Whirlwind and cover the tank during Mortal Strike. Save a defensive for Grizzle’s Enrage. Against Eviscerator, watch the group’s health during Shadow Bolt Volley.",
+            "ru": "Против Гороша выходите из вихря и страхуйте танка во время смертельного удара. На исступление Гриззла оставьте защиту. У Потрошителя следите за здоровьем всей группы во время залпа стрел Тьмы."
+          },
+          {
+            "en": "Interrupt Ok’thor’s Polymorph and keep ranged players outside Arcane Explosion. Remove Curse of Tongues from the healer against Anub’shiah. Against Hedrum, assign a poison cleanse before the pull.",
+            "ru": "У Ок’тора сбивайте превращение и держитесь на расстоянии от чародейского взрыва. У Ануб’шиа снимайте с лекаря проклятие косноязычия. На Хедруме заранее назначьте того, кто будет снимать яд."
+          }
         ]
       },
       {
