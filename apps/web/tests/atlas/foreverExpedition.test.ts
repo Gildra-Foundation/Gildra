@@ -198,3 +198,16 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
   assert.equal(collectorSample("ruins-of-lordaeron", "Skeleton", 2079)?.trials, 47);
   assert.equal(collectorSample("ruins-of-lordaeron", "Viktor the Vile", 2079)?.trials, 27);
 });
+
+test("group encounters show each dwarf's own name, stats and spells", () => {
+  for (const [group, count] of [["The Seven", 7], ["The Lost Dwarves", 3]] as const) {
+    const people = intel[group];
+    assert.equal(new Set(people.map(p => p.url)).size, count);
+    for (const p of people) {
+      assert.match(p.unitName.ru, /[а-яё]/i);
+      assert.equal(p.unitName.en, p.unit);
+      assert.ok(p.skills.length && p.hp && p.armor);
+    }
+  }
+  assert.ok(intel["The Seven"].find(p => p.url === "vile-rel")?.skills.some(s => s.id === 15586));
+});
