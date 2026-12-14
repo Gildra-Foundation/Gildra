@@ -226,3 +226,19 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
 .choice { margin-bottom: var(--atlas-space-5); padding: var(--atlas-space-3) var(--atlas-space-4); border-inline-start: 2px solid var(--material-light); background: color-mix(in srgb, var(--material-light) 6%, transparent); line-height: var(--atlas-leading-body); overflow-wrap: anywhere; }
 .choice p { margin: var(--atlas-space-2) 0; }
 .choice a { display: inline-block; padding-block: var(--atlas-space-1); color: var(--atlas-accent-strong); }
+
+/* Keep the level badge in the flow even when a translated title wraps. */
+.recommendations[data-fit]:not([data-strip]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--forever-min)), 1fr));
+}
+.recommendations > li > a {
+  height: auto;
+  min-height: 100%;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.recommendations > li > a > span:first-of-type {
+  position: static;
+  align-self: flex-end;
+  margin-block-end: auto;
+}
