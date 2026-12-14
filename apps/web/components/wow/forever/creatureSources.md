@@ -97,14 +97,21 @@ about the chance per chest opening. Exclude the Classic estimate for 11923.
 
 Checked the [Forever bestiary](https://wowcensus.io/forever/npc/) on 14 Dec 2026.
 The census slug on each unit points to its Health by level table. Match one
-NPC ID, the name and EG Link maximum health on the same level. Exclude Magmatus
-(no ID) and Mana Phantom (multiple IDs). Keep the number of measurements,
+NPC ID, the name and EG Link maximum health on the same level. Exclude Mana Phantom
+(multiple IDs). Keep the number of measurements,
 which is distinct from a kill count. Skip levels already covered by ArmorDex.
-The 47 additional readings cover 37 NPCs, including 19 without any armor data.
+The 48 additional readings cover 38 NPCs, including 20 without any armor data.
 They reflect the logs, including atypical values such as Ghamoo-ra.
 
-For 43 NPCs with matched identity and health (including seven
+For 44 NPCs with matched identity and health (including seven
 already covered by ArmorDex on all measured levels), use the Melee row
 under Attacks on the same NPC page. Values are the observed hit range,
 mean damage per hit and number of hits. These are aggregate samples across
 players and levels, including absorbed damage. Keep casts and misses separate.
+
+[Magmatus](https://wowcensus.io/forever/npc/magmatus/) has no numeric NPC
+link on that page. Cross-check [Forever Wiki](https://www.foreverwiki.net/w/Magmatus/)
+for 261316 in Hall of Thanes. His two recorded spell IDs (11970, 1293228)
+and all three item IDs (270230, 270231, 271095) match the census links,
+as do level 16 and 1,793 HP. The armor value 721 comes from 162 readings,
+and the melee sample from 25 hits. Keep both separate from the eight loot runs.
