@@ -1,0 +1,33 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { foreverRaids, raidEncounters } from "../../components/wow/forever/instanceData.ts";
+import drops from "../../components/wow/forever/raids/drops.json" with { type: "json" };
+import translations from "../../components/wow/forever/raids/itemRu.json" with { type: "json" };
+import { tactics } from "../../components/wow/forever/raids/tactics.ts";
+import media from "../../data/wow/forever/picker-media.json" with { type: "json" };
+
+for (const raid of foreverRaids) {
+  test(raid.id + " has both routes, a complete roster and local art for verified encounters and loot", () => {
+    for (const root of ["(site)", "ru"]) {
+      assert.ok(existsSync(new URL("../../app/" + root + "/wow/forever/raids/" + raid.id + "/page.tsx", import.meta.url)));
+    }
+    assert.deepEqual(drops[raid.id].map(row => row.boss), raidEncounters[raid.id]);
+    assert.equal(drops[raid.id].length, raid.bosses);
+    for (const { boss, items } of drops[raid.id]) {
+      const guide = tactics[boss];
+      assert.ok(guide.ru);
+      if (guide.notes) {
+        const slug = boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-");
+        assert.ok(existsSync(new URL("../../public/images/wow/forever/raids/" + slug + ".webp", import.meta.url)), boss);
+        for (const [en, ru] of guide.notes) assert.ok(en && ru);
+      }
+      assert.equal(items.length, new Set(items.map(item => item.id)).size);
+      for (const { id } of items) {
+        assert.ok(translations[String(id) as keyof typeof translations]);
+        const [name, icon] = media.extra[String(id) as keyof typeof media.extra];
+        assert.ok(name && typeof icon === "string" && existsSync(new URL("../../public" + icon, import.meta.url)));
+      }
+    }
+  });
+}
