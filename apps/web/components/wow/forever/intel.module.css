@@ -60,3 +60,4 @@ details[open] > .spell::after { transform: rotate(225deg); }
 .log > div { display: flex; flex-wrap: wrap; column-gap: var(--atlas-space-3); }
 .log strong { color: var(--atlas-text-strong); }
 .log [data-raw-hits] { flex-basis: 100%; }
+.builds { display: block; font-variant-numeric: tabular-nums; }

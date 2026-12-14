@@ -543,3 +543,18 @@ test("Only positive maximum mana readings are reported, without guessing their l
   assert.deepEqual(logged.find(p => p.npcId === 261306)?.observedHealth?.mana, [536]);
   assert.ok(!logged.some(p => p.npcId === 261316));
 });
+
+test("Level disagreements retain exact observations across builds without inventing ranges", () => {
+  const people: { npcId: number; levelHistory?: { levels: number[]; builds: number[] }[] }[] = Object.values(intel).flat();
+  const tracked = people.filter(p => p.levelHistory);
+  assert.equal(tracked.length, 17);
+  assert.equal(tracked.flatMap(p => p.levelHistory!.flatMap(row => row.levels)).length, 25);
+  assert.deepEqual(tracked.find(p => p.npcId === 7272)?.levelHistory, [
+    { levels: [45], builds: [70938] },
+    { levels: [46], builds: [71091] },
+  ]);
+  assert.deepEqual(tracked.find(p => p.npcId === 6168)?.levelHistory, [
+    { levels: [30], builds: [70888, 70938, 71139, 71346] },
+  ]);
+  assert.ok(!tracked.some(p => [6228, 11501, 16118].includes(p.npcId)));
+});

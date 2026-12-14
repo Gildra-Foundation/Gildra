@@ -25,7 +25,7 @@ type LogReadings = {
   build: string;
   levels: { level: number; hp: number[]; melee?: { low: number; high: number; hits: number } }[];
 };
-type Person = { census?: Census; combatStats?: StatSample[]; observedHealth?: LogReadings; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type Person = { levelHistory?: { levels: number[]; builds: number[] }[]; census?: Census; combatStats?: StatSample[]; observedHealth?: LogReadings; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
@@ -100,7 +100,12 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
     {logs && <small className={styles.note} data-level-conflict={logs.join(",")}>
       {dungeonText(ru).levelConflict}
       {person.tooltipLevel && <> · {dungeonText(ru).tooltipLevel} {person.tooltipLevel}</>}
-      {logs.length > 0 && <> · {dungeonText(ru).levelsSeen} {logs.join(", ")}</>}
+      {logs.some(level => !person.levelHistory?.some(row => row.levels.includes(level))) && <> · {dungeonText(ru).levelsSeen} {logs.join(", ")}</>}
+      {person.levelHistory ? person.levelHistory.map(({ levels, builds }) =>
+        <span className={styles.builds} key={levels[0]} data-level-history={levels.join(",")}>
+          {dungeonText(ru).levelPrefix}{levels.join(", ")} · {dungeonText(ru).observedInBuilds} {builds.join(", ")}
+        </span>
+      ) : <><br />{dungeonText(ru).noLevelSamples}</>}
       <br />{dungeonText(ru).rangeUnconfirmed}
     </small>}
     {!!unknown.length && <small className={styles.note}>
