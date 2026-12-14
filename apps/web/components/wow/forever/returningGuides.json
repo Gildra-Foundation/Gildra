@@ -2626,7 +2626,17 @@
             }
           }
         ],
-        "portrait": "/images/wow/forever/portraits/ui-ej-boss-the-lost-dwarves-644045091b30.webp"
+        "portrait": "/images/wow/forever/portraits/ui-ej-boss-the-lost-dwarves-644045091b30.webp",
+        "preparation": [
+          {
+            "en": "Alliance players can walk past. If the dwarves are hostile, clear the approach before engaging. Use the doorway to break Baelog’s line of sight and bring the archer to the tank.",
+            "ru": "Альянс может пройти мимо. Если дворфы враждебны, сначала зачистите подход. Зайдите за дверной проём, чтобы Бейлог потерял цель из виду и подошёл к танку."
+          },
+          {
+            "en": "Let the tank secure all three. Keep the healer close enough to recover after Eric charges. Focus one dwarf at a time and keep Olaf away from casters while he uses Shield Slam.",
+            "ru": "Дайте танку собрать всех троих. Лекарю стоит держаться рядом с группой, чтобы после рывка Эрика танк мог быстро его забрать. Бейте одну цель. Удерживайте Олафа с его ударом щитом подальше от заклинателей."
+          }
+        ]
       },
       {
         "name": "Ironaya",
@@ -4454,6 +4464,20 @@
               "en": "Damage",
               "ru": "Бойцы"
             }
+          }
+        ],
+        "preparation": [
+          {
+            "en": "Before speaking to Doom’rel, restore mana and assign two interrupts. Keep the centre clear so the tank can pick up each new spirit before it reaches the healer.",
+            "ru": "До разговора с Рок’релом восполните ману и назначьте двух игроков на прерывания. Освободите центр зала, чтобы танк перехватывал каждого нового духа до того, как тот доберётся до лекаря."
+          },
+          {
+            "en": "Turn Gloom’rel and Seeth’rel away from the party for Cleave and Cone of Cold. Stop Hate’rel’s Mana Burn. Against Vile’rel, alternate interrupts on Heal and Prayer of Healing.",
+            "ru": "Отверните Мрак’нела и Беше’рела от группы из-за рассекающего удара и конуса холода. Сбивайте сжигание маны Злоб’рела. На Гнус’реле по очереди прерывайте исцеление и молитву исцеления."
+          },
+          {
+            "en": "If spirits overlap, pick up the newcomer and finish the wounded spirit. When Doom’rel summons voidwalkers, gather them at the tank before using area damage.",
+            "ru": "Если второй дух уже вступил в бой, танк забирает его, а бойцы добивают раненого. Когда Рок’рел призовёт демонов Бездны, соберите их у танка и только потом бейте по площади."
           }
         ]
       },
