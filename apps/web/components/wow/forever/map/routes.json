@@ -606,8 +606,8 @@
       {
         "encounter": 3,
         "floor": 2,
-        "x": 52,
-        "y": 83.4
+        "x": 52.61,
+        "y": 85.01
       },
       {
         "encounter": 4,
@@ -618,20 +618,20 @@
       {
         "encounter": 5,
         "floor": 2,
-        "x": 59,
-        "y": 40.8
+        "x": 61.46,
+        "y": 41.62
       },
       {
         "encounter": 7,
         "floor": 2,
-        "x": 43.5,
-        "y": 72
+        "x": 41.49,
+        "y": 73.09
       },
       {
         "encounter": 6,
         "floor": 2,
-        "x": 53.5,
-        "y": 55
+        "x": 51.78,
+        "y": 55.51
       },
       {
         "encounter": 8,
@@ -867,8 +867,8 @@
       {
         "encounter": 4,
         "floor": 1,
-        "x": 34.5,
-        "y": 68.5
+        "x": 35.05,
+        "y": 64.05
       }
     ],
     "credit": "sitio-de-excavacion-los-humedales"
@@ -997,14 +997,14 @@
       {
         "encounter": 1,
         "floor": 1,
-        "x": 28,
-        "y": 80
+        "x": 29.25,
+        "y": 71.45
       },
       {
         "encounter": 2,
         "floor": 1,
-        "x": 40,
-        "y": 78
+        "x": 41.12,
+        "y": 72.66
       },
       {
         "encounter": 3,
@@ -1015,14 +1015,14 @@
       {
         "encounter": 4,
         "floor": 1,
-        "x": 37,
-        "y": 58
+        "x": 37.24,
+        "y": 57.21
       },
       {
         "encounter": 5,
         "floor": 1,
-        "x": 67,
-        "y": 16
+        "x": 68.51,
+        "y": 16.69
       }
     ],
     "credit": "la-fortaleza-krol-dok"
@@ -1287,8 +1287,8 @@
       {
         "encounter": 6,
         "floor": 1,
-        "x": 45.8,
-        "y": 62.7
+        "x": 45.74,
+        "y": 63.47
       }
     ],
     "credit": "las-ruinas-de-lordaeron"
@@ -1679,8 +1679,8 @@
       {
         "encounter": 4,
         "floor": 1,
-        "x": 41,
-        "y": 60
+        "x": 42.0,
+        "y": 68.39
       },
       {
         "encounter": 9,
@@ -1691,14 +1691,14 @@
       {
         "encounter": 3,
         "floor": 1,
-        "x": 61,
-        "y": 68
+        "x": 62.95,
+        "y": 72.12
       },
       {
         "encounter": 5,
         "floor": 1,
-        "x": 83,
-        "y": 59
+        "x": 84.63,
+        "y": 60.48
       },
       {
         "encounter": 11,
@@ -2005,8 +2005,8 @@
       {
         "encounter": 1,
         "floor": 1,
-        "x": 67,
-        "y": 53
+        "x": 70.86,
+        "y": 55.29
       },
       {
         "encounter": 2,
@@ -2023,8 +2023,8 @@
       {
         "encounter": 3,
         "floor": 1,
-        "x": 56,
-        "y": 25
+        "x": 53.6,
+        "y": 35.85
       },
       {
         "encounter": 4,
@@ -2035,8 +2035,8 @@
       {
         "encounter": 6,
         "floor": 1,
-        "x": 18,
-        "y": 54
+        "x": 19.09,
+        "y": 49.93
       }
     ],
     "credit": "la-ciudad-ahogada"

@@ -252,5 +252,40 @@
     "4:67.42:34.69:Blood Steward of Kirtonos",
     "4:84.33:30.84:Lord Alexei Barov",
     "4:67.07:6.14:Lady Illucia Barov"
+  ],
+  "alcaz-prison": [
+    "2:39:72:Katerina the Cleaner"
+  ],
+  "city-of-dalaran": [
+    "2:52.61:85.01:Arcane Anomaly",
+    "2:61.46:41.62:Unstable Sentinel",
+    "2:41.49:73.09:Mana Devourer",
+    "2:51.78:55.51:Fel Ancient"
+  ],
+  "excavation-site": [
+    "1:35.05:64.05:Relic Guardian"
+  ],
+  "hall-of-thanes": [
+    "1:50.9:36:Lesser Stone Golem"
+  ],
+  "kroldok-stronghold": [
+    "1:29.25:71.45:Slavecrusher Grox",
+    "1:41.12:72.66:Twilight Commander Zarmok",
+    "1:37.24:57.21:Nar’gurk",
+    "1:68.51:16.69:Overseer Mugg"
+  ],
+  "ruins-of-lordaeron": [
+    "1:45.74:63.47:Rath’mael"
+  ],
+  "shapers-terrace": [
+    "1:42:68.39:Venomridge",
+    "1:62.95:72.12:Thunderhoof",
+    "1:84.63:60.48:Direhorn Matriarch"
+  ],
+  "the-drowned-city": [
+    "1:70.86:55.29:Zul’Alai",
+    "1:51:70:Var’Taka",
+    "1:53.6:35.85:Captain Dreadrise",
+    "1:19.09:49.93:Min’loth the Serpent"
   ]
 }
