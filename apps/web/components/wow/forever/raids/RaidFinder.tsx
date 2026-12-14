@@ -15,7 +15,7 @@ import { catalogCopy } from "./catalogCopy";
 import s from "./catalog.module.css";
 
 export type RaidResult = {
-  name: Record<Lang, string>; note: string; href: string; icon?: string; item?: number; skills?: string[];
+  name: Record<Lang, string>; note: string; href: string; icon?: string; item?: number;
 };
 
 export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[] }) {
@@ -26,8 +26,8 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
   const gear = selectedGear(params);
   const g = gearCopy[lang];
   const active = Boolean(query.trim() || gear.player);
-  const matches = active ? entries.filter(({name, item, note, skills}) =>
-    (!gear.player || (item && matchesGear(item, gear))) && matchesSearch(query, [name.en, name.ru, note, ...skills ?? []])) : [];
+  const matches = active ? entries.filter(({name, item, note}) =>
+    (!gear.player || (item && matchesGear(item, gear))) && matchesSearch(query, [name.en, name.ru, item ? note : ""])) : [];
   function search(text: string) {
     updateGuide({ q: text });
     show(6);
