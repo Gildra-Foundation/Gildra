@@ -96,7 +96,7 @@ export function RouteTools({
         }
       }}
     >
-      <AtlasButton
+      <AtlasButton data-pull-art-control="icon"
         size="sm"
         aria-label={t("Zoom out", "Отдалить")}
         disabled={zoom === 100}
@@ -105,7 +105,7 @@ export function RouteTools({
         <Minus size={16} />
       </AtlasButton>
       <output>{zoom}%</output>
-      <AtlasButton
+      <AtlasButton data-pull-art-control="icon"
         size="sm"
         aria-label={t("Zoom in", "Приблизить")}
         disabled={zoom === 400}
@@ -113,7 +113,7 @@ export function RouteTools({
       >
         <Plus size={16} />
       </AtlasButton>
-      <AtlasButton size="sm" aria-label={t("Reset zoom", "Сбросить масштаб")} onClick={() => scale(100)}>
+      <AtlasButton data-pull-art-control="icon" size="sm" aria-label={t("Reset zoom", "Сбросить масштаб")} onClick={() => scale(100)}>
         <RotateCcw size={16} />
       </AtlasButton>
       {authored && (

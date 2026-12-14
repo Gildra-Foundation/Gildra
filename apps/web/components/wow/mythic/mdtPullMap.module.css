@@ -279,3 +279,8 @@
 .panel button[data-cleared=true] > :first-child { color:var(--atlas-positive); }
 .marker[data-danger=true] { outline:2px solid var(--atlas-caution); outline-offset:2px; }
 .panel .pullStrip img { width:1.55rem; height:1.55rem; object-fit:contain; border-radius:50%; }
+.panel[data-dungeon-map] .pullStrip button { grid-template-columns:1fr auto; align-items:center; column-gap:.3rem; }
+.panel[data-dungeon-map] .pullStrip button span { grid-column:1/-1; }
+.panel[data-dungeon-map] :global(.ui-button[data-pull-art-control="icon"]) { min-width:2.55rem; min-height:2.55rem; }
+.panel[data-dungeon-map][data-expanded] { padding-bottom:5rem; }
+.panel progress { accent-color:var(--atlas-accent); }
