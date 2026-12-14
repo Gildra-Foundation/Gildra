@@ -13,3 +13,10 @@ Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0.
 For each NPC ID, use the latest available wowf build with nonempty combatLog.maxHealth in creatures.json.
 Group distinct readings by level and translate labels. These samples cover only the levels seen in that build.
 Keep reference health and historical provenance separate.
+
+### Blackrock Depths containers
+
+WoWSims Forever item sources for NPC 9034, zone 1584, list 11920–11923, 11925–11927 and 11929.
+11923 also has a Secret Safe source under 9438. Cross-check [Ladderly](https://ladderly.gg/forever/loot/blackrock-depths)
+and [container 169243](https://www.wowforeverfriends.org/objects/169243/chest-of-the-seven/).
+These are reference associations. Only the items with recorded openings have a measured frequency.

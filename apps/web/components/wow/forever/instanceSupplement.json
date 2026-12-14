@@ -10117,8 +10117,99 @@
         "level": 51,
         "itemLevel": 56,
         "slot": 21,
-        "boss": "The Vault",
+        "boss": "The Seven",
         "url": "https://foreverdb.net/item/11920"
+      },
+      {
+        "id": 11921,
+        "name": {
+          "en": "Impervious Giant",
+          "ru": "Непрошибаемый великан"
+        },
+        "icon": "/images/wow/forever/icons/inv_hammer_08.jpg",
+        "level": 52,
+        "itemLevel": 57,
+        "slot": 17,
+        "url": "https://foreverdb.net/item/11921",
+        "boss": "The Seven"
+      },
+      {
+        "id": 11922,
+        "name": {
+          "en": "Blood-Etched Blade",
+          "ru": "Изъеденный кровью клинок"
+        },
+        "icon": "/images/wow/forever/icons/inv_weapon_shortblade_15.jpg",
+        "level": 52,
+        "itemLevel": 57,
+        "slot": 21,
+        "url": "https://foreverdb.net/item/11922",
+        "boss": "The Seven"
+      },
+      {
+        "id": 11923,
+        "name": {
+          "en": "The Hammer of Grace",
+          "ru": "The Hammer of Grace"
+        },
+        "icon": "/images/wow/forever/icons/133044.webp",
+        "level": 52,
+        "itemLevel": 57,
+        "slot": 21,
+        "boss": "The Seven",
+        "url": "https://foreverdb.net/item/11923"
+      },
+      {
+        "id": 11925,
+        "name": {
+          "en": "Ghostshroud",
+          "ru": "Призрачный покров"
+        },
+        "icon": "/images/wow/forever/icons/inv_helmet_41.jpg",
+        "level": 52,
+        "itemLevel": 57,
+        "slot": 1,
+        "url": "https://foreverdb.net/item/11925",
+        "boss": "The Seven"
+      },
+      {
+        "id": 11926,
+        "name": {
+          "en": "Deathdealer Breastplate",
+          "ru": "Deathdealer Breastplate"
+        },
+        "icon": "/images/wow/forever/icons/132629.webp",
+        "level": 52,
+        "itemLevel": 57,
+        "slot": 5,
+        "boss": "The Seven",
+        "url": "https://foreverdb.net/item/11926"
+      },
+      {
+        "id": 11927,
+        "name": {
+          "en": "Legplates of the Eternal Guardian",
+          "ru": "Ножные латы Вечного стража"
+        },
+        "icon": "/images/wow/forever/icons/inv_pants_04.jpg",
+        "level": 52,
+        "itemLevel": 57,
+        "slot": 7,
+        "url": "https://foreverdb.net/item/11927",
+        "boss": "The Seven"
+      },
+      {
+        "id": 11929,
+        "name": {
+          "en": "Haunting Specter Leggings",
+          "ru": "Haunting Specter Leggings"
+        },
+        "icon": "/images/wow/forever/icons/134591.webp",
+        "level": 52,
+        "itemLevel": 57,
+        "slot": 7,
+        "boss": "The Seven",
+        "url": "https://foreverdb.net/item/11929"
       },
       {
         "id": 11923,
@@ -10132,32 +10223,6 @@
         "slot": 21,
         "boss": "The Vault",
         "url": "https://foreverdb.net/item/11923"
-      },
-      {
-        "id": 11926,
-        "name": {
-          "en": "Deathdealer Breastplate",
-          "ru": "Deathdealer Breastplate"
-        },
-        "icon": "/images/wow/forever/icons/132629.webp",
-        "level": 52,
-        "itemLevel": 57,
-        "slot": 5,
-        "boss": "The Vault",
-        "url": "https://foreverdb.net/item/11926"
-      },
-      {
-        "id": 11929,
-        "name": {
-          "en": "Haunting Specter Leggings",
-          "ru": "Haunting Specter Leggings"
-        },
-        "icon": "/images/wow/forever/icons/134591.webp",
-        "level": 52,
-        "itemLevel": 57,
-        "slot": 7,
-        "boss": "The Vault",
-        "url": "https://foreverdb.net/item/11929"
       },
       {
         "id": 12528,
