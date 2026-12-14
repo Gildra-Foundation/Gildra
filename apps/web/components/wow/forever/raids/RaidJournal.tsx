@@ -1,5 +1,8 @@
 "use client";
 
+import { usePartyRole } from "../../shared/dungeons/useDungeonSave";
+import { PartyRole } from "../PartyRole";
+import { TacticBrief } from "../TacticBrief";
 import { updateGuide } from "../guideQuery";
 import { AtlasSection } from "@/components/atlas";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -34,6 +37,12 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   const boss = roster[index];
   const item = items.find(row => row.id === Number(params.get("raidItem")) && row.boss === boss);
   const { notes, ru: name } = tactics[boss];
+  const [role] = usePartyRole();
+  const phases = slug === "onyxias-lair";
+  const labels = phases ? routeCopy[lang].phases : routeCopy[lang].roles;
+  const entries = notes?.map((pair, i) => ({ label: labels[i], advice: pair[ru ? 1 : 0], i }));
+  const focus = ["all", "tank", "healer", "dps"].indexOf(role);
+  const summary = entries?.filter(row => phases || !focus || [0, focus, 4].includes(row.i));
   const image = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : instanceArt(slug)?.src;
   function select(i: number, hash = "bosses") {
     const focusLoot = hash === "loot" || params.has("lootFrom") || Boolean(item);
@@ -68,10 +77,15 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
               {ru && <small lang="en">{boss}</small>}
               <h3>{ru ? name : boss}</h3>
               <a href="#route">← {routeCopy[lang].map}</a>
-              {notes ? <dl className={s.roles}>{notes.map((pair, i) => <div key={pair[0]}>
-                <dt>{(slug === "onyxias-lair" ? routeCopy[lang].phases : routeCopy[lang].roles)[i]}</dt>
-                <dd>{pair[ru ? 1 : 0]}</dd>
-              </div>)}</dl> :
+              {entries && summary ? <>
+                {!phases && <PartyRole lang={lang} />}
+                <TacticBrief lang={lang} title={ru ? name : boss} lines={summary.map(row => row.label + " — " + row.advice)}>
+                  <dl className={s.roles}>{entries.map(row => <div key={row.label} className={!phases && focus === row.i && focus ? s.focus : undefined}>
+                    <dt>{row.label}</dt>
+                    <dd>{row.advice}</dd>
+                  </div>)}</dl>
+                </TacticBrief>
+              </> :
                 <p>{c.unknown}</p>}
               {items.some(row => row.boss === boss) && <AtlasButton size="sm" onClick={() => {
                 select(index, "loot");

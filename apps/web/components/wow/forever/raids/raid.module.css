@@ -47,3 +47,4 @@
 
 .history { margin-top: var(--atlas-space-5); padding-top: var(--atlas-space-4); border-top: 1px solid var(--material-line); }
 .history.history p { margin: var(--atlas-space-2) 0 0; color: var(--atlas-text); line-height: var(--atlas-leading-body); }
+.roles .focus { border-inline-start: 2px solid var(--atlas-accent-strong); padding-inline-start: var(--atlas-space-3); background: var(--atlas-accent-wash); }
