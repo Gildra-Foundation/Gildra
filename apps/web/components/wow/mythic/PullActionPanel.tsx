@@ -1,4 +1,4 @@
-import { DungeonModel } from "../forever/DungeonModel";
+import { DungeonModel } from "../shared/dungeons/DungeonModel";
 import { Ban, Shield, Crosshair, Footprints, Sparkles, Hand } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { OptimizedResilientImage } from "@/components/media/OptimizedResilientImage";

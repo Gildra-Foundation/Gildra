@@ -1,4 +1,4 @@
-import { dungeonText } from "./dungeonCopy";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import stories from "./dungeonStories.json";
 import { PartyRole } from "./PartyRole";
 import { partySize } from "./instanceFacts";

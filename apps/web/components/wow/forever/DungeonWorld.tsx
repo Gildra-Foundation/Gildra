@@ -1,6 +1,6 @@
 "use client";
-import { dungeonText } from "./dungeonCopy";
-import { ZoneTiles } from "./ZoneTiles";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
+import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Map } from "lucide-react";

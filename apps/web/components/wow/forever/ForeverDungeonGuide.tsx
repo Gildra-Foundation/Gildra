@@ -1,4 +1,4 @@
-import { dungeonCopy } from "./dungeonCopy";
+import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { flag } from "./map/layers";
 import intel from "./dungeonIntel.json";
 import { Roster, type Records } from "./DungeonIntel";

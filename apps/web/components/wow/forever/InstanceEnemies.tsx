@@ -1,7 +1,7 @@
 import { AbilityTip, UnitFacts } from "./DungeonIntel";
 import { instanceName } from "./instanceLocalization";
 import { DungeonModel } from "./DungeonModel";
-import { DungeonPortrait } from "./DungeonPortrait";
+import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import { abilityImage, unitImage } from "./dungeonMedia";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverPanel, foreverIconFrame, foreverPanelStyles } from "./shared";

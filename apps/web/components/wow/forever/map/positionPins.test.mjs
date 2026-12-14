@@ -42,7 +42,7 @@ for (const [slug, { maps, associations }] of Object.entries(routes)) {
 
 test("dungeon portrait windows stay within their source images", async () => {
   const { default: sharp } = await import("sharp");
-  const { default: focus } = await import("../portraitFocus.json", { with: { type: "json" } });
+  const { default: focus } = await import("../../shared/dungeons/portraitFocus.json", { with: { type: "json" } });
   for (const [file, [x, y, side]] of Object.entries(focus)) {
     const src = ["portraits", "units"].map(dir => new URL("../../../../public/images/wow/forever/" + dir + "/" + file, import.meta.url)).find(url => existsSync(url));
     assert.ok(src, file);

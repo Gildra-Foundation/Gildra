@@ -1,4 +1,4 @@
-import { StartRun } from "./RunControls";
+import { StartRun } from "../shared/dungeons/RunControls";
 import { EntranceMap } from "./EntranceMap";
 import { AtlasStats } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";

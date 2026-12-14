@@ -1,4 +1,4 @@
-import { historyOf, record, bestTime, duration } from "../../components/wow/forever/dungeonHistory.ts";
+import { historyOf, record, bestTime, duration } from "../../components/wow/shared/dungeons/dungeonHistory.ts";
 import positions from "../../components/wow/forever/dungeonWorld.json";
 import supplemental from "../../components/wow/forever/dungeonRates.json";
 import approaches from "../../components/wow/forever/dungeonApproaches.json";

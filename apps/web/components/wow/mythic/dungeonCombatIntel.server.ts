@@ -1,6 +1,5 @@
-import guides from "@/data/wow/mythic-reviews/fieldGuide.json";
 import "server-only";
-import { getMythicCombatReview } from "@/lib/data/wow/mythicCombat.server";
+import { guides, getMythicCombatReview } from "@/lib/data/wow/mythicCombat.server";
 import { getMythicSourceReview } from "@/lib/data/wow/mythicReviews.server";
 
 import type { DungeonRoute } from "@/lib/data/wow/mythic/dungeonRoutes";

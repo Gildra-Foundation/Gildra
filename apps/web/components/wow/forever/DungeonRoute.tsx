@@ -1,6 +1,6 @@
 "use client";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { DungeonPortrait } from "./DungeonPortrait";
+import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import type { Lang } from "@/lib/i18n-paths";
 import type { DungeonGuide } from "./dungeonGuides";
 import styles from "./dungeonGuide.module.css";

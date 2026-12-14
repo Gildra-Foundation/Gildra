@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReviewedEnemy } from "@/lib/data/wow/mythicCombat.types";
 import type { MdtNode } from "@/lib/data/wow/mythicReview.types";
-import { DungeonModel } from "../forever/DungeonModel";
+import { DungeonModel } from "../shared/dungeons/DungeonModel";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { DungeonSpellIcon } from "./DungeonSpellIcon";
 import { actions, controlNames, translate, type Language } from "./guideCopy";

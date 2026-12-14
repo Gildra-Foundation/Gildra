@@ -2,12 +2,12 @@
 import { useRef, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { MapPin, Star, X } from "lucide-react";
-import gates from "@/data/wow/mythic-reviews/entrances.json";
-import { ZoneTiles } from "../forever/ZoneTiles";
-import { useDungeonStars } from "../forever/useDungeonSave";
+import gates from "@/lib/data/wow/mythicEntrances";
+import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
+import { useDungeonStars } from "../shared/dungeons/useDungeonSave";
 import { translate, type Language } from "./guideCopy";
 import s from "./guide.module.css";
-import r from "../forever/run.module.css";
+import r from "../shared/dungeons/run.module.css";
 
 type Props = { slug: keyof typeof gates; locale: Language; name: string };
 export function SeasonStar({ slug, name, locale }: Props) {

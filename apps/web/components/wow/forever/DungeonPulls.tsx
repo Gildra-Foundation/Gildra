@@ -1,9 +1,9 @@
 "use client";
-import { dungeonCopy } from "./dungeonCopy";
+import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { navigateDungeon } from "./map/navigation";
 import { instanceName } from "./instanceLocalization";
 import { DungeonModel } from "./DungeonModel";
-import { DungeonPortrait } from "./DungeonPortrait";
+import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import type { Lang } from "@/lib/i18n-paths";
 import { unitImage } from "./dungeonMedia";
 import styles from "./dungeonGuide.module.css";
