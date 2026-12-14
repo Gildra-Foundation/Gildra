@@ -12,10 +12,11 @@ import styles from "./intel.module.css";
 
 const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
-type Spell = { channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
+type HitSample = { min: number; max: number; avg: number; hits: number };
+type Spell = { damageSample?: HitSample; channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
 type StatSample = { level: number; armor?: number; mana?: number };
 type Census = {
-  melee?: { min: number; max: number; avg: number; hits: number };
+  melee?: HitSample;
   slug: string;
   levels?: { level: number; armor: number; measurements: number }[];
 };
@@ -136,6 +137,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
           <span>{s.name[lang]}{p.skills.some(other => other.id !== s.id && other.name[lang] === s.name[lang]) && <small> · #{s.id}</small>}</span>
         </summary>
         <Cast spell={s} lang={lang} />
+        {s.damageSample && <ObservedHits sample={s.damageSample} lang={lang} />}
       </details>)}
     </div>)}
   </details></>;
@@ -143,6 +145,18 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
 
 export function Roster({ value, children }: { value: Records; children: React.ReactNode }) {
   return <Intel.Provider value={value}>{children}</Intel.Provider>;
+}
+
+function ObservedHits({ sample, lang }: { sample: HitSample; lang: Lang }) {
+  const copy = dungeonText(lang === "ru");
+  const { min, max, avg, hits } = sample;
+  const range = min === max ? min.toLocaleString(lang) : `${min.toLocaleString(lang)}–${max.toLocaleString(lang)}`;
+  return <span className={styles.cast} data-spell-hits={hits}>
+    <strong>{copy.observedDamage} {range}</strong>
+    <small>{copy.hitsLogged} {hits.toLocaleString(lang)}
+      {hits > 1 && ` · ${copy.averageHit} ${avg.toLocaleString(lang)}`}</small>
+    <small>WoWCensus · {copy.absorptionNote}</small>
+  </span>;
 }
 
 function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {

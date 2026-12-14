@@ -115,3 +115,13 @@ for 261316 in Hall of Thanes. His two recorded spell IDs (11970, 1293228)
 and all three item IDs (270230, 270231, 271095) match the census links,
 as do level 16 and 1,793 HP. The armor value 721 comes from 162 readings,
 and the melee sample from 25 hits. Keep both separate from the eight loot runs.
+
+### WoWCensus damage samples for abilities
+
+For 42 NPC/ability pairs across 31 enemies, follow the ability links
+in the Attacks table at each unit's census slug. Require both the linked
+spell ID and the English spell name to match that NPC's own skill.
+Store Hit for, Avg. damage per hit and Hits. One hit can be a periodic
+tick or one target of an area effect. Never multiply by cast count.
+Exclude rows with zero hits and unmatched IDs 1308474, 1240687 and 6547.
+These logs are independent of the client descriptions and EG Link casts.
