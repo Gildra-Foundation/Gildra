@@ -14,6 +14,7 @@ import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
 import { notifyForeverNavigation } from "@/lib/forever/navigation";
 import { DungeonModel } from "../../shared/dungeons/DungeonModel";
 import { raidModels } from "./raidModels";
+import { routeCopy } from "./routeCopy";
 import { tactics } from "./tactics";
 import type { RaidId } from "./raidInfo";
 import { stops } from "./interiors";
@@ -31,7 +32,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   const requested = Number(new URLSearchParams(search).get("boss")) - 1;
   const index = roster[requested] ? requested : slug === "barrow-deeps" ? 2 : 0;
   const boss = roster[index];
-  const { notes, client, ru: name } = tactics[boss];
+  const { notes, ru: name } = tactics[boss];
   const [filter, setFilter] = useState({ name: "", key: 0 });
   const image = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : instanceArt(slug)?.src;
   function select(i: number, hash = "bosses") {
@@ -68,8 +69,11 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
             <div>
               {ru && <small lang="en">{boss}</small>}
               <h3>{ru ? name : boss}</h3>
-              {client && <small>{c.client}</small>}
-              {notes ? <ul>{notes.map(pair => <li key={pair[0]}>{pair[ru ? 1 : 0]}</li>)}</ul> :
+              <a href="#route">← {routeCopy[lang].map}</a>
+              {notes ? <dl className={s.roles}>{notes.map((pair, i) => <div key={pair[0]}>
+                <dt>{(slug === "onyxias-lair" ? routeCopy[lang].phases : routeCopy[lang].roles)[i]}</dt>
+                <dd>{pair[ru ? 1 : 0]}</dd>
+              </div>)}</dl> :
                 <p>{c.unknown}</p>}
               {items.some(row => row.boss === boss) && <AtlasButton size="sm" onClick={() => {
                 setFilter(prev => ({ name: boss, key: prev.key + 1 }));
