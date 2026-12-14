@@ -7,8 +7,26 @@ import { DungeonThreats } from "./DungeonThreats";
 import { createContext, useContext } from "react";
 import type { Lang } from "@/lib/i18n-paths";
 import { instanceName } from "./instanceLocalization";
+import starts from "./castStarts.json";
 import spellIcons from "./spellIcons.json";
 import styles from "./intel.module.css";
+
+function StartedCasts({ npc, lang }: { npc: number; lang: Lang }) {
+  const rows = starts[String(npc) as keyof typeof starts];
+  if (!rows) return null;
+  const ru = lang === "ru";
+  return <details>
+    <summary>{ru ? "Зафиксировано только начало каста" : "Cast starts only"}</summary>
+    <small>{ru
+      ? "В журнале нет успешного применения. Причина неизвестна."
+      : "No successful cast was recorded. The reason is unknown."}</small>
+    {rows.map(({ id, name, starts, build, icon }) =>
+      <div key={id + build} data-cast-start={id} className={styles.started}>
+        <AbilityIcon src={"/images/wow/forever/" + icon} />
+        <span>{name[lang]} · #{id}<br /><small>{ru ? "Начато" : "Started"} {starts} · {build}</small></span>
+      </div>)}
+  </details>;
+}
 
 const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
@@ -166,6 +184,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         <Cast spell={s} lang={lang} />
         {s.damageSample && <ObservedHits sample={s.damageSample} lang={lang} />}
       </details>)}
+      <StartedCasts npc={p.npcId} lang={lang} />
     </div>)}
   </details></>;
 }

@@ -161,3 +161,11 @@ Group the 25 observed NPC and level pairs by the exact set of wowf
 build numbers. For example, Theka (7272) appears at level 45 on 70938
 and 46 on 71091. Do not treat either build as proof of the full current
 range. No positive level samples were available for 6228, 11501 or 16118.
+
+### Cast attempts
+
+castStarts.json lists seven starts for five additional spell IDs from
+[Efficient Games EG Link](https://github.com/JIVESCORP/eg-link-output-wowf/tree/main/data/wowf)
+(CC BY 4.0), grouped by NPC, spell and build. Display names use Forever
+tooltip locales 0 and 7. These pairs have no recorded successes across
+the reviewed builds. Exclude them from confirmed ability totals.
