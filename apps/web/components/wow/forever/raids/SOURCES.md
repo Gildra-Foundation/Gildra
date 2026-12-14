@@ -71,3 +71,7 @@ NPC ID, translated for RU (editorial names where client names are missing).
 Keep each level's maxHealth and melee range together. Entries count sessions.
 Neither spell starts nor successes imply an interrupt, a timer, or a kill.
 These records include summons. They do not prove pack membership or spawn points.
+
+[Blizzard raid changes, 10 December 2026](https://us.forums.blizzard.com/en/wow/t/wow-forever-raid-adjustments-%E2%80%93-december-10/2446356/1)
+cover thirteen encounters and two raid-wide sets of changes. Preserve log
+readings without applying modifiers a second time.
