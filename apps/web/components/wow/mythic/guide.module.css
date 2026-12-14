@@ -1,0 +1,113 @@
+.section {
+  margin-block: var(--atlas-space-4);
+  padding: clamp(0.75rem, 2vw, 1.35rem);
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius);
+  background: var(--dungeon-glass, var(--atlas-surface));
+  font: 400 var(--atlas-text-small)/1.5 var(--atlas-font-ui);
+  color: var(--atlas-text);
+  overflow-wrap: anywhere;
+}
+.section :is(h2, h3, h4) {
+  font-family: var(--atlas-font-display);
+  color: var(--atlas-text-strong);
+  margin: 0;
+}
+.section h3 {
+  font-size: var(--atlas-text-body);
+}
+.section :is(p, small) {
+  margin: 0.4rem 0;
+  color: var(--atlas-text-muted);
+}
+.section :is(a, summary),
+.bar a {
+  color: var(--atlas-accent-strong);
+  text-underline-offset: 0.2em;
+}
+.section summary {
+  cursor: pointer;
+  padding-block: 0.6rem;
+}
+.section summary:hover,
+.bar a:hover {
+  color: var(--atlas-text-strong);
+}
+.section,
+.section [id],
+.bar {
+  scroll-margin-block-start: 6rem;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-block: 0.65rem;
+  min-width: 0;
+}
+.bar > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.bar :is(input, select) {
+  background: var(--atlas-surface-raised);
+  color: var(--atlas-text);
+  padding: 0.48rem 0.7rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
+}
+.bar input {
+  flex: 1 1 13rem;
+}
+.bar :is(input, select):focus-visible,
+.section summary:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 2px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.entry {
+  min-width: 0;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--atlas-line);
+}
+.entry:target {
+  background: var(--atlas-accent-wash);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+}
+.row > div {
+  min-width: 0;
+  flex: 1;
+}
+.row img {
+  flex: none;
+  object-fit: contain;
+  border-radius: var(--atlas-radius-control);
+  background: var(--atlas-bg);
+}
+.row strong,
+.row small {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry,
+  .section details[open] > div {
+    animation: enter var(--atlas-duration) var(--atlas-ease);
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(0.35rem);
+    }
+  }
+}

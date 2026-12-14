@@ -1,3 +1,4 @@
+import {Bestiary} from "./Bestiary";
 "use client";
 
 import { dungeonArtDirections, dungeonFrameArtwork } from "@/lib/wow/dungeonArtDirection";
@@ -71,7 +72,7 @@ export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combat
       if (choice && strip) strip.scrollTo({ left: strip.scrollLeft + choice.getBoundingClientRect().left - strip.getBoundingClientRect().left - strip.clientWidth / 2 + choice.clientWidth / 2, behavior: !lessMotion() ? "smooth" : "instant" });
     });
   }
-  return <section ref={root} className={`${styles.panel} ${dungeonPullArtClass(slug)}`} data-dungeon-map={slug} data-testid="mdt-map" aria-label={copy.mapLabel}>
+  return <><section id="map" ref={root} className={`${styles.panel} ${dungeonPullArtClass(slug)}`} data-dungeon-map={slug} data-testid="mdt-map" aria-label={copy.mapLabel}>
     <header className={styles.header}><h3>{authored ? t.route : t.groups}</h3><a className={styles.routeLink} href={data.route.url || routeUrl} target="_blank" rel="noreferrer">{copy.authoredRoute}</a></header>
     <div className={styles.playerBar}>
       <div className={styles.rolePicker} data-testid="pull-role-picker"><AtlasSegmented aria-label={roles.label} animation="spring" size="lg" fullWidth value={activeRole} onValueChange={selectRole} options={(["all", "tank", "healer", "dps"] as const).map(value => ({ value, label: roles[value] }))} /></div>
@@ -121,5 +122,5 @@ export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combat
         </aside>
       </div>
     </>}
-  </section>;
+  </section>{combatIntel.guide && combatIntel.reviewed && <Bestiary guide={combatIntel.guide} enemies={combatIntel.reviewed.enemies} pulls={pulls} locale={locale} label={label} role={activeRole} go={i=>{selectPull(i,true);root.current?.scrollIntoView()}}/>}</>;
 }
