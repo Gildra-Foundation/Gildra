@@ -47,3 +47,20 @@ test("each dungeon boss has a suggested party setup", () => {
     assert.ok(bosses.every(boss => dungeonLayouts[boss.name]), slug);
   }
 });
+
+test("individual NPC names lead to their parent encounters", () => {
+  for (const [slug, group, en, ru] of [
+    ["uldaman", "The Lost Dwarves", "Olaf", "Олаф"],
+    ["blackrock-depths", "The Seven", "Vile'rel", "Гнус'рел"],
+    ["blackrock-depths", "The Vault", "Watchman Doomgrip", "Сторож Хватка Смерти"],
+  ]) {
+    const guide = dungeonGuides[slug];
+    const anchor = "encounter-" + (guide.bosses.findIndex(b => b.name === group) + 1);
+    for (const lang of ["en", "ru"] as const) {
+      const { stops } = pullModel(slug, guide, lang);
+      const { hits } = dungeonIndex(slug, lang, guide, stops);
+      assert.ok(hits.some(([label, alias, target]) => label === (lang === "en" ? en : ru)
+        && alias === (lang === "en" ? ru : en) && target === anchor));
+    }
+  }
+});

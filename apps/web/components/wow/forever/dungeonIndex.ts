@@ -1,3 +1,4 @@
+import intel from "./dungeonIntel.json";
 import casts from "./dungeonCasts.json";
 import type { Lang } from "@/lib/i18n-paths";
 import supplement from "./instanceSupplement.json";
@@ -22,9 +23,15 @@ export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide,
     seen.add(en + anchor);
     hits.push([lang === "ru" ? ru : en, en === ru ? "" : lang === "ru" ? en : ru, anchor]);
   }
+  function addMembers(group: string, anchor: string) {
+    for (const person of intel[group as keyof typeof intel] ?? []) {
+      if ("unitName" in person) add(person.unitName.en, person.unitName.ru, anchor);
+    }
+  }
   guide.bosses.forEach((boss, i) => {
     const target = "encounter-" + (i + 1);
     add(boss.name, bossName(boss, "ru"), target);
+    addMembers(boss.name, target);
     if (boss.name === "Ravasaur Hunters") {
       for (const hunter of ["Izha'Rel", "Tor'Rel"]) add(hunter, instanceName(hunter, "ru"), target);
     }
@@ -37,6 +44,7 @@ export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide,
     for (const unit of stop.units) {
       if (guide.bosses.some(b => b.name === unit.name)) continue;
       const target = "pull-" + (i + 1);
+      addMembers(unit.name, target);
       add(unit.name, instanceName(unit.name, "ru"), target);
       for (const skill of unit.skills) add(skill.ability, instanceName(skill.ability, "ru"), target);
     }
