@@ -5,6 +5,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
 import { instanceName } from "../instanceLocalization";
 import { approach, type RaidId } from "./raidInfo";
+import { loreCopy } from "./loreCopy";
 import { raidCopy } from "./raidCopy";
 import s from "./raid.module.css";
 
@@ -13,6 +14,7 @@ export function RaidMap({ slug, lang }: { slug: RaidId; lang: Lang }) {
   const viewport = useRef<HTMLDivElement>(null);
   const c = raidCopy[lang];
   const { zone, map, gate, flight } = approach[slug];
+  const lore = loreCopy[lang][slug];
   const zoneName = instanceName(zone, lang);
   const points = [
     { at: gate, label: slug === "onyxias-lair" ? c.gate : c.approximate, Icon: MapPin },
@@ -36,5 +38,9 @@ export function RaidMap({ slug, lang }: { slug: RaidId; lang: Lang }) {
       <div ref={viewport} className={s.viewport}>{image}</div>
     </dialog>
     <div className={s.legend}>{points.map(({at, Icon, label}) => <span key={label}><Icon />{label} · {at.join(", ")}</span>)}</div>
+    <div className={s.history}>
+      <h3>{lore.title}</h3>
+      <p>{lore.story}</p>
+    </div>
   </div>;
 }

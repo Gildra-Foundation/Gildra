@@ -44,3 +44,6 @@
 @keyframes reveal { from { opacity: 0; transform: translateY(5px); } }
 .model { display: grid; justify-items: center; gap: var(--atlas-space-1); text-align: center; }
 .model small { margin: 0; font-size: var(--atlas-text-meta); }
+
+.history { margin-top: var(--atlas-space-5); padding-top: var(--atlas-space-4); border-top: 1px solid var(--material-line); }
+.history.history p { margin: var(--atlas-space-2) 0 0; color: var(--atlas-text); line-height: var(--atlas-leading-body); }
