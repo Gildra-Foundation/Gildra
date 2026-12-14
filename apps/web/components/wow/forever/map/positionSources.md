@@ -31,3 +31,17 @@ For map 229 use the [archived Classic creature table](https://github.com/cmangos
 | Emberseer | 2290394 | 8 | 30.29, 27.03 | 29.96, 26.98 |
 
 Invokers 2290256 and 2290254 are below Vosh'gajin. The two elevated approaches use [Bloodaxe Veterans](https://azeroth.wiki/forever/creatures/bloodaxe-veteran) 2290329 and 2290320 at elevations 70.94 and 77.83. Those packs and Gizrul's arrival remain approximate.
+
+## Shadowfang Keep
+
+The guide's floors 3, 6 and 7 correspond to UI maps 316 (Wall Walk), 313 (Lower Observatory) and 315 (upper chamber). See the [floor bounds](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/Floors.lua). Projecting the existing guide markers onto these floors gives the following archival matches, all within 0.1% of floor height. The numbers refer to a spawn reference only, including for mobile enemies.
+
+| Lead | Guide floor | Forever Dungeons build 70450 spawn | ClassicDB spawn |
+| --- | --- | --- | --- |
+| Odo | 3 | 20016257 | 3300141 |
+| Deathsworn Captain | 3 | 20099291 | 3300098 |
+| Fenrus | 6 | 20018714 | 3300138 |
+| Nandos | 7 | 20016237 | 3300137 |
+| Arugal | 7 | 20016255 | 3300139 |
+
+The addon encounter labels are offset from the archive. Keep the existing artwork positions. The captain patrols, and Fenrus may move within his room. Neither has a guaranteed intercept point.

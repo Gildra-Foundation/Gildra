@@ -61,7 +61,7 @@ test("route position matches are language-independent and cannot follow a moved 
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
       }
     }
-    assert.deepEqual({ matched, unverified }, { matched: 242, unverified: 110 });
+    assert.deepEqual({ matched, unverified }, { matched: 247, unverified: 105 });
   }
 });
 
