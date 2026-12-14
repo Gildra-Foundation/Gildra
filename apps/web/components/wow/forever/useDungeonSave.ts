@@ -11,7 +11,7 @@ function read<T>(key: string, initial: T): T {
     const raw = memory.get(key) ?? localStorage.getItem(key);
     if (!raw) return initial;
     const value = JSON.parse(raw);
-    if (key === "forever:starred-dungeons:v1") return Array.isArray(value) && value.every(s => typeof s === "string") ? value as T : initial;
+    if (key.endsWith(":starred-dungeons:v1")) return Array.isArray(value) && value.every(s => typeof s === "string") ? value as T : initial;
     const numbers = Array.isArray(initial) ? value : value?.done;
     return Array.isArray(numbers) && numbers.every(Number.isSafeInteger) ? value as T : initial;
   } catch { return initial; }
@@ -40,7 +40,7 @@ function useSaved<T>(key: string, initial: T) {
 
 export const useRun = (slug: string) => useSaved<Run>(`forever:run:v1:${slug}`, fresh);
 const empty: number[] = [];
-export const useFavorites = () => useSaved("forever:loot:v1", empty);
+export const useFavorites = (scope = "forever") => useSaved(`${scope}:loot:v1`, empty);
 
 export type PartyRole = "all" | "tank" | "healer" | "dps";
 const roles: PartyRole[] = ["all", "tank", "healer", "dps"];
@@ -78,7 +78,7 @@ export function useRunBook(dungeons: readonly { slug: string }[]) {
 }
 
 const noStars: string[] = [];
-export function useDungeonStars() {
-  const [values, save] = useSaved("forever:starred-dungeons:v1", noStars);
+export function useDungeonStars(scope = "forever") {
+  const [values, save] = useSaved(`${scope}:starred-dungeons:v1`, noStars);
   return [values, (slug: string) => save(values.includes(slug) ? values.filter(s => s !== slug) : [...values, slug])] as const;
 }
