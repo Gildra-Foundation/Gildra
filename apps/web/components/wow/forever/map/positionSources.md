@@ -364,3 +364,16 @@ points or direction of movement can be inferred.
 | --- | --- | --- | --- | --- | --- | --- |
 | Witherfang 250483 | 2999 | 21300000 | 70.57 / 30.64 | 70.48 / 32.91 | 70790 | 3353 |
 | Shadetooth 260325 | 2998 | 26032500 | 26.01 / 40.09 | 26.23 / 38.77 | 71309 | 3481 |
+
+## Shaper’s Terrace player pins
+
+[Beester’s Dungeon Maps, player placements](https://github.com/JWPaasse/beesters-dungeon-maps/blob/b076147ff9d1c141cdf583d4c083e8a83c672347/tools/placed_positions.json#L424-L458)
+uses the same 3:2 Santiago Reyes artwork. Compare the archived movement-type 0
+spawns on map 3001 to these player marks by encounter ID.
+
+- Nanaya, 3502, NPC 261809, spawn 48140010. Archive 72.84/60.28 and
+  player 73.50/60.70 differ by 1.08% of map height. Mark as an archive match.
+- Snowtalon, 3597, NPC 262297, spawn 48140004. The player pin 11.00/14.20
+  and the route addon 13.28/19.77 flank the archive 12.19/16.89. Use the
+  archive point as the guide estimate. The player pin differs by 3.23% of
+  map height, outside the 3% threshold. Keep the approximate label.

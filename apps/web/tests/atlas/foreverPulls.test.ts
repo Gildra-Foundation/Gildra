@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 246);
-    assert.deepEqual({ matched, unverified }, { matched: 324, unverified: 28 });
+    assert.deepEqual({ matched, unverified }, { matched: 325, unverified: 27 });
   }
 });
 
@@ -186,4 +186,18 @@ test("fight inspection preserves each projected location and build on the correc
     }
   }
   assert.equal(total, 115);
+});
+
+test("Terrace player pins corroborate Nanaya but Snowtalon remains approximate", () => {
+  const slug = "shapers-terrace";
+  for (const locale of ["en", "ru"] as const) {
+    const { stops } = pullModel(slug, dungeonGuides[slug], locale);
+    const snow = stops[2], nanaya = stops[10];
+    assert.deepEqual([snow.units[0].name, snow.x, snow.y], ["Snowtalon", 12.19, 16.89]);
+    assert.deepEqual([nanaya.units[0].name, nanaya.x, nanaya.y], ["Nanaya", 72.84, 60.28]);
+    assert.equal(positionSource(slug, snow), "approximateMarker");
+    assert.equal(positionSource(slug, nanaya), "archivedMarker");
+    assert.ok(Math.hypot((nanaya.x - 73.5) * 1.5, nanaya.y - 60.7) <= 3);
+    assert.ok(Math.hypot((snow.x - 11) * 1.5, snow.y - 14.2) > 3);
+  }
 });
