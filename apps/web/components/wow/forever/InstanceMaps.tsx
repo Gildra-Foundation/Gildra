@@ -3,7 +3,7 @@ import { RouteLines } from "./map/RouteLines";
 import { DungeonQuest } from "./DungeonQuest";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { DungeonSync } from "../shared/dungeons/DungeonSync";
-import { hasPositionMatch, layers, nearby, type Layer, type flag } from "./map/layers";
+import { positionSource, layers, nearby, type Layer, type flag } from "./map/layers";
 import { AbilityTip, UnitFacts } from "./DungeonIntel";
 import { RunControls } from "../shared/dungeons/RunControls";
 import { useRun, usePartyRole } from "../shared/dungeons/useDungeonSave";
@@ -164,7 +164,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           options={([ "all", "tank", "healer", "dps" ] as const).map(value => ({ value, label: c[value] }))} />}
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
           <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
-          <p><small>{hasPositionMatch(slug, active) ? dungeonCopy[lang].archivedMarker : dungeonCopy[lang].approximateMarker}</small></p>
+          <p><small>{dungeonCopy[lang][positionSource(slug, active)]}</small></p>
           {active.patrol && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
           {active.notes.map(note => <p key={note}>{note}</p>)}
