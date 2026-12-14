@@ -41,3 +41,5 @@
   :global(html:not([data-motion="reduced"])) .boss { animation: reveal var(--atlas-duration) var(--atlas-ease); }
 }
 @keyframes reveal { from { opacity: 0; transform: translateY(5px); } }
+.model { display: grid; justify-items: center; gap: var(--atlas-space-1); text-align: center; }
+.model small { margin: 0; font-size: var(--atlas-text-meta); }
