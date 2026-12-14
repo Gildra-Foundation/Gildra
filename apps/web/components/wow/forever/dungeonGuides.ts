@@ -139,10 +139,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "trash": [
       {
         "name": "Living Monstrosity",
-        "ability": "Melee",
+        "ability": "Mighty Blow",
         "response": {
-          "en": "Fight it separately from other packs; its heavy melee hits pressure the tank.",
-          "ru": "Не объединяйте её с другими группами: сильные удары создают нагрузку на танка."
+          "en": "Pull it alone. Tank with your back to a wall so the knockback cannot send you into another pack.",
+          "ru": "Вытяните отдельно. Танку стоит встать спиной к стене, чтобы отбрасывание не закинуло его в соседнюю группу."
         }
       },
       {
@@ -155,10 +155,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Broodwidow · Venom Lurker",
-        "ability": "Patrol",
+        "ability": "Web Spin · Poison",
         "response": {
-          "en": "Pull back from approaching spider patrols.",
-          "ru": "Оттягивайте бой от приближающихся паучьих патрулей."
+          "en": "Wait for the patrol to pass and pull back. Focus the widow to prevent repeated stuns. Assign poison removal for the tank.",
+          "ru": "Пропустите патруль и отведите пауков назад. Сначала убейте вдову, чтобы избежать повторных оглушений. Назначьте игрока для снятия яда с танка."
         }
       },
       {
