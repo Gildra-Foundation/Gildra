@@ -28,7 +28,7 @@ export async function raidLoot(slug: RaidId): Promise<LootItem[]> {
       id, slot, boss, icon, name, dropper: { en: boss, ru: tactics[boss].ru },
       quality: Number(quality), level: Number(level), itemLevel: Number(itemLevel), url: "",
       record: { ...record, name, slotId: slot, relations: [] },
-      rate: rate ? { percent: rate.percent, href: rate.href } : published[boss]?.[id],
+      rate: rate ? { percent: rate.percent, href: rate.href, rare: rate.rare, trials: "kills" in rate ? rate.kills : undefined, seen: "seen" in rate ? rate.seen : undefined } : published[boss]?.[id],
     };
   }));
 }
