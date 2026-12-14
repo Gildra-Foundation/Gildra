@@ -3,7 +3,7 @@ import { RouteLines } from "./map/RouteLines";
 import { DungeonQuest } from "./DungeonQuest";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { DungeonSync } from "../shared/dungeons/DungeonSync";
-import { positionSource, layers, nearby, type Layer, type flag } from "./map/layers";
+import { encounterStart, positionSource, layers, nearby, type Layer, type flag } from "./map/layers";
 import { AbilityTip, UnitFacts } from "./DungeonIntel";
 import { RunControls } from "../shared/dungeons/RunControls";
 import { useRun, usePartyRole } from "../shared/dungeons/useDungeonSave";
@@ -39,6 +39,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const requested = explicit?.floor ?? location.mapFloor ?? location.floor;
   const floor = requested && maps[requested - 1] ? requested : stops[visible[0]]?.floor ?? 1;
   const active = explicit && visible.includes(stops.indexOf(explicit)) ? explicit : stops.find((s, i) => s.floor === floor && visible.includes(i));
+  const sample = active && encounterStart(slug, active);
   const index = active ? stops.indexOf(active) : -1;
   const previous = visible.filter(i => i < index).at(-1);
   const following = visible.find(i => i > index);
@@ -164,7 +165,9 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           options={([ "all", "tank", "healer", "dps" ] as const).map(value => ({ value, label: c[value] }))} />}
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
           <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
-          <p><small>{dungeonCopy[lang][positionSource(slug, active)]}</small></p>
+          <p><small>{dungeonCopy[lang][positionSource(slug, active)]}
+            {sample && <span data-start-samples={sample.total}> · {sample.nearby}/{sample.total}. {dungeonCopy[lang].mobileBoss}</span>}
+          </small></p>
           {active.patrol && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
           {active.notes.map(note => <p key={note}>{note}</p>)}

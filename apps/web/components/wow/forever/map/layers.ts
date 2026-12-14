@@ -1,3 +1,4 @@
+import { startPoint } from "./encounterStarts";
 import combatPositions from "./combatPositions.json";
 import positions from "./matchedPositions.json";
 import threats from "../dungeonThreats.json";
@@ -23,9 +24,17 @@ export const layers = {
 };
 export type Layer = keyof typeof layers;
 
+export function encounterStart(slug: string, stop: Stop) {
+  const point = startPoint(slug, stop);
+  if (!point || point.x !== stop.x || point.y !== stop.y) return;
+  const near = point.samples.filter(([, x, y]) => Math.hypot((x - point.x) * 1.5, y - point.y) <= 3);
+  return { nearby: near.length, total: point.samples.length };
+}
+
 // A moved pin or a different lead NPC needs a new check.
 export function positionSource(slug: string, stop: Stop) {
   const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
+  if (encounterStart(slug, stop)) return "encounterMarker";
   if (combatPositions[slug as keyof typeof combatPositions]?.includes(key)) return "loggedMarker";
   if (positions[slug as keyof typeof positions]?.includes(key)) return "archivedMarker";
   return "approximateMarker";

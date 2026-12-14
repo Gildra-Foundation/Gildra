@@ -94,7 +94,7 @@
     }
   },
   "gnomeregan": {
-    "2:83.63:52.69:Viscous Fallout": {
+    "2:77.56:41.74:Viscous Fallout": {
       "spawn": 9000301,
       "npc": 7079,
       "reference": 20030137,
@@ -167,7 +167,7 @@
     }
   },
   "blackrock-depths": {
-    "1:49.4:56.74:Lord Roccor": {
+    "1:56.07:66.49:Lord Roccor": {
       "spawn": 2301004,
       "npc": 9025,
       "reference": 20047899,
