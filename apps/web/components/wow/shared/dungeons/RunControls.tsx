@@ -81,10 +81,10 @@ export function RunControls({ visible, title, bosses, loot, slug, ru, total, ind
     <AtlasButton size="sm" disabled={index < 0} icon={<Check />} aria-pressed={marked} onClick={toggle}>
       {marked ? (dungeonText(ru).undoClear) : (dungeonText(ru).clearPull)}
     </AtlasButton>
-    {run.started && <AtlasButton size="sm" variant="ghost" aria-label={dungeonText(ru).resetRun} title={dungeonText(ru).resetRun} onClick={() => {
+    {run.started && <AtlasButton data-pull-art-control="icon" size="sm" variant="ghost" aria-label={dungeonText(ru).resetRun} title={dungeonText(ru).resetRun} onClick={() => {
       if (window.confirm(dungeonText(ru).resetConfirmation)) { save({ done: [], history: historyOf(run) }); next(visible[0]); }
     }}><RotateCcw size={16} /></AtlasButton>}
-    <AtlasButton size="sm" aria-label={screen} title={screen} onClick={expand}>{expanded ? <Minimize2 /> : <Maximize2 />}</AtlasButton>
+    <AtlasButton data-pull-art-control="icon" size="sm" aria-label={screen} title={screen} onClick={expand}>{expanded ? <Minimize2 /> : <Maximize2 />}</AtlasButton>
   </div>;
 }
 

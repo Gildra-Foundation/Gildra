@@ -114,3 +114,10 @@
 .path { position:absolute; inset:0; width:100%; height:100%; stroke:var(--atlas-accent-strong); stroke-width:2; stroke-dasharray:6 5; pointer-events:none; }
 .pin { position:absolute; transform:translate(-50%,-100%); color:var(--atlas-accent-strong); filter:drop-shadow(0 1px 2px var(--atlas-bg)); }
 .pin svg { fill:var(--atlas-bg); }
+.section h2 { font:600 var(--atlas-text-h3)/1.2 var(--atlas-font-display); }
+.section h3 { font:600 var(--atlas-text-body)/1.35 var(--atlas-font-display); }
+.section small { font-size:var(--atlas-text-meta); }
+.section :global(.ui-button[aria-pressed=true]),.bar :global(.ui-button[aria-pressed=true]) { color:var(--atlas-accent-strong); box-shadow:inset 0 0 0 1px var(--atlas-accent); }
+.section progress { accent-color:var(--atlas-accent); }
+.section[open] > summary { color:var(--atlas-text-strong); }
+:global(html[data-motion="reduced"]) .entry, :global(html[data-motion="reduced"]) .section details[open] > div { animation:none; }

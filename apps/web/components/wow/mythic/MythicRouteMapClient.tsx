@@ -48,7 +48,7 @@ export function MythicRouteMapClient({ locale, dungeon, dungeonOptions, combatIn
     <main
       className={`${styles.page} ${themeClassName}`}
       data-dungeon={dungeon.slug}
-      style={{ "--metal": "var(--dungeon-accent)", "--material-line": "var(--atlas-line)", "--dungeon-shadow": "var(--atlas-surface)", "--dungeon-scene": `url(${dungeonBackdropSmall(dungeon.slug)})`, "--dungeon-accent": dungeonArtDirections[dungeon.slug].accent, "--dungeon-glow": dungeonArtDirections[dungeon.slug].glow } as CSSProperties}
+      style={{ "--metal": "var(--atlas-accent-strong)", "--dungeon-crest": "var(--pull-marker-image)", "--material-line": "var(--atlas-line)", "--dungeon-shadow": "var(--atlas-surface)", "--dungeon-scene": `url(${dungeonBackdropSmall(dungeon.slug)})`, "--dungeon-accent": dungeonArtDirections[dungeon.slug].accent, "--dungeon-glow": dungeonArtDirections[dungeon.slug].glow } as CSSProperties}
     >
       <div className={styles.backdrop} data-testid="dungeon-backdrop" aria-hidden="true"><div className={styles.backdropScene}>
         <picture>
