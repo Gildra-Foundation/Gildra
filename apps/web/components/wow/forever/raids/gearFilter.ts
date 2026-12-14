@@ -1,9 +1,10 @@
 import { foreverClasses, classTrees as trees, type ClassSlug } from "@/lib/data/wow/foreverRoster";
+import dungeonGear from "../dungeonGear.json";
 import gear from "./gear.json";
 
 export type RaidFilter = { player: ClassSlug | ""; spec: string };
 export const allGear: RaidFilter = { player: "", spec: "" };
-const index: Record<string, { classes: number[]; stats: number[] }> = gear;
+const index: Record<string, { classes: number[]; stats: number[]; general?: boolean }> = { ...dungeonGear, ...gear };
 const ids = Object.fromEntries(foreverClasses.map(c => [c.slug, c.id]));
 
 // Positive permanent stats from WoWSims Forever common.proto. This is a shortlist,
@@ -31,7 +32,7 @@ export function matchesGear(id: number, { player, spec }: RaidFilter) {
   if (!player) return true;
   const item = index[id];
   if (!item?.classes.includes(ids[player])) return false;
-  return !spec || item.stats.some(stat => priorities[player][spec]?.includes(stat));
+  return !spec || item.general === true || item.stats.some(stat => priorities[player][spec]?.includes(stat));
 }
 
 export function selectedGear(params: URLSearchParams): RaidFilter {

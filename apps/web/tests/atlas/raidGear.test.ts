@@ -20,3 +20,23 @@ test("every raid item has a class and every specialization narrows eligible gear
     }
   }
 });
+
+import equipment from "../../components/wow/forever/dungeonEquipment.json" with { type: "json" };
+import dungeonGear from "../../components/wow/forever/dungeonGear.json" with { type: "json" };
+
+test("dungeon eligibility covers both simulator databases, bags and ammo across nine classes", () => {
+  const ids = new Set(Object.values(equipment).flat().map(i => i.id));
+  assert.deepEqual(new Set(Object.keys(dungeonGear).map(Number)), ids);
+  assert.equal(foreverClasses.flatMap(c => raidSpecs(c.slug)).length, 27);
+  for (const id of ids) {
+    assert.ok(foreverClasses.some(c => matchesGear(id, { player: c.slug, spec: "" })), String(id));
+  }
+  for (const {slug: player} of foreverClasses) {
+    assert.equal(matchesGear(9399, {player, spec: ""}), ["hunter", "rogue", "warrior"].includes(player));
+    const eligible = [...ids].filter(id => matchesGear(id, { player, spec: "" }));
+    for (const {slug: spec} of raidSpecs(player)) {
+      const result = [...ids].filter(id => matchesGear(id, { player, spec }));
+      assert.ok(result.includes(4500) && result.length < eligible.length && result.every(id => eligible.includes(id)));
+    }
+  }
+});
