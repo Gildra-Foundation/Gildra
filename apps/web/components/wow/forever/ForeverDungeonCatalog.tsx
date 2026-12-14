@@ -1,4 +1,10 @@
 "use client";
+import { useState } from "react";
+import { RaidGearFields } from "./raids/RaidGearFields";
+import { matchesGear, selectedGear } from "./raids/gearFilter";
+import type { GuideIndex } from "./dungeonIndex";
+import { finderCopy } from "./finderCopy";
+import { instanceDetailCopy } from "./instanceDetailCopy";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { DungeonWorld } from "./DungeonWorld";
 import Link from "next/link";
@@ -9,7 +15,7 @@ import { historyOf, duration, bestTime } from "../shared/dungeons/dungeonHistory
 import css from "./catalog.module.css";
 import { useGuideQuery, updateGuide } from "./guideQuery";
 import { p, type Lang } from "@/lib/i18n-paths";
-import { ForeverFilters, ForeverLevel, ForeverSearch } from "./shared/ForeverFilters";
+import { ForeverFilters, ForeverLevel, ForeverSelect, ForeverSearch } from "./shared/ForeverFilters";
 import { ForeverPanel } from "./shared/ForeverPanel";
 import { ForeverEmpty } from "./shared/ForeverStates";
 import { bossCount, instanceCopy } from "./instanceCopy";
@@ -19,12 +25,20 @@ import { matchesSearch, matchesLevel } from "./foreverFilters";
 import styles from "./foreverInstances.module.css";
 
 /** Every dungeon as a card with its painting; search by name or place, filter by the player's level. */
-export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons: readonly (DungeonCardFacts & { total: number })[] }) {
+export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons: readonly (DungeonCardFacts & GuideIndex & { total: number })[] }) {
   const t = instanceCopy[lang];
   const params = useGuideQuery();
   const query = params.get("q") ?? "";
   const level = params.get("level") ?? "";
   const ru = lang === "ru";
+  const c = finderCopy[lang];
+  const loot = instanceDetailCopy[lang];
+  const gear = selectedGear(params);
+  const slot = params.get("lootSlot") ?? "";
+  const gearOnly = !!(gear.player || slot);
+  const slotName = (id: number) => loot.slots[id] || loot.other;
+  const slots = new Map(dungeons.flatMap(d => d.items.map(item => [slotName(item[5]), String(item[5])] as const)));
+  const [limit, setLimit] = useState(8);
   const book = useRunBook(dungeons);
   const [stars, toggleStar] = useDungeonStars();
   const favorites = params.get("favorites") === "1";
@@ -38,7 +52,30 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   const complete = pages.filter(d => d.history.length).length;
   const explored = pages.reduce((n,d) => n + (d.history.length ? d.total : d.cleared), 0);
   const total = pages.reduce((n,d) => n + d.total, 0);
-  const rows = pages.filter(d => (!favorites || stars.includes(d.slug)) && matchesSearch(query, d.search) && matchesLevel(level, d.min, d.max));
+  const results: { name: string; detail: string; href: string }[] = [];
+  const rows = pages.filter(d => {
+    if ((favorites && !stars.includes(d.slug)) || !matchesLevel(level, d.min, d.max)) return false;
+    const direct = matchesSearch(query, d.search);
+    if (!gearOnly && direct) return true;
+    const before = results.length;
+    const path = p(lang, "/wow/forever/dungeons/" + d.slug);
+    if (!gearOnly) {
+      for (const [name, alias, anchor] of d.hits) {
+        if (matchesSearch(query, [name, alias, ...d.search])) results.push({ name, detail: d.name, href: path + "#" + anchor });
+      }
+    }
+    for (const [id, name, alias, source, label, type, required] of d.items) {
+      if (slot && slotName(type) !== slotName(Number(slot))) continue;
+      if ((level && required > Number(level)) || !matchesGear(id, gear)) continue;
+      if (!direct && !matchesSearch(query, [name, alias, String(id), label, source, ...d.search])) continue;
+      const link = new URLSearchParams({ lootSearch: name });
+      if (source) link.set("lootFrom", source);
+      if (gear.player) link.set("player", gear.player);
+      if (gear.spec) link.set("spec", gear.spec);
+      results.push({ name, detail: [d.name, label, slotName(type)].filter(Boolean).join(" · "), href: path + "?" + link + "#loot" });
+    }
+    return results.length > before;
+  });
   const next = rows.filter(d => d.run.started && !d.run.finished).sort((a,b) => b.run.started! - a.run.started!)[0]
     ?? rows.find(d => !d.history.length) ?? rows[0];
   const resume = next?.run.started && !next.run.finished;
@@ -69,11 +106,27 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
       </details>
     </ForeverPanel>
     <ForeverPanel>
-      <ForeverFilters lang={lang} live inline onReset={query || level || favorites ? () => updateGuide({ q: "", level: "", favorites: "" }) : undefined}
-        search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => updateGuide({ q: e.target.value })} />}>
+      <ForeverFilters lang={lang} live inline onReset={query || level || favorites || gearOnly ? () => updateGuide({ q: "", level: "", favorites: "", player: "", spec: "", lootSlot: "" }) : undefined}
+        search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={c.hint} value={query} onChange={e => { setLimit(8); updateGuide({ q: e.target.value }); }} />}>
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
         <AtlasButton size="sm" aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
       </ForeverFilters>
+      <details className={css.history} open={gearOnly || undefined}>
+        <summary>{c.gear}</summary>
+        <div className={css.tools}>
+          <RaidGearFields lang={lang} value={gear} change={value => { setLimit(8); updateGuide(value); }} />
+          <ForeverSelect id="finder-slot" label={loot.slot} value={slot}
+            onChange={e => { setLimit(8); updateGuide({ lootSlot: e.target.value }); }}
+            options={[{ value: "", label: loot.allSlots }, ...Array.from(slots, ([label, value]) => ({label, value})).sort((a,b) => a.label.localeCompare(b.label, lang))]} />
+        </div>
+      </details>
+      {!!results.length && <div className={css.results}>
+        <strong aria-live="polite">{c.found} · {results.length}</strong>
+        <div>{results.slice(0, limit).map((hit, i) => <Link href={hit.href} key={hit.href + i} prefetch={false}>
+          {hit.name}<small>{hit.detail}</small>
+        </Link>)}</div>
+        {limit < results.length && <AtlasButton size="sm" onClick={() => setLimit(limit + 12)}>{c.more}</AtlasButton>}
+      </div>}
       <DungeonWorld rows={rows} lang={lang} />
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
     </ForeverPanel>

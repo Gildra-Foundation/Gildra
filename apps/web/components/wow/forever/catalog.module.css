@@ -41,3 +41,10 @@
   .world { grid-template-columns: minmax(0,1fr); }
   .key nav { max-height: 180px; }
 }
+
+.tools, .results { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--atlas-space-3); margin-top: var(--atlas-space-3); }
+.results { flex-direction: column; }
+.results > div { width: 100%; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: var(--atlas-space-2); }
+.results a { display: grid; align-content: center; padding: var(--atlas-space-2); color: var(--atlas-accent-strong); border-inline-start: 2px solid var(--material-line); overflow-wrap: anywhere; }
+.results a:is(:hover,:focus-visible) { background: var(--atlas-accent-wash); border-color: currentColor; }
+.results small { color: var(--atlas-text-muted); }
