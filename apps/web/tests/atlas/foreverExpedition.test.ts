@@ -165,3 +165,12 @@ test("measured dungeon samples have a named source and exact loot row", () => {
     }
   }
 });
+
+test("every documented creature has a localized spell or shared effect", () => {
+  for (const group of Object.values(intel)) {
+    for (const creature of group) assert.ok(creature.skills.length > 0, creature.unit);
+  }
+  for (const ghoul of intel["Ragged Ghoul · Ghoul"]) {
+    assert.deepEqual(ghoul.skills.map(s => s.id), [1604]);
+  }
+});
