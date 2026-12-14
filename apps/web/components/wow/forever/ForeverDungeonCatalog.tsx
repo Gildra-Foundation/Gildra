@@ -1,11 +1,11 @@
 "use client";
-import { dungeonText } from "./dungeonCopy";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { DungeonWorld } from "./DungeonWorld";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { useDungeonStars, useRunBook } from "./useDungeonSave";
-import { historyOf, duration, bestTime } from "./dungeonHistory";
+import { useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
+import { historyOf, duration, bestTime } from "../shared/dungeons/dungeonHistory";
 import css from "./catalog.module.css";
 import { useState } from "react";
 import { p, type Lang } from "@/lib/i18n-paths";

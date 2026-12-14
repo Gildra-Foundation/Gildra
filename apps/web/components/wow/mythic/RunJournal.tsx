@@ -1,6 +1,6 @@
 "use client";
-import { useRun } from "../forever/useDungeonSave";
-import { historyOf, duration, bestTime } from "../forever/dungeonHistory";
+import { useRun } from "../shared/dungeons/useDungeonSave";
+import { historyOf, duration, bestTime } from "../shared/dungeons/dungeonHistory";
 import { translate, type Language } from "./guideCopy";
 import s from "./guide.module.css";
 export function RunJournal({ id, locale }: { id: string; locale: Language }) {

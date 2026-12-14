@@ -1,8 +1,8 @@
 "use client";
-import { dungeonCopy } from "./dungeonCopy";
+import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import type { Lang } from "@/lib/i18n-paths";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
-import { usePartyRole } from "./useDungeonSave";
+import { usePartyRole } from "../shared/dungeons/useDungeonSave";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import styles from "./expedition.module.css";
 

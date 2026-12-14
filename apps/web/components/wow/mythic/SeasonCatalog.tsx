@@ -1,8 +1,8 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { AtlasGrid } from "@gildra/atlas-ui/AtlasGrid";
-import gates from "@/data/wow/mythic-reviews/entrances.json";
-import { useRun, useDungeonStars, useRunBook } from "../forever/useDungeonSave";
+import gates from "@/lib/data/wow/mythicEntrances";
+import { useRun, useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
 import { SeasonEntrance, SeasonStar } from "./SeasonEntrance";
 import { RunJournal } from "./RunJournal";
 import { bookKey, translate, type Language } from "./guideCopy";

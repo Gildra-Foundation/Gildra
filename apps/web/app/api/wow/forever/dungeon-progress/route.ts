@@ -1,4 +1,4 @@
-import entrances from "@/data/wow/mythic-reviews/entrances.json";
+import entrances from "@/lib/data/wow/mythicEntrances";
 import { auth } from "@/auth";
 import { gearOwner } from "@/lib/wow/gear/owner";
 import { withDungeonStore } from "@/lib/wow/dungeonStorage";

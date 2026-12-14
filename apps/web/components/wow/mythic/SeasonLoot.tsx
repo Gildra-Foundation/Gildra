@@ -4,7 +4,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { equipmentCompatibility } from "@/lib/wow/gearCompatibility";
 import { matchesFarmSpec, vaultRank } from "@/lib/wow/gearFarm/drops";
-import { useFavorites, useCollected } from "../forever/useDungeonSave";
+import { useFavorites, useCollected } from "../shared/dungeons/useDungeonSave";
 import { playerSpecs, playerClasses } from "./playerTools";
 import { translate, type Language } from "./guideCopy";
 import type { FieldGuide } from "./dungeonCombatIntel.types";

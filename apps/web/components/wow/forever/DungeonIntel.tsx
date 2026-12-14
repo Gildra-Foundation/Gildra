@@ -1,5 +1,5 @@
 "use client";
-import { dungeonText } from "./dungeonCopy";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";

@@ -1,12 +1,12 @@
 "use client";
-import { dungeonText } from "./dungeonCopy";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { chapter } from "./ChapterTitle";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { Check, Star } from "lucide-react";
 import { RecordTooltip } from "./library/RecordTooltip";
 import type { ForeverRecord } from "@/lib/forever/database/contract";
-import { useCollected, useFavorites } from "./useDungeonSave";
+import { useCollected, useFavorites } from "../shared/dungeons/useDungeonSave";
 import { useState } from "react";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";

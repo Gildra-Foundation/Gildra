@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Maximize2, Minimize2, RotateCcw, Route, Timer } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { navigateDungeon } from "./map/navigation";
+import { navigateDungeon } from "./navigateDungeon";
 import { useCollected, useRun } from "./useDungeonSave";
 import styles from "./run.module.css";
 

@@ -1,5 +1,5 @@
 "use client";
-import { dungeonText } from "./dungeonCopy";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { UnitFacts, AbilityTip } from "./DungeonIntel";
 import type { LootItem } from "./InstanceLootTable";
 import { RecordTooltip } from "./library/RecordTooltip";
@@ -7,8 +7,8 @@ import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { navigateDungeon } from "./map/navigation";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonModel } from "./DungeonModel";
-import { DungeonPortrait } from "./DungeonPortrait";
-import { usePartyRole } from "./useDungeonSave";
+import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
+import { usePartyRole } from "../shared/dungeons/useDungeonSave";
 import { useEffect } from "react";
 import { ChevronDown, Skull } from "lucide-react";
 import { WOW_UI_TEXTURES } from "@/lib/games/wow/assets";
