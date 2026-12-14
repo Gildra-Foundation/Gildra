@@ -5,3 +5,7 @@
 - Strategy notes checked against [Method](https://www.method.gg/wow-forever/raids) per encounter and [Hyjal client abilities](https://wowforeverbuilds.com/raids/hyjal-summit). Client-only notes are marked separately.
 
 Run `python3 scripts/forever-auction/raid_journal.py /path/to/db.json` with the WoWSims revision specified by `scripts/forever-auction/raid-proof.json`. This exports reviewed non-excluded drops independently of simulator class support. Names, equipment stats and icons use the matching Forever picker snapshot. Missing rates are unknown.
+
+## Interior maps
+
+The five Forever interiors and standalone SVG path layers are converted from [ForeverDungeonRoutes 17b44ec](https://github.com/Checkov23/ForeverDungeonRoutes/tree/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73), GPL-3.0-or-later. The independent map pack includes the original BLP files, route file, conversion source and license in /images/wow/forever/raids/interior/source.zip. Boss positions are approximate points from the public run described there. The gate is shown instead of speculative prison boss coordinates. Onyxia's Lair uses the Blizzard zone 2159 map from https://wow.zamimg.com/images/wow/maps/enus/original/2159.jpg.
