@@ -344,7 +344,7 @@ test("channel duration is independent of the initial cast", () => {
   const channels = new Map<number, number[]>();
   for (const person of Object.values(intel).flat()) {
     for (const skill of person.skills) {
-      if ("channelMs" in skill) {
+      if ("channelMs" in skill && typeof skill.channelMs === "number") {
         assert.ok(typeof skill.castTime === "number");
         channels.set(skill.id, [skill.castTime, skill.channelMs]);
       }
