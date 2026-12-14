@@ -107,9 +107,6 @@ export const extraSkills: Record<string, { name: string; icon: string; ru: strin
   "Brinescale Priestess": [
     { name: "Heal", icon: "/images/wow/forever/icons/135915.webp", ru: "Сначала убейте жриц или держите их в контроле. Сбивайте лечение босса.", en: "Focus or control the priestesses and interrupt heals on the boss." },
   ],
-  "Swarming Imp": [
-    { name: "Soulburst", icon: "/images/wow/forever/abilities/spell_shadow_deathcoil.jpg", ru: "После гибели беса урон получают игроки в радиусе 30 м. Убивайте бесов по очереди.", en: "The death burst hits within 30 yards. Stagger the kills." },
-  ],
 };
 
 export const scarabWarning = {

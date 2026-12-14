@@ -690,6 +690,16 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     ]
   },
   "kroldok-stronghold": {
+    "trash": [
+      {
+        "name": "Twilight Outrider",
+        "ability": "Hooked Net · Multi-Shot · Shoot",
+        "response": {
+          "ru": "Отведите всадников за уже зачищенный угол. Дождитесь, пока стрелки подойдут к танку. Разойдитесь до залпа, чтобы он не задел троих. Сеть удерживает цель 10 секунд, поэтому не начинайте следующий бой, пока игрок обездвижен.",
+          "en": "Pull the riders around a cleared corner. Let the shooters come to the tank and spread before Multi-Shot can hit three players. The net roots for 10 seconds. Wait for the trapped player before moving on."
+        }
+      }
+    ],
     "entrance": {
       "en": "An ogre stronghold in Riverglades.",
       "ru": "Крепость огров в Ривергледсе."
@@ -885,6 +895,16 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     ]
   },
   "blackmaw-hold": {
+    "trash": [
+      {
+        "name": "Swarming Imp",
+        "ability": "Soulburst",
+        "response": {
+          "ru": "Сразу переключитесь на бесов Импаана. Добивайте по одному, после каждого взрыва дайте лекарю поднять группу. В радиусе 30 м три взрыва подряд могут накрыть всех.",
+          "en": "Switch to the imps as soon as Impaan summons them. Focus one at a time and let the healer recover between deaths. Each explosion hits within 30 yards."
+        }
+      }
+    ],
     "entrance": {
       "en": "Enter the furbolg tunnel in northern Azshara near 38.4, 32.6; follow it to the instance portal.",
       "ru": "Войдите в туннель фурболгов на севере Азшары, примерно в точке 38.4, 32.6, и следуйте до портала."
@@ -1017,6 +1037,24 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     ]
   },
   "shapers-terrace": {
+    "trash": [
+      {
+        "name": "Ravasaur Stalker",
+        "ability": "Tendon Rip · Rend",
+        "response": {
+          "ru": "Заведите ящера на свободную площадку до боя с охотниками. Замедление на 25% длится 8 секунд. Стойте рядом с группой, чтобы не пришлось догонять танка через соседнюю стаю.",
+          "en": "Bring the stalker onto clear ground before the hunters. Tendon Rip slows by 25% for eight seconds. Stay together so nobody has to chase the tank through another pack."
+        }
+      },
+      {
+        "name": "Ravasaur Juvenile",
+        "ability": "Rend",
+        "response": {
+          "ru": "Соберите молодых ящеров у танка. После убийства проверьте кровотечение. Оно наносит урон каждые 3 секунды в течение 15 секунд, даже если цель уже вышла из боя.",
+          "en": "Gather juveniles on the tank. Check for Rend after the kill. The bleed ticks every three seconds for 15 seconds, so top up its target before the next pull."
+        }
+      }
+    ],
     "entrance": {
       "en": "Travel to the titan terrace above Un’Goro Crater.",
       "ru": "Терраса титанов над кратером Ун’Горо."
