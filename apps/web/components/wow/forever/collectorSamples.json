@@ -29,6 +29,12 @@
       "seen": 1,
       "trials": 4,
       "source": "EG Link"
+    },
+    "Searing Blade Enforcer/4567": {
+      "npc": 11323,
+      "seen": 2,
+      "trials": 81,
+      "source": "Forever Drop Tables"
     }
   },
   "the-deadmines": {
@@ -297,6 +303,72 @@
       "seen": 1,
       "trials": 31,
       "source": "ForeverDB.net"
+    },
+    "Flesh Golem/3652": {
+      "npc": 255109,
+      "seen": 1,
+      "trials": 32,
+      "source": "Forever Drop Tables"
+    },
+    "Ragged Ghoul/3652": {
+      "npc": 250622,
+      "seen": 2,
+      "trials": 133,
+      "source": "Forever Drop Tables"
+    },
+    "Spider/3652": {
+      "npc": 250484,
+      "seen": 1,
+      "trials": 114,
+      "source": "Forever Drop Tables"
+    },
+    "Broodling/6550": {
+      "npc": 250625,
+      "seen": 1,
+      "trials": 81,
+      "source": "Forever Drop Tables"
+    },
+    "Deep Widow/6550": {
+      "npc": 256040,
+      "seen": 1,
+      "trials": 46,
+      "source": "Forever Drop Tables"
+    },
+    "Fallen Berserker/6550": {
+      "npc": 250656,
+      "seen": 1,
+      "trials": 22,
+      "source": "Forever Drop Tables"
+    },
+    "Plague Ghoul/6550": {
+      "npc": 250630,
+      "seen": 1,
+      "trials": 33,
+      "source": "Forever Drop Tables"
+    },
+    "Vengeful Citizen/6550": {
+      "npc": 250651,
+      "seen": 1,
+      "trials": 5,
+      "source": "Forever Drop Tables"
+    },
+    "Broodling/9786": {
+      "npc": 250625,
+      "seen": 1,
+      "trials": 81,
+      "source": "Forever Drop Tables"
+    },
+    "Deep Widow/9786": {
+      "npc": 256040,
+      "seen": 1,
+      "trials": 46,
+      "source": "Forever Drop Tables"
+    },
+    "Fallen Berserker/9786": {
+      "npc": 250656,
+      "seen": 1,
+      "trials": 22,
+      "source": "Forever Drop Tables"
     }
   },
   "city-of-dalaran": {
@@ -311,6 +383,18 @@
       "seen": 1,
       "trials": 6,
       "source": "EG Link"
+    },
+    "Mana Phantom/3210": {
+      "npc": 246683,
+      "seen": 1,
+      "trials": 6,
+      "source": "Forever Drop Tables"
+    },
+    "Risen Terror/9791": {
+      "npc": 255065,
+      "seen": 1,
+      "trials": 2,
+      "source": "Forever Drop Tables"
     }
   },
   "hall-of-thanes": {
@@ -343,6 +427,18 @@
       "seen": 1,
       "trials": 28,
       "source": "ForeverDB.net"
+    },
+    "Dark Iron Looter/3651": {
+      "npc": 263396,
+      "seen": 1,
+      "trials": 42,
+      "source": "Forever Drop Tables"
+    },
+    "Tormented Soul/6539": {
+      "npc": 263390,
+      "seen": 1,
+      "trials": 15,
+      "source": "Forever Drop Tables"
     }
   },
   "alcaz-prison": {
@@ -363,6 +459,54 @@
         "en": "Tor'Rel",
         "ru": "Тор'Рел"
       }
+    },
+    "Izha'Rel and Tor'Rel/280012": {
+      "npc": 261811,
+      "seen": 1,
+      "trials": 3,
+      "source": "Forever Drop Tables",
+      "member": {
+        "en": "Tor'Rel",
+        "ru": "Тор'Рел"
+      }
+    }
+  },
+  "excavation-site": {
+    "Highland Spider/3067": {
+      "npc": 260803,
+      "seen": 1,
+      "trials": 57,
+      "source": "Forever Drop Tables"
+    },
+    "Thicket Lurker/4715": {
+      "npc": 260800,
+      "seen": 1,
+      "trials": 34,
+      "source": "Forever Drop Tables"
+    },
+    "Highland Snapper/9799": {
+      "npc": 260810,
+      "seen": 1,
+      "trials": 5,
+      "source": "Forever Drop Tables"
+    },
+    "Highland Spider/9799": {
+      "npc": 260803,
+      "seen": 1,
+      "trials": 57,
+      "source": "Forever Drop Tables"
+    },
+    "Thicket Lurker/9799": {
+      "npc": 260800,
+      "seen": 1,
+      "trials": 34,
+      "source": "Forever Drop Tables"
+    },
+    "Thicket Lurker/9807": {
+      "npc": 260800,
+      "seen": 1,
+      "trials": 34,
+      "source": "Forever Drop Tables"
     }
   }
 }
