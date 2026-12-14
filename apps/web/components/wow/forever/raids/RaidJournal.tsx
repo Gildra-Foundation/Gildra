@@ -16,6 +16,8 @@ import { DungeonModel } from "../../shared/dungeons/DungeonModel";
 import { raidModels } from "./raidModels";
 import { tactics } from "./tactics";
 import type { RaidId } from "./raidInfo";
+import { stops } from "./interiors";
+import { RaidInterior } from "./RaidInterior";
 import { raidCopy } from "./raidCopy";
 import s from "./raid.module.css";
 
@@ -23,31 +25,34 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   const c = raidCopy[lang];
   const ru = lang === "ru";
   const roster = raidEncounters[slug];
+  const number = (i: number) => stops[slug].findIndex(([id]) => id === i) + 1 || i + 1;
+  const order = roster.map((key,i) => ({key,i})).sort((a,b) => number(a.i) - number(b.i));
   const search = useDungeonLocation().split("#")[0];
   const requested = Number(new URLSearchParams(search).get("boss")) - 1;
-  const index = roster[requested] ? requested : 0;
+  const index = roster[requested] ? requested : slug === "barrow-deeps" ? 2 : 0;
   const boss = roster[index];
   const { notes, client, ru: name } = tactics[boss];
   const [filter, setFilter] = useState({ name: "", key: 0 });
   const image = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : instanceArt(slug)?.src;
-  function select(i: number) {
+  function select(i: number, hash = "bosses") {
     const url = new URL(location.href);
     url.searchParams.set("boss", String(i + 1));
-    url.hash = "bosses";
+    url.hash = hash;
     if (location.href !== url.href) history.pushState(history.state, "", url);
     notifyForeverNavigation();
   }
   return <>
+    <RaidInterior lang={lang} slug={slug} index={index} select={select} />
     <AtlasSection id="bosses" title={chapter("bosses", c.bosses)}>
       <ForeverPanel>
         {roster.length > 1 && <>
         <div className={s.mobileChoice}>
           <ForeverSelect id="raid-encounter" label={c.choose} value={String(index)} onChange={event => select(Number(event.target.value))}
-            options={roster.map((key, i) => ({ value: String(i), label: (i + 1) + " · " + (ru ? tactics[key].ru : key) }))} />
+            options={order.map(({key, i}) => ({ value: String(i), label: number(i) + " · " + (ru ? tactics[key].ru : key) }))} />
         </div>
         <div className={s.strip} role="group" aria-label={c.choose}>
-          {roster.map((key, i) => <button type="button" key={key} aria-pressed={i === index} aria-controls="raid-boss" onClick={() => select(i)}>
-            <b>{i + 1}</b><span>{ru ? tactics[key].ru : key}</span>
+          {order.map(({key, i}) => <button type="button" key={key} data-raid-index={i} aria-pressed={i === index} aria-controls="raid-boss" onClick={() => select(i)}>
+            <b>{number(i)}</b><span>{ru ? tactics[key].ru : key}</span>
           </button>)}
         </div>
         </>}

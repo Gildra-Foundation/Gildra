@@ -1,0 +1,26 @@
+export const routeCopy = {
+  ru: {
+    inside: "Карта и маршрут", floor: "Уровень карты", previous: "Назад", next: "Дальше", start: "Вход", gate: "Врата тюрьмы",
+    path: "Показать путь", tactics: "К тактике", pull: "Как собрать пак", where: "Откуда заходить", before: "Перед пулом",
+    tank: "Танки", heal: "Лекари", damage: "Бойцы", call: "Команда рейд-лидера", access: "Доступ", position: "Расстановка",
+    pack: "До босса", strategy: "План боя", map: "На карте", source: "Карты и маршрут", archive: "Исходники и лицензия",
+    routeNote: "Цифры показывают один из вариантов прохождения. Позиции паков могут меняться. Проверяйте патрули перед каждым пулом.",
+    starts: ["Из Зимних Ключей", "С Хиджала", "Из Крепости Черночревов"],
+    prison: "За воротами · Координаты трёх боссов пока не подтверждены.",
+    noPosition: "Метка указывает на ворота. Точное положение босса неизвестно.",
+    phases: ["На земле · 100–65%", "В воздухе · 65–40%", "Посадка · 40–0%"],
+    roles: ["Подготовка и первый пул", "Танки", "Лекари", "Бойцы", "Главный риск"],
+  },
+  en: {
+    inside: "Map and route", floor: "Map floor", previous: "Previous", next: "Next", start: "Entrance", gate: "Prison gate",
+    path: "Show path", tactics: "Fight guide", pull: "Pull plan", where: "Approach", before: "Before the pull",
+    tank: "Tanks", heal: "Healers", damage: "Damage dealers", call: "Raid call", access: "Access", position: "Positioning",
+    pack: "Before the boss", strategy: "Fight plan", map: "Show on map", source: "Maps and route", archive: "Source and license",
+    routeNote: "Numbers follow one possible clear. Pack positions can vary. Check patrols before every pull.",
+    starts: ["From Winterspring", "From Mount Hyjal", "From Blackmaw Hold"],
+    prison: "Behind the gate · The three boss locations are unconfirmed.",
+    noPosition: "The marker shows the gate. The boss position is unknown.",
+    phases: ["On the ground · 100–65%", "In the air · 65–40%", "Landing · 40–0%"],
+    roles: ["Setup and first pull", "Tanks", "Healers", "Damage dealers", "Main risk"],
+  },
+};

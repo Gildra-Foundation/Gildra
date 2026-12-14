@@ -14,7 +14,7 @@ export const raidModels: Record<string, number[]> = {
   "Time-Lost Battalion": [4211, 1918, 14421],
   "Sylvestris Dusksong": [14400, 507],
   "Old Gloomlurker": [480],
-  "Gharalis the Abyssal": [915],
+  "Gharalis the Abyssal": [245, 915],
   "Kathris the Haunted": [915],
   "Anara Chillwind": [14410],
   "Elder Minderel": [14384, 1455],
