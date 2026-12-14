@@ -1,4 +1,5 @@
 "use client";
+import { TacticBrief } from "./TacticBrief";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { UnitFacts, AbilityTip } from "./DungeonIntel";
 import type { LootItem } from "./InstanceLootTable";
@@ -64,6 +65,10 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
         const page = journal[index];
         const source = page.drops[0]?.dropper?.en ?? page.drops[0]?.boss;
         const preparation = boss.preparation?.filter(note => note[lang] !== page.context);
+        const mechanics = (boss.mechanics ?? []).slice().sort((a, b) =>
+          Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role)));
+        const lines = [...mechanics.map(m => mechanicName(m, lang) + " — " + m.response[lang]),
+          ...(preparation ?? []).map(note => note[lang]), page.context ?? ""];
         const head = <>
           <span className={`${foreverPanelStyles.iconFrame} ${styles.portrait}`} style={portraitFrame}>
             {boss.portrait ? <DungeonPortrait src={boss.portrait} size={80} shape="framed" /> : <Skull aria-hidden="true" />}
@@ -92,9 +97,10 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                   }}>{dungeonText(ru).showOnMapPull} {page.pull} ↑</a> :
                     <a href="#map">{dungeonText(ru).dungeonOverview} ↑</a>}
                 </div>
+                <TacticBrief title={bossName(boss, lang)} lang={lang} lines={lines}>
                 {!!preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
                 <UnitFacts name={boss.name} lang={lang} />
-                {!!boss.mechanics?.length && <dl className={styles.mechanics}>{boss.mechanics.slice().sort((a, b) => Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role))).map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
+                {!!boss.mechanics?.length && <dl className={styles.mechanics}>{mechanics.map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
                   <dt className={styles.spell}>
                     {mechanic.name.split(" · ").map((name, i) =>
                       <AbilityTip key={name} name={boss.name} ability={name} lang={lang}
@@ -104,6 +110,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                   </dt>
                   <dd>{mechanic.response[lang]}</dd>
                 </div>)}</dl>}
+                </TacticBrief>
               </div>
               <div className={styles.treasure}>
                 {!!page.drops.length && <h4>{t.loot}</h4>}

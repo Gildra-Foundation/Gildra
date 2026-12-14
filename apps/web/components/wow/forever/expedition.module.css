@@ -21,3 +21,7 @@
 .quest small { color: var(--atlas-text-muted); }
 .quest ul { padding-inline-start: 18px; margin-block: var(--atlas-space-1); }
 .quest > div, .quest p { margin-block: var(--atlas-space-2); }
+.brief { min-width: 0; margin-top: var(--atlas-space-3); overflow-wrap: anywhere; }
+.brief textarea { display: block; width: 100%; color: var(--atlas-text); background: var(--atlas-bg); }
+.brief ul { padding-inline-start: 1.3em; line-height: var(--atlas-leading-body); }
+.brief li + li { margin-top: var(--atlas-space-2); }
