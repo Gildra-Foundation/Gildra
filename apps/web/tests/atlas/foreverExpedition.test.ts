@@ -84,6 +84,12 @@ test("supplemental drop rates point to actual guide rows and valid creature sour
         assert.ok("trials" in rate && typeof rate.trials === "number" && Number.isSafeInteger(rate.trials) && rate.trials > 0);
         assert.ok("rare" in rate && typeof rate.rare === "boolean");
       }
+      if ("source" in rate && rate.source === "foreverdb") {
+        assert.match(rate.url, /^\d+-[a-z0-9-]+$/);
+        assert.ok("seen" in rate && typeof rate.seen === "number" && rate.seen > 0);
+        assert.ok("trials" in rate && typeof rate.trials === "number" && rate.trials >= rate.seen);
+        assert.ok(Math.abs(rate.percent - rate.seen * 100 / rate.trials) < 0.000001);
+      }
       assert.match(rate.url, /^[a-z0-9-]+$/);
     }
   }
