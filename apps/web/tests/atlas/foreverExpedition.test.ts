@@ -192,7 +192,11 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 56);
+  assert.equal(total, 57);
+  const boots = collectorSample("the-deadmines", "Defias Overseer", 2983);
+  assert.ok(boots);
+  assert.equal(boots.href, "https://www.forevertwinking.com/items/2983");
+  assert.equal(lootFrequency(boots, "ru"), "1 / 4");
   assert.equal(supplement["alcaz-prison"].loot.filter(r => r.id === 287021).length, 1);
   assert.equal(collectorSample("shapers-terrace", "Izha'Rel and Tor'Rel", 280014)?.member?.en, "Tor'Rel");
   assert.equal(collectorSample("ruins-of-lordaeron", "Skeleton", 2079)?.trials, 47);

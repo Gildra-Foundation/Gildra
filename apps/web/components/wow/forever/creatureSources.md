@@ -32,3 +32,10 @@ Keep variants separate even if their localized names match. Check names and effe
 against Forever spell records and enUS/ruRU tooltips. Omit unresolved scaling
 tokens and mark unknown effects explicitly. Earlier reference sources remain
 listed separately for historical stats and abilities.
+
+### Seer's Boots
+
+[Forever Twinking, item 2983](https://www.forevertwinking.com/items/2983) lists Defias Overseer
+(NPC 634, zone 1581) with one positive loot window in four on 2026-12-14.
+Use the player observations column, excluding Classic figures and zero sightings.
+The source only displays a percentage after 100 looted corpses.
