@@ -19,3 +19,15 @@ Retain a match only within three percent of floor height, weighting horizontal d
 
 - The [route addon](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua) associates encounter 3495 (Infurnus) with Magmatus. Stationary spawn 21400025 (NPC 261316) projects to 72.60%, 49.12% on floor 1030651. The route places the encounter at 72.07%, 47.29% in Dark Iron Ingress.
 - Cinder is an optional summon. Stationary spawn 48140002 (NPC 261974) projects to 16.41%, 69.41% on floor 1030011. Encounter 3503 is at 15.82%, 67.50% on the route. The marker identifies the red panel encounter at Ruby Spring.
+
+## Blackrock Spire
+
+For map 229 use the [archived Classic creature table](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz). Project with x = 100(10.587 − worldY)/886.839 and y = 100(304.398 − worldX)/591.226. Check elevation against [room boundaries](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/Rooms.lua) and compare with [route points](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua).
+
+| Lead | Spawn | Floor | Archive % | Route % |
+| --- | --- | --- | --- | --- |
+| Vosh'gajin | 2290155 | 3 | 55.56, 71.98 | 55.50, 69.77 |
+| Halycon | 2290485 | 5 | 39.32, 84.28 | 37.82, 83.92 |
+| Emberseer | 2290394 | 8 | 30.29, 27.03 | 29.96, 26.98 |
+
+Invokers 2290256 and 2290254 are below Vosh'gajin. The two elevated approaches use [Bloodaxe Veterans](https://azeroth.wiki/forever/creatures/bloodaxe-veteran) 2290329 and 2290320 at elevations 70.94 and 77.83. Those packs and Gizrul's arrival remain approximate.
