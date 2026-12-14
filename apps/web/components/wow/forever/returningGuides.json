@@ -1807,6 +1807,15 @@
               "en": "Group",
               "ru": "Группа"
             }
+          },
+          {
+            "name": "Dazed",
+            "nameRu": "Замедление",
+            "response": {
+              "en": "Hold the pair in the cleared cave entrance. Do not chase Chomper while slowed.",
+              "ru": "Удерживайте обе цели у зачищенного входа в пещеру. Под замедлением не гонитесь за питомцем."
+            },
+            "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg"
           }
         ],
         "portrait": "/images/wow/forever/portraits/grubbis-682.jpg",
@@ -5761,6 +5770,24 @@
               "en": "Damage",
               "ru": "Бойцы"
             }
+          },
+          {
+            "name": "Shoot",
+            "nameRu": "Выстрел",
+            "response": {
+              "en": "Keep the cannon operator within healing range. Keep Willey away from the cannon when repositioning.",
+              "ru": "Не выпускайте стрелка у пушки из радиуса лечения. При смене позиции отведите босса от пушки."
+            },
+            "icon": "/images/wow/forever/abilities/ability_marksmanship.jpg"
+          },
+          {
+            "name": "Pummel",
+            "nameRu": "Зуботычина",
+            "response": {
+              "en": "Healers and casters stay outside melee range to avoid losing a cast.",
+              "ru": "Лекарю и заклинателям стоит держаться вне ближнего боя, чтобы босс не сорвал заклинание."
+            },
+            "icon": "/images/wow/forever/abilities/inv_gauntlets_04.jpg"
           }
         ]
       },
