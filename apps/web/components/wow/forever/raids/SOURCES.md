@@ -17,3 +17,5 @@ The five Forever interiors and standalone SVG path layers are converted from [Fo
 - Enemy abilities and priorities checked against the dangerous trash sections on Foreverbase for [The Barrow Deeps](https://foreverbase.org/en/db/instance/the-barrow-deeps/), [Hyjal Summit](https://foreverbase.org/en/db/instance/hyjal-summit/) and [Onyxia’s Lair](https://foreverbase.org/en/db/instance/onyxias-lair/). Group names describe enemy families, not guaranteed pulls.
 
 The catalog background teldrassil-harbor.webp is a generated scene of Teldrassil with the Hyjal Summit card as a style reference, December 2026.
+
+Weekly regional reset hours follow [Blizzard 24320506](https://news.blizzard.com/en-us/article/24320506/world-of-warcraft-forever-raids-now-live). DST is projected using server-region wall clocks.

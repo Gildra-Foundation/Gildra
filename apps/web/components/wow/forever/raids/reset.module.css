@@ -1,0 +1,7 @@
+/* atlas:strict */
+.reset { display: flex; align-items: center; flex-wrap: wrap; gap: var(--atlas-space-2); color: var(--atlas-text); font-size: var(--atlas-text-meta); line-height: var(--atlas-leading-body); text-shadow: var(--atlas-text-shadow-art); }
+.reset > svg { width: 20px; color: var(--atlas-accent-strong); }
+.reset strong { display: inline-block; font-size: var(--atlas-text-body); font-variant-numeric: tabular-nums; color: var(--atlas-text-strong); }
+.reset small { display: block; font-size: var(--atlas-text-meta); }
+.reset select { min-width: 76px; }
+@media (max-width: 550px) { .reset > svg { display: none; } }
