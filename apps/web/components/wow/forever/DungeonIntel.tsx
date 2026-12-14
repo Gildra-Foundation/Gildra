@@ -11,7 +11,7 @@ import styles from "./intel.module.css";
 
 const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
-type Spell = { recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
+type Spell = { schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
 type Person = { observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
@@ -91,8 +91,11 @@ export function Roster({ value, children }: { value: Records; children: React.Re
 
 function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
   const ru = lang === "ru";
+  const copy = dungeonText(ru);
+  const schools: Record<number, string> = copy.schools;
   const seconds = (ms: number) => (ms / 1000).toLocaleString(lang) + (dungeonText(ru).secondsSuffix);
   return <span className={styles.cast}>
+    <small data-school={spell.schoolMask}>{copy.school} · {schools[spell.schoolMask]} · #{spell.id} · 1.60.1.71346</small>
     {spell.recorded && <small data-cast-build={spell.recorded.build}>
       {dungeonText(ru).loggedCasts} · {spell.recorded.count.toLocaleString(lang)} · {spell.recorded.build}
     </small>}
