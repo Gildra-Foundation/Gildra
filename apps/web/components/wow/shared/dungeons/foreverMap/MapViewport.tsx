@@ -20,6 +20,24 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
   const [zoom, setZoom] = useState(1);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
+  // Cached map art can finish loading before hydration attaches the handlers.
+  // SVG <image> has no complete flag, so observe the same cached resource.
+  useEffect(() => {
+    const image = canvas.current?.querySelector("img") ?? new Image();
+    const ready = () => setState("ready");
+    const failed = () => setState("error");
+    image.addEventListener("load", ready);
+    image.addEventListener("error", failed);
+    if (!image.src) image.src = src;
+    if (image.complete) {
+      if (image.naturalWidth) ready();
+      else failed();
+    }
+    return () => {
+      image.removeEventListener("load", ready);
+      image.removeEventListener("error", failed);
+    };
+  }, [src, attempt]);
   const pointX = activePoint?.x;
   const pointY = activePoint?.y;
   useEffect(() => {
