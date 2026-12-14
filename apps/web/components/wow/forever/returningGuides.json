@@ -575,12 +575,13 @@
         "name": "Kresh",
         "mechanics": [
           {
-            "name": "Bite",
+            "name": "Dazed",
+            "nameRu": "Замедление",
             "response": {
-              "en": "Keep tank healthy through bites.",
-              "ru": "Поддерживайте здоровье танка перед укусами."
+              "en": "Finish clearing the approach before engaging. A slowed tank should hold position instead of chasing the next pack.",
+              "ru": "Заранее зачистите подход. Если танк замедлен, держите бой на месте и не бегите к следующей группе."
             },
-            "icon": "/images/wow/forever/icons/132278.webp"
+            "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg"
           }
         ],
         "portrait": "/images/wow/forever/portraits/kresh-639.jpg"
@@ -712,6 +713,12 @@
               "en": "Remove the accompanying druids first.",
               "ru": "Сначала убейте сопровождающих друидов."
             }
+          }
+        ],
+        "preparation": [
+          {
+            "en": "Expect four elites. Control one Druid of the Fang and interrupt the other druid’s sleep while focusing it. Keep area damage away from the controlled druid.",
+            "ru": "В группе четыре элитных противника. Выведите из боя одного друида Клыка, второго убейте первым, прерывая сон. Не сбейте контроль уроном по площади."
           }
         ]
       }
@@ -1568,11 +1575,19 @@
         "portrait": "/images/wow/forever/portraits/bruegal-ironknuckle-rare-676.jpg",
         "mechanics": [
           {
-            "name": "Approach",
+            "name": "Dazed",
+            "nameRu": "Замедление",
             "response": {
-              "en": "Check the left-side cells for this rare enemy.",
-              "ru": "Ищите редкого противника в камерах слева."
-            }
+              "en": "Finish clearing the approach before engaging. A slowed tank should hold position instead of chasing the next pack.",
+              "ru": "Заранее зачистите подход. Если танк замедлен, держите бой на месте и не бегите к следующей группе."
+            },
+            "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg"
+          }
+        ],
+        "preparation": [
+          {
+            "en": "Check the left-side cells for this rare enemy.",
+            "ru": "Ищите редкого противника в камерах слева."
           }
         ]
       }
@@ -1794,7 +1809,13 @@
             }
           }
         ],
-        "portrait": "/images/wow/forever/portraits/grubbis-682.jpg"
+        "portrait": "/images/wow/forever/portraits/grubbis-682.jpg",
+        "preparation": [
+          {
+            "en": "Speak to Emi Shortfuse near the Hall of Gears. Hold each wave at the cave mouth. Before the second cave closes, save a stun for Chomper and let the tank collect both enemies.",
+            "ru": "Поговорите с Эмми рядом с Чертогом Механизмов. Встречайте волны у выхода из пещеры. Перед обвалом второй пещеры оставьте оглушение на питомца и дайте танку собрать обе цели."
+          }
+        ]
       },
       {
         "name": "Dark Iron Ambassador",
@@ -2088,14 +2109,21 @@
         "mechanics": [
           {
             "name": "Sonic Burst",
+            "nameRu": "Грохот",
             "response": {
-              "en": "Pause casting during Sonic Burst to avoid spell interruption.",
-              "ru": "Останавливайте чтение заклинаний во время «Звукового взрыва», чтобы избежать прерывания."
+              "en": "Heal the tank before the burst. Casters stay back to avoid being silenced.",
+              "ru": "Подлечите танка до звуковой волны. Заклинателям стоит отойти, чтобы избежать немоты."
             },
-            "audience": {
-              "en": "Casters",
-              "ru": "Заклинатели"
-            }
+            "icon": "/images/wow/forever/abilities/spell_shadow_teleport.jpg"
+          },
+          {
+            "name": "Ravage",
+            "nameRu": "Накинуться",
+            "response": {
+              "en": "Keep the tank healthy before the two-second stun. Avoid pulling extra bats.",
+              "ru": "До двухсекундного оглушения восполните здоровье танка. Не зацепите соседних летучих мышей."
+            },
+            "icon": "/images/wow/forever/abilities/ability_ghoulfrenzy.jpg"
           }
         ]
       },
@@ -6263,17 +6291,30 @@
           },
           {
             "name": "Curse of Blood",
+            "nameRu": "Проклятие крови",
             "response": {
-              "en": "Remove the curse promptly. Kill illusions individually if they threaten the party.",
-              "ru": "Быстро снимайте проклятие. Убивайте иллюзии по одной, если они угрожают группе."
+              "en": "Remove the curse first from the tank. Focus individual illusions if they reach the healer.",
+              "ru": "Сначала снимите проклятие с танка. Иллюзии, добравшиеся до лекаря, убивайте по одной."
             },
-            "audience": {
-              "en": "Group",
-              "ru": "Группа"
-            }
+            "icon": "/images/wow/forever/abilities/spell_shadow_ritualofsacrifice.jpg"
+          },
+          {
+            "name": "Banish",
+            "nameRu": "Изгнание",
+            "response": {
+              "en": "Switch targets while a target is banished. Hold damage cooldowns until it returns.",
+              "ru": "Переключитесь с изгнанной цели. Отложите сильные атаки до её возвращения."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_cripple.jpg"
           }
         ],
-        "portrait": "/images/wow/forever/portraits/ui-ej-boss-jandice-barov-646f070dc116.webp"
+        "portrait": "/images/wow/forever/portraits/ui-ej-boss-jandice-barov-646f070dc116.webp",
+        "preparation": [
+          {
+            "en": "Use the torch on the south wall to reach her. Mark the original before she splits. Look for the wounded target among the copies.",
+            "ru": "Откройте проход факелом на южной стене. До разделения пометьте босса. Среди копий ищите раненую цель."
+          }
+        ]
       },
       {
         "name": "Rattlegore",
