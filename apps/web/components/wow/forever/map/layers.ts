@@ -11,7 +11,7 @@ export function flag(stop: Stop) {
   return {
     boss: stop.kind === "boss",
     mobs: stop.kind !== "boss" || stop.units.length > 1,
-    patrol: /patrol/i.test(advice),
+    patrol: !!stop.patrol || /patrol/i.test(advice),
     quest: !!nearby(stop).length,
     danger: stop.units.some(u => Object.hasOwn(threats, u.name)) || /interrupt|dispel|cleanse|fatal|lethal|one.shot|mind control|fear|silence|enrage|heal(s|ing)? the boss/i.test(advice),
   };

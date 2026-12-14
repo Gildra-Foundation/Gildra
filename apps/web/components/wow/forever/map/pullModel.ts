@@ -4,6 +4,7 @@ import type { DungeonGuide } from "../dungeonGuides";
 import { bossName } from "../encounterNames";
 import { instanceName } from "../instanceLocalization";
 import { unitImage, abilityImage } from "../dungeonMedia";
+import patrols from "./patrols.json";
 import routes from "./routes.json";
 import classic from "./classicGroups.json";
 
@@ -12,7 +13,7 @@ type Unit = { name: string; label: string; portrait: string; count: number; skil
 }[] };
 type Point = { x: number; y: number; floor: number };
 export type Stop = Point & {
-  encounter?: number; kind: "boss" | "classic" | "area"; units: Unit[]; notes: string[];
+  patrol?: string; encounter?: number; kind: "boss" | "classic" | "area"; units: Unit[]; notes: string[];
 };
 type Guide = Pick<DungeonGuide, "bosses" | "trash">;
 const escorts: Record<string, string[]> = {
@@ -103,6 +104,12 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     const index = next >= 0 ? next : last >= 0 ? last + 1 : stops.filter(s => s.floor < floor).length;
     const tip = notes.find(n => n.enemies[0] === enemies[0]);
     stops.splice(index, 0, { floor, x, y, kind: "classic", units: enemies.map(unit), notes: tip ? [tip[lang]] : [] });
+  }
+  const pathsByLead: Record<string, { points: string }> | undefined = patrols[slug as keyof typeof patrols];
+  for (const stop of stops) {
+    const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
+    const path = pathsByLead?.[key];
+    if (path) stop.patrol = path.points;
   }
   return { maps, stops, credit: "credit" in route ? route.credit : undefined };
 }

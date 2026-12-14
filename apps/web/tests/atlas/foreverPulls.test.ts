@@ -1,5 +1,5 @@
 import { routeChoices } from "../../components/wow/forever/routeChoices.ts";
-import { hasPositionMatch } from "../../components/wow/forever/map/layers.ts";
+import { flag, hasPositionMatch } from "../../components/wow/forever/map/layers.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -81,4 +81,23 @@ test("Blackrock Spire keeps shared pull numbers across stacked floors", () => {
     assert.equal(stops[13].units[0].skills[0].icons.length, 2);
     assert.ok(Math.abs(stops[12].x - stops[11].x) < 1);
   }
+});
+
+test("historical patrols stay on their artwork and appear under the patrol filter in both languages", () => {
+  const paths = new Set<string>();
+  for (const slug of Object.keys(routes)) {
+    const guide = slug === "hall-of-thanes" ? hall : dungeonGuides[slug];
+    const en = pullModel(slug, guide, "en").stops;
+    const ru = pullModel(slug, guide, "ru").stops;
+    en.forEach((stop, i) => {
+      assert.equal(stop.patrol, ru[i].patrol);
+      if (!stop.patrol) return;
+      assert.ok(flag(stop).patrol && flag(ru[i]).patrol);
+      const points = stop.patrol.split(" ").map(p => p.split(",").map(Number));
+      assert.ok(points.every(p => p.length === 2 && p.every(v => v >= 0 && v <= 100)));
+      assert.ok(points.some(([x, y]) => Math.hypot((stop.x - x) * 1.5, stop.y - y) <= 3));
+      paths.add(stop.patrol);
+    });
+  }
+  assert.equal(paths.size, 31);
 });
