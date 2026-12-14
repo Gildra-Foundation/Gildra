@@ -306,3 +306,24 @@ The table lists the build suffix and world coordinates alongside the projected p
 | hall-of-thanes | 1:51:49.5:Plunder | 261311 | 71139 | 3065 | 168.86 | 0.12 | 51.17 | 48.57 |
 | hall-of-thanes | 1:50.9:36:Lesser Stone Golem | 263466 | 71139 | 3065 | 242.97 | -3.27 | 51.66 | 36.5 |
 | hall-of-thanes | 1:51:22:Durgen Dirgehammer | 261319 | 71139 | 3065 | 335.04 | 10.16 | 50.34 | 21.53 |
+
+## Opening positions
+
+Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0.
+[License](https://creativecommons.org/licenses/by/4.0/) · [EG Link encounters](https://github.com/JIVESCORP/eg-link-output-wowf/blob/main/DATASETS.md#encounters).
+
+For previously approximate bosses, match the leading NPC ID against encounter bosses and require the instance map ID.
+Each sample in encounterStarts.json contains the wowf 1.60.1 build suffix, projected left and top percentages,
+original world X and Y and encounter ID. The first position of a boss in combat need not match its spawn.
+Distinct coordinates may represent multiple pulls. Do not treat them as independent players or kills.
+
+Use the guide floor, the illustrated map transforms above and the Classic UI map extents for older dungeons.
+For Wailing Caverns remove the 3.2% margins on both sides of each axis before projection.
+Select the recorded point with the most nearby samples, breaking ties by total distance and then newest build.
+If no point covers a majority, also consider pairwise midpoints. Require a strict majority within
+3% of image height, weighted 1.5 horizontally, from at least two builds. Show the nearby and total sample counts.
+Retain route order and approach locations separately so revised boss positions do not renumber saved pulls.
+
+Alcaz Prison floor 1 also uses corrected approach anchors for Ca'zass and the Questioner from
+[ForeverDungeonRoutes](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua#L10).
+The video-based minimap route places the former at 33.89/68.81 and the latter at 24.61/14.49.

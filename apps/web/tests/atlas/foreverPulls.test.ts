@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 243);
-    assert.deepEqual({ matched, unverified }, { matched: 289, unverified: 63 });
+    assert.deepEqual({ matched, unverified }, { matched: 313, unverified: 39 });
   }
 });
 
@@ -102,4 +102,32 @@ test("historical patrols stay on their artwork and appear under the patrol filte
     });
   }
   assert.equal(paths.size, 31);
+});
+
+import starts from "../../components/wow/forever/map/encounterStarts.json" with { type: "json" };
+import intel from "../../components/wow/forever/dungeonIntel.json" with { type: "json" };
+
+test("opening positions need a nearby majority from multiple builds and keep shared links stable", () => {
+  let total = 0;
+  for (const [slug, group] of Object.entries(starts)) {
+    const { stops } = pullModel(slug, dungeonGuides[slug], "en");
+    for (const [name, point] of Object.entries(group)) {
+      const stop = stops.find(s => s.units[0].name === name);
+      assert.ok(stop);
+      assert.equal(positionSource(slug, stop), "encounterMarker");
+      assert.equal(point.npc, intel[name as keyof typeof intel][0].npcId);
+      const near = point.samples.filter(([, x, y]) => Math.hypot((stop.x - x) * 1.5, stop.y - y) <= 3);
+      assert.ok(near.length > point.samples.length / 2);
+      assert.ok(new Set(near.map(r => r[0])).size >= 2);
+      total++;
+    }
+  }
+  assert.equal(total, 24);
+  for (const lang of ["en", "ru"] as const) {
+    const alcaz = pullModel("alcaz-prison", dungeonGuides["alcaz-prison"], lang).stops;
+    assert.ok(alcaz[0].y > 65 && alcaz[1].y > 65 && alcaz[5].y < 20);
+    const depths = pullModel("blackrock-depths", dungeonGuides["blackrock-depths"], lang).stops;
+    assert.equal(depths[1].units[0].name, "Lord Roccor");
+    assert.equal(depths[3].units[0].name, "High Interrogator Gerstahn");
+  }
 });

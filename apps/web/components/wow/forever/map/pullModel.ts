@@ -4,6 +4,7 @@ import type { DungeonGuide } from "../dungeonGuides";
 import { bossName } from "../encounterNames";
 import { instanceName } from "../instanceLocalization";
 import { unitImage, abilityImage } from "../dungeonMedia";
+import { startPoint } from "./encounterStarts";
 import patrols from "./patrols.json";
 import routes from "./routes.json";
 import classic from "./classicGroups.json";
@@ -107,6 +108,13 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
   }
   const pathsByLead: Record<string, { points: string }> | undefined = patrols[slug as keyof typeof patrols];
   for (const stop of stops) {
+    // Route anchors determine ordering and approach packs. Only move the
+    // boss once the pull numbers used by links and saved runs are stable.
+    const start = startPoint(slug, stop);
+    if (start) {
+      stop.x = start.x;
+      stop.y = start.y;
+    }
     const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
     const path = pathsByLead?.[key];
     if (path) stop.patrol = path.points;
