@@ -23,7 +23,7 @@ function dungeonDrops(slug: string): LootItem[] {
     const rate = src.npcId || src.encounterId
       ? frequency(foreverDropRates([{ slot: String(raw.slot), item: raw, sources: [src] }]), src, raw) : undefined;
     const extra = supplemental[slug]?.[raw.boss + "/" + raw.id];
-    return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href, rare: rate.rare, trials: "kills" in rate ? rate.kills : undefined, seen: "seen" in rate ? rate.seen : undefined } :
+    return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href, rare: rate.rare, trials: "kills" in rate ? rate.kills : undefined, seen: "seen" in rate && typeof rate.seen === "number" ? rate.seen : undefined } :
       extra && { percent: extra.percent, rare: extra.rare, href: extra.source === "neverff" ? "https://www.neverff.com/wow-forever/dungeons/" + extra.url + "#boss-" + extra.section : "https://azeroth.wiki/forever/" + (extra.source ?? "creatures") + "/" + extra.url,
         seen: extra.seen, trials: extra.trials },
       name: { ...raw.name, ru: itemNames[String(raw.id) as keyof typeof itemNames] ?? raw.name.ru } };
