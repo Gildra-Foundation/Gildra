@@ -181,3 +181,9 @@ of actual player interrupts. Preserve the published interrupt denominator.
 These are neither cooldowns nor guaranteed full durations. Do not infer
 interruptibility from missing successes. Omit Chilled 6136 on Defias Evoker
 because it is not the same spell ID as the listed Frost Armor.
+
+[WoWCensus Mana Phantom](https://wowcensus.io/forever/npc/mana-phantom/)
+groups 246683 and 269475. Both appear in EG Link combatLog on map 2959
+at level 28 with 3,327 HP and Mana Burn 11981 in builds 70888, 71091,
+71309 and 71346. Show the combined armor and cast sample with both IDs
+explicitly, outside the per-ID census. Keep individual armor unverified.

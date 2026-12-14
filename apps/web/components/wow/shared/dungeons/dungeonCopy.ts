@@ -1,5 +1,9 @@
 export const dungeonCopy = {
   en: {
+    groupedSample: "Combined sample for NPCs",
+    groupedCaution: "The source combines two NPCs. Armor and cast counts are unavailable for each individual ID.",
+    groupedArmor: "Armor",
+    groupedMeasures: "Readings",
     observedInterrupts: "Casts interrupted by players",
     observedInterval: "Time between casts in combat",
     observedTargets: "Players hit at once on average",
@@ -175,6 +179,10 @@ export const dungeonCopy = {
     mapUnavailable: "Map unavailable",
   },
   ru: {
+    groupedSample: "Общая выборка для NPC",
+    groupedCaution: "Источник объединил двух противников. Броня и число применений для каждого по отдельности здесь не подтверждены.",
+    groupedArmor: "Броня",
+    groupedMeasures: "Замеров",
     observedInterrupts: "Игроки прервали",
     observedInterval: "Между применениями в бою",
     observedTargets: "Среднее число игроков под ударом",
