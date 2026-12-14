@@ -21,7 +21,7 @@ export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
   return <details ref={ref} className={s.events}>
     <summary>{c.title} · {block.events.length}</summary>
     <p>{c[block.base as keyof typeof c]}. {c.caution}</p>
-    <ol>{block.events.map((event, i) => <li id={`ability-${i + 1}`} key={i}>
+    <ol>{block.events.map((event, i) => <li id={`ability-${i + 1}`} aria-current={target === `ability-${i + 1}` ? "location" : undefined} key={i}>
       <strong>{event.at}</strong>
       <span>{event.name[lang]}{lang === "ru" && <small lang="en">{event.name.en}</small>}
         <span>{event.action[lang]}</span>
