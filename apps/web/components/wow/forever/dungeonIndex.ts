@@ -11,7 +11,7 @@ import { instanceName } from "./instanceLocalization";
 // Keep the search payload compact. The full item records and models belong to the guide.
 export type GuideHit = [name: string, alias: string, anchor: string];
 export type ItemHit = [id: number, name: string, alias: string, source: string, label: string, slot: number, level: number];
-export type GuideIndex = { hits: GuideHit[]; items: ItemHit[] };
+export type GuideIndex = { route: [string,number][]; time: string; hits: GuideHit[]; items: ItemHit[] };
 
 export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide, "bosses">, stops: Stop[]): GuideIndex {
   const hits: GuideHit[] = [];
@@ -43,5 +43,7 @@ export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide,
     return [item.id, lang === "ru" ? ru : item.name.en, lang === "ru" ? item.name.en : ru,
       meta?.dropper?.en ?? item.boss, meta?.dropper?.[lang] ?? instanceName(item.boss, lang), item.slot, item.level];
   });
-  return { hits, items };
+  const route = guide.bosses.map((boss, i): [string, number] =>
+    [bossName(boss, lang), stops.findIndex(s => s.encounter === i + 1) + 1]);
+  return { hits, items, route, time: quests[slug as keyof typeof quests].time };
 }

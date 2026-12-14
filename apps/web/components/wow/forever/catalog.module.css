@@ -48,3 +48,15 @@
 .results a { display: grid; align-content: center; padding: var(--atlas-space-2); color: var(--atlas-accent-strong); border-inline-start: 2px solid var(--material-line); overflow-wrap: anywhere; }
 .results a:is(:hover,:focus-visible) { background: var(--atlas-accent-wash); border-color: currentColor; }
 .results small { color: var(--atlas-text-muted); }
+.tile { flex-direction: column; align-self: start; }
+.cover { display: grid; position: relative; }
+.tile .jumps, .tile .preview { flex: none; background: color-mix(in srgb,var(--atlas-bg) 86%,transparent); }
+.jumps { display: flex; margin-top: var(--atlas-space-1); }
+.jumps a { flex: 1; text-align: center; padding: 12px 2px; color: var(--atlas-text); font-size: var(--atlas-text-meta); }
+.preview { border-top: 1px solid var(--material-line); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
+.preview summary { padding: 12px; text-align: center; cursor: pointer; }
+.preview ol { padding: 0 12px 12px; margin: 0; }
+.preview li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+.preview a { padding-block: 8px; color: var(--atlas-text); }
+.preview a + a { flex: none; color: var(--material-light); }
+.tile :is(summary,nav a,.preview a):is(:hover,:focus-visible) { color: var(--atlas-accent-strong); background: var(--atlas-accent-wash); }
