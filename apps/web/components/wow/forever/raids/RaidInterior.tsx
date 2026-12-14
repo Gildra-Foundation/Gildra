@@ -1,4 +1,5 @@
 "use client";
+import { MapViewport } from "../../shared/dungeons/foreverMap/MapViewport";
 import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, DoorOpen, LockKeyhole, Expand, X, Route } from "lucide-react";
 import { AtlasSection } from "@/components/atlas";
@@ -26,6 +27,7 @@ export function RaidInterior({ slug, index, lang, select }: {
 }) {
   const c = routeCopy[lang];
   const dialog = useRef<HTMLDialogElement>(null);
+  const [expanded, expand] = useState(false);
   const [lines, trace] = useState(true);
   const pages = floors[slug];
   const route = stops[slug];
@@ -41,9 +43,10 @@ export function RaidInterior({ slug, index, lang, select }: {
   const sequence = [...route.map(([i]) => i), ...(barrow ? [6, 5, 7] : [])];
   const current = sequence.indexOf(index);
   const starts = barrow ? [[27.6,64.9],[22.9,26],[47.6,86.3]] : slug === "onyxias-lair" ? [[34,21]] : floor === 0 ? [[31,50]] : [];
-  const plan = <div className={s.plan} data-floor={floor}>
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={base + page.art} alt={page[lang]} width="1024" height="683" />
+  const plan = <div className={s.chart} data-floor={floor}>
+    <MapViewport key={page.art} src={base + page.art} width={1024} height={683} label={page[lang]} lang={lang}
+      activePoint={step >= 0 ? { x: route[step][2], y: route[step][3] } : { x: 65.5, y: 53 }}>
+    <div className={s.plan}>
     {lines && page.overlay && <span className={s.line} style={{ backgroundImage: "url(" + base + page.overlay + ".svg)" }} />}
     {starts.map(([x,y],i) => <span className={s.door} style={at(x,y)} key={i} title={barrow ? c.starts[i] : c.start}><DoorOpen /></span>)}
     {pages.length > 1 && connections.map(([f,x,y,to]) => f === floor &&
@@ -53,6 +56,8 @@ export function RaidInterior({ slug, index, lang, select }: {
     {route.map(([i,f,x,y],n) => f === floor &&
       <button className={s.point} key={i} aria-label={label(i)} title={label(i)} aria-pressed={i === index}
         onClick={() => move(i)} style={at(x,y)}>{n+1}</button>)}
+    </div>
+    </MapViewport>
   </div>;
   const controls = <div className={s.tabs}>
     {pages.length > 1 && pages.map((p,f) => <AtlasButton key={p.art} size="sm" aria-pressed={floor === f} onClick={() => change(f)}>{p[lang]}</AtlasButton>)}
@@ -71,9 +76,7 @@ export function RaidInterior({ slug, index, lang, select }: {
         <div>
           <div className={s.bar}>{controls}<AtlasButton size="sm" aria-haspopup="dialog" aria-label={raidCopy[lang].zoom} onClick={() => {
             dialog.current?.showModal();
-            const view = dialog.current?.querySelector("." + s.scroll);
-            const marker = view?.querySelector<HTMLElement>('[aria-pressed=true]');
-            if (view && marker) view.scrollTo(marker.offsetLeft - view.clientWidth/2, marker.offsetTop - view.clientHeight/2);
+            expand(true);
           }}><Expand /></AtlasButton></div>
           {plan}
           {sequence.length > 1 && navigation}
@@ -106,12 +109,16 @@ export function RaidInterior({ slug, index, lang, select }: {
         </div>
       </div>
       <div className={s.credit}><a href="https://github.com/Checkov23/ForeverDungeonRoutes" rel="noreferrer" target="_blank">{c.source} · ForeverDungeonRoutes</a> · <a href={base+"source.zip"} download>{c.archive} · GPL v3+</a></div>
-      <dialog ref={dialog} className={s.modal} aria-label={c.inside}>
+      <dialog ref={dialog} onClose={() => expand(false)} className={s.modal} aria-label={c.inside}>
         <div className={s.bar}><strong>{label(index)}</strong><AtlasButton size="sm" aria-label={raidCopy[lang].close} onClick={() => dialog.current?.close()}><X /></AtlasButton></div>
         {controls}
-        <div className={s.scroll}>{plan}</div>
+        {expanded && <div className={s.scroll}>{plan}</div>}
         {sequence.length > 1 && navigation}
-        <p>{notes[0]}</p><p>{notes[1]}</p>{jump}
+        <p>{notes[0]}</p><p>{notes[1]}</p>
+        {tactics[roster[index]].notes?.map((row, i) => <p key={i}>
+          <strong>{(slug === "onyxias-lair" ? c.phases : c.roles)[i]}</strong> · {row[lang === "ru" ? 1 : 0]}
+        </p>)}
+        {jump}
       </dialog>
     </ForeverPanel>
   </AtlasSection>;

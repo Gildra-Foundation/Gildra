@@ -14,13 +14,13 @@ import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route } from "lucide-re
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
-import { MapViewport } from "./map/MapViewport";
+import { MapViewport } from "../shared/dungeons/foreverMap/MapViewport";
 import { pinMetrics, positionPins } from "./map/positionPins";
-import { mapCopy } from "./map/mapCopy";
+import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
 import type { Stop } from "./map/pullModel";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
-import styles from "./map/map.module.css";
+import styles from "../shared/dungeons/foreverMap/map.module.css";
 
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
