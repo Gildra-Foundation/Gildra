@@ -1,4 +1,7 @@
 "use client";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
+import r from "../shared/dungeons/run.module.css";
 import { useState, type ReactNode } from "react";
 import { AtlasGrid } from "@gildra/atlas-ui/AtlasGrid";
 import gates from "@/lib/data/wow/mythicEntrances";
@@ -54,7 +57,14 @@ export function SeasonCatalog({
   const shown = rows.filter(
     (x) =>
       (!area || area === x.gate.region.en) &&
-      [x.name, x.alias, x.slug, ...Object.values(x.gate.zone), ...Object.values(x.gate.region)]
+      [
+        x.name,
+        x.alias,
+        x.slug,
+        ...Object.values(x.gate.zone),
+        ...Object.values(x.gate.region),
+        ...Object.values(x.gate.continent.name),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()) &&
@@ -113,11 +123,72 @@ export function SeasonCatalog({
               <RunJournal id={bookKey(x.slug)} locale={locale} />
             </div>
           ))}
+        <SeasonMap entries={shown} locale={locale} />
         {!shown.length && <p role="status">{t("No matches", "Ничего не найдено")}</p>}
       </div>
       <AtlasGrid min={290} fit className={cardStyles.hubGrid}>
         {shown.map((x) => x.card)}
       </AtlasGrid>
     </>
+  );
+}
+
+function SeasonMap({ entries, locale }: { entries: Entry[]; locale: Language }) {
+  const t = translate(locale),
+    [selected, choose] = useState(2537),
+    [open, show] = useState(false);
+  const regions = new Map(entries.map((x) => [gates[x.slug].continent.map, gates[x.slug].continent]));
+  const area = regions.get(selected) ?? regions.values().next().value;
+  if (!area) return null;
+  const list = entries.filter((x) => gates[x.slug].continent.map === area.map);
+  return (
+    <details onToggle={(e) => show(e.currentTarget.open)}>
+      <summary>{t("Dungeon entrances", "Карта входов")}</summary>
+      <div className={s.bar}>
+        {Array.from(regions, ([k, v]) => (
+          <AtlasButton key={k} size="sm" aria-pressed={area.map === k} onClick={() => choose(k)}>
+            {v.name[locale]}
+          </AtlasButton>
+        ))}
+      </div>
+      {open && (
+        <div className={s.grid}>
+          <div
+            className={r.zone}
+            style={{
+              gridTemplateColumns: "repeat(4," + 25600 / area.width + "%)",
+              gridTemplateRows: "repeat(3," + 25600 / area.height + "%)",
+            }}
+          >
+            <ZoneTiles key={area.map} base={"/maps/tiles/" + t("", "ru/") + area.map + "/2"} ru={locale === "ru"} />
+            {list.map((x, i) => {
+              const a = gates[x.slug].continent;
+              return (
+                <a
+                  className={s.place}
+                  key={x.slug}
+                  href={x.href}
+                  title={x.name}
+                  aria-label={x.name}
+                  style={{ left: a.x * 100 + "%", top: a.y * 100 + "%" }}
+                >
+                  {i + 1}
+                </a>
+              );
+            })}
+          </div>
+          <div>
+            {list.map((x, i) => (
+              <div className={s.bar} key={x.slug}>
+                <a href={x.href}>
+                  {i + 1} · {x.name}
+                </a>
+                <SeasonEntrance {...x} locale={locale} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </details>
   );
 }
