@@ -366,3 +366,22 @@ test("channel duration is independent of the initial cast", () => {
   assert.deepEqual(channels.get(1283233), [0, 10000]);
   assert.deepEqual(channels.get(22919), [0, 3000]);
 });
+
+type Reading = { level: number; armor?: number; mana?: number };
+const statRecords: { npcId: number; armor: number | null; combatStats?: Reading[] }[] = Object.values(intel).flat();
+
+test("Forever armor measurements remain level-specific and separate from reference values", () => {
+  const measured = statRecords.filter(p => p.combatStats?.some(r => r.armor !== undefined));
+  assert.equal(measured.length, 141);
+  assert.equal(measured.filter(p => p.armor == null).length, 34);
+  assert.equal(measured.flatMap(p => p.combatStats ?? []).filter(r => r.armor !== undefined).length, 167);
+  for (const p of measured) {
+    const rows = p.combatStats ?? [];
+    assert.equal(new Set(rows.map(r => r.level)).size, rows.length);
+    assert.ok(rows.every(r => r.armor === undefined || r.armor > 0));
+  }
+  const imp = measured.find(p => p.npcId === 255247);
+  assert.deepEqual(imp?.combatStats?.map(r => [r.level, r.armor]), [[55, 1678], [56, 1707]]);
+  assert.equal(measured.find(p => p.npcId === 11058)?.combatStats?.[0].armor, 3622);
+  assert.ok(!measured.some(p => p.npcId === 9583));
+});

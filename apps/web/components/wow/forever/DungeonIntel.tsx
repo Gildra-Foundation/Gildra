@@ -12,7 +12,8 @@ import styles from "./intel.module.css";
 const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
 type Spell = { channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
-type Person = { observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type StatSample = { level: number; armor?: number };
+type Person = { combatStats?: StatSample[]; observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
@@ -28,7 +29,7 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
     !person.level && fields.level,
     !person.type && fields.type,
     !person.hp && !person.observedHealth && fields.hp,
-    person.armor == null && fields.armor,
+    person.armor == null && !person.combatStats?.some(row => row.armor !== undefined) && fields.armor,
     !person.skills.length && fields.skills,
   ].filter(Boolean);
   return <>
@@ -47,6 +48,18 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
   </>;
 }
 
+function CombatReadings({ rows, lang }: { rows: StatSample[]; lang: Lang }) {
+  const copy = dungeonText(lang === "ru");
+  return <div className={styles.readings} data-stat-version="1.60.1">
+    <small>{copy.logReadings} · <a href="https://www.curseforge.com/wow/addons/mob-armor-forever/files/10193936"
+      target="_blank" rel="noreferrer">ArmorDex ↗</a> · 1.60.1</small>
+    {rows.map(row => <div key={row.level} data-stat-level={row.level}>
+      <strong>{copy.levelPrefix}{row.level}</strong>
+      {row.armor !== undefined && <span data-armor={row.armor}>{copy.armor}{row.armor.toLocaleString(lang)}</span>}
+    </div>)}
+  </div>;
+}
+
 export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
   const people = useContext(Intel)[name];
   const ru = lang === "ru";
@@ -63,8 +76,9 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         p.level && (dungeonText(ru).levelPrefix) + p.level,
         p.hp && (p.observedHealth ? dungeonText(ru).referenceHealth + p.hp.replaceAll(",", ru ? " " : ",") : ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
         p.mana && (ru ? "Мана " + p.mana.replaceAll(",", " ") : "Mana " + p.mana),
-        p.armor != null && (dungeonText(ru).armor) + p.armor.toLocaleString(lang),
+        p.armor != null && (p.combatStats?.some(row => row.armor !== undefined) ? dungeonText(ru).referenceArmor : dungeonText(ru).armor) + p.armor.toLocaleString(lang),
       ].filter(Boolean).join(" · ")}</div>
+      {p.combatStats && <CombatReadings rows={p.combatStats} lang={lang} />}
       {p.observedHealth && <small className={styles.note} data-health-build={p.observedHealth.build}>
         {dungeonText(ru).loggedHealth} · {p.observedHealth.build}<br />
         {p.observedHealth.levels.map(({ level, hp }) =>
