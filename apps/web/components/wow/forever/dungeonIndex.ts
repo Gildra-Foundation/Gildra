@@ -7,6 +7,7 @@ import equipment from "./dungeonEquipment.json";
 import quests from "./dungeonEntry.json";
 import type { DungeonGuide } from "./dungeonGuides";
 import type { Stop } from "./map/pullModel";
+import { searchText } from "./foreverFilters";
 import { bossName } from "./encounterNames";
 import { instanceName } from "./instanceLocalization";
 
@@ -19,8 +20,9 @@ export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide,
   const hits: GuideHit[] = [];
   const seen = new Set<string>();
   function add(en: string, ru: string, anchor: string) {
-    if (!en || seen.has(en + anchor)) return;
-    seen.add(en + anchor);
+    const identity = searchText(en) + "#" + anchor;
+    if (!en || seen.has(identity)) return;
+    seen.add(identity);
     hits.push([lang === "ru" ? ru : en, en === ru ? "" : lang === "ru" ? en : ru, anchor]);
   }
   function addMembers(group: string, anchor: string) {
