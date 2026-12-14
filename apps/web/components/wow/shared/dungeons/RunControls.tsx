@@ -6,7 +6,7 @@ import { Check, Maximize2, Minimize2, RotateCcw, Route, Timer } from "lucide-rea
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { navigateDungeon } from "./navigateDungeon";
-import { useCollected, useRun } from "./useDungeonSave";
+import { useRun } from "./useDungeonSave";
 import styles from "./run.module.css";
 
 export function StartRun({ slug, ru, floors }: { floors: number[]; slug: string; ru: boolean }) {
@@ -39,13 +39,11 @@ function Elapsed({ start, end }: { start: number; end?: number }) {
   return <span><Timer size={15} /> {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>;
 }
 
-type Props = { groupLabel?: string; clearLabel?: string; visible: number[]; title: string; bosses: number; loot: { id: number; name: string }[]; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
-export function RunControls({ groupLabel, clearLabel, visible, title, bosses, loot, slug, ru, total, index, next, expanded, expand }: Props) {
+type Props = { groupLabel?: string; clearLabel?: string; visible: number[]; title: string; bosses: number; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
+export function RunControls({ groupLabel, clearLabel, visible, title, bosses, slug, ru, total, index, next, expanded, expand }: Props) {
   const [run, save] = useRun(slug);
   const history = historyOf(run);
   const summary = useRef<HTMLDialogElement>(null);
-  const [collected] = useCollected(slug);
-  const earned = loot.filter(item => collected.includes(item.id));
   const done = run.done.filter(i => i >= 0 && i < total);
   const marked = done.includes(index);
   function toggle() {
@@ -68,8 +66,6 @@ export function RunControls({ groupLabel, clearLabel, visible, title, bosses, lo
         {!!history.length && <small>{dungeonText(ru).personalBest} · {duration(bestTime(history))}</small>}
         <strong>{groupLabel ?? dungeonText(ru).pulls} · {total}　{dungeonText(ru).bossEncounters} · {bosses}</strong>
         {run.started && run.finished && <Elapsed start={run.started} end={run.finished} />}
-        <p>{dungeonText(ru).inYourDungeonCollection} · {earned.length} / {loot.length}</p>
-        {!!earned.length && <ul>{earned.map(item => <li key={item.id}>{item.name}</li>)}</ul>}
         <AtlasButton onClick={() => summary.current?.close()}>{dungeonText(ru).close}</AtlasButton>
       </div>
     </dialog>

@@ -3,12 +3,11 @@ import { dungeonText } from "./dungeonCopy";
 import { useState } from "react";
 import { Cloud } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { useCollected, useRun } from "./useDungeonSave";
+import { useRun } from "./useDungeonSave";
 import styles from "./run.module.css";
 
 export function DungeonSync({ slug, ru, total }: { slug: string; ru: boolean; total: number }) {
   const [run, saveRun] = useRun(slug);
-  const [collected, saveCollected] = useCollected(slug);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   async function transfer(upload: boolean) {
@@ -24,21 +23,19 @@ export function DungeonSync({ slug, ru, total }: { slug: string; ru: boolean; to
       const cloud = await response.json();
       if (!upload && !cloud.version) return setMessage(dungeonText(ru).noCloudCopyYet);
       if (cloud.version) {
-        const stats = (data: { run: typeof run; collected: number[] }) =>
-          data.run.done.length + "/" + total + (dungeonText(ru).pullsItems) + data.collected.length;
-        const prompt = (dungeonText(ru).device) + stats({ run, collected }) + "\n" +
+        const stats = (data: { run: typeof run }) => data.run.done.length + "/" + total;
+        const prompt = (dungeonText(ru).device) + stats({ run }) + "\n" +
           (dungeonText(ru).cloud) + stats(cloud) + "\n" +
           (upload ? (dungeonText(ru).replaceCloudCopy) : (dungeonText(ru).replaceLocalProgress));
         if (!window.confirm(prompt)) return;
       }
       if (upload) {
-        const result = await request({ run, collected, version: cloud.version });
+        const result = await request({ run, collected: cloud.collected ?? [], version: cloud.version });
         if (result.status === 409) return setMessage(dungeonText(ru).cloudCopyChangedCompareAgain);
         if (!result.ok) throw new Error();
       } else {
         if (cloud.run.done.some((i: number) => i >= total)) throw new Error();
         saveRun(cloud.run);
-        saveCollected(cloud.collected);
       }
       setMessage(upload ? (dungeonText(ru).copySaved) : (dungeonText(ru).progressRestored));
     } catch { setMessage(dungeonText(ru).syncFailedPleaseTryAgain); }

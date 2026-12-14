@@ -294,7 +294,6 @@ export default function MdtPullMap({
                 clearLabel={authored ? undefined : tr("Clear group", "Группа пройдена")}
                 title={name}
                 bosses={combatIntel.guide?.bosses.length ?? 0}
-                loot={combatIntel.guide?.loot.map((x) => ({ id: x.id, name: x.name[locale] })) ?? []}
                 slug={id}
                 ru={locale === "ru"}
                 total={pulls.length}
@@ -596,7 +595,7 @@ export default function MdtPullMap({
         />
       )}
       {combatIntel.guide && (
-        <SeasonLoot guide={combatIntel.guide} id={id} locale={locale} level={keyLevel} profile={profile} />
+        <SeasonLoot guide={combatIntel.guide} locale={locale} level={keyLevel} profile={profile} />
       )}
     </>
   );
