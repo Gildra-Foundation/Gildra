@@ -1,4 +1,4 @@
-import { startPoint } from "./encounterStarts";
+import { patrolSighting, startPoint } from "./encounterStarts";
 import combatPositions from "./combatPositions.json";
 import positions from "./matchedPositions.json";
 import threats from "../dungeonThreats.json";
@@ -35,6 +35,8 @@ export function encounterStart(slug: string, stop: Stop) {
 export function positionSource(slug: string, stop: Stop) {
   const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
   if (encounterStart(slug, stop)) return "encounterMarker";
+  const patrol = patrolSighting(slug, stop);
+  if (patrol && patrol.x === stop.x && patrol.y === stop.y) return "roamingMarker";
   if (combatPositions[slug as keyof typeof combatPositions]?.includes(key)) return "loggedMarker";
   if (positions[slug as keyof typeof positions]?.includes(key)) return "archivedMarker";
   return "approximateMarker";

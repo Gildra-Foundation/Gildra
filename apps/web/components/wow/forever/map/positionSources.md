@@ -348,3 +348,19 @@ The last column is the distance between the projected readings in percent of flo
 | excavation-site | Highland Horror | 26080800 | 260808 | 2998 | 71309 | -3782.1 | -1635.1 | 7.53 | 33.53 | 0.176 |
 | kroldok-stronghold | Handler Ashka | 48110004 | 259281 | 3039 | 70938 | -7247.87 | -4493.94 | 64.12 | 51.25 | 0.0 |
 | alcaz-prison | Blazeroar | 48150001 | 255702 | 2994 | 71139 | -8901.17 | 2971.5 | 68.47 | 72.86 | 0.014 |
+
+## Split encounter starts and roaming bosses
+
+dispersedStarts.json contains the other sixteen in-bounds openings for six
+bosses matched by map and NPC in [EG Link](https://github.com/JIVESCORP/eg-link-output-wowf/tree/main/data/wowf)
+(Efficient Games, CC BY 4.0). Same projection and sample format as encounterStarts.
+None qualifies as a majority-backed fixed location. For the two movers below,
+one recorded opening also falls within 3% of image height of a unique archived
+movement type 2 spawn on the same map. Use the actual observation for a
+patrol sighting, retaining the distant observation. No line between these
+points or direction of movement can be inferred.
+
+| NPC | Map | Archived spawn | Archive X/Y % | Opening X/Y % | Build | Event |
+| --- | --- | --- | --- | --- | --- | --- |
+| Witherfang 250483 | 2999 | 21300000 | 70.57 / 30.64 | 70.48 / 32.91 | 70790 | 3353 |
+| Shadetooth 260325 | 2998 | 26032500 | 26.01 / 40.09 | 26.23 / 38.77 | 71309 | 3481 |

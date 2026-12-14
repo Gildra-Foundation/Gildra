@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 246);
-    assert.deepEqual({ matched, unverified }, { matched: 322, unverified: 30 });
+    assert.deepEqual({ matched, unverified }, { matched: 324, unverified: 28 });
   }
 });
 
@@ -134,5 +134,33 @@ test("opening positions need a nearby majority from multiple builds and keep sha
     const depths = pullModel("blackrock-depths", dungeonGuides["blackrock-depths"], lang).stops;
     assert.equal(depths[1].units[0].name, "Lord Roccor");
     assert.equal(depths[3].units[0].name, "High Interrogator Gerstahn");
+  }
+});
+
+import dispersed from "../../components/wow/forever/map/dispersedStarts.json" with { type: "json" };
+import { openingSamples } from "../../components/wow/forever/map/encounterStarts.ts";
+
+test("split encounters keep every observation but only corroborated patrol sightings move pins", () => {
+  for (const lang of ["en", "ru"] as const) {
+    let count = 0;
+    for (const [slug, group] of Object.entries(dispersed)) {
+      const { stops } = pullModel(slug, dungeonGuides[slug], lang);
+      for (const [name, point] of Object.entries(group)) {
+        const stop = stops.find(s => s.units[0].name === name);
+        assert.ok(stop, name);
+        assert.equal(point.npc, intel[name as keyof typeof intel][0].npcId);
+        assert.deepEqual(openingSamples(slug, stop), point.samples, name);
+        assert.equal(openingSamples(slug, { ...stop, floor: 99 }), undefined);
+        count += point.samples.length;
+        if ("patrolReference" in point) {
+          const ref = point.patrolReference;
+          assert.equal(positionSource(slug, stop), "roamingMarker");
+          assert.ok(Math.hypot((stop.x - ref.x) * 1.5, stop.y - ref.y) <= 3);
+          assert.ok(point.samples.some(([, x, y]) => x === stop.x && y === stop.y));
+          assert.ok(point.samples.some(([, x, y]) => Math.hypot((stop.x - x) * 1.5, stop.y - y) > 3));
+        } else assert.equal(positionSource(slug, stop), "approximateMarker");
+      }
+    }
+    assert.equal(count, 16);
   }
 });
