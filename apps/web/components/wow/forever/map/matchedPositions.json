@@ -266,7 +266,8 @@
     "1:35.05:64.05:Relic Guardian"
   ],
   "hall-of-thanes": [
-    "1:50.9:36:Lesser Stone Golem"
+    "1:50.9:36:Lesser Stone Golem",
+    "1:72.6:49.12:Magmatus"
   ],
   "kroldok-stronghold": [
     "1:29.25:71.45:Slavecrusher Grox",
@@ -280,7 +281,8 @@
   "shapers-terrace": [
     "1:42:68.39:Venomridge",
     "1:62.95:72.12:Thunderhoof",
-    "1:84.63:60.48:Direhorn Matriarch"
+    "1:84.63:60.48:Direhorn Matriarch",
+    "1:16.41:69.41:Cinder"
   ],
   "the-drowned-city": [
     "1:70.86:55.29:Zul’Alai",
