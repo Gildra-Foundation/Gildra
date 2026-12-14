@@ -20,7 +20,7 @@ import { ForeverPanel, foreverIconFrame, foreverPanelStyles } from "./shared/For
 import { ForeverEmpty } from "./shared/ForeverStates";
 import { instanceDetailCopy } from "./instanceDetailCopy";
 import { instanceName } from "./instanceLocalization";
-import { matchesSearch } from "./foreverFilters";
+import { matchesLoot } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
 export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; external?: boolean;
   dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { source?: string; member?: Record<Lang, string>; percent: number; href: string; rare?: boolean; seen?: number; trials?: number } };
@@ -62,7 +62,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const reset = () => updateGuide({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
     lootFrom: "", lootSearch: "", lootSlot: "", showDrops: "" });
   const rows = items.filter(row =>
-    matchesGear(row.id, gear) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
+    matchesGear(row.id, gear) && matchesLoot(query, row) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
