@@ -129,7 +129,7 @@ export function navigationPicks(): NavigationPicks {
   const foreverRaidDoors: NavigationPickGroup = {
     kind: "art",
     title: { en: "Level 60 raids", ru: "Рейды 60-го уровня" },
-    picks: foreverRaids.map(raid => ({ href: `/wow/forever/raids#${raid.id}`, label: { en: raid.name, ru: instanceName(raid.name, "ru") }, image: instanceArt(raid.id)?.src })),
+    picks: foreverRaids.map(raid => ({ href: `/wow/forever/raids/${raid.id}`, label: { en: raid.name, ru: instanceName(raid.name, "ru") }, image: instanceArt(raid.id)?.src })),
   };
   return {
     classes, mythic: dungeons, raids, meta: tierLists, tools: professions, library: collections,
