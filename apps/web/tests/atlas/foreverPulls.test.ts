@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 243);
-    assert.deepEqual({ matched, unverified }, { matched: 313, unverified: 39 });
+    assert.deepEqual({ matched, unverified }, { matched: 319, unverified: 33 });
   }
 });
 
@@ -115,14 +115,19 @@ test("opening positions need a nearby majority from multiple builds and keep sha
       const stop = stops.find(s => s.units[0].name === name);
       assert.ok(stop);
       assert.equal(positionSource(slug, stop), "encounterMarker");
-      assert.equal(point.npc, intel[name as keyof typeof intel][0].npcId);
+      if ("npc" in point) assert.equal(point.npc, intel[name as keyof typeof intel][0].npcId);
+      else {
+        assert.ok(point.samples.every(sample => sample[5] === point.encounter));
+        const events: Record<number, string> = { 230: "Ring of Law", 478: "Balnazzar", 2805: "Kirtonos", 3478: "Deathless Guardians", 3583: "Avatar of Hakkar" };
+        assert.equal(events[point.encounter], name);
+      }
       const near = point.samples.filter(([, x, y]) => Math.hypot((stop.x - x) * 1.5, stop.y - y) <= 3);
       assert.ok(near.length > point.samples.length / 2);
       assert.ok(new Set(near.map(r => r[0])).size >= 2);
       total++;
     }
   }
-  assert.equal(total, 24);
+  assert.equal(total, 30);
   for (const lang of ["en", "ru"] as const) {
     const alcaz = pullModel("alcaz-prison", dungeonGuides["alcaz-prison"], lang).stops;
     assert.ok(alcaz[0].y > 65 && alcaz[1].y > 65 && alcaz[5].y < 20);

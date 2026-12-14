@@ -28,7 +28,7 @@ export function encounterStart(slug: string, stop: Stop) {
   const point = startPoint(slug, stop);
   if (!point || point.x !== stop.x || point.y !== stop.y) return;
   const near = point.samples.filter(([, x, y]) => Math.hypot((x - point.x) * 1.5, y - point.y) <= 3);
-  return { nearby: near.length, total: point.samples.length };
+  return { event: "encounter" in point, nearby: near.length, total: point.samples.length };
 }
 
 // A moved pin or a different lead NPC needs a new check.
