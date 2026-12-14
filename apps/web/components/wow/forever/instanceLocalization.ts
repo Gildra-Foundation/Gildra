@@ -61,7 +61,8 @@ const names: Record<string, string> = {
   "Miner Johnson": "Шахтер Джонсон", // 3586
 };
 export function instanceName(name: string, lang: Lang): string {
-  if (lang !== "ru") return name;
+  // Keep the legacy guide and loot key stable. NPC 6243 is Gelihast in the client.
+  if (lang !== "ru") return name === "Geilhast" ? "Gelihast" : name;
   const count = name.match(/^\d+ × /)?.[0] ?? "";
   return count + name.slice(count.length).split(" · ").map(part => {
     const key = part.replace(/['‘]/g, "’");
