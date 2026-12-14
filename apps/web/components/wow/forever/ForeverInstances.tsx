@@ -1,11 +1,11 @@
 import { dungeonGuides } from "./dungeonGuides";
 import { hallBosses, hallTrash } from "./hallOfThanes";
 import { pullModel } from "./map/pullModel";
-import { RaidCards } from "./raids/RaidCards";
+import { RaidCatalog } from "./raids/RaidCatalog";
 import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverFrame } from "./ForeverFrame";
-import { ForeverArtCard, ForeverArtGrid, ForeverHero, ForeverPanel, foreverPanelStyles } from "./shared";
+import { ForeverArtCard, ForeverArtGrid, ForeverHero } from "./shared";
 import { instanceCopy, playerCount } from "./instanceCopy";
 import { foreverRaids, newDungeons } from "./instanceData";
 import { ForeverDungeonCatalog } from "./ForeverDungeonCatalog";
@@ -16,24 +16,15 @@ import styles from "./foreverInstances.module.css";
 
 export function ForeverInstances({ lang, kind }: { lang: Lang; kind: "raids" | "dungeons" }) {
   const t = instanceCopy[lang];
-  const dungeons = kind === "raids" ? [] : allDungeons.map(dungeon => {
+  if (kind === "raids") return <RaidCatalog lang={lang} />;
+  const dungeons = allDungeons.map(dungeon => {
     const guide = dungeon.slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash } : dungeonGuides[dungeon.slug];
     return { ...dungeonFacts(dungeon, lang), total: pullModel(dungeon.slug, guide, lang).stops.length };
   });
-  const raids = kind === "raids";
   return <ForeverFrame lang={lang} page={kind}>
-    <ForeverHero lang={lang} trail={[{ label: t[kind] }]} title={t[kind]} lede={raids ? t.raidLede : t.dungeonLede}
-      stats={raids
-        ? [{ value: foreverRaids.length, label: t.raids }, { value: foreverRaids.reduce((sum, raid) => sum + raid.bosses, 0), label: t.bosses }, { value: 60, label: t.level }]
-        : [{ value: dungeons.length, label: t.dungeons }, { value: dungeons.reduce((sum, dungeon) => sum + dungeon.bosses, 0), label: t.bosses }, { value: `${dungeons[0].min}–60`, label: t.level }]} />
-    {raids ? <>
-      <AtlasSection>
-        <RaidCards lang={lang} />
-      </AtlasSection>
-      <AtlasSection title={t.amulet}>
-        <ForeverPanel><p className={foreverPanelStyles.text}>{t.amuletText}</p></ForeverPanel>
-      </AtlasSection>
-    </> : <AtlasSection><ForeverDungeonCatalog lang={lang} dungeons={dungeons} /></AtlasSection>}
+    <ForeverHero lang={lang} trail={[{ label: t[kind] }]} title={t[kind]} lede={t.dungeonLede}
+      stats={[{ value: dungeons.length, label: t.dungeons }, { value: dungeons.reduce((sum, dungeon) => sum + dungeon.bosses, 0), label: t.bosses }, { value: `${dungeons[0].min}–60`, label: t.level }]} />
+    <AtlasSection><ForeverDungeonCatalog lang={lang} dungeons={dungeons} /></AtlasSection>
   </ForeverFrame>;
 }
 

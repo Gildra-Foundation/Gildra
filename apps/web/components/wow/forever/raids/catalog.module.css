@@ -1,0 +1,53 @@
+/* atlas:strict */
+/* Keep the harbor above the cards. The lower edge fades into the frame as the scene scrolls. */
+.catalog img[src*="teldrassil-harbor"] {
+  translate: 0 -12%;
+  mask-image: linear-gradient(var(--atlas-bg) 74%, transparent 100%);
+}
+.catalog > :is(header, div) h1 { text-shadow: var(--atlas-text-shadow-art); }
+.tools { display: grid; width: min(100%, 450px); min-width: 0; gap: var(--atlas-space-6); }
+.finder { min-width: 0; }
+.finder input { background: color-mix(in srgb, var(--atlas-bg) 82%, transparent); }
+.results { margin-top: var(--atlas-space-2); padding: var(--atlas-space-3); background: var(--atlas-bg); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); }
+.results > div { max-height: 46dvh; overflow-y: auto; margin-bottom: var(--atlas-space-2); }
+.results a, .portraits a {
+  display: flex; align-items: center; gap: var(--atlas-space-2); min-width: 0;
+  padding: var(--atlas-space-2); color: var(--atlas-text-strong); font-weight: 600;
+  font-size: var(--atlas-text-small); border-radius: var(--atlas-radius-control); overflow-wrap: anywhere;
+}
+.results a > img, .portraits img { object-fit: contain; flex: none; }
+.results a > svg, .portraits svg { width: 44px; flex: none; color: var(--atlas-text-muted); }
+.results small { display: block; color: var(--atlas-text-muted); font-weight: 400; }
+.results button { margin-inline-end: var(--atlas-space-2); }
+.door { flex-direction: column; gap: var(--atlas-space-2); }
+.door .shortcuts {
+  display: flex; flex: none; justify-content: space-evenly; flex-wrap: wrap;
+  background: color-mix(in srgb, var(--atlas-bg) 76%, transparent); border-radius: var(--atlas-radius);
+}
+.shortcuts a { display: inline-flex; gap: var(--atlas-space-1); align-items: center; justify-content: center; flex: 1; min-height: 44px; padding-inline: var(--atlas-space-1); color: var(--atlas-text); font-size: var(--atlas-text-meta); font-weight: 600; }
+.shortcuts svg { width: 16px; height: 16px; color: var(--atlas-accent-strong); }
+.choices, .portraits { display: flex; gap: var(--atlas-space-2); flex-wrap: wrap; }
+.choices { margin-bottom: var(--atlas-space-5); }
+.choices button[aria-pressed=true], .catalog :is(.results,.shortcuts,.portraits) a:is(:hover,:focus-visible) {
+  background: var(--atlas-accent-wash-strong); color: var(--atlas-accent-strong); border-color: var(--atlas-accent);
+}
+.prepare { display: grid; gap: var(--atlas-space-6); grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+.prepare h3 { margin: 0 0 var(--atlas-space-2); color: var(--atlas-accent-strong); font: 700 var(--atlas-text-h3)/var(--atlas-leading-snug) var(--atlas-font-display); }
+.prepare p { margin: 0 0 var(--atlas-space-4); line-height: var(--atlas-leading-body); }
+.portraits { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); }
+.portraits a { background: var(--atlas-glass-fill); font-size: var(--atlas-text-meta); }
+.portraits img, .portraits svg { width: 40px; height: 40px; }
+@media (min-width: 901px) { .catalog header:has(.tools) { min-height: clamp(340px, 42lvh, 510px); align-content: center; } }
+@media (max-width: 900px) { .prepare { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 600px) {
+  .catalog img[src*="teldrassil-harbor"] { object-position: 70% center; translate: 0 -15%; }
+  .tools { gap: var(--atlas-space-4); }
+  .choices button { flex: 1 1 100%; }
+  .portraits { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .portraits a { flex-direction: column; text-align: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .catalog :is(.shortcuts,.results,.portraits) a {
+    transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast);
+  }
+}
