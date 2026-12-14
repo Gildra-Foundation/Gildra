@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Map } from "lucide-react";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { p, type Lang } from "@/lib/i18n-paths";
-import { positionPins } from "./map/positionPins";
+import { positionPins } from "../shared/dungeons/foreverMap/positionPins";
 import type { DungeonCardFacts } from "./instanceFacts";
 import { EntranceMap } from "./EntranceMap";
 import positions from "./dungeonWorld.json";

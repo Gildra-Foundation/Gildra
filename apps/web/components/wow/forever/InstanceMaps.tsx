@@ -15,7 +15,7 @@ import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
 import { MapViewport } from "../shared/dungeons/foreverMap/MapViewport";
-import { pinMetrics, positionPins } from "./map/positionPins";
+import { pinMetrics, positionPins } from "../shared/dungeons/foreverMap/positionPins";
 import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
 import type { Stop } from "./map/pullModel";
