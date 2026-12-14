@@ -415,6 +415,7 @@ test("Forever mana readings distinguish no mana, missing observations and positi
 });
 
 type CensusRecord = {
+  skills: { id: number; damageSample?: { min: number; max: number; avg: number; hits: number } }[];
   npcId: number;
   armor: number | null;
   observedHealth?: { levels: { level: number }[] };
@@ -425,9 +426,9 @@ const censusUnits: CensusRecord[] = Object.values(intel).flat();
 
 test("WoWCensus armor samples fill uncovered levels only and require matching health logs", () => {
   const measured = censusUnits.filter(p => p.census?.levels?.length);
-  assert.equal(measured.length, 37);
-  assert.equal(measured.filter(p => p.armor == null && !p.combatStats?.some(r => r.armor)).length, 19);
-  assert.equal(measured.flatMap(p => p.census?.levels ?? []).length, 47);
+  assert.equal(measured.length, 38);
+  assert.equal(measured.filter(p => p.armor == null && !p.combatStats?.some(r => r.armor)).length, 20);
+  assert.equal(measured.flatMap(p => p.census?.levels ?? []).length, 48);
   for (const p of measured) {
     for (const row of p.census!.levels!) {
       assert.ok(row.armor > 0 && row.measurements > 0);
@@ -436,12 +437,13 @@ test("WoWCensus armor samples fill uncovered levels only and require matching he
     }
   }
   assert.deepEqual(measured.find(p => p.npcId === 261306)?.census?.levels, [{ level: 16, armor: 584, measurements: 151 }]);
+  assert.deepEqual(measured.find(p => p.npcId === 261316)?.census?.levels, [{ level: 16, armor: 721, measurements: 162 }]);
   assert.ok(!measured.some(p => p.npcId === 246683));
 });
 
 test("Melee ranges describe recorded hits and stay separate from spell casts", () => {
   const measured = censusUnits.filter(p => p.census?.melee);
-  assert.equal(measured.length, 43);
+  assert.equal(measured.length, 44);
   for (const p of measured) {
     const { min, max, avg, hits } = p.census!.melee!;
     assert.ok(min >= 0 && min <= avg && avg <= max && hits > 0);
@@ -470,4 +472,24 @@ test("Creature levels show observations without interpolating or overwriting ref
   assert.deepEqual(conflictingLevels({ level: "33", tooltipLevel: "33–41" }), []);
   assert.deepEqual(conflictingLevels(intel.Roogug[0]), [30]);
   assert.equal(Object.values(intel).flat().filter(p => conflictingLevels(p)).length, 20);
+});
+
+test("WoWCensus damage samples belong to the exact NPC and spell, independent of successful casts", () => {
+  const measured = censusUnits.filter(p => p.skills.some(s => s.damageSample));
+  assert.equal(measured.length, 31);
+  const pairs = new Set<string>();
+  for (const p of measured) {
+    assert.ok(p.census?.slug);
+    for (const s of p.skills) {
+      if (!s.damageSample) continue;
+      const { min, max, avg, hits } = s.damageSample;
+      assert.ok(min > 0 && min <= avg && avg <= max && hits > 0 && Number.isInteger(hits));
+      if (hits === 1) assert.equal(min, max);
+      pairs.add(p.npcId + ":" + s.id);
+    }
+  }
+  assert.equal(pairs.size, 42);
+  const boss = measured.find(p => p.npcId === 261316);
+  assert.deepEqual(boss?.skills.find(s => s.id === 11970)?.damageSample, { min: 86, max: 105, avg: 98.2, hits: 25 });
+  assert.deepEqual(boss?.skills.find(s => s.id === 1293228)?.damageSample, { min: 17, max: 90, avg: 27.3, hits: 21 });
 });
