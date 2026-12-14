@@ -12,7 +12,7 @@ import { InstanceLootTable, type LootItem } from "./InstanceLootTable";
 const supplement = rawSupplement as Record<string, { loot: LootItem[]; source: string }>;
 type Match = Pick<LootItem, "boss" | "id" | "specs" | "bis"> & { dropper?: Record<Lang,string>; npcId?: number | null; encounterId?: number };
 const matches: Record<string, Match[]> = equipment;
-const supplemental: Record<string, Record<string,{ percent: number; url: string }>> = extraRates;
+const supplemental: Record<string, Record<string,{ percent: number; url: string; source?: string; seen?: number; trials?: number }>> = extraRates;
 export const hasInstanceLoot = (slug: string) => Boolean(supplement[slug]?.loot.length);
 
 function dungeonDrops(slug: string): LootItem[] {
@@ -24,7 +24,8 @@ function dungeonDrops(slug: string): LootItem[] {
       ? frequency(foreverDropRates([{ slot: String(raw.slot), item: raw, sources: [src] }]), src, raw) : undefined;
     const extra = supplemental[slug]?.[raw.boss + "/" + raw.id];
     return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href } :
-      extra && { percent: extra.percent, href: "https://azeroth.wiki/forever/creatures/" + extra.url },
+      extra && { percent: extra.percent, href: "https://azeroth.wiki/forever/" + (extra.source ?? "creatures") + "/" + extra.url,
+        seen: extra.seen, trials: extra.trials },
       name: { ...raw.name, ru: itemNames[String(raw.id) as keyof typeof itemNames] ?? raw.name.ru } };
   });
 }
