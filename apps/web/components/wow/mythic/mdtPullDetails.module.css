@@ -39,7 +39,6 @@
 .enemyIdentity { display: flex; align-items: center; gap: var(--atlas-space-3); min-width: 0; }
 .portrait, .portraitFallback { width: 48px; height: 48px; flex-shrink: 0; border-radius: var(--atlas-radius); border: 1px solid var(--atlas-line); background: var(--atlas-surface-raised); object-fit: contain; }
 .portraitFallback { display: grid; place-items: center; color: var(--atlas-text-muted); }
-.entitySource { display: block; width: fit-content; font-size: var(--atlas-text-meta); }
 .eventNote { flex-basis: 100%; color: var(--atlas-text-muted); }
 .abilityIdentity { display: flex; align-items: center; gap: var(--atlas-space-3); min-width: 0; }
 .spellIcon { flex-shrink: 0; border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); }

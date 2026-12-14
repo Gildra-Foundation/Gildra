@@ -5,7 +5,7 @@ import { getMythicSourceReview } from "@/lib/data/wow/mythicReviews.server";
 import { pullMapModel } from "./pullMapModel";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
-import { mythicHubThemes, mythicHubMaterialCopy } from "./hub/mythicHubThemes";
+import { mythicHubThemes } from "./hub/mythicHubThemes";
 import { PaintedCard } from "./PaintedCard";
 import { dungeonLocationEn, mythicAtlasCopy } from "./mythicAtlasCopy";
 import { formatHubTimer } from "./mythicHubTimers";
@@ -66,7 +66,6 @@ export function DungeonCardGrid({
             description={mythicHubThemes[slug].description[locale]}
             action={copy.open}
             actionLabel={name}
-            source={{ href: dungeon.guideUrl, label: mythicHubMaterialCopy[locale].source }}
             cardData={{ "data-hub-dungeon-card": slug }}
           />
         );

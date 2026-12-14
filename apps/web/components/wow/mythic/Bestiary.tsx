@@ -64,11 +64,7 @@ export function Bestiary({ guide, enemies, pulls, locale, label, role, go }: Pro
             fallback={<b>{name[0]}</b>}
           />
           <div>
-            <strong>
-              <a href={e.url} target="_blank" rel="noreferrer">
-                {name}
-              </a>
-            </strong>
+            <strong>{name}</strong>
             {stats && (
               <small>
                 {stats.level > 0 && t("Level ", "Уровень ") + stats.level}{" "}
@@ -125,9 +121,7 @@ export function Bestiary({ guide, enemies, pulls, locale, label, role, go }: Pro
                   fallback={<span>✦</span>}
                 />
                 <div>
-                  <a href={a.url} target="_blank" rel="noreferrer">
-                    {a.name[locale]}
-                  </a>
+                  <strong>{a.name[locale]}</strong>
                   <small>
                     {copy[a.role]} · {copy.action[actions[a.action]]}{" "}
                     {guide.spells[a.spellId]?.[locale] && " · " + guide.spells[a.spellId][locale]}
