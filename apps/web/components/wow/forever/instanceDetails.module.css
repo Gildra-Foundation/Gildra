@@ -19,7 +19,6 @@
   .loot.loot tbody tr:last-child { border-bottom: 0; }
   .loot.loot tbody th { display: block; padding: 0; border: 0; }
   .loot.loot tbody td { display: inline; padding: 0; border: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); text-align: start; }
-  .loot.loot tbody td:first-of-type { margin-inline-start: calc(40px + var(--atlas-space-3)); }
   .loot.loot tbody td + td::before { content: " · "; }
   .levelLabel { display: inline; }
 }
@@ -40,4 +39,24 @@
 @media (min-width: 761px) {
   .unavailable { display: inline-block; max-width: 17ch; }
   .unavailable > span { display: none; }
+}
+
+/* The shared link has an inline-flex touch target. Let the sample wrap separately. */
+.loot.loot .rate {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  gap: var(--atlas-space-1) var(--atlas-space-2);
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 760px) {
+  .loot.loot tbody td:first-of-type {
+    display: block;
+    margin-inline-start: 0;
+  }
+  .loot.loot tbody td:nth-of-type(2)::before { content: none; }
+  .loot.loot tbody tr { padding-inline-start: calc(40px + var(--atlas-space-3)); }
+  .loot.loot tbody th { margin-inline-start: calc(-40px - var(--atlas-space-3)); }
 }
