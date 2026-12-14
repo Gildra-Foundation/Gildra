@@ -12,6 +12,9 @@ import { raidCopy } from "./raidCopy";
 import type { RaidId } from "./raidInfo";
 import { routeCopy } from "./routeCopy";
 import { floors, stops, connections } from "./interiors";
+import { packs } from "./packs";
+import { instanceArt } from "../instanceArt";
+import { DungeonModel } from "../../shared/dungeons/DungeonModel";
 import { approaches } from "./approaches";
 import s from "./interior.module.css";
 
@@ -84,6 +87,22 @@ export function RaidInterior({ slug, index, lang, select }: {
           <h4>{step < 0 ? c.access : c.where}</h4><p>{notes[0]}</p>
           <h4>{step < 0 ? c.before : c.pull}</h4><p>{notes[1]}</p>
           {jump}
+        </div>
+      </div>
+      <div className={s.packs}>
+        <h3>{c.packs}</h3>
+        <div>
+          {packs[slug].map(pack => {
+            const [name, pull, priority] = pack[lang];
+            return <details key={pack.en[0]}>
+              <summary>{name}</summary>
+              <p><strong>{c.pull}</strong> {pull}</p>
+              <p><strong>{c.priority}</strong> {priority}</p>
+              <div><DungeonModel name={pack.en[0]} label={name} lang={lang} portrait={instanceArt(slug)!.src}
+                classic={{ displays: pack.displays, reference: true }} />
+                <small>{raidCopy[lang].typeOnly}</small></div>
+            </details>;
+          })}
         </div>
       </div>
       <div className={s.credit}><a href="https://github.com/Checkov23/ForeverDungeonRoutes" rel="noreferrer" target="_blank">{c.source} · ForeverDungeonRoutes</a> · <a href={base+"source.zip"} download>{c.archive} · GPL v3+</a></div>

@@ -1,5 +1,6 @@
 export const routeCopy = {
   ru: {
+    packs: "Опасные группы по пути", priority: "Приоритеты",
     inside: "Карта и маршрут", floor: "Уровень карты", previous: "Назад", next: "Дальше", start: "Вход", gate: "Врата тюрьмы",
     path: "Показать путь", tactics: "К тактике", pull: "Как собрать пак", where: "Откуда заходить", before: "Перед пулом",
     tank: "Танки", heal: "Лекари", damage: "Бойцы", call: "Команда рейд-лидера", access: "Доступ", position: "Расстановка",
@@ -12,6 +13,7 @@ export const routeCopy = {
     roles: ["Подготовка и первый пул", "Танки", "Лекари", "Бойцы", "Главный риск"],
   },
   en: {
+    packs: "Dangerous packs along the way", priority: "Priorities",
     inside: "Map and route", floor: "Map floor", previous: "Previous", next: "Next", start: "Entrance", gate: "Prison gate",
     path: "Show path", tactics: "Fight guide", pull: "Pull plan", where: "Approach", before: "Before the pull",
     tank: "Tanks", heal: "Healers", damage: "Damage dealers", call: "Raid call", access: "Access", position: "Positioning",

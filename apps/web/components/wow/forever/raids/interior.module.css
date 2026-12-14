@@ -28,3 +28,15 @@
 .scroll .plan { min-width: 1024px; }
 @media (max-width: 960px) { .layout { grid-template-columns: minmax(0,1fr); gap: var(--atlas-space-4); } }
 @container (max-width: 460px) { .plan .exit { display: none; } }
+
+.packs { margin-block: var(--atlas-space-5); line-height: var(--atlas-leading-body); }
+.packs h3 { font: 700 var(--atlas-text-h3)/var(--atlas-leading-snug) var(--atlas-font-display); color: var(--atlas-accent-strong); margin-block: var(--atlas-space-3); }
+.packs > div { display: grid; align-items: start; gap: var(--atlas-space-2); }
+@media (min-width: 961px) { .packs > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.packs details { background: var(--atlas-dungeon-panel-base); padding-inline: var(--atlas-space-4); border-radius: var(--atlas-radius-control); }
+.packs summary { cursor: pointer; color: var(--atlas-accent-strong); padding-block: var(--atlas-space-3); font-weight: 700; }
+.packs summary:hover, .packs summary::marker, .packs strong { color: var(--metal); }
+.packs strong { display: block; }
+.packs p { margin: 0 0 var(--atlas-space-3); }
+.packs details > div { display: flex; align-items: center; gap: var(--atlas-space-3); padding-bottom: var(--atlas-space-4); }
+.packs small { color: var(--atlas-text-muted); }
