@@ -15,3 +15,9 @@
 .story { margin-bottom: var(--atlas-space-5); padding-inline-start: 14px; border-inline-start: 2px solid var(--metal); }
 .story summary { color: var(--metal); cursor: pointer; padding: 6px 0; }
 .story p { max-width: 76ch; margin-block: 4px; line-height: var(--atlas-leading-body); }
+.quest { margin-block: var(--atlas-space-2); overflow-wrap: anywhere; }
+.quest summary { color: var(--atlas-accent-strong); cursor: pointer; padding-block: 8px; }
+.quest[open] { padding: 0 12px 12px; border-inline-start: 2px solid var(--material-line); background: var(--atlas-accent-wash); }
+.quest small { color: var(--atlas-text-muted); }
+.quest ul { padding-inline-start: 18px; margin-block: var(--atlas-space-1); }
+.quest > div, .quest p { margin-block: var(--atlas-space-2); }
