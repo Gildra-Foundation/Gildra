@@ -262,7 +262,7 @@ export const dungeonLayouts: Record<string, Layout> = {
   "Blackmaw Behemoth": "clear",
   "Unbound Spirit": "distance",
   "Moontouched Wanderer": "distance",
-  "Ravasaur Hunters": "distance",
+  "Ravasaur Hunters": "pair",
   "Venomridge": "distance",
   "Direhorn Matriarch": "flank",
   "Cinder": "nova",

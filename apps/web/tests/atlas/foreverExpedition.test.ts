@@ -113,3 +113,20 @@ test("recorded cast timings belong to named encounters and use local icons", () 
     }
   }
 });
+
+test("Terrace panels keep their colors and the hunter encounter uses both named raptors", () => {
+  const guide = dungeonGuides["shapers-terrace"];
+  const hunters = intel["Ravasaur Hunters"];
+  assert.deepEqual(hunters.map(h => h.unit), ["Izha'Rel", "Tor'Rel"]);
+  assert.deepEqual(hunters.flatMap(h => h.skills.map(s => s.id)), [15089, 6136, 1287756, 1287747]);
+  assert.equal(intel.Nanaya[0].skills.length, 6);
+  for (const lang of ["en", "ru"] as const) {
+    const stops = pullModel("shapers-terrace", guide, lang).stops;
+    for (const [boss, color] of Object.entries({ Cinder: /red|красных/, Snowtalon: /blue|синих/, Bolt: /yellow|жёлтых/, Vitrix: /green|зелёных/ })) {
+      const stop = stops.find(s => s.units[0].name === boss);
+      assert.match(stop?.notes.join(" ") ?? "", new RegExp("15 (" + color.source + ")"));
+    }
+    const pair = stops.find(s => s.units[0].name === "Ravasaur Hunters");
+    assert.equal(pair?.units[0].skills.length, 4);
+  }
+});

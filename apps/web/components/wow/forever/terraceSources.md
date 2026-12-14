@@ -13,3 +13,7 @@ The [encounter guide](https://www.wowhead.com/forever/guide/the-shapers-terrace-
 | Vitrix | 272561 | 1312870, 1312869 |
 | Direhorn Matriarch | 262127 | 1287886, 1287872, 1287876 |
 | Nanaya | 261809 | 1290463, 1290464, 1291301, 1291176, 1291380, 1291167 |
+| Izha'Rel | 253218 | 15089, 6136 |
+| Tor'Rel | 261811 | 1287756, 1287747 |
+
+Encounter 3499 in [ForeverDungeonRoutes](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua) is the paired patrol. The name Ravasaur Hunters is the encounter key. The ordinary ravasaur hunter is a separate NPC. Health and mana use the historical [Forever Dungeons](https://foreverdungeons.com/dungeons/shapers-terrace/) baseline. Display 4442 remains a Classic raptor reference.
