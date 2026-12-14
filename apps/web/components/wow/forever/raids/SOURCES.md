@@ -75,3 +75,19 @@ These records include summons. They do not prove pack membership or spawn points
 [Blizzard raid changes, 10 December 2026](https://us.forums.blizzard.com/en/wow/t/wow-forever-raid-adjustments-%E2%80%93-december-10/2446356/1)
 cover thirteen encounters and two raid-wide sets of changes. Preserve log
 readings without applying modifiers a second time.
+
+## Prison spell previews, 14 December 2026
+
+[Barrow Deeps, Swing Timer](https://swingtimer.com/raids/barrow-deeps/)
+and Umbral Market's client notes for
+[Del’lynar](https://umbralmarket.com/forever/guides/barrow-deeps/dellynar-songwood),
+[Ravus and Darlissa](https://umbralmarket.com/forever/guides/barrow-deeps/ravus-and-darlissa)
+and [Sonya](https://umbralmarket.com/forever/guides/barrow-deeps/sonya-darkhallow)
+identify spell candidates. Cross-check spellPreview.json IDs with the Forever
+tooltip API (/forever/tooltip/spell/{id}, locales 0 and 7). The client has
+English placeholders in ruRU. Russian names are editorial. Icon filenames
+follow the client icon keys. For Arcane Orb use cast 1295752, not the
+instant payload 1295764. Subjects 1293030 and 1293031 count independently.
+The Warden spells do not establish which abilities Sonya actually casts.
+Keep recommendations conditional. No sequence, phases, positions or loot
+are established by spell descriptions. Exclude these from kill timelines.

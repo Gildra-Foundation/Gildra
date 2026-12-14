@@ -1,0 +1,209 @@
+{
+  "Del’lynar Songwood": {
+    "slug": "dellynar-songwood",
+    "skills": [
+      {
+        "id": 1295752,
+        "name": {
+          "en": "Arcane Orb",
+          "ru": "Чародейская сфера"
+        },
+        "icon": "/images/wow/forever/raids/spells/spell_mage_arcaneorb.jpg",
+        "effect": {
+          "en": "The orb starts with four charges. Each interception removes one, down to one, and exposes the interceptor to Arcane damage for 30 seconds. Remaining charges multiply the raid hit at the original target. The target also gains vulnerability.",
+          "ru": "У сферы четыре заряда. Каждое столкновение снимает один заряд до минимума в один и даёт уязвимость к тайной магии на 30 секунд. У исходной цели сфера бьёт весь рейд за каждый оставшийся заряд. Цель тоже получает уязвимость."
+        }
+      },
+      {
+        "id": 1295651,
+        "name": {
+          "en": "Runic Tempest",
+          "ru": "Руническая буря"
+        },
+        "icon": "/images/wow/forever/raids/spells/spell_mage_nethertempest.jpg",
+        "effect": {
+          "en": "The rune lasts 12 seconds and damages players within 5 yards of its bearer. Move away from allies until it expires.",
+          "ru": "Руна действует 12 секунд и наносит урон в радиусе 5 ярдов от носителя. Отойдите от союзников до окончания эффекта."
+        }
+      },
+      {
+        "id": 1297871,
+        "name": {
+          "en": "Astral Presence",
+          "ru": "Астральное присутствие"
+        },
+        "icon": "/images/wow/forever/raids/spells/spell_arcane_arcaneresilience.jpg",
+        "effect": {
+          "en": "The images are immune to damage. Keep your damage on the boss.",
+          "ru": "Копии невосприимчивы к урону. Продолжайте атаковать босса."
+        }
+      },
+      {
+        "id": 1297898,
+        "name": {
+          "en": "Inexorable Advance",
+          "ru": "Неумолимое наступление"
+        },
+        "icon": "/images/wow/forever/raids/spells/ability_mage_massinvisibility.jpg",
+        "effect": {
+          "en": "After the teleport, check the boss and each image. Blasts cover 10 yards around each of them. Move beyond that radius.",
+          "ru": "После телепортации найдите босса и все копии. Выйдите за радиус 10 ярдов от каждого из них, чтобы избежать взрывов."
+        }
+      },
+      {
+        "id": 1297904,
+        "name": {
+          "en": "Overflowing Mana",
+          "ru": "Избыток маны"
+        },
+        "icon": "/images/wow/forever/raids/spells/ability_mage_netherwindpresence.jpg",
+        "effect": {
+          "en": "The boss and images leave pools for 6 seconds. They tick every half second. Check your return path before closing in.",
+          "ru": "Босс и копии оставляют лужи на 6 секунд. Урон проходит каждые полсекунды. Перед возвращением в ближний бой проверьте путь."
+        }
+      },
+      {
+        "id": 1297966,
+        "name": {
+          "en": "Time Stop",
+          "ru": "Остановка времени"
+        },
+        "icon": "/images/wow/forever/raids/spells/spell_mage_altertime_active.jpg",
+        "effect": {
+          "en": "The tooltip describes a 12-second raid stun. Its timing and any way to avoid it remain unverified.",
+          "ru": "В описании указано оглушение всех игроков на 12 секунд. Время применения и способ избежать эффекта неизвестны."
+        }
+      },
+      {
+        "id": 1297971,
+        "name": {
+          "en": "Open Portal",
+          "ru": "Открытие портала"
+        },
+        "icon": "/images/wow/forever/raids/spells/spell_arcane_blast.jpg",
+        "effect": {
+          "en": "The cast lasts 5 seconds. The destination and whether players should enter are unknown.",
+          "ru": "Применение занимает 5 секунд. Куда ведёт портал и нужно ли входить, пока неизвестно."
+        }
+      }
+    ]
+  },
+  "Ravus and Darlissa": {
+    "slug": "ravus-and-darlissa",
+    "skills": [
+      {
+        "id": 1292375,
+        "name": {
+          "en": "Primal Attraction",
+          "ru": "Первобытное влечение"
+        },
+        "icon": "/images/wow/forever/raids/spells/inv_valentinescardtornleft.jpg",
+        "effect": {
+          "en": "Forced movement draws the affected player toward a demon. Reaching it triggers Love Crazed. Call out the player and destination.",
+          "ru": "Игрока принудительно ведёт к демону. При контакте срабатывает «Любовное безумие». Назовите игрока и демона, к которому он идёт."
+        }
+      },
+      {
+        "id": 1292369,
+        "name": {
+          "en": "Ravus Reverer",
+          "ru": "Почитатель Равуса"
+        },
+        "icon": "/images/wow/forever/raids/spells/ability_warlock_incubus.jpg",
+        "effect": {
+          "en": "This effect marks a follower of Ravus. Track followers separately for each demon.",
+          "ru": "Эффект отмечает почитателя Равуса. Считайте последователей каждого демона отдельно."
+        }
+      },
+      {
+        "id": 1293030,
+        "name": {
+          "en": "Subjects",
+          "ru": "Подданные Равуса"
+        },
+        "icon": "/images/wow/forever/raids/spells/achievement_character_human_female.jpg",
+        "effect": {
+          "en": "Each reverer empowers Ravus. Seven trigger his enrage. Call the count when it changes.",
+          "ru": "Каждый почитатель усиливает Равуса. При семи он впадает в ярость. Сообщайте об изменении счётчика."
+        }
+      },
+      {
+        "id": 1293031,
+        "name": {
+          "en": "Subjects",
+          "ru": "Подданные Дарлиссы"
+        },
+        "icon": "/images/wow/forever/raids/spells/achievement_character_human_male.jpg",
+        "effect": {
+          "en": "Darlissa gains power from her own devotees and enrages at seven. Her threshold is independent of Ravus.",
+          "ru": "Дарлиссу усиливают её собственные последователи. При семи она впадает в ярость. Почитатели Равуса в этот счёт не входят."
+        }
+      }
+    ]
+  },
+  "Sonya Darkhallow": {
+    "slug": "sonya-darkhallow",
+    "skills": [
+      {
+        "id": 1292396,
+        "name": {
+          "en": "Fan of Knives",
+          "ru": "Веер клинков"
+        },
+        "icon": "/images/wow/forever/raids/spells/ability_rogue_fanofknives.jpg",
+        "effect": {
+          "en": "The physical attack includes repeated damage every 3 seconds over 15 seconds. Keep checking health after the first hit.",
+          "ru": "Физическая атака наносит повторный урон каждые 3 секунды в течение 15 секунд. Следите за здоровьем и после первого попадания."
+        }
+      },
+      {
+        "id": 1292989,
+        "name": {
+          "en": "Enveloping Shadows",
+          "ru": "Окутывающие тени"
+        },
+        "icon": "/images/wow/forever/raids/spells/spell_shadow_auraofdarkness.jpg",
+        "effect": {
+          "en": "The Warden conceals her movement. Players take Shadow damage every second and may be targeted by ambushes.",
+          "ru": "Страж скрывает свои перемещения. Игроки получают урон от тёмной магии каждую секунду и могут стать целью внезапной атаки."
+        }
+      },
+      {
+        "id": 1293181,
+        "name": {
+          "en": "Shadowstep",
+          "ru": "Шаг сквозь тень"
+        },
+        "icon": "/images/wow/forever/raids/spells/ability_rogue_masterofsubtlety.jpg",
+        "effect": {
+          "en": "The Warden appears beside a player and directs a wave at that location. Leave space to move away from the target.",
+          "ru": "Страж появляется рядом с игроком и направляет волну к его позиции. Оставьте место, чтобы отойти от цели."
+        }
+      },
+      {
+        "id": 1305053,
+        "name": {
+          "en": "Shadow Barrage",
+          "ru": "Теневой залп"
+        },
+        "icon": "/images/wow/forever/raids/spells/spell_holy_circleofrenewal_shadow.jpg",
+        "effect": {
+          "en": "The cast takes 3 seconds and leaves shadow on the floor. Look for an open exit before the cast ends. Pool duration is unknown.",
+          "ru": "После трёхсекундного каста на полу остаётся область тьмы. До конца каста найдите свободный путь отхода. Длительность лужи неизвестна."
+        }
+      },
+      {
+        "id": 1305327,
+        "name": {
+          "en": "Shadow Pool",
+          "ru": "Лужа тьмы"
+        },
+        "icon": "/images/wow/forever/raids/spells/ability_racial_shadowmeld.jpg",
+        "effect": {
+          "en": "The pool deals Shadow damage every second. Move out without crossing the group.",
+          "ru": "Лужа наносит урон от тёмной магии каждую секунду. Выходите из неё в сторону от группы."
+        }
+      }
+    ]
+  }
+}
