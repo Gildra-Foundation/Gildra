@@ -1,4 +1,5 @@
 "use client";
+import { RaidObservations } from "./RaidObservations";
 import { positionPins } from "../../shared/dungeons/foreverMap/positionPins";
 import { MapViewport } from "../../shared/dungeons/foreverMap/MapViewport";
 import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
@@ -145,6 +146,7 @@ export function RaidInterior({ slug, index, lang, select }: {
           })}
         </div>
       </div>
+      <RaidObservations slug={slug} lang={lang} hash={location.split("#")[1]} />
       <div className={s.credit}><a href="https://github.com/Checkov23/ForeverDungeonRoutes" rel="noreferrer" target="_blank">{c.source} · ForeverDungeonRoutes</a> · <a href={base+"source.zip"} download>{c.archive} · GPL v3+</a></div>
       <dialog ref={dialog} onClose={() => expand(false)} className={s.modal} aria-label={c.inside}>
         <div className={s.bar}><strong>{label(index)}</strong><AtlasButton size="sm" aria-label={raidCopy[lang].close} onClick={() => dialog.current?.close()}><X /></AtlasButton></div>
