@@ -1,4 +1,5 @@
 "use client";
+import { RouteLines } from "./map/RouteLines";
 import { DungeonQuest } from "./DungeonQuest";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { DungeonSync } from "../shared/dungeons/DungeonSync";
@@ -117,12 +118,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           window.setTimeout(() => setCopied(false), 1600);
         } catch { window.prompt(t.share, link.href); }
       }}>{copied ? <Check /> : <Link2 />}</button></>}>
-      {showRoute && <svg aria-hidden="true" className={styles.path} viewBox={`0 0 ${map.width} ${map.height}`}>
-        {map.lines?.map((points, j) => <g key={j}>
-          <polyline points={points} vectorEffect="non-scaling-stroke" />
-          <polyline points={points} vectorEffect="non-scaling-stroke" />
-        </g>)}
-      </svg>}
+      {showRoute && <RouteLines map={map} patrol={active?.floor === i + 1 ? active.patrol : undefined} />}
       {active?.floor === i + 1 && <span className={styles.glowLayer} aria-hidden="true">
         <span className={styles.spot} style={{ left: active.x + "%", top: active.y + "%" }} />
       </span>}
@@ -169,6 +165,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
           <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
           <p><small>{hasPositionMatch(slug, active) ? dungeonCopy[lang].archivedMarker : dungeonCopy[lang].approximateMarker}</small></p>
+          {active.patrol && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
           {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map(unit => <section key={unit.label}>

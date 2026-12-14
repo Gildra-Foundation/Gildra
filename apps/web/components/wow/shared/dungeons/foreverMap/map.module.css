@@ -228,3 +228,12 @@
   }
 }
 .details h4 { flex-wrap: wrap; }
+
+.path [data-patrol] polyline + polyline {
+  stroke: var(--atlas-positive);
+  stroke-dasharray: none;
+}
+.patrolNote {
+  border-inline-start: 3px solid var(--atlas-positive);
+  padding-inline-start: var(--atlas-space-3);
+}
