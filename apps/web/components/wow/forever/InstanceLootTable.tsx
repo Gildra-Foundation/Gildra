@@ -1,4 +1,5 @@
 "use client";
+import { GuideValue } from "./shared/GuideValue";
 import { countsOnly, lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
 import { groupedSources, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
@@ -98,13 +99,15 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
-          <DropSource href={row.rate.href} className={styles.rate}>{lootFrequency(row.rate, lang)}
+          <DropSource href={row.rate.href} className={styles.rate}><GuideValue>{lootFrequency(row.rate, lang)}</GuideValue>
             {row.rate.member && <small className={styles.alias}>{row.rate.member[lang]}</small>}
             {row.rate.lootWindows && <small className={styles.alias}>
               AHledger · {dungeonText(ru).lootWindows} {row.rate.lootWindows.toLocaleString(lang)}
             </small>}
             {row.rate.trials && !countsOnly(row.rate) && <small className={styles.alias}>
-              {row.rate.seen !== undefined ? row.rate.seen + " / " : dungeonText(ru).killSample + " "}{row.rate.trials.toLocaleString(lang)}
+              {row.rate.seen !== undefined
+                ? <GuideValue>{row.rate.seen} / {row.rate.trials.toLocaleString(lang)}</GuideValue>
+                : <>{dungeonText(ru).killSample} {row.rate.trials.toLocaleString(lang)}</>}
             </small>}
             {row.rate.source && <small className={styles.alias}>{row.rate.source} · {dungeonText(ru).smallSample}</small>}
             {row.rate.rare && <small className={styles.alias}>{dungeonText(ru).rareKill}</small>}

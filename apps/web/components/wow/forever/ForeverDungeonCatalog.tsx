@@ -1,4 +1,5 @@
 "use client";
+import { GuideValue } from "./shared/GuideValue";
 import world from "./dungeonWorld.json";
 import { useState } from "react";
 import { RaidGearFields } from "./raids/RaidGearFields";
@@ -105,7 +106,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     <ForeverPanel>
       <div className={css.overview}>
         <div className={css.progress}>
-          <strong>{dungeonText(ru).dungeonsCleared} · {complete} / {pages.length}</strong>
+          <strong>{dungeonText(ru).dungeonsCleared} · <GuideValue>{complete} / {pages.length}</GuideValue></strong>
           <progress value={explored} max={total} aria-label={dungeonText(ru).pullsExplored} />
           <small>{dungeonText(ru).pullsExplored} · {explored} / {total}</small>
         </div>

@@ -1,3 +1,4 @@
+import { GuideValue } from "./shared/GuideValue";
 import type { Lang } from "@/lib/i18n-paths";
 import facts from "./questFacts.json";
 import { questCopy } from "./questCopy";
@@ -22,7 +23,7 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
     <summary>{quest[lang]}</summary>
     <small>{[c.level + " " + info.min, info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : ""].filter(Boolean).join(" · ")}</small>
     {info.givers.map((giver, i) => <p key={i}><strong>{c.start}</strong> · {giver[lang]}
-      {giver.coords && " (" + giver.coords.map(n => n.toLocaleString(lang)).join(" / ") + ")"}</p>)}
+      {giver.coords && <> <GuideValue>({giver.coords.map(n => n.toLocaleString(lang)).join(" / ")})</GuideValue></>}</p>)}
     {[false, true].map(choice => {
       const items = info.items.filter(i => i.choice === choice);
       if (!items.length) return null;
