@@ -29,7 +29,7 @@ for (const { slug } of allDungeons) {
       for (const value of [area.x, area.y, entry.x, entry.y]) assert.ok(+value >= 0 && +value <= 100);
       assert.ok(entry.intro[lang] && entry.quests.every(q => q[lang]));
       const { stops } = pullModel(slug, guide, lang);
-      guide.bosses.forEach((boss, i) => {
+      guide.bosses.forEach(boss => {
         const page = vignettes[boss.name as keyof typeof vignettes];
         assert.ok(page?.[lang], boss.name);
       });

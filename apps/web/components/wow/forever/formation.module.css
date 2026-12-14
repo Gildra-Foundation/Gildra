@@ -16,3 +16,8 @@
 .healer { color: var(--atlas-positive); }
 .dps { color: var(--atlas-text-strong); }
 .marked { color: var(--material-light); }
+@keyframes revealPlan { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .root[open] > svg { animation: revealPlan var(--atlas-duration) var(--atlas-ease); }
+  :global(html:not([data-motion="reduced"])) .root g { transition: transform var(--atlas-duration) var(--atlas-ease); }
+}
