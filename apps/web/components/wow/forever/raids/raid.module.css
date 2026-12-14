@@ -48,3 +48,11 @@
 .history { margin-top: var(--atlas-space-5); padding-top: var(--atlas-space-4); border-top: 1px solid var(--material-line); }
 .history.history p { margin: var(--atlas-space-2) 0 0; color: var(--atlas-text); line-height: var(--atlas-leading-body); }
 .roles .focus { border-inline-start: 2px solid var(--atlas-accent-strong); padding-inline-start: var(--atlas-space-3); background: var(--atlas-accent-wash); }
+.events { margin-block: var(--atlas-space-3); border-block: 1px solid var(--material-line); }
+.events summary { color: var(--atlas-accent-strong); cursor: pointer; padding-block: var(--atlas-space-3); }
+.events ol { list-style: none; padding: 0; }
+.events li { display: grid; grid-template-columns: minmax(5em,24%) 1fr; gap: var(--atlas-space-2); padding-block: var(--atlas-space-2); }
+.events strong { color: var(--material-light); font-variant-numeric: tabular-nums; }
+.events li > span { border-inline-start: 2px solid var(--material-line); padding-inline-start: var(--atlas-space-3); overflow-wrap: anywhere; color: var(--atlas-text-strong); }
+.events li span span, .events li small { display: block; color: var(--atlas-text-muted); }
+.events p, .events a { font-size: var(--atlas-text-meta); }
