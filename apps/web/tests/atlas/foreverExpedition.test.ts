@@ -297,3 +297,14 @@ test("successful casts stay with the logged NPC, variant and build", () => {
   assert.deepEqual(variants.map(s => s.id), [1280011, 1296130]);
   assert.deepEqual(intel.Plunder[0].skills.find(s => s.id === 22911)?.recorded, { build: "1.60.1.71139", count: 6 });
 });
+
+import spellIcons from "../../components/wow/forever/spellIcons.json" with { type: "json" };
+
+test("every distinct NPC spell ID has an available local icon", () => {
+  const ids = new Set(Object.values(intel).flat().flatMap(person => person.skills.map(s => s.id)));
+  assert.deepEqual(new Set(Object.keys(spellIcons).map(Number)), ids);
+  for (const icon of Object.values(spellIcons)) {
+    assert.match(icon, /^(?:icons|abilities)\/[a-z0-9_]+\.(?:jpg|webp)$/);
+    assert.ok(existsSync("public/images/wow/forever/" + icon), icon);
+  }
+});
