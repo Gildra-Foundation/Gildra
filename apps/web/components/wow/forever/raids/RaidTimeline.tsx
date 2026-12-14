@@ -5,6 +5,18 @@ import timeline from "./timeline.json";
 import { timelineCopy } from "./timelineCopy";
 import s from "./raid.module.css";
 
+type Spell = { id: number; cast: number; channel?: boolean; school?: string };
+
+function SpellFacts({ spell, lang }: { spell: Spell; lang: Lang }) {
+  const c = timelineCopy[lang];
+  const duration = spell.cast.toLocaleString(lang);
+  const label = spell.channel ? c.channel : c.cast;
+  return <small data-raid-spell={spell.id}>
+    {spell.cast ? label + " " + duration + " " + c.seconds : c.instant}
+    {spell.school && " · " + c.damage[spell.school as keyof typeof c.damage]}
+  </small>;
+}
+
 export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
   const block = timeline[boss as keyof typeof timeline];
   const ref = useRef<HTMLDetailsElement>(null);
@@ -24,6 +36,7 @@ export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
     <ol>{block.events.map((event, i) => <li id={`ability-${i + 1}`} aria-current={target === `ability-${i + 1}` ? "location" : undefined} key={i}>
       <strong>{event.at}</strong>
       <span>{event.name[lang]}{lang === "ru" && <small lang="en">{event.name.en}</small>}
+        {"spell" in event && event.spell && <SpellFacts spell={event.spell} lang={lang} />}
         <span>{event.action[lang]}</span>
       </span>
     </li>)}</ol>
