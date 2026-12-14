@@ -493,6 +493,16 @@
         "en": "Tor'Rel",
         "ru": "Тор'Рел"
       }
+    },
+    "Izha'Rel and Tor'Rel/280013": {
+      "npc": 261811,
+      "seen": 1,
+      "trials": 2,
+      "source": "Forever Scout",
+      "member": {
+        "en": "Tor'Rel",
+        "ru": "Тор'Рел"
+      }
     }
   },
   "excavation-site": {
@@ -531,6 +541,28 @@
       "seen": 1,
       "trials": 34,
       "source": "Forever Drop Tables"
+    }
+  },
+  "blackrock-depths": {
+    "The Seven/11921": {
+      "npc": 9035,
+      "seen": 1,
+      "trials": 2,
+      "source": "Forever Scout",
+      "member": {
+        "en": "Logged against Anger'rel. Chest odds unknown.",
+        "ru": "Запись по Гнев'релу. Шанс из сундука неизвестен."
+      }
+    },
+    "The Seven/11925": {
+      "npc": 9035,
+      "seen": 1,
+      "trials": 2,
+      "source": "Forever Scout",
+      "member": {
+        "en": "Logged against Anger'rel. Chest odds unknown.",
+        "ru": "Запись по Гнев'релу. Шанс из сундука неизвестен."
+      }
     }
   }
 }

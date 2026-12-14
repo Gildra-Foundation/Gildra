@@ -19,5 +19,6 @@ export function collectorSample(slug: string, boss: string, id: number) {
   return { percent: 100 * seen / trials, seen, trials, member, source,
     href: source === dropTables ? dropTablesSource
       : source === "ForeverDB Collector" ? "https://github.com/foreverfraddons/forever-db/tree/48544eccb2d7a6bf53ee398ab1ad35bcbcf28e18/combed"
+      : source === "Forever Scout" ? "https://guide.wow4ever.se/en/items/" + id
       : source === "Forever Twinking" ? "https://www.forevertwinking.com/items/" + id : "https://everlookdb.com/item/" + id };
 }
