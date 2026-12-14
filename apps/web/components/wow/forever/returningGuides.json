@@ -5064,6 +5064,14 @@
           "en": "Stop summons with control; prioritize this enemy.",
           "ru": "Останавливайте призыв контролем; убивайте этого врага первым."
         }
+      },
+      {
+        "name": "Bloodaxe Veteran",
+        "ability": "Pummel · Snap Kick",
+        "response": {
+          "en": "Pull the veteran back to cleared ground. Healers should stay beyond five yards to avoid Pummel and keep the tank healthy through the two-second stun.",
+          "ru": "Отведите ветерана на зачищенную площадку. Лекарю стоит держаться дальше 5 м, чтобы избежать «Зуботычины», и подлечить танка до двухсекундного оглушения."
+        }
       }
     ],
     "preparation": [

@@ -850,18 +850,18 @@
     },
     {
       "floor": 5,
-      "x": 36.91,
-      "y": 59.55,
+      "x": 39.4,
+      "y": 61,
       "enemies": [
-        "Spirestone Mystic"
+        "Bloodaxe Veteran"
       ]
     },
     {
       "floor": 6,
-      "x": 48.79,
-      "y": 58.66,
+      "x": 49.4,
+      "y": 61.13,
       "enemies": [
-        "Firebrand Invoker"
+        "Bloodaxe Veteran"
       ]
     }
   ],
