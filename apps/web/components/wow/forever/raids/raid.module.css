@@ -15,7 +15,7 @@
 .legend svg { width: 16px; }
 .dialog { margin: auto; padding: var(--atlas-space-3); background: var(--atlas-bg); border: 1px solid var(--metal); color: var(--atlas-text); max-width: 96vw; max-height: 94dvh; }
 .dialog::backdrop { background: var(--atlas-dungeon-soft-shadow); }
-.viewport { overflow: auto; margin-top: var(--atlas-space-2); }
+.viewport { overflow: auto; max-height: 78dvh; margin-top: var(--atlas-space-2); }
 .viewport .map { width: 1002px; }
 .strip { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 210px),1fr)); gap: var(--atlas-space-2); }
 .strip button { display: flex; gap: var(--atlas-space-2); align-items: center; padding: var(--atlas-space-2); min-height: 48px; color: var(--atlas-text); background: var(--atlas-dungeon-panel-base); border: 1px solid var(--material-line); border-radius: var(--atlas-radius); text-align: start; font: inherit; font-size: var(--atlas-text-meta); cursor: pointer; }
