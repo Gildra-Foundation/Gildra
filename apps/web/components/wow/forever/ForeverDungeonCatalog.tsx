@@ -99,6 +99,8 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     ?? rows.find(d => !d.history.length) ?? rows[0];
   const resume = next?.run.started && !next.run.finished;
   const target = next ? Array.from({ length: next.total }, (_, i) => i).find(i => !next.run.done.includes(i)) : undefined;
+  const upcoming = level && !query && !gearOnly && !favorites && !origin && !region && !progress
+    ? pages.filter(d => d.min > Number(level)).slice(0, 3) : [];
   return <div className={styles.catalog}>
     <ForeverPanel>
       <div className={css.overview}>
@@ -150,14 +152,31 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         </Link>)}</div>
         {limit < results.length && <AtlasButton size="sm" onClick={() => setLimit(limit + 12)}>{c.more}</AtlasButton>}
       </div>}
+      {!!upcoming.length && <div className={css.tools}>
+        <strong>{c.next}</strong>
+        {upcoming.map(d => <Link key={d.slug} href={p(lang, "/wow/forever/dungeons/" + d.slug)} prefetch={false}>{d.name} · {d.min}–{d.max}</Link>)}
+      </div>}
       <DungeonWorld rows={rows} lang={lang} />
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
     </ForeverPanel>
     {!!rows.length && <InstanceCardGrid>{rows.map(d => <li className={css.tile} key={d.slug}>
+      <div className={css.cover}>
       <button type="button" className={css.star} aria-pressed={stars.includes(d.slug)} onClick={() => toggleStar(d.slug)}
         aria-label={(dungeonText(ru).favorite) + d.name}><Star size={18} fill={stars.includes(d.slug) ? "currentColor" : "none"} /></button>
       <InstanceCard compact art={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)} title={d.name} alias={d.alias} location={d.location}
         tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
+      </div>
+      <nav className={css.jumps} aria-label={d.name}>
+        {Object.entries({map: c.map, bosses: t.bosses, loot: loot.loot}).map(([id,label]) =>
+          <Link key={id} href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#" + id} prefetch={false}>{label}</Link>)}
+      </nav>
+      <details className={css.preview}>
+        <summary>{c.preview} · {d.total}{d.time && " · ≈ " + d.time + " " + dungeonText(ru).minutesSuffix}</summary>
+        <ol>{d.route.map(([name, pull], i) => <li key={name}>
+          <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#encounter-" + (i + 1)} prefetch={false}>{name}</Link>
+          {!!pull && <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#pull-" + pull} prefetch={false}>{dungeonText(ru).pullLabel}{pull}</Link>}
+        </li>)}</ol>
+      </details>
     </li>)}</InstanceCardGrid>}
   </div>;
 }
