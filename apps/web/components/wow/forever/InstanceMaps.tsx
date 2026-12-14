@@ -165,8 +165,8 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           options={([ "all", "tank", "healer", "dps" ] as const).map(value => ({ value, label: c[value] }))} />}
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
           <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
-          <p><small>{dungeonCopy[lang][positionSource(slug, active)]}
-            {sample && <span data-start-samples={sample.total}> · {sample.nearby}/{sample.total}. {dungeonCopy[lang].mobileBoss}</span>}
+          <p><small>{sample?.event ? dungeonCopy[lang].eventMarker : dungeonCopy[lang][positionSource(slug, active)]}
+            {sample && <span data-start-samples={sample.total}> · {sample.nearby}/{sample.total}. {sample.event ? dungeonCopy[lang].eventSource : dungeonCopy[lang].mobileBoss}</span>}
           </small></p>
           {active.patrol && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}

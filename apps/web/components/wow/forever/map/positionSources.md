@@ -327,3 +327,10 @@ Retain route order and approach locations separately so revised boss positions d
 Alcaz Prison floor 1 also uses corrected approach anchors for Ca'zass and the Questioner from
 [ForeverDungeonRoutes](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua#L10).
 The video-based minimap route places the former at 33.89/68.81 and the latter at 24.61/14.49.
+
+For five encounters, use the event ID and map instead of the leading NPC.
+The logs omit boss IDs for Ring of Law (230), Balnazzar (478), Kirtonos (2805) and
+Deathless Guardians (3478). Avatar of Hakkar (3583) begins with the shade (8440),
+before the avatar (8443). These samples describe the encounter area only.
+For Atal'alarion (3582), the lower temple shares the horizontal projection of UI map 220.
+The resulting position lies inside the central pit on the lower floor.
