@@ -31,7 +31,12 @@ are not visible in these instances. For 280012 only Tor'Rel was observed.
 
 ### ForeverDB Collector
 
-For four additional pairs in Ruins of Lordaeron use [the December 14 recordings](https://github.com/foreverfraddons/forever-db/tree/48544eccb2d7a6bf53ee398ab1ad35bcbcf28e18/combed).
+For the four pairs in Ruins of Lordaeron and Druid of the Fang in Wailing Caverns use [the December 14 recordings](https://github.com/foreverfraddons/forever-db/tree/cfb0d81d9c94b7389cd2eb33f73ed75a15a286fd/combed).
 Sum loot["c:<npc>"].i[item] and loot["c:<npc>"].n across those recordings
 following tools/build.py merge_recordings. Keep them separate from Drop Tables
 and from the similarly named ForeverDB.net and EverlookDB feeds.
+
+For Druid of the Fang (3840) only [this recording](https://github.com/foreverfraddons/forever-db/blob/cfb0d81d9c94b7389cd2eb33f73ed75a15a286fd/combed/dbc-ua33bbe570418xqmtcxw-e1.DBCollectorData.json)
+among 37 files records loot. It has one item 3198 in nine observations.
+The [weekly buckets](https://github.com/foreverfraddons/forever-db/blob/cfb0d81d9c94b7389cd2eb33f73ed75a15a286fd/ForeverDB_Collector/DBCollector.lua#L665-L676)
+repeat those observations. Rechecking the other four pairs leaves their counts unchanged.
