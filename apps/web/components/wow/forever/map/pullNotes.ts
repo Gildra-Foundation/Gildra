@@ -1,7 +1,7 @@
 export type Pull = { enemies: string[]; en: string; ru: string };
 export const dungeonPulls: Record<string, Pull[]> = {
   "hall-of-thanes": [
-    { enemies: ["Magmatus", "Dark Iron Summoner"], en: "Bring the caster around the corner and kill it first.", ru: "Заведите заклинателя за угол и убейте первым." },
+    { enemies: ["Magmatus", "Dark Iron Summoner"], en: "Enter the Dark Iron cave east of the main hall. Pull the summoner around the corner and kill it first.", ru: "Из главного зала идите на восток в пещеру Чёрного Железа. Заведите призывателя за угол и убейте первым." },
     { enemies: ["Lesser Stone Golem", "Dark Iron Looter", "Dark Iron Summoner"], en: "Before Durgen, polymorph the Summoner and kill the Looter and Golem.", ru: "Перед Дургеном дайте «Превращение» в призывателя и убейте мародёра с големом." },
     { enemies: ["Durgen Dirgehammer", "2 × Lesser Stone Golem"], en: "Clear the edges before the fear. Pick up both golems.", ru: "Зачистите края зала до страха. Заберите обоих големов." },
   ],
