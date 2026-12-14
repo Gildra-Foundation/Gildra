@@ -47,7 +47,16 @@ type LogReadings = {
   build: string;
   levels: { level: number; hp: number[]; melee?: { low: number; high: number; hits: number } }[];
 };
-type Person = { levelHistory?: { levels: number[]; builds: number[] }[]; census?: Census; combatStats?: StatSample[]; observedHealth?: LogReadings; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type SharedCensus = {
+  slug: string;
+  ids: number[];
+  level: number;
+  armor: number;
+  measurements: number;
+  spell: number;
+  pace: Pace;
+};
+type Person = { sharedCensus?: SharedCensus; levelHistory?: { levels: number[]; builds: number[] }[]; census?: Census; combatStats?: StatSample[]; observedHealth?: LogReadings; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
@@ -189,6 +198,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         {s.pace && <ObservedPace sample={s.pace} lang={lang} />}
         {s.damageSample && <ObservedHits sample={s.damageSample} lang={lang} />}
       </details>)}
+      {p.sharedCensus && <SharedSample data={p.sharedCensus} skills={p.skills} lang={lang} />}
       <StartedCasts npc={p.npcId} lang={lang} />
     </div>)}
   </details></>;
@@ -196,6 +206,21 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
 
 export function Roster({ value, children }: { value: Records; children: React.ReactNode }) {
   return <Intel.Provider value={value}>{children}</Intel.Provider>;
+}
+
+function SharedSample({ data, skills, lang }: { data: SharedCensus; skills: Spell[]; lang: Lang }) {
+  const c = dungeonCopy[lang];
+  const spell = skills.find(row => row.id === data.spell);
+  return <details data-shared-census={data.slug}>
+    <summary>{c.groupedSample} · {data.ids.join(" / ")}</summary>
+    <small>{c.groupedCaution}</small>
+    <div>{c.levelPrefix}{data.level} · {c.groupedArmor} {data.armor} · {c.groupedMeasures} {data.measurements}</div>
+    {spell && <>
+      <strong>{spell.name[lang]}</strong>
+      <ObservedPace sample={data.pace} lang={lang} />
+    </>}
+    <a target="_blank" rel="noreferrer" href={`https://wowcensus.io/forever/npc/${data.slug}/`}>WoWCensus ↗</a>
+  </details>;
 }
 
 function ObservedPace({ sample, lang }: { sample: Pace; lang: Lang }) {
