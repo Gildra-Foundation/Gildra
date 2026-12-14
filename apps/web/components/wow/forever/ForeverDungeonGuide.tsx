@@ -47,7 +47,7 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
   const painting = instanceArt(slug);
   const drops = await guideItems(slug, lang);
   // Same creature slugs as the journal entries in dungeonIntel.
-  const aliases: Record<string, string> = { "Handler Ashka": "War Handler Ashka", "Overseer Mugg": "Overlord Mugg" };
+  const aliases: Record<string, string> = { "Ravasaur Hunters": "Izha'Rel and Tor'Rel", "Handler Ashka": "War Handler Ashka", "Overseer Mugg": "Overlord Mugg" };
   const key = (name: string) => (aliases[name] ?? name).toLowerCase().replace(/[^a-z0-9]/g, "");
   const journal = bosses.map((boss, i) => {
     const index = route.stops.findIndex(stop => stop.encounter === i + 1);

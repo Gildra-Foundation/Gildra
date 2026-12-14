@@ -139,7 +139,7 @@ export const routeChoices: Record<string, { boss: string; ru: string; en: string
   },
   "shapers-terrace": {
     boss: "Ravasaur Hunters",
-    ru: "Для быстрого прохода обойдите охотников. Если нужна их добыча, уберите соседей заранее. Под замедлением танк может не успеть отвести охотников от второго пака.",
-    en: "Bypass the hunters on a short run. For their loot, clear nearby enemies first. A slowed tank may struggle to move the hunters away from a second pack.",
+    ru: "Чтобы пройти мимо, дождитесь, когда патруль уйдёт с дороги. Если нужна добыча, зачистите путь и заберите обоих вместе. Сначала убейте Тор'Рела, чтобы остановить накопление ожогов.",
+    en: "To pass, wait for the patrol to move off the path. For loot, clear the approach and pull both together. Kill Tor'Rel first to stop the stacking burns.",
   },
 };

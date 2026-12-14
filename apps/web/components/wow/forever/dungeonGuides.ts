@@ -1076,9 +1076,12 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Ravasaur Hunters",
+        "preparation": [{"en": "Izha'Rel and Tor'Rel patrol together northeast of the tar pits. Clear the path first. The tank picks up both hunters while the party focuses Tor'Rel.", "ru": "Ижа'Рел и Тор'Рел патрулируют дорогу к северо-востоку от смоляных ям. Сначала зачистите путь. Танк забирает обоих охотников, группа бьёт Тор'Рела."}],
         "mechanics": [
-          {"name": "Rend", "icon": "/images/wow/forever/abilities/ability_gouge.jpg", "response": {"en": "Keep the tank healed through the bleed.", "ru": "Лечите танка, пока действует кровотечение."}},
-          {"name": "Tendon Rip", "icon": "/images/wow/forever/abilities/ability_criticalstrike.jpg", "response": {"en": "Allow extra time to reposition while slowed.", "ru": "Начинайте отходить заранее из-за замедления."}}
+          {"name": "Frost Shock", "nameRu": "Ледяной шок", "icon": "/images/wow/forever/abilities/spell_frost_frostshock.jpg", "response": {"en": "Izha'Rel slows the tank. Dispel the slow before moving the pair.", "ru": "Ижа'Рел замедляет танка. Снимите замедление перед перемещением пары."}, "roles": ["healer"]},
+          {"name": "Chilled", "nameRu": "Окоченение", "icon": "/images/wow/forever/abilities/spell_frost_frostarmor02.jpg", "response": {"en": "Melee attacking Izha'Rel are slowed. Keep hitting Tor'Rel first to avoid this effect.", "ru": "Удары по Ижа'Релу замедляют бойцов ближнего боя. Сначала бейте Тор'Рела."}, "roles": ["dps"]},
+          {"name": "Fiery Talons", "nameRu": "Огненные когти", "icon": "/images/wow/forever/abilities/spell_shaman_lavaburst.jpg", "response": {"en": "Tor'Rel stacks a burn on the tank. Dispel it promptly and focus Tor'Rel together.", "ru": "Тор'Рел накладывает на танка суммирующийся ожог. Снимайте его сразу и всей группой добейте Тор'Рела."}, "roles": ["healer", "dps"]},
+          {"name": "Berserk", "nameRu": "Берсерк", "icon": "/images/wow/forever/abilities/ability_druid_challangingroar.jpg", "response": {"en": "Save a defensive for Tor'Rel at about 30% health. Finish him before switching to Izha'Rel.", "ru": "Приберегите защиту к 30% здоровья Тор'Рела. Добейте его и только потом переключайтесь на Ижа'Рела."}, "roles": ["tank", "healer", "dps"]}
         ]
       },
       {
