@@ -29,7 +29,13 @@ function StartedCasts({ npc, lang }: { npc: number; lang: Lang }) {
 const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
 type HitSample = { min: number; max: number; avg: number; hits: number };
-type Spell = { damageSample?: HitSample; channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
+type Pace = {
+  interval?: number;
+  targets?: number;
+  debuff?: number;
+  interrupts?: { count: number; total: number };
+};
+type Spell = { pace?: Pace; damageSample?: HitSample; channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
 type StatSample = { level: number; armor?: number; mana?: number };
 type Census = {
   melee?: HitSample;
@@ -180,6 +186,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
           <span>{s.name[lang]}{p.skills.some(other => other.id !== s.id && other.name[lang] === s.name[lang]) && <small> · #{s.id}</small>}</span>
         </summary>
         <Cast spell={s} lang={lang} />
+        {s.pace && <ObservedPace sample={s.pace} lang={lang} />}
         {s.damageSample && <ObservedHits sample={s.damageSample} lang={lang} />}
       </details>)}
       <StartedCasts npc={p.npcId} lang={lang} />
@@ -189,6 +196,19 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
 
 export function Roster({ value, children }: { value: Records; children: React.ReactNode }) {
   return <Intel.Provider value={value}>{children}</Intel.Provider>;
+}
+
+function ObservedPace({ sample, lang }: { sample: Pace; lang: Lang }) {
+  const c = dungeonCopy[lang];
+  const { interval, targets, debuff, interrupts } = sample;
+  return <span className={styles.cast} data-cast-pace>
+    {interrupts && <strong>{c.observedInterrupts} {interrupts.count} / {interrupts.total}</strong>}
+    {interval && <small>{c.observedInterval} ≈ {interval}{c.secondsSuffix}</small>}
+    {targets && <small>{c.observedTargets} {targets.toLocaleString(lang)}</small>}
+    {debuff && <small>{c.observedDebuff} ≈ {debuff >= 60 && debuff % 60 === 0
+      ? debuff / 60 + c.minutesUnit : debuff + c.secondsSuffix}</small>}
+    <small>WoWCensus · {c.observedCaution}</small>
+  </span>;
 }
 
 function ObservedHits({ sample, lang }: { sample: HitSample; lang: Lang }) {
