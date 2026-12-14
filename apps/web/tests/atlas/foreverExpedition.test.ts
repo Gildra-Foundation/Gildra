@@ -130,3 +130,22 @@ test("Terrace panels keep their colors and the hunter encounter uses both named 
     assert.equal(pair?.units[0].skills.length, 4);
   }
 });
+
+test("Ruins and Drowned City records never inherit stats from same-name creatures elsewhere", () => {
+  const ruins = [
+    intel["Living Monstrosity"][0],
+    intel["Broodwidow · Venom Lurker"][0],
+    ...intel["Ragged Ghoul · Ghoul"],
+  ];
+  assert.deepEqual(ruins.map(p => p.url), ["living-monstrosity-250689", "broodwidow-250619", "ragged-ghoul-250622", "ghoul-250627"]);
+  for (const p of ruins) {
+    assert.equal(p.baseline, "ruins-of-lordaeron");
+    assert.ok(parseInt(p.level) <= 17);
+    assert.notEqual(p.armor, 4391);
+    assert.notEqual(p.hp, "8,613–8,883");
+  }
+  const guardian = intel["Deathless Guardians"][0];
+  assert.equal(guardian.url, "deathless-guardian-268478");
+  assert.equal(guardian.baseline, "drowned-city");
+  assert.ok(guardian.skills.some(s => s.id === 1283081));
+});
