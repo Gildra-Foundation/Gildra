@@ -10,6 +10,7 @@ import s from "./raid.module.css";
 
 export function RaidMap({ slug, lang }: { slug: RaidId; lang: Lang }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
   const c = raidCopy[lang];
   const { zone, map, gate, flight } = approach[slug];
   const zoneName = instanceName(zone, lang);
@@ -23,12 +24,16 @@ export function RaidMap({ slug, lang }: { slug: RaidId; lang: Lang }) {
     {points.map(({at, Icon, label}) => <span className={s.pin} key={label} title={label} style={{ left: at[0]+"%", top: at[1]+"%" }}><Icon /></span>)}
   </span>;
   return <div>
-    <button className={s.expand} type="button" aria-label={c.zoom} aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
+    <button className={s.expand} type="button" aria-label={c.zoom} aria-haspopup="dialog" onClick={() => {
+      ref.current?.showModal();
+      const node = viewport.current;
+      if (node) node.scrollTo(node.scrollWidth * gate[0] / 100 - node.clientWidth / 2, node.scrollHeight * gate[1] / 100 - node.clientHeight / 2);
+    }}>
       {image}<Expand />
     </button>
     <dialog className={s.dialog} ref={ref} aria-label={zoneName}>
       <div><strong>{zoneName}</strong><AtlasButton size="sm" aria-label={c.close} onClick={() => ref.current?.close()}><X /></AtlasButton></div>
-      <div className={s.viewport}>{image}</div>
+      <div ref={viewport} className={s.viewport}>{image}</div>
     </dialog>
     <div className={s.legend}>{points.map(({at, Icon, label}) => <span key={label}><Icon />{label} · {at.join(", ")}</span>)}</div>
   </div>;
