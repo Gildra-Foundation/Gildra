@@ -83,7 +83,8 @@ export function LocaleSwitch({ path, lang }: { path: string; lang: Lang }) {
       return;
     }
     if (to === lang || pending) return;
-    const destination = altPath(path, to) + window.location.search;
+    const guide = /^\/(?:ru\/)?wow\/mythic-plus(?:\/|$)/.test(window.location.pathname);
+    const destination = altPath(path, to) + window.location.search + (guide ? window.location.hash : "");
     saveLocaleSwitch(destination, root.current?.closest("header") ?? null);
     setPending(to);
     // The pill, the loading line and the dissolve start on this frame, not

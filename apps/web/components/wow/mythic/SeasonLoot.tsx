@@ -78,6 +78,7 @@ export function SeasonLoot({
     [spec, select] = useState(0);
   useEffect(() => {
     function sync() {
+      if (location.hash === "#loot") source(0);
       if (!location.hash.startsWith("#loot-")) return;
       const value = Number(location.hash.slice(6));
       if (!guide.bosses.some((b) => b.id === value)) return;
@@ -139,7 +140,15 @@ export function SeasonLoot({
           placeholder={t("Search items", "Поиск предметов")}
           aria-label={t("Search items", "Поиск предметов")}
         />
-        <select aria-label={t("Boss", "Босс")} value={boss} onChange={(e) => source(+e.target.value)}>
+        <select
+          aria-label={t("Boss", "Босс")}
+          value={boss}
+          onChange={(e) => {
+            const value = +e.target.value;
+            source(value);
+            history.replaceState(history.state, "", value ? "#loot-" + value : "#loot");
+          }}
+        >
           <option value={0}>{t("All bosses", "Все боссы")}</option>
           {guide.bosses.map((b) => (
             <option key={b.id} value={b.id}>

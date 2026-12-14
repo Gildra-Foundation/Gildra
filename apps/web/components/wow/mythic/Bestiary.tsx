@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { ReviewedEnemy } from "@/lib/data/wow/mythicCombat.types";
 import type { MdtNode } from "@/lib/data/wow/mythicReview.types";
 import { DungeonModel } from "../shared/dungeons/DungeonModel";
@@ -24,6 +24,20 @@ export function Bestiary({ guide, enemies, pulls, locale, label, role, go }: Pro
   const [query, search] = useState(""),
     [action, filter] = useState(""),
     [personal, limit] = useState(false);
+  useEffect(() => {
+    function reveal() {
+      if (!/^#npc-\d+$/.test(location.hash)) return;
+      search("");
+      filter("");
+      requestAnimationFrame(() => {
+        const card = document.getElementById(location.hash.slice(1));
+        card?.querySelector("details")?.setAttribute("open", "");
+        card?.scrollIntoView();
+      });
+    }
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, []);
   const bosses = guide.bosses.flatMap((b) => b.npc);
   const list = enemies.filter(
     (e) =>
@@ -115,7 +129,8 @@ export function Bestiary({ guide, enemies, pulls, locale, label, role, go }: Pro
                     {a.name[locale]}
                   </a>
                   <small>
-                    {copy[a.role]} · {copy.action[actions[a.action]]} {guide.spells[a.spellId]?.[locale] && " · " + guide.spells[a.spellId][locale]}
+                    {copy[a.role]} · {copy.action[actions[a.action]]}{" "}
+                    {guide.spells[a.spellId]?.[locale] && " · " + guide.spells[a.spellId][locale]}
                   </small>
                   {a.response[locale]}
                 </div>
