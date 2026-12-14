@@ -11,3 +11,6 @@
 .tip { max-width: min(32ch, 76vw); max-height: 55dvh; overflow: auto; overflow-wrap: anywhere; }
 .tip strong { color: var(--atlas-accent-strong); }
 .tip p { margin: var(--atlas-space-2) 0 0; padding-top: var(--atlas-space-2); border-top: 1px solid var(--material-line); }
+.log { list-style: none; padding: 0; margin: var(--atlas-space-2) 0; }
+.log li { display: grid; grid-template-columns: 4ch auto minmax(0,1fr); align-items: center; gap: var(--atlas-space-2); padding-block: var(--atlas-space-2); border-top: 1px solid var(--atlas-line); overflow-wrap: anywhere; }
+.log time { color: var(--metal); font-variant-numeric: tabular-nums; white-space: nowrap; }
