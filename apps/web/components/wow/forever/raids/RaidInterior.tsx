@@ -1,0 +1,96 @@
+"use client";
+import { useRef, useState } from "react";
+import { ArrowDown, ArrowUp, DoorOpen, LockKeyhole, Expand, X, Route } from "lucide-react";
+import { AtlasSection } from "@/components/atlas";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import type { Lang } from "@/lib/i18n-paths";
+import { ForeverPanel } from "../shared";
+import { chapter } from "../ChapterTitle";
+import { raidEncounters } from "../instanceData";
+import { tactics } from "./tactics";
+import { raidCopy } from "./raidCopy";
+import type { RaidId } from "./raidInfo";
+import { routeCopy } from "./routeCopy";
+import { floors, stops, connections } from "./interiors";
+import { approaches } from "./approaches";
+import s from "./interior.module.css";
+
+const base = "/images/wow/forever/raids/interior/";
+const at = (x: number, y: number) => ({ left: x + "%", top: y + "%" });
+
+export function RaidInterior({ slug, index, lang, select }: {
+  slug: RaidId; index: number; lang: Lang; select: (i: number, hash: string) => void;
+}) {
+  const c = routeCopy[lang];
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [lines, trace] = useState(true);
+  const pages = floors[slug];
+  const route = stops[slug];
+  const step = route.findIndex(([i]) => i === index);
+  const floor = route[step]?.[1] ?? 0;
+  const page = pages[floor];
+  const roster = raidEncounters[slug];
+  const label = (i: number) => lang === "ru" ? tactics[roster[i]].ru : roster[i];
+  const move = (i: number) => select(i, "route");
+  const change = (f: number) => move(route.find(([,n]) => n === f)![0]);
+  const barrow = slug === "barrow-deeps";
+  const starts = barrow ? [[27.6,64.9],[22.9,26],[47.6,86.3]] : slug === "onyxias-lair" ? [[34,21]] : floor === 0 ? [[31,50]] : [];
+  const plan = <div className={s.plan} data-floor={floor}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={base + page.art} alt={page[lang]} width="1024" height="683" />
+    {lines && page.overlay && <span className={s.line} style={{ backgroundImage: "url(" + base + page.overlay + ".svg)" }} />}
+    {starts.map(([x,y],i) => <span className={s.door} style={at(x,y)} key={i} title={barrow ? c.starts[i] : c.start}><DoorOpen /></span>)}
+    {pages.length > 1 && connections.map(([f,x,y,to]) => f === floor &&
+      <button key={to} className={s.exit} style={at(x,y)} aria-label={pages[to][lang]} title={pages[to][lang]}
+        onClick={() => change(to)}>{to > f ? <ArrowDown /> : <ArrowUp />}</button>)}
+    {barrow && <button className={s.gate} style={at(65.5,53)} title={c.gate} aria-label={c.gate} aria-pressed={step < 0} onClick={() => move(6)}><LockKeyhole /></button>}
+    {route.map(([i,f,x,y],n) => f === floor &&
+      <button className={s.point} key={i} aria-label={label(i)} title={label(i)} aria-pressed={i === index}
+        onClick={() => move(i)} style={at(x,y)}>{n+1}</button>)}
+  </div>;
+  const controls = <div className={s.tabs}>
+    {pages.length > 1 && pages.map((p,f) => <AtlasButton key={p.art} size="sm" aria-pressed={floor === f} onClick={() => change(f)}>{p[lang]}</AtlasButton>)}
+    {page.overlay && <AtlasButton size="sm" aria-pressed={lines} icon={<Route />} onClick={() => trace(!lines)}>{c.path}</AtlasButton>}
+  </div>;
+  const jump = <a href="#bosses" className={s.jump} onClick={() => dialog.current?.close()}>{c.tactics} →</a>;
+  const notes = approaches[roster[index]][lang];
+  const navigation = <div className={s.navigation}>
+    <AtlasButton size="sm" disabled={step === 0} onClick={() => move(route[step < 0 ? route.length - 1 : step-1][0])}>← {c.previous}</AtlasButton>
+    <strong>{step >= 0 ? step + 1 + " / " + route.length : c.gate}</strong>
+    <AtlasButton size="sm" disabled={step < 0 || (!barrow && step === route.length - 1)} onClick={() => move(route[step+1]?.[0] ?? 6)}>{c.next} →</AtlasButton>
+  </div>;
+  return <AtlasSection id="route" title={chapter("route", c.inside)}>
+    <ForeverPanel>
+      <div className={s.layout}>
+        <div>
+          <div className={s.bar}>{controls}<AtlasButton size="sm" aria-haspopup="dialog" aria-label={raidCopy[lang].zoom} onClick={() => {
+            dialog.current?.showModal();
+            const view = dialog.current?.querySelector("." + s.scroll);
+            const marker = view?.querySelector<HTMLElement>('[aria-pressed=true]');
+            if (view && marker) view.scrollTo(marker.offsetLeft - view.clientWidth/2, marker.offsetTop - view.clientHeight/2);
+          }}><Expand /></AtlasButton></div>
+          {plan}
+          {navigation}
+          <small>{c.routeNote}</small>
+          {barrow && <div className={s.legend}>{c.starts.map((name,i) => <span key={name}><DoorOpen />{["↙", "↖", "↓"][i]} {name}</span>)}</div>}
+        </div>
+        <div className={s.brief} aria-live="polite">
+          <small>{step < 0 ? c.gate : page[lang]}</small>
+          <h3>{label(index)}</h3>
+          {step < 0 && <p>{c.noPosition}</p>}
+          <h4>{step < 0 ? c.access : c.where}</h4><p>{notes[0]}</p>
+          <h4>{step < 0 ? c.before : c.pull}</h4><p>{notes[1]}</p>
+          {jump}
+        </div>
+      </div>
+      <div className={s.credit}><a href="https://github.com/Checkov23/ForeverDungeonRoutes" rel="noreferrer" target="_blank">{c.source} · ForeverDungeonRoutes</a> · <a href={base+"source.zip"} download>{c.archive} · GPL v3+</a></div>
+      <dialog ref={dialog} className={s.modal} aria-label={c.inside}>
+        <div className={s.bar}><strong>{label(index)}</strong><AtlasButton size="sm" aria-label={raidCopy[lang].close} onClick={() => dialog.current?.close()}><X /></AtlasButton></div>
+        {controls}
+        <div className={s.scroll}>{plan}</div>
+        {navigation}
+        <p>{notes[0]}</p><p>{notes[1]}</p>{jump}
+      </dialog>
+    </ForeverPanel>
+  </AtlasSection>;
+}

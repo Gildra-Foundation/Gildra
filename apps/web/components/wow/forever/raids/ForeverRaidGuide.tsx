@@ -15,6 +15,7 @@ import { RaidMap } from "./RaidMap";
 import { RaidJournal } from "./RaidJournal";
 import { approach, raidPath, type RaidId } from "./raidInfo";
 import { raidLoot } from "./raidLoot";
+import { routeCopy } from "./routeCopy";
 import { raidCopy } from "./raidCopy";
 import s from "./raid.module.css";
 
@@ -42,6 +43,7 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
       stats={[{ value: 60, label: t.level }, { value: raid.players, label: c.players }, { value: raid.bosses, label: t.bosses }]} />
     <AtlasAnchorNav label={t.raids} items={[
       { href: "#map", label: chapter("map", entrance) },
+      { href: "#route", label: chapter("route", routeCopy[lang].inside) },
       { href: "#bosses", label: chapter("bosses", t.bosses) },
       { href: "#loot", label: chapter("loot", c.loot) },
       { href: "#next", label: chapter("next", next) },
