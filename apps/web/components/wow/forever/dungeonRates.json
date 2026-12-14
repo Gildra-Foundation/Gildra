@@ -1444,6 +1444,13 @@
       "url": "3065-the-hall-of-thanes",
       "seen": 1,
       "trials": 24
+    },
+    "Magmatus/4569": {
+      "percent": 3.846154,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 26
     }
   },
   "ruins-of-lordaeron": {
@@ -1663,6 +1670,27 @@
       "url": "2999-ruins-of-lordaeron",
       "seen": 1,
       "trials": 35
+    },
+    "The Baron/4567": {
+      "percent": 3.030303,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 33
+    },
+    "The Baron/9764": {
+      "percent": 3.030303,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 33
+    },
+    "The Baron/15926": {
+      "percent": 3.030303,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 33
     }
   },
   "city-of-dalaran": {
