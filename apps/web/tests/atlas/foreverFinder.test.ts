@@ -59,6 +59,7 @@ test("individual NPC names lead to their parent encounters", () => {
     for (const lang of ["en", "ru"] as const) {
       const { stops } = pullModel(slug, guide, lang);
       const { hits } = dungeonIndex(slug, lang, guide, stops);
+      assert.equal(hits.filter(([name, , target]) => target === anchor && name === (lang === "en" ? en : ru)).length, 1);
       assert.ok(hits.some(([label, alias, target]) => label === (lang === "en" ? en : ru)
         && alias === (lang === "en" ? ru : en) && target === anchor));
     }
