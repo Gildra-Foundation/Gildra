@@ -1,5 +1,6 @@
 {
   "units": {
+    "Bloodaxe Veteran": "9633.png",
     "Brinescale Priestess": "spell_holy_heal.jpg",
     "Anvilrage Medic": "8752.png",
     "Arcane Anomaly": "arcane-anomaly-56-avatar-03b0dcf01352bc5f.jpg",
@@ -155,6 +156,8 @@
     "Swarming Imp": "swarming-imp.jpg"
   },
   "abilities": {
+    "Pummel": "/images/wow/forever/icons/132938.webp",
+    "Snap Kick": "/images/wow/forever/icons/132219.webp",
     "Shoot": "ability_marksmanship.jpg",
     "Hooked Net": "ability_ensnare.jpg",
     "Multi-Shot": "ability_upgrademoonglaive.jpg",
