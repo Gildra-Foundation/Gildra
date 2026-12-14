@@ -1,3 +1,4 @@
+import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { useEffect, useState } from "react";
 import { Star, Check } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -45,6 +46,20 @@ const labels: Record<string, [string, string]> = {
   MAIN_HAND: ["Weapon", "Оружие"],
   OFF_HAND: ["Off hand", "Левая рука"],
   BACK: ["Back", "Спина"],
+};
+const stats: Record<number, [string, string]> = {
+  3: ["Agility", "Ловкость"],
+  4: ["Strength", "Сила"],
+  5: ["Intellect", "Интеллект"],
+  7: ["Stamina", "Выносливость"],
+  32: ["Critical Strike", "Критический удар"],
+  36: ["Haste", "Скорость"],
+  40: ["Versatility", "Универсальность"],
+  49: ["Mastery", "Искусность"],
+  71: ["Strength / Agility / Intellect", "Сила / Ловкость / Интеллект"],
+  72: ["Strength / Agility", "Сила / Ловкость"],
+  73: ["Agility / Intellect", "Ловкость / Интеллект"],
+  74: ["Strength / Intellect", "Сила / Интеллект"],
 };
 const tracks: Record<number, number[]> = {
   616: [292, 295, 298, 302, 305, 308],
@@ -226,14 +241,25 @@ export function SeasonLoot({
                 loading="lazy"
               />
               <div>
-                <a
-                  href={"https://www.wowhead.com" + prefix + "/item=" + r.id}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={name + " · " + t(...labels[slots[r.slot]]) + " · " + drop}
+                <AtlasTooltip
+                  content={
+                    <div>
+                      <strong>{name}</strong>
+                      <br />
+                      {t(...labels[slots[r.slot]])} · {t("Item level", "Уровень предмета")} {drop}
+                      {r.stats
+                        .filter((x) => stats[x.id] && x.alloc > 0)
+                        .map((x) => (
+                          <div key={x.id}>{t(...stats[x.id])}</div>
+                        ))}
+                      {b && <small>{b.name[locale]}</small>}
+                    </div>
+                  }
                 >
-                  {name}
-                </a>
+                  <a href={"https://www.wowhead.com" + prefix + "/item=" + r.id} target="_blank" rel="noreferrer">
+                    {name}
+                  </a>
+                </AtlasTooltip>
                 <small>
                   {t(...labels[slots[r.slot]])} · <a href={"#boss-" + r.boss}>{b?.name[locale]}</a>
                 </small>
