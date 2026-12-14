@@ -34,6 +34,9 @@ export function RaidInterior({ slug, index, lang, select }: {
   const move = (i: number) => select(i, "route");
   const change = (f: number) => move(route.find(([,n]) => n === f)![0]);
   const barrow = slug === "barrow-deeps";
+  // The gate unlock steps have no confirmed boss coordinates.
+  const sequence = [...route.map(([i]) => i), ...(barrow ? [6, 5, 7] : [])];
+  const current = sequence.indexOf(index);
   const starts = barrow ? [[27.6,64.9],[22.9,26],[47.6,86.3]] : slug === "onyxias-lair" ? [[34,21]] : floor === 0 ? [[31,50]] : [];
   const plan = <div className={s.plan} data-floor={floor}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -55,9 +58,9 @@ export function RaidInterior({ slug, index, lang, select }: {
   const jump = <a href="#bosses" className={s.jump} onClick={() => dialog.current?.close()}>{c.tactics} →</a>;
   const notes = approaches[roster[index]][lang];
   const navigation = <div className={s.navigation}>
-    <AtlasButton size="sm" disabled={step === 0} onClick={() => move(route[step < 0 ? route.length - 1 : step-1][0])}>← {c.previous}</AtlasButton>
-    <strong>{step >= 0 ? step + 1 + " / " + route.length : c.gate}</strong>
-    <AtlasButton size="sm" disabled={step < 0 || (!barrow && step === route.length - 1)} onClick={() => move(route[step+1]?.[0] ?? 6)}>{c.next} →</AtlasButton>
+    <AtlasButton size="sm" disabled={current <= 0} onClick={() => move(sequence[current-1])}>← {c.previous}</AtlasButton>
+    <strong>{step >= 0 ? step + 1 + " / " + route.length : c.gate + " · " + (current - route.length + 1) + "/3"}</strong>
+    <AtlasButton size="sm" disabled={current === sequence.length - 1} onClick={() => move(sequence[current+1])}>{c.next} →</AtlasButton>
   </div>;
   return <AtlasSection id="route" title={chapter("route", c.inside)}>
     <ForeverPanel>
@@ -70,7 +73,7 @@ export function RaidInterior({ slug, index, lang, select }: {
             if (view && marker) view.scrollTo(marker.offsetLeft - view.clientWidth/2, marker.offsetTop - view.clientHeight/2);
           }}><Expand /></AtlasButton></div>
           {plan}
-          {navigation}
+          {sequence.length > 1 && navigation}
           <small>{c.routeNote}</small>
           {barrow && <div className={s.legend}>{c.starts.map((name,i) => <span key={name}><DoorOpen />{["↙", "↖", "↓"][i]} {name}</span>)}</div>}
         </div>
@@ -88,7 +91,7 @@ export function RaidInterior({ slug, index, lang, select }: {
         <div className={s.bar}><strong>{label(index)}</strong><AtlasButton size="sm" aria-label={raidCopy[lang].close} onClick={() => dialog.current?.close()}><X /></AtlasButton></div>
         {controls}
         <div className={s.scroll}>{plan}</div>
-        {navigation}
+        {sequence.length > 1 && navigation}
         <p>{notes[0]}</p><p>{notes[1]}</p>{jump}
       </dialog>
     </ForeverPanel>

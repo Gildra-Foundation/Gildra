@@ -31,3 +31,34 @@ for (const raid of foreverRaids) {
     }
   });
 }
+
+import { raidModels } from "../../components/wow/forever/raids/raidModels.ts";
+import { approaches } from "../../components/wow/forever/raids/approaches.ts";
+import { floors, stops } from "../../components/wow/forever/raids/interiors.ts";
+
+for (const { id } of foreverRaids) {
+  test(id + " has accessible maps, a model and bilingual steps for each encounter", () => {
+    const route = stops[id];
+    const pins = new Set(route.map(([i]) => i));
+    assert.equal(pins.size, route.length);
+    for (const [i, floor, x, y] of route) {
+      assert.ok(raidEncounters[id][i] && floors[id][floor]);
+      assert.ok(x > 0 && x < 100 && y > 0 && y < 100);
+    }
+    for (const [floor, { art, overlay }] of floors[id].entries()) {
+      assert.ok(route.some(([, f]) => f === floor));
+      for (const file of [art, ...(overlay ? [overlay + ".svg"] : [])]) {
+        assert.ok(existsSync(new URL("../../public/images/wow/forever/raids/interior/" + file, import.meta.url)), file);
+      }
+    }
+    for (const [i, name] of raidEncounters[id].entries()) {
+      assert.ok(raidModels[name]?.length);
+      for (const lang of ["en", "ru"] as const) {
+        const [where, pull] = approaches[name][lang];
+        assert.ok(where && pull);
+      }
+      assert.equal(Boolean(tactics[name].notes), pins.has(i));
+      if (pins.has(i)) assert.equal(tactics[name].notes?.length, id === "onyxias-lair" ? 3 : 5);
+    }
+  });
+}
