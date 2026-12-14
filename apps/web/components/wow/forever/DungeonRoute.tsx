@@ -4,9 +4,9 @@ import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import type { Lang } from "@/lib/i18n-paths";
 import type { DungeonGuide } from "./dungeonGuides";
 import styles from "./dungeonGuide.module.css";
-import mapStyles from "./map/map.module.css";
+import mapStyles from "../shared/dungeons/foreverMap/map.module.css";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
-import { mapCopy } from "./map/mapCopy";
+import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
 
 export function revealEncounter(hash: string, focus = false) {
   if (!/^#encounter-\d+$/.test(hash)) return;
