@@ -414,7 +414,7 @@
         "level": 10,
         "itemLevel": 15,
         "slot": 15,
-        "boss": "",
+        "boss": "Ragefire Shaman",
         "url": "https://foreverdb.net/item/3036"
       },
       {
@@ -1147,7 +1147,7 @@
         "level": 13,
         "itemLevel": 18,
         "slot": 8,
-        "boss": "",
+        "boss": "Defias Strip Miner",
         "url": "https://foreverdb.net/item/2987"
       },
       {
@@ -2730,7 +2730,7 @@
         "level": 18,
         "itemLevel": 23,
         "slot": 9,
-        "boss": "",
+        "boss": "Commander Springvale",
         "url": "https://foreverdb.net/item/3647"
       },
       {
@@ -15953,7 +15953,7 @@
         "level": 11,
         "itemLevel": 16,
         "slot": 6,
-        "boss": "",
+        "boss": "Plunder",
         "url": "https://foreverdb.net/item/6548"
       },
       {
@@ -15966,7 +15966,20 @@
         "level": 10,
         "itemLevel": 15,
         "slot": 23,
-        "boss": "",
+        "boss": "Tormented Soul",
+        "url": "https://foreverdb.net/item/15933"
+      },
+      {
+        "id": 15933,
+        "name": {
+          "en": "Simple Branch",
+          "ru": "Простая ветвь"
+        },
+        "icon": "/images/wow/forever/icons/135139.webp",
+        "level": 10,
+        "itemLevel": 15,
+        "slot": 23,
+        "boss": "Plunder",
         "url": "https://foreverdb.net/item/15933"
       },
       {
@@ -16070,7 +16083,20 @@
         "level": 9,
         "itemLevel": 14,
         "slot": 7,
-        "boss": "",
+        "boss": "Magmatus",
+        "url": "https://foreverdb.net/item/9756"
+      },
+      {
+        "id": 9756,
+        "name": {
+          "en": "Nomad Trousers",
+          "ru": "Nomad Trousers"
+        },
+        "icon": "/images/wow/forever/icons/134585.webp",
+        "level": 9,
+        "itemLevel": 14,
+        "slot": 7,
+        "boss": "Faldrim Anvilmar",
         "url": "https://foreverdb.net/item/9756"
       },
       {
@@ -16647,7 +16673,20 @@
         "level": 12,
         "itemLevel": 17,
         "slot": 13,
-        "boss": "",
+        "boss": "Skeleton",
+        "url": "https://foreverdb.net/item/2079"
+      },
+      {
+        "id": 2079,
+        "name": {
+          "en": "Sergeant's Warhammer",
+          "ru": "Sergeant's Warhammer"
+        },
+        "icon": "/images/wow/forever/icons/133048.webp",
+        "level": 12,
+        "itemLevel": 17,
+        "slot": 13,
+        "boss": "Viktor the Vile",
         "url": "https://foreverdb.net/item/2079"
       },
       {
@@ -16660,7 +16699,7 @@
         "level": 10,
         "itemLevel": 15,
         "slot": 10,
-        "boss": "",
+        "boss": "Skeletal Soldier",
         "url": "https://foreverdb.net/item/2976"
       },
       {
@@ -16673,7 +16712,33 @@
         "level": 10,
         "itemLevel": 15,
         "slot": 7,
-        "boss": "",
+        "boss": "Viktor the Vile",
+        "url": "https://foreverdb.net/item/2978"
+      },
+      {
+        "id": 2978,
+        "name": {
+          "en": "Veteran Leggings",
+          "ru": "Veteran Leggings"
+        },
+        "icon": "/images/wow/forever/icons/134589.webp",
+        "level": 10,
+        "itemLevel": 15,
+        "slot": 7,
+        "boss": "Witherfang",
+        "url": "https://foreverdb.net/item/2978"
+      },
+      {
+        "id": 2978,
+        "name": {
+          "en": "Veteran Leggings",
+          "ru": "Veteran Leggings"
+        },
+        "icon": "/images/wow/forever/icons/134589.webp",
+        "level": 10,
+        "itemLevel": 15,
+        "slot": 7,
+        "boss": "Skeleton",
         "url": "https://foreverdb.net/item/2978"
       },
       {
@@ -16686,7 +16751,7 @@
         "level": 10,
         "itemLevel": 15,
         "slot": 10,
-        "boss": "",
+        "boss": "Skeletal Soldier",
         "url": "https://foreverdb.net/item/2980"
       },
       {
@@ -16725,7 +16790,46 @@
         "level": 9,
         "itemLevel": 14,
         "slot": 21,
-        "boss": "",
+        "boss": "Skeleton",
+        "url": "https://foreverdb.net/item/4569"
+      },
+      {
+        "id": 4569,
+        "name": {
+          "en": "Staunch Hammer",
+          "ru": "Staunch Hammer"
+        },
+        "icon": "/images/wow/forever/icons/133045.webp",
+        "level": 9,
+        "itemLevel": 14,
+        "slot": 21,
+        "boss": "Bjork",
+        "url": "https://foreverdb.net/item/4569"
+      },
+      {
+        "id": 4569,
+        "name": {
+          "en": "Staunch Hammer",
+          "ru": "Staunch Hammer"
+        },
+        "icon": "/images/wow/forever/icons/133045.webp",
+        "level": 9,
+        "itemLevel": 14,
+        "slot": 21,
+        "boss": "Witherfang",
+        "url": "https://foreverdb.net/item/4569"
+      },
+      {
+        "id": 4569,
+        "name": {
+          "en": "Staunch Hammer",
+          "ru": "Staunch Hammer"
+        },
+        "icon": "/images/wow/forever/icons/133045.webp",
+        "level": 9,
+        "itemLevel": 14,
+        "slot": 21,
+        "boss": "The Abandoned",
         "url": "https://foreverdb.net/item/4569"
       },
       {
@@ -16738,7 +16842,7 @@
         "level": 11,
         "itemLevel": 16,
         "slot": 16,
-        "boss": "",
+        "boss": "Viktor the Vile",
         "url": "https://foreverdb.net/item/4701"
       },
       {
@@ -16751,7 +16855,20 @@
         "level": 12,
         "itemLevel": 17,
         "slot": 26,
-        "boss": "",
+        "boss": "Bjork",
+        "url": "https://foreverdb.net/item/5212"
+      },
+      {
+        "id": 5212,
+        "name": {
+          "en": "Blazing Wand",
+          "ru": "Blazing Wand"
+        },
+        "icon": "/images/wow/forever/icons/135139.webp",
+        "level": 12,
+        "itemLevel": 17,
+        "slot": 26,
+        "boss": "The Abandoned",
         "url": "https://foreverdb.net/item/5212"
       },
       {
@@ -16764,7 +16881,46 @@
         "level": 13,
         "itemLevel": 18,
         "slot": 14,
-        "boss": "",
+        "boss": "Shrieking Banshee",
+        "url": "https://foreverdb.net/item/6380"
+      },
+      {
+        "id": 6380,
+        "name": {
+          "en": "Inscribed Buckler",
+          "ru": "Inscribed Buckler"
+        },
+        "icon": "/images/wow/forever/icons/134955.webp",
+        "level": 13,
+        "itemLevel": 18,
+        "slot": 14,
+        "boss": "Skeletal Mage",
+        "url": "https://foreverdb.net/item/6380"
+      },
+      {
+        "id": 6380,
+        "name": {
+          "en": "Inscribed Buckler",
+          "ru": "Inscribed Buckler"
+        },
+        "icon": "/images/wow/forever/icons/134955.webp",
+        "level": 13,
+        "itemLevel": 18,
+        "slot": 14,
+        "boss": "Ghoul",
+        "url": "https://foreverdb.net/item/6380"
+      },
+      {
+        "id": 6380,
+        "name": {
+          "en": "Inscribed Buckler",
+          "ru": "Inscribed Buckler"
+        },
+        "icon": "/images/wow/forever/icons/134955.webp",
+        "level": 13,
+        "itemLevel": 18,
+        "slot": 14,
+        "boss": "Bjork",
         "url": "https://foreverdb.net/item/6380"
       },
       {
@@ -16790,7 +16946,20 @@
         "level": 10,
         "itemLevel": 15,
         "slot": 6,
-        "boss": "",
+        "boss": "Skeleton",
+        "url": "https://foreverdb.net/item/6558"
+      },
+      {
+        "id": 6558,
+        "name": {
+          "en": "Bard's Belt",
+          "ru": "Bard's Belt"
+        },
+        "icon": "/images/wow/forever/icons/132492.webp",
+        "level": 10,
+        "itemLevel": 15,
+        "slot": 6,
+        "boss": "Viktor the Vile",
         "url": "https://foreverdb.net/item/6558"
       },
       {
@@ -16816,7 +16985,33 @@
         "level": 11,
         "itemLevel": 16,
         "slot": 13,
-        "boss": "",
+        "boss": "Skeletal Soldier",
+        "url": "https://foreverdb.net/item/15210"
+      },
+      {
+        "id": 15210,
+        "name": {
+          "en": "Raider Shortsword",
+          "ru": "Raider Shortsword"
+        },
+        "icon": "/images/wow/forever/icons/135274.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 13,
+        "boss": "Skeleton",
+        "url": "https://foreverdb.net/item/15210"
+      },
+      {
+        "id": 15210,
+        "name": {
+          "en": "Raider Shortsword",
+          "ru": "Raider Shortsword"
+        },
+        "icon": "/images/wow/forever/icons/135274.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 13,
+        "boss": "The Baron",
         "url": "https://foreverdb.net/item/15210"
       },
       {
@@ -16829,7 +17024,46 @@
         "level": 11,
         "itemLevel": 16,
         "slot": 17,
-        "boss": "",
+        "boss": "Plague Ghoul",
+        "url": "https://foreverdb.net/item/15268"
+      },
+      {
+        "id": 15268,
+        "name": {
+          "en": "Twin-bladed Axe",
+          "ru": "Twin-bladed Axe"
+        },
+        "icon": "/images/wow/forever/icons/132400.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 17,
+        "boss": "Broodling",
+        "url": "https://foreverdb.net/item/15268"
+      },
+      {
+        "id": 15268,
+        "name": {
+          "en": "Twin-bladed Axe",
+          "ru": "Twin-bladed Axe"
+        },
+        "icon": "/images/wow/forever/icons/132400.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 17,
+        "boss": "Witherfang",
+        "url": "https://foreverdb.net/item/15268"
+      },
+      {
+        "id": 15268,
+        "name": {
+          "en": "Twin-bladed Axe",
+          "ru": "Twin-bladed Axe"
+        },
+        "icon": "/images/wow/forever/icons/132400.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 17,
+        "boss": "The Baron",
         "url": "https://foreverdb.net/item/15268"
       },
       {
@@ -17398,7 +17632,7 @@
         "level": 24,
         "itemLevel": 29,
         "slot": 10,
-        "boss": "",
+        "boss": "Atrexis the Grave Knight",
         "url": "https://foreverdb.net/item/6615"
       },
       {
@@ -17411,7 +17645,7 @@
         "level": 27,
         "itemLevel": 32,
         "slot": 10,
-        "boss": "",
+        "boss": "Fallen Mage",
         "url": "https://foreverdb.net/item/7366"
       },
       {
