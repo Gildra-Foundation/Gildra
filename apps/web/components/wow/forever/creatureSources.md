@@ -65,3 +65,16 @@ For the 24 channels use SpellMisc.Attributes_1 flags 0x04 or 0x40. Display
 SpellCastTimes.Base separately from SpellDuration.Duration. An indefinite
 duration gets a channel label with no countdown. No duration is a promise
 that the NPC will complete a channel uninterrupted.
+
+### Armor measured in Forever
+
+[ArmorDex 1.4.12](https://www.curseforge.com/wow/addons/mob-armor-forever/files/10193936)
+ships WoW Forever 1.60.1 combat log readings in Data/BuiltInReadings.lua.
+Match bundledArmorByLevel by numeric NPC ID and level. Retain all positive
+observations for the guide roster (167 level readings on 141 NPCs). Exclude
+the zero entries for Bloodaxe Veteran 9583 because they cannot establish base
+armor. No model values, guessed class multipliers or player records are used.
+The logs only identify the client version, not the exact patch build. Keep
+the previous reference values separate. A recorded level may differ from
+the reference range, as for Defias Blackguard 636 at level 21, also observed
+by EG Link on build 71139.

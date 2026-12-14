@@ -38,3 +38,14 @@ details[open] > .spell::after { transform: rotate(225deg); }
 @media (prefers-reduced-motion: no-preference) {
   :global(html:not([data-motion="reduced"])) .spell::after { transition: transform var(--atlas-duration) var(--atlas-ease); }
 }
+
+.readings {
+  margin-block: var(--atlas-space-2);
+  font-variant-numeric: tabular-nums;
+}
+.readings > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--atlas-space-1) var(--atlas-space-3);
+}
+.readings strong { color: var(--atlas-text-strong); }
