@@ -100,10 +100,10 @@ The census slug on each unit points to its Health by level table. Match one
 NPC ID, the name and EG Link maximum health on the same level. Exclude Mana Phantom
 (multiple IDs). Keep the number of measurements,
 which is distinct from a kill count. Skip levels already covered by ArmorDex.
-The 48 additional readings cover 38 NPCs, including 20 without any armor data.
+The 50 additional readings cover 40 NPCs, including 20 without any armor data.
 They reflect the logs, including atypical values such as Ghamoo-ra.
 
-For 44 NPCs with matched identity and health (including seven
+For 47 NPCs with matched identity and health (including eight
 already covered by ArmorDex on all measured levels), use the Melee row
 under Attacks on the same NPC page. Values are the observed hit range,
 mean damage per hit and number of hits. These are aggregate samples across
@@ -118,7 +118,7 @@ and the melee sample from 25 hits. Keep both separate from the eight loot runs.
 
 ### WoWCensus damage samples for abilities
 
-For 42 NPC/ability pairs across 31 enemies, follow the ability links
+For 43 NPC/ability pairs across 32 enemies, follow the ability links
 in the Attacks table at each unit's census slug. Require both the linked
 spell ID and the English spell name to match that NPC's own skill.
 Store Hit for, Avg. damage per hit and Hits. One hit can be a periodic
@@ -175,7 +175,7 @@ the reviewed builds. Exclude them from confirmed ability totals.
 Use the "What it does" rows at https://wowcensus.io/forever/npc/{census.slug}/
 from 14 December 2026. Match NPC IDs (Magmatus as documented above), then
 follow each spell link and require matching numeric ID and English name.
-62 pairs on 38 NPCs include 52 approximate combat intervals, 14 mean player
+63 pairs on 39 NPCs include 53 approximate combat intervals, 15 mean player
 counts per simultaneous hit, nine observed debuff durations and five sets
 of actual player interrupts. Preserve the published interrupt denominator.
 These are neither cooldowns nor guaranteed full durations. Do not infer
@@ -187,3 +187,9 @@ groups 246683 and 269475. Both appear in EG Link combatLog on map 2959
 at level 28 with 3,327 HP and Mana Burn 11981 in builds 70888, 71091,
 71309 and 71346. Show the combined armor and cast sample with both IDs
 explicitly, outside the per-ID census. Keep individual armor unverified.
+
+[Charlga Razorflank](https://wowcensus.io/forever/npc/charlga-razorflank/),
+[Gelihast](https://wowcensus.io/forever/npc/gelihast/) and
+[Sneed](https://wowcensus.io/forever/npc/sneed/) match NPCs 4421, 6243 and
+643 by ID, level and logged maximum health. Sneed's reading duplicates
+ArmorDex and is not counted twice. Chain Bolt is spell 8292.
