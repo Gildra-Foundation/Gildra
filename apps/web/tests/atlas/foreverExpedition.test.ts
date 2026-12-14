@@ -52,6 +52,7 @@ test("creature spell variants are unique per record and localized in both langua
         assert.ok(!ids.has(spell.id), person.unit);
         ids.add(spell.id);
         assert.ok(spell.name.en && spell.name.ru);
+        assert.ok([1, 2, 4, 8, 12, 16, 32, 64].includes(spell.schoolMask));
         assert.ok(spell.description?.en && /[А-Яа-яЁё]/u.test(spell.description.ru), String(spell.id));
       }
     }
