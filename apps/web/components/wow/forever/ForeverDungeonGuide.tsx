@@ -1,3 +1,4 @@
+import { routeChoices, routeHeading } from "./routeChoices";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { flag } from "./map/layers";
 import intel from "./dungeonIntel.json";
@@ -67,6 +68,8 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
     const index = route.stops.findIndex(stop => stop.encounter && step.bosses.includes(bosses[stop.encounter - 1].name));
     return { ...step, pull: index + 1, floor: route.stops[index]?.floor };
   });
+  const option = routeChoices[slug];
+  const target = bosses.findIndex(b => b.name === option?.boss);
   const pulls = dungeonPulls[slug];
   return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
     <Roster value={Object.fromEntries([...new Set([
@@ -88,6 +91,11 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
     <AtlasSection id="map" title={chapter("map", c.map)}>
       <ForeverPanel><InstanceMaps flags={(lang === "en" ? route : pullModel(slug, guide, "en")).stops.map(flag)} slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
       {!!chapters.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
+        {option && target >= 0 && <aside className={styles.choice}>
+          <strong>{routeHeading[lang]}</strong>
+          <p>{option[lang]}</p>
+          <a href={`#encounter-${target + 1}`}>{bosses[target].label} →</a>
+        </aside>}
         <DungeonRoute steps={chapters} bosses={bosses} lang={lang} />
       </ForeverPanel>}
     </AtlasSection>
