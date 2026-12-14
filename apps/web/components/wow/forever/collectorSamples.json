@@ -1,0 +1,362 @@
+{
+  "ragefire-chasm": {
+    "Taragaman the Hungerer/4566": {
+      "npc": 11520,
+      "seen": 1,
+      "trials": 30,
+      "source": "ForeverDB.net"
+    },
+    "Jergosh the Invoker/4564": {
+      "npc": 11518,
+      "seen": 1,
+      "trials": 30,
+      "source": "ForeverDB.net"
+    },
+    "Jergosh the Invoker/15298": {
+      "npc": 11518,
+      "seen": 1,
+      "trials": 28,
+      "source": "ForeverDB.net"
+    },
+    "Bazzalan/4577": {
+      "npc": 11519,
+      "seen": 1,
+      "trials": 28,
+      "source": "ForeverDB.net"
+    },
+    "Ragefire Shaman/3036": {
+      "npc": 11319,
+      "seen": 1,
+      "trials": 4,
+      "source": "EG Link"
+    }
+  },
+  "the-deadmines": {
+    "Gilnid/9789": {
+      "npc": 1763,
+      "seen": 1,
+      "trials": 23,
+      "source": "ForeverDB.net"
+    },
+    "Gilnid/15222": {
+      "npc": 1763,
+      "seen": 1,
+      "trials": 23,
+      "source": "ForeverDB.net"
+    },
+    "Mr. Smite/2985": {
+      "npc": 646,
+      "seen": 1,
+      "trials": 23,
+      "source": "ForeverDB.net"
+    },
+    "Defias Strip Miner/2987": {
+      "npc": 4416,
+      "seen": 1,
+      "trials": 35,
+      "source": "EG Link"
+    }
+  },
+  "shadowfang-keep": {
+    "Razorclaw the Butcher/2988": {
+      "npc": 3886,
+      "seen": 1,
+      "trials": 20,
+      "source": "ForeverDB.net"
+    },
+    "Razorclaw the Butcher/4575": {
+      "npc": 3886,
+      "seen": 1,
+      "trials": 20,
+      "source": "ForeverDB.net"
+    },
+    "Commander Springvale/6571": {
+      "npc": 4278,
+      "seen": 1,
+      "trials": 20,
+      "source": "ForeverDB.net"
+    },
+    "Commander Springvale/14173": {
+      "npc": 4278,
+      "seen": 1,
+      "trials": 20,
+      "source": "ForeverDB.net"
+    },
+    "Commander Springvale/3647": {
+      "npc": 4278,
+      "seen": 2,
+      "trials": 36,
+      "source": "ForeverDB.net"
+    }
+  },
+  "blackfathom-deeps": {
+    "Ghamoo-ra/15311": {
+      "npc": 4887,
+      "seen": 1,
+      "trials": 34,
+      "source": "ForeverDB.net"
+    },
+    "Lady Sarevess/3039": {
+      "npc": 4831,
+      "seen": 1,
+      "trials": 46,
+      "source": "ForeverDB.net"
+    },
+    "Lady Sarevess/15333": {
+      "npc": 4831,
+      "seen": 1,
+      "trials": 42,
+      "source": "ForeverDB.net"
+    }
+  },
+  "scarlet-monastery": {
+    "Interrogator Vishas/3202": {
+      "npc": 3983,
+      "seen": 1,
+      "trials": 24,
+      "source": "ForeverDB.net"
+    },
+    "Interrogator Vishas/6617": {
+      "npc": 3983,
+      "seen": 1,
+      "trials": 24,
+      "source": "ForeverDB.net"
+    },
+    "Interrogator Vishas/9837": {
+      "npc": 3983,
+      "seen": 1,
+      "trials": 24,
+      "source": "ForeverDB.net"
+    }
+  },
+  "ruins-of-lordaeron": {
+    "Skeleton/2079": {
+      "npc": 250618,
+      "seen": 2,
+      "trials": 47,
+      "source": "EG Link"
+    },
+    "Viktor the Vile/2079": {
+      "npc": 256035,
+      "seen": 1,
+      "trials": 27,
+      "source": "ForeverDB.net"
+    },
+    "Skeletal Soldier/2976": {
+      "npc": 250626,
+      "seen": 1,
+      "trials": 10,
+      "source": "EG Link"
+    },
+    "Viktor the Vile/2978": {
+      "npc": 256035,
+      "seen": 1,
+      "trials": 27,
+      "source": "ForeverDB.net"
+    },
+    "Witherfang/2978": {
+      "npc": 250483,
+      "seen": 1,
+      "trials": 29,
+      "source": "ForeverDB.net"
+    },
+    "Skeleton/2978": {
+      "npc": 250618,
+      "seen": 1,
+      "trials": 47,
+      "source": "EG Link"
+    },
+    "Skeletal Soldier/2980": {
+      "npc": 250626,
+      "seen": 1,
+      "trials": 10,
+      "source": "EG Link"
+    },
+    "Skeleton/4569": {
+      "npc": 250618,
+      "seen": 1,
+      "trials": 11,
+      "source": "EG Link"
+    },
+    "Bjork/4569": {
+      "npc": 256097,
+      "seen": 1,
+      "trials": 28,
+      "source": "ForeverDB.net"
+    },
+    "Witherfang/4569": {
+      "npc": 250483,
+      "seen": 1,
+      "trials": 29,
+      "source": "ForeverDB.net"
+    },
+    "The Abandoned/4569": {
+      "npc": 250631,
+      "seen": 1,
+      "trials": 29,
+      "source": "ForeverDB.net"
+    },
+    "Viktor the Vile/4701": {
+      "npc": 256035,
+      "seen": 1,
+      "trials": 27,
+      "source": "ForeverDB.net"
+    },
+    "Bjork/5212": {
+      "npc": 256097,
+      "seen": 1,
+      "trials": 28,
+      "source": "ForeverDB.net"
+    },
+    "The Abandoned/5212": {
+      "npc": 250631,
+      "seen": 1,
+      "trials": 29,
+      "source": "ForeverDB.net"
+    },
+    "Shrieking Banshee/6380": {
+      "npc": 250620,
+      "seen": 1,
+      "trials": 2,
+      "source": "EG Link"
+    },
+    "Skeletal Mage/6380": {
+      "npc": 250624,
+      "seen": 2,
+      "trials": 17,
+      "source": "EG Link"
+    },
+    "Ghoul/6380": {
+      "npc": 250627,
+      "seen": 2,
+      "trials": 20,
+      "source": "EG Link"
+    },
+    "Bjork/6380": {
+      "npc": 256097,
+      "seen": 1,
+      "trials": 28,
+      "source": "ForeverDB.net"
+    },
+    "Skeleton/6558": {
+      "npc": 250618,
+      "seen": 3,
+      "trials": 47,
+      "source": "EG Link"
+    },
+    "Viktor the Vile/6558": {
+      "npc": 256035,
+      "seen": 1,
+      "trials": 27,
+      "source": "ForeverDB.net"
+    },
+    "Skeletal Soldier/15210": {
+      "npc": 250626,
+      "seen": 1,
+      "trials": 10,
+      "source": "EG Link"
+    },
+    "Skeleton/15210": {
+      "npc": 250618,
+      "seen": 1,
+      "trials": 11,
+      "source": "EG Link"
+    },
+    "The Baron/15210": {
+      "npc": 250660,
+      "seen": 1,
+      "trials": 31,
+      "source": "ForeverDB.net"
+    },
+    "Plague Ghoul/15268": {
+      "npc": 250630,
+      "seen": 1,
+      "trials": 1,
+      "source": "EG Link"
+    },
+    "Broodling/15268": {
+      "npc": 250625,
+      "seen": 2,
+      "trials": 7,
+      "source": "EG Link"
+    },
+    "Witherfang/15268": {
+      "npc": 250483,
+      "seen": 1,
+      "trials": 29,
+      "source": "ForeverDB.net"
+    },
+    "The Baron/15268": {
+      "npc": 250660,
+      "seen": 1,
+      "trials": 31,
+      "source": "ForeverDB.net"
+    }
+  },
+  "city-of-dalaran": {
+    "Atrexis the Grave Knight/6615": {
+      "npc": 247126,
+      "seen": 1,
+      "trials": 21,
+      "source": "ForeverDB.net"
+    },
+    "Fallen Mage/7366": {
+      "npc": 255066,
+      "seen": 1,
+      "trials": 6,
+      "source": "EG Link"
+    }
+  },
+  "hall-of-thanes": {
+    "Plunder/6548": {
+      "npc": 261311,
+      "seen": 1,
+      "trials": 25,
+      "source": "ForeverDB.net"
+    },
+    "Tormented Soul/15933": {
+      "npc": 263390,
+      "seen": 1,
+      "trials": 12,
+      "source": "EG Link"
+    },
+    "Plunder/15933": {
+      "npc": 261311,
+      "seen": 1,
+      "trials": 25,
+      "source": "ForeverDB.net"
+    },
+    "Magmatus/9756": {
+      "npc": 261316,
+      "seen": 1,
+      "trials": 26,
+      "source": "ForeverDB.net"
+    },
+    "Faldrim Anvilmar/9756": {
+      "npc": 261306,
+      "seen": 1,
+      "trials": 28,
+      "source": "ForeverDB.net"
+    }
+  },
+  "alcaz-prison": {
+    "Alcaz Jailer/287021": {
+      "npc": 255377,
+      "seen": 1,
+      "trials": 21,
+      "source": "EverlookDB Collector"
+    }
+  },
+  "shapers-terrace": {
+    "Izha'Rel and Tor'Rel/280014": {
+      "npc": 261811,
+      "seen": 2,
+      "trials": 2,
+      "source": "EverlookDB Collector",
+      "member": {
+        "en": "Tor'Rel",
+        "ru": "Тор'Рел"
+      }
+    }
+  }
+}
