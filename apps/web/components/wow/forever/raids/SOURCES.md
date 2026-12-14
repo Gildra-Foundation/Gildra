@@ -16,4 +16,4 @@ The five Forever interiors and standalone SVG path layers are converted from [Fo
 - Model references use Classic modelviewer display IDs. Only Onyxia has a direct Classic counterpart here. Do not equate illustrative displays with verified Forever appearances or encounter animations.
 - Enemy abilities and priorities checked against the dangerous trash sections on Foreverbase for [The Barrow Deeps](https://foreverbase.org/en/db/instance/the-barrow-deeps/), [Hyjal Summit](https://foreverbase.org/en/db/instance/hyjal-summit/) and [Onyxia’s Lair](https://foreverbase.org/en/db/instance/onyxias-lair/). Group names describe enemy families, not guaranteed pulls.
 
-The catalog background nordrassil-moonwell.webp is a generated moonlit scene based on the local Hyjal Summit card artwork, December 2026.
+The catalog background teldrassil-harbor.webp is a generated scene of Teldrassil with the Hyjal Summit card as a style reference, December 2026.
