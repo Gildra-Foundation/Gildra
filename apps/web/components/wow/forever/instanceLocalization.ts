@@ -4,6 +4,9 @@ import type { Lang } from "@/lib/i18n-paths";
 // Map/client names: apps/web/data/wow/map/maps.json (IDs listed in UX research).
 // Alterac: map/eras.json; Sunken Temple: Blizzard ru-ru/news/23739169.
 const names: Record<string, string> = {
+  "Winterspring": "Зимние Ключи",
+  "The Barrow Deeps": "Глубины узилища", "Hyjal Summit": "Вершина Хиджала", "Onyxia’s Lair": "Логово Ониксии",
+  "Mount Hyjal": "Гора Хиджал", "Nordrassil": "Нордрассил",
   "Wailing Caverns": "Пещеры Стенаний",
   "Uldaman": "Ульдаман",
   "Tirisfal Glades": "Тирисфальские леса",
