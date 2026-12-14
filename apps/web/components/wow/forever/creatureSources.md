@@ -102,3 +102,9 @@ NPC ID, the name and EG Link maximum health on the same level. Exclude Magmatus
 which is distinct from a kill count. Skip levels already covered by ArmorDex.
 The 47 additional readings cover 37 NPCs, including 19 without any armor data.
 They reflect the logs, including atypical values such as Ghamoo-ra.
+
+For 43 NPCs with matched identity and health (including seven
+already covered by ArmorDex on all measured levels), use the Melee row
+under Attacks on the same NPC page. Values are the observed hit range,
+mean damage per hit and number of hits. These are aggregate samples across
+players and levels, including absorbed damage. Keep casts and misses separate.

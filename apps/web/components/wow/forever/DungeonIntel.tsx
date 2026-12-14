@@ -14,6 +14,7 @@ type Text = Record<Lang, string>;
 type Spell = { channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
 type StatSample = { level: number; armor?: number; mana?: number };
 type Census = {
+  melee?: { min: number; max: number; avg: number; hits: number };
   slug: string;
   levels?: { level: number; armor: number; measurements: number }[];
 };
@@ -31,6 +32,7 @@ function hasArmorReadings(person: Person) {
 
 function CensusReadings({ data, lang }: { data: Census; lang: Lang }) {
   const copy = dungeonText(lang === "ru");
+  const { melee } = data;
   return <div className={styles.readings} data-census={data.slug}>
     <small>{copy.logReadings} · <a href={`https://wowcensus.io/forever/npc/${data.slug}/`}
       target="_blank" rel="noreferrer">WoWCensus ↗</a></small>
@@ -39,6 +41,14 @@ function CensusReadings({ data, lang }: { data: Census; lang: Lang }) {
       <span data-armor={row.armor}>{copy.armor}{row.armor.toLocaleString(lang)}</span>
       <small>{copy.measurements} {row.measurements.toLocaleString(lang)}</small>
     </div>)}
+    {melee && <>
+      <div data-melee-hits={melee.hits}>
+        <strong>{copy.meleeHits} {melee.min.toLocaleString(lang)}–{melee.max.toLocaleString(lang)}</strong>
+        <span>{copy.averageHit} {melee.avg.toLocaleString(lang)}</span>
+        <span>{copy.hitsLogged} {melee.hits.toLocaleString(lang)}</span>
+      </div>
+      <small>{copy.absorptionNote}</small>
+    </>}
   </div>;
 }
 

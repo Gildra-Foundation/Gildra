@@ -419,7 +419,7 @@ type CensusRecord = {
   armor: number | null;
   observedHealth?: { levels: { level: number }[] };
   combatStats?: Reading[];
-  census?: { slug: string; levels?: { level: number; armor: number; measurements: number }[] };
+  census?: { slug: string; melee?: { min: number; max: number; avg: number; hits: number }; levels?: { level: number; armor: number; measurements: number }[] };
 };
 const censusUnits: CensusRecord[] = Object.values(intel).flat();
 
@@ -437,4 +437,15 @@ test("WoWCensus armor samples fill uncovered levels only and require matching he
   }
   assert.deepEqual(measured.find(p => p.npcId === 261306)?.census?.levels, [{ level: 16, armor: 584, measurements: 151 }]);
   assert.ok(!measured.some(p => p.npcId === 246683));
+});
+
+test("Melee ranges describe recorded hits and stay separate from spell casts", () => {
+  const measured = censusUnits.filter(p => p.census?.melee);
+  assert.equal(measured.length, 43);
+  for (const p of measured) {
+    const { min, max, avg, hits } = p.census!.melee!;
+    assert.ok(min >= 0 && min <= avg && avg <= max && hits > 0);
+  }
+  assert.deepEqual(measured.find(p => p.npcId === 261311)?.census?.melee, { min: 38, max: 61, avg: 50.7, hits: 20 });
+  assert.equal(censusUnits.find(p => p.npcId === 6168)?.census?.melee, undefined);
 });
