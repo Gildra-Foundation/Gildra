@@ -1,7 +1,12 @@
 "use client";
 import { RaidComposition } from "./RaidComposition";
 import { RaidAccess } from "./RaidAccess";
-import { useState } from "react";
+import { updateGuide, useGuideQuery } from "../guideQuery";
+import { composition, roles } from "./composition";
+import { compositionCopy } from "./compositionCopy";
+import { accessCopy } from "./accessCopy";
+import { foreverRaids } from "../instanceData";
+import { playerCount, bossCount } from "../instanceCopy";
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -17,14 +22,33 @@ import s from "./catalog.module.css";
 type Guide = { title: string; id: RaidId; encounters: { name: string; href: string; icon?: string }[] };
 
 export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang }) {
-  const [index, select] = useState(0);
+  const params = useGuideQuery();
+  const index = Math.max(0, guides.findIndex(g => g.id === params.get("raid")));
+  const select = (i: number) => updateGuide({ raid: guides[i].id });
+  const a = accessCopy[lang];
   const { id, encounters } = guides[index];
   const c = catalogCopy[lang];
   const [where, before] = approach[id][lang];
   const order = stops[id].map(([i]) => i);
   const list = [...order, ...encounters.map((_, i) => i).filter(i => !order.includes(i))];
   return <ForeverPanel>
-    <div role="group" aria-label={c.choose} className={s.choices}>
+    <details className={s.compare}>
+      <summary>{a.compare}</summary>
+      <div>{guides.map((guide, i) => {
+        const raid = foreverRaids.find(row => row.id === guide.id)!;
+        return <section key={guide.id}>
+          <h3>{guide.title}</h3>
+          <strong>{playerCount(raid.players, lang)} · {bossCount(raid.bosses, lang)}</strong>
+          <p>{roles.map(role => compositionCopy[lang][role] + " " + composition[guide.id][role]).join(" · ")}</p>
+          <p>{a[guide.id].gate}</p>
+          <AtlasButton size="sm" onClick={() => {
+            select(i);
+            document.getElementById("raid-selection")?.scrollIntoView({block: "center"});
+          }}>{a.selected}</AtlasButton>
+        </section>;
+      })}</div>
+    </details>
+    <div id="raid-selection" role="group" aria-label={c.choose} className={s.choices}>
       {guides.map((guide, i) => <AtlasButton key={guide.id} aria-pressed={i === index} onClick={() => select(i)}>{guide.title}</AtlasButton>)}
     </div>
     <div key={id} className={s.prepare}>
