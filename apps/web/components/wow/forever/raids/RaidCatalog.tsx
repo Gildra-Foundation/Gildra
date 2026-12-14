@@ -1,3 +1,5 @@
+import previews from "./spellPreview.json";
+import { previewCopy } from "./previewCopy";
 import records from "./combatLog.json";
 import { packs } from "./packs";
 import timeline from "./timeline.json";
@@ -51,16 +53,24 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       const name = { en: boss, ru };
       const url = path + "?boss=" + (i + 1);
       const icon = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : undefined;
-      const href = url + (notes ? "#bosses" : "#route");
+      const href = url + "#bosses";
       const drops = items.filter(row => row.boss === boss).map(row => ({
         name: row.name, note: title + " · " + name[lang], href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: row.id,
       }));
       const events = timeline[boss as keyof typeof timeline]?.events ?? [];
-      const skills = events.flatMap((event, eventIndex) =>
+      const skills: RaidResult[] = events.flatMap((event, eventIndex) =>
         events.findIndex(e => e.name.en === event.name.en) !== eventIndex ? [] : [{
           name: event.name, spell: "spell" in event ? event.spell?.id : undefined, note: title + " · " + name[lang],
           href: url + "#ability-" + (eventIndex + 1), icon,
         }]);
+      const preview = previews[boss as keyof typeof previews];
+      for (const skill of preview?.skills ?? []) {
+        skills.push({
+          name: skill.name, spell: skill.id, icon: skill.icon,
+          note: name[lang] + " · " + previewCopy[lang].short,
+          href: url + "#preview-" + skill.id,
+        });
+      }
       return { result: { name, note: title, href, icon }, drops, skills };
     });
     return { title, id: raid.id, roster, entry, enemies, observations };
