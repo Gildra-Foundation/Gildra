@@ -1,4 +1,5 @@
 "use client";
+import { DungeonQuest } from "./DungeonQuest";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { DungeonSync } from "../shared/dungeons/DungeonSync";
 import { hasPositionMatch, layers, nearby, type Layer, type flag } from "./map/layers";
@@ -168,7 +169,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
           <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
           {!hasPositionMatch(slug, active) && <p><small>{dungeonCopy[lang].approximateMarker}</small></p>}
-          {nearby(active).map(q => <div key={q.url}><a href={q.url} target="_blank" rel="noreferrer">! {q[lang]} ↗</a></div>)}
+          {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
           {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map(unit => <section key={unit.label}>
             <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}

@@ -23,3 +23,18 @@ test("the bilingual dungeon finder reaches every encounter, enemy chapter and lo
     assert.equal(ids.size, 1241);
   }
 });
+
+import questFacts from "../../components/wow/forever/questFacts.json" with { type: "json" };
+import stops from "../../components/wow/forever/map/questStops.json" with { type: "json" };
+import entries from "../../components/wow/forever/dungeonEntry.json" with { type: "json" };
+
+test("quest facts cover preparation and pull links without inventing rewards", () => {
+  const links = [...Object.values(stops).flat(), ...Object.values(entries).flatMap(e => e.quests)];
+  assert.deepEqual(new Set(links.map(q => q.url.split("/").pop())), new Set(Object.keys(questFacts)));
+  for (const q of Object.values(questFacts)) {
+    assert.ok(q.min > 0 && q.min <= 60);
+    for (const item of q.items) assert.ok(item.en && item.ru && item.id > 0 && item.qty > 0);
+  }
+  assert.ok(questFacts["power-stones"].items.every(item => item.choice));
+  assert.equal(questFacts["a-token-of-vengeance"].items[0].choice, false);
+});

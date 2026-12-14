@@ -1,3 +1,4 @@
+import { DungeonQuest } from "./DungeonQuest";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import stories from "./dungeonStories.json";
 import { PartyRole } from "./PartyRole";
@@ -45,7 +46,7 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
         {threat.map(m => <p key={m.boss + m.name}><strong>{m.boss} · {m.nameRu && ru ? m.nameRu : instanceName(m.name, lang)}</strong><br />{m.response[lang]}</p>)}
       </div>
       <div><h3><BookOpen />{dungeonText(ru).quests}</h3>
-        {entry.quests.map(q => <a key={q.url} target="_blank" rel="noreferrer" href={q.url}>{q[lang]} ↗</a>)}
+        {entry.quests.map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
       </div>
     </div>
   </ForeverPanel>;
