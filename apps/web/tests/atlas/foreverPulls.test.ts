@@ -1,3 +1,4 @@
+import { routeChoices } from "../../components/wow/forever/routeChoices.ts";
 import { hasPositionMatch } from "../../components/wow/forever/map/layers.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +13,10 @@ const hall = { bosses: hallBosses, trash: hallTrash };
 for (const slug of Object.keys(routes)) {
   test(`${slug} has a playable itinerary in both locales`, () => {
     const guide = slug === "hall-of-thanes" ? hall : dungeonGuides[slug];
+    const choice = routeChoices[slug];
+    assert.ok(guide.bosses.some(b => b.name === choice.boss));
     for (const locale of ["ru", "en"] as const) {
+      assert.ok(choice[locale].trim().length);
       const { maps, stops } = pullModel(slug, guide, locale);
       assert.ok(stops.some(s => s.kind === "boss"));
       assert.ok(stops.some(s => s.kind !== "boss" || s.units.length > 1 || s.notes.length));
