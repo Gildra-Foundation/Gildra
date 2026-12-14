@@ -1,0 +1,50 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { LockKeyhole } from "lucide-react";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import type { Lang } from "@/lib/i18n-paths";
+import { ForeverPanel } from "../shared/ForeverPanel";
+import { RaidMap } from "./RaidMap";
+import { approach, type RaidId } from "./raidInfo";
+import { raidCopy } from "./raidCopy";
+import { catalogCopy } from "./catalogCopy";
+import { stops } from "./interiors";
+import s from "./catalog.module.css";
+
+type Guide = { title: string; id: RaidId; encounters: { name: string; href: string; icon?: string }[] };
+
+export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang }) {
+  const [index, select] = useState(0);
+  const { id, encounters } = guides[index];
+  const c = catalogCopy[lang];
+  const [where, before] = approach[id][lang];
+  const order = stops[id].map(([i]) => i);
+  const list = [...order, ...encounters.map((_, i) => i).filter(i => !order.includes(i))];
+  return <ForeverPanel>
+    <div role="group" aria-label={c.choose} className={s.choices}>
+      {guides.map((guide, i) => <AtlasButton key={guide.id} aria-pressed={i === index} onClick={() => select(i)}>{guide.title}</AtlasButton>)}
+    </div>
+    <div key={id} className={s.prepare}>
+      <RaidMap slug={id} lang={lang} />
+      <div>
+        <h3>{raidCopy[lang].entrance}</h3>
+        <p>{where}</p>
+        <h3>{raidCopy[lang].prepare}</h3>
+        <p>{before}</p>
+        <h3>{raidCopy[lang].bosses}</h3>
+        <div className={s.portraits}>
+          {list.map(i => {
+            const boss = encounters[i];
+            return <Link key={boss.href} href={boss.href} prefetch={false} title={boss.name} aria-label={boss.icon ? boss.name : boss.name + " · " + c.access}>
+              {boss.icon ?
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={boss.icon} alt="" width="52" height="52" loading="lazy" /> : <LockKeyhole aria-hidden />}
+              <span>{boss.name}</span>
+            </Link>;
+          })}
+        </div>
+      </div>
+    </div>
+  </ForeverPanel>;
+}
