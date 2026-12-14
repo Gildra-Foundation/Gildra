@@ -46,3 +46,19 @@ test("encounter layouts cover the same fights as verified timing notes", () => {
   assert.deepEqual(new Set(Object.keys(fightLayouts)), new Set(Object.keys(timeline)));
   assert.equal(fightLayouts.Onyxia.length, 3);
 });
+
+import samples from "../../components/wow/forever/observedDrops.json" with { type: "json" };
+
+test("Hyjal samples identify the exact item and the correct member of a shared fight", () => {
+  for (const [key, record] of Object.entries(samples["hyjal-summit"])) {
+    const [boss, item] = key.split("/");
+    const encounter = drops["hyjal-summit"].find(row => row.boss === boss);
+    assert.ok(encounter);
+    assert.ok(encounter?.items.some(row => row.id === Number(item)), key);
+    assert.ok(record.source === "item=" + item || record.source === "npc=" + encounter.npcId);
+    assert.ok(record.seen > 0 && record.trials >= record.seen);
+    if (boss === "Council of Thorns" || boss === "Time-Lost Battalion") {
+      assert.ok("member" in record && record.member.ru && record.member.en);
+    }
+  }
+});
