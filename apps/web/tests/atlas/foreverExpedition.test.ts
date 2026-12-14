@@ -449,3 +449,14 @@ test("Melee ranges describe recorded hits and stay separate from spell casts", (
   assert.deepEqual(measured.find(p => p.npcId === 261311)?.census?.melee, { min: 38, max: 61, avg: 50.7, hits: 20 });
   assert.equal(censusUnits.find(p => p.npcId === 6168)?.census?.melee, undefined);
 });
+
+import { archiveEvidence } from "../../components/wow/forever/creatureEvidence.ts";
+
+test("Archived ability lists retain the caveat only when casts are missing", () => {
+  const seen = { recorded: { count: 2 } };
+  assert.deepEqual(archiveEvidence(["skills"], [seen, seen]), { fields: [], logged: 2 });
+  assert.deepEqual(archiveEvidence(["level", "skills"], [seen]), { fields: ["level"], logged: 1 });
+  assert.deepEqual(archiveEvidence(["skills"], [seen, {}]), { fields: ["skills"], logged: 1 });
+  assert.deepEqual(archiveEvidence(["skills"], []), { fields: ["skills"], logged: 0 });
+  assert.deepEqual(archiveEvidence(undefined, [seen]), { fields: [], logged: 0 });
+});
