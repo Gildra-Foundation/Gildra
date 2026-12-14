@@ -22,7 +22,7 @@ import { instanceDetailCopy } from "./instanceDetailCopy";
 import { instanceName } from "./instanceLocalization";
 import { matchesLoot } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
-export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; external?: boolean;
+export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; chase?: boolean; external?: boolean;
   dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { source?: string; member?: Record<Lang, string>; percent: number; href: string; rare?: boolean; seen?: number; trials?: number } };
 /** A long list opens with its first rows; the rest is one press away. */
 // Indices correspond to the Forever simulator's equipment-rules.json specializations.
@@ -91,7 +91,9 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={row.icon} alt="" width={40} height={40} loading="lazy" />
           </span>
-          <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}{Object.entries(row.bis ?? {}).filter(([i]) => !gear.player || specs[Number(i)][0].toLowerCase().startsWith(gear.player)).map(([i, label]) =>
+          <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}
+            {row.chase && <small className={styles.alias} data-chase-item={row.id}>{dungeonText(ru).chaseItem} · Icy Veins</small>}
+            {Object.entries(row.bis ?? {}).filter(([i]) => !gear.player || specs[Number(i)][0].toLowerCase().startsWith(gear.player)).map(([i, label]) =>
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
