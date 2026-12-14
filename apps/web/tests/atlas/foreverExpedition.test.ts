@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { historyOf, record, bestTime, duration } from "../../components/wow/shared/dungeons/dungeonHistory.ts";
 import positions from "../../components/wow/forever/dungeonWorld.json";
 import supplemental from "../../components/wow/forever/dungeonRates.json";
@@ -91,6 +92,24 @@ test("supplemental drop rates point to actual guide rows and valid creature sour
         assert.ok(Math.abs(rate.percent - rate.seen * 100 / rate.trials) < 0.000001);
       }
       assert.match(rate.url, /^[a-z0-9-]+$/);
+    }
+  }
+});
+
+import casts from "../../components/wow/forever/dungeonCasts.json";
+
+test("recorded cast timings belong to named encounters and use local icons", () => {
+  const names = new Set(Object.values(dungeonGuides).flatMap(g => g.bosses.map(b => b.name)));
+  for (const [boss, group] of Object.entries(casts)) {
+    assert.ok(names.has(boss), boss);
+    assert.ok(group.fights > 0 && group.events.length > 0);
+    assert.match(group.source, /^https:\/\/foreverdb\.net\/dungeon\/\d+-[a-z-]+$/);
+    let at = 0;
+    for (const event of group.events) {
+      assert.ok(event.at >= at && (event.interval == null || event.interval > 0));
+      at = event.at;
+      assert.ok(event.en && event.ru && event.id > 0);
+      assert.ok(existsSync("public/images/wow/forever/abilities/" + event.icon), event.icon);
     }
   }
 });
