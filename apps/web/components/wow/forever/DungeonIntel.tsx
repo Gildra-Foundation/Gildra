@@ -11,7 +11,7 @@ import styles from "./intel.module.css";
 
 const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
-type Spell = { schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
+type Spell = { channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
 type Person = { observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
@@ -102,7 +102,9 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
     {spell.description?.[lang] || (dungeonText(ru).effectNoVerifiedData)}
     <small>{[
       spell.range && spell.range + (dungeonText(ru).yardsSuffix),
-      spell.castTime === 0 ? (dungeonText(ru).instant) : spell.castTime && spell.castTime > 0 && (dungeonText(ru).castTime) + seconds(spell.castTime),
+      spell.castTime === 0 && spell.channelMs === undefined && copy.instant,
+      spell.castTime !== undefined && spell.castTime > 0 && copy.castTime + seconds(spell.castTime),
+      spell.channelMs !== undefined && (spell.channelMs ? copy.channel + " " + seconds(spell.channelMs) : copy.channel),
       !!spell.cooldown && (dungeonText(ru).cooldown) + seconds(spell.cooldown),
     ].filter(Boolean).join(" · ")}</small>
   </span>;

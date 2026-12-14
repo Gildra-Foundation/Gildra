@@ -339,3 +339,16 @@ test("Forever hits based on maximum health retain their units and separate bleed
     }
   }
 });
+
+test("channel duration is independent of the initial cast", () => {
+  const channels = new Map<number, number[]>();
+  for (const person of Object.values(intel).flat()) {
+    for (const skill of person.skills) {
+      if ("channelMs" in skill) channels.set(skill.id, [skill.castTime, skill.channelMs]);
+    }
+  }
+  assert.equal(channels.size, 24);
+  assert.deepEqual(channels.get(1241501), [3000, 6000]);
+  assert.deepEqual(channels.get(1283233), [0, 10000]);
+  assert.deepEqual(channels.get(22919), [0, 3000]);
+});

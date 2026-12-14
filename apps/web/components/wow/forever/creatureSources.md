@@ -60,3 +60,8 @@ Effect 165 takes base points as percent of maximum health before mitigation.
 For Vicious Maul (1245164) distinguish the initial 30% from periodic damage
 (aura 89, base points 10, period 1000 ms, duration 10000 ms). These are client
 values, not damage measured on players after mitigation.
+
+For the 24 channels use SpellMisc.Attributes_1 flags 0x04 or 0x40. Display
+SpellCastTimes.Base separately from SpellDuration.Duration. An indefinite
+duration gets a channel label with no countdown. No duration is a promise
+that the NPC will complete a channel uninterrupted.
