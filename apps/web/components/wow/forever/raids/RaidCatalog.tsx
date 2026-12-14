@@ -1,3 +1,5 @@
+import { packs } from "./packs";
+import timeline from "./timeline.json";
 import { RaidReset } from "./RaidReset";
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { AtlasSection } from "@/components/atlas";
@@ -27,6 +29,9 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     const path = p(lang, raidPath(raid.id));
     const name = { en: raid.name, ru: instanceName(raid.name, "ru") };
     const entry = { name, note: instanceName(raid.location, lang), href: path, icon: instanceArt(raid.id)?.src };
+    const enemies = packs[raid.id].map((pack, i) => ({
+      name: { en: pack.en[0], ru: pack.ru[0] }, note: title, href: path + "#pack-" + (i + 1), icon: entry.icon,
+    }));
     const items = await raidLoot(raid.id);
     const roster = raidEncounters[raid.id].map((boss, i) => {
       const { ru, notes } = tactics[boss];
@@ -37,9 +42,10 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       const drops = items.filter(row => row.boss === boss).map(row => ({
         name: row.name, note: title + " · " + name[lang], href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: row.id,
       }));
-      return { result: { name, note: title, href, icon }, drops };
+      const skills = timeline[boss as keyof typeof timeline]?.events.flatMap(event => [event.name.en, event.name.ru]);
+      return { result: { name, note: title, href, icon, skills }, drops };
     });
-    return { title, id: raid.id, roster, entry };
+    return { title, id: raid.id, roster, entry, enemies };
   }));
   const guides = groups.map(({title, id, roster}) => ({
     title, id, encounters: roster.map(({ result, drops }) => {
@@ -52,7 +58,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     <ForeverHero lang={lang} trail={[{ label: t.raids }]} title={t.raids}
       actions={<div className={s.tools}>
         <AtlasStats items={[{ value: groups.length, label: t.raids }, { value: bosses.length, label: t.bosses }, { value: 60, label: t.level }]} />
-        <RaidFinder lang={lang} entries={[...groups.map(g => g.entry), ...bosses, ...loot]} />
+        <RaidFinder lang={lang} entries={[...groups.map(g => g.entry), ...bosses, ...groups.flatMap(g => g.enemies), ...loot]} />
         <RaidReset lang={lang} />
       </div>} />
     <AtlasSection><RaidCards lang={lang} /></AtlasSection>
