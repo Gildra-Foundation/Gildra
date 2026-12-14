@@ -5768,25 +5768,58 @@
         "name": "Balnazzar",
         "mechanics": [
           {
-            "name": "Mind control",
+            "name": "Domination",
+            "nameRu": "Власть",
             "response": {
-              "en": "Control affected allies.",
-              "ru": "Контролируйте захваченных союзников."
-            }
+              "en": "Stop attacking the controlled ally. Use a short disable until control ends.",
+              "ru": "Не бейте подчинённого союзника. Ненадолго обездвижьте или оглушите его."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_shadowworddominate.jpg"
           },
           {
-            "name": "Sleep · Psychic Scream",
+            "name": "Psychic Scream",
+            "nameRu": "Ментальный крик",
             "response": {
-              "en": "Dispel sleep and prepare fear protection for the tank.",
-              "ru": "Снимайте сон и подготовьте защиту танка от страха."
+              "en": "Clear the room first. Ranged and healers stay back. Protect the tank against fear.",
+              "ru": "Заранее зачистите зал. Лекарю и стрелкам держаться поодаль. Защитите танка от страха."
             },
-            "audience": {
-              "en": "Healer",
-              "ru": "Лекарь"
-            }
+            "icon": "/images/wow/forever/abilities/spell_shadow_psychicscream.jpg"
+          },
+          {
+            "name": "Mind Blast",
+            "nameRu": "Взрыв разума",
+            "response": {
+              "en": "Interrupt if another player can cover Sleep. Otherwise heal the target immediately.",
+              "ru": "Прервите, если другой игрок сможет сбить сон. Иначе сразу подлечите цель."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_unholyfrenzy.jpg"
+          },
+          {
+            "name": "Shadow Shock",
+            "nameRu": "Удар Тени",
+            "response": {
+              "en": "Keep ranged players out of melee and top up the front line after the burst.",
+              "ru": "Дальней группе не стоит подходить вплотную. После всплеска подлечите бойцов у босса."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg"
+          },
+          {
+            "name": "Sleep",
+            "nameRu": "Сон",
+            "response": {
+              "en": "Assign a backup dispeller in case the healer falls asleep.",
+              "ru": "Назначьте второго игрока для рассеивания на случай, если уснёт лекарь."
+            },
+            "icon": "/images/wow/forever/abilities/spell_nature_sleep.jpg"
           }
         ],
-        "portrait": "/images/wow/forever/portraits/ui-ej-boss-balnazzar-b0d406097666.webp"
+        "portrait": "/images/wow/forever/portraits/ui-ej-boss-balnazzar-b0d406097666.webp",
+        "preparation": [
+          {
+            "en": "Start on Dathrohan. Save fear protection and a dispel for the transformation around half health.",
+            "ru": "Сначала бейте Датрохана. Приберегите защиту от страха и рассеивание к превращению примерно на половине здоровья."
+          }
+        ]
       },
       {
         "name": "The Unforgiven",
@@ -5805,11 +5838,40 @@
         "name": "Baroness Anastari",
         "mechanics": [
           {
-            "name": "Possession",
+            "name": "Possess",
+            "nameRu": "Одержимость",
             "response": {
-              "en": "Damage ally carefully.",
-              "ru": "Осторожно бейте захваченного союзника."
-            }
+              "en": "Switch to the possessed ally. Bring them to half health with controlled hits and stop as soon as the Baroness returns. Avoid lingering damage.",
+              "ru": "Переключитесь на союзника. Одиночными ударами снизьте здоровье до половины и остановитесь, как только вернётся баронесса. Не вешайте периодический урон."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_charm.jpg"
+          },
+          {
+            "name": "Banshee Curse",
+            "nameRu": "Проклятие банши",
+            "response": {
+              "en": "Remove the curse from melee before the next possession so their attacks hit reliably.",
+              "ru": "До следующего подчинения снимите проклятие с бойцов ближнего боя, чтобы они не промахивались."
+            },
+            "icon": "/images/wow/forever/abilities/spell_nature_drowsy.jpg"
+          },
+          {
+            "name": "Banshee Wail",
+            "nameRu": "Вой банши",
+            "response": {
+              "en": "Interrupt the wail when a second player is ready for Silence.",
+              "ru": "Сбивайте вой, если второй игрок готов прервать немоту."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg"
+          },
+          {
+            "name": "Silence",
+            "nameRu": "Молчание",
+            "response": {
+              "en": "Interrupt before it reaches your healer. Ranged should stay back.",
+              "ru": "Сбейте заклинание до того, как лекарь потеряет возможность лечить. Дальней группе держаться в стороне."
+            },
+            "icon": "/images/wow/forever/abilities/spell_holy_silence.jpg"
           }
         ],
         "portrait": "/images/wow/forever/portraits/ui-ej-boss-baroness-anastari-d75493ef9d49.webp"
@@ -5843,22 +5905,30 @@
         "mechanics": [
           {
             "name": "Ice Tomb",
+            "nameRu": "Ледяная могила",
             "response": {
-              "en": "Cover disabled role.",
-              "ru": "Подстрахуйте отключённую роль."
+              "en": "If the tank freezes, stop burst damage. Protect the next player on threat until the tank can act again.",
+              "ru": "Если замёрз танк, придержите сильные атаки. Защитите второго по угрозе, пока танк не освободится."
             },
-            "icon": "/images/wow/forever/icons/135852.webp"
+            "icon": "/images/wow/forever/abilities/spell_frost_glacier.jpg"
           },
           {
             "name": "Drain Life",
+            "nameRu": "Похищение жизни",
             "response": {
-              "en": "Interrupt the drain; heal the frozen player.",
-              "ru": "Прерывайте похищение жизни; лечите замороженного игрока."
+              "en": "Save an interrupt for the drain to prevent the boss healing.",
+              "ru": "Оставьте прерывание на похищение жизни, чтобы босс не восстановил здоровье."
             },
-            "audience": {
-              "en": "Group",
-              "ru": "Группа"
-            }
+            "icon": "/images/wow/forever/abilities/spell_shadow_lifedrain02.jpg"
+          },
+          {
+            "name": "Frostbolt",
+            "nameRu": "Ледяная стрела",
+            "response": {
+              "en": "Use a spare interrupt on Frostbolt and keep the path to the tank clear.",
+              "ru": "Если есть свободное прерывание, сбейте ледяную стрелу. Оставьте свободный проход к танку."
+            },
+            "icon": "/images/wow/forever/abilities/spell_frost_frostbolt02.jpg"
           }
         ],
         "portrait": "/images/wow/forever/portraits/ui-ej-boss-maleki-the-pallid-38e403974480.webp"
