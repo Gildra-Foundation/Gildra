@@ -39,3 +39,19 @@ listed separately for historical stats and abilities.
 (NPC 634, zone 1581) with one positive loot window in four on 2026-12-14.
 Use the player observations column, excluding Classic figures and zero sightings.
 The source only displays a percentage after 100 looted corpses.
+
+### Dungeon spell effects (client 1.60.1.71346)
+
+Matched SpellID and the English SpellName for 762 distinct IDs on 14 Dec 2026.
+For 124 missing descriptions use [SpellEffect](https://wago.tools/db2/SpellEffect/csv?build=1.60.1.71346),
+following EffectTriggerSpell and summoning records where present. Read duration,
+school and radius through SpellMisc, SpellDuration and SpellRadius on the same
+build. SpellAuraOptions supplies proc chance and stack limits. A script event
+alone does not establish a damage amount, cooldown, target count or server timing.
+Descriptions include tactical advice, separate from recorded cast counts.
+
+Cross-checks for scripted actions and context:
+[The Drowned City](https://mmonerds.com/guides/the-drowned-city-guide-wow-forever/),
+[Deluge](https://mobalytics.gg/wow-forever/dungeons/the-drowned-city-guide),
+[Scholomance](https://undying.app/dungeons/scholomance),
+[Blackmaw Hold](https://www.method.gg/wow-forever/dungeons/blackmaw-hold).
