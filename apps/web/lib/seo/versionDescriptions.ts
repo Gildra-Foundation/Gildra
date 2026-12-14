@@ -11,8 +11,8 @@ const lines = {
     ru: "Подземелья World of Warcraft: Forever, новые и вернувшиеся, по уровням: где вход, карта и тактика на каждого босса.",
   },
   foreverRaids: {
-    en: "Raids of World of Warcraft: Forever for level 60: the raid list, the opening date and the Onyxia attunement.",
-    ru: "Рейды World of Warcraft: Forever для 60-го уровня: список рейдов, дата открытия и допуск к Ониксии.",
+    en: "Raids of World of Warcraft: Forever for level 60: entrance maps, boss tactics, loot and the Onyxia attunement.",
+    ru: "Рейды World of Warcraft: Forever для 60-го уровня: карты входов, тактики боссов, добыча и допуск к Ониксии.",
   },
   foreverLibrary: {
     en: "Items, spells, NPCs, quests and recipes of World of Warcraft: Forever with search, level and quality filters and links between records.",
