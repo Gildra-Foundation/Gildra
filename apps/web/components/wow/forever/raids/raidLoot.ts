@@ -1,3 +1,4 @@
+import extra from "./supplementalRates.json";
 import { pickerRecord } from "@/lib/forever/database/picker";
 import { foreverDropRates } from "@/lib/data/wow/foreverDropRates";
 import { frequency } from "@/lib/wow/gear/dropFrequency";
@@ -6,6 +7,8 @@ import type { RaidId } from "./raidInfo";
 import { tactics } from "./tactics";
 import drops from "./drops.json";
 import itemRu from "./itemRu.json";
+
+const published: Record<string, Record<string, {percent: number; href: string}>> = extra;
 
 export async function raidLoot(slug: RaidId): Promise<LootItem[]> {
   const rows = drops[slug].flatMap(({ boss, npcId, encounterId, items }) => {
@@ -25,7 +28,7 @@ export async function raidLoot(slug: RaidId): Promise<LootItem[]> {
       id, slot, boss, icon, name, dropper: { en: boss, ru: tactics[boss].ru },
       quality: Number(quality), level: Number(level), itemLevel: Number(itemLevel), url: "",
       record: { ...record, name, slotId: slot, relations: [] },
-      rate: rate && { percent: rate.percent, href: rate.href },
+      rate: rate ? { percent: rate.percent, href: rate.href } : published[boss]?.[id],
     };
   }));
 }

@@ -11,3 +11,18 @@ test("timelines cover documented bosses only and include both languages and a ti
     for (const e of events) assert.ok(e.at && e.name.ru && e.name.en && e.action.ru && e.action.en);
   }
 });
+
+import extra from "../../components/wow/forever/raids/supplementalRates.json" with { type: "json" };
+import drops from "../../components/wow/forever/raids/drops.json" with { type: "json" };
+
+test("supplementary percentages are tied to the exact encounter and journal item", () => {
+  for (const [boss, items] of Object.entries(extra)) {
+    const encounter = Object.values(drops).flat().find(b => b.boss === boss);
+    assert.ok(encounter);
+    for (const [id, value] of Object.entries(items)) {
+      assert.ok(encounter.items.some(item => item.id === Number(id)));
+      assert.ok(value.percent > 0 && value.percent <= 100);
+      assert.match(new URL(value.href).hostname, /^(www\.neverff\.com|pullplan\.net)$/);
+    }
+  }
+});
