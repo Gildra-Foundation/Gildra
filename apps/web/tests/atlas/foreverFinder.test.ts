@@ -13,6 +13,11 @@ test("the bilingual dungeon finder reaches every encounter, enemy chapter and lo
       const guide = slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash } : dungeonGuides[slug];
       const {stops} = pullModel(slug, guide, lang);
       const {hits, items} = dungeonIndex(slug, lang, guide, stops);
+      if (slug === "blackrock-depths") {
+        const chest = items.filter(item => item[3] === "The Seven");
+        assert.deepEqual(chest.map(item => item[0]), [11920, 11921, 11922, 11923, 11925, 11926, 11927, 11929]);
+        assert.equal(items.filter(item => item[0] === 11923).length, 2);
+      }
       assert.ok(guide.trash?.length, slug);
       guide.bosses.forEach((_, i) => assert.ok(hits.some(hit => hit[2] === "encounter-" + (i + 1)), slug));
       for (const [id, name] of items) {
@@ -20,7 +25,7 @@ test("the bilingual dungeon finder reaches every encounter, enemy chapter and lo
         ids.add(id);
       }
     }
-    assert.equal(ids.size, 1241);
+    assert.equal(ids.size, 1245);
   }
 });
 
