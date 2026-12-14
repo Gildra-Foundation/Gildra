@@ -242,6 +242,7 @@ export function SeasonLoot({
               />
               <div>
                 <AtlasTooltip
+                  focusable
                   content={
                     <div>
                       <strong>{name}</strong>
@@ -256,9 +257,7 @@ export function SeasonLoot({
                     </div>
                   }
                 >
-                  <a href={"https://www.wowhead.com" + prefix + "/item=" + r.id} target="_blank" rel="noreferrer">
-                    {name}
-                  </a>
+                  <strong>{name}</strong>
                 </AtlasTooltip>
                 <small>
                   {t(...labels[slots[r.slot]])} · <a href={"#boss-" + r.boss}>{b?.name[locale]}</a>
