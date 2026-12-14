@@ -810,14 +810,9 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Tidemistress Ca’zass",
         "mechanics": [
-          {
-            "name": "Blizzard · Polymorph",
-            "icon": "/images/wow/forever/icons/135857.webp",
-            "response": {
-              "en": "Leave Blizzard; interrupt the accompanying enchantresses.",
-              "ru": "Выходите из метели; прерывайте заклинания сопровождающих чаровниц."
-            }
-          }
+          {"name": "Frost Nova", "nameRu": "Кольцо льда", "icon": "/images/wow/forever/abilities/spell_frost_frostnova.jpg", "response": {"en": "Remove the root first from anyone trapped in the blizzard.", "ru": "В первую очередь освободите тех, кто примёрз в зоне метели."}, "roles": ["healer"]},
+          {"name": "Frostbolt Volley", "nameRu": "Залп ледяных стрел", "icon": "/images/wow/forever/abilities/spell_frost_frostbolt02.jpg", "response": {"en": "Interrupt the volley to keep the party mobile. Dispel the slow on players still in the storm.", "ru": "Прервите залп, чтобы группа могла двигаться. Снимите замедление с тех, кто остался в метели."}, "roles": ["healer", "dps"]},
+          {"name": "Blizzard", "nameRu": "Снежная буря", "icon": "/images/wow/forever/abilities/spell_frost_icestorm.jpg", "response": {"en": "Move sideways out of the ice. Assign a second interrupt for the enchantresses’ Polymorph.", "ru": "Выйдите из метели вбок. Назначьте отдельное прерывание на превращение от чаровниц."}, "roles": ["tank", "healer", "dps"]}
         ]
       },
       {
