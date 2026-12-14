@@ -74,13 +74,16 @@ export function MythicRouteMapClient({ locale, dungeon, dungeonOptions, combatIn
           <div className={styles.routeControls} role="group" aria-label={copy.controlsLabel}>
             <DungeonTalentCalculatorButton locale={locale} themeClassName={themeClassName} />
             <div className={styles.selectorRow}>
-              <MythicRouteSelectors locale={locale} dungeonSlug={dungeon.slug} dungeonOptions={dungeonOptions} keyLevel={keyLevel} onKeyLevelChange={setKeyLevel} />
+              <MythicRouteSelectors locale={locale} dungeonSlug={dungeon.slug} dungeonOptions={dungeonOptions} keyLevel={keyLevel} onKeyLevelChange={level=>{
+                setKeyLevel(level);
+                try {const key=`gildra:mythic:${dungeon.slug}:v3`;localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)??"{}"),keyLevel:level}))}catch{/* Storage disabled */}
+              }} />
             </div>
 
           </div>
         </section>
 
-        <div className={styles.panel}><MdtPullMap key={dungeon.slug} slug={dungeon.slug} locale={locale} routeUrl={dungeon.mdtRouteUrl} data={combatIntel.mdt} stops={dungeon.stops} combatIntel={combatIntel} /></div>
+        <div className={styles.panel}><MdtPullMap name={dungeonName} keyLevel={keyLevel} key={dungeon.slug} slug={dungeon.slug} locale={locale} routeUrl={dungeon.mdtRouteUrl} data={combatIntel.mdt} stops={dungeon.stops} combatIntel={combatIntel} /></div>
         <RelatedLinks label={relatedCopy[locale].label} links={[
           { href: `${localePrefix}/wow/mythic-plus/comps?dungeon=${dungeon.slug}`, label: relatedCopy[locale].comps, icon: <Users aria-hidden="true" /> },
           { href: `${localePrefix}/wow/mythic-plus/routes?dungeon=${dungeon.slug}`, label: relatedCopy[locale].runs, icon: <Route aria-hidden="true" /> },

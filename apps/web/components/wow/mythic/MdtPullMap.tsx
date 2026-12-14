@@ -1,6 +1,11 @@
 "use client";
 import {RouteTools,RouteLine} from "./RouteTools";
-import {translate} from "./guideCopy";
+import {RunControls,StartRun} from "../forever/RunControls";
+import {DungeonSync} from "../forever/DungeonSync";
+import {useRun} from "../forever/useDungeonSave";
+import {RunJournal} from "./RunJournal";
+import g from "./guide.module.css";
+import {bookKey,translate} from "./guideCopy";
 import {ResilientImage} from "@/components/media/ResilientImage";
 import {Bestiary} from "./Bestiary";
 
@@ -31,7 +36,7 @@ import { dungeonThemeClass } from "./dungeonTheme";
 import { dungeonPullArtClass } from "./dungeonPullArt";
 import styles from "./mdtPullMap.module.css";
 
-export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combatIntel }: { slug: DungeonSlug; locale: "ru" | "en"; routeUrl: string; data: MdtDataset; stops: RouteStop[]; combatIntel: DungeonCombatIntel }) {
+export default function MdtPullMap({ name,keyLevel,slug, locale, routeUrl, data, stops, combatIntel }: { name:string; keyLevel:number; slug: DungeonSlug; locale: "ru" | "en"; routeUrl: string; data: MdtDataset; stops: RouteStop[]; combatIntel: DungeonCombatIntel }) {
   const copy = mdtPullMapCopy[locale], t = pullWorkspaceCopy[locale], roles = pullRoleCopy[locale];
   const { role: selectedRole, profile, setProfile, selectRole, setRole: setSelectedRole } = usePullRolePreference();
   const [selected, setSelected] = useState(0);
@@ -50,9 +55,19 @@ export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combat
   const active = Math.min(selected, Math.max(0, pulls.length - 1));
   const tr=translate(locale);
   const [zoom,setZoom]=useState(100), [line,toggleLine]=useState(false), [filter,setFilter]=useState(0), [broken,fail]=useState(false);
+  const id=bookKey(slug), [run]=useRun(id);
+  const [expanded,expand]=useState(false);
+  useEffect(()=>{
+    if(!expanded)return;
+    const before=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    function exit(e:KeyboardEvent){if(e.key==="Escape"&&!document.querySelector("dialog[open]"))expand(false)}
+    window.addEventListener("keydown",exit);
+    return ()=>{document.body.style.overflow=before;window.removeEventListener("keydown",exit)};
+  },[expanded]);
   const danger=pullIntel.map(x=>x.mechanics.some(a=>["Кик","Стоп","Пурж","Диспел","Фокус"].includes(a.action)));
-  const layers=[tr("All","Все"),tr("Bosses","Боссы"),tr("Enemies","Противники"),tr("Priority","Приоритет"),tr("Patrols","Патрули")];
-  const groups=layers.map((_,k)=>pulls.flatMap((group,i)=>[true,group.some(n=>n.boss),group.some(n=>!n.boss),danger[i],group.some(n=>combatIntel.guide?.patrol.includes(n.id))][k]?[i]:[]));
+  const layers=[tr("All","Все"),tr("Bosses","Боссы"),tr("Enemies","Противники"),tr("Priority","Приоритет"),tr("Patrols","Патрули"),tr("Remaining","Осталось")];
+  const groups=layers.map((_,k)=>pulls.flatMap((group,i)=>[true,group.some(n=>n.boss),group.some(n=>!n.boss),danger[i],group.some(n=>combatIntel.guide?.patrol.includes(n.id)),!run.done.includes(i)][k]?[i]:[]));
   const visible=groups[filter];
   const members = pulls[active];
   const title = `${label} ${active + 1}`;
@@ -92,7 +107,7 @@ export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combat
       if (choice && strip) strip.scrollTo({ left: strip.scrollLeft + choice.getBoundingClientRect().left - strip.getBoundingClientRect().left - strip.clientWidth / 2 + choice.clientWidth / 2, behavior: !lessMotion() ? "smooth" : "instant" });
     });
   }
-  return <><section id="map" ref={root} className={`${styles.panel} ${dungeonPullArtClass(slug)}`} data-dungeon-map={slug} data-testid="mdt-map" aria-label={copy.mapLabel}>
+  return <><section id="map" data-expanded={expanded||undefined} ref={root} className={`${styles.panel} ${dungeonPullArtClass(slug)}`} data-dungeon-map={slug} data-testid="mdt-map" aria-label={copy.mapLabel}>
     <header className={styles.header}><h3>{authored ? t.route : t.groups}</h3><a className={styles.routeLink} href={data.route.url || routeUrl} target="_blank" rel="noreferrer">{copy.authoredRoute}</a></header>
     <div className={styles.playerBar}>
       <div className={styles.rolePicker} data-testid="pull-role-picker"><AtlasSegmented aria-label={roles.label} animation="spring" size="lg" fullWidth value={activeRole} onValueChange={selectRole} options={(["all", "tank", "healer", "dps"] as const).map(value => ({ value, label: roles[value] }))} /></div>
@@ -101,6 +116,8 @@ export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combat
     </div>
     {!authored && <p className={styles.routeStatus} data-testid="mdt-route-status">{t.unverified} · {copy.incompatible}</p>}
     {!members ? <p role="status">{copy.empty}</p> : <>
+      <div className={g.bar}><StartRun slug={id} ru={locale==="ru"} floors={pulls.map(p=>p[0].floor)}/>
+      <RunControls title={name} bosses={combatIntel.guide?.bosses.length??0} loot={combatIntel.guide?.loot.map(x=>({id:x.id,name:x.name[locale]}))??[]} slug={id} ru={locale==="ru"} total={pulls.length} index={active} visible={visible} next={i=>selectPull(i??0,true)} expanded={expanded} expand={()=>expand(!expanded)}/></div>
       <RouteTools root={root} locale={locale} zoom={zoom} setZoom={setZoom} active={active} reveal={revealMarker} image={data.image} authored={authored} line={line} toggle={()=>toggleLine(!line)} filter={filter} filters={layers.map((x,i)=>x+" · "+groups[i].length)} choose={i=>{setFilter(i);if(groups[i].length&&!groups[i].includes(active)){setSelected(groups[i][0]);requestAnimationFrame(()=>revealMarker(groups[i][0]))}}}/>
       {!visible.length&&<p role="status">{tr("No matching markers","Нет подходящих меток")}</p>}
       <nav className={styles.pullNav} aria-label={authored ? t.poolList : t.groupList}>
@@ -108,7 +125,7 @@ export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combat
           onPointerOver={event => { if (event.pointerType === "mouse") { const choice = (event.target as HTMLElement).closest<HTMLElement>("[data-pull-choice]"); if (choice) setPreview(Number(choice.dataset.pullChoice)); } }}
           onPointerLeave={() => setPreview(null)}
           onFocusCapture={event => { const choice = (event.target as HTMLElement).closest<HTMLElement>("[data-pull-choice]"); if (choice?.matches(":focus-visible")) setPreview(Number(choice.dataset.pullChoice)); }}
-          onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPreview(null); }}>{pulls.map((group, index) => <li key={group.map(node => node.id).join(",")}><button type="button" data-pull-choice={index} aria-pressed={active === index} aria-controls="pull-selected-panel" onClick={() => selectPull(index, true)} aria-label={`${label} ${index + 1}: ${copy.enemyCount(group.length)}`}>
+          onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPreview(null); }}>{pulls.map((group, index) => <li key={group.map(node => node.id).join(",")}><button type="button" data-cleared={run.done.includes(index)} data-pull-choice={index} aria-pressed={active === index} aria-controls="pull-selected-panel" onClick={() => selectPull(index, true)} aria-label={`${label} ${index + 1}: ${copy.enemyCount(group.length)}`}>
           <b>{index + 1}</b>{pullIntel[index].enemies[0]?.portraitUrl&&<ResilientImage src={pullIntel[index].enemies[0].portraitUrl} width={24} height={24} alt="" loading="lazy"/>}<span>{group.every(node => node.boss) ? <><Skull size={14} aria-hidden="true" /> {t.boss}</> : copy.enemyCount(group.length)}</span>
         </button></li>)}{pullList && <li className={styles.pullHighlights} role="presentation" aria-hidden="true">
           <AtlasChoiceHighlight listRef={pullStrip} activeKey={active} selector={`[data-pull-choice="${active}"]`} name="selected" className={styles.selectionHighlight} />
@@ -128,7 +145,7 @@ export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combat
                 const position = pullPosition(group, floor);
                 if (!position||!visible.includes(index)) return null;
                 return <MdtPullDetails themeClassName={themeClassName} key={group.map(node => node.id).join(",")} onSelect={() => selectPull(index)} title={`${label} ${index + 1} · ${copy.enemyCount(group.length)}`} intel={pullIntel[index]} locale={locale} selectedRole={activeRole} selectedSpec={selectedSpec} selectedSpells={talents.selection}>
-                  <button type="button" className={styles.marker} data-testid="mdt-pull-marker" data-pull-index={index} data-danger={danger[index]||undefined} data-boss={position.boss || undefined} aria-pressed={active === index} aria-controls="pull-selected-panel" style={{ left: `${position.x}%`, top: `${position.y}%` }} aria-label={`${label} ${index + 1}: ${copy.enemyCount(position.count)}${position.boss ? ` · ${copy.boss}` : ""}`}>
+                  <button type="button" className={styles.marker} data-testid="mdt-pull-marker" data-pull-index={index} data-cleared={run.done.includes(index)} data-danger={danger[index]||undefined} data-boss={position.boss || undefined} aria-pressed={active === index} aria-controls="pull-selected-panel" style={{ left: `${position.x}%`, top: `${position.y}%` }} aria-label={`${label} ${index + 1}: ${copy.enemyCount(position.count)}${position.boss ? ` · ${copy.boss}` : ""}`}>
                     <strong aria-hidden="true">{index + 1}</strong><span className={styles.markerCount} aria-hidden="true">{position.boss ? <Skull size={13} /> : `×${position.count}`}</span>
                   </button>
                 </MdtPullDetails>;
@@ -145,5 +162,15 @@ export default function MdtPullMap({ slug, locale, routeUrl, data, stops, combat
         </aside>
       </div>
     </>}
+  </section>
+  <section className={g.section} id="route">
+    <details><summary>{authored?t.route:t.groups} · {pulls.length}</summary>
+    <div className={g.grid}>{pullIntel.map((info,i)=><div className={g.entry} key={i}>
+    <a href={"#pull-"+(i+1)} onClick={e=>{e.preventDefault();selectPull(i,true);root.current?.scrollIntoView()}}>{run.done.includes(i)?"✓ ":""}{label} {i+1} · {forcesPercent(pulls[i].reduce((v,n)=>v+n.forces,0))}</a>
+    <p>{info.enemies.map(x=>x.name+(x.count>1?" ×"+x.count:"")).join(", ")}</p>
+    {[...new Set(info.mechanics.filter(x=>activeRole==="all"||x.role==="all"||x.role===activeRole).map(x=>t.action[x.action]+" · "+x.name))].map(x=><small key={x}>{x}<br/></small>)}
+    </div>)}</div></details>
+    <RunJournal id={id} locale={locale}/>
+    <DungeonSync slug={id} ru={locale==="ru"} total={pulls.length}/>
   </section>{combatIntel.guide && combatIntel.reviewed && <Bestiary guide={combatIntel.guide} enemies={combatIntel.reviewed.enemies} pulls={pulls} locale={locale} label={label} role={activeRole} go={i=>{selectPull(i,true);root.current?.scrollIntoView()}}/>}</>;
 }
