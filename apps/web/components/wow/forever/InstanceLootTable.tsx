@@ -1,4 +1,6 @@
 "use client";
+import { RaidGearFields } from "./raids/RaidGearFields";
+import { allGear, matchesGear } from "./raids/gearFilter";
 import { DropSource } from "./DropSource";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { chapter } from "./ChapterTitle";
@@ -40,6 +42,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const raid = raidBoss !== undefined;
   const [level, setLevel] = useState("");
   const [all, setAll] = useState(false);
+  const [gear, setGear] = useState(allGear);
   const [spec, setSpec] = useState("");
   const ru = lang === "ru";
   const unavailable = (field: string) => <span className={styles.unavailable}>
@@ -47,12 +50,12 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   </span>;
   if (!items?.length) return null;
   const t = instanceDetailCopy[lang];
-  const filtered = Boolean(spec || query || slot || boss || level);
-  const reset = () => { setSpec(""); setQuery(""); setSlot(""); setBoss(""); setLevel(""); };
+  const filtered = Boolean(gear.player || spec || query || slot || boss || level);
+  const reset = () => { setGear(allGear); setSpec(""); setQuery(""); setSlot(""); setBoss(""); setLevel(""); };
   const source = (row: LootItem) => row.dropper?.en ?? row.boss;
   const sourceName = (row: LootItem) => row.dropper?.[lang] ?? instanceName(row.boss, lang);
   const rows = items.filter(row =>
-    (!spec || row.specs?.includes(Number(spec))) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss) && (!level || row.level <= Number(level)));
+    (!raid || matchesGear(row.id, gear)) && (!spec || row.specs?.includes(Number(spec))) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   const enemies = new Map(items.filter(row => source(row)).map(row => [source(row), sourceName(row)]));
@@ -64,7 +67,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
       {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />}
     </ForeverFilters>
     <div className={styles.tools}>
-      {!raid && <ForeverSelect id="loot-spec" label={dungeonText(ru).classAndSpecialization} value={spec} onChange={e => setSpec(e.target.value)}
+      {raid ? <RaidGearFields lang={lang} value={gear} change={value => { setGear(value); setAll(false); }} /> : <ForeverSelect id="loot-spec" label={dungeonText(ru).classAndSpecialization} value={spec} onChange={e => setSpec(e.target.value)}
         options={[{ value: "", label: dungeonText(ru).allClasses }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />}
       <AtlasLinkButton size="sm" prefetch={false} href={`${ru ? "/ru" : ""}/wow/forever/auction?dungeon=${slug}`}>{dungeonText(ru).compareInSimulator}</AtlasLinkButton>
     </div>

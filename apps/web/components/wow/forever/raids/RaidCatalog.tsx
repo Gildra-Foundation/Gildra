@@ -32,7 +32,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       const icon = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : undefined;
       const href = url + (notes ? "#bosses" : "#route");
       const drops = items.filter(row => row.boss === boss).map(row => ({
-        name: row.name, note: title + " · " + name[lang], href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: true,
+        name: row.name, note: title + " · " + name[lang], href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: row.id,
       }));
       return { result: { name, note: title, href, icon }, drops };
     });
