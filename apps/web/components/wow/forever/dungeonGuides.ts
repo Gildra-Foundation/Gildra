@@ -1061,8 +1061,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     },
     "preparation": [
       {
-        "en": "Bring power crystals gathered in Un’Goro: the consoles inside the terrace use them.",
-        "ru": "Возьмите с собой кристаллы силы из Ун’Горо: они используются в консолях внутри террасы."
+        "en": "For Nanaya, bring 60 Un’Goro Power Crystals per party, 15 each of red, blue, green and yellow. Assign each color to one player. Whoever activates a panel needs all 15 of that color in their bags.",
+        "ru": "Для призыва Нанаи группе нужно 60 кристаллов силы из Ун’Горо, по 15 красных, синих, зелёных и жёлтых. Заранее распределите цвета. У того, кто нажмёт на панель, должны быть в сумке все 15 кристаллов её цвета."
       }
     ],
     "map": "/images/wow/forever/shapers-terrace/1.jpg",
@@ -1108,6 +1108,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Cinder",
+        "preparation": [{
+          "en": "Clear the fire elementals at Ruby Spring in the west. Move ranged players back before using 15 red crystals at the panel.",
+          "ru": "У западного рубинового источника убейте огненных элементалей. Дайте стрелкам и заклинателям отойти, затем вставьте в панель 15 красных кристаллов."
+        }],
         "mechanics": [
           {"name": "Conflagration", "icon": "/images/wow/forever/abilities/spell_fire_incinerate.jpg", "response": {"en": "Protect the player next on threat while the tank is incapacitated.", "ru": "Пока танк обездвижен, защищайте второго игрока по угрозе."}},
           {"name": "Radiating Heat", "icon": "/images/wow/forever/abilities/spell_fire_immolation.jpg", "response": {"en": "Ranged players should stay clear of the fire aura.", "ru": "Бойцам дальнего боя стоит выйти из огненной ауры."}},
@@ -1119,6 +1123,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Snowtalon",
+        "preparation": [{
+          "en": "Use 15 blue crystals at the Tribunal of Ages in the northwest. Pull the boss outside the dome so ranged players have room to avoid Frost Nova.",
+          "ru": "На северо-западе у Трибунала веков вставьте 15 синих кристаллов. Выведите босса из-под купола, чтобы дальняя группа могла избежать приморозки."
+        }],
         "mechanics": [
           {"name": "Frost Nova", "icon": "/images/wow/forever/abilities/spell_frost_frostnova.jpg", "response": {"en": "Keep ranged players outside the root.", "ru": "Бойцам дальнего боя стоит держаться вне радиуса приморозки."}},
           {"name": "Howling Blast", "icon": "/images/wow/forever/abilities/spell_frost_glacier.jpg", "response": {"en": "Heal melee players before the next burst.", "ru": "Подлечите бойцов ближнего боя до следующего взрыва."}}
@@ -1126,6 +1134,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Bolt",
+        "preparation": [{
+          "en": "Look for the panel by the double gate near Venomridge at the southern tar pits. Clear nearby packs separately and spread out before using 15 yellow crystals.",
+          "ru": "У южных смоляных ям найдите панель перед двойными воротами рядом с Ядовитым Гребнем. Уберите соседние группы по одной и разойдитесь до активации панели за 15 жёлтых кристаллов."
+        }],
         "mechanics": [
           {"name": "Chain Lightning", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
           {"name": "Thunderclap", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Dispel the attack speed reduction from melee.", "ru": "Снимайте замедление атак с бойцов ближнего боя."}}
@@ -1133,6 +1145,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Vitrix",
+        "preparation": [{
+          "en": "Find the cave under the large tree in the north. Clear a retreat path and assign poison removal before using 15 green crystals.",
+          "ru": "На севере найдите пещеру под большим деревом. Освободите путь для отхода и назначьте игрока для снятия яда, затем вставьте 15 зелёных кристаллов."
+        }],
         "mechanics": [
           {"name": "Poison Shock", "icon": "/images/wow/forever/abilities/spell_nature_acid_01.jpg", "response": {"en": "Keep tank health near full before the hit.", "ru": "Перед ударом держите здоровье танка близким к максимуму."}},
           {"name": "Leech Poison", "icon": "/images/wow/forever/abilities/spell_nature_nullifypoison.jpg", "response": {"en": "Remove the poison to stop the boss healing.", "ru": "Снимите яд, чтобы босс не восстанавливал здоровье."}}
@@ -1140,6 +1156,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Nanaya",
+        "preparation": [{
+          "en": "Activate all four colored panels. Take the northern causeway to the island and use the Titan Panel at the Pillar of Assimilation. Leave room for melee to retreat from the slam.",
+          "ru": "Активируйте все четыре цветные панели. По северной дамбе выйдите на остров и используйте панель титанов у Столпа ассимиляции. Оставьте бойцам ближнего боя место для отхода от удара."
+        }],
         "mechanics": [
           {
             "name": "Powerful Slam",
@@ -1152,6 +1172,9 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       }
     ],
     "sources": [
+      ["Bulwark Guides — archival panels", "https://bulwarkguides.com/wow-forever/dungeons/shapers-terrace-guide/"],
+      ["Crystal checklist", "https://www.youtube.com/watch?v=cAn7RA1ir1o"],
+      ["ForeverDungeonRoutes", "https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua"],
       [
         "Blizzard — dungeon overview",
         "https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever"
