@@ -51,6 +51,7 @@ export function RaidReset({ lang }: { lang: Lang }) {
       const id = event.target.value as Region;
       choose(id);
       try { localStorage.setItem(key, id); } catch { /* Keep this selection for the current page. */ }
+      window.dispatchEvent(new Event("forever-raid-change"));
     }}>{choices.map(id => <option key={id}>{id}</option>)}</AtlasSelect>
   </div>;
 }

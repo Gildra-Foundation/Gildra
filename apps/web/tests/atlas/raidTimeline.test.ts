@@ -26,3 +26,16 @@ test("supplementary percentages are tied to the exact encounter and journal item
     }
   }
 });
+
+import { changeWeek, readWeeks } from "../../components/wow/forever/raids/raidProgress.ts";
+
+test("local raid kills can be undone and roll into history at the regional reset", () => {
+  const now = Date.UTC(2026, 11, 14);
+  const first = changeWeek([], "EU", now, "Bandalar");
+  assert.deepEqual(changeWeek(first, "EU", now, "Bandalar"), []);
+  assert.deepEqual(readWeeks(JSON.stringify(first), ["Bandalar"]), first);
+  assert.deepEqual(readWeeks("invalid", []), []);
+  const next = changeWeek(first, "EU", first[0].reset, "Bandalar");
+  assert.equal(next.length, 2);
+  assert.ok(next[0].reset > next[1].reset);
+});
