@@ -39,8 +39,8 @@ function Elapsed({ start, end }: { start: number; end?: number }) {
   return <span><Timer size={15} /> {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>;
 }
 
-type Props = { visible: number[]; title: string; bosses: number; loot: { id: number; name: string }[]; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
-export function RunControls({ visible, title, bosses, loot, slug, ru, total, index, next, expanded, expand }: Props) {
+type Props = { groupLabel?: string; clearLabel?: string; visible: number[]; title: string; bosses: number; loot: { id: number; name: string }[]; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
+export function RunControls({ groupLabel, clearLabel, visible, title, bosses, loot, slug, ru, total, index, next, expanded, expand }: Props) {
   const [run, save] = useRun(slug);
   const history = historyOf(run);
   const summary = useRef<HTMLDialogElement>(null);
@@ -66,7 +66,7 @@ export function RunControls({ visible, title, bosses, loot, slug, ru, total, ind
         <small>{dungeonText(ru).dungeonComplete}</small>
         <h2 id="run-title">{title}</h2>
         {!!history.length && <small>{dungeonText(ru).personalBest} · {duration(bestTime(history))}</small>}
-        <strong>{dungeonText(ru).pulls} · {total}　{dungeonText(ru).bossEncounters} · {bosses}</strong>
+        <strong>{groupLabel ?? dungeonText(ru).pulls} · {total}　{dungeonText(ru).bossEncounters} · {bosses}</strong>
         {run.started && run.finished && <Elapsed start={run.started} end={run.finished} />}
         <p>{dungeonText(ru).inYourDungeonCollection} · {earned.length} / {loot.length}</p>
         {!!earned.length && <ul>{earned.map(item => <li key={item.id}>{item.name}</li>)}</ul>}
@@ -74,15 +74,15 @@ export function RunControls({ visible, title, bosses, loot, slug, ru, total, ind
       </div>
     </dialog>
     <div className={styles.track}>
-      <strong aria-live="polite">{done.length === total ? (dungeonText(ru).complete) : (dungeonText(ru).pulls)} {done.length} / {total}</strong>
+      <strong aria-live="polite">{done.length === total ? (dungeonText(ru).complete) : (groupLabel ?? dungeonText(ru).pulls)} {done.length} / {total}</strong>
       {run.started && <Elapsed start={run.started} end={run.finished} />}
       <progress aria-label={dungeonText(ru).progress} max={total} value={done.length} />
     </div>
     <AtlasButton size="sm" disabled={index < 0} icon={<Check />} aria-pressed={marked} onClick={toggle}>
-      {marked ? (dungeonText(ru).undoClear) : (dungeonText(ru).clearPull)}
+      {marked ? (dungeonText(ru).undoClear) : (clearLabel ?? dungeonText(ru).clearPull)}
     </AtlasButton>
     {run.started && <AtlasButton data-pull-art-control="icon" size="sm" variant="ghost" aria-label={dungeonText(ru).resetRun} title={dungeonText(ru).resetRun} onClick={() => {
-      if (window.confirm(dungeonText(ru).resetConfirmation)) { save({ done: [], history: historyOf(run) }); next(visible[0]); }
+      if (window.confirm(dungeonText(ru).resetConfirmation)) { save({ done: [], history: historyOf(run) }); next(visible[0] ?? 0); }
     }}><RotateCcw size={16} /></AtlasButton>}
     <AtlasButton data-pull-art-control="icon" size="sm" aria-label={screen} title={screen} onClick={expand}>{expanded ? <Minimize2 /> : <Maximize2 />}</AtlasButton>
   </div>;

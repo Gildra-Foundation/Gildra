@@ -95,6 +95,10 @@ export default function MdtPullMap({
   const [expanded, expand] = useState(false);
   useEffect(() => {
     if (!expanded) return;
+    function leaveMap() {
+      if (!location.hash.startsWith("#pull-")) expand(false);
+    }
+    window.addEventListener("hashchange", leaveMap);
     const previous = document.activeElement;
     root.current?.focus({ preventScroll: true });
     const before = document.body.style.overflow;
@@ -104,6 +108,7 @@ export default function MdtPullMap({
     }
     window.addEventListener("keydown", exit);
     return () => {
+      window.removeEventListener("hashchange", leaveMap);
       document.body.style.overflow = before;
       if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
       window.removeEventListener("keydown", exit);
@@ -112,6 +117,8 @@ export default function MdtPullMap({
   const danger = pullIntel.map((x) =>
     x.mechanics.some((a) => ["Кик", "Стоп", "Пурж", "Диспел", "Фокус"].includes(a.action)),
   );
+  const bossIds = new Set(combatIntel.guide?.bosses.flatMap((b) => b.npc));
+  const isBoss = (npcId: number, fallback: boolean) => (bossIds.size ? bossIds.has(npcId) : fallback);
   const layers = [
     tr("All", "Все"),
     tr("Bosses", "Боссы"),
@@ -124,8 +131,8 @@ export default function MdtPullMap({
     pulls.flatMap((group, i) =>
       [
         true,
-        group.some((n) => n.boss),
-        group.some((n) => !n.boss),
+        group.some((n) => isBoss(n.npcId, n.boss)),
+        group.some((n) => !isBoss(n.npcId, n.boss)),
         danger[i],
         group.some((n) => combatIntel.guide?.patrol.includes(n.id)),
         !run.done.includes(i),
@@ -184,8 +191,17 @@ export default function MdtPullMap({
       revealMarker(0);
       restore();
     });
+    const back = () => {
+      if (!location.hash) {
+        setFilter(0);
+        setSelected(0);
+        requestAnimationFrame(() => revealMarker(0));
+      }
+    };
+    window.addEventListener("popstate", back);
     window.addEventListener("hashchange", restore);
     return () => {
+      window.removeEventListener("popstate", back);
       window.removeEventListener("hashchange", restore);
       cancelAnimationFrame(frame);
     };
@@ -275,6 +291,8 @@ export default function MdtPullMap({
             <div className={g.bar}>
               <StartRun slug={id} ru={locale === "ru"} floors={pulls.map((p) => p[0].floor)} />
               <RunControls
+                groupLabel={authored ? undefined : t.groups}
+                clearLabel={authored ? undefined : tr("Clear group", "Группа пройдена")}
                 title={name}
                 bosses={combatIntel.guide?.bosses.length ?? 0}
                 loot={combatIntel.guide?.loot.map((x) => ({ id: x.id, name: x.name[locale] })) ?? []}
