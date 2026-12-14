@@ -28,7 +28,7 @@ export function TacticBrief({ lang, title, lines, children }: {
   }
   return <div className={styles.brief}>
     <div className={styles.party}>
-      <AtlasSegmented size="sm" aria-label={c.mode} value={mode} onValueChange={change}
+      <AtlasSegmented size="sm" aria-label={c.mode} value={mode} onValueChange={value => change(value === "short" ? "short" : "full")}
         options={[{ value: "short", label: c.short }, { value: "full", label: c.full }]} />
       <AtlasButton size="sm" icon={copied ? <Check /> : <Copy />} onClick={copy}>
         <span aria-live="polite">{copied ? c.copied : c.copy}</span>
