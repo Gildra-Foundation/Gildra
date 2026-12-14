@@ -1099,7 +1099,9 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         ]
       },
       {
-        "name": "King Op"
+        "name": "King Op",
+        "preparation": [{"en": "This rare white gorilla may be absent. Clear the approach before engaging and let the tank establish threat.", "ru": "Редкая белая горилла появляется не всегда. Зачистите подход и дайте танку набрать угрозу."}],
+        "mechanics": [{"name": "Shock", "nameRu": "Шок", "response": {"en": "This hit is instant. Keep the tank healthy between swings instead of saving an interrupt for Shock.", "ru": "Урон проходит мгновенно. Подлечивайте танка между ударами. Прервать шок нельзя."}, "icon": "/images/wow/forever/abilities/spell_nature_wispheal.jpg"}]
       },
       {
         "name": "Snowtalon",
