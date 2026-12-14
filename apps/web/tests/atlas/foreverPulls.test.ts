@@ -168,7 +168,8 @@ test("split encounters keep every observation but only corroborated patrol sight
 
 test("fight inspection preserves each projected location and build on the correct floor", () => {
   let total = 0;
-  for (const data of [starts, dispersed]) {
+  const datasets: Record<string, Record<string, { samples: number[][] }>>[] = [starts, dispersed];
+  for (const data of datasets) {
     for (const [slug, group] of Object.entries(data)) {
       const { stops } = pullModel(slug, dungeonGuides[slug], "ru");
       for (const [name, point] of Object.entries(group)) {
