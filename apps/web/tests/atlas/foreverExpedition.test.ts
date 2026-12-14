@@ -199,8 +199,8 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
   assert.equal(collectorSample("ruins-of-lordaeron", "Viktor the Vile", 2079)?.trials, 27);
 });
 
-test("group encounters show each dwarf's own name, stats and spells", () => {
-  for (const [group, count] of [["The Seven", 7], ["The Lost Dwarves", 3]] as const) {
+test("group encounters show each member's own name, stats and spells", () => {
+  for (const [group, count] of [["The Seven", 7], ["The Lost Dwarves", 3], ["Ring of Law", 6]] as const) {
     const people = intel[group];
     assert.equal(new Set(people.map(p => p.url)).size, count);
     for (const p of people) {
@@ -214,7 +214,7 @@ test("group encounters show each dwarf's own name, stats and spells", () => {
 
 test("creature ranks and competing levels belong to individual NPCs", () => {
   const people = Object.values(intel).flat();
-  assert.equal(people.length, 335);
+  assert.equal(people.length, 341);
   assert.equal(new Set(people.map(p => p.npcId)).size, people.length);
   for (const p of people) {
     assert.ok(["Normal", "Elite", "Rare Elite", "Boss"].includes(p.rank));
