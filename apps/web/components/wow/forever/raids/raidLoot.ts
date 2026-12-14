@@ -6,9 +6,11 @@ import { frequency } from "@/lib/wow/gear/dropFrequency";
 import type { LootItem } from "../InstanceLootTable";
 import type { RaidId } from "./raidInfo";
 import { tactics } from "./tactics";
+import chaseItems from "./chaseItems.json";
 import drops from "./drops.json";
 import itemRu from "./itemRu.json";
 
+const chase: Readonly<Record<string, number>> = chaseItems;
 const published: Record<string, Record<string, {percent: number; href: string}>> = extra;
 
 export async function raidLoot(slug: RaidId): Promise<LootItem[]> {
@@ -26,7 +28,7 @@ export async function raidLoot(slug: RaidId): Promise<LootItem[]> {
     const name = { en, ru: record.name.ru ?? itemRu[String(id) as keyof typeof itemRu] ?? en };
     const rate = frequency(book, source, item);
     return {
-      id, slot, boss, icon, name, dropper: { en: boss, ru: tactics[boss].ru },
+      id, slot, boss, icon, name, chase: chase[boss] === id, dropper: { en: boss, ru: tactics[boss].ru },
       quality: Number(quality), level: Number(level), itemLevel: Number(itemLevel), url: "",
       record: { ...record, name, slotId: slot, relations: [] },
       rate: rate ? { percent: rate.percent, href: rate.href, rare: rate.rare, trials: "kills" in rate ? rate.kills : undefined, seen: "seen" in rate && typeof rate.seen === "number" ? rate.seen : undefined } : published[boss]?.[id] ?? observedDrop(slug, boss, id),

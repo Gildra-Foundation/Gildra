@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import chaseItems from "../../components/wow/forever/raids/chaseItems.json";
+import raidDrops from "../../components/wow/forever/raids/drops.json";
 import { currentRealm, realmsFor, linksFor } from "../../components/platform/navigation/navigationMap.ts";
 import { newDungeons, returningDungeons, foreverRaids } from "../../components/wow/forever/instanceData.ts";
 
@@ -19,4 +21,16 @@ test("catalog preserves official new dungeon bands and raid sizes", () => {
   assert.equal(new Set(newDungeons.map(d => d.name)).size, 9);
   assert.ok(newDungeons.every(d => d.min >= 13 && d.min <= d.max && d.max <= 60));
   assert.deepEqual(foreverRaids.map(r => [r.players, r.bosses]), [[10,8],[20,13],[40,1]]);
+});
+
+test("Each documented chase drop belongs to its own encounter and stays separate from rates", () => {
+  const encounters = Object.values(raidDrops).flat();
+  assert.equal(Object.keys(chaseItems).length, 19);
+  assert.equal(new Set(Object.values(chaseItems)).size, 19);
+  for (const [boss, id] of Object.entries(chaseItems)) {
+    assert.ok(Number.isInteger(id));
+    assert.ok(encounters.find(row => row.boss === boss)?.items.some(item => item.id === id), boss);
+  }
+  assert.equal(chaseItems["Time-Lost Battalion"], 278498);
+  assert.equal(chaseItems.Onyxia, 279047);
 });

@@ -32,3 +32,30 @@ in seconds. Zero denotes an explicitly instant cast. Damage types refer to
 the tooltip effect only. Omit unconfirmed fields and phase transitions.
 Stalagmite is Stalagmite Upheaval, Horror is Beseech the Mists, Treants is
 the Force of Nature seed and Unstable Dream uses the boss cast.
+
+## Chase drops in Forever
+
+Checked each Icy Veins boss guide on 14 December 2026 against the English
+equipment name and encounter in the Forever journal. The category describes
+relative rarity. Do not copy the general 3% estimate to individual items.
+Only show a number from the separate item-specific rates pipeline.
+
+- [Chillhowl](https://www.icy-veins.com/wow-forever/chillhowl-boss-guide) — Chillhowl's Dominion (279493)
+- [Elder Tangleclaw](https://www.icy-veins.com/wow-forever/elder-tangleclaw-boss-guide) — Warbelt of the Wildlord (279497)
+- [Khalith the Dreadspinner](https://www.icy-veins.com/wow-forever/khalith-the-dreadspinner-boss-guide) — Broodweaver's Sabatons (279496)
+- [Well of Sorrow](https://www.icy-veins.com/wow-forever/well-of-sorrow-boss-guide) — Leggings of Overwhelming Power (279495)
+- [Amethrax](https://www.icy-veins.com/wow-forever/amethrax-boss-guide) — Vambraces of Echoing Stone (279494)
+- [Bandalar](https://www.icy-veins.com/wow-forever/bandalar-boss-guide) — Starbreaker Gauntlets (278496)
+- [Ancient of Decay](https://www.icy-veins.com/wow-forever/ancient-of-decay-boss-guide) — Cord of Ancient Burden (278497)
+- [Time-Lost Battalion](https://www.icy-veins.com/wow-forever/time-lost-battalion-boss-guide) — Astraea's Promise (278498)
+- [Sylvestris Dusksong](https://www.icy-veins.com/wow-forever/sylvestris-dusksong-boss-guide) — Kindred Bands (278499)
+- [Old Gloomlurker](https://www.icy-veins.com/wow-forever/old-gloomlurker-boss-guide) — Boots of Hidden Tracks (278503)
+- [Gharalis the Abyssal](https://www.icy-veins.com/wow-forever/gharalis-the-abyssal-boss-guide) — Gharalis' Nightmare (278504)
+- [Kathris the Haunted](https://www.icy-veins.com/wow-forever/kathris-the-haunted-boss-guide) — Shackles of Lost Sisters (278505)
+- [Anara Chillwind](https://www.icy-veins.com/wow-forever/anara-chillwind-boss-guide) — Convergence Plate (278500)
+- [Elder Minderel](https://www.icy-veins.com/wow-forever/elder-minderel-boss-guide) — Blackthorne Boots (278501)
+- [Tracker Stillwind](https://www.icy-veins.com/wow-forever/tracker-stillwind-boss-guide) — Stillwind's Bindings (278502)
+- [Council of Thorns](https://www.icy-veins.com/wow-forever/council-of-thorns-boss-guide) — Ring of Root and Star (278506)
+- [Nythus the Dreambound](https://www.icy-veins.com/wow-forever/nythus-the-dreambound-boss-guide) — Dream Prison Shackles (278507)
+- [The Wild King](https://www.icy-veins.com/wow-forever/the-wild-king-boss-guide) — Thaloruun, Crown of the Wild King (278488)
+- [Onyxia](https://www.icy-veins.com/wow-forever/onyxia-boss-guide) — Black Court Bindings (279047)
