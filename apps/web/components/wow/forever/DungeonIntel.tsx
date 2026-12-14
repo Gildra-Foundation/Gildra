@@ -1,7 +1,7 @@
 "use client";
 import { dungeonCopy, dungeonText } from "../shared/dungeons/dungeonCopy";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
-import { archiveEvidence } from "./creatureEvidence";
+import { archiveEvidence, conflictingLevels } from "./creatureEvidence";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";
 import { createContext, useContext } from "react";
@@ -57,6 +57,7 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
   const fields: Record<string, string> = ru
     ? { level: "уровень", type: "тип", hp: "здоровье", armor: "броня", mana: "мана", skills: "список умений" }
     : { level: "level", type: "type", hp: "health", armor: "armor", mana: "mana", skills: "ability list" };
+  const logs = conflictingLevels(person);
   const archive = archiveEvidence(person.historical, person.skills);
   const unknown = [
     !person.level && fields.level,
@@ -66,8 +67,11 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
     !person.skills.length && fields.skills,
   ].filter(Boolean);
   return <>
-    {person.tooltipLevel && <small className={styles.note}>
-      {dungeonText(ru).levelConflict} {person.tooltipLevel}. {dungeonText(ru).currentVersionUnverified}
+    {logs && <small className={styles.note} data-level-conflict={logs.join(",")}>
+      {dungeonText(ru).levelConflict}
+      {person.tooltipLevel && <> · {dungeonText(ru).tooltipLevel} {person.tooltipLevel}</>}
+      {logs.length > 0 && <> · {dungeonText(ru).levelsSeen} {logs.join(", ")}</>}
+      <br />{dungeonText(ru).rangeUnconfirmed}
     </small>}
     {!!unknown.length && <small className={styles.note}>
       {dungeonText(ru).noVerifiedData} · {unknown.join(", ")}
@@ -110,7 +114,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
       <div>{[
         p.type && (ru ? types[p.type] : p.type),
         dungeonText(ru).creatureRanks[p.rank as keyof typeof dungeonCopy.en.creatureRanks],
-        p.level && (dungeonText(ru).levelPrefix) + p.level,
+        p.level && (conflictingLevels(p) ? dungeonText(ru).referenceLevel : dungeonText(ru).levelPrefix) + p.level,
         p.hp && (p.observedHealth ? dungeonText(ru).referenceHealth + p.hp.replaceAll(",", ru ? " " : ",") : ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
         p.mana && (p.combatStats?.some(row => row.mana !== undefined) ? dungeonText(ru).referenceMana : dungeonText(ru).mana) + p.mana.replaceAll(",", ru ? " " : ","),
         p.armor != null && (hasArmorReadings(p) ? dungeonText(ru).referenceArmor : dungeonText(ru).armor) + p.armor.toLocaleString(lang),
