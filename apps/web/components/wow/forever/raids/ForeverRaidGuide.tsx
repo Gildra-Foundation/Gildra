@@ -1,4 +1,5 @@
 import { RaidComposition } from "./RaidComposition";
+import { RaidAccess } from "./RaidAccess";
 import { RaidReset } from "./RaidReset";
 import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
@@ -61,6 +62,7 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
             <h3>{c.prepare}</h3>
             <p>{approach[slug][lang][1]}</p>
             <RaidComposition slug={slug} lang={lang} />
+            <RaidAccess slug={slug} lang={lang} />
           </div>
         </div>
       </ForeverPanel>
