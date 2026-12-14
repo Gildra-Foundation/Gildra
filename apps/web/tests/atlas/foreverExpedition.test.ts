@@ -516,7 +516,7 @@ test("AHledger rates keep published loot window counts separate from kills and e
 });
 
 type LogRow = { level: number; hp: number[]; melee?: { low: number; high: number; hits: number } };
-type CombatReadings = { npcId: number; observedHealth?: { build: string; levels: LogRow[] } };
+type CombatReadings = { npcId: number; observedHealth?: { mana?: number[]; build: string; levels: LogRow[] } };
 const withLogs: CombatReadings[] = Object.values(intel).flat();
 
 test("Melee samples use the health build and level and exclude hits of unknown level", () => {
@@ -529,4 +529,17 @@ test("Melee samples use the health build and level and exclude hits of unknown l
   const mage = npcs.find(p => p.npcId === 261316)?.observedHealth;
   assert.equal(mage?.build, "1.60.1.71139");
   assert.deepEqual(mage?.levels[0].melee, { low: 29, high: 41, hits: 55 });
+});
+
+test("Only positive maximum mana readings are reported, without guessing their level", () => {
+  const logged = withLogs.filter(p => p.observedHealth?.mana);
+  assert.equal(logged.length, 125);
+  assert.equal(logged.flatMap(p => p.observedHealth!.mana!).length, 156);
+  for (const p of logged) {
+    const values = p.observedHealth!.mana!;
+    assert.ok(values.every((n, i) => n > 0 && (!i || n > values[i - 1])));
+  }
+  assert.deepEqual(logged.find(p => p.npcId === 11324)?.observedHealth?.mana, [902, 1065, 1185]);
+  assert.deepEqual(logged.find(p => p.npcId === 261306)?.observedHealth?.mana, [536]);
+  assert.ok(!logged.some(p => p.npcId === 261316));
 });
