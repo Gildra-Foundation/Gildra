@@ -1,5 +1,6 @@
 "use client";
 
+import { RaidPreview } from "./RaidPreview";
 import { RaidChanges } from "./RaidChanges";
 import { Supplies } from "../Supplies";
 import { Formation } from "../Formation";
@@ -99,7 +100,10 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
                 <RaidChanges subject={boss} lang={lang} />
                 <Supplies lang={lang} level={60} boss={boss} />
               </> :
-                <p>{c.unknown}</p>}
+                <>
+                  <p>{c.unknown}</p>
+                  <RaidPreview boss={boss} lang={lang} name={ru ? name : boss} />
+                </>}
               {items.some(row => row.boss === boss) && <AtlasButton size="sm" onClick={() => {
                 select(index, "loot");
                 document.querySelector<HTMLElement>("#loot")?.scrollIntoView();
