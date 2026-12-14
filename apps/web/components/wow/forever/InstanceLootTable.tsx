@@ -33,8 +33,8 @@ const specs = [
 ];
 const FIRST_ROWS = 12;
 const iconFrame = foreverIconFrame(40);
-export function InstanceLootTable({ slug, items, lang, raidBoss }: { raidBoss?: string; slug: string; items: LootItem[]; lang: Lang }) {
-  const [query, setQuery] = useState("");
+export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = "" }: { initialQuery?: string; raidBoss?: string; slug: string; items: LootItem[]; lang: Lang }) {
+  const [query, setQuery] = useState(initialQuery);
   const [slot, setSlot] = useState("");
   const [boss, setBoss] = useState(raidBoss ?? "");
   const raid = raidBoss !== undefined;
