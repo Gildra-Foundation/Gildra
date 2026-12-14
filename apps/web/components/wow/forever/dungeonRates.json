@@ -716,6 +716,13 @@
     "Plugger Spazzring/12793": {
       "percent": 24.30939,
       "url": "plugger-spazzring"
+    },
+    "Emperor Dagran Thaurissan/21524": {
+      "percent": 2.9,
+      "url": "blackrock-depths#boss-21",
+      "source": "neverff",
+      "trials": 7807,
+      "rare": false
     }
   },
   "blackrock-spire": {
@@ -760,6 +767,13 @@
     "Cho'Rush the Observer/18490": {
       "percent": 41.46341,
       "url": "cho-rush-the-observer"
+    },
+    "Prince Tortheldrin/21525": {
+      "percent": 2.6,
+      "url": "dire-maul#boss-10",
+      "source": "neverff",
+      "trials": 2198,
+      "rare": false
     }
   },
   "stratholme": {
@@ -870,6 +884,13 @@
     "Stonespine/13399": {
       "percent": 30.8642,
       "url": "stonespine"
+    },
+    "Cannon Master Willey/21524": {
+      "percent": 3.5,
+      "url": "stratholme#boss-4",
+      "source": "neverff",
+      "trials": 5119,
+      "rare": false
     }
   },
   "scholomance": {
@@ -952,6 +973,59 @@
     "Venomridge/280015": {
       "percent": 33.03769,
       "url": "venomridge"
+    }
+  },
+  "the-drowned-city": {
+    "Gill/286646": {
+      "percent": 51.7,
+      "url": "drowned-city#boss-5",
+      "source": "neverff",
+      "trials": 437,
+      "rare": true
+    },
+    "Gill/286649": {
+      "percent": 48.3,
+      "url": "drowned-city#boss-5",
+      "source": "neverff",
+      "trials": 437,
+      "rare": true
+    }
+  },
+  "kroldok-stronghold": {
+    "War Handler Ashka/275001": {
+      "percent": 34.5,
+      "url": "krol-dok-stronghold#boss-3",
+      "source": "neverff",
+      "trials": 4209,
+      "rare": false
+    },
+    "Bossman Toof/286429": {
+      "percent": 32.8,
+      "url": "krol-dok-stronghold#boss-5",
+      "source": "neverff",
+      "trials": 3937,
+      "rare": false
+    },
+    "Bossman Toof/286430": {
+      "percent": 35.6,
+      "url": "krol-dok-stronghold#boss-5",
+      "source": "neverff",
+      "trials": 3937,
+      "rare": false
+    },
+    "Overlord Mugg/275007": {
+      "percent": 23.4,
+      "url": "krol-dok-stronghold#boss-7",
+      "source": "neverff",
+      "trials": 5284,
+      "rare": false
+    },
+    "Overlord Mugg/275009": {
+      "percent": 22.8,
+      "url": "krol-dok-stronghold#boss-7",
+      "source": "neverff",
+      "trials": 5284,
+      "rare": false
     }
   }
 }

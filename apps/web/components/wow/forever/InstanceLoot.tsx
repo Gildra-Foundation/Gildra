@@ -12,7 +12,7 @@ import { InstanceLootTable, type LootItem } from "./InstanceLootTable";
 const supplement = rawSupplement as Record<string, { loot: LootItem[]; source: string }>;
 type Match = Pick<LootItem, "boss" | "id" | "specs" | "bis"> & { dropper?: Record<Lang,string>; npcId?: number | null; encounterId?: number };
 const matches: Record<string, Match[]> = equipment;
-const supplemental: Record<string, Record<string,{ percent: number; url: string; source?: string; seen?: number; trials?: number }>> = extraRates;
+const supplemental: Record<string, Record<string,{ percent: number; url: string; source?: string; rare?: boolean; seen?: number; trials?: number }>> = extraRates;
 export const hasInstanceLoot = (slug: string) => Boolean(supplement[slug]?.loot.length);
 
 function dungeonDrops(slug: string): LootItem[] {
@@ -23,8 +23,8 @@ function dungeonDrops(slug: string): LootItem[] {
     const rate = src.npcId || src.encounterId
       ? frequency(foreverDropRates([{ slot: String(raw.slot), item: raw, sources: [src] }]), src, raw) : undefined;
     const extra = supplemental[slug]?.[raw.boss + "/" + raw.id];
-    return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href } :
-      extra && { percent: extra.percent, href: "https://azeroth.wiki/forever/" + (extra.source ?? "creatures") + "/" + extra.url,
+    return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href, rare: rate.rare, trials: "kills" in rate ? rate.kills : undefined, seen: "seen" in rate ? rate.seen : undefined } :
+      extra && { percent: extra.percent, rare: extra.rare, href: extra.source === "neverff" ? "https://www.neverff.com/wow-forever/dungeons/" + extra.url : "https://azeroth.wiki/forever/" + (extra.source ?? "creatures") + "/" + extra.url,
         seen: extra.seen, trials: extra.trials },
       name: { ...raw.name, ru: itemNames[String(raw.id) as keyof typeof itemNames] ?? raw.name.ru } };
   });
