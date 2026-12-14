@@ -22,7 +22,7 @@
 .pullNav { min-width: 0; margin-bottom: var(--atlas-space-3); }
 .pullStrip { display: flex; gap: var(--atlas-space-2); list-style: none; margin: 0; padding: var(--atlas-space-1) var(--atlas-space-1) var(--atlas-space-2); overflow-x: auto; scrollbar-width: thin; }
 .pullStrip li { flex: 0 0 auto; }
-.pullStrip button { display: grid; justify-items: start; min-width: 76px; min-height: 64px; padding: var(--atlas-space-2) var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--dungeon-glass, var(--atlas-bg)); color: var(--atlas-text); font: inherit; cursor: pointer; }
+.pullStrip button { display: grid; justify-items: center; align-items: center; min-width: 76px; min-height: 64px; padding: var(--atlas-space-2) var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--dungeon-glass, var(--atlas-bg)); color: var(--atlas-text); font: inherit; cursor: pointer; }
 .pullStrip b { font-size: var(--atlas-text-title); font-variant-numeric: tabular-nums; }
 .pullStrip span { display: flex; align-items: center; gap: var(--atlas-space-1); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); white-space: nowrap; }
 .pullStrip [aria-pressed="true"] { border-color: var(--atlas-accent); box-shadow: inset 0 -3px var(--atlas-accent); background: var(--atlas-accent-soft); }
@@ -278,9 +278,6 @@
 .panel [data-cleared=true] { box-shadow:inset 0 0 0 2px var(--atlas-positive); }
 .panel button[data-cleared=true] > :first-child { color:var(--atlas-positive); }
 .marker[data-danger=true] { outline:2px solid var(--atlas-caution); outline-offset:2px; }
-.panel .pullStrip img { width:1.55rem; height:1.55rem; object-fit:contain; border-radius:50%; }
-.panel[data-dungeon-map] .pullStrip button { grid-template-columns:1fr auto; align-items:center; column-gap:.3rem; }
-.panel[data-dungeon-map] .pullStrip button span { grid-column:1/-1; }
 .panel[data-dungeon-map] :global(.ui-button[data-pull-art-control="icon"]) { min-width:2.55rem; min-height:2.55rem; }
 .panel[data-dungeon-map][data-expanded] { padding-bottom:5rem; }
 .panel progress { accent-color:var(--atlas-accent); }

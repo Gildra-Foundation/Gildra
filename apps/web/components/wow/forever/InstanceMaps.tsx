@@ -6,7 +6,6 @@ import { AbilityTip, UnitFacts } from "./DungeonIntel";
 import { RunControls } from "../shared/dungeons/RunControls";
 import { useRun, usePartyRole } from "../shared/dungeons/useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { DungeonIconFrame } from "./DungeonIcon";
 import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
@@ -148,7 +147,6 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
       {stops.map((stop, i) => visible.includes(i) && <button key={i} type="button" data-pull-choice={i} data-cleared={run.done.includes(i)}
         aria-pressed={i === index} title={label(stop)} onClick={() => select(i)}>
         <b>{i + 1}</b>
-        <DungeonIconFrame compact><DungeonPortrait src={stop.units[0].portrait} size={28} shape="square" /></DungeonIconFrame>
         <span>{stop.units[0].label}</span>
       </button>)}
     </nav>

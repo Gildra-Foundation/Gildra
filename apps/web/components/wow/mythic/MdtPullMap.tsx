@@ -8,7 +8,6 @@ import { useRun } from "../shared/dungeons/useDungeonSave";
 import { RunJournal } from "./RunJournal";
 import g from "./guide.module.css";
 import { bookKey, translate } from "./guideCopy";
-import { ResilientImage } from "@/components/media/ResilientImage";
 import { Bestiary } from "./Bestiary";
 
 import { dungeonArtDirections, dungeonFrameArtwork } from "@/lib/wow/dungeonArtDirection";
@@ -359,15 +358,6 @@ export default function MdtPullMap({
                       aria-label={`${label} ${index + 1}: ${copy.enemyCount(group.length)}`}
                     >
                       <b>{index + 1}</b>
-                      {pullIntel[index].enemies[0]?.portraitUrl && (
-                        <ResilientImage
-                          src={pullIntel[index].enemies[0].portraitUrl}
-                          width={24}
-                          height={24}
-                          alt=""
-                          loading="lazy"
-                        />
-                      )}
                       <span>
                         {group.every((node) => node.boss) ? (
                           <>
