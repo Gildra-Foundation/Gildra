@@ -25,6 +25,8 @@ export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide,
   guide.bosses.forEach((boss, i) => {
     const target = "encounter-" + (i + 1);
     add(boss.name, bossName(boss, "ru"), target);
+    if (boss.name === "The Baron") add("The Butcher", "Мясник", target);
+    if (boss.name === "Magmatus") add("Infurnus", "Инфурий", target);
     for (const event of casts[boss.name as keyof typeof casts]?.events ?? []) add(event.en, event.ru, target);
     for (const m of boss.mechanics ?? []) add(m.name, m.nameRu ?? instanceName(m.name, "ru"), target);
   });
