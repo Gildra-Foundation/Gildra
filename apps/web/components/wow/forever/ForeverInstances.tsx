@@ -1,3 +1,4 @@
+import { dungeonIndex } from "./dungeonIndex";
 import { dungeonGuides } from "./dungeonGuides";
 import { hallBosses, hallTrash } from "./hallOfThanes";
 import { pullModel } from "./map/pullModel";
@@ -19,7 +20,8 @@ export function ForeverInstances({ lang, kind }: { lang: Lang; kind: "raids" | "
   if (kind === "raids") return <RaidCatalog lang={lang} />;
   const dungeons = allDungeons.map(dungeon => {
     const guide = dungeon.slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash } : dungeonGuides[dungeon.slug];
-    return { ...dungeonFacts(dungeon, lang), total: pullModel(dungeon.slug, guide, lang).stops.length };
+    const { stops } = pullModel(dungeon.slug, guide, lang);
+    return { ...dungeonFacts(dungeon, lang), ...dungeonIndex(dungeon.slug, lang, guide, stops), total: stops.length };
   });
   return <ForeverFrame lang={lang} page={kind}>
     <ForeverHero lang={lang} trail={[{ label: t[kind] }]} title={t[kind]} lede={t.dungeonLede}
