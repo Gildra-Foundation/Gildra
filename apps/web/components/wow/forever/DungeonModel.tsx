@@ -9,11 +9,11 @@ import { DungeonPortrait } from "./DungeonPortrait";
 import styles from "./dungeonModel.module.css";
 
 const Stage = dynamic(() => import("./DungeonModelStage"), { ssr: false });
-type Props = { name: string; label: string; portrait: string; lang: Lang };
+type Props = { retailDisplay?: number; name: string; label: string; portrait: string; lang: Lang };
 
 export function DungeonModel(props: Props) {
   const [open, setOpen] = useState(false);
-  const row = models[props.name.replace(/^\d+ × /, "") as keyof typeof models];
+  const row = props.retailDisplay ? { displays: [props.retailDisplay] } : models[props.name.replace(/^\d+ × /, "") as keyof typeof models];
   if (!row) return null;
   const similar = "reference" in row;
   const title = props.lang === "ru" ? (similar ? "Похожий облик в 3D" : "Посмотреть в 3D")
@@ -27,8 +27,8 @@ export function DungeonModel(props: Props) {
   </>;
 }
 
-function ModelDialog({ name, label, portrait, lang, close }: Props & { close: () => void }) {
-  const model = models[name.replace(/^\d+ × /, "") as keyof typeof models];
+function ModelDialog({ retailDisplay, name, label, portrait, lang, close }: Props & { close: () => void }) {
+  const model = retailDisplay ? { displays: [retailDisplay] } : models[name.replace(/^\d+ × /, "") as keyof typeof models];
   const ru = lang === "ru";
   const dialog = useRef<HTMLDialogElement>(null);
   const [expanded, expand] = useState(false);
@@ -49,7 +49,7 @@ function ModelDialog({ name, label, portrait, lang, close }: Props & { close: ()
       <header className={styles.heading}>
         <DungeonPortrait src={portrait} size={44} shape="circle" />
         <div><h3>{label}</h3>
-          <small>{model && "reference" in model ? (dungeonText(ru).similarAppearanceClassic) : "WoW Classic"}</small>
+          <small>{retailDisplay ? "WoW Retail" : model && "reference" in model ? (dungeonText(ru).similarAppearanceClassic) : "WoW Classic"}</small>
         </div>
         <button type="button" title={size} aria-label={size} onClick={() => expand(!expanded)}>
           {expanded ? <Minimize2 /> : <Maximize2 />}
@@ -65,7 +65,7 @@ function ModelDialog({ name, label, portrait, lang, close }: Props & { close: ()
           <DungeonPortrait src={portrait} size={112} shape="circle" />
           <span>{dungeonText(ru).loadingModel}</span>
         </div>}
-        <Stage key={variant} display={model.displays[variant]} lang={lang} label={label} loaded={loaded} portrait={portrait} />
+        <Stage retail={!!retailDisplay} key={variant} display={model.displays[variant]} lang={lang} label={label} loaded={loaded} portrait={portrait} />
       </div>
     </div>
   </dialog>;

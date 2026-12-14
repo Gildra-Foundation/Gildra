@@ -269,3 +269,5 @@
 }
 
 @media (max-width: 600px) { .panel[data-dungeon-map] .actionGroup.actionGroup p { font-size: var(--atlas-text-body); } }
+
+.panel .composition li > span { min-width: 0; overflow-wrap: anywhere; }

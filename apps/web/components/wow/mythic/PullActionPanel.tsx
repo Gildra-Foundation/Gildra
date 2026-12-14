@@ -1,3 +1,4 @@
+import { DungeonModel } from "../forever/DungeonModel";
 import { Ban, Shield, Crosshair, Footprints, Sparkles, Hand } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { OptimizedResilientImage } from "@/components/media/OptimizedResilientImage";
@@ -26,6 +27,7 @@ export function PullActionPanel({ themeClassName, title, intel, locale, role, sp
       <ul>{intel.enemies.map(enemy => <li key={enemy.npcId ?? enemy.name}>
         <OptimizedResilientImage src={enemy.portraitUrl} width={40} height={40} sizes="40px" alt="" loading="lazy" fallback={<span className={styles.portraitFallback} aria-hidden="true">{enemy.name.slice(0, 1)}</span>} />
         <span>{enemy.name}</span><b>×{enemy.count}</b>
+        {enemy.displayId && enemy.portraitUrl && <DungeonModel name={enemy.name} label={enemy.name} portrait={enemy.portraitUrl} retailDisplay={enemy.displayId} lang={locale} />}
       </li>)}</ul>
     </section>
     <section className={styles.actions} data-testid="pull-selected-actions" data-role={role} aria-label={role === "all" ? t.actions : t.yourActions}>

@@ -11,10 +11,10 @@ import { animationLabel, availableAnimations, shortcuts, type AnimatedActor } fr
 import { DungeonPortrait } from "./DungeonPortrait";
 import styles from "./dungeonModel.module.css";
 
-type Props = { display: number; label: string; portrait: string; lang: Lang; loaded: (ready: boolean) => void };
+type Props = { retail?: boolean; display: number; label: string; portrait: string; lang: Lang; loaded: (ready: boolean) => void };
 type Camera = { distance: number; zenith: number; azimuth: number };
 
-export default function DungeonModelStage({ display, lang, label, portrait, loaded }: Props) {
+export default function DungeonModelStage({ retail, display, lang, label, portrait, loaded }: Props) {
   const ru = lang === "ru";
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<WowViewer | null>(null);
@@ -60,7 +60,7 @@ export default function DungeonModelStage({ display, lang, label, portrait, load
       if (cancelled) return;
       await loadZamViewerScript();
       if (cancelled) return;
-      const view = createZamViewer(node, { contentPath: ZAM_CONTENT_PATH + "classic/", hd: true,
+      const view = createZamViewer(node, { contentPath: retail ? ZAM_CONTENT_PATH : ZAM_CONTENT_PATH + "classic/", hd: true,
         aspect: node.clientWidth / Math.max(node.clientHeight, 1), models: { type: ZAM_MODEL_TYPE.npc, id: display } });
       viewer.current = view;
       await waitForZamViewer(view, { isCancelled: () => cancelled, quietMs: 400, stallMs: 12000, capMs: 45000 });
@@ -86,7 +86,7 @@ export default function DungeonModelStage({ display, lang, label, portrait, load
     }
     boot().catch(() => { if (!cancelled) { dispose(); setStatus("error"); loaded(true); } });
     return () => { cancelled = true; dispose(); };
-  }, [display, attempt, loaded]);
+  }, [retail, display, attempt, loaded]);
 
   function play(name: string) {
     setPose(name);
