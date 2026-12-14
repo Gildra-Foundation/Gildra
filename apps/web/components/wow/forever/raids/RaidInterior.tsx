@@ -1,6 +1,7 @@
 "use client";
 import { MapViewport } from "../../shared/dungeons/foreverMap/MapViewport";
-import { useRef, useState } from "react";
+import { useDungeonLocation } from "../map/navigation";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, DoorOpen, LockKeyhole, Expand, X, Route } from "lucide-react";
 import { AtlasSection } from "@/components/atlas";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -26,6 +27,16 @@ export function RaidInterior({ slug, index, lang, select }: {
   slug: RaidId; index: number; lang: Lang; select: (i: number, hash: string) => void;
 }) {
   const c = routeCopy[lang];
+  const location = useDungeonLocation();
+  useEffect(() => {
+    const id = location.split("#")[1];
+    if (!/^pack-\d+$/.test(id)) return;
+    const pack = document.getElementById(id);
+    if (pack instanceof HTMLDetailsElement) {
+      pack.open = true;
+      pack.scrollIntoView({ block: "start" });
+    }
+  }, [location]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [expanded, expand] = useState(false);
   const [lines, trace] = useState(true);
@@ -92,12 +103,12 @@ export function RaidInterior({ slug, index, lang, select }: {
           {jump}
         </div>
       </div>
-      <div className={s.packs}>
+      <div id="enemies" className={s.packs}>
         <h3>{c.packs}</h3>
         <div>
-          {packs[slug].map(pack => {
+          {packs[slug].map((pack, i) => {
             const [name, pull, priority] = pack[lang];
-            return <details key={pack.en[0]}>
+            return <details id={`pack-${i + 1}`} key={pack.en[0]}>
               <summary>{name}</summary>
               <p><strong>{c.pull}</strong> {pull}</p>
               <p><strong>{c.priority}</strong> {priority}</p>

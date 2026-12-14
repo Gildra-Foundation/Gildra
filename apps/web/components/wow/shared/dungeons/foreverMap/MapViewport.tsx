@@ -19,6 +19,7 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const [zoom, setZoom] = useState(1);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const canvas = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   // Cached map art can finish loading before hydration attaches the handlers.
   // SVG <image> has no complete flag, so observe the same cached resource.
@@ -54,7 +55,6 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
   }, [pointX, pointY, state]);
   // Commit one layout at the new zoom. Animate from the previous visible rectangle
   // so the markers and painting move together, even on consecutive clicks.
-  const canvas = useRef<HTMLDivElement>(null);
   const previous = useRef<{ rect: DOMRect; left: number; top: number } | null>(null);
   const motion = useRef<Animation | undefined>(undefined);
   useLayoutEffect(() => {
