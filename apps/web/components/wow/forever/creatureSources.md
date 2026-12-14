@@ -146,3 +146,10 @@ the number of hits. Exclude unknown levels, do not mix these with
 WoWCensus readings on players, and never impute a missing level.
 On 14 December this supplied 363 level rows for 301 NPCs, 17,979 hits.
 See [creatures](https://github.com/JIVESCORP/eg-link-output-wowf/blob/main/DATASETS.md#creatures).
+
+### EG Link maximum mana
+
+From the health build use positive, distinct combatLog.maxPower["0"]
+([PowerType.Mana](https://warcraft.wiki.gg/wiki/Enum.PowerType)).
+The 156 readings cover 125 NPCs. Do not assign these values to levels
+by array index. The export only keys them by resource type.

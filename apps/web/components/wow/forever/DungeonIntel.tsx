@@ -21,6 +21,7 @@ type Census = {
   levels?: { level: number; armor: number; measurements: number }[];
 };
 type LogReadings = {
+  mana?: number[];
   build: string;
   levels: { level: number; hp: number[]; melee?: { low: number; high: number; hits: number } }[];
 };
@@ -71,6 +72,10 @@ function LoggedStats({ log, lang }: { log: LogReadings; lang: Lang }) {
         {" · "}{copy.hitsLogged} {melee.hits.toLocaleString(lang)}
       </span>}
     </div>)}
+    {log.mana && <span data-log-mana={log.mana.join(",")}>
+      {copy.maxMana} {log.mana.map(n => n.toLocaleString(lang)).join(" / ")}
+      {log.levels.length > 1 && <small> · {copy.manaAcrossLevels}</small>}
+    </span>}
     <small>
       <a href="https://efficient.games" target="_blank" rel="noreferrer">Efficient Games</a>
       {" · "}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
@@ -141,7 +146,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         dungeonText(ru).creatureRanks[p.rank as keyof typeof dungeonCopy.en.creatureRanks],
         p.level && (conflictingLevels(p) ? dungeonText(ru).referenceLevel : dungeonText(ru).levelPrefix) + p.level,
         p.hp && (p.observedHealth ? dungeonText(ru).referenceHealth + p.hp.replaceAll(",", ru ? " " : ",") : ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
-        p.mana && (p.combatStats?.some(row => row.mana !== undefined) ? dungeonText(ru).referenceMana : dungeonText(ru).mana) + p.mana.replaceAll(",", ru ? " " : ","),
+        p.mana && (p.observedHealth?.mana || p.combatStats?.some(row => row.mana !== undefined) ? dungeonText(ru).referenceMana : dungeonText(ru).mana) + p.mana.replaceAll(",", ru ? " " : ","),
         p.armor != null && (hasArmorReadings(p) ? dungeonText(ru).referenceArmor : dungeonText(ru).armor) + p.armor.toLocaleString(lang),
       ].filter(Boolean).join(" · ")}</div>
       {p.combatStats && <CombatReadings rows={p.combatStats} lang={lang} />}
