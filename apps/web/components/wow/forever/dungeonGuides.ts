@@ -924,84 +924,68 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Withermaw",
         "mechanics": [
-          {
-            "name": "Writhing Mass",
-            "icon": "/images/wow/forever/icons/236553.webp",
-            "response": {
-              "en": "Summons Flesh Maggots repeatedly. Collect the adds and kill them before they overwhelm the party.",
-              "ru": "Регулярно призывает личинок-плотоядов. Собирайте и убивайте их, пока они не заполонили группу."
-            }
-          }
+          {"name": "Maul", "nameRu": "Трепка", "icon": "/images/wow/forever/abilities/trade_engineering.jpg", "response": {"en": "Face the bear away from the party and hold it on cleared ground.", "ru": "Разверните медведя спиной к группе и держите на зачищенном месте."}, "roles": ["tank"]},
+          {"name": "Writhing Mass", "nameRu": "Корчащаяся масса", "icon": "/images/wow/forever/abilities/achievement_halloween_worms_01.jpg", "response": {"en": "Pick up the maggots next to the boss and cleave them down as they emerge.", "ru": "Собирайте личинок под боссом и убивайте их уроном по площади сразу после появления."}, "roles": ["tank", "dps"]},
+          {"name": "Intimidating Roar", "nameRu": "Устрашающий рев", "icon": "/images/wow/forever/abilities/ability_golemthunderclap.jpg", "response": {"en": "Clear patrols first. Use fear prevention before the roar so nobody runs into the next pack.", "ru": "Сначала уберите патрули. Перед рёвом защитите группу от страха, чтобы никто не вбежал в соседний пак."}, "roles": ["tank", "healer"]}
         ]
       },
       {
         "name": "Impaan the Imprisoner",
         "mechanics": [
-          {"name": "Imps!!", "icon": "/images/wow/forever/abilities/inv_imp3_purple.jpg", "response": {"en": "Kill the three imps immediately to remove the boss’s protection.", "ru": "Сразу убейте трёх бесов, чтобы снять защиту босса."}},
-          {"name": "Improved Shadowbolt", "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}}
+          {"name": "Imps!!", "nameRu": "Бесы!", "icon": "/images/wow/forever/abilities/inv_imp3_purple.jpg", "response": {"en": "Kill the three imps immediately to remove the boss’s protection.", "ru": "Сразу убейте трёх бесов, чтобы снять защиту босса."}},
+          {"name": "Improved Shadowbolt", "nameRu": "Бесящая стрела Тьмы", "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}}
         ]
       },
       {
         "name": "Elder Shaman Bloodmane",
         "mechanics": [
-          {"name": "Feral Spirit", "icon": "/images/wow/forever/abilities/spell_nature_spiritwolf.jpg", "response": {"en": "Let the tank pick up both wolves before using area attacks.", "ru": "Дайте танку забрать обоих волков до массовых атак."}},
-          {"name": "Chain Lightning", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Interrupt and spread out.", "ru": "Прерывайте каст и держите дистанцию друг от друга."}},
-          {"name": "Purge", "icon": "/images/wow/forever/abilities/spell_nature_purge.jpg", "response": {"en": "Heal the stunned player and replace the lost buff.", "ru": "Подлечите оглушённого игрока и верните снятый положительный эффект."}}
+          {"name": "Feral Spirit", "nameRu": "Дух дикого зверя", "icon": "/images/wow/forever/abilities/spell_nature_spiritwolf.jpg", "response": {"en": "Let the tank pick up both wolves before using area attacks.", "ru": "Дайте танку забрать обоих волков до массовых атак."}},
+          {"name": "Purge", "nameRu": "Очищение", "icon": "/images/wow/forever/abilities/spell_nature_purge.jpg", "response": {"en": "Heal the stunned player and replace the lost buff.", "ru": "Подлечите оглушённого игрока и верните снятый положительный эффект."}},
+          {"name": "Chain Lightning", "nameRu": "Цепная молния", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Interrupt and spread out.", "ru": "Прерывайте каст и держите дистанцию друг от друга."}}
         ]
       },
       {
         "name": "Bonesnout the Unbroken",
         "mechanics": [
-          {
-            "name": "Profane Bulwark",
-            "icon": "/images/wow/forever/icons/237180.webp",
-            "response": {
-              "en": "Satyr rituals stack damage reduction on Bonesnout. Deal with the ritualists before committing damage cooldowns to the boss.",
-              "ru": "Ритуалы сатиров накапливают снижение урона по Костерылу. Разберитесь с ритуалистами, прежде чем тратить атакующие способности на босса."
-            }
-          }
+          {"name": "Profane Bulwark", "nameRu": "Нечестивый оплот", "icon": "/images/wow/forever/abilities/inv_jewelcrafting_crimsonboar.jpg", "response": {"en": "Find the four channeling ritualists around the thicket. Each kill removes 25% protection. Save burst until all four are dead.", "ru": "Убейте четырёх ритуалистов, поддерживающих заклинание в чаще. Каждый снимает 25% защиты. Сильные атаки оставьте до гибели последнего."}, "roles": ["tank", "dps"]},
+          {"name": "Trample", "nameRu": "Топот", "icon": "/images/wow/forever/abilities/spell_nature_natureswrath.jpg", "response": {"en": "Top up melee after the hit before the next stomp.", "ru": "После удара подлечите бойцов ближнего боя до следующего топота."}, "roles": ["healer"]},
+          {"name": "Stomp", "nameRu": "Топот", "icon": "/images/wow/forever/abilities/ability_warstomp.jpg", "response": {"en": "Shield the tank during the wind-up. The stun stops healing for two seconds.", "ru": "При замахе дайте танку щит. Во время оглушения лекарь две секунды не сможет лечить."}, "roles": ["tank", "healer"]}
         ]
       },
       {
         "name": "Varrox Bleakhoof",
         "mechanics": [
-          {
-            "name": "Crimson Wrest",
-            "response": {
-              "en": "Forces players toward Varrox and prevents actions for six seconds. Reposition as soon as control returns.",
-              "ru": "Заставляет игроков идти к Варроксу и лишает возможности действовать на шесть секунд. Восстановите позиции, как только вернётся управление."
-            }
-          }
+          {"name": "Fear", "nameRu": "Страх", "icon": "/images/wow/forever/abilities/spell_shadow_possession.jpg", "response": {"en": "Clear the retreat path before pulling. Remove fear before the player reaches another pack.", "ru": "Заранее зачистите путь отхода. Снимите страх, пока игрок не добежал до другого пака."}, "roles": ["healer"]},
+          {"name": "Shadow Bolt Volley", "nameRu": "Залп стрел Тьмы", "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg", "response": {"en": "Interrupt the volley. If it gets through, restore party health before the next mark expires.", "ru": "Прервите залп. Если пропустили его, подлечите группу до взрыва следующей метки."}, "roles": ["healer", "dps"]},
+          {"name": "Nightmare Detonation", "nameRu": "Взрыв кошмара", "icon": "/images/wow/forever/abilities/sha_ability_warrior_bloodnova_nightmare.jpg", "response": {"en": "Take the mark to the edge, wait for the explosion and step out of the pool. Leave a path back to the group.", "ru": "Вынесите метку к краю, дождитесь взрыва и выйдите из лужи. Оставьте проход обратно к группе."}, "roles": ["tank", "healer", "dps"]},
+          {"name": "Crimson Wrest", "nameRu": "Багровое подчинение", "icon": "/images/wow/forever/abilities/spell_shadow_felmending.jpg", "response": {"en": "Forces players toward Varrox and prevents actions for six seconds. Reposition as soon as control returns.", "ru": "Заставляет игроков идти к Варроксу и лишает возможности действовать на шесть секунд. Восстановите позиции, как только вернётся управление."}}
         ]
       },
       {
         "name": "Blackmaw Behemoth",
         "mechanics": [
-          {"name": "Improvised Weapon", "icon": "/images/wow/forever/abilities/inv_mace_01.jpg", "response": {"en": "Focus Clawbert first. Use a defensive when the boss picks him up.", "ru": "Первым убейте Клоберта. Включите защиту, когда босс поднимет его."}},
+          {"name": "Improvised Weapon", "nameRu": "Самодельное оружие", "icon": "/images/wow/forever/abilities/inv_pet_diseasedbearcub.jpg", "response": {"en": "Focus Clawbert first. Use a defensive when the boss picks him up.", "ru": "Первым убейте Клоберта. Включите защиту, когда босс поднимет его."}},
+          {"name": "Best Served Cold", "nameRu": "Холодная месть", "icon": "/images/wow/forever/abilities/spell_nature_lightningbolt.jpg", "response": {"en": "When Clawbert falls, use the eight-second transition to spread out. Assign an interrupt for Lightning Bolt.", "ru": "После гибели Клоберта за 8 секунд перехода разойдитесь и назначьте игрока для прерывания молнии."}, "roles": ["tank", "dps"]},
+          {"name": "Lightning Bolt", "nameRu": "Молния", "icon": "/images/wow/forever/abilities/spell_nature_lightning.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}},
           {"name": "Bestial Roar", "icon": "/images/wow/forever/abilities/ability_druid_demoralizingroar.jpg", "response": {"en": "Interrupt to prevent the damage penalty.", "ru": "Прерывайте рык, чтобы группа не потеряла урон."}},
           {"name": "Thunder Roar", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "After Clawbert dies, save an interrupt for the group stun.", "ru": "После гибели Клоберта оставьте прерывание на массовое оглушение."}},
-          {"name": "Whirlwind", "icon": "/images/wow/forever/abilities/ability_whirlwind.jpg", "response": {"en": "Move out of melee range during the spin.", "ru": "Отойдите от босса на время вращения."}},
-          {"name": "Lightning Bolt", "icon": "/images/wow/forever/abilities/spell_nature_lightning.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}}
+          {"name": "Whirlwind", "icon": "/images/wow/forever/abilities/ability_whirlwind.jpg", "response": {"en": "Move out of melee range during the spin.", "ru": "Отойдите от босса на время вращения."}}
         ]
       },
       {
         "name": "Unbound Spirit",
         "mechanics": [
-          {
-            "name": "Profane Protection",
-            "icon": "/images/wow/forever/icons/1357807.webp",
-            "response": {
-              "en": "Profane totems shield the spirit from all damage. Destroy the protecting totems before attacking the spirit.",
-              "ru": "Нечестивые тотемы полностью защищают духа от урона. Уничтожьте защищающие тотемы, прежде чем атаковать духа."
-            }
-          }
+          {"name": "Profane Protection", "nameRu": "Нечестивая защита", "icon": "/images/wow/forever/abilities/sha_spell_fire_felfire_nightmare.jpg", "response": {"en": "Speak to Elder Bramblesnap. Focus the totem he channels into while the tank collects beasts. Kill the beasts between totems. Repeat for all three.", "ru": "Поговорите со старейшиной. Бейте тотем, в который он направляет энергию. Танк собирает зверей, группа убивает их между тотемами. Всего тотемов три."}, "roles": ["tank", "dps"]},
+          {"name": "Devour", "nameRu": "Пожирание", "icon": "/images/wow/forever/abilities/spell_nature_elementalabsorption.jpg", "response": {"en": "During immunity, finish any surviving beasts instead of spending cooldowns on the spirit.", "ru": "Пока дух неуязвим, добейте оставшихся зверей. Приберегите сильные атаки для духа."}, "roles": ["tank", "dps"]},
+          {"name": "Fire Nova", "nameRu": "Кольцо огня", "icon": "/images/wow/forever/abilities/spell_shaman_improvedfirenova.jpg", "response": {"en": "After the third totem, heal the group between fire pulses. Stay within reach of the tank.", "ru": "После третьего тотема восполняйте здоровье группы между волнами огня. Держите танка в радиусе лечения."}, "roles": ["healer"]},
+          {"name": "Fireball", "nameRu": "Огненный шар", "icon": "/images/wow/forever/abilities/spell_fire_flamebolt.jpg", "response": {"en": "Rotate interrupts once the spirit is vulnerable so the healer can focus on the fire pulses.", "ru": "Когда дух станет уязвим, прерывайте огненные шары по очереди, чтобы лекарь мог лечить группу после волн огня."}, "roles": ["dps"]}
         ]
       },
       {
         "name": "Moontouched Wanderer",
         "mechanics": [
-          {"name": "Moonfire", "icon": "/images/wow/forever/abilities/spell_nature_starfall.jpg", "response": {"en": "Dispel the periodic magic damage.", "ru": "Рассейте магический эффект периодического урона."}},
-          {"name": "Enrage", "icon": "/images/wow/forever/abilities/spell_shadow_unholyfrenzy.jpg", "response": {"en": "Use a defensive as the boss starts hitting faster.", "ru": "Используйте защиту, когда босс начнёт бить быстрее."}}
+          {"name": "Moonfire", "nameRu": "Лунный огонь", "icon": "/images/wow/forever/abilities/spell_nature_starfall.jpg", "response": {"en": "Dispel the periodic magic damage.", "ru": "Рассейте магический эффект периодического урона."}},
+          {"name": "Enrage", "nameRu": "Исступление", "icon": "/images/wow/forever/abilities/spell_shadow_unholyfrenzy.jpg", "response": {"en": "Use a defensive as the boss starts hitting faster.", "ru": "Используйте защиту, когда босс начнёт бить быстрее."}}
         ]
       }
     ],
