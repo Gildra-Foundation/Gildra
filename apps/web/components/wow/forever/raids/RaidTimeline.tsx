@@ -1,3 +1,4 @@
+import { GuideValue } from "../shared/GuideValue";
 import { useEffect, useRef } from "react";
 import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
 import type { Lang } from "@/lib/i18n-paths";
@@ -12,7 +13,7 @@ function SpellFacts({ spell, lang }: { spell: Spell; lang: Lang }) {
   const duration = spell.cast.toLocaleString(lang);
   const label = spell.channel ? c.channel : c.cast;
   return <small data-raid-spell={spell.id}>
-    {spell.cast ? label + " " + duration + " " + c.seconds : c.instant}
+    {spell.cast ? <>{label} <GuideValue>{duration} {c.seconds}</GuideValue></> : c.instant}
     {spell.school && " · " + c.damage[spell.school as keyof typeof c.damage]}
   </small>;
 }

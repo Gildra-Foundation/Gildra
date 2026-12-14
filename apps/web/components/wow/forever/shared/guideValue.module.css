@@ -1,0 +1,9 @@
+.value {
+  display: inline-block;
+  max-inline-size: 100%;
+  inline-size: max-content;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: none;
+  font-variant-numeric: tabular-nums;
+}

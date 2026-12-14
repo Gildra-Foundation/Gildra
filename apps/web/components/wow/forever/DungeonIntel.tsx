@@ -1,10 +1,11 @@
 "use client";
+import { GuideValue } from "./shared/GuideValue";
 import { dungeonCopy, dungeonText } from "../shared/dungeons/dungeonCopy";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { archiveEvidence, conflictingLevels } from "./creatureEvidence";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";
-import { createContext, useContext } from "react";
+import { createContext, Fragment, useContext } from "react";
 import type { Lang } from "@/lib/i18n-paths";
 import { instanceName } from "./instanceLocalization";
 import starts from "./castStarts.json";
@@ -81,7 +82,7 @@ function CensusReadings({ data, lang }: { data: Census; lang: Lang }) {
     </div>)}
     {melee && <>
       <div data-melee-hits={melee.hits}>
-        <strong>{copy.meleeHits} {melee.min.toLocaleString(lang)}–{melee.max.toLocaleString(lang)}</strong>
+        <strong>{copy.meleeHits} <GuideValue>{melee.min.toLocaleString(lang)}–{melee.max.toLocaleString(lang)}</GuideValue></strong>
         <span>{copy.averageHit} {melee.avg.toLocaleString(lang)}</span>
         <span>{copy.hitsLogged} {melee.hits.toLocaleString(lang)}</span>
       </div>
@@ -98,8 +99,8 @@ function LoggedStats({ log, lang }: { log: LogReadings; lang: Lang }) {
       <strong>{copy.levelPrefix}{level}</strong>
       <span>{copy.maxHealth} {hp.map(n => n.toLocaleString(lang)).join(" / ")}</span>
       {melee && <span data-raw-hits={melee.hits}>
-        {copy.beforeArmor} {melee.low.toLocaleString(lang)}
-        {melee.high !== melee.low && `–${melee.high.toLocaleString(lang)}`}
+        {copy.beforeArmor} <GuideValue>{melee.low.toLocaleString(lang)}
+        {melee.high !== melee.low && `–${melee.high.toLocaleString(lang)}`}</GuideValue>
         {" · "}{copy.hitsLogged} {melee.hits.toLocaleString(lang)}
       </span>}
     </div>)}
@@ -143,7 +144,7 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
       {dungeonText(ru).noVerifiedData} · {unknown.join(", ")}
     </small>}
     {archive.logged > 0 && <small className={styles.note} data-logged-skills={archive.logged}>
-      {dungeonText(ru).loggedSkills} · {archive.logged} / {person.skills.length}
+      {dungeonText(ru).loggedSkills} · <GuideValue>{archive.logged} / {person.skills.length}</GuideValue>
     </small>}
     {person.baseline && archive.fields.length > 0 && <small className={styles.note} data-archive-fields={archive.fields.join(",")}>
       <a target="_blank" rel="noreferrer" href={`https://foreverdungeons.com/dungeons/${person.baseline}/`}>
@@ -212,7 +213,7 @@ function SharedSample({ data, skills, lang }: { data: SharedCensus; skills: Spel
   const c = dungeonCopy[lang];
   const spell = skills.find(row => row.id === data.spell);
   return <details data-shared-census={data.slug}>
-    <summary>{c.groupedSample} · {data.ids.join(" / ")}</summary>
+    <summary>{c.groupedSample} · <GuideValue>{data.ids.join(" / ")}</GuideValue></summary>
     <small>{c.groupedCaution}</small>
     <div>{c.levelPrefix}{data.level} · {c.groupedArmor} {data.armor} · {c.groupedMeasures} {data.measurements}</div>
     {spell && <>
@@ -227,11 +228,11 @@ function ObservedPace({ sample, lang }: { sample: Pace; lang: Lang }) {
   const c = dungeonCopy[lang];
   const { interval, targets, debuff, interrupts } = sample;
   return <span className={styles.cast} data-cast-pace>
-    {interrupts && <strong>{c.observedInterrupts} {interrupts.count} / {interrupts.total}</strong>}
-    {interval && <small>{c.observedInterval} ≈ {interval}{c.secondsSuffix}</small>}
+    {interrupts && <strong>{c.observedInterrupts} <GuideValue>{interrupts.count} / {interrupts.total}</GuideValue></strong>}
+    {interval && <small>{c.observedInterval} <GuideValue>≈ {interval}{c.secondsSuffix}</GuideValue></small>}
     {targets && <small>{c.observedTargets} {targets.toLocaleString(lang)}</small>}
-    {debuff && <small>{c.observedDebuff} ≈ {debuff >= 60 && debuff % 60 === 0
-      ? debuff / 60 + c.minutesUnit : debuff + c.secondsSuffix}</small>}
+    {debuff && <small>{c.observedDebuff} <GuideValue>≈ {debuff >= 60 && debuff % 60 === 0
+      ? debuff / 60 + c.minutesUnit : debuff + c.secondsSuffix}</GuideValue></small>}
     <small>WoWCensus · {c.observedCaution}</small>
   </span>;
 }
@@ -241,7 +242,7 @@ function ObservedHits({ sample, lang }: { sample: HitSample; lang: Lang }) {
   const { min, max, avg, hits } = sample;
   const range = min === max ? min.toLocaleString(lang) : `${min.toLocaleString(lang)}–${max.toLocaleString(lang)}`;
   return <span className={styles.cast} data-spell-hits={hits}>
-    <strong>{copy.observedDamage} {range}</strong>
+    <strong>{copy.observedDamage} <GuideValue>{range}</GuideValue></strong>
     <small>{copy.hitsLogged} {hits.toLocaleString(lang)}
       {hits > 1 && ` · ${copy.averageHit} ${avg.toLocaleString(lang)}`}</small>
     <small>WoWCensus · {copy.absorptionNote}</small>
@@ -252,7 +253,7 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
   const ru = lang === "ru";
   const copy = dungeonText(ru);
   const schools: Record<number, string> = copy.schools;
-  const seconds = (ms: number) => (ms / 1000).toLocaleString(lang) + (dungeonText(ru).secondsSuffix);
+  const seconds = (ms: number) => <GuideValue>{(ms / 1000).toLocaleString(lang)}{copy.secondsSuffix}</GuideValue>;
   return <span className={styles.cast}>
     <small data-school={spell.schoolMask}>{copy.school} · {schools[spell.schoolMask]} · #{spell.id} · 1.60.1.71346</small>
     {spell.recorded && <small data-cast-build={spell.recorded.build}>
@@ -260,12 +261,12 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
     </small>}
     {spell.description?.[lang] || (dungeonText(ru).effectNoVerifiedData)}
     <small>{[
-      spell.range && spell.range + (dungeonText(ru).yardsSuffix),
+      spell.range && <GuideValue>{spell.range}{copy.yardsSuffix}</GuideValue>,
       spell.castTime === 0 && spell.channelMs === undefined && copy.instant,
-      spell.castTime !== undefined && spell.castTime > 0 && copy.castTime + seconds(spell.castTime),
-      spell.channelMs !== undefined && (spell.channelMs ? copy.channel + " " + seconds(spell.channelMs) : copy.channel),
-      !!spell.cooldown && (dungeonText(ru).cooldown) + seconds(spell.cooldown),
-    ].filter(Boolean).join(" · ")}</small>
+      spell.castTime !== undefined && spell.castTime > 0 && <>{copy.castTime}{seconds(spell.castTime)}</>,
+      spell.channelMs !== undefined && <>{copy.channel}{!!spell.channelMs && <> {seconds(spell.channelMs)}</>}</>,
+      !!spell.cooldown && <>{copy.cooldown}{seconds(spell.cooldown)}</>,
+    ].filter(Boolean).map((part, i) => <Fragment key={i}>{i > 0 && " · "}{part}</Fragment>)}</small>
   </span>;
 }
 
