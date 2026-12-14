@@ -16,6 +16,7 @@ import type { Lang } from "@/lib/i18n-paths";
 import type { DungeonGuide } from "./dungeonGuides";
 import { abilityImage } from "./dungeonMedia";
 import { revealEncounter } from "./DungeonRoute";
+import { updateGuide } from "./guideQuery";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { bossName } from "./encounterNames";
 import { foreverIconFrame, foreverPanelStyles } from "./shared/ForeverPanel";
@@ -61,6 +62,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
       {bosses.map((boss, index) => {
         const roles = bossRoles(boss);
         const page = journal[index];
+        const source = page.drops[0]?.dropper?.en ?? page.drops[0]?.boss;
         const preparation = boss.preparation?.filter(note => note[lang] !== page.context);
         const head = <>
           <span className={`${foreverPanelStyles.iconFrame} ${styles.portrait}`} style={portraitFrame}>
@@ -112,7 +114,13 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                     <AbilityIcon src={drop.icon} />{drop.name[lang]}{drop.rate && ` · ${drop.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%`}
                   </a>
                 </AtlasTooltip>)}
-                <a href="#loot">{dungeonText(ru).allDungeonLoot} ↓</a>
+                {source ? <a href={`?lootFrom=${encodeURIComponent(source)}#loot`} onClick={event => {
+                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  updateGuide({ lootFrom: source, lootSearch: "", lootLevel: "", lootSlot: "", showDrops: "" }, "loot");
+                  document.getElementById("loot")?.scrollIntoView();
+                }}>{t.bossLoot} ↓</a> : <small>{dungeonText(ru).noVerifiedData}</small>}
+                <a href="?showDrops=all#loot">{dungeonText(ru).allDungeonLoot} ↓</a>
               </div>
             </div>
           </details>
