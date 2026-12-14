@@ -13,6 +13,17 @@
     "region": {
       "en": "Dragon Isles",
       "ru": "Драконьи острова"
+    },
+    "continent": {
+      "map": 1978,
+      "name": {
+        "en": "Dragon Isles",
+        "ru": "Драконьи острова"
+      },
+      "x": 0.52992,
+      "y": 0.41634,
+      "width": 960,
+      "height": 640
     }
   },
   "altar-of-fangs": {
@@ -29,6 +40,17 @@
     "region": {
       "en": "The Coiled Isle",
       "ru": "Спиральный остров"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.91772,
+      "y": 0.8447,
+      "width": 960,
+      "height": 640
     }
   },
   "murder-row": {
@@ -45,6 +67,17 @@
     "region": {
       "en": "Eversong Woods",
       "ru": "Леса Вечной Песни"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.29155,
+      "y": 0.37401,
+      "width": 960,
+      "height": 640
     }
   },
   "den-of-nalorakk": {
@@ -61,6 +94,17 @@
     "region": {
       "en": "Quel'Thalas",
       "ru": "Кель'Талас"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.38034,
+      "y": 0.89617,
+      "width": 960,
+      "height": 640
     }
   },
   "the-blinding-vale": {
@@ -77,6 +121,17 @@
     "region": {
       "en": "Quel'Thalas",
       "ru": "Кель'Талас"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.77632,
+      "y": 0.24183,
+      "width": 960,
+      "height": 640
     }
   },
   "voidscar-arena": {
@@ -93,6 +148,17 @@
     "region": {
       "en": "Voidstorm",
       "ru": "Буря Бездны"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.53575,
+      "y": 0.1278,
+      "width": 960,
+      "height": 640
     }
   },
   "kings-rest": {
@@ -109,6 +175,17 @@
     "region": {
       "en": "Zandalar",
       "ru": "Зандалар"
+    },
+    "continent": {
+      "map": 875,
+      "name": {
+        "en": "Zandalar",
+        "ru": "Зандалар"
+      },
+      "x": 0.45191,
+      "y": 0.59046,
+      "width": 960,
+      "height": 640
     }
   },
   "temple-of-sethraliss": {
@@ -125,6 +202,17 @@
     "region": {
       "en": "Zandalar",
       "ru": "Зандалар"
+    },
+    "continent": {
+      "map": 875,
+      "name": {
+        "en": "Zandalar",
+        "ru": "Зандалар"
+      },
+      "x": 0.40804,
+      "y": 0.14243,
+      "width": 960,
+      "height": 640
     }
   }
 }
