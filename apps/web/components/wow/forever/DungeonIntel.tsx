@@ -1,5 +1,5 @@
 "use client";
-import { dungeonText } from "../shared/dungeons/dungeonCopy";
+import { dungeonCopy, dungeonText } from "../shared/dungeons/dungeonCopy";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";
@@ -10,11 +10,11 @@ import styles from "./intel.module.css";
 
 type Text = Record<Lang, string>;
 type Spell = { id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
-type Person = { unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type Person = { npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
-  Humanoid: "Гуманоид", Undead: "Нежить", Beast: "Животное", Elemental: "Элементаль",
+  Unspecified: "Без категории", Humanoid: "Гуманоид", Undead: "Нежить", Beast: "Животное", Elemental: "Элементаль",
   Demon: "Демон", Dragonkin: "Дракон", Mechanical: "Механизм", Giant: "Великан",
 };
 
@@ -24,12 +24,15 @@ function MissingFacts({ person, ru }: { person: Person; ru: boolean }) {
     : { level: "level", type: "type", hp: "health", armor: "armor", mana: "mana", skills: "ability list" };
   const unknown = [
     !person.level && fields.level,
-    (!person.type || person.type === "Unspecified") && fields.type,
+    !person.type && fields.type,
     !person.hp && fields.hp,
     person.armor == null && fields.armor,
     !person.skills.length && fields.skills,
   ].filter(Boolean);
   return <>
+    {person.tooltipLevel && <small className={styles.note}>
+      {dungeonText(ru).levelConflict} {person.tooltipLevel}. {dungeonText(ru).currentVersionUnverified}
+    </small>}
     {!!unknown.length && <small className={styles.note}>
       {dungeonText(ru).noVerifiedData} · {unknown.join(", ")}
     </small>}
@@ -50,10 +53,11 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
   <DungeonThreats name={name} lang={lang} />
   <details className={styles.facts}>
     <summary>{dungeonText(ru).statsAndAbilities}</summary>
-    {people.map(p => <div key={p.url}>
+    {people.map(p => <div key={p.url} data-npc-id={p.npcId}>
       <a target="_blank" rel="noreferrer" href={`https://azeroth.wiki/forever/creatures/${p.url}`}>{p.unitName?.[lang] ?? instanceName(p.unit, lang)} ↗</a>
       <div>{[
-        p.type && p.type !== "Unspecified" && (ru ? types[p.type] : p.type),
+        p.type && (ru ? types[p.type] : p.type),
+        dungeonText(ru).creatureRanks[p.rank as keyof typeof dungeonCopy.en.creatureRanks],
         p.level && (dungeonText(ru).levelPrefix) + p.level,
         p.hp && (ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
         p.mana && (ru ? "Мана " + p.mana.replaceAll(",", " ") : "Mana " + p.mana),

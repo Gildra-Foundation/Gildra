@@ -211,3 +211,18 @@ test("group encounters show each dwarf's own name, stats and spells", () => {
   }
   assert.ok(intel["The Seven"].find(p => p.url === "vile-rel")?.skills.some(s => s.id === 15586));
 });
+
+test("creature ranks and competing levels belong to individual NPCs", () => {
+  const people = Object.values(intel).flat();
+  assert.equal(people.length, 335);
+  assert.equal(new Set(people.map(p => p.npcId)).size, people.length);
+  for (const p of people) {
+    assert.ok(["Normal", "Elite", "Rare Elite", "Boss"].includes(p.rank));
+    assert.ok(p.type);
+    if ("tooltipLevel" in p) assert.notEqual(p.tooltipLevel, p.level);
+  }
+  assert.equal(intel["Swarming Imp"][0].type, "Demon");
+  assert.equal(intel["War Master Voone"][0].tooltipLevel, "59");
+  assert.equal(intel["Crowd Pummeler 9-60"][0].npcId, 6229);
+  assert.equal(intel["Electrocutioner 6000"][0].npcId, 6235);
+});
