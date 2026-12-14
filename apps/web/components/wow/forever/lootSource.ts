@@ -21,3 +21,8 @@ export function groupedSources(rows: Drop[]) {
   }
   return sources;
 }
+
+// Explicit boss jumps replace item filters but preserve the player's class and spec.
+export function bossLootQuery(lootFrom: string) {
+  return { lootFrom, raidItem: "", lootSearch: "", lootLevel: "", lootSlot: "", showDrops: "" };
+}

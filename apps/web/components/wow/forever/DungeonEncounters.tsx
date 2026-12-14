@@ -1,6 +1,6 @@
 "use client";
 import { lootFrequency } from "./lootFrequency";
-import { encounterSource } from "./lootSource";
+import { bossLootQuery, encounterSource } from "./lootSource";
 import { DungeonCasts } from "./DungeonCasts";
 import { Formation } from "./Formation";
 import { dungeonLayouts } from "./formationCopy";
@@ -131,7 +131,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                 {source ? <a href={`?lootFrom=${encodeURIComponent(source)}#loot`} onClick={event => {
                   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
                   event.preventDefault();
-                  updateGuide({ lootFrom: source, lootSearch: "", lootLevel: "", lootSlot: "", showDrops: "" }, "loot");
+                  updateGuide(bossLootQuery(source), "loot");
                   document.getElementById("loot")?.scrollIntoView();
                 }}>{t.bossLoot} ↓</a> : <small>{dungeonText(ru).noVerifiedData}</small>}
                 <a href="?showDrops=all#loot">{dungeonText(ru).allDungeonLoot} ↓</a>
