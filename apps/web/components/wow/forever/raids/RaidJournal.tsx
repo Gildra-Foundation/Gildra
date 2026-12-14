@@ -9,6 +9,7 @@ import { usePartyRole } from "../../shared/dungeons/useDungeonSave";
 import { PartyRole } from "../PartyRole";
 import { TacticBrief } from "../TacticBrief";
 import { updateGuide } from "../guideQuery";
+import { bossLootQuery } from "../lootSource";
 import { AtlasSection } from "@/components/atlas";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
@@ -52,7 +53,8 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   function select(i: number, hash = "bosses") {
     const focusLoot = hash === "loot" || params.has("lootFrom") || Boolean(item);
     const from = focusLoot && items.some(row => row.boss === roster[i]) ? roster[i] : "";
-    updateGuide({ boss: String(i + 1), raidItem: "", lootFrom: from }, hash);
+    const filters = focusLoot ? bossLootQuery(from) : { raidItem: "" };
+    updateGuide({ boss: String(i + 1), ...filters }, hash);
   }
   return <>
     <RaidInterior lang={lang} slug={slug} index={index} select={select} />

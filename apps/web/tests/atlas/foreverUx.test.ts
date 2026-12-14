@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { matchesSearch, matchesLevel, matchesLoot } from "../../components/wow/forever/foreverFilters.ts";
+import { bossLootQuery } from "../../components/wow/forever/lootSource.ts";
 import { instanceName } from "../../components/wow/forever/instanceLocalization.ts";
 import { newDungeons, returningDungeonDetails } from "../../components/wow/forever/instanceData.ts";
 
@@ -43,5 +44,14 @@ test("Guide loot resolves exact item IDs and both localized names", () => {
   }
   for (const q of ["27849", "8498", "278499", "#278499", "несуществующий"]) {
     assert.ok(!matchesLoot(q, ring), q);
+  }
+});
+
+test("Boss loot navigation clears the previous item, slot and level but keeps gear preferences", () => {
+  const prior = { lootSlot: "1", lootSearch: "278498", lootLevel: "18", raidItem: "278498", showDrops: "all", player: "mage", spec: "fire" };
+  for (const source of ["Time-Lost Battalion", "encounter:The Seven"]) {
+    assert.deepEqual({ ...prior, ...bossLootQuery(source) }, {
+      lootFrom: source, lootSlot: "", lootSearch: "", raidItem: "", lootLevel: "", showDrops: "", player: "mage", spec: "fire",
+    });
   }
 });
