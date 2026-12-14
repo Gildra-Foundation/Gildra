@@ -64,3 +64,8 @@
 .events input { flex: none; accent-color: var(--atlas-accent); }
 .events li[aria-current="location"] { background: var(--atlas-accent-wash); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height)); }
 .events li[aria-current="location"] > span { border-color: var(--material-light); }
+.preview { min-width: 0; overflow-wrap: anywhere; }
+.preview h4 { margin-block: var(--atlas-space-3) var(--atlas-space-1); color: var(--material-light); }
+.preview p { color: var(--atlas-text-muted); margin-block: var(--atlas-space-2); }
+.preview .events li { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.preview .events li > div { padding-inline-end: var(--atlas-space-1); }
