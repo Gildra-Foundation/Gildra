@@ -39,9 +39,10 @@ export function positionSource(slug: string, stop: Stop) {
   if (patrol && patrol.x === stop.x && patrol.y === stop.y) return "roamingMarker";
   if (combatPositions[slug as keyof typeof combatPositions]?.includes(key)) return "loggedMarker";
   if (positions[slug as keyof typeof positions]?.includes(key)) return "archivedMarker";
-  return "approximateMarker";
+  return stop.routeAnchor ? "routeMarker" : "approximateMarker";
 }
 
 export function hasPositionMatch(slug: string, stop: Stop) {
-  return positionSource(slug, stop) !== "approximateMarker";
+  const kind = positionSource(slug, stop);
+  return kind !== "approximateMarker" && kind !== "routeMarker";
 }

@@ -377,3 +377,18 @@ spawns on map 3001 to these player marks by encounter ID.
   and the route addon 13.28/19.77 flank the archive 12.19/16.89. Use the
   archive point as the guide estimate. The player pin differs by 3.23% of
   map height, outside the 3% threshold. Keep the approximate label.
+
+## Guide approaches on illustrated floors
+
+[Forever Dungeon Routes 1.7.1](https://www.curseforge.com/wow/addons/forever-dungeon-routes/files/10300601),
+Data/DefaultRoutes.lua, 14 Dec 2026. Approach coordinates as percentages
+of the same illustrated floors match the routeBosses points in
+[Dungeon Map Position Tracker](https://www.curseforge.com/wow/addons/dungeon-map-position-tracker/files/10183900)
+to rounding. Treat these as one route source. They do not establish spawn locations.
+
+- 1029742 Withermaw 23.44/47.73
+- 1029741 Impaan the Imprisoner 43.07/71.16
+- 1030011 Titanosaur 18.36/44.22, Ravasaur Hunters 63.96/38.07, Vitrix 52.83/31.19
+
+Keep the approach pack near the Hunters approximate. Preserve recorded starts
+as a separate layer for the two Blackmaw Hold bosses.
