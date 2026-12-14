@@ -55,6 +55,13 @@
     "Oggleflint/14723": {
       "percent": 0.0136,
       "url": "oggleflint"
+    },
+    "Ragefire Trogg/5071": {
+      "percent": 2.564103,
+      "seen": 1,
+      "trials": 39,
+      "url": "shadow-wand",
+      "source": "items"
     }
   },
   "the-deadmines": {
@@ -73,6 +80,13 @@
     "Cookie/11982": {
       "percent": 0.045,
       "url": "cookie"
+    },
+    "Defias Miner/1930": {
+      "percent": 10.0,
+      "seen": 1,
+      "trials": 10,
+      "url": "stonemason-cloak",
+      "source": "items"
     }
   },
   "wailing-caverns": {
@@ -209,6 +223,13 @@
     "Bazil Thredd/4716": {
       "percent": 0.0095,
       "url": "bazil-thredd"
+    },
+    "Defias Inmate/15269": {
+      "percent": 0.934579,
+      "seen": 1,
+      "trials": 107,
+      "url": "massive-battle-axe",
+      "source": "items"
     }
   },
   "gnomeregan": {

@@ -21,7 +21,7 @@ import { instanceName } from "./instanceLocalization";
 import { matchesSearch } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
 export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; external?: boolean;
-  dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { percent: number; href: string } };
+  dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { percent: number; href: string; seen?: number; trials?: number } };
 /** A long list opens with its first rows; the rest is one press away. */
 // Indices correspond to the Forever simulator's equipment-rules.json specializations.
 const specs = [
@@ -87,7 +87,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
-          <DropSource href={row.rate.href} className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</DropSource> : unavailable(dungeonText(ru).dropRate) },
+          <DropSource href={row.rate.href} className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%{row.rate.trials && <small className={styles.alias}>{row.rate.seen} / {row.rate.trials}</small>}</DropSource> : unavailable(dungeonText(ru).dropRate) },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? <><span className={styles.levelLabel}>{dungeonText(ru).itemLevel} </span>{row.itemLevel}</> : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },
