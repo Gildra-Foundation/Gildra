@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AtlasSection } from "@/components/atlas";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
+import { ForeverSelect } from "../shared/ForeverFilters";
 import { ForeverPanel } from "../shared";
 import { InstanceLootTable, type LootItem } from "../InstanceLootTable";
 import { instanceArt } from "../instanceArt";
@@ -37,13 +38,19 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   return <>
     <AtlasSection id="bosses" title={chapter("bosses", c.bosses)}>
       <ForeverPanel>
-        {roster.length > 1 && <div className={s.strip} role="group" aria-label={c.choose}>
+        {roster.length > 1 && <>
+        <div className={s.mobileChoice}>
+          <ForeverSelect id="raid-encounter" label={c.choose} value={String(index)} onChange={event => select(Number(event.target.value))}
+            options={roster.map((key, i) => ({ value: String(i), label: (i + 1) + " · " + (ru ? tactics[key].ru : key) }))} />
+        </div>
+        <div className={s.strip} role="group" aria-label={c.choose}>
           {roster.map((key, i) => <button type="button" key={key} aria-pressed={i === index} aria-controls="raid-boss" onClick={() => select(i)}>
             <b>{i + 1}</b><span>{ru ? tactics[key].ru : key}</span>
           </button>)}
-        </div>}
+        </div>
+        </>}
         <div id="raid-boss" aria-live="polite">
-          <div className={s.boss} key={boss}>
+          <div className={s.boss} key={boss} data-encounter={boss}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={notes ? s.portrait : s.scene} src={image} alt="" width={300} height={300} />
             <div>

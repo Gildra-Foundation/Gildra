@@ -17,6 +17,7 @@
 .dialog::backdrop { background: var(--atlas-dungeon-soft-shadow); }
 .viewport { overflow: auto; max-height: 78dvh; margin-top: var(--atlas-space-2); }
 .viewport .map { width: 1002px; }
+.mobileChoice { display: none; }
 .strip { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 210px),1fr)); gap: var(--atlas-space-2); }
 .strip button { display: flex; gap: var(--atlas-space-2); align-items: center; padding: var(--atlas-space-2); min-height: 48px; color: var(--atlas-text); background: var(--atlas-dungeon-panel-base); border: 1px solid var(--material-line); border-radius: var(--atlas-radius); text-align: start; font: inherit; font-size: var(--atlas-text-meta); cursor: pointer; }
 .strip b { flex: none; width: 32px; height: 32px; display: grid; place-items: center; background: var(--pull-medallion) center/contain no-repeat; color: var(--atlas-text-strong); }
@@ -31,8 +32,9 @@
 @media (min-width: 701px) { .next > ul { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 760px) {
   .approach, .boss { grid-template-columns: minmax(0,1fr); gap: var(--atlas-space-3); }
-  .strip { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .strip button { overflow-wrap: anywhere; padding: var(--atlas-space-1); }
+  .strip { display: none; }
+  .mobileChoice { display: block; min-width: 0; }
+  .mobileChoice > * { width: 100%; max-width: 100%; }
   .portrait, .scene { height: 180px; }
 }
 @media (prefers-reduced-motion: no-preference) {

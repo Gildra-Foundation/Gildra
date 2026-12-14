@@ -84,7 +84,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss }: { raidBoss?: 
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
           <DropSource href={row.rate.href} className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</DropSource> : unavailable(dungeonText(ru).dropRate) },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
-        { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? row.itemLevel : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
+        { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? <><span className={styles.levelLabel}>{dungeonText(ru).itemLevel} </span>{row.itemLevel}</> : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },
       ]} />
       {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
