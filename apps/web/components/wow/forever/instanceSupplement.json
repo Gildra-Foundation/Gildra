@@ -17754,20 +17754,7 @@
         "level": 48,
         "itemLevel": 53,
         "slot": 8,
-        "boss": "",
-        "url": "https://foreverdb.net/item/287021"
-      },
-      {
-        "id": 287021,
-        "name": {
-          "en": "Defias Enforcer's Prowlers",
-          "ru": "Defias Enforcer's Prowlers"
-        },
-        "icon": "/images/wow/forever/icons/132539.webp",
-        "level": 48,
-        "itemLevel": 53,
-        "slot": 8,
-        "boss": "Trash",
+        "boss": "Alcaz Jailer",
         "url": "https://foreverdb.net/item/287021"
       }
     ],
