@@ -37,7 +37,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const layer = selected && Object.hasOwn(layers, selected) && selected !== "all" && flags.some(f => f[selected]) && (!explicit || flags[stops.indexOf(explicit)][selected]) ? selected : "all";
   const visible = stops.flatMap((_, i) => layer === "all" || flags[i][layer] ? [i] : []);
   const requested = explicit?.floor ?? location.mapFloor ?? location.floor;
-  const floor = requested && maps[requested - 1] ? requested : stops[0]?.floor ?? 1;
+  const floor = requested && maps[requested - 1] ? requested : stops[visible[0]]?.floor ?? 1;
   const active = explicit && visible.includes(stops.indexOf(explicit)) ? explicit : stops.find((s, i) => s.floor === floor && visible.includes(i));
   const index = active ? stops.indexOf(active) : -1;
   const previous = visible.filter(i => i < index).at(-1);
