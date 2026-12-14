@@ -323,3 +323,18 @@ test("tiny observed samples show counts instead of precise-looking percentages",
     assert.equal(lootFrequency({ seen: 1, trials: 10, percent: 10 }, lang), "10%");
   }
 });
+
+test("Forever hits based on maximum health retain their units and separate bleed ticks", () => {
+  const spells = new Map<number, { en: string; ru: string }>();
+  for (const person of Object.values(intel).flat()) {
+    for (const skill of person.skills) spells.set(skill.id, skill.description);
+  }
+  for (const id of [1243088, 1243090, 1243067, 1243080, 1243083, 1243081, 1243064, 1245164, 1244981, 1244416, 1248131, 1242907]) {
+    const pct = new Map([[1244981, 35], [1244416, 20], [1242907, 25]]).get(id) ?? 30;
+    for (const lang of ["en", "ru"] as const) {
+      const description = spells.get(id)?.[lang];
+      assert.ok(description?.includes(pct + "%"), String(id));
+      if (id === 1245164) assert.ok(description?.includes("10%"));
+    }
+  }
+});
