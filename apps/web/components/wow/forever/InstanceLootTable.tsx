@@ -1,4 +1,5 @@
 "use client";
+import { countsOnly, lootFrequency } from "./lootFrequency";
 import { groupedSources, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { selectedGear, matchesGear } from "./raids/gearFilter";
@@ -94,9 +95,9 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
-          <DropSource href={row.rate.href} className={styles.rate}>{row.rate.source && "≈"}{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%
+          <DropSource href={row.rate.href} className={styles.rate}>{lootFrequency(row.rate, lang)}
             {row.rate.member && <small className={styles.alias}>{row.rate.member[lang]}</small>}
-            {row.rate.trials && <small className={styles.alias}>
+            {row.rate.trials && !countsOnly(row.rate) && <small className={styles.alias}>
               {row.rate.seen !== undefined ? row.rate.seen + " / " : dungeonText(ru).killSample + " "}{row.rate.trials.toLocaleString(lang)}
             </small>}
             {row.rate.source && <small className={styles.alias}>{row.rate.source} · {dungeonText(ru).smallSample}</small>}
