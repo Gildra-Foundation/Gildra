@@ -1,5 +1,11 @@
 export const dungeonCopy = {
   en: {
+    observedInterrupts: "Casts interrupted by players",
+    observedInterval: "Time between casts in combat",
+    observedTargets: "Players hit at once on average",
+    observedDebuff: "Time the debuff stayed on a player",
+    observedCaution: "Log samples vary between fights.",
+    minutesUnit: " min",
     startsOnly: "Cast starts only",
     startsNote: "No successful cast was recorded. The reason is unknown.",
     startedLabel: "Started",
@@ -169,6 +175,12 @@ export const dungeonCopy = {
     mapUnavailable: "Map unavailable",
   },
   ru: {
+    observedInterrupts: "Игроки прервали",
+    observedInterval: "Между применениями в бою",
+    observedTargets: "Среднее число игроков под ударом",
+    observedDebuff: "Время действия на игроке",
+    observedCaution: "Показатели по журналам могут меняться от боя к бою.",
+    minutesUnit: " мин",
     startsOnly: "Зафиксировано только начало каста",
     startsNote: "В журнале нет успешного применения. Причина неизвестна.",
     startedLabel: "Начато",

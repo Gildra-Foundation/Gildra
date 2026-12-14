@@ -169,3 +169,15 @@ castStarts.json lists seven starts for five additional spell IDs from
 (CC BY 4.0), grouped by NPC, spell and build. Display names use Forever
 tooltip locales 0 and 7. These pairs have no recorded successes across
 the reviewed builds. Exclude them from confirmed ability totals.
+
+### Skill timing from combat logs
+
+Use the "What it does" rows at https://wowcensus.io/forever/npc/{census.slug}/
+from 14 December 2026. Match NPC IDs (Magmatus as documented above), then
+follow each spell link and require matching numeric ID and English name.
+62 pairs on 38 NPCs include 52 approximate combat intervals, 14 mean player
+counts per simultaneous hit, nine observed debuff durations and five sets
+of actual player interrupts. Preserve the published interrupt denominator.
+These are neither cooldowns nor guaranteed full durations. Do not infer
+interruptibility from missing successes. Omit Chilled 6136 on Defias Evoker
+because it is not the same spell ID as the listed Frost Armor.
