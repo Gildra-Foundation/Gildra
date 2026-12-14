@@ -1,3 +1,4 @@
+import { RaidReset } from "./RaidReset";
 import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { dungeonPreview } from "@/lib/seo/foreverDungeonMetadata";
@@ -40,6 +41,7 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
   return <ForeverFrame lang={lang} page="raids" dungeon={slug} art={art?.src} artPosition={art?.position}>
     <ForeverHero lang={lang} className={styles.heading} title={name} eyebrow={instanceName(raid.location, lang)}
       trail={[{ label: t.raids, href: p(lang, "/wow/forever/raids") }, { label: name }]} lede={raid.text[lang]}
+      actions={<RaidReset lang={lang} />}
       stats={[{ value: 60, label: t.level }, { value: raid.players, label: c.players }, { value: raid.bosses, label: t.bosses }]} />
     <AtlasAnchorNav label={t.raids} items={[
       { href: "#map", label: chapter("map", entrance) },

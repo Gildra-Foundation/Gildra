@@ -1,3 +1,4 @@
+import { RaidReset } from "./RaidReset";
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
@@ -49,6 +50,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       actions={<div className={s.tools}>
         <AtlasStats items={[{ value: groups.length, label: t.raids }, { value: bosses.length, label: t.bosses }, { value: 60, label: t.level }]} />
         <RaidFinder lang={lang} entries={[...bosses, ...loot]} />
+        <RaidReset lang={lang} />
       </div>} />
     <AtlasSection><RaidCards lang={lang} /></AtlasSection>
     <AtlasSection id="prepare" title={chapter("prepare", catalogCopy[lang].prepare)}>
