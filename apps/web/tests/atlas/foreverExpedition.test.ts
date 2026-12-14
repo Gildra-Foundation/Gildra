@@ -460,3 +460,14 @@ test("Archived ability lists retain the caveat only when casts are missing", () 
   assert.deepEqual(archiveEvidence(["skills"], []), { fields: ["skills"], logged: 0 });
   assert.deepEqual(archiveEvidence(undefined, [seen]), { fields: [], logged: 0 });
 });
+
+import { conflictingLevels } from "../../components/wow/forever/creatureEvidence.ts";
+
+test("Creature levels show observations without interpolating or overwriting reference ranges", () => {
+  const rows = { level: "19–20", observedHealth: { levels: [{ level: 20 }, { level: 19 }] } };
+  assert.equal(conflictingLevels(rows), undefined);
+  assert.deepEqual(conflictingLevels({ ...rows, combatStats: [{ level: 19 }, { level: 22 }] }), [19, 20, 22]);
+  assert.deepEqual(conflictingLevels({ level: "33", tooltipLevel: "33–41" }), []);
+  assert.deepEqual(conflictingLevels(intel.Roogug[0]), [30]);
+  assert.equal(Object.values(intel).flat().filter(p => conflictingLevels(p)).length, 20);
+});
