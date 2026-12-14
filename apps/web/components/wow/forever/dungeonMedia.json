@@ -155,6 +155,10 @@
     "Swarming Imp": "swarming-imp.jpg"
   },
   "abilities": {
+    "Shoot": "ability_marksmanship.jpg",
+    "Hooked Net": "ability_ensnare.jpg",
+    "Multi-Shot": "ability_upgrademoonglaive.jpg",
+    "Soulburst": "spell_shadow_deathcoil.jpg",
     "Acid of Hakkar": "spell_nature_acid_01.jpg",
     "Alarm": "inv_gizmo_01.jpg",
     "Alcaz Chaplains": "/images/wow/forever/units/alcaz-chaplain-59-thumbnail-a3144fad26fbe88d.jpg",
