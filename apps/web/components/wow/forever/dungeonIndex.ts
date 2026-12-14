@@ -37,7 +37,7 @@ export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide,
   }
   guide.bosses.forEach((boss, i) => {
     const target = "encounter-" + (i + 1);
-    add(boss.name, bossName(boss, "ru"), target);
+    add(bossName(boss, "en"), bossName(boss, "ru"), target);
     addMembers(boss.name, target);
     if (boss.name === "Ravasaur Hunters") {
       for (const hunter of ["Izha'Rel", "Tor'Rel"]) add(hunter, instanceName(hunter, "ru"), target);

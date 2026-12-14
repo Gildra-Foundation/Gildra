@@ -55,7 +55,8 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const enemies = new Map(items.filter(row => source(row)).map(row => [source(row), sourceName(row)]));
   for (const [key, name] of groups) enemies.set(key, dungeonText(ru).wholeEncounter + " · " + instanceName(name, lang));
   const selected = params.get("lootFrom") ?? raidBoss ?? "";
-  const boss = enemies.has(selected) ? selected : "";
+  const boss = enemies.has(selected) ? selected
+    : selected === "Gelihast" && enemies.has("Geilhast") ? "Geilhast" : "";
   const slotId = Number(params.get("lootSlot"));
   const slot = slotId && items.some(row => row.slot === slotId) ? t.slots[slotId] || t.other : "";
   const filtered = Boolean(gear.player || query || slot || boss || level);
