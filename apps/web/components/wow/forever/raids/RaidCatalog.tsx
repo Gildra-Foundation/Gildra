@@ -6,6 +6,7 @@ import { ForeverFrame } from "../ForeverFrame";
 import { ForeverHero } from "../shared";
 import { foreverRaids, raidEncounters } from "../instanceData";
 import { instanceCopy } from "../instanceCopy";
+import { instanceArt } from "../instanceArt";
 import { instanceName } from "../instanceLocalization";
 import { chapter } from "../ChapterTitle";
 import { RaidCards } from "./RaidCards";
@@ -24,6 +25,8 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
   const groups = await Promise.all(foreverRaids.map(async raid => {
     const title = instanceName(raid.name, lang);
     const path = p(lang, raidPath(raid.id));
+    const name = { en: raid.name, ru: instanceName(raid.name, "ru") };
+    const entry = { name, note: instanceName(raid.location, lang), href: path, icon: instanceArt(raid.id)?.src };
     const items = await raidLoot(raid.id);
     const roster = raidEncounters[raid.id].map((boss, i) => {
       const { ru, notes } = tactics[boss];
@@ -36,7 +39,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       }));
       return { result: { name, note: title, href, icon }, drops };
     });
-    return { title, id: raid.id, roster };
+    return { title, id: raid.id, roster, entry };
   }));
   const guides = groups.map(({title, id, roster}) => ({
     title, id, encounters: roster.map(({ result, drops }) => {
@@ -49,7 +52,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     <ForeverHero lang={lang} trail={[{ label: t.raids }]} title={t.raids}
       actions={<div className={s.tools}>
         <AtlasStats items={[{ value: groups.length, label: t.raids }, { value: bosses.length, label: t.bosses }, { value: 60, label: t.level }]} />
-        <RaidFinder lang={lang} entries={[...bosses, ...loot]} />
+        <RaidFinder lang={lang} entries={[...groups.map(g => g.entry), ...bosses, ...loot]} />
         <RaidReset lang={lang} />
       </div>} />
     <AtlasSection><RaidCards lang={lang} /></AtlasSection>
