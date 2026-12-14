@@ -1,11 +1,9 @@
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { useEffect, useState } from "react";
-import { Star, Check } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { equipmentCompatibility } from "@/lib/wow/gearCompatibility";
 import { matchesFarmSpec, vaultRank } from "@/lib/wow/gearFarm/drops";
-import { useFavorites, useCollected } from "../shared/dungeons/useDungeonSave";
 import { playerSpecs, playerClasses } from "./playerTools";
 import { translate, type Language } from "./guideCopy";
 import type { FieldGuide } from "./dungeonCombatIntel.types";
@@ -66,27 +64,19 @@ const tracks: Record<number, number[]> = {
   617: [305, 308, 311, 315, 318, 321],
   618: [318, 321, 324, 328, 331, 334],
 };
-function toggle(ids: number[], id: number) {
-  return ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id];
-}
 export function SeasonLoot({
   guide,
   locale,
-  id,
   level,
   profile,
 }: {
   guide: FieldGuide;
   locale: Language;
-  id: string;
   level: number;
   profile: { classId: number | null; specId: number | null };
 }) {
-  const t = translate(locale),
-    [stars, star] = useFavorites("midnight-season-2"),
-    [items, collect] = useCollected(id);
+  const t = translate(locale);
   const [query, search] = useState(""),
-    [mode, filter] = useState(""),
     [boss, source] = useState(0),
     [slot, equip] = useState(""),
     [cls, pick] = useState(0),
@@ -99,7 +89,6 @@ export function SeasonLoot({
       if (!guide.bosses.some((b) => b.id === value)) return;
       source(value);
       search("");
-      filter("");
       equip("");
       pick(0);
       select(0);
@@ -114,7 +103,6 @@ export function SeasonLoot({
     (r) =>
       (!boss || r.boss === boss) &&
       (!slot || slots[r.slot] === slot) &&
-      (!mode || (mode === "star" ? stars.includes(r.id) : items.includes(r.id) === (mode === "owned"))) &&
       (r.name.en + " " + r.name.ru).toLowerCase().includes(query.trim().toLowerCase()) &&
       (!cls ||
         specs.some(
@@ -133,9 +121,7 @@ export function SeasonLoot({
   );
   const rank = vaultRank(level),
     drop = level < 6 ? tracks[616][Math.max(1, level - 2)] : tracks[617][Math.min(2, Math.floor(level / 2) - 3)];
-  const favorites = t("Favorites", "Избранное"),
-    owned = t("Collected", "Собрано"),
-    gear = t("Find upgrades", "Подобрать улучшения");
+  const gear = t("Find upgrades", "Подобрать улучшения");
   const prefix = t("", "/ru");
   return (
     <section id="loot" className={s.section}>
@@ -144,8 +130,7 @@ export function SeasonLoot({
       </h2>
       <p>
         {t("End of run", "В конце забега")} · {drop}　{t("Great Vault", "Великое хранилище")} ·{" "}
-        {rank && tracks[rank.group][rank.rank - 1]}　{owned} · {guide.loot.filter((x) => items.includes(x.id)).length}/
-        {guide.loot.length}
+        {rank && tracks[rank.group][rank.rank - 1]}
       </p>
       <div className={s.bar}>
         <input
@@ -219,12 +204,6 @@ export function SeasonLoot({
             {t("My profile", "Мой профиль")}
           </AtlasButton>
         )}
-        <select aria-label={owned} value={mode} onChange={(e) => filter(e.target.value)}>
-          <option value="">{t("All items", "Все предметы")}</option>
-          <option value="star">{favorites}</option>
-          <option value="owned">{owned}</option>
-          <option value="missing">{t("Missing", "Не собрано")}</option>
-        </select>
       </div>
       {!rows.length && <p role="status">{t("No matching items", "Подходящих предметов нет")}</p>}
       <div className={s.grid}>
@@ -264,22 +243,6 @@ export function SeasonLoot({
                 </small>
                 <a href={prefix + "/wow/characters?lootSlot=" + slots[r.slot]}>{gear}</a>
               </div>
-              <AtlasButton
-                size="sm"
-                aria-pressed={stars.includes(r.id)}
-                aria-label={favorites + " · " + name}
-                onClick={() => star(toggle(stars, r.id))}
-              >
-                <Star size={15} fill={stars.includes(r.id) ? "currentColor" : "none"} />
-              </AtlasButton>
-              <AtlasButton
-                size="sm"
-                aria-pressed={items.includes(r.id)}
-                aria-label={owned + " · " + name}
-                onClick={() => collect(toggle(items, r.id))}
-              >
-                <Check size={15} />
-              </AtlasButton>
             </div>
           );
         })}

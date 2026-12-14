@@ -24,8 +24,8 @@ import styles from "./map/map.module.css";
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
-export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credit }: {
-  loot: { id: number; name: string }[]; flags: ReturnType<typeof flag>[]; slug: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
+export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
+  flags: ReturnType<typeof flag>[]; slug: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
 }) {
   const url = useDungeonLocation();
   const location = readDungeonLocation(url);
@@ -131,7 +131,7 @@ export function InstanceMaps({ loot, flags, slug, maps, stops, lang, name, credi
   const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
   return <div ref={root} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}
     aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
-    <RunControls title={name} bosses={stops.filter(s => s.kind === "boss").length} loot={loot}
+    <RunControls title={name} bosses={stops.filter(s => s.kind === "boss").length}
       slug={slug} ru={lang === "ru"} total={stops.length} index={index} visible={visible}
       next={select} expanded={expanded} expand={() => setExpanded(!expanded)} />
     <DungeonSync key={slug} slug={slug} ru={lang === "ru"} total={stops.length} />
