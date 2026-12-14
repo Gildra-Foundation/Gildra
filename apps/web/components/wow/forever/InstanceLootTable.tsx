@@ -33,10 +33,11 @@ const specs = [
 ];
 const FIRST_ROWS = 12;
 const iconFrame = foreverIconFrame(40);
-export function InstanceLootTable({ slug, items, lang }: { slug: string; items: LootItem[]; lang: Lang }) {
+export function InstanceLootTable({ slug, items, lang, raidBoss }: { raidBoss?: string; slug: string; items: LootItem[]; lang: Lang }) {
   const [query, setQuery] = useState("");
   const [slot, setSlot] = useState("");
-  const [boss, setBoss] = useState("");
+  const [boss, setBoss] = useState(raidBoss ?? "");
+  const raid = raidBoss !== undefined;
   const [level, setLevel] = useState("");
   const [all, setAll] = useState(false);
   const [spec, setSpec] = useState("");
@@ -60,11 +61,11 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
       search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => setQuery(e.target.value)} />}>
       <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => setSlot(e.target.value)} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
       <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => setBoss(e.target.value)} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
-      <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
+      {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />}
     </ForeverFilters>
     <div className={styles.tools}>
-      <ForeverSelect id="loot-spec" label={dungeonText(ru).classAndSpecialization} value={spec} onChange={e => setSpec(e.target.value)}
-        options={[{ value: "", label: dungeonText(ru).allClasses }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />
+      {!raid && <ForeverSelect id="loot-spec" label={dungeonText(ru).classAndSpecialization} value={spec} onChange={e => setSpec(e.target.value)}
+        options={[{ value: "", label: dungeonText(ru).allClasses }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />}
       <AtlasLinkButton size="sm" prefetch={false} href={`${ru ? "/ru" : ""}/wow/forever/auction?dungeon=${slug}`}>{dungeonText(ru).compareInSimulator}</AtlasLinkButton>
     </div>
     {rows.length ? <>
@@ -72,7 +73,7 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
         { key: "item", header: t.item, rowHeader: true, cell: row => <div className={styles.choice}>
           <AtlasTooltip content={row.record ? <RecordTooltip record={row.record} lang={lang} /> :
             <span>{row.name[lang]} · {dungeonText(ru).itemLevel} {row.itemLevel}</span>}>
-          <a className={styles.item} href={row.url} {...(row.external ? { target: "_blank", rel: "noreferrer" } : {})}>
+          <a className={styles.item} href={row.url || undefined} tabIndex={row.url ? undefined : 0} {...(row.external ? { target: "_blank", rel: "noreferrer" } : {})}>
           <span className={foreverPanelStyles.iconFrame} style={iconFrame}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={row.icon} alt="" width={40} height={40} loading="lazy" />
@@ -83,7 +84,7 @@ export function InstanceLootTable({ slug, items, lang }: { slug: string; items: 
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
           <DropSource href={row.rate.href} className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</DropSource> : unavailable(dungeonText(ru).dropRate) },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
-        { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
+        { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? row.itemLevel : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },
       ]} />
       {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
