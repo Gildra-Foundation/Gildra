@@ -1,0 +1,20 @@
+import samples from "./collectorSamples.json";
+import type { Lang } from "@/lib/i18n-paths";
+
+type Observation = {
+  source: string;
+  npc: number;
+  seen: number;
+  trials: number;
+  member?: Record<Lang, string>;
+};
+const byDungeon: Record<string, Record<string, Observation>> = samples;
+
+// Single-source observations only. Do not combine counts from overlapping feeds.
+export function collectorSample(slug: string, boss: string, id: number) {
+  const sample = byDungeon[slug]?.[boss + "/" + id];
+  if (!sample) return undefined;
+  const { seen, trials, member, source } = sample;
+  return { percent: 100 * seen / trials, seen, trials, member, source,
+    href: "https://everlookdb.com/item/" + id };
+}

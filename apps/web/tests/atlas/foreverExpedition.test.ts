@@ -174,3 +174,27 @@ test("every documented creature has a localized spell or shared effect", () => {
     assert.deepEqual(ghoul.skills.map(s => s.id), [1604]);
   }
 });
+
+import collected from "../../components/wow/forever/collectorSamples.json";
+import { collectorSample } from "../../components/wow/forever/collectorSamples.ts";
+
+test("collector observations resolve to unique loot rows and stay scoped to the sampled enemy", () => {
+  let total = 0;
+  for (const [slug, group] of Object.entries(collected)) {
+    const loot = supplement[slug as keyof typeof supplement].loot;
+    for (const [key, sample] of Object.entries(group)) {
+      const [boss, item] = key.split("/");
+      assert.equal(loot.filter(r => r.boss === boss && r.id === Number(item)).length, 1, key);
+      assert.ok(sample.npc > 0 && sample.seen > 0 && sample.seen <= sample.trials);
+      assert.ok(!(key in (supplemental[slug as keyof typeof supplemental] ?? {})));
+      assert.ok(!(key in (samples[slug as keyof typeof samples] ?? {})));
+      assert.equal(collectorSample(slug, boss, Number(item))?.percent, 100 * sample.seen / sample.trials);
+      total++;
+    }
+  }
+  assert.equal(total, 56);
+  assert.equal(supplement["alcaz-prison"].loot.filter(r => r.id === 287021).length, 1);
+  assert.equal(collectorSample("shapers-terrace", "Izha'Rel and Tor'Rel", 280014)?.member?.en, "Tor'Rel");
+  assert.equal(collectorSample("ruins-of-lordaeron", "Skeleton", 2079)?.trials, 47);
+  assert.equal(collectorSample("ruins-of-lordaeron", "Viktor the Vile", 2079)?.trials, 27);
+});
