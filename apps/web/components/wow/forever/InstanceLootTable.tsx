@@ -1,4 +1,5 @@
 "use client";
+import { groupedSources, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { selectedGear, matchesGear } from "./raids/gearFilter";
 import { DropSource } from "./DropSource";
@@ -48,9 +49,10 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   </span>;
   if (!items?.length) return null;
   const t = instanceDetailCopy[lang];
-  const source = (row: LootItem) => row.dropper?.en ?? row.boss;
+  const groups = groupedSources(items);
   const sourceName = (row: LootItem) => row.dropper?.[lang] ?? instanceName(row.boss, lang);
   const enemies = new Map(items.filter(row => source(row)).map(row => [source(row), sourceName(row)]));
+  for (const [key, name] of groups) enemies.set(key, dungeonText(ru).wholeEncounter + " · " + instanceName(name, lang));
   const selected = params.get("lootFrom") ?? raidBoss ?? "";
   const boss = enemies.has(selected) ? selected : "";
   const slotId = Number(params.get("lootSlot"));
@@ -59,7 +61,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const reset = () => updateGuide({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
     lootFrom: "", lootSearch: "", lootSlot: "", showDrops: "" });
   const rows = items.filter(row =>
-    matchesGear(row.id, gear) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss) && (!level || row.level <= Number(level)));
+    matchesGear(row.id, gear) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>

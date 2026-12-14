@@ -1,4 +1,5 @@
 "use client";
+import { encounterSource } from "./lootSource";
 import { DungeonCasts } from "./DungeonCasts";
 import { Formation } from "./Formation";
 import { dungeonLayouts } from "./formationCopy";
@@ -66,7 +67,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
       {bosses.map((boss, index) => {
         const roles = bossRoles(boss);
         const page = journal[index];
-        const source = page.drops[0]?.dropper?.en ?? page.drops[0]?.boss;
+        const source = encounterSource(page.drops);
         const preparation = boss.preparation?.filter(note => note[lang] !== page.context);
         const mechanics = (boss.mechanics ?? []).slice().sort((a, b) =>
           Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role)));
