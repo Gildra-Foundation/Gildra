@@ -12,6 +12,8 @@ import { raidEncounters } from "../instanceData";
 import { chapter } from "../ChapterTitle";
 import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
 import { notifyForeverNavigation } from "@/lib/forever/navigation";
+import { DungeonModel } from "../../shared/dungeons/DungeonModel";
+import { raidModels } from "./raidModels";
 import { tactics } from "./tactics";
 import type { RaidId } from "./raidInfo";
 import { raidCopy } from "./raidCopy";
@@ -51,8 +53,13 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
         </>}
         <div id="raid-boss" aria-live="polite">
           <div className={s.boss} key={boss} data-encounter={boss}>
+            <div className={s.model}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={notes ? s.portrait : s.scene} src={image} alt="" width={300} height={300} />
+            <DungeonModel name={boss} label={ru ? name : boss} lang={lang} portrait={image!}
+              classic={{ displays: raidModels[boss], ...(slug !== "onyxias-lair" && { reference: true }) }} />
+            <small>{slug === "onyxias-lair" ? "WoW Classic" : !notes ? c.typeOnly : boss === "Gharalis the Abyssal" ? c.spirit : c.similar}</small>
+            </div>
             <div>
               {ru && <small lang="en">{boss}</small>}
               <h3>{ru ? name : boss}</h3>
