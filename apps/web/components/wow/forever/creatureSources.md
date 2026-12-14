@@ -137,3 +137,12 @@ Do not infer a kill count, exact number of drops or personal chance.
 - [Viscous Fallout](https://ahledger.com/wow-forever/npcs/7079) — item 6388, 1.1% of 367 windows.
 - [Viscous Fallout](https://ahledger.com/wow-forever/npcs/7079) — item 7330, 0.3% of 367 windows.
 - [War Master Voone](https://ahledger.com/wow-forever/npcs/9237) — item 10374, 0.1% of 687 windows.
+
+### EG Link melee samples
+
+Use combatLog.melee from the same wowf build and numeric level as each
+health row. EG Link reports the low and high hit **before armor**, and
+the number of hits. Exclude unknown levels, do not mix these with
+WoWCensus readings on players, and never impute a missing level.
+On 14 December this supplied 363 level rows for 301 NPCs, 17,979 hits.
+See [creatures](https://github.com/JIVESCORP/eg-link-output-wowf/blob/main/DATASETS.md#creatures).

@@ -286,7 +286,9 @@ test("observed health is bound to the exact NPC, build and sampled levels", () =
     assert.match(log.build, /^1\.60\.1\.\d{5}$/);
     assert.ok(log.levels.length && log.levels.every(row => row.level > 0 && row.hp.length && row.hp.every(n => n > 0)));
   }
-  const health = new Map(logs);
+  const health = new Map(logs.map(([id, log]) => [id, {
+    levels: log.levels.map(({ level, hp }) => ({ level, hp })),
+  }] as const));
   assert.deepEqual(health.get(250483)?.levels, [{ level: 17, hp: [3310] }]);
   assert.deepEqual(health.get(250619)?.levels, [{ level: 16, hp: [982] }]);
   assert.deepEqual(health.get(256097)?.levels, [{ level: 19, hp: [4404] }]);
@@ -511,4 +513,20 @@ test("AHledger rates keep published loot window counts separate from kills and e
     ["gnomeregan", "Viscous Fallout/7330", "7079", 0.3, 367],
     ["blackrock-spire", "War Master Voone/10374", "9237", 0.1, 687],
   ].sort());
+});
+
+type LogRow = { level: number; hp: number[]; melee?: { low: number; high: number; hits: number } };
+type CombatReadings = { npcId: number; observedHealth?: { build: string; levels: LogRow[] } };
+const withLogs: CombatReadings[] = Object.values(intel).flat();
+
+test("Melee samples use the health build and level and exclude hits of unknown level", () => {
+  const npcs = withLogs.filter(p => p.observedHealth?.levels.some(row => row.melee));
+  const rows = npcs.flatMap(p => p.observedHealth!.levels.flatMap(r => r.melee ?? []));
+  assert.equal(npcs.length, 301);
+  assert.equal(rows.length, 363);
+  assert.equal(rows.reduce((n, r) => n + r.hits, 0), 17979);
+  assert.ok(rows.every(r => r.low > 0 && r.low <= r.high && r.hits > 0));
+  const mage = npcs.find(p => p.npcId === 261316)?.observedHealth;
+  assert.equal(mage?.build, "1.60.1.71139");
+  assert.deepEqual(mage?.levels[0].melee, { low: 29, high: 41, hits: 55 });
 });

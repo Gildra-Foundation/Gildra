@@ -20,7 +20,11 @@ type Census = {
   slug: string;
   levels?: { level: number; armor: number; measurements: number }[];
 };
-type Person = { census?: Census; combatStats?: StatSample[]; observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
+type LogReadings = {
+  build: string;
+  levels: { level: number; hp: number[]; melee?: { low: number; high: number; hits: number } }[];
+};
+type Person = { census?: Census; combatStats?: StatSample[]; observedHealth?: LogReadings; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
 const types: Record<string, string> = {
@@ -51,6 +55,26 @@ function CensusReadings({ data, lang }: { data: Census; lang: Lang }) {
       </div>
       <small>{copy.absorptionNote}</small>
     </>}
+  </div>;
+}
+
+function LoggedStats({ log, lang }: { log: LogReadings; lang: Lang }) {
+  const copy = dungeonText(lang === "ru");
+  return <div className={styles.log} data-health-build={log.build}>
+    <small>{copy.logReadings} · {log.build}</small>
+    {log.levels.map(({ level, hp, melee }) => <div data-log-level={level} key={level}>
+      <strong>{copy.levelPrefix}{level}</strong>
+      <span>{copy.maxHealth} {hp.map(n => n.toLocaleString(lang)).join(" / ")}</span>
+      {melee && <span data-raw-hits={melee.hits}>
+        {copy.beforeArmor} {melee.low.toLocaleString(lang)}
+        {melee.high !== melee.low && `–${melee.high.toLocaleString(lang)}`}
+        {" · "}{copy.hitsLogged} {melee.hits.toLocaleString(lang)}
+      </span>}
+    </div>)}
+    <small>
+      <a href="https://efficient.games" target="_blank" rel="noreferrer">Efficient Games</a>
+      {" · "}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+    </small>
   </div>;
 }
 
@@ -122,14 +146,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
       ].filter(Boolean).join(" · ")}</div>
       {p.combatStats && <CombatReadings rows={p.combatStats} lang={lang} />}
       {p.census && <CensusReadings data={p.census} lang={lang} />}
-      {p.observedHealth && <small className={styles.note} data-health-build={p.observedHealth.build}>
-        {dungeonText(ru).loggedHealth} · {p.observedHealth.build}<br />
-        {p.observedHealth.levels.map(({ level, hp }) =>
-          dungeonText(ru).levelPrefix + level + " — " + hp.map(n => n.toLocaleString(lang)).join(" / ")
-        ).join(" · ")}<br />
-        <a href="https://efficient.games" target="_blank" rel="noreferrer">Efficient Games</a>
-        {" · "}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-      </small>}
+      {p.observedHealth && <LoggedStats log={p.observedHealth} lang={lang} />}
       <MissingFacts person={p} ru={ru} />
       {p.skills.map(s => <details key={s.id} data-fact-spell={s.id}>
         <summary className={styles.spell}>

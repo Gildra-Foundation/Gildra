@@ -49,3 +49,14 @@ details[open] > .spell::after { transform: rotate(225deg); }
   gap: var(--atlas-space-1) var(--atlas-space-3);
 }
 .readings strong { color: var(--atlas-text-strong); }
+
+.log {
+  display: grid;
+  gap: var(--atlas-space-1);
+  margin-block: var(--atlas-space-2);
+  font-variant-numeric: tabular-nums;
+}
+.log small { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
+.log > div { display: flex; flex-wrap: wrap; column-gap: var(--atlas-space-3); }
+.log strong { color: var(--atlas-text-strong); }
+.log [data-raw-hits] { flex-basis: 100%; }
