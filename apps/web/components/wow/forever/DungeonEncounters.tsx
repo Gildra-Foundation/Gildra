@@ -1,4 +1,6 @@
 "use client";
+import { Formation } from "./Formation";
+import { dungeonLayouts } from "./formationCopy";
 import { TacticBrief } from "./TacticBrief";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { UnitFacts, AbilityTip } from "./DungeonIntel";
@@ -99,6 +101,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                 </div>
                 <TacticBrief title={bossName(boss, lang)} lang={lang} lines={lines}>
                 {!!preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
+                {dungeonLayouts[boss.name] && <Formation lang={lang} layout={[dungeonLayouts[boss.name]]} />}
                 <UnitFacts name={boss.name} lang={lang} />
                 {!!boss.mechanics?.length && <dl className={styles.mechanics}>{mechanics.map((mechanic: Mechanic) => <div key={mechanic.name} data-match={mechanicRoles(mechanic).includes(role as Role) ? "" : undefined}>
                   <dt className={styles.spell}>

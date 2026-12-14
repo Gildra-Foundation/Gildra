@@ -38,3 +38,12 @@ test("quest facts cover preparation and pull links without inventing rewards", (
   assert.ok(questFacts["power-stones"].items.every(item => item.choice));
   assert.equal(questFacts["a-token-of-vengeance"].items[0].choice, false);
 });
+
+import { dungeonLayouts } from "../../components/wow/forever/formationCopy.ts";
+
+test("each dungeon has a boss positioning example", () => {
+  for (const {slug} of allDungeons) {
+    const bosses = slug === "hall-of-thanes" ? hallBosses : dungeonGuides[slug].bosses;
+    assert.ok(bosses.some(boss => dungeonLayouts[boss.name]), slug);
+  }
+});

@@ -4,9 +4,13 @@ export const formationCopy = {
 };
 
 export const patterns = {
+  centre: ["Fight in the middle. Leave clear space behind the group for knockbacks.", "Держите бой в центре, за спиной оставьте свободное место для отбрасывания."],
+  corridor: ["Pull back into the corridor. Keep extra enemies away from the healer.", "Оттяните противников в коридор. Не пропускайте их к лекарю."],
+  distance: ["Keep the healer and ranged players outside melee range.", "Лекарь и дальний бой держатся за пределами ближнего боя."],
+  pack: ["Keep the escorts off the healer. Follow the priority target in the tactics.", "Не подпускайте свиту к лекарю. Первую цель смотрите в тактике."],
   spread: ["Leave gaps between players while staying in healing range.", "Сохраняйте интервалы, оставаясь в радиусе лечения."],
   front: ["Keep the frontal attack on the tank. Approach from the sides or rear.", "Танк принимает фронтальную атаку. Остальные заходят сбоку или сзади."],
-  wall: ["Tank with your back to the wall. Leave a side free for the next tank.", "Танк встаёт спиной к стене. Оставьте сбоку место для смены."],
+  wall: ["Tank with your back to the wall. Keep allies out of the frontal arc.", "Танк встаёт спиной к стене. Остальные обходят босса сбоку."],
   kite: ["The pursued player runs around the edge. Leave the loop clear.", "Преследуемый бежит по краю. Освободите внешний круг."],
   out: ["Marked players leave the group. Keep an open lane to the edge.", "Цели механики выходят из группы. Оставьте им проход к краю."],
   adds: ["The second tank intercepts reinforcements before they reach the healers.", "Второй танк перехватывает подкрепление на подходе к лекарям."],
@@ -41,4 +45,26 @@ export const fightLayouts: Record<string, [Layout, ...Stage[]]> = {
   "Nythus the Dreambound": ["front", ["spread", "Emerald Lightning", "Изумрудная молния"]],
   "The Wild King": ["spread", ["out", "Spirits", "Духи"]],
   Onyxia: ["flanks", ["eggs", "65% · Air", "65% · Полёт"], ["flanks", "40% · Landing", "40% · Посадка"]],
+};
+
+// Only assign an encounter-specific plan where the guide describes positioning.
+// A five-player group uses its own tank to pick up extra enemies.
+export const dungeonLayouts: Record<string, Layout> = {
+  Oggleflint: "front", "Taragaman the Hungerer": "centre",
+  "Captain Greenskin": "front", Skum: "spread", "Deathsworn Captain": "front",
+  "Ghamoo-ra": "spread", "Lady Sarevess": "front", Hamhock: "spread",
+  "Electrocutioner 6000": "spread", "Crowd Pummeler 9-60": "wall", "Mekgineer Thermaplugg": "centre",
+  "Charlga Razorflank": "spread", "Bloodmage Thalnos": "distance", "Houndmaster Loksey": "pack",
+  Revelosh: "spread", Ironaya: "front", Grimlok: "spread",
+  "Tuten'kash": "distance", "Mordresh Fire Eye": "pack",
+  "Chief Ukorz Sandscalp": "front", Razorlash: "front", "Tinkerer Gizlock": "front",
+  Hazzas: "front", Weaver: "front", Dreamscythe: "front",
+  "Golem Lord Argelmach": "spread", "Hurley Blackbreath": "front", Phalanx: "wall",
+  "Highlord Omokk": "wall", "War Master Voone": "front", "Mother Smolderweb": "front",
+  "Quartermaster Zigris": "spread", "Overlord Wyrmthalak": "front", "The Beast": "wall",
+  "Prince Tortheldrin": "wall", "Captain Kromcrush": "front", "Magistrate Barthilas": "wall",
+  "Ezra Grimm": "front", Rattlegore: "wall", Witherfang: "pack", Saltspine: "distance",
+  "Unstable Sentinel": "front", "Var’Taka": "front", "Handler Ashka": "pack",
+  "Overseer Wrex": "corridor", "Elder Shaman Bloodmane": "spread", Titanosaur: "centre",
+  Thunderhoof: "spread", Bolt: "spread", Plunder: "wall",
 };

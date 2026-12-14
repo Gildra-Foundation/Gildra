@@ -12,6 +12,10 @@ type Diagram = { spots: Spot[]; path?: string; hazard?: string; wall?: boolean }
 const standard: Spot[] = [["boss",160,80],["tank",160,43],["healer",160,155],["dps",116,113],["dps",204,113]];
 const spread: Spot[] = [["boss",160,80],["tank",160,43],["healer",160,163],["dps",72,113],["dps",248,113]];
 const charts: Record<Layout,Diagram> = {
+  centre: { spots: standard, hazard: "M0 0H320V200H0ZM160 10a112 90 0 1 0 0 180a112 90 0 1 0 0 -180" },
+  corridor: { spots: [["boss",160,27],["tank",160,101],["dps",121,137],["dps",199,137],["healer",160,173]], path: "M160 45V82", hazard: "M0 0H86V200H0ZM234 0H320V200H234Z" },
+  pack: { spots: [...standard,["boss",116,61],["boss",204,61]] },
+  distance: { spots: [["boss",160,70],["tank",160,36],["dps",122,92],["dps",247,150],["healer",66,150]] },
   spread: { spots: spread },
   front: { spots: standard, hazard: "M160 80L100 10H220Z" },
   wall: { spots: standard, wall: true },
