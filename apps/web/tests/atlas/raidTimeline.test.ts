@@ -39,3 +39,10 @@ test("local raid kills can be undone and roll into history at the regional reset
   assert.equal(next.length, 2);
   assert.ok(next[0].reset > next[1].reset);
 });
+
+import { fightLayouts } from "../../components/wow/forever/formationCopy.ts";
+
+test("encounter layouts cover the same fights as verified timing notes", () => {
+  assert.deepEqual(new Set(Object.keys(fightLayouts)), new Set(Object.keys(timeline)));
+  assert.equal(fightLayouts.Onyxia.length, 3);
+});

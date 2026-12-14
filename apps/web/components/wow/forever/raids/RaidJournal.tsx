@@ -1,5 +1,7 @@
 "use client";
 
+import { Formation } from "../Formation";
+import { fightLayouts } from "../formationCopy";
 import { RaidProgress } from "./RaidProgress";
 import { RaidTimeline } from "./RaidTimeline";
 import { usePartyRole } from "../../shared/dungeons/useDungeonSave";
@@ -88,6 +90,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
                     <dd>{row.advice}</dd>
                   </div>)}</dl>
                 </TacticBrief>
+                {fightLayouts[boss] && <Formation lang={lang} layout={fightLayouts[boss]} note={entries[0].advice} />}
                 <RaidTimeline boss={boss} lang={lang} />
               </> :
                 <p>{c.unknown}</p>}
