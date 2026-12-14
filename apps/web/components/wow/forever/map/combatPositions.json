@@ -260,7 +260,8 @@
     "1:45.74:63.47:Rath’mael"
   ],
   "excavation-site": [
-    "1:35.05:64.05:Relic Guardian"
+    "1:35.05:64.05:Relic Guardian",
+    "1:7.53:33.53:Highland Horror"
   ],
   "city-of-dalaran": [
     "1:60.9:58.9:Kirin Tor Necromancer",
@@ -280,11 +281,13 @@
     "1:29.25:71.45:Slavecrusher Grox",
     "1:41.12:72.66:Twilight Commander Zarmok",
     "1:37.24:57.21:Nar’gurk",
-    "1:68.51:16.69:Overseer Mugg"
+    "1:68.51:16.69:Overseer Mugg",
+    "1:64.12:51.25:Handler Ashka"
   ],
   "alcaz-prison": [
     "1:64:34:Overseer Wrex",
-    "2:39:72:Katerina the Cleaner"
+    "2:39:72:Katerina the Cleaner",
+    "2:68.47:72.86:Blazeroar"
   ],
   "blackmaw-hold": [
     "1:65:60:Bonesnout the Unbroken"

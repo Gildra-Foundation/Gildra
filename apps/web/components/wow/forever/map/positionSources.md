@@ -334,3 +334,17 @@ Deathless Guardians (3478). Avatar of Hakkar (3583) begins with the shade (8440)
 before the avatar (8443). These samples describe the encounter area only.
 For Atal'alarion (3582), the lower temple shares the horizontal projection of UI map 220.
 The resulting position lies inside the central pit on the lower floor.
+
+## Stationary archive positions also seen in combat
+
+Match a single movement-type 0 spawn in the Forever Dungeons archive to
+an EG Link combatLog position from the same instance and NPC. For the three
+corrections below the separation is under 0.2% of floor height. These are
+locations where the enemy was observed, not fixed encounter starts.
+The last column is the distance between the projected readings in percent of floor height.
+
+| Dungeon | Enemy | Spawn | NPC | Map | Build suffix | World X | World Y | Left % | Top % | Distance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| excavation-site | Highland Horror | 26080800 | 260808 | 2998 | 71309 | -3782.1 | -1635.1 | 7.53 | 33.53 | 0.176 |
+| kroldok-stronghold | Handler Ashka | 48110004 | 259281 | 3039 | 70938 | -7247.87 | -4493.94 | 64.12 | 51.25 | 0.0 |
+| alcaz-prison | Blazeroar | 48150001 | 255702 | 2994 | 71139 | -8901.17 | 2971.5 | 68.47 | 72.86 | 0.014 |
