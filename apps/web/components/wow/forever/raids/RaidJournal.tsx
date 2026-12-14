@@ -1,5 +1,6 @@
 "use client";
 
+import { RaidChanges } from "./RaidChanges";
 import { Supplies } from "../Supplies";
 import { Formation } from "../Formation";
 import { fightLayouts } from "../formationCopy";
@@ -95,6 +96,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
                 </TacticBrief>
                 {fightLayouts[boss] && <Formation lang={lang} layout={fightLayouts[boss]} note={entries[0].advice} />}
                 <RaidTimeline boss={boss} lang={lang} />
+                <RaidChanges subject={boss} lang={lang} />
                 <Supplies lang={lang} level={60} boss={boss} />
               </> :
                 <p>{c.unknown}</p>}
