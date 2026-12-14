@@ -14,3 +14,27 @@
 .log { list-style: none; padding: 0; margin: var(--atlas-space-2) 0; }
 .log li { display: grid; grid-template-columns: 4ch auto minmax(0,1fr); align-items: center; gap: var(--atlas-space-2); padding-block: var(--atlas-space-2); border-top: 1px solid var(--atlas-line); overflow-wrap: anywhere; }
 .log time { color: var(--metal); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.facts summary.spell {
+  display: flex;
+  align-items: center;
+  gap: var(--atlas-space-2);
+  padding-block: var(--atlas-space-1);
+  list-style: none;
+}
+.spell::-webkit-details-marker { display: none; }
+.spell > span:last-child { min-width: 0; flex: 1; }
+.spell small { color: var(--atlas-text-muted); white-space: nowrap; }
+.spell::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: var(--atlas-space-1);
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+details[open] > .spell::after { transform: rotate(225deg); }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .spell::after { transition: transform var(--atlas-duration) var(--atlas-ease); }
+}

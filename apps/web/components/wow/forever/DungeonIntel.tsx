@@ -6,8 +6,10 @@ import { DungeonThreats } from "./DungeonThreats";
 import { createContext, useContext } from "react";
 import type { Lang } from "@/lib/i18n-paths";
 import { instanceName } from "./instanceLocalization";
+import spellIcons from "./spellIcons.json";
 import styles from "./intel.module.css";
 
+const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
 type Spell = { recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
 type Person = { observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
@@ -73,7 +75,10 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
       </small>}
       <MissingFacts person={p} ru={ru} />
       {p.skills.map(s => <details key={s.id} data-fact-spell={s.id}>
-        <summary>{s.name[lang]}{p.skills.some(other => other.id !== s.id && other.name[lang] === s.name[lang]) && <small> · #{s.id}</small>}</summary>
+        <summary className={styles.spell}>
+          <AbilityIcon src={"/images/wow/forever/" + icons[s.id]} />
+          <span>{s.name[lang]}{p.skills.some(other => other.id !== s.id && other.name[lang] === s.name[lang]) && <small> · #{s.id}</small>}</span>
+        </summary>
         <Cast spell={s} lang={lang} />
       </details>)}
     </div>)}
