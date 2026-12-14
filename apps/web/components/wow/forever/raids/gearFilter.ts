@@ -33,3 +33,9 @@ export function matchesGear(id: number, { player, spec }: RaidFilter) {
   if (!item?.classes.includes(ids[player])) return false;
   return !spec || item.stats.some(stat => priorities[player][spec]?.includes(stat));
 }
+
+export function selectedGear(params: URLSearchParams): RaidFilter {
+  const player = foreverClasses.find(row => row.slug === params.get("player"))?.slug ?? "";
+  const spec = raidSpecs(player).find(row => row.slug === params.get("spec"))?.slug ?? "";
+  return { player, spec };
+}
