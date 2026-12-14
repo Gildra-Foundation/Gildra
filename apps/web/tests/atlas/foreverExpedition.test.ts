@@ -265,3 +265,14 @@ test("the Seven chest and the Vault are distinct, including the shared Hammer", 
   const vault = rows.filter(row => row.boss === "The Vault");
   assert.deepEqual(chest.filter(row => vault.some(v => v.id === row.id)).map(row => row.id), [11923]);
 });
+
+import { chestSample } from "../../components/wow/forever/chestSamples.ts";
+
+test("the three chest observations never imply zero chance or a Vault rate", () => {
+  const sample = (id: number) => chestSample("blackrock-depths", "The Seven", id);
+  assert.equal(sample(11922)?.seen, 2);
+  assert.equal(sample(11922)?.trials, 3);
+  assert.equal(sample(11926)?.seen, 1);
+  assert.equal(sample(11923), undefined);
+  assert.equal(chestSample("blackrock-depths", "The Vault", 11920), undefined);
+});
