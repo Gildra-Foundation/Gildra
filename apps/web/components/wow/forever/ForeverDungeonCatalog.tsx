@@ -132,10 +132,13 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
         <AtlasButton size="sm" aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
       </ForeverFilters>
-      <div className={css.tools}>
+      <details className={css.history} open={filters.some(f => f[2]) || undefined}>
+        <summary>{c.filters}</summary>
+        <div className={css.tools}>
         {filters.map(([key,label,value,options]) => <ForeverSelect key={key} id={"finder-" + key} label={label} value={value}
           onChange={event => updateGuide({ [key]: event.target.value })} options={options.map(([value, label]) => ({value, label}))} />)}
-      </div>
+        </div>
+      </details>
       <details className={css.history} open={gearOnly || undefined}>
         <summary>{c.gear}</summary>
         <div className={css.tools}>

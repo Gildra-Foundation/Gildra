@@ -1,6 +1,6 @@
 export const finderCopy = {
   ru: {
-    hint: "Подземелье, босс, способность, задание или предмет", gear: "Поиск добычи",
+    filters: "Фильтры и сортировка", hint: "Босс, предмет, задание…", gear: "Поиск добычи",
     more: "Ещё результаты", found: "Найдено", preview: "Пулов в маршруте", region: "Континент",
     allRegions: "Все континенты", type: "Происхождение", any: "Все подземелья", returning: "Классические",
     sort: "Порядок", level: "По уровню", short: "Меньше пулов", record: "По личному времени",
@@ -8,7 +8,7 @@ export const finderCopy = {
     next: "Следующий диапазон", time: "По последним забегам", pulls: "Пулы", map: "Карта",
   },
   en: {
-    hint: "Dungeon, boss, ability, quest or item", gear: "Find loot", more: "More results", found: "Results",
+    filters: "Filters and sorting", hint: "Boss, item, quest…", gear: "Find loot", more: "More results", found: "Results",
     preview: "Route pulls", region: "Continent", allRegions: "All continents", type: "Origin",
     any: "All dungeons", returning: "Classic", sort: "Sort by", level: "Level", short: "Fewest pulls",
     record: "Personal time", untouched: "Not yet cleared", progress: "Progress", started: "In progress",

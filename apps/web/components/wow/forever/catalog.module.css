@@ -60,3 +60,7 @@
 .preview a { padding-block: 8px; color: var(--atlas-text); }
 .preview a + a { flex: none; color: var(--material-light); }
 .tile :is(summary,nav a,.preview a):is(:hover,:focus-visible) { color: var(--atlas-accent-strong); background: var(--atlas-accent-wash); }
+@media (max-width: 600px) {
+  .tools > div { width: 100%; max-width: 100%; }
+  .history summary { min-height: 44px; }
+}
