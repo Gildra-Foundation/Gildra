@@ -20,3 +20,15 @@ WoWSims Forever item sources for NPC 9034, zone 1584, list 11920–11923, 11925�
 11923 also has a Secret Safe source under 9438. Cross-check [Ladderly](https://ladderly.gg/forever/loot/blackrock-depths)
 and [container 169243](https://www.wowforeverfriends.org/objects/169243/chest-of-the-seven/).
 These are reference associations. Only the items with recorded openings have a measured frequency.
+
+### Successful spell casts
+
+Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0.
+[License](https://creativecommons.org/licenses/by/4.0/) · [EG Link creatures](https://github.com/JIVESCORP/eg-link-output-wowf/blob/main/DATASETS.md#creatures).
+For each exact NPC and spell pair, take combatLog.casts[spellId].successes from
+the newest wowf build with a positive count for that pair. Counts are totals
+across logs for the build. They do not measure cadence, hit rate or damage.
+Keep variants separate even if their localized names match. Check names and effects
+against Forever spell records and enUS/ruRU tooltips. Omit unresolved scaling
+tokens and mark unknown effects explicitly. Earlier reference sources remain
+listed separately for historical stats and abilities.

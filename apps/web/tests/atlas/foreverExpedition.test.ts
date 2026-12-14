@@ -276,3 +276,24 @@ test("the three chest observations never imply zero chance or a Vault rate", () 
   assert.equal(sample(11923), undefined);
   assert.equal(chestSample("blackrock-depths", "The Vault", 11920), undefined);
 });
+
+test("successful casts stay with the logged NPC, variant and build", () => {
+  const people = Object.values(intel).flat();
+  let recorded = 0;
+  let total = 0;
+  for (const p of people) {
+    for (const spell of p.skills) {
+      total++;
+      if (!("recorded" in spell) || !spell.recorded) continue;
+      assert.match(spell.recorded.build, /^1\.60\.1\.\d{5}$/);
+      assert.ok(Number.isInteger(spell.recorded.count) && spell.recorded.count > 0);
+      assert.ok("observedHealth" in p && p.observedHealth);
+      recorded++;
+    }
+  }
+  assert.equal(recorded, 762);
+  assert.equal(total, 1106);
+  const variants = intel["Twilight Commander Zarmok"][0].skills.filter(s => s.name.en === "Rending Whirl");
+  assert.deepEqual(variants.map(s => s.id), [1280011, 1296130]);
+  assert.deepEqual(intel.Plunder[0].skills.find(s => s.id === 22911)?.recorded, { build: "1.60.1.71139", count: 6 });
+});
