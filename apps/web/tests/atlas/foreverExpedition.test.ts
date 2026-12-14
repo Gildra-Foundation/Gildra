@@ -416,8 +416,10 @@ test("Forever mana readings distinguish no mana, missing observations and positi
   assert.equal(statRecords.find(p => p.npcId === 247206)?.combatStats?.[0].mana, 0);
 });
 
+type Pace = { interval?: number; targets?: number; debuff?: number; interrupts?: { count: number; total: number } };
 type CensusRecord = {
-  skills: { id: number; damageSample?: { min: number; max: number; avg: number; hits: number } }[];
+  sharedCensus?: { ids: number[]; spell: number; pace: Pace };
+  skills: { id: number; pace?: Pace; damageSample?: { min: number; max: number; avg: number; hits: number } }[];
   npcId: number;
   armor: number | null;
   observedHealth?: { levels: { level: number }[] };
@@ -428,9 +430,9 @@ const censusUnits: CensusRecord[] = Object.values(intel).flat();
 
 test("WoWCensus armor samples fill uncovered levels only and require matching health logs", () => {
   const measured = censusUnits.filter(p => p.census?.levels?.length);
-  assert.equal(measured.length, 38);
+  assert.equal(measured.length, 40);
   assert.equal(measured.filter(p => p.armor == null && !p.combatStats?.some(r => r.armor)).length, 20);
-  assert.equal(measured.flatMap(p => p.census?.levels ?? []).length, 48);
+  assert.equal(measured.flatMap(p => p.census?.levels ?? []).length, 50);
   for (const p of measured) {
     for (const row of p.census!.levels!) {
       assert.ok(row.armor > 0 && row.measurements > 0);
@@ -445,7 +447,7 @@ test("WoWCensus armor samples fill uncovered levels only and require matching he
 
 test("Melee ranges describe recorded hits and stay separate from spell casts", () => {
   const measured = censusUnits.filter(p => p.census?.melee);
-  assert.equal(measured.length, 44);
+  assert.equal(measured.length, 47);
   for (const p of measured) {
     const { min, max, avg, hits } = p.census!.melee!;
     assert.ok(min >= 0 && min <= avg && avg <= max && hits > 0);
@@ -478,7 +480,7 @@ test("Creature levels show observations without interpolating or overwriting ref
 
 test("WoWCensus damage samples belong to the exact NPC and spell, independent of successful casts", () => {
   const measured = censusUnits.filter(p => p.skills.some(s => s.damageSample));
-  assert.equal(measured.length, 31);
+  assert.equal(measured.length, 32);
   const pairs = new Set<string>();
   for (const p of measured) {
     assert.ok(p.census?.slug);
@@ -490,7 +492,7 @@ test("WoWCensus damage samples belong to the exact NPC and spell, independent of
       pairs.add(p.npcId + ":" + s.id);
     }
   }
-  assert.equal(pairs.size, 42);
+  assert.equal(pairs.size, 43);
   const boss = measured.find(p => p.npcId === 261316);
   assert.deepEqual(boss?.skills.find(s => s.id === 11970)?.damageSample, { min: 86, max: 105, avg: 98.2, hits: 25 });
   assert.deepEqual(boss?.skills.find(s => s.id === 1293228)?.damageSample, { min: 17, max: 90, avg: 27.3, hits: 21 });
@@ -557,4 +559,24 @@ test("Level disagreements retain exact observations across builds without invent
     { levels: [30], builds: [70888, 70938, 71139, 71346] },
   ]);
   assert.ok(!tracked.some(p => [6228, 11501, 16118].includes(p.npcId)));
+});
+
+test("Measured cast intervals and actual interrupts stay separate from pooled NPC readings", () => {
+  const units = censusUnits.filter(p => p.skills.some(s => s.pace));
+  assert.equal(units.length, 39);
+  assert.ok(units.every(p => p.census?.slug));
+  const rows = units.flatMap(p => p.skills.flatMap(s => s.pace ? [s.pace] : []));
+  assert.equal(rows.length, 63);
+  assert.equal(rows.filter(r => r.interval).length, 53);
+  assert.equal(rows.filter(r => r.targets).length, 15);
+  assert.equal(rows.filter(r => r.debuff).length, 9);
+  assert.equal(rows.filter(r => r.interrupts).length, 5);
+  for (const { interrupts } of rows) {
+    if (interrupts) assert.ok(interrupts.count > 0 && interrupts.count <= interrupts.total);
+  }
+  const phantom = censusUnits.find(p => p.npcId === 246683)!;
+  assert.deepEqual(phantom.sharedCensus?.ids, [246683, 269475]);
+  assert.deepEqual(phantom.sharedCensus?.pace.interrupts, { count: 4, total: 19 });
+  assert.equal(phantom.census, undefined);
+  assert.equal(phantom.skills.find(s => s.id === phantom.sharedCensus?.spell)?.pace, undefined);
 });
