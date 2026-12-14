@@ -1,4 +1,5 @@
 "use client";
+import world from "./dungeonWorld.json";
 import { useState } from "react";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { matchesGear, selectedGear } from "./raids/gearFilter";
@@ -39,6 +40,16 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   const slotName = (id: number) => loot.slots[id] || loot.other;
   const slots = new Map(dungeons.flatMap(d => d.items.map(item => [slotName(item[5]), String(item[5])] as const)));
   const [limit, setLimit] = useState(8);
+  const origin = params.get("origin") ?? "";
+  const region = params.get("region") ?? "";
+  const progress = params.get("progress") ?? "";
+  const sort = params.get("order") ?? "";
+  const filters = [
+    ["origin", c.type, origin, [["", c.any], ["new", t.newDungeons], ["classic", c.returning]]],
+    ["region", c.region, region, [["", c.allRegions], ["12", dungeonText(ru).kalimdor], ["13", dungeonText(ru).easternKingdoms]]],
+    ["progress", c.progress, progress, [["", c.any], ["new", c.untouched], ["active", c.started], ["done", c.cleared]]],
+    ["order", c.sort, sort, [["", c.level], ["short", c.short], ["record", c.record]]],
+  ] as const;
   const book = useRunBook(dungeons);
   const [stars, toggleStar] = useDungeonStars();
   const favorites = params.get("favorites") === "1";
@@ -46,15 +57,23 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     const run = book[d.slug] ?? { done: [] };
     const history = historyOf(run);
     const cleared = new Set(run.done.filter(i => i >= 0 && i < d.total)).size;
-    return { ...d, run, history, cleared };
+    const best = history.length ? bestTime(history) : undefined;
+    return { ...d, run, history, cleared, record: best ? best[1] - best[0] : Infinity };
   });
   const history = pages.flatMap(d => d.history.map(pair => ({ d, pair }))).sort((a,b) => b.pair[1] - a.pair[1]);
   const complete = pages.filter(d => d.history.length).length;
   const explored = pages.reduce((n,d) => n + (d.history.length ? d.total : d.cleared), 0);
   const total = pages.reduce((n,d) => n + d.total, 0);
   const results: { name: string; detail: string; href: string }[] = [];
-  const rows = pages.filter(d => {
+  const ordered = sort === "short" ? [...pages].sort((a,b) => a.total - b.total)
+    : sort === "record" ? [...pages].sort((a,b) => a.record - b.record) : pages;
+  const rows = ordered.filter(d => {
     if ((favorites && !stars.includes(d.slug)) || !matchesLevel(level, d.min, d.max)) return false;
+    if (origin && d.fresh !== (origin === "new")) return false;
+    if (region && world[d.slug as keyof typeof world][0] !== Number(region)) return false;
+    if (progress === "new" && d.history.length) return false;
+    if (progress === "done" && !d.history.length) return false;
+    if (progress === "active" && (!d.run.started || d.run.finished)) return false;
     const direct = matchesSearch(query, d.search);
     if (!gearOnly && direct) return true;
     const before = results.length;
@@ -106,11 +125,15 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
       </details>
     </ForeverPanel>
     <ForeverPanel>
-      <ForeverFilters lang={lang} live inline onReset={query || level || favorites || gearOnly ? () => updateGuide({ q: "", level: "", favorites: "", player: "", spec: "", lootSlot: "" }) : undefined}
+      <ForeverFilters lang={lang} live inline onReset={query || level || favorites || gearOnly || filters.some(f => f[2]) ? () => updateGuide({ q: "", level: "", favorites: "", region: "", progress: "", origin: "", order: "", player: "", spec: "", lootSlot: "" }) : undefined}
         search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={c.hint} value={query} onChange={e => { setLimit(8); updateGuide({ q: e.target.value }); }} />}>
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
         <AtlasButton size="sm" aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
       </ForeverFilters>
+      <div className={css.tools}>
+        {filters.map(([key,label,value,options]) => <ForeverSelect key={key} id={"finder-" + key} label={label} value={value}
+          onChange={event => updateGuide({ [key]: event.target.value })} options={options.map(([value, label]) => ({value, label}))} />)}
+      </div>
       <details className={css.history} open={gearOnly || undefined}>
         <summary>{c.gear}</summary>
         <div className={css.tools}>
