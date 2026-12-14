@@ -149,3 +149,19 @@ test("Ruins and Drowned City records never inherit stats from same-name creature
   assert.equal(guardian.baseline, "drowned-city");
   assert.ok(guardian.skills.some(s => s.id === 1283081));
 });
+
+import samples from "../../components/wow/forever/observedDrops.json";
+
+test("measured dungeon samples have a named source and exact loot row", () => {
+  for (const [slug, group] of Object.entries(samples)) {
+    if (slug === "hyjal-summit") continue;
+    const guide = supplement[slug as keyof typeof supplement];
+    for (const [key, sample] of Object.entries(group)) {
+      const [boss, item] = key.split("/");
+      assert.ok(boss && guide.loot.some(r => r.boss === boss && r.id === Number(item)), key);
+      assert.ok(sample.seen > 0 && sample.trials >= sample.seen);
+      assert.ok(sample.source === "item=" + item || /^npc=\d+$/.test(sample.source));
+      assert.ok(!(key in (supplemental[slug as keyof typeof supplemental] ?? {})));
+    }
+  }
+});
