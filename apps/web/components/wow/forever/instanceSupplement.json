@@ -310,7 +310,7 @@
         "level": 11,
         "itemLevel": 16,
         "slot": 17,
-        "boss": "",
+        "boss": "Searing Blade Enforcer",
         "url": "https://foreverdb.net/item/4567"
       },
       {
@@ -15992,7 +15992,7 @@
         "level": 10,
         "itemLevel": 15,
         "slot": 14,
-        "boss": "",
+        "boss": "Dark Iron Looter",
         "url": "https://foreverdb.net/item/3651"
       },
       {
@@ -16005,7 +16005,7 @@
         "level": 11,
         "itemLevel": 16,
         "slot": 6,
-        "boss": "",
+        "boss": "Tormented Soul",
         "url": "https://foreverdb.net/item/6539"
       },
       {
@@ -16829,7 +16829,7 @@
         "level": 13,
         "itemLevel": 18,
         "slot": 17,
-        "boss": "",
+        "boss": "Skeletal Soldier",
         "url": "https://foreverdb.net/item/3196"
       },
       {
@@ -16842,7 +16842,46 @@
         "level": 9,
         "itemLevel": 14,
         "slot": 14,
-        "boss": "",
+        "boss": "Deep Widow",
+        "url": "https://foreverdb.net/item/3652"
+      },
+      {
+        "id": 3652,
+        "name": {
+          "en": "Hunting Buckler",
+          "ru": "Hunting Buckler"
+        },
+        "icon": "/images/wow/forever/icons/134955.webp",
+        "level": 9,
+        "itemLevel": 14,
+        "slot": 14,
+        "boss": "Flesh Golem",
+        "url": "https://foreverdb.net/item/3652"
+      },
+      {
+        "id": 3652,
+        "name": {
+          "en": "Hunting Buckler",
+          "ru": "Hunting Buckler"
+        },
+        "icon": "/images/wow/forever/icons/134955.webp",
+        "level": 9,
+        "itemLevel": 14,
+        "slot": 14,
+        "boss": "Ragged Ghoul",
+        "url": "https://foreverdb.net/item/3652"
+      },
+      {
+        "id": 3652,
+        "name": {
+          "en": "Hunting Buckler",
+          "ru": "Hunting Buckler"
+        },
+        "icon": "/images/wow/forever/icons/134955.webp",
+        "level": 9,
+        "itemLevel": 14,
+        "slot": 14,
+        "boss": "Spider",
         "url": "https://foreverdb.net/item/3652"
       },
       {
@@ -16998,7 +17037,59 @@
         "level": 10,
         "itemLevel": 15,
         "slot": 9,
-        "boss": "",
+        "boss": "Broodling",
+        "url": "https://foreverdb.net/item/6550"
+      },
+      {
+        "id": 6550,
+        "name": {
+          "en": "Soldier's Wristguards",
+          "ru": "Soldier's Wristguards"
+        },
+        "icon": "/images/wow/forever/icons/132611.webp",
+        "level": 10,
+        "itemLevel": 15,
+        "slot": 9,
+        "boss": "Deep Widow",
+        "url": "https://foreverdb.net/item/6550"
+      },
+      {
+        "id": 6550,
+        "name": {
+          "en": "Soldier's Wristguards",
+          "ru": "Soldier's Wristguards"
+        },
+        "icon": "/images/wow/forever/icons/132611.webp",
+        "level": 10,
+        "itemLevel": 15,
+        "slot": 9,
+        "boss": "Fallen Berserker",
+        "url": "https://foreverdb.net/item/6550"
+      },
+      {
+        "id": 6550,
+        "name": {
+          "en": "Soldier's Wristguards",
+          "ru": "Soldier's Wristguards"
+        },
+        "icon": "/images/wow/forever/icons/132611.webp",
+        "level": 10,
+        "itemLevel": 15,
+        "slot": 9,
+        "boss": "Plague Ghoul",
+        "url": "https://foreverdb.net/item/6550"
+      },
+      {
+        "id": 6550,
+        "name": {
+          "en": "Soldier's Wristguards",
+          "ru": "Soldier's Wristguards"
+        },
+        "icon": "/images/wow/forever/icons/132611.webp",
+        "level": 10,
+        "itemLevel": 15,
+        "slot": 9,
+        "boss": "Vengeful Citizen",
         "url": "https://foreverdb.net/item/6550"
       },
       {
@@ -17037,7 +17128,59 @@
         "level": 11,
         "itemLevel": 16,
         "slot": 16,
-        "boss": "",
+        "boss": "Broodling",
+        "url": "https://foreverdb.net/item/9786"
+      },
+      {
+        "id": 9786,
+        "name": {
+          "en": "Raider's Cloak",
+          "ru": "Raider's Cloak"
+        },
+        "icon": "/images/wow/forever/icons/133770.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 16,
+        "boss": "Deep Widow",
+        "url": "https://foreverdb.net/item/9786"
+      },
+      {
+        "id": 9786,
+        "name": {
+          "en": "Raider's Cloak",
+          "ru": "Raider's Cloak"
+        },
+        "icon": "/images/wow/forever/icons/133770.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 16,
+        "boss": "Fallen Berserker",
+        "url": "https://foreverdb.net/item/9786"
+      },
+      {
+        "id": 9786,
+        "name": {
+          "en": "Raider's Cloak",
+          "ru": "Raider's Cloak"
+        },
+        "icon": "/images/wow/forever/icons/133770.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 16,
+        "boss": "Fallen Necromancer",
+        "url": "https://foreverdb.net/item/9786"
+      },
+      {
+        "id": 9786,
+        "name": {
+          "en": "Raider's Cloak",
+          "ru": "Raider's Cloak"
+        },
+        "icon": "/images/wow/forever/icons/133770.webp",
+        "level": 11,
+        "itemLevel": 16,
+        "slot": 16,
+        "boss": "Skeletal Mage",
         "url": "https://foreverdb.net/item/9786"
       },
       {
@@ -17354,7 +17497,7 @@
         "level": 21,
         "itemLevel": 26,
         "slot": 7,
-        "boss": "",
+        "boss": "Highland Spider",
         "url": "https://foreverdb.net/item/3067"
       },
       {
@@ -17367,7 +17510,7 @@
         "level": 22,
         "itemLevel": 27,
         "slot": 16,
-        "boss": "",
+        "boss": "Thicket Lurker",
         "url": "https://foreverdb.net/item/4715"
       },
       {
@@ -17380,7 +17523,33 @@
         "level": 21,
         "itemLevel": 26,
         "slot": 6,
-        "boss": "",
+        "boss": "Highland Snapper",
+        "url": "https://foreverdb.net/item/9799"
+      },
+      {
+        "id": 9799,
+        "name": {
+          "en": "Ivycloth Sash",
+          "ru": "Ivycloth Sash"
+        },
+        "icon": "/images/wow/forever/icons/132514.webp",
+        "level": 21,
+        "itemLevel": 26,
+        "slot": 6,
+        "boss": "Highland Spider",
+        "url": "https://foreverdb.net/item/9799"
+      },
+      {
+        "id": 9799,
+        "name": {
+          "en": "Ivycloth Sash",
+          "ru": "Ivycloth Sash"
+        },
+        "icon": "/images/wow/forever/icons/132514.webp",
+        "level": 21,
+        "itemLevel": 26,
+        "slot": 6,
+        "boss": "Thicket Lurker",
         "url": "https://foreverdb.net/item/9799"
       },
       {
@@ -17393,7 +17562,7 @@
         "level": 22,
         "itemLevel": 27,
         "slot": 3,
-        "boss": "",
+        "boss": "Thicket Lurker",
         "url": "https://foreverdb.net/item/9807"
       },
       {
@@ -17671,7 +17840,7 @@
         "level": 25,
         "itemLevel": 30,
         "slot": 17,
-        "boss": "",
+        "boss": "Mana Phantom",
         "url": "https://foreverdb.net/item/3210"
       },
       {
@@ -17723,7 +17892,7 @@
         "level": 24,
         "itemLevel": 29,
         "slot": 5,
-        "boss": "",
+        "boss": "Risen Terror",
         "url": "https://foreverdb.net/item/9791"
       },
       {
