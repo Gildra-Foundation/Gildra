@@ -45,3 +45,9 @@ The guide's floors 3, 6 and 7 correspond to UI maps 316 (Wall Walk), 313 (Lower 
 | Arugal | 7 | 20016255 | 3300139 |
 
 The addon encounter labels are offset from the archive. Keep the existing artwork positions. The captain patrols, and Fenrus may move within his room. Neither has a guaranteed intercept point.
+
+## Patrol paths
+
+Each entry in patrols.json identifies the guide floor, marker and lead creature. Project ClassicDB 2815 creature_movement rows for the spawn, falling back to creature_movement_template path 0 for the NPC. Order by point. Each point is a percentage of the floor artwork. The path is open to avoid inventing a return leg.
+
+The reference is the Forever Dungeons archived spawn ID on the same map for the same NPC with movement type 2. Its position matches the listed one-based waypoint within 3% of image height and 3 world units of elevation. Require a waypoint within 3% of the guide marker as well. Exclude paths outside the artwork, large elevation changes and ambiguous pack identities. The overlap supports a historical patrol, without certifying a fixed pull location, the complete route in Forever, or its timing. Captain Greenskin patrols the upper deck according to the [Forever Deadmines guide](https://www.icy-veins.com/wow-forever/deadmines-guide).
