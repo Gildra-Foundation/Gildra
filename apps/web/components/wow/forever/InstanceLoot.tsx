@@ -1,3 +1,4 @@
+import { observedDrop } from "./observedDrops";
 import extraRates from "./dungeonRates.json";
 import itemNames from "./dungeonItemRu.json";
 import type { Lang } from "@/lib/i18n-paths";
@@ -30,7 +31,7 @@ function dungeonDrops(slug: string): LootItem[] {
       ? frequency(foreverDropRates([{ slot: String(raw.slot), item: raw, sources: [src] }]), src, raw) : undefined;
     const extra = supplemental[slug]?.[raw.boss + "/" + raw.id];
     return { ...raw, dropper: meta?.dropper, specs: meta?.specs, bis: meta?.bis, rate: rate ? { percent: rate.percent, href: rate.href, rare: rate.rare, trials: "kills" in rate ? rate.kills : undefined, seen: "seen" in rate && typeof rate.seen === "number" ? rate.seen : undefined } :
-      extra && { percent: extra.percent, rare: extra.rare, href: sampleUrl(extra),
+      extra ? { percent: extra.percent, rare: extra.rare, href: sampleUrl(extra),
         seen: extra.seen, trials: extra.trials },
       name: { ...raw.name, ru: itemNames[String(raw.id) as keyof typeof itemNames] ?? raw.name.ru } };
   });
