@@ -101,6 +101,7 @@ export function Bestiary({ guide, enemies, pulls, locale, label, role, go }: Pro
             {spells.map((a) => (
               <div key={a.spellId + "-" + a.action} className={s.row}>
                 <DungeonSpellIcon
+                  data-combat-icon="spell"
                   size={38}
                   src={a.iconUrl ?? undefined}
                   width={38}
@@ -114,7 +115,7 @@ export function Bestiary({ guide, enemies, pulls, locale, label, role, go }: Pro
                     {a.name[locale]}
                   </a>
                   <small>
-                    {copy[a.role]} · {copy.action[actions[a.action]]} {guide.spells[a.spellId]?.[locale]}
+                    {copy[a.role]} · {copy.action[actions[a.action]]} {guide.spells[a.spellId]?.[locale] && " · " + guide.spells[a.spellId][locale]}
                   </small>
                   {a.response[locale]}
                 </div>
