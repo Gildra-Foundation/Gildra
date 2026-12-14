@@ -1,5 +1,6 @@
 "use client";
 
+import { RaidTimeline } from "./RaidTimeline";
 import { usePartyRole } from "../../shared/dungeons/useDungeonSave";
 import { PartyRole } from "../PartyRole";
 import { TacticBrief } from "../TacticBrief";
@@ -85,6 +86,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
                     <dd>{row.advice}</dd>
                   </div>)}</dl>
                 </TacticBrief>
+                <RaidTimeline boss={boss} lang={lang} />
               </> :
                 <p>{c.unknown}</p>}
               {items.some(row => row.boss === boss) && <AtlasButton size="sm" onClick={() => {

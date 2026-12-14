@@ -21,3 +21,5 @@ The catalog background teldrassil-harbor.webp is a generated scene of Teldrassil
 Weekly regional reset hours follow [Blizzard 24320506](https://news.blizzard.com/en-us/article/24320506/world-of-warcraft-forever-raids-now-live). DST is projected using server-region wall clocks.
 
 Role counts are suggested starting groups, not fixed requirements. Compared with [Barrow Deeps](https://wowhandbook.com/raids/barrow-deeps/) and [raid composition examples](https://theforeverguides.com/tools/raid-comp/).
+
+Each entry in timeline.json links to the encounter analysis on PullPlan. The first occurrence of a cast is an example from recorded fights. The anchor can be a mechanic or a phase change. Health transitions use percentages. Do not extrapolate the sample into a fixed timer or predict prison mechanics.
