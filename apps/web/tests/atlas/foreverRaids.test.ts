@@ -62,3 +62,27 @@ for (const { id } of foreverRaids) {
     }
   });
 }
+
+import previews from "../../components/wow/forever/raids/spellPreview.json" with { type: "json" };
+import { rolePreview } from "../../components/wow/forever/raids/previewCopy.ts";
+
+test("Prison previews have local icons and role notes without implying a verified fight", () => {
+  const unknown = raidEncounters["barrow-deeps"].filter(boss => !tactics[boss].notes);
+  assert.deepEqual(new Set(Object.keys(previews)), new Set(unknown));
+  assert.deepEqual(new Set(Object.keys(rolePreview)), new Set(unknown));
+  const ids = new Set<number>();
+  for (const [boss, preview] of Object.entries(previews)) {
+    const roles = rolePreview[boss as keyof typeof rolePreview];
+    for (const lang of ["en", "ru"] as const) {
+      assert.ok(roles.tank[lang] && roles.healer[lang] && roles.dps[lang]);
+    }
+    for (const skill of preview.skills) {
+      assert.ok(skill.name.en && skill.name.ru && skill.effect.ru && skill.effect.en);
+      assert.ok(existsSync(new URL("../../public" + skill.icon, import.meta.url)), skill.icon);
+      assert.ok(!ids.has(skill.id));
+      ids.add(skill.id);
+    }
+  }
+  assert.equal(ids.size, 16);
+  assert.ok(ids.has(1293030) && ids.has(1293031));
+});
