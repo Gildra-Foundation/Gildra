@@ -1,4 +1,5 @@
 "use client";
+import { RaidComposition } from "./RaidComposition";
 import { useState } from "react";
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
@@ -32,6 +33,7 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
         <p>{where}</p>
         <h3>{raidCopy[lang].prepare}</h3>
         <p>{before}</p>
+        <RaidComposition slug={id} lang={lang} />
         <h3>{raidCopy[lang].bosses}</h3>
         <div className={s.portraits}>
           {list.map(i => {

@@ -19,3 +19,5 @@ The five Forever interiors and standalone SVG path layers are converted from [Fo
 The catalog background teldrassil-harbor.webp is a generated scene of Teldrassil with the Hyjal Summit card as a style reference, December 2026.
 
 Weekly regional reset hours follow [Blizzard 24320506](https://news.blizzard.com/en-us/article/24320506/world-of-warcraft-forever-raids-now-live). DST is projected using server-region wall clocks.
+
+Role counts are suggested starting groups, not fixed requirements. Compared with [Barrow Deeps](https://wowhandbook.com/raids/barrow-deeps/) and [raid composition examples](https://theforeverguides.com/tools/raid-comp/).
