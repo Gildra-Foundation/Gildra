@@ -79,6 +79,11 @@ test("supplemental drop rates point to actual guide rows and valid creature sour
     for (const [key, rate] of Object.entries(rates)) {
       assert.ok(loot.some(row => row.boss + "/" + row.id === key), key);
       assert.ok(rate.percent > 0 && rate.percent <= 100);
+      if ("source" in rate && rate.source === "neverff") {
+        assert.ok(Number.isSafeInteger(rate.section) && rate.section > 0);
+        assert.ok(Number.isSafeInteger(rate.trials) && rate.trials > 0);
+        assert.equal(typeof rate.rare, "boolean");
+      }
       assert.match(rate.url, /^[a-z0-9-]+$/);
     }
   }
