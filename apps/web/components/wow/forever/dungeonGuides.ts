@@ -561,7 +561,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "name": "Deathless Guardians",
         "mechanics": [
           {
-            "name": "Stun",
+            "name": "Shield Slam",
+            "icon": "/images/wow/forever/abilities/ability_warrior_shieldbash.jpg",
             "response": {
               "en": "Control or kill the stunning Guardians while continuing damage on Deathless Marrow, who summons them.",
               "ru": "Контролируйте или убивайте оглушающих стражей, продолжая наносить урон призывающему их Бессмертному Костяку."
