@@ -1,5 +1,5 @@
-import {Bestiary} from "./Bestiary";
 "use client";
+import {Bestiary} from "./Bestiary";
 
 import { dungeonArtDirections, dungeonFrameArtwork } from "@/lib/wow/dungeonArtDirection";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
