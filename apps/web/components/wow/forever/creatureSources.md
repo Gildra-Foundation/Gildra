@@ -78,3 +78,8 @@ The logs only identify the client version, not the exact patch build. Keep
 the previous reference values separate. A recorded level may differ from
 the reference range, as for Defias Blackguard 636 at level 21, also observed
 by EG Link on build 71139.
+
+Use the same release's bundledPowerProfiles for maximum mana at each level.
+An explicit zero denotes a creature with no mana. Omitted values remain
+unknown. Keep all 158 observations across 133 NPCs, including Warder Stilgiss
+whose mana is recorded without an armor reading.

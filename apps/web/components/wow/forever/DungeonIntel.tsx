@@ -12,7 +12,7 @@ import styles from "./intel.module.css";
 const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
 type Spell = { channelMs?: number; schoolMask: number; recorded?: { build: string; count: number }; id: number; name: Text; description?: Text | null; range?: string; castTime?: number; cooldown?: number };
-type StatSample = { level: number; armor?: number };
+type StatSample = { level: number; armor?: number; mana?: number };
 type Person = { combatStats?: StatSample[]; observedHealth?: { build: string; levels: { level: number; hp: number[] }[] }; npcId: number; rank: string; tooltipLevel?: string; unitName?: Text; historical?: string[]; mana?: string; baseline?: string; unit: string; url: string; type: string | null; level: string; hp: string; armor: number | null; skills: Spell[] };
 export type Records = Record<string, Person[]>;
 export const Intel = createContext<Records>({});
@@ -56,6 +56,7 @@ function CombatReadings({ rows, lang }: { rows: StatSample[]; lang: Lang }) {
     {rows.map(row => <div key={row.level} data-stat-level={row.level}>
       <strong>{copy.levelPrefix}{row.level}</strong>
       {row.armor !== undefined && <span data-armor={row.armor}>{copy.armor}{row.armor.toLocaleString(lang)}</span>}
+      {row.mana !== undefined && <span data-mana={row.mana}>{row.mana === 0 ? copy.noMana : copy.mana + row.mana.toLocaleString(lang)}</span>}
     </div>)}
   </div>;
 }
@@ -75,7 +76,7 @@ export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
         dungeonText(ru).creatureRanks[p.rank as keyof typeof dungeonCopy.en.creatureRanks],
         p.level && (dungeonText(ru).levelPrefix) + p.level,
         p.hp && (p.observedHealth ? dungeonText(ru).referenceHealth + p.hp.replaceAll(",", ru ? " " : ",") : ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
-        p.mana && (ru ? "Мана " + p.mana.replaceAll(",", " ") : "Mana " + p.mana),
+        p.mana && (p.combatStats?.some(row => row.mana !== undefined) ? dungeonText(ru).referenceMana : dungeonText(ru).mana) + p.mana.replaceAll(",", ru ? " " : ","),
         p.armor != null && (p.combatStats?.some(row => row.armor !== undefined) ? dungeonText(ru).referenceArmor : dungeonText(ru).armor) + p.armor.toLocaleString(lang),
       ].filter(Boolean).join(" · ")}</div>
       {p.combatStats && <CombatReadings rows={p.combatStats} lang={lang} />}

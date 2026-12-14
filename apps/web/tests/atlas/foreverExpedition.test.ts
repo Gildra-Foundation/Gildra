@@ -385,3 +385,13 @@ test("Forever armor measurements remain level-specific and separate from referen
   assert.equal(measured.find(p => p.npcId === 11058)?.combatStats?.[0].armor, 3622);
   assert.ok(!measured.some(p => p.npcId === 9583));
 });
+
+test("Forever mana readings distinguish no mana, missing observations and positive values", () => {
+  const mana = statRecords.flatMap(p => p.combatStats ?? []).filter(r => r.mana !== undefined);
+  assert.equal(mana.length, 158);
+  assert.equal(mana.filter(r => r.mana === 0).length, 86);
+  assert.equal(statRecords.filter(p => p.combatStats?.some(r => r.mana !== undefined)).length, 133);
+  assert.deepEqual(statRecords.find(p => p.npcId === 9041)?.combatStats, [{ level: 56, mana: 10815 }]);
+  assert.equal(statRecords.find(p => p.npcId === 636)?.combatStats?.[0].mana, undefined);
+  assert.equal(statRecords.find(p => p.npcId === 247206)?.combatStats?.[0].mana, 0);
+});
