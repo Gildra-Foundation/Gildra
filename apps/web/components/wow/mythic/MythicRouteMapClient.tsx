@@ -1,4 +1,5 @@
 "use client";
+import {MoreRoutes} from "./MoreRoutes";
 
 import dynamic from "next/dynamic";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -84,6 +85,7 @@ export function MythicRouteMapClient({ locale, dungeon, dungeonOptions, combatIn
         </section>
 
         <div className={styles.panel}><MdtPullMap name={dungeonName} keyLevel={keyLevel} key={dungeon.slug} slug={dungeon.slug} locale={locale} routeUrl={dungeon.mdtRouteUrl} data={combatIntel.mdt} stops={dungeon.stops} combatIntel={combatIntel} /></div>
+        <MoreRoutes options={dungeonOptions} slug={dungeon.slug} locale={locale}/>
         <RelatedLinks label={relatedCopy[locale].label} links={[
           { href: `${localePrefix}/wow/mythic-plus/comps?dungeon=${dungeon.slug}`, label: relatedCopy[locale].comps, icon: <Users aria-hidden="true" /> },
           { href: `${localePrefix}/wow/mythic-plus/routes?dungeon=${dungeon.slug}`, label: relatedCopy[locale].runs, icon: <Route aria-hidden="true" /> },
