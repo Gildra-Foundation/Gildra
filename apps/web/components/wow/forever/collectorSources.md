@@ -28,3 +28,10 @@ For each NPC, sum the item's drops and all opened corpse loot windows across
 group-size buckets, including buckets with zero drops. No other feed is added.
 This measures observations in opened loot windows only. Kills with no loot
 are not visible in these instances. For 280012 only Tor'Rel was observed.
+
+### ForeverDB Collector
+
+For four additional pairs in Ruins of Lordaeron use [the December 14 recordings](https://github.com/foreverfraddons/forever-db/tree/48544eccb2d7a6bf53ee398ab1ad35bcbcf28e18/combed).
+Sum loot["c:<npc>"].i[item] and loot["c:<npc>"].n across those recordings
+following tools/build.py merge_recordings. Keep them separate from Drop Tables
+and from the similarly named ForeverDB.net and EverlookDB feeds.
