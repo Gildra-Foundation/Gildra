@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { updateGuide } from "../guideQuery";
 import { AtlasSection } from "@/components/atlas";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
@@ -11,7 +11,6 @@ import { instanceArt } from "../instanceArt";
 import { raidEncounters } from "../instanceData";
 import { chapter } from "../ChapterTitle";
 import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
-import { notifyForeverNavigation } from "@/lib/forever/navigation";
 import { DungeonModel } from "../../shared/dungeons/DungeonModel";
 import { raidModels } from "./raidModels";
 import { routeCopy } from "./routeCopy";
@@ -35,15 +34,11 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   const boss = roster[index];
   const item = items.find(row => row.id === Number(params.get("raidItem")) && row.boss === boss);
   const { notes, ru: name } = tactics[boss];
-  const [filter, setFilter] = useState({ name: "", key: 0 });
   const image = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : instanceArt(slug)?.src;
   function select(i: number, hash = "bosses") {
-    const url = new URL(location.href);
-    url.searchParams.set("boss", String(i + 1));
-    url.searchParams.delete("raidItem");
-    url.hash = hash;
-    if (location.href !== url.href) history.pushState(history.state, "", url);
-    notifyForeverNavigation();
+    const focusLoot = hash === "loot" || params.has("lootFrom") || Boolean(item);
+    const from = focusLoot && items.some(row => row.boss === roster[i]) ? roster[i] : "";
+    updateGuide({ boss: String(i + 1), raidItem: "", lootFrom: from }, hash);
   }
   return <>
     <RaidInterior lang={lang} slug={slug} index={index} select={select} />
@@ -79,9 +74,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
               </div>)}</dl> :
                 <p>{c.unknown}</p>}
               {items.some(row => row.boss === boss) && <AtlasButton size="sm" onClick={() => {
-                if (item) select(index, "loot");
-                setFilter(prev => ({ name: boss, key: prev.key + 1 }));
-                location.hash = "loot";
+                select(index, "loot");
                 document.querySelector<HTMLElement>("#loot")?.scrollIntoView();
               }}>{c.bossLoot}</AtlasButton>}
             </div>
@@ -89,7 +82,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
         </div>
       </ForeverPanel>
     </AtlasSection>
-    <InstanceLootTable key={item ? "item-" + item.id + "-" + index : filter.key} slug={slug} lang={lang} items={items}
-      initialQuery={item?.name[lang]} raidBoss={item?.boss ?? filter.name} />
+    <InstanceLootTable slug={slug} lang={lang} items={items}
+      initialQuery={item?.name[lang]} raidBoss={item?.boss ?? ""} />
   </>;
 }
