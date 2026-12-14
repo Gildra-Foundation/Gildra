@@ -1,4 +1,5 @@
 "use client";
+import { openingSamples } from "./map/encounterStarts";
 import { RouteLines } from "./map/RouteLines";
 import { DungeonQuest } from "./DungeonQuest";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
@@ -11,7 +12,7 @@ import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route } from "lucide-react";
+import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route, Crosshair } from "lucide-react";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
@@ -82,6 +83,12 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const c = dungeonGuideCopy[lang];
   const [role, setRole] = usePartyRole();
   const [showRoute, setShowRoute] = useState(true);
+  const openings = active && openingSamples(slug, active);
+  const [inspection, setInspection] = useState<{ pull: number; sample: number; slug: string }>();
+  if (inspection && (inspection.pull !== index || inspection.slug !== slug)) setInspection(undefined);
+  const cursor = inspection?.sample;
+  const opening = cursor !== undefined ? openings?.[cursor] : undefined;
+  const copy = dungeonCopy[lang];
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     const row = strip.current;
@@ -105,9 +112,9 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const floorName = (map: InstanceMap, i: number) => map.label?.[lang] ?? `${t.floor} ${i + 1}`;
   function content(map: InstanceMap, i: number) {
     return <MapViewport key={map.src} src={map.src} width={map.width} height={map.height}
-      label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={active?.floor === i + 1 ? active : undefined}
+      label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={opening ? { x: opening[1], y: opening[2] } : active?.floor === i + 1 ? active : undefined}
       tools={<>
-        {!!map.lines?.length && <button type="button" aria-pressed={showRoute} title={t.route} aria-label={t.route}
+        {!!map.lines?.length && !opening && <button type="button" aria-pressed={showRoute} title={t.route} aria-label={t.route}
           onClick={() => setShowRoute(value => !value)}><Route /></button>}
         <button type="button" aria-label={t.share} title={t.share} onClick={async () => {
         const link = new URL(window.location.href);
@@ -119,11 +126,16 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           window.setTimeout(() => setCopied(false), 1600);
         } catch { window.prompt(t.share, link.href); }
       }}>{copied ? <Check /> : <Link2 />}</button></>}>
-      {showRoute && <RouteLines map={map} patrol={active?.floor === i + 1 ? active.patrol : undefined} />}
-      {active?.floor === i + 1 && <span className={styles.glowLayer} aria-hidden="true">
-        <span className={styles.spot} style={{ left: active.x + "%", top: active.y + "%" }} />
-      </span>}
-      <Markers visible={visible} flags={flags} done={run.done} stops={stops} floor={i + 1} active={index} select={select} />
+      {opening && openings ? <div className={styles.glowLayer} aria-hidden="true">
+        {openings.map(([build, x, y], j) => <span key={j} className={styles.sighting}
+          data-observation={build} data-selected={cursor === j} style={{ left: x + "%", top: y + "%" }} />)}
+      </div> : <>
+        {showRoute && <RouteLines map={map} patrol={active?.floor === i + 1 ? active.patrol : undefined} />}
+        {active?.floor === i + 1 && <span className={styles.glowLayer} aria-hidden="true">
+          <span className={styles.spot} style={{ left: active.x + "%", top: active.y + "%" }} />
+        </span>}
+        <Markers visible={visible} flags={flags} done={run.done} stops={stops} floor={i + 1} active={index} select={select} />
+      </>}
     </MapViewport>;
   }
   const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
@@ -153,6 +165,27 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
         {maps.length === 1 ? content(maps[0], 0) : <AtlasTabs label={t.map} value={String(floor)}
           onChange={id => navigateDungeon(`#map-floor-${id}`, Number(id))}
           tabs={maps.map((map, i) => ({ id: String(i + 1), label: floorName(map, i), content: floor === i + 1 ? content(map, i) : null }))} />}
+        {openings && active && <div className={styles.observations}>
+          <div className={styles.controls}>
+            <button type="button" className={styles.inspect} aria-pressed={!!opening}
+              onClick={() => setInspection(opening ? undefined : { slug, pull: index, sample: openings.length - 1 })}>
+              <Crosshair aria-hidden="true" />{opening ? copy.backToPulls : copy.fightLocations}
+            </button>
+            {opening && cursor !== undefined && openings.length > 1 && <>
+              <button type="button" aria-label={copy.previousLocation}
+                onClick={() => setInspection({ slug, pull: index, sample: (cursor + openings.length - 1) % openings.length })}><ChevronLeft /></button>
+              <span>{cursor + 1} / {openings.length}</span>
+              <button type="button" aria-label={copy.nextLocation}
+                onClick={() => setInspection({ slug, pull: index, sample: (cursor + 1) % openings.length })}><ChevronRight /></button>
+            </>}
+          </div>
+          {opening && <>
+            <output className={styles.reading} aria-live="polite">
+              <strong>{active.units[0].label}</strong> · {copy.clientBuild} 1.60.1.{opening[0]} · X {opening[1].toLocaleString(lang)}% · Y {opening[2].toLocaleString(lang)}%
+            </output>
+            <small>{copy.locationNote} · Efficient Games · CC BY 4.0</small>
+          </>}
+        </div>}
         {credit && <small><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></small>}
       </div>
       <aside className={styles.panel} data-testid="pull-selected-panel">
@@ -168,7 +201,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           <p><small>{sample?.event ? dungeonCopy[lang].eventMarker : dungeonCopy[lang][positionSource(slug, active)]}
             {sample && <span data-start-samples={sample.total}> · {sample.nearby}/{sample.total}. {sample.event ? dungeonCopy[lang].eventSource : dungeonCopy[lang].mobileBoss}</span>}
           </small></p>
-          {active.patrol && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
+          {active.patrol && !opening && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
           {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map(unit => <section key={unit.label}>

@@ -237,3 +237,32 @@
   border-inline-start: 3px solid var(--atlas-positive);
   padding-inline-start: var(--atlas-space-3);
 }
+
+.observations {
+  margin-block: var(--atlas-space-2);
+  font-size: var(--atlas-text-small);
+  overflow-wrap: anywhere;
+}
+.observations .controls { margin-block-end: var(--atlas-space-1); }
+.controls button.inspect {
+  display: inline-flex; gap: var(--atlas-space-2); width: auto; min-height: 44px; height: auto;
+  max-width: 100%; padding: var(--atlas-space-2) var(--atlas-space-3);
+}
+.reading { display: block; font-variant-numeric: tabular-nums; color: var(--atlas-text-strong); }
+.sighting {
+  position: absolute; translate: -50% -50%; border-radius: 50%;
+  width: 9px; height: 9px; background: var(--atlas-text-strong);
+  box-shadow: 0 0 0 2px var(--atlas-bg);
+}
+.sighting[data-selected=true] {
+  z-index: 1; background: var(--atlas-accent-strong);
+  box-shadow: 0 0 0 2px var(--atlas-bg), 0 0 0 3px var(--atlas-accent-strong);
+}
+.sighting[data-selected=true]::after {
+  content: ""; position: absolute; inset: -10px; border-radius: inherit;
+  border: 2px solid var(--atlas-accent-strong); outline: 1px solid var(--atlas-bg);
+}
+@media (forced-colors: active) {
+  .sighting { outline: 2px solid CanvasText; }
+  .sighting[data-selected=true]::after { border-color: Highlight; }
+}

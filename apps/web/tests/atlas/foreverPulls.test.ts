@@ -152,8 +152,9 @@ test("split encounters keep every observation but only corroborated patrol sight
         assert.deepEqual(openingSamples(slug, stop), point.samples, name);
         assert.equal(openingSamples(slug, { ...stop, floor: 99 }), undefined);
         count += point.samples.length;
-        if ("patrolReference" in point) {
+        if ("patrolReference" in point && point.patrolReference) {
           const ref = point.patrolReference;
+          assert.ok(typeof ref === "object" && "x" in ref && typeof ref.x === "number" && "y" in ref && typeof ref.y === "number");
           assert.equal(positionSource(slug, stop), "roamingMarker");
           assert.ok(Math.hypot((stop.x - ref.x) * 1.5, stop.y - ref.y) <= 3);
           assert.ok(point.samples.some(([, x, y]) => x === stop.x && y === stop.y));
@@ -163,4 +164,25 @@ test("split encounters keep every observation but only corroborated patrol sight
     }
     assert.equal(count, 16);
   }
+});
+
+test("fight inspection preserves each projected location and build on the correct floor", () => {
+  let total = 0;
+  for (const data of [starts, dispersed]) {
+    for (const [slug, group] of Object.entries(data)) {
+      const { stops } = pullModel(slug, dungeonGuides[slug], "ru");
+      for (const [name, point] of Object.entries(group)) {
+        const stop = stops.find(s => s.units[0].name === name);
+        assert.ok(stop);
+        const samples = openingSamples(slug, stop);
+        assert.deepEqual(samples, point.samples);
+        for (const [build, x, y, worldX, worldY, encounter] of samples ?? []) {
+          assert.ok(build > 70000 && x > 0 && x < 100 && y > 0 && y < 100);
+          assert.ok(Number.isFinite(worldX) && Number.isFinite(worldY) && encounter > 0);
+          total++;
+        }
+      }
+    }
+  }
+  assert.equal(total, 115);
 });
