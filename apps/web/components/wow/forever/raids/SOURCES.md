@@ -1,0 +1,5 @@
+# Forever raid journal
+
+- [Blizzard raid overview](https://news.blizzard.com/en-us/article/24303009/world-of-warcraft-forever-raid-overviewlocations-raid-sizes-and-attunement) for size, locations and attunement. Encounter order follows the project roster, not a mandatory route.
+- Blizzard game renders via NeverFF at `https://www.neverff.com/wow/raids/bosses/<slug>.webp`. The three encounters with no render use the raid scene. Blizzard zone maps via [WoW Forever Raid](https://wowforeverraid.com/) from `s_3919030j554f5r/map-mount-hyjal.9bf0ee2dd2.webp` and `s_3919030j554f5r/map-dustwallow-marsh.f9d2cf71a9.webp` on img.wowforeverraid.com. The two Hyjal portal locations are community estimates.
+- Strategy notes checked against [Method](https://www.method.gg/wow-forever/raids) per encounter and [Hyjal client abilities](https://wowforeverbuilds.com/raids/hyjal-summit). Client-only notes are marked separately.
