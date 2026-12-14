@@ -1,7 +1,8 @@
 "use client";
+import { positionPins } from "../../shared/dungeons/foreverMap/positionPins";
 import { MapViewport } from "../../shared/dungeons/foreverMap/MapViewport";
 import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, DoorOpen, LockKeyhole, Expand, X, Route } from "lucide-react";
 import { AtlasSection } from "@/components/atlas";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -21,7 +22,30 @@ import { approaches } from "./approaches";
 import s from "./interior.module.css";
 
 const base = "/images/wow/forever/raids/interior/";
-const at = (x: number, y: number) => ({ left: x + "%", top: y + "%" });
+type Pin = { x: number; y: number; label: string; icon: ReactNode; style: string; action?: () => void; active?: boolean };
+
+function RaidMarkers({ pins }: { pins: Pin[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, measure] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => measure(entry.contentRect));
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, []);
+  const radius = Math.max(15, Math.min(23, size.width * .027));
+  const points = positionPins(pins, size.width, size.height, radius + 1);
+  return <div ref={ref} className={s.markers}>
+    <svg aria-hidden="true" className={s.leaders}>
+      {pins.map(({x,y}, i) => <line key={i} x1={x+"%"} y1={y+"%"} x2={points[i].x} y2={points[i].y} />)}
+    </svg>
+    {pins.map((pin, i) => {
+      const style = size.width ? { left: points[i].x, top: points[i].y, width: radius * 2 } : { left: pin.x+"%", top: pin.y+"%" };
+      return pin.action ? <button type="button" className={pin.style} key={pin.label} aria-label={pin.label} title={pin.label}
+        aria-pressed={pin.active} onClick={pin.action} style={style}>{pin.icon}</button> :
+        <span key={pin.label} className={pin.style} style={style} title={pin.label}>{pin.icon}</span>;
+    })}
+  </div>;
+}
 
 export function RaidInterior({ slug, index, lang, select }: {
   slug: RaidId; index: number; lang: Lang; select: (i: number, hash: string) => void;
@@ -54,19 +78,21 @@ export function RaidInterior({ slug, index, lang, select }: {
   const sequence = [...route.map(([i]) => i), ...(barrow ? [6, 5, 7] : [])];
   const current = sequence.indexOf(index);
   const starts = barrow ? [[27.6,64.9],[22.9,26],[47.6,86.3]] : slug === "onyxias-lair" ? [[34,21]] : floor === 0 ? [[31,50]] : [];
+  const pins: Pin[] = [];
+  route.forEach(([i,f,x,y],n) => {
+    if (f === floor) pins.push({ x, y, label: label(i), icon: n+1, style: s.point, active: i === index, action: () => move(i) });
+  });
+  if (barrow) pins.push({ x: 65.5, y: 53, label: c.gate, icon: <LockKeyhole />, style: s.gate, active: step < 0, action: () => move(6) });
+  if (pages.length > 1) connections.forEach(([f,x,y,to]) => {
+    if (f === floor) pins.push({ x, y, label: pages[to][lang], icon: to > f ? <ArrowDown /> : <ArrowUp />, style: s.exit, action: () => change(to) });
+  });
+  starts.forEach(([x,y],i) => pins.push({ x, y, label: barrow ? c.starts[i] : c.start, icon: <DoorOpen />, style: s.door }));
   const plan = <div className={s.chart} data-floor={floor}>
     <MapViewport key={page.art} src={base + page.art} width={1024} height={683} label={page[lang]} lang={lang}
       activePoint={step >= 0 ? { x: route[step][2], y: route[step][3] } : { x: 65.5, y: 53 }}>
     <div className={s.plan}>
     {lines && page.overlay && <span className={s.line} style={{ backgroundImage: "url(" + base + page.overlay + ".svg)" }} />}
-    {starts.map(([x,y],i) => <span className={s.door} style={at(x,y)} key={i} title={barrow ? c.starts[i] : c.start}><DoorOpen /></span>)}
-    {pages.length > 1 && connections.map(([f,x,y,to]) => f === floor &&
-      <button key={to} className={s.exit} style={at(x,y)} aria-label={pages[to][lang]} title={pages[to][lang]}
-        onClick={() => change(to)}>{to > f ? <ArrowDown /> : <ArrowUp />}</button>)}
-    {barrow && <button className={s.gate} style={at(65.5,53)} title={c.gate} aria-label={c.gate} aria-pressed={step < 0} onClick={() => move(6)}><LockKeyhole /></button>}
-    {route.map(([i,f,x,y],n) => f === floor &&
-      <button className={s.point} key={i} aria-label={label(i)} title={label(i)} aria-pressed={i === index}
-        onClick={() => move(i)} style={at(x,y)}>{n+1}</button>)}
+    <RaidMarkers pins={pins} />
     </div>
     </MapViewport>
   </div>;

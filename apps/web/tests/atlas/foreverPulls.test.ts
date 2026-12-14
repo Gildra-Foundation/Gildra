@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { pullModel } from "../../components/wow/forever/map/pullModel.ts";
-import { pinMetrics, positionPins } from "../../components/wow/forever/map/positionPins.ts";
+import { pinMetrics, positionPins } from "../../components/wow/shared/dungeons/foreverMap/positionPins.ts";
 import { dungeonGuides } from "../../components/wow/forever/dungeonGuides.ts";
 import { hallBosses, hallTrash } from "../../components/wow/forever/hallOfThanes.ts";
 import routes from "../../components/wow/forever/map/routes.json";
