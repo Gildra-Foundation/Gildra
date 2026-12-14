@@ -42,7 +42,6 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const level = raid ? "" : params.get("lootLevel") ?? "";
   const all = params.get("showDrops") === "all";
   const gear = selectedGear(params);
-  const spec = raid ? "" : params.get("lootSpec") ?? "";
   const ru = lang === "ru";
   const unavailable = (field: string) => <span className={styles.unavailable}>
     <span>{field} · </span>{dungeonText(ru).noVerifiedData}
@@ -56,11 +55,11 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const boss = enemies.has(selected) ? selected : "";
   const slotId = Number(params.get("lootSlot"));
   const slot = slotId && items.some(row => row.slot === slotId) ? t.slots[slotId] || t.other : "";
-  const filtered = Boolean(gear.player || spec || query || slot || boss || level);
+  const filtered = Boolean(gear.player || query || slot || boss || level);
   const reset = () => updateGuide({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
     lootFrom: "", lootSearch: "", lootSlot: "", showDrops: "" });
   const rows = items.filter(row =>
-    (!raid || matchesGear(row.id, gear)) && (!spec || row.specs?.includes(Number(spec))) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss) && (!level || row.level <= Number(level)));
+    matchesGear(row.id, gear) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
@@ -71,8 +70,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
       {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ lootLevel: e.target.value })} />}
     </ForeverFilters>
     <div className={styles.tools}>
-      {raid ? <RaidGearFields lang={lang} value={gear} change={value => updateGuide({ ...value, showDrops: "" })} /> : <ForeverSelect id="loot-spec" label={dungeonText(ru).classAndSpecialization} value={spec} onChange={e => updateGuide({ lootSpec: e.target.value })}
-        options={[{ value: "", label: dungeonText(ru).allClasses }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />}
+      <RaidGearFields lang={lang} value={gear} change={value => updateGuide({ ...value, showDrops: "", lootSpec: "" })} />
       <AtlasLinkButton size="sm" prefetch={false} href={`${ru ? "/ru" : ""}/wow/forever/auction?dungeon=${slug}`}>{dungeonText(ru).compareInSimulator}</AtlasLinkButton>
     </div>
     {rows.length ? <>
@@ -85,7 +83,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={row.icon} alt="" width={40} height={40} loading="lazy" />
           </span>
-          <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}{Object.entries(row.bis ?? {}).filter(([i]) => !spec || spec === i).map(([i, label]) =>
+          <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}{Object.entries(row.bis ?? {}).filter(([i]) => !gear.player || specs[Number(i)][0].toLowerCase().startsWith(gear.player)).map(([i, label]) =>
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
