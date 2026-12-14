@@ -271,3 +271,11 @@
 @media (max-width: 600px) { .panel[data-dungeon-map] .actionGroup.actionGroup p { font-size: var(--atlas-text-body); } }
 
 .panel .composition li > span { min-width: 0; overflow-wrap: anywhere; }
+.panel { scroll-margin-top: 6rem; }
+.viewport { cursor: grab; }
+.viewport:active { cursor: grabbing; }
+.panel[data-expanded] { position:fixed; inset:0; z-index:1000; background:var(--atlas-bg); overflow:auto; overscroll-behavior:contain; }
+.panel [data-cleared=true] { box-shadow:inset 0 0 0 2px var(--atlas-positive); }
+.panel button[data-cleared=true] > :first-child { color:var(--atlas-positive); }
+.marker[data-danger=true] { outline:2px solid var(--atlas-caution); outline-offset:2px; }
+.panel .pullStrip img { width:1.55rem; height:1.55rem; object-fit:contain; border-radius:50%; }
