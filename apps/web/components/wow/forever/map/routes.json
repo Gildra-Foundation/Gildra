@@ -18,8 +18,8 @@
       {
         "encounter": 2,
         "floor": 1,
-        "x": 25,
-        "y": 18
+        "x": 33.89,
+        "y": 68.81
       },
       {
         "encounter": 1,
@@ -42,8 +42,8 @@
       {
         "encounter": 4,
         "floor": 1,
-        "x": 35,
-        "y": 72
+        "x": 24.61,
+        "y": 14.49
       }
     ],
     "credit": "la-prision-de-alcaz"
