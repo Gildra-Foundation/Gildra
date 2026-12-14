@@ -1,0 +1,87 @@
+{
+  "hyjal-summit": {
+    "Bandalar/18202": {
+      "seen": 42,
+      "trials": 649,
+      "source": "item=18202"
+    },
+    "Sylvestris Dusksong/18203": {
+      "seen": 1,
+      "trials": 30,
+      "source": "npc=257638"
+    },
+    "Time-Lost Battalion/278520": {
+      "seen": 4,
+      "trials": 88,
+      "source": "item=278520",
+      "member": {
+        "en": "Vaelorian",
+        "ru": "Ваэлориан"
+      }
+    },
+    "Elder Minderel/278321": {
+      "seen": 3,
+      "trials": 18,
+      "source": "item=278321"
+    },
+    "Elder Minderel/278322": {
+      "seen": 2,
+      "trials": 18,
+      "source": "item=278322"
+    },
+    "Council of Thorns/278409": {
+      "seen": 1,
+      "trials": 6,
+      "source": "item=278409",
+      "member": {
+        "en": "Mave Whisperwind",
+        "ru": "Мейв"
+      }
+    },
+    "Council of Thorns/278454": {
+      "seen": 1,
+      "trials": 5,
+      "source": "item=278454",
+      "member": {
+        "en": "Lady Starsong",
+        "ru": "Госпожа Звёздная Песнь"
+      }
+    },
+    "Council of Thorns/278456": {
+      "seen": 1,
+      "trials": 4,
+      "source": "item=278456",
+      "member": {
+        "en": "Lady Starsong",
+        "ru": "Госпожа Звёздная Песнь"
+      }
+    },
+    "Council of Thorns/278457": {
+      "seen": 1,
+      "trials": 5,
+      "source": "item=278457",
+      "member": {
+        "en": "Lady Starsong",
+        "ru": "Госпожа Звёздная Песнь"
+      }
+    },
+    "The Wild King/278427": {
+      "seen": 1,
+      "trials": 2,
+      "source": "npc=250079",
+      "member": {
+        "en": "Valdrus Blackthorne",
+        "ru": "Валдрус Черношип"
+      }
+    },
+    "The Wild King/278481": {
+      "seen": 1,
+      "trials": 2,
+      "source": "npc=250079",
+      "member": {
+        "en": "Valdrus Blackthorne",
+        "ru": "Валдрус Черношип"
+      }
+    }
+  }
+}
