@@ -63,6 +63,7 @@
     {"id":5195,"boss":"Sneed","npcId":643,"specs":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]},
     {"id":285292,"boss":"Sneed","specs":[2,12,16],"npcId":642,"dropper":{"en":"Sneed’s Shredder","ru":"Крошшер Снида"}},
     {"id":10401,"boss":"Sneed","specs":[0,2,3,4,5,6,8,9,11,12,13,14,15,16]},
+    {"id":10401,"boss":"Gilnid","specs":[0,2,3,4,5,6,8,9,11,12,13,14,15,16]},
     {"id":10401,"boss":"Defias Overseer","specs":[0,2,3,4,5,6,8,9,11,12,13,14,15,16]},
     {"id":3195,"boss":"Sneed"},
     {"id":5207,"boss":"Sneed"},
@@ -512,6 +513,7 @@
     {"id":252455,"boss":"Bloodmage Thalnos","specs":[0,2,3,4,5,6,8,9,11,12,13,14,15,16]},
     {"id":10328,"boss":"Houndmaster Loksey","specs":[2,3,4,8,9,11,12,14,15]},
     {"id":15928,"boss":"Houndmaster Loksey"},
+    {"id":15928,"boss":"Herod"},
     {"id":252512,"boss":"Houndmaster Loksey","specs":[0,2,3,4,5,6,8,9,11,12,13,14,15,16]},
     {"id":9899,"boss":"Arcanist Doan","specs":[2,3,4,8,11,12,14,15]},
     {"id":274294,"boss":"Arcanist Doan"},
@@ -581,6 +583,7 @@
     {"id":9425,"boss":"Ancient Stone Keeper","specs":[2,3,4,8,9,11,12,14,15]},
     {"id":4062,"boss":"Galgann Firehammer","npcId":7291,"specs":[0,2,3,4,5,6,8,9,11,12,13,14,15,16]},
     {"id":8144,"boss":"Grimlok","npcId":4854,"specs":[2,8,11,12,15]},
+    {"id":8144,"boss":"Galgann Firehammer","specs":[2,8,11,12,15]},
     {"id":9425,"boss":"Grimlok","specs":[2,3,4,8,9,11,12,14,15]},
     {"id":10088,"boss":"Grimlok","specs":[2,8,11,12,15]}
   ],

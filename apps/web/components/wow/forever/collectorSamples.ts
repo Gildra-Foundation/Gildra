@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/i18n-paths";
 type Observation = {
   source: string;
   groupBuild?: number;
+  smallSample?: boolean;
   npc: number;
   seen: number;
   trials: number;
@@ -28,6 +29,7 @@ export function collectorSample(slug: string, boss: string, id: number) {
   }
   const { member } = sample;
   return { percent: 100 * seen / trials, seen, trials, member, source,
+    ...(sample.smallSample ? { smallSample: true } : {}),
     href: source === dropTables ? dropTablesSource
       : source === "ForeverDB Collector" ? "https://github.com/foreverfraddons/forever-db/tree/05997533d604b07bdc8754808c06a72e9ae445aa/combed"
       : source === "Forever Scout" ? "https://guide.wow4ever.se/en/items/" + id

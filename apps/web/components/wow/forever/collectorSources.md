@@ -114,3 +114,7 @@ one drop in 31 observations to NPC 6243 in instance 1604. This is the
 ForeverDB.net row under classic_db.eg_dropped_by, build 1.60.1.71346.
 The historical guide key Geilhast and the client spelling Gelihast refer
 to this same NPC. Keep the existing URL key.
+
+For 10401 (Gilnid), 15928 (Herod) and 8144 (Galgann Firehammer) the
+ForeverDB.net rows carry the EverlookDB est flag. The API describes it
+as a small sample. Preserve the observed counts and withhold the percent.

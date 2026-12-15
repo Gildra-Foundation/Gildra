@@ -209,7 +209,7 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 102);
+  assert.equal(total, 105);
   const slayer = collectorSample("blackmaw-hold", "Trash mobs", 287036);
   assert.ok(slayer);
   assert.equal(collected["blackmaw-hold"]["Trash mobs/287036"].npc, 255347);
@@ -724,4 +724,16 @@ test("the legacy Gelihast key keeps the ForeverDB.net sample for NPC 6243", () =
   assert.equal(collected["blackfathom-deeps"]["Geilhast/9771"].npc, 6243);
   assert.deepEqual([sample.seen, sample.trials], [1, 31]);
   assert.equal(sample.href, "https://everlookdb.com/item/9771");
+});
+
+test("the upstream small sample flag suppresses percentages even above ten observations", () => {
+  for (const [slug, npc, id, pair] of [
+    ["the-deadmines", "Gilnid", 10401, "1 / 23"],
+    ["scarlet-monastery", "Herod", 15928, "1 / 20"],
+    ["uldaman", "Galgann Firehammer", 8144, "1 / 18"],
+  ] as const) {
+    const sample = collectorSample(slug, npc, id);
+    assert.ok(sample);
+    for (const lang of ["en", "ru"] as const) assert.equal(lootFrequency(sample, lang), pair);
+  }
 });

@@ -80,6 +80,13 @@
       "trials": 2,
       "source": "EG Link",
       "groupBuild": 70938
+    },
+    "Gilnid/10401": {
+      "npc": 1763,
+      "seen": 1,
+      "trials": 23,
+      "source": "ForeverDB.net",
+      "smallSample": true
     }
   },
   "shadowfang-keep": {
@@ -158,6 +165,13 @@
       "seen": 1,
       "trials": 24,
       "source": "ForeverDB.net"
+    },
+    "Herod/15928": {
+      "npc": 3975,
+      "seen": 1,
+      "trials": 20,
+      "source": "ForeverDB.net",
+      "smallSample": true
     }
   },
   "ruins-of-lordaeron": {
@@ -667,6 +681,13 @@
       "trials": 6,
       "source": "EG Link",
       "groupBuild": 70938
+    },
+    "Galgann Firehammer/8144": {
+      "npc": 7291,
+      "seen": 1,
+      "trials": 18,
+      "source": "ForeverDB.net",
+      "smallSample": true
     }
   },
   "zul-farrak": {
