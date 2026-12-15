@@ -137,3 +137,14 @@ The [Forever tooltip](https://nether.wowhead.com/forever/tooltip/spell/1271000?l
 identifies an instant immobilizing effect that prevents actions and deals Nature damage.
 Do not infer the damage interval from this tooltip. It differs from the
 [recorded fights](https://pullplan.net/hyjal-summit/nythus.html).
+
+## Phase abilities, 15 Dec 2026
+
+Related spells are alternatives or follow-up actions in the named event.
+The time applies to the event, not to every related cast. IDs and durations
+were checked against the Forever spell tooltips as above.
+
+[The Wild King](https://pullplan.net/hyjal-summit/the-wild-king.html)
+chooses one of Spider (1268815), Dread Raven (1268774) and Thunder Lizard
+(1268826). Each transformation takes 3 seconds and lasts 30 seconds.
+The later Wild Form is a different cast.

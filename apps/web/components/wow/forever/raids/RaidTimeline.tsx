@@ -25,7 +25,7 @@ export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const target = useDungeonLocation().split("#")[1];
   useEffect(() => {
-    if (!ref.current || !/^ability-[1-9]\d*$/.test(target)) return;
+    if (!ref.current || !/^ability-[1-9]\d*(?:-[1-9]\d*)?$/.test(target)) return;
     const event = ref.current.querySelector("#" + target);
     if (!event) return;
     ref.current.open = true;
@@ -47,6 +47,15 @@ export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
           <SpellCategory id={event.spell.id} lang={lang} />
         </>}
         <span>{event.action[lang]}</span>
+        {"related" in event && event.related?.map(skill => {
+          const id = "ability-" + (i + 1) + "-" + skill.spell.id;
+          return <span key={id} id={id} className={s.relatedCast} aria-current={target === id ? "location" : undefined}>
+            <strong>{skill.name[lang]}</strong>{lang === "ru" && <small lang="en">{skill.name.en}</small>}
+            <SpellFacts spell={skill.spell} lang={lang} />
+            <SpellCategory id={skill.spell.id} lang={lang} />
+            {skill.action[lang]}
+          </span>;
+        })}
       </span>
     </li>)}</ol>
     <a target="_blank" rel="noreferrer" href={block.href + "#timeline"}>{c.source} · PullPlan ↗</a>
