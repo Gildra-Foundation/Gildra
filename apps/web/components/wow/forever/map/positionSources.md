@@ -487,3 +487,11 @@ or 34.99/57.81 on floor 238. Script 1450204 then calls NPC 14506.
 The [Forever ritual guide](https://mobalytics.gg/wow-forever/dungeons/dire-maul-west-guide)
 and [room description](https://foreverbase.org/en/db/instance/dire-maul-west/)
 identify the same event. Only the circle is marked. The boss can join later.
+
+## Guard Fengus in Dire Maul North
+
+[Forever Dungeons](https://assets.foreverdungeons.com/fc88df8ff5ac8f89ac3d7e29/catalog.json)
+spawn 20084379 (385.594, 316.105, 11.2214) projects to 44.82/78.17
+on floor 235. [ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
+creature_movement_template 14321 waypoint 22 at 386.586, 316.939, 10.8767
+projects to 44.75/78.05. Use the sighting along the path for pull 10.
