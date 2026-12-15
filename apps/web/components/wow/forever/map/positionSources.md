@@ -495,3 +495,12 @@ spawn 20084379 (385.594, 316.105, 11.2214) projects to 44.82/78.17
 on floor 235. [ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
 creature_movement_template 14321 waypoint 22 at 386.586, 316.939, 10.8767
 projects to 44.75/78.05. Use the sighting along the path for pull 10.
+
+## Dark Iron Ambassador in Gnomeregan
+
+[Forever Dungeons](https://assets.foreverdungeons.com/fc88df8ff5ac8f89ac3d7e29/catalog.json)
+spawn 20300376 (−698.351, 559.918, −282.06) projects to 44.01/58.78
+on floor 229. [ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
+spawn 9000180 follows creature_movement_template 6228. Waypoint 11
+(−701.512, 561.003, −282.06) projects to 43.89/59.33 at the same elevation.
+Retain all 24 points, including the return along the lower levels.

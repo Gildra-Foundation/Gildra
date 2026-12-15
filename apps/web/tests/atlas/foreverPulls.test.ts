@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 252);
-    assert.deepEqual({ matched, unverified }, { matched: 340, unverified: 12 });
+    assert.deepEqual({ matched, unverified }, { matched: 341, unverified: 11 });
   }
 });
 
@@ -101,7 +101,7 @@ test("historical patrols stay on their artwork and appear under the patrol filte
       paths.add(stop.patrol);
     });
   }
-  assert.equal(paths.size, 31);
+  assert.equal(paths.size, 32);
 });
 
 import starts from "../../components/wow/forever/map/encounterStarts.json" with { type: "json" };
@@ -325,5 +325,18 @@ test("Locate Guard Fengus on his historical patrol", () => {
     const path = stop.patrol!.split(" ");
     assert.equal(path.length, 29);
     assert.equal(path[21], "44.75,78.05");
+  }
+});
+
+test("Show the Dark Iron Ambassador patrol and archived sighting", () => {
+  const slug = "gnomeregan";
+  for (const lang of ["en", "ru"] as const) {
+    const stop = pullModel(slug, dungeonGuides[slug], lang).stops[7];
+    assert.deepEqual([stop.units[0].name, stop.floor, stop.x, stop.y], ["Dark Iron Ambassador", 4, 44.01, 58.78]);
+    assert.equal(positionSource(slug, stop), "archivedPatrolMarker");
+    assert.equal(hasPositionMatch(slug, { ...stop, floor: 99 }), false);
+    const path = stop.patrol!.split(" ");
+    assert.equal(path.length, 24);
+    assert.equal(path[10], "43.89,59.33");
   }
 });
