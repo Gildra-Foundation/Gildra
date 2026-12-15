@@ -104,13 +104,17 @@ test("recorded cast timings belong to named encounters and use local icons", () 
   for (const [boss, group] of Object.entries(casts)) {
     assert.ok(names.has(boss), boss);
     assert.ok(group.fights > 0 && group.events.length > 0);
-    assert.match(group.source, /^https:\/\/foreverdb\.net\/dungeon\/\d+-[a-z-]+$/);
+    if (group.source.startsWith("https://github.com/Karrz1/ForeverCore/")) {
+      assert.equal(group.fights, 1);
+      assert.ok(group.source.endsWith("classic_instance_shapers_terrace.cpp#L25-L61"));
+      assert.ok(dungeonGuides["shapers-terrace"].bosses.some(b => b.name === boss));
+    } else assert.match(group.source, /^https:\/\/foreverdb\.net\/dungeon\/\d+-[a-z-]+$/);
     let at = 0;
     for (const event of group.events) {
       assert.ok(event.at >= at && (event.interval == null || event.interval > 0));
       at = event.at;
       assert.ok(event.en && event.ru && event.id > 0);
-      assert.ok(existsSync("public/images/wow/forever/abilities/" + event.icon), event.icon);
+      assert.ok(existsSync("public/images/wow/forever/" + (event.icon.startsWith("icons/") ? event.icon : "abilities/" + event.icon)), event.icon);
     }
   }
 });
@@ -596,7 +600,7 @@ test("client effect types stay distinct from schools, cast completion and interr
     Object.values(raidSequence).flatMap(g => g.events).flatMap(e => "spell" in e && e.spell ? [e.spell] : []),
   ];
   const matched = sources.map(rows => rows.map(s => s.id).filter(id => Object.hasOwn(spellCategories, id)));
-  assert.deepEqual(matched.map(rows => rows.length), [394, 2, 29, 4, 6]);
+  assert.deepEqual(matched.map(rows => rows.length), [394, 2, 39, 4, 6]);
   assert.deepEqual(new Set(matched.flat()), new Set(Object.keys(spellCategories).map(Number)));
   assert.deepEqual(spellCategories[1271761], [0, 15]);
   assert.deepEqual(spellCategories[3583], [4, 0]);
@@ -627,4 +631,13 @@ test("Ruins of Lordaeron loot uses the opened windows of each NPC without double
       for (const lang of ["en", "ru"] as const) assert.equal(lootFrequency(row, lang), count);
     }
   }
+});
+
+test("Terrace timings omit speculative casts, repeat intervals and the absent rare", () => {
+  assert.equal(Object.hasOwn(casts, "King Op"), false);
+  assert.deepEqual(casts["Ravasaur Hunters"].events.map(e => e.id), [1287756, 15089, 1287747]);
+  for (const [boss, id] of [["Thunderhoof", 6535], ["Titanosaur", 1294312], ["Nanaya", 1290463]] as const) {
+    assert.equal(casts[boss].events.find(e => e.id === id)?.interval, null);
+  }
+  assert.equal(casts.Cinder.events[0].interval, 25.5);
 });

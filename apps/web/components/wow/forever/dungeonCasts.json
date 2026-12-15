@@ -906,5 +906,249 @@
         "interval": 13
       }
     ]
+  },
+  "Titanosaur": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1294313,
+        "en": "Terrifying Roar",
+        "ru": "Ужасающий рев",
+        "icon": "ability_devour.jpg",
+        "at": 17,
+        "interval": 38
+      },
+      {
+        "id": 1294312,
+        "en": "Mighty Blow",
+        "ru": "Могучий удар",
+        "icon": "inv_gauntlets_05.jpg",
+        "at": 57,
+        "interval": null
+      }
+    ]
+  },
+  "Ravasaur Hunters": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1287756,
+        "en": "Fiery Talons",
+        "ru": "Огненные когти",
+        "icon": "spell_shaman_lavaburst.jpg",
+        "at": 4,
+        "interval": null
+      },
+      {
+        "id": 15089,
+        "en": "Frost Shock",
+        "ru": "Ледяной шок",
+        "icon": "icons/135849.webp",
+        "at": 12,
+        "interval": null
+      },
+      {
+        "id": 1287747,
+        "en": "Berserk",
+        "ru": "Берсерк",
+        "icon": "ability_druid_challangingroar.jpg",
+        "at": 19,
+        "interval": null
+      }
+    ]
+  },
+  "Thunderhoof": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 8078,
+        "en": "Thunderclap",
+        "ru": "Раскат грома",
+        "icon": "icons/136105.webp",
+        "at": 10,
+        "interval": null
+      },
+      {
+        "id": 6535,
+        "en": "Lightning Cloud",
+        "ru": "Грозовая туча",
+        "icon": "icons/136014.webp",
+        "at": 11,
+        "interval": null
+      },
+      {
+        "id": 1310513,
+        "en": "Chain Lightning",
+        "ru": "Цепная молния",
+        "icon": "spell_nature_chainlightning.jpg",
+        "at": 15,
+        "interval": null
+      },
+      {
+        "id": 12553,
+        "en": "Shock",
+        "ru": "Шок",
+        "icon": "icons/136115.webp",
+        "at": 17,
+        "interval": 17
+      }
+    ]
+  },
+  "Venomridge": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1310365,
+        "en": "Poison Bolt Volley",
+        "ru": "Ядовитый град",
+        "icon": "spell_nature_corrosivebreath.jpg",
+        "at": 7,
+        "interval": 18
+      },
+      {
+        "id": 3604,
+        "en": "Tendon Rip",
+        "ru": "Повреждение сухожилий",
+        "icon": "icons/132109.webp",
+        "at": 13,
+        "interval": 22
+      }
+    ]
+  },
+  "Direhorn Matriarch": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1287886,
+        "en": "Puncture",
+        "ru": "Прокол",
+        "icon": "ability_warrior_shieldbreak.jpg",
+        "at": 5,
+        "interval": null
+      },
+      {
+        "id": 1287872,
+        "en": "Tail Lash",
+        "ru": "Удар хвостом",
+        "icon": "ability_racial_tailswipe.jpg",
+        "at": 13,
+        "interval": 23
+      },
+      {
+        "id": 1287876,
+        "en": "Trihorn Charge",
+        "ru": "Рывок трирога",
+        "icon": "ability_warrior_bullrush.jpg",
+        "at": 18,
+        "interval": 29
+      }
+    ]
+  },
+  "Cinder": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1310512,
+        "en": "Conflagration",
+        "ru": "Воспламенение",
+        "icon": "spell_fire_incinerate.jpg",
+        "at": 11,
+        "interval": 25.5
+      }
+    ]
+  },
+  "Snowtalon": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1310514,
+        "en": "Howling Blast",
+        "ru": "Воющий ветер",
+        "icon": "spell_frost_glacier.jpg",
+        "at": 4,
+        "interval": null
+      },
+      {
+        "id": 1310354,
+        "en": "Frost Nova",
+        "ru": "Кольцо льда",
+        "icon": "spell_frost_frostnova.jpg",
+        "at": 8,
+        "interval": null
+      }
+    ]
+  },
+  "Bolt": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1310513,
+        "en": "Chain Lightning",
+        "ru": "Цепная молния",
+        "icon": "spell_nature_chainlightning.jpg",
+        "at": 5,
+        "interval": null
+      },
+      {
+        "id": 15588,
+        "en": "Thunderclap",
+        "ru": "Раскат грома",
+        "icon": "icons/136105.webp",
+        "at": 7,
+        "interval": 13.4
+      }
+    ]
+  },
+  "Vitrix": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1312870,
+        "en": "Poison Shock",
+        "ru": "Ядовитый шок",
+        "icon": "icons/136007.webp",
+        "at": 5,
+        "interval": null
+      },
+      {
+        "id": 1312869,
+        "en": "Leech Poison",
+        "ru": "Яд пиявки",
+        "icon": "icons/136067.webp",
+        "at": 12,
+        "interval": null
+      }
+    ]
+  },
+  "Nanaya": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1290464,
+        "en": "Sonic Screech",
+        "ru": "Ультразвуковой визг",
+        "icon": "ability_vehicle_sonicshockwave.jpg",
+        "at": 10,
+        "interval": null
+      },
+      {
+        "id": 1290463,
+        "en": "Powerful Slam",
+        "ru": "Сильный удар",
+        "icon": "spell_frost_stun.jpg",
+        "at": 52,
+        "interval": null
+      }
+    ]
   }
 }
