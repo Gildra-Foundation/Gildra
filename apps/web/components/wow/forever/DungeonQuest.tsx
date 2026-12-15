@@ -31,8 +31,12 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
     .map((value, i) => value ? value + " " + [c.gold, c.silver, c.copper][i] : "").filter(Boolean);
   return <details className={styles.quest}>
     <summary>{quest[lang]}</summary>
-    <small>{[!info.guideMin && c.level + " " + info.min, classes.join(" / "), info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : ""].filter(Boolean).join(" · ")}</small>
-    {info.guideMin && <small>{c.clientLevel} {info.min} · {c.guideLevel} {info.guideMin}</small>}
+    <small>{[
+      (info.guideMin ? c.clientLevel : c.level) + " " + info.min,
+      info.guideMin && c.guideLevel + " " + info.guideMin,
+      classes.join(" / "),
+      info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : "",
+    ].filter(Boolean).join(" · ")}</small>
     {places.map(({ place, label }, i) => <p key={i}><strong>{label}</strong> · {place[lang]}
       {place.coords && <> <GuideValue>({place.coords.map(n => n.toLocaleString(lang)).join(" / ")})</GuideValue></>}</p>)}
     {[false, true].map(choice => {
