@@ -308,3 +308,17 @@
 @media (max-width: 960px) {
   .panel[data-dungeon-map] .selectedPanel .selectedBody { max-height: none; }
 }
+.mapOptions, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-4); }
+.mapOptions { border-bottom: 1px solid var(--atlas-line); padding-bottom: var(--atlas-space-2); }
+.mapOptions details[open] { flex-basis: 100%; }
+
+.toolbar { justify-content: space-between; margin-block: var(--atlas-space-3); }
+.toolbar > div, .toolbar > div > div:has(progress) { margin-block: 0; min-width: 0; max-width: 100%; }
+.toolbar > div > div:has(progress) { flex: 1 1 19rem; }
+.toolbar > div:first-child { flex: 1 1 auto; }
+.toolbar > div:last-child { flex: 0 1 auto; }
+.toolbar > div > div:not(:has(progress)) { margin: 0; }
+@media (max-width: 520px) {
+  .toolbar > div:first-child:not(:has(progress)) > button { flex: 1 1 10rem; }
+  .toolbar > div:last-child > select { flex: 1 1 8rem; }
+}

@@ -9,7 +9,7 @@ import { navigateDungeon } from "./navigateDungeon";
 import { useRun } from "./useDungeonSave";
 import styles from "./run.module.css";
 
-export function StartRun({ slug, ru, floors }: { floors: number[]; slug: string; ru: boolean }) {
+export function StartRun({ slug, ru, floors, label }: { label?: string; floors: number[]; slug: string; ru: boolean }) {
   const [run, save] = useRun(slug);
   return <AtlasButton variant="primary" icon={<Route />} onClick={() => {
     if (run.finished) {
@@ -25,7 +25,7 @@ export function StartRun({ slug, ru, floors }: { floors: number[]; slug: string;
       map.focus({ preventScroll: true });
       map.scrollIntoView({ behavior: lessMotion() ? "instant" : "smooth" });
     }
-  }}>{run.finished ? (dungeonText(ru).runSummary) : run.started ? (dungeonText(ru).resumeRun) : (dungeonText(ru).startRun)}</AtlasButton>;
+  }}>{run.finished ? (dungeonText(ru).runSummary) : run.started ? (dungeonText(ru).resumeRun) : (label ?? dungeonText(ru).startRun)}</AtlasButton>;
 }
 
 function Elapsed({ start, end }: { start: number; end?: number }) {
@@ -39,8 +39,8 @@ function Elapsed({ start, end }: { start: number; end?: number }) {
   return <span><Timer size={15} /> {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>;
 }
 
-type Props = { groupLabel?: string; clearLabel?: string; visible: number[]; title: string; bosses: number; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
-export function RunControls({ groupLabel, clearLabel, visible, title, bosses, slug, ru, total, index, next, expanded, expand }: Props) {
+type Props = { progressAfterStart?: boolean; groupLabel?: string; clearLabel?: string; visible: number[]; title: string; bosses: number; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };
+export function RunControls({ progressAfterStart, groupLabel, clearLabel, visible, title, bosses, slug, ru, total, index, next, expanded, expand }: Props) {
   const [run, save] = useRun(slug);
   const history = historyOf(run);
   const summary = useRef<HTMLDialogElement>(null);
@@ -69,6 +69,7 @@ export function RunControls({ groupLabel, clearLabel, visible, title, bosses, sl
         <AtlasButton onClick={() => summary.current?.close()}>{dungeonText(ru).close}</AtlasButton>
       </div>
     </dialog>
+    {(!progressAfterStart || run.started || done.length > 0) && <>
     <div className={styles.track}>
       <strong aria-live="polite">{done.length === total ? (dungeonText(ru).complete) : (groupLabel ?? dungeonText(ru).pulls)} {done.length} / {total}</strong>
       {run.started && <Elapsed start={run.started} end={run.finished} />}
@@ -77,6 +78,7 @@ export function RunControls({ groupLabel, clearLabel, visible, title, bosses, sl
     <AtlasButton size="sm" disabled={index < 0} icon={<Check />} aria-pressed={marked} onClick={toggle}>
       {marked ? (dungeonText(ru).undoClear) : (clearLabel ?? dungeonText(ru).clearPull)}
     </AtlasButton>
+    </>}
     {run.started && <AtlasButton data-pull-art-control="icon" size="sm" variant="ghost" aria-label={dungeonText(ru).resetRun} title={dungeonText(ru).resetRun} onClick={() => {
       if (window.confirm(dungeonText(ru).resetConfirmation)) { save({ done: [], history: historyOf(run) }); next(visible[0] ?? 0); }
     }}><RotateCcw size={16} /></AtlasButton>}

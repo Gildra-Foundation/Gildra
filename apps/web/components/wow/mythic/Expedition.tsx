@@ -12,11 +12,15 @@ export function Expedition({
   slug,
   name,
   intel,
+  routeUrl,
+  routeLabel,
 }: {
   locale: Language;
   slug: DungeonSlug;
   name: string;
   intel: PullIntel[];
+  routeUrl: string;
+  routeLabel: string;
 }) {
   const t = translate(locale),
     copy = pullWorkspaceCopy[locale];
@@ -26,14 +30,18 @@ export function Expedition({
       <nav className={s.bar} aria-label={name}>
         <SeasonStar slug={slug} locale={locale} name={name} />
         <SeasonEntrance slug={slug} locale={locale} name={name} />
-        <a onClick={followGuideLink} href="#prepare">{t("Prepare", "Подготовка")}</a>
-        <a onClick={followGuideLink} href="#map">{t("Map", "Карта")}</a>
-        <a onClick={followGuideLink} href="#loot">{t("Loot", "Добыча")}</a>
+        <a onClick={followGuideLink} href="#prepare">
+          {t("Prepare", "Подготовка")}
+        </a>
+        <a onClick={followGuideLink} href="#map">
+          {t("Map", "Карта")}
+        </a>
+        <a onClick={followGuideLink} href="#loot">
+          {t("Loot", "Добыча")}
+        </a>
       </nav>
       <details className={s.section} id="prepare">
-        <summary>
-          {t("Level 90 · 5 players", "Уровень 90 · 5 игроков")}
-        </summary>
+        <summary>{t("Level 90 · 5 players", "Уровень 90 · 5 игроков")}</summary>
         <p>{mythicHubThemes[slug].description[locale]}</p>
         <p>
           {t(
@@ -41,6 +49,9 @@ export function Expedition({
             "Танк, лекарь и три бойца. Почините снаряжение, возьмите зелья лечения и еду, распределите прерывания и снятие эффектов.",
           )}
         </p>
+        <a href={routeUrl} target="_blank" rel="noreferrer">
+          {routeLabel}
+        </a>
         <div className={s.grid}>
           {calls.map((action) => {
             const rows = new Map(

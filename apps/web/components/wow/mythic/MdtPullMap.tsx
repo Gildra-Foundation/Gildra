@@ -264,7 +264,14 @@ export default function MdtPullMap({
   }
   return (
     <>
-      <Expedition locale={locale} slug={slug} name={name} intel={pullIntel} />
+      <Expedition
+        locale={locale}
+        slug={slug}
+        name={name}
+        intel={pullIntel}
+        routeUrl={data.route.url || routeUrl}
+        routeLabel={copy.authoredRoute}
+      />
       <section
         id="map"
         tabIndex={-1}
@@ -275,32 +282,31 @@ export default function MdtPullMap({
         data-testid="mdt-map"
         aria-label={copy.mapLabel}
       >
-        <header className={styles.header}>
-          <h3>{authored ? t.route : t.groups}</h3>
-          <a className={styles.routeLink} href={data.route.url || routeUrl} target="_blank" rel="noreferrer">
-            {copy.authoredRoute}
-          </a>
-        </header>
-        <details ref={builds} className={styles.buildDisclosure}>
-          <summary data-pull-art-control="material">
-            {tr("Class and talents", "Класс и таланты")}
-            {selectedSpec && <span>{selectedSpec.name[locale]}</span>}
-          </summary>
-          <PlayerProfilePicker
-            locale={locale}
-            themeClassName={themeClassName}
-            profile={profile}
-            onProfileChange={setProfile}
-            onRoleChange={setSelectedRole}
-          />
-          <TalentImportPanel
-            locale={locale}
-            profile={profile}
-            result={talents.result}
-            onProfileChange={setProfile}
-            onRoleChange={setSelectedRole}
-          />
-        </details>
+        <div className={styles.mapOptions}>
+          <details ref={builds} className={styles.buildDisclosure}>
+            <summary data-pull-art-control="material">
+              {tr("Class and talents", "Класс и таланты")}
+              {selectedSpec && <span>{selectedSpec.name[locale]}</span>}
+            </summary>
+            <PlayerProfilePicker
+              locale={locale}
+              themeClassName={themeClassName}
+              profile={profile}
+              onProfileChange={setProfile}
+              onRoleChange={setSelectedRole}
+            />
+            <TalentImportPanel
+              locale={locale}
+              profile={profile}
+              result={talents.result}
+              onProfileChange={setProfile}
+              onRoleChange={setSelectedRole}
+            />
+          </details>
+          {combatIntel.reviewed && (
+            <Bestiary enemies={combatIntel.reviewed.enemies} locale={locale} positions={positions} />
+          )}
+        </div>
         {!authored && (
           <p className={styles.routeStatus} data-testid="mdt-route-status">
             {t.unverified} · {copy.incompatible}
@@ -310,46 +316,46 @@ export default function MdtPullMap({
           <p role="status">{copy.empty}</p>
         ) : (
           <>
-            <div className={g.bar}>
-              <StartRun slug={id} ru={locale === "ru"} floors={pulls.map((p) => p[0].floor)} />
-              <RunControls
-                groupLabel={authored ? undefined : t.groups}
-                clearLabel={authored ? undefined : tr("Clear group", "Группа пройдена")}
-                title={name}
-                bosses={combatIntel.guide?.bosses.length ?? 0}
-                slug={id}
-                ru={locale === "ru"}
-                total={pulls.length}
-                index={visible.includes(active) ? active : -1}
-                visible={visible}
-                next={(i) => selectPull(i ?? 0, true)}
-                expanded={expanded}
-                expand={() => expand(!expanded)}
+            <div className={styles.toolbar}>
+              <div className={g.bar}>
+                <StartRun label={tr("Start run", "Начать")} slug={id} ru={locale === "ru"} floors={pulls.map((p) => p[0].floor)} />
+                <RunControls
+                  progressAfterStart
+                  groupLabel={authored ? undefined : t.groups}
+                  clearLabel={authored ? undefined : tr("Clear group", "Группа пройдена")}
+                  title={name}
+                  bosses={combatIntel.guide?.bosses.length ?? 0}
+                  slug={id}
+                  ru={locale === "ru"}
+                  total={pulls.length}
+                  index={visible.includes(active) ? active : -1}
+                  visible={visible}
+                  next={(i) => selectPull(i ?? 0, true)}
+                  expanded={expanded}
+                  expand={() => expand(!expanded)}
+                />
+              </div>
+              <RouteTools
+                root={root}
+                locale={locale}
+                zoom={zoom}
+                setZoom={setZoom}
+                active={active}
+                reveal={revealMarker}
+                authored={authored}
+                line={line}
+                toggle={() => toggleLine(!line)}
+                filter={filter}
+                filters={layers.map((x, i) => x + " · " + groups[i].length)}
+                choose={(i) => {
+                  setFilter(i);
+                  if (groups[i].length && !groups[i].includes(active)) {
+                    selectPull(groups[i][0], true, i);
+                  }
+                }}
               />
             </div>
-            <RouteTools
-              root={root}
-              locale={locale}
-              zoom={zoom}
-              setZoom={setZoom}
-              active={active}
-              reveal={revealMarker}
-              authored={authored}
-              line={line}
-              toggle={() => toggleLine(!line)}
-              filter={filter}
-              filters={layers.map((x, i) => x + " · " + groups[i].length)}
-              choose={(i) => {
-                setFilter(i);
-                if (groups[i].length && !groups[i].includes(active)) {
-                  selectPull(groups[i][0], true, i);
-                }
-              }}
-            />
             {!visible.length && <p role="status">{tr("No matching markers", "Нет подходящих меток")}</p>}
-            {combatIntel.reviewed && (
-              <Bestiary enemies={combatIntel.reviewed.enemies} locale={locale} positions={positions} />
-            )}
             <nav className={styles.pullNav} aria-label={authored ? t.poolList : t.groupList}>
               <ol
                 ref={attachPullStrip}

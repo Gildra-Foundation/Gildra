@@ -164,3 +164,5 @@
 .matches a { display: flex; justify-content: space-between; align-items: center; gap: var(--atlas-space-2); padding: var(--atlas-space-2); overflow-wrap: anywhere; border-bottom: 1px solid var(--atlas-line); }
 .matches a:hover, .matches a:focus-visible { background: var(--atlas-surface-raised); }
 .matches small { color: var(--atlas-text-muted); text-align: end; }
+.showPath { display: inline-flex; gap: var(--atlas-space-1); align-items: center; min-height: 40px; cursor: pointer; }
+.bar .showPath input { width: 16px; height: 16px; flex: none; accent-color: var(--atlas-accent); }
