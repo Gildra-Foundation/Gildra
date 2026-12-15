@@ -1651,8 +1651,8 @@
       {
         "encounter": 6,
         "floor": 1,
-        "x": 16.41,
-        "y": 69.41
+        "x": 16.25,
+        "y": 70.31
       },
       {
         "encounter": 1,
@@ -1664,22 +1664,20 @@
       {
         "encounter": 8,
         "floor": 1,
-        "x": 12.19,
-        "y": 16.89
+        "x": 11.66,
+        "y": 16.46
       },
       {
         "encounter": 2,
         "floor": 1,
-        "x": 63.96,
-        "y": 38.07,
-        "routeAnchor": true
+        "x": 45.3,
+        "y": 36.47
       },
       {
         "encounter": 10,
         "floor": 1,
-        "x": 52.83,
-        "y": 31.19,
-        "routeAnchor": true
+        "x": 53.76,
+        "y": 22.08
       },
       {
         "encounter": 4,
@@ -1690,8 +1688,8 @@
       {
         "encounter": 9,
         "floor": 1,
-        "x": 46,
-        "y": 58
+        "x": 44.17,
+        "y": 71.32
       },
       {
         "encounter": 3,

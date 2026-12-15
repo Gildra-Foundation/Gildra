@@ -31,9 +31,17 @@ export function encounterStart(slug: string, stop: Stop) {
   return { event: "encounter" in point, nearby: near.length, total: point.samples.length };
 }
 
+// Map 3001, client 71139. Keep summon controls separate from creature sightings.
+const terracePanels = new Set(["1:16.25:70.31:Cinder", "1:11.66:16.46:Snowtalon", "1:53.76:22.08:Vitrix", "1:44.17:71.32:Bolt"]);
+const terraceSightings = new Set(["1:43.38:36.07:Ravasaur Stalker", "1:45.3:36.47:Ravasaur Hunters"]);
+
 // A moved pin or a different lead NPC needs a new check.
 export function positionSource(slug: string, stop: Stop) {
   const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
+  if (slug === "shapers-terrace") {
+    if (terracePanels.has(key)) return "summonPanelMarker";
+    if (terraceSightings.has(key)) return "sightingMarker";
+  }
   if (encounterStart(slug, stop)) return "encounterMarker";
   const patrol = patrolSighting(slug, stop);
   if (patrol && patrol.x === stop.x && patrol.y === stop.y) return "roamingMarker";
