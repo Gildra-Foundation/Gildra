@@ -62,8 +62,8 @@ test("route position matches are language-independent and cannot follow a moved 
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
       }
     }
-    assert.equal(logged, 250);
-    assert.deepEqual({ matched, unverified }, { matched: 335, unverified: 17 });
+    assert.equal(logged, 251);
+    assert.deepEqual({ matched, unverified }, { matched: 336, unverified: 16 });
   }
 });
 
@@ -272,5 +272,15 @@ test("Krol’dok shows the approach sighting separately from Grox without renumb
     assert.equal(positionSource(slug, riders), "loggedMarker");
     assert.match(riders.notes.join(" "), lang === "en" ? /approximate/ : /примерная/);
     assert.deepEqual([grox.units[0].name, grox.x, grox.y], ["Slavecrusher Grox", 29.25, 71.45]);
+  }
+});
+
+test("sunken-temple keeps the logged combat marker between its original neighbors", () => {
+  const slug = "sunken-temple";
+  for (const lang of ["en", "ru"] as const) {
+    const stops = pullModel(slug, dungeonGuides[slug], lang).stops.slice(6, 9);
+    assert.deepEqual(stops.map(s => s.units[0].name), ["Morphaz", "Hazzas", "Shade of Eranikus"]);
+    assert.deepEqual([stops[1].floor, stops[1].x, stops[1].y], [2, 48.78, 86.06]);
+    assert.equal(positionSource(slug, stops[1]), "loggedMarker");
   }
 });

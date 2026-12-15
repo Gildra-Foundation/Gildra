@@ -31,6 +31,10 @@ For map 229 use the [archived Classic creature table](https://github.com/cmangos
 
 Invokers 2290256 and 2290254 are below Vosh'gajin. The two elevated approaches use [Bloodaxe Veterans](https://azeroth.wiki/forever/creatures/bloodaxe-veteran) 2290329 and 2290320 at elevations 70.94 and 77.83. Those packs and Gizrul's arrival remain approximate.
 
+## Sunken Temple
+
+Use the build 71139 combat observation for Hazzas in the Chamber of the Dreamer. The [route addon](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua#L1368) places encounter 3585 at 49.32, 88.73 on UI map 220, within 2.80% of the map height. The marker indicates combat in the shared room with Morphaz. Neither order nor spawn point is guaranteed.
+
 ## Shadowfang Keep
 
 The guide's floors 3, 6 and 7 correspond to UI maps 316 (Wall Walk), 313 (Lower Observatory) and 315 (upper chamber). See the [floor bounds](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/Floors.lua). Projecting the existing guide markers onto these floors gives the following archival matches, all within 0.1% of floor height. The numbers refer to a spawn reference only, including for mobile enemies.
@@ -189,6 +193,7 @@ The table lists the build suffix and world coordinates alongside the projected p
 | sunken-temple | 2:76.05:36.98:Jammal'an the Prophet | 5710 | 71037 | 109 | -426.88 | -87.57 | 76.3 | 37.06 |
 | sunken-temple | 2:77.22:41.82:Atal'ai Deathwalker | 5271 | 71139 | 109 | -449.94 | -97.2 | 77.69 | 42.04 |
 | sunken-temple | 2:46.11:84.43:Morphaz | 5719 | 71139 | 109 | -648.9 | 108.93 | 48.03 | 84.97 |
+| sunken-temple | 2:48.78:86.06:Hazzas | 5722 | 71139 | 109 | -653.93 | 103.74 | 48.78 | 86.06 |
 | sunken-temple | 2:68.56:87.43:Shade of Eranikus | 5709 | 71139 | 109 | -659.3 | -31.72 | 68.27 | 87.22 |
 | blackrock-depths | 1:44.2:69.56:Bloodhound | 8921 | 71309 | 230 | 508.47 | -102.25 | 44.39 | 72.3 |
 | blackrock-depths | 1:46.3:86.24:Bloodhound | 8921 | 71139 | 230 | 399.44 | -118.5 | 45.54 | 83.92 |
