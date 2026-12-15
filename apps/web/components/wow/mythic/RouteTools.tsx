@@ -117,9 +117,10 @@ export function RouteTools({
         <RotateCcw size={16} />
       </AtlasButton>
       {authored && (
-        <AtlasButton size="sm" aria-pressed={line} onClick={toggle}>
+        <label className={s.showPath}>
+          <input type="checkbox" checked={line} onChange={toggle} />
           {t("Path", "Путь")}
-        </AtlasButton>
+        </label>
       )}
       <select aria-label={t("Map markers", "Метки карты")} value={filter} onChange={(e) => choose(+e.target.value)}>
         {filters.map((v, i) => (

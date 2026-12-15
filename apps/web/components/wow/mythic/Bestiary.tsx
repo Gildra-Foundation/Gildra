@@ -28,14 +28,14 @@ export function Bestiary({
   return (
     <details id="enemy-search" className={s.finder}>
       <summary>
-        <Search size={16} aria-hidden /> {t("Enemy or spell", "Противник или способность")}
+        <Search size={16} aria-hidden /> {t("Search", "Поиск")}
       </summary>
       <div className={s.bar}>
         <input
           type="search"
           value={query}
           aria-label={t("Search enemies", "Поиск противников")}
-          placeholder={t("Name", "Название")}
+          placeholder={t("Enemy or spell", "Противник или способность")}
           onChange={(e) => search(e.target.value)}
         />
         <select aria-label={copy.actions} value={action} onChange={(e) => filter(e.target.value)}>
