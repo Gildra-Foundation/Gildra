@@ -663,3 +663,14 @@ test("formerly unnamed Forever drops keep dungeon-specific sources in the index 
   assert.deepEqual(sources("city-of-dalaran", 15934), ["Fallen Mage"]);
   assert.deepEqual(sources("shadowfang-keep", 14171), [""]);
 });
+
+test("standalone sightings stay scoped to the individual dropper and never imply a rate", async () => {
+  const { dropSightings } = await import("../../components/wow/forever/dropSightings.ts");
+  const counts = Object.entries(equipment).flatMap(([slug, rows]) =>
+    rows.map(row => dropSightings(slug, row.boss, row.id)).filter(Boolean));
+  assert.equal(counts.length, 11);
+  assert.equal(dropSightings("ragefire-chasm", "Ragefire Trogg", 14722), undefined);
+  assert.equal(dropSightings("shadowfang-keep", "Baron Silverlaine", 3212), undefined);
+  assert.equal(dropSightings("city-of-dalaran", "Seeking Remnant", 9841), 6);
+  assert.equal(dropSightings("shadowfang-keep", "Wolf Master Nandos", 3212), 4);
+});

@@ -64,3 +64,11 @@ also names Ragefire Trogg (11318) for 14722 in ForeverDB_Helper/Data/Dungeons.lu
 under instance 389. Retain the separate source without borrowing the warlock count.
 The 3205 entry for Skeletal Miner belongs to map 36. The 14171 rate in the same
 release belongs to Captain Greenskin in map 36, so Shadowfang Keep still has no source.
+
+The same export records Defias Strip Miner (4416, item 3184), Aku'mai Snapjaw
+(4825, 1454), Twilight Loreseeker (4812, 14182) and Mechano-Flamewalker (6226,
+5214). For Wolf Master Nandos (3927), use ForeverDB/Data/Loot.lua in release
+0.91.0. The entry 3212:0:f:2::4 indicates four sightings with no kill count.
+Never combine these sightings with another feed's denominator or interpret the
+unknown percentage as zero. Verog (3395) and Tunnel Rat Digger (1175) lack a
+matching instance record in the reviewed archives, so omit their counts.
