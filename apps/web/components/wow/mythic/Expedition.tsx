@@ -1,3 +1,4 @@
+import { followGuideLink } from "./guideLink";
 import { SeasonEntrance, SeasonStar } from "./SeasonEntrance";
 import { translate, type Language } from "./guideCopy";
 import type { DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
@@ -25,9 +26,9 @@ export function Expedition({
       <nav className={s.bar} aria-label={name}>
         <SeasonStar slug={slug} locale={locale} name={name} />
         <SeasonEntrance slug={slug} locale={locale} name={name} />
-        <a href="#prepare">{t("Prepare", "Подготовка")}</a>
-        <a href="#map">{t("Map", "Карта")}</a>
-        <a href="#loot">{t("Loot", "Добыча")}</a>
+        <a onClick={followGuideLink} href="#prepare">{t("Prepare", "Подготовка")}</a>
+        <a onClick={followGuideLink} href="#map">{t("Map", "Карта")}</a>
+        <a onClick={followGuideLink} href="#loot">{t("Loot", "Добыча")}</a>
       </nav>
       <details className={s.section} id="prepare">
         <summary>
@@ -53,7 +54,7 @@ export function Expedition({
                   <strong>{copy.action[action]}</strong>
                   {Array.from(rows, ([name, i]) => (
                     <p key={name}>
-                      <a href={"#pull-" + (i + 1)}>
+                      <a onClick={followGuideLink} href={"#pull-" + (i + 1)}>
                         #{i + 1} · {name}
                       </a>
                     </p>

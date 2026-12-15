@@ -1,3 +1,4 @@
+import { followGuideLink } from "./guideLink";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import type { ReviewedEnemy } from "@/lib/data/wow/mythicCombat.types";
@@ -53,10 +54,8 @@ export function Bestiary({
             key={e.npcId}
             href={"#npc-" + e.npcId}
             onClick={(event) => {
-              if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-              event.currentTarget.closest("details")?.removeAttribute("open");
-              if (location.hash === event.currentTarget.hash)
-                document.getElementById(location.hash.slice(1))?.scrollIntoView();
+              followGuideLink(event);
+              if (event.defaultPrevented) event.currentTarget.closest("details")?.removeAttribute("open");
             }}
           >
             <span>{e.name[locale]}</span>

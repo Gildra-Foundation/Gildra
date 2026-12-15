@@ -106,7 +106,7 @@ export default function MdtPullMap({
   useEffect(() => {
     if (!expanded) return;
     function leaveMap() {
-      if (!location.hash.startsWith("#pull-")) expand(false);
+      if (!/^#(pull|npc)-/.test(location.hash)) expand(false);
     }
     window.addEventListener("hashchange", leaveMap);
     const previous = document.activeElement;
@@ -224,7 +224,8 @@ export default function MdtPullMap({
       restore();
     });
     const back = () => {
-      if (!location.hash) {
+      if (location.hash) restore();
+      else {
         setOutside(null);
         setFilter(0);
         setSelected(0);
