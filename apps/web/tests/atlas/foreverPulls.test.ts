@@ -376,3 +376,13 @@ test("Gnomeregan pull 7 follows patrol 9000398 near the build 70938 combat obser
     assert.equal(path[1], "46.28,53.97");
   }
 });
+
+test("each Gnomeregan alarm note links to just one pull on its own floor", () => {
+  for (const lang of ["en", "ru"] as const) {
+    const { stops } = pullModel("gnomeregan", dungeonGuides.gnomeregan, lang);
+    const alarms = stops.filter(s => s.units[0].name === "Mobile Alert System");
+    assert.deepEqual(alarms.map(s => s.floor), [2, 3, 4]);
+    assert.deepEqual(alarms.map(s => stops.findIndex(row => row.notes.includes(s.notes[0])) + 1), [3, 6, 7]);
+    assert.ok(alarms.every(s => s.notes.length === 1 && s.notes[0].includes(lang === "ru" ? "робот" : "bot")));
+  }
+});
