@@ -1,17 +1,17 @@
 export const previewCopy = {
   ru: {
     title: "Подготовка по описаниям способностей",
-    warning: "Встреча за закрытой дверью. В клиенте есть описания заклинаний, но их применение в бою, фазы и время пока не подтверждены.",
+    warning: "В клиенте есть описания заклинаний. Применение в бою, фазы и таймеры пока не подтверждены.",
     warden: "В клиенте эти заклинания относятся к Стражу. Связь с Соней предполагается по данным рейда.",
-    short: "Предварительно · по данным клиента",
+    short: "За вратами · предварительно по данным клиента",
     list: "Способности из клиента",
     sources: "Источники",
   },
   en: {
     title: "Preparing from spell descriptions",
-    warning: "This encounter is behind the sealed door. Spell descriptions are available, but actual casts, phases and timing remain unverified.",
+    warning: "Spell descriptions are available, but actual casts, phases and timing remain unverified.",
     warden: "The client refers to the Warden. The association with Sonya is tentative.",
-    short: "Preview · client data",
+    short: "Behind the gate · client preview",
     list: "Client spells",
     sources: "Sources",
   },

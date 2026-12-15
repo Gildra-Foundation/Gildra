@@ -1,5 +1,6 @@
 "use client";
 
+import { accessCopy } from "./accessCopy";
 import { RaidPreview } from "./RaidPreview";
 import { RaidChanges } from "./RaidChanges";
 import { Supplies } from "../Supplies";
@@ -37,6 +38,10 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   const ru = lang === "ru";
   const roster = raidEncounters[slug];
   const number = (i: number) => stops[slug].findIndex(([id]) => id === i) + 1 || i + 1;
+  const encounterLabel = (key: string) => {
+    const title = ru ? tactics[key].ru : key;
+    return slug === "barrow-deeps" && !tactics[key].notes ? title + " · " + accessCopy[lang].gated : title;
+  };
   const order = roster.map((key,i) => ({key,i})).sort((a,b) => number(a.i) - number(b.i));
   const search = useDungeonLocation().split("#")[0];
   const params = new URLSearchParams(search);
@@ -65,11 +70,11 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
         {roster.length > 1 && <>
         <div className={s.mobileChoice}>
           <ForeverSelect id="raid-encounter" label={c.choose} value={String(index)} onChange={event => select(Number(event.target.value))}
-            options={order.map(({key, i}) => ({ value: String(i), label: number(i) + " · " + (ru ? tactics[key].ru : key) }))} />
+            options={order.map(({key, i}) => ({ value: String(i), label: number(i) + " · " + encounterLabel(key) }))} />
         </div>
         <div className={s.strip} role="group" aria-label={c.choose}>
           {order.map(({key, i}) => <button type="button" key={key} data-raid-index={i} aria-pressed={i === index} aria-controls="raid-boss" onClick={() => select(i)}>
-            <b>{number(i)}</b><span>{ru ? tactics[key].ru : key}</span>
+            <b>{number(i)}</b><span>{encounterLabel(key)}</span>
           </button>)}
         </div>
         </>}
@@ -101,6 +106,9 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
                 <Supplies lang={lang} level={60} boss={boss} />
               </> :
                 <>
+                  {slug === "barrow-deeps" && <p><strong>{accessCopy[lang].gated}</strong> · {ru
+                    ? "Проход закрыт до открытия врат брошью Стражей."
+                    : "Access is locked until the raid opens the gate with the Brooch of the Wardens."}</p>}
                   <p>{c.unknown}</p>
                   <RaidPreview boss={boss} lang={lang} name={ru ? name : boss} />
                 </>}

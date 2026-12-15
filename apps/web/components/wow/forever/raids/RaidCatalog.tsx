@@ -1,4 +1,5 @@
 import previews from "./spellPreview.json";
+import { accessCopy } from "./accessCopy";
 import { previewCopy } from "./previewCopy";
 import records from "./combatLog.json";
 import { packs } from "./packs";
@@ -80,7 +81,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
           href: url + "#preview-" + skill.id,
         });
       }
-      return { result: { name, note: title, href, icon, encounter: encounterId, npc: npcId ?? undefined }, drops, skills };
+      return { result: { name, note: preview ? title + " · " + accessCopy[lang].gated : title, href, icon, encounter: encounterId, npc: npcId ?? undefined }, drops, skills };
     });
     return { title, id: raid.id, roster, entry, enemies, observations };
   }));

@@ -3,6 +3,7 @@ import { GuideValue } from "./shared/GuideValue";
 import { countsOnly, lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
 import { currentLootSource, groupedSources, matchesDropBoss, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
+import { accessCopy } from "./raids/accessCopy";
 import { dropSightings } from "./dropSightings";
 import { foreverHotfixes } from "./raids/raidChangesCopy";
 import { selectedGear, matchesGear } from "./raids/gearFilter";
@@ -80,6 +81,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
+    {slug === "barrow-deeps" && <p>{accessCopy[lang].sealedLoot}</p>}
     {raid && <p className={styles.alias}>
       <a href={foreverHotfixes} target="_blank" rel="noreferrer">
         {dungeonText(ru).raidChanges} ↗
