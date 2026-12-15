@@ -258,7 +258,7 @@
     {
       "boss": "Bandalar",
       "npcId": 249790,
-      "encounterId": null,
+      "encounterId": 3337,
       "items": [
         {
           "id": 18202,
@@ -341,7 +341,7 @@
     {
       "boss": "Ancient of Decay",
       "npcId": 250076,
-      "encounterId": null,
+      "encounterId": 3344,
       "items": [
         {
           "id": 278216,
@@ -590,7 +590,7 @@
     {
       "boss": "Old Gloomlurker",
       "npcId": 250070,
-      "encounterId": null,
+      "encounterId": 3338,
       "items": [
         {
           "id": 278226,
@@ -752,7 +752,7 @@
     {
       "boss": "Kathris the Haunted",
       "npcId": 250077,
-      "encounterId": null,
+      "encounterId": 3346,
       "items": [
         {
           "id": 278229,
@@ -791,7 +791,7 @@
     {
       "boss": "Anara Chillwind",
       "npcId": 249787,
-      "encounterId": null,
+      "encounterId": 3341,
       "items": [
         {
           "id": 278221,
@@ -945,7 +945,7 @@
     {
       "boss": "Tracker Stillwind",
       "npcId": 250074,
-      "encounterId": null,
+      "encounterId": 3343,
       "items": [
         {
           "id": 278224,
@@ -1082,7 +1082,7 @@
     {
       "boss": "The Wild King",
       "npcId": 250079,
-      "encounterId": null,
+      "encounterId": 3349,
       "items": [
         {
           "id": 278427,
