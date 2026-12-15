@@ -831,20 +831,40 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
           {
             "name": "Alcaz Chaplains",
             "response": {
-              "en": "Start with full healer mana; control the two chaplains. Avoid chained prisoners.",
-              "ru": "Перед пулом восстановите ману лекаря; контролируйте двух капелланов. Не трогайте прикованных пленников."
-            }
-          },
-          {
-            "name": "Fire damage",
-            "response": {
-              "en": "Keep the party healthy through the fire damage.",
-              "ru": "Поддерживайте здоровье группы под огненным уроном."
+              "en": "Mark the two chaplains. Control one outside area damage and interrupt the other’s heals. Kill both before focusing Katerina.",
+              "ru": "Отметьте обоих капелланов. Одного держите в контроле вне зоны массовых атак, второму прерывайте лечение. Убейте обоих до переключения на Катерину."
             },
             "roles": [
+              "tank",
+              "dps"
+            ]
+          },
+          {
+            "name": "Grievous Garrote",
+            "nameRu": "Жестокая гаррота",
+            "icon": "/images/wow/forever/abilities/ability_rogue_bloodsplatter.jpg",
+            "response": {
+              "en": "Heal the bleeding player above 90% immediately. A small heal that leaves them below the threshold will not stop the next tick. Use a potion if the healer is busy.",
+              "ru": "Сразу поднимите здоровье цели выше 90%. Пока здоровье ниже порога, кровотечение продолжится. Если лекарь занят, выпейте зелье здоровья."
+            },
+            "roles": [
+              "healer",
+              "dps",
+              "tank"
+            ]
+          },
+          {
+            "name": "Deadly Poison",
+            "nameRu": "Смертельный яд",
+            "icon": "/images/wow/forever/icons/136067.webp",
+            "response": {
+              "en": "Cure the poison on the tank. If the healer is treating a bleed, have another player remove it or use a defensive.",
+              "ru": "Снимите яд с танка. Пока лекарь останавливает кровотечение, поручите снятие яда другому игроку или используйте защитную способность."
+            },
+            "roles": [
+              "tank",
               "healer"
-            ],
-            "audience": { "en": "Healer", "ru": "Лекарь" }
+            ]
           }
         ]
       },
@@ -875,6 +895,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       }
     ],
     "sources": [
+      [
+        "Method — Alcaz Prison",
+        "https://www.method.gg/wow-forever/dungeons/alcaz-prison"
+      ],
       [
         "ConquestCapped — Alcaz Prison",
         "https://conquestcapped.com/guides/wow-forever/wow-forever-alcaz-prison-guide/"

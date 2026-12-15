@@ -328,7 +328,7 @@ test("successful casts stay with the logged NPC, variant and build", () => {
     }
   }
   assert.equal(recorded, 762);
-  assert.equal(total, 1106);
+  assert.equal(total, 1107);
   const variants = intel["Twilight Commander Zarmok"][0].skills.filter(s => s.name.en === "Rending Whirl");
   assert.deepEqual(variants.map(s => s.id), [1280011, 1296130]);
   assert.deepEqual(intel.Plunder[0].skills.find(s => s.id === 22911)?.recorded, { build: "1.60.1.71139", count: 6 });
