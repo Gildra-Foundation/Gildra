@@ -266,8 +266,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
   "city-of-dalaran": {
     "preparation": [
       {
-        "en": "Complete the attunement before entering. Alliance: An Alarming Request from Emissary Jacques in Southshore. Horde: Key to the City and Prison Break-In from Magus Wordeen Voidglare in Tarren Mill.",
-        "ru": "Перед входом выполните цепочку допуска. Альянс: «Тревожная просьба» у эмиссара Жака в Южнобережье. Орда: «Ключ от города» и «Проникновение в тюрьму» у мага Вордина Пустовзора в Мельнице Таррен."
+        "en": "If your group needs a sewer key, Alliance players can start An Alarming Request in Southshore. Horde players start Key to the City in Tarren Mill. Prison Break-In is optional.",
+        "ru": "Если у группы нет ключа, за Альянс возьмите «Тревожную просьбу» у эмиссара Жака в Южнобережье. За Орду начните с задания «Ключ от города» в Мельнице Таррен. «Проникновение в тюрьму» можно пропустить."
       },
       {
         "en": "To summon Lyn, take the Black Tome upstairs in Arugal’s room in Shadowfang Keep. Use Ambermill’s Leyline Focus in the town hall to make the Tome of Dalaran. In Dalaran, pass Atrexis and enter the side chamber before the ramp to the streets; use the tome at its summoning circle.",
