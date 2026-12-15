@@ -64,7 +64,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 256);
-    assert.deepEqual({ matched, unverified }, { matched: 347, unverified: 5 });
+    assert.deepEqual({ matched, unverified }, { matched: 348, unverified: 4 });
   }
 });
 
@@ -98,11 +98,19 @@ test("historical patrols stay on their artwork and appear under the patrol filte
       assert.ok(flag(stop).patrol && flag(ru[i]).patrol);
       const points = stop.patrol.split(" ").map(p => p.split(",").map(Number));
       assert.ok(points.every(p => p.length === 2 && p.every(v => v >= 0 && v <= 100)));
-      assert.ok(points.some(([x, y]) => Math.hypot((stop.x - x) * 1.5, stop.y - y) <= 3));
+      // Patrols are continuous between consecutive waypoints. Measure the
+      // nearest point on each bounded segment, in units of map height.
+      assert.ok(points.some(([x, y], j) => {
+        const [u, v] = points[j + 1] ?? [x, y];
+        const dx = (u - x) * 1.5, dy = v - y;
+        const a = (stop.x - x) * 1.5, b = stop.y - y;
+        const t = Math.max(0, Math.min(1, (a * dx + b * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(a - t * dx, b - t * dy) <= 3;
+      }));
       paths.add(stop.patrol);
     });
   }
-  assert.equal(paths.size, 37);
+  assert.equal(paths.size, 38);
 });
 
 import starts from "../../components/wow/forever/map/encounterStarts.json" with { type: "json" };
@@ -158,7 +166,8 @@ test("split encounters keep every observation but only corroborated patrol sight
           assert.equal(positionSource(slug, stop), "roamingMarker");
           assert.ok(Math.hypot((stop.x - ref.x) * 1.5, stop.y - ref.y) <= 3);
           assert.ok(point.samples.some(([, x, y]) => x === stop.x && y === stop.y));
-          assert.ok(point.samples.some(([, x, y]) => Math.hypot((stop.x - x) * 1.5, stop.y - y) > 3));
+          if (name === "Illyanna Ravenoak") assert.equal(point.samples.length, 1);
+          else assert.ok(point.samples.some(([, x, y]) => Math.hypot((stop.x - x) * 1.5, stop.y - y) > 3));
         } else assert.equal(positionSource(slug, stop), slug === "blackmaw-hold" ? "routeMarker" : "approximateMarker");
       }
     }
@@ -425,7 +434,9 @@ test("conflicting archive pins stay separate from route confidence and fight sta
     assert.deepEqual(stops.filter(s => archiveComparison(slug, s)), [stop]);
     assert.deepEqual(archiveComparison(slug, stop)?.[1], ["Forever Dungeons · 70450", x, y]);
     assert.equal(openingSamples(slug, stop)?.length ?? 0, count);
-    assert.equal(hasPositionMatch(slug, stop), false);
+    assert.equal(hasPositionMatch(slug, stop), slug === "dire-maul");
+    for (const [, ax, ay] of archiveComparison(slug, stop)!)
+      assert.equal(hasPositionMatch(slug, { ...stop, x: ax, y: ay }), false);
     assert.equal(archiveComparison(slug, { ...stop, floor: stop.floor + 1 }), undefined);
   }
 });
@@ -439,6 +450,19 @@ test("Match Dreamscythe to the logged engagement near its historical patrol", ()
     const path = stop.patrol!.split(" ");
     assert.equal(path.length, 12);
     assert.deepEqual(path.slice(1, 3), ["54.38,52.28", "56,48.13"]);
+    assert.ok(openingSamples(slug, stop)?.some(([build, x, y]) => build === 71139 && x === stop.x && y === stop.y));
+  }
+});
+
+test("Match Illyanna Ravenoak to the logged engagement near its historical patrol", () => {
+  const slug = "dire-maul";
+  for (const lang of ["en", "ru"] as const) {
+    const stop = pullModel(slug, dungeonGuides[slug], lang).stops[15];
+    assert.equal(positionSource(slug, stop), "roamingMarker");
+    assert.deepEqual([stop.units[0].name, stop.x, stop.y], ["Illyanna Ravenoak", 30.95, 83.41]);
+    const path = stop.patrol!.split(" ");
+    assert.equal(path.length, 16);
+    assert.deepEqual(path.slice(6, 8), ["27.12,80.98", "32.68,80.93"]);
     assert.ok(openingSamples(slug, stop)?.some(([build, x, y]) => build === 71139 && x === stop.x && y === stop.y));
   }
 });
