@@ -18,16 +18,9 @@
 .results a > svg, .portraits svg { width: 44px; flex: none; color: var(--atlas-text-muted); }
 .results small { display: block; color: var(--atlas-text-muted); font-weight: 400; }
 .results button { margin-inline-end: var(--atlas-space-2); }
-.door { flex-direction: column; gap: var(--atlas-space-2); }
-.door .shortcuts {
-  display: flex; flex: none; justify-content: space-evenly; flex-wrap: wrap;
-  background: color-mix(in srgb, var(--atlas-bg) 76%, transparent); border-radius: var(--atlas-radius);
-}
-.shortcuts a { display: inline-flex; gap: var(--atlas-space-1); align-items: center; justify-content: center; flex: 1; min-height: 44px; padding-inline: var(--atlas-space-1); color: var(--atlas-text); font-size: var(--atlas-text-meta); font-weight: 600; }
-.shortcuts svg { width: 16px; height: 16px; color: var(--atlas-accent-strong); }
 .choices, .portraits { display: flex; gap: var(--atlas-space-2); flex-wrap: wrap; }
 .choices { margin-bottom: var(--atlas-space-5); }
-.choices button[aria-pressed=true], .catalog :is(.results,.shortcuts,.portraits) a:is(:hover,:focus-visible) {
+.choices button[aria-pressed=true], .catalog :is(.results,.portraits) a:is(:hover,:focus-visible) {
   background: var(--atlas-accent-wash-strong); color: var(--atlas-accent-strong); border-color: var(--atlas-accent);
 }
 .prepare { display: grid; gap: var(--atlas-space-6); grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
@@ -50,7 +43,7 @@
   .portraits a { flex-direction: column; text-align: center; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .catalog :is(.shortcuts,.results,.portraits) a {
+  :global(html:not([data-motion="reduced"])) .catalog :is(.results,.portraits) a {
     transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast);
   }
 }
