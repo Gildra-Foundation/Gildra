@@ -137,3 +137,11 @@ test("Forever reward menus list every option without guaranteeing the first item
     assert.ok(quest.items.every(item => item.choice && item.qty === 1));
   }
 });
+
+test("Forever quest payouts keep exact copper amounts including partial silver", () => {
+  const amounts = Object.values(questFacts).filter(q => q.copper !== null);
+  assert.equal(amounts.length, 47);
+  assert.equal(questFacts["the-lost-tablets-of-will"].copper, 13000);
+  assert.equal(questFacts["a-wee-bit-o-necromancy"].copper, 23144);
+  assert.equal(questFacts["panic-at-the-digsite"].copper, 9000);
+});

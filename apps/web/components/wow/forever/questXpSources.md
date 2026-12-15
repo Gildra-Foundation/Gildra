@@ -27,3 +27,10 @@ provides the ordered choices and quantities for quests 1139, 7488, 92066,
 95924 and 95925. In each case take one item. The first entry is not
 guaranteed. English names match the NorgannonDB item IDs. Russian names
 for the ten additions are editorial translations.
+
+## Coins
+
+Use rewards.money in copper from the same 71346 snapshot, without
+converting experience to currency. For ten of the twenty additions
+[recorded turn-ins](https://github.com/JIVESCORP/eg-link-output-wowf/blob/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/DATASETS.md#turn_ins)
+independently include the exact amount. The other ten are cache values.
