@@ -889,6 +889,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "The Questioner",
+        "preparation": [{
+          "en": "For The Man in the Iron Chains, leave the Questioner alive until you defeat Blazeroar and accept the quest. Return for the key. Clear the side groups separately before pulling the boss.",
+          "ru": "Для задания «Человек в железных цепях» оставьте Дознавателя в живых. Победите Огнерыка, возьмите задание и вернитесь за ключом. До боя с Дознавателем выведите боковые группы по одной."
+        }],
         "mechanics": [
           {"name": "Rend", "icon": "/images/wow/forever/abilities/ability_gouge.jpg", "response": {"en": "Keep the tank healed through the bleed.", "ru": "Лечите танка, пока действует кровотечение."}},
           {"name": "Drain Life", "icon": "/images/wow/forever/abilities/spell_shadow_lifedrain02.jpg", "response": {"en": "Interrupt the channel or dispel it.", "ru": "Прервите вытягивание жизни или снимите эффект."}}
