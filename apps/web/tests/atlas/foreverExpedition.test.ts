@@ -105,9 +105,11 @@ test("recorded cast timings belong to named encounters and use local icons", () 
     assert.ok(names.has(boss), boss);
     assert.ok(group.fights > 0 && group.events.length > 0);
     if (group.source.startsWith("https://github.com/Karrz1/ForeverCore/")) {
-      assert.equal(group.fights, 1);
-      assert.ok(group.source.endsWith("classic_instance_shapers_terrace.cpp#L25-L61"));
-      assert.ok(dungeonGuides["shapers-terrace"].bosses.some(b => b.name === boss));
+      const blackmaw = group.source.includes("/blackmaw_hold/");
+      assert.equal(group.fights, boss === "Impaan the Imprisoner" ? 2 : 1);
+      if (blackmaw) assert.match(group.source, /classic_instance_blackmaw_hold\.cpp#L\d+-L\d+$/);
+      else assert.ok(group.source.endsWith("classic_instance_shapers_terrace.cpp#L25-L61"));
+      assert.ok(dungeonGuides[blackmaw ? "blackmaw-hold" : "shapers-terrace"].bosses.some(b => b.name === boss));
     } else assert.match(group.source, /^https:\/\/foreverdb\.net\/dungeon\/\d+-[a-z-]+$/);
     let at = 0;
     for (const event of group.events) {
@@ -117,6 +119,16 @@ test("recorded cast timings belong to named encounters and use local icons", () 
       assert.ok(existsSync("public/images/wow/forever/" + (event.icon.startsWith("icons/") ? event.icon : "abilities/" + event.icon)), event.icon);
     }
   }
+});
+
+test("Blackmaw opening records distinguish the burst from its aura and skip inferred timers", () => {
+  const events = Object.values(casts).filter(g => g.source.includes("/blackmaw_hold/")).flatMap(g => g.events);
+  assert.equal(events.length, 17);
+  assert.deepEqual(casts["Elder Shaman Bloodmane"].events.map(e => [e.at, e.interval]), [[0, null], [11, null], [16, null]]);
+  assert.deepEqual(casts["Varrox Bleakhoof"].events.map(e => e.id), [1246456, 1247087, 1246364, 9081]);
+  assert.deepEqual(casts["Impaan the Imprisoner"].events.map(e => e.id), [1243312]);
+  assert.equal(casts["Blackmaw Behemoth"].events.find(e => e.id === 1244951)?.at, 13);
+  assert.equal(Object.hasOwn(casts, "Unbound Spirit"), false);
 });
 
 test("Terrace panels keep their colors and the hunter encounter uses both named raptors", () => {
@@ -600,7 +612,7 @@ test("client effect types stay distinct from schools, cast completion and interr
     Object.values(raidSequence).flatMap(g => g.events).flatMap(e => "spell" in e && e.spell ? [e.spell] : []),
   ];
   const matched = sources.map(rows => rows.map(s => s.id).filter(id => Object.hasOwn(spellCategories, id)));
-  assert.deepEqual(matched.map(rows => rows.length), [394, 2, 39, 4, 6]);
+  assert.deepEqual(matched.map(rows => rows.length), [394, 2, 42, 4, 6]);
   assert.deepEqual(new Set(matched.flat()), new Set(Object.keys(spellCategories).map(Number)));
   assert.deepEqual(spellCategories[1271761], [0, 15]);
   assert.deepEqual(spellCategories[3583], [4, 0]);

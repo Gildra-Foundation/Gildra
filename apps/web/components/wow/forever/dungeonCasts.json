@@ -1150,5 +1150,177 @@
         "interval": null
       }
     ]
+  },
+  "Withermaw": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L292-L293",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1242907,
+        "en": "Maul",
+        "ru": "Трепка",
+        "icon": "icons/136243.webp",
+        "at": 3,
+        "interval": null
+      },
+      {
+        "id": 1242884,
+        "en": "Intimidating Roar",
+        "ru": "Устрашающий рев",
+        "icon": "icons/132154.webp",
+        "at": 10,
+        "interval": 23.1
+      }
+    ]
+  },
+  "Bonesnout the Unbroken": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L341-L342",
+    "fights": 1,
+    "events": [
+      {
+        "id": 5568,
+        "en": "Trample",
+        "ru": "Топот",
+        "icon": "icons/136063.webp",
+        "at": 7,
+        "interval": null
+      },
+      {
+        "id": 1244416,
+        "en": "Stomp",
+        "ru": "Топот",
+        "icon": "icons/132368.webp",
+        "at": 12,
+        "interval": 15.8
+      }
+    ]
+  },
+  "Impaan the Imprisoner": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L398-L399",
+    "fights": 2,
+    "events": [
+      {
+        "id": 1243312,
+        "en": "Imps!!",
+        "ru": "Бесы!",
+        "icon": "icons/5178162.webp",
+        "at": 23,
+        "interval": null
+      }
+    ]
+  },
+  "Elder Shaman Bloodmane": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L460-L461",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1245338,
+        "en": "Feral Spirit",
+        "ru": "Дух дикого зверя",
+        "icon": "icons/136095.webp",
+        "at": 0,
+        "interval": null
+      },
+      {
+        "id": 1245324,
+        "en": "Chain Lightning",
+        "ru": "Цепная молния",
+        "icon": "icons/136015.webp",
+        "at": 11,
+        "interval": null
+      },
+      {
+        "id": 1245883,
+        "en": "Purge",
+        "ru": "Очищение",
+        "icon": "icons/136075.webp",
+        "at": 16,
+        "interval": null
+      }
+    ]
+  },
+  "Blackmaw Behemoth": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L701-L804",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1244981,
+        "en": "Lightning Bolt",
+        "ru": "Молния",
+        "icon": "icons/136048.webp",
+        "at": 6,
+        "interval": 11
+      },
+      {
+        "id": 1245119,
+        "en": "Bestial Roar",
+        "ru": "Звериный рык",
+        "icon": "icons/463283.webp",
+        "at": 11,
+        "interval": 17
+      },
+      {
+        "id": 1244951,
+        "en": "Restore",
+        "ru": "Восстановление",
+        "icon": "icons/136042.webp",
+        "at": 13,
+        "interval": 11
+      },
+      {
+        "id": 1245164,
+        "en": "Vicious Maul",
+        "ru": "Злобный удар",
+        "icon": "icons/136168.webp",
+        "at": 14,
+        "interval": null
+      },
+      {
+        "id": 1244484,
+        "en": "Whirlwind",
+        "ru": "Вихрь",
+        "icon": "icons/132369.webp",
+        "at": 20,
+        "interval": null
+      }
+    ]
+  },
+  "Varrox Bleakhoof": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L943-L944",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1246456,
+        "en": "Crimson Wrest",
+        "ru": "Багровое подчинение",
+        "icon": "icons/237564.webp",
+        "at": 13,
+        "interval": null
+      },
+      {
+        "id": 1247087,
+        "en": "Fear",
+        "ru": "Страх",
+        "icon": "icons/136183.webp",
+        "at": 22,
+        "interval": null
+      },
+      {
+        "id": 1246364,
+        "en": "Nightmare Detonation",
+        "ru": "Взрыв кошмара",
+        "icon": "icons/1357798.webp",
+        "at": 23,
+        "interval": null
+      },
+      {
+        "id": 9081,
+        "en": "Shadow Bolt Volley",
+        "ru": "Залп стрел Тьмы",
+        "icon": "icons/136197.webp",
+        "at": 24,
+        "interval": null
+      }
+    ]
   }
 }
