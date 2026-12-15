@@ -34,3 +34,11 @@ Use rewards.money in copper from the same 71346 snapshot, without
 converting experience to currency. For ten of the twenty additions
 [recorded turn-ins](https://github.com/JIVESCORP/eg-link-output-wowf/blob/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/DATASETS.md#turn_ins)
 independently include the exact amount. The other ten are cache values.
+
+## Faction
+
+Match Out of Games Forever quest IDs against NorgannonDB race masks and
+the client. A broad client race mask alone does not grant access to an
+enemy quest giver. For example, [1654](https://outof.games/realms/forever/quest/1654-the-test-of-righteousness/)
+uses mask 5 in NorgannonDB and is tagged Alliance. Leave 84330 without a
+faction label because the sources disagree. Class limits remain separate.
