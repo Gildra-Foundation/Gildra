@@ -809,6 +809,19 @@
         "level": 14,
         "itemLevel": 19,
         "slot": 10,
+        "boss": "Gilnid",
+        "url": "https://foreverdb.net/item/10401"
+      },
+      {
+        "id": 10401,
+        "name": {
+          "en": "Blackened Defias Gloves",
+          "ru": "Blackened Defias Gloves"
+        },
+        "icon": "/images/wow/forever/icons/132952.webp",
+        "level": 14,
+        "itemLevel": 19,
+        "slot": 10,
         "boss": "Defias Overseer",
         "url": "https://foreverdb.net/item/10401"
       },
@@ -6490,6 +6503,19 @@
         "url": "https://foreverdb.net/item/15928"
       },
       {
+        "id": 15928,
+        "name": {
+          "en": "Silver-thread Rod",
+          "ru": "Посеребреный жезл"
+        },
+        "icon": "/images/wow/forever/icons/135469.webp",
+        "level": 26,
+        "itemLevel": 31,
+        "slot": 23,
+        "boss": "Herod",
+        "url": "https://foreverdb.net/item/15928"
+      },
+      {
         "id": 252512,
         "name": {
           "en": "Brawler's Leather Helm",
@@ -7363,6 +7389,19 @@
         "itemLevel": 45,
         "slot": 3,
         "boss": "Grimlok",
+        "url": "https://foreverdb.net/item/8144"
+      },
+      {
+        "id": 8144,
+        "name": {
+          "en": "Chromite Pauldrons",
+          "ru": "Chromite Pauldrons"
+        },
+        "icon": "/images/wow/forever/icons/135060.webp",
+        "level": 40,
+        "itemLevel": 45,
+        "slot": 3,
+        "boss": "Galgann Firehammer",
         "url": "https://foreverdb.net/item/8144"
       },
       {
