@@ -95,3 +95,27 @@ test("raid encounter ids are distinct from NPC identifiers, including multi-acto
     [3337, 3344, 3339, 3340, 3338, 3345, 3346, 3341, 3342, 3343, 3347, 3348, 3349]);
   assert.equal(drops["hyjal-summit"][2].npcId, null);
 });
+
+import { matchesRaidSearch } from "../../components/wow/forever/raids/raidSearch.ts";
+
+test("boss search accepts log aliases, encounter IDs and NPCs without partial numeric matches", () => {
+  const rows = Object.values(drops).flat().map(r => ({
+    name: { en: r.boss, ru: tactics[r.boss].ru }, encounter: r.encounterId, npc: r.npcId ?? undefined, note: "",
+  }));
+  function find(query: string) {
+    return rows.filter(r => matchesRaidSearch(query, r)).map(r => r.encounter);
+  }
+  for (const r of rows) {
+    assert.deepEqual(find("#" + r.encounter), [r.encounter]);
+    if (r.npc) assert.deepEqual(find(String(r.npc)), [r.encounter]);
+    assert.ok(find(r.name.ru).includes(r.encounter));
+    assert.ok(find(r.name.en).includes(r.encounter));
+  }
+  assert.deepEqual(find("Sonya Darkhollow"), [3490]);
+  assert.deepEqual(find("Deepscar Matriarch"), [3491]);
+  assert.deepEqual(find("summit guardian"), [3337]);
+  assert.deepEqual(find("Elder Minderei"), [3342]);
+  assert.deepEqual(find("Nythus the Dreadbound"), [3348]);
+  assert.deepEqual(find("Sylvesteris Dusksong"), [3340]);
+  assert.deepEqual(find("#349"), []);
+});

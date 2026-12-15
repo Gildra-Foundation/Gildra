@@ -6,7 +6,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverSearch } from "../shared/ForeverFilters";
 import { ForeverIcon } from "../shared/ForeverPanel";
-import { matchesSearch } from "../foreverFilters";
+import { matchesRaidSearch, type RaidSearchFields } from "./raidSearch";
 import { RaidGearFields } from "./RaidGearFields";
 import { updateGuide, useGuideQuery } from "../guideQuery";
 import { selectedGear, matchesGear } from "./gearFilter";
@@ -14,9 +14,7 @@ import { gearCopy } from "./gearCopy";
 import { catalogCopy } from "./catalogCopy";
 import s from "./catalog.module.css";
 
-export type RaidResult = {
-  name: Record<Lang, string>; note: string; href: string; icon?: string; item?: number; spell?: number; npc?: number;
-};
+export type RaidResult = RaidSearchFields & { href: string; icon?: string };
 
 export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[] }) {
   const params = useGuideQuery();
@@ -27,9 +25,8 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
   const g = gearCopy[lang];
   const active = Boolean(query.trim() || gear.player);
   const id = /^#?(\d+)$/.exec(query.trim())?.[1];
-  const matches = active ? entries.filter(({name, item, spell, npc, note}) =>
-    (!gear.player || (item && matchesGear(item, gear))) &&
-    (id ? Number(id) === (item ?? spell ?? npc) : matchesSearch(query, [name.en, name.ru, item ? note : ""]))) : [];
+  const matches = active ? entries.filter(row =>
+    (!gear.player || (row.item && matchesGear(row.item, gear))) && matchesRaidSearch(query, row)) : [];
   function search(text: string) {
     updateGuide({ q: text });
     show(6);
