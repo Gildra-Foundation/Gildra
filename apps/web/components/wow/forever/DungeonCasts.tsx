@@ -1,3 +1,4 @@
+import { SpellCategory } from "./SpellCategory";
 import type { Lang } from "@/lib/i18n-paths";
 import { AbilityIcon } from "./DungeonIcon";
 import { dungeonCastCopy } from "./dungeonCastCopy";
@@ -22,6 +23,7 @@ export function DungeonCasts({ boss, lang }: { boss: string; lang: Lang }) {
           <time dateTime={"PT" + event.at + "S"}>{timestamp(event.at)}</time>
           <AbilityIcon src={"/images/wow/forever/abilities/" + event.icon} />
           <span>{event[lang]}
+            <SpellCategory id={event.id} lang={lang} />
             {event.interval != null && <small className={styles.note}>{c.repeat} ≈ {event.interval} {c.seconds}</small>}
           </span>
         </li>)}

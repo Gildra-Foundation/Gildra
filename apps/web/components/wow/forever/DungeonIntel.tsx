@@ -1,4 +1,5 @@
 "use client";
+import { SpellCategory } from "./SpellCategory";
 import { GuideValue } from "./shared/GuideValue";
 import { dungeonCopy, dungeonText } from "../shared/dungeons/dungeonCopy";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
@@ -22,7 +23,7 @@ function StartedCasts({ npc, lang }: { npc: number; lang: Lang }) {
     {rows.map(({ id, name, starts, build, icon }) =>
       <div key={id + build} data-cast-start={id} className={styles.started}>
         <AbilityIcon src={"/images/wow/forever/" + icon} />
-        <span>{name[lang]} · #{id}<br /><small>{c.startedLabel} {starts} · {build}</small></span>
+        <span>{name[lang]} · #{id}<br /><small>{c.startedLabel} {starts} · {build}</small><SpellCategory id={id} lang={lang} /></span>
       </div>)}
   </details>;
 }
@@ -256,6 +257,7 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
   const seconds = (ms: number) => <GuideValue>{(ms / 1000).toLocaleString(lang)}{copy.secondsSuffix}</GuideValue>;
   return <span className={styles.cast}>
     <small data-school={spell.schoolMask}>{copy.school} · {schools[spell.schoolMask]} · #{spell.id} · 1.60.1.71346</small>
+    <SpellCategory id={spell.id} lang={lang} />
     {spell.recorded && <small data-cast-build={spell.recorded.build}>
       {dungeonText(ru).loggedCasts} · {spell.recorded.count.toLocaleString(lang)} · {spell.recorded.build}
     </small>}
