@@ -91,3 +91,15 @@ instant payload 1295764. Subjects 1293030 and 1293031 count independently.
 The Warden spells do not establish which abilities Sonya actually casts.
 Keep recommendations conditional. No sequence, phases, positions or loot
 are established by spell descriptions. Exclude these from kill timelines.
+
+### Combat positions on the raid maps
+
+Use only the positions from the above EG Link sample on the same map and NPC ID.
+The SHA-256 of creatures.json is 83ee10d3fc436bc7c0845c9d479ce6f8a8578f9b2c19ff3edc9c1cb868b7489d.
+For each world (x,y) project to image percentages
+[100 × (left − y)/(left − right), 100 × (top − x)/(top − bottom)].
+The ForeverDungeonRoutes revision above gives (bottom, right, top, left) in
+Data/Pictures.lua for 3052, floor 1030521 (40.12, −1036.2, 1607.41, 1313.58)
+and Data/Floors.lua for 249, floor 248 (−223.83, −371.73, 98.25, 111.38).
+Round only the final percentages to two decimals. Preserve the source order
+for browsing. It is not a timeline. No map 2981 positions in this sample.
