@@ -125,7 +125,7 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     const next = stops.findIndex(s => s.floor === floor && progress(s) > spot);
     const last = stops.map(s => s.floor).lastIndexOf(floor);
     const index = next >= 0 ? next : last >= 0 ? last + 1 : stops.filter(s => s.floor < floor).length;
-    const tip = notes.find(n => n.enemies[0] === enemies[0]);
+    const tip = notes.find(n => n.enemies[0] === enemies[0] && (n.floor === undefined || n.floor === floor));
     stops.splice(index, 0, { floor, x, y, kind: "classic", units: enemies.map(unit), notes: tip ? [tip[lang]] : [] });
   }
   const pathsByLead: Record<string, { points: string }> | undefined = patrols[slug as keyof typeof patrols];

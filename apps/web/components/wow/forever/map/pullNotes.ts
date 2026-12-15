@@ -1,4 +1,4 @@
-export type Pull = { enemies: string[]; en: string; ru: string };
+export type Pull = { enemies: string[]; floor?: number; en: string; ru: string };
 export const dungeonPulls: Record<string, Pull[]> = {
   "hall-of-thanes": [
     { enemies: ["Magmatus", "Dark Iron Summoner"], en: "Enter the Dark Iron cave east of the main hall. Pull the summoner around the corner and kill it first.", ru: "Из главного зала идите на восток в пещеру Чёрного Железа. Заведите призывателя за угол и убейте первым." },
@@ -59,7 +59,9 @@ export const dungeonPulls: Record<string, Pull[]> = {
     { enemies: ["Dextren Ward"], en: "Pull back to the cleared corridor before the fear.", ru: "До страха выведите босса в зачищенный коридор." },
   ],
   "gnomeregan": [
-    { enemies: ["Mobile Alert System"], en: "Wait for the patrol to separate, then kill it before it sounds the alarm.", ru: "Дождитесь, пока патруль отойдёт от группы, и убейте его до тревоги." },
+    { enemies: ["Mobile Alert System"], floor: 2, en: "On the way to the Launch Bay, wait at the bend until the alarm bot leaves its escorts behind. Focus it before it calls for help.", ru: "По пути к пусковой установке остановитесь на повороте. Дождитесь, пока робот отойдёт от группы, и убейте его до сигнала тревоги." },
+    { enemies: ["Mobile Alert System"], floor: 3, en: "Watch the south side of the Engineering Labs. Catch the alarm bot on the cleared side of the room so you can finish it without pulling the next pack.", ru: "Следите за южной стороной инженерной лаборатории. Перехватите робота на зачищенной стороне комнаты, чтобы убить его до тревоги и не зацепить следующую группу." },
+    { enemies: ["Mobile Alert System"], floor: 4, en: "At the top of the ramp to Tinkers’ Court, check for both the alarm bot and the Ambassador. Let them separate, then kill the bot before following the ramp down.", ru: "У спуска во Двор Механиков проверьте, где робот и посол. Дождитесь, пока они разойдутся, убейте робота до сигнала тревоги и только потом спускайтесь." },
   ],
   "razorfen-downs": [
     { enemies: ["Tuten'kash"], en: "Start spider waves one at a time. Let the tank pick them up and recover mana between waves.", ru: "Запускайте волны пауков по одной. Дайте танку собрать их и восполните ману до следующей волны." },
