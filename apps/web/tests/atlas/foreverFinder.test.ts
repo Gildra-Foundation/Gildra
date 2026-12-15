@@ -113,3 +113,12 @@ test("preparation covers the quest catalogue and every quest pin exists on the r
   assert.deepEqual(available, new Set(Object.keys(questFacts)));
   for (const name of Object.keys(stops)) assert.ok(names.has(name), name);
 });
+
+test("class quests retain their eligibility separately from faction", () => {
+  const restricted = Object.values(questFacts).filter(q => "classIds" in q);
+  assert.equal(restricted.length, 11);
+  assert.deepEqual(questFacts["the-forging-of-quel-serrar"].classIds, [1, 2]);
+  assert.deepEqual(questFacts["a-wee-bit-o-necromancy"].classIds, [2]);
+  assert.deepEqual(questFacts["elemental-aid"].classIds, [7]);
+  assert.deepEqual(questFacts["arcane-refreshment"].classIds, [8]);
+});

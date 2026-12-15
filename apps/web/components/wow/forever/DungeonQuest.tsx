@@ -1,3 +1,4 @@
+import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { GuideValue } from "./shared/GuideValue";
 import type { Lang } from "@/lib/i18n-paths";
 import facts from "./questFacts.json";
@@ -8,6 +9,7 @@ type Title = Record<Lang, string>;
 type Location = Title & { coords: number[] | null };
 type Info = {
   min: number; baseXp: number; xpEstimate?: boolean; faction: string | null; copper: number | null;
+  classIds?: number[];
   givers: Location[];
   returnToGiver?: boolean;
   turnIn?: Location;
@@ -22,12 +24,13 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
   if (!info) return <a href={quest.url} target="_blank" rel="noreferrer">{quest[lang]} ↗</a>;
   const places = info.givers.map(place => ({ place, label: info.returnToGiver ? c.both : c.start }));
   if (info.turnIn) places.push({ place: info.turnIn, label: c.end });
+  const classes = foreverClasses.filter(row => info.classIds?.includes(row.id)).map(row => row.name[lang]);
   const amount = info.copper ?? 0;
   const coins = [Math.floor(amount / 10000), Math.floor(amount / 100) % 100, amount % 100]
     .map((value, i) => value ? value + " " + [c.gold, c.silver, c.copper][i] : "").filter(Boolean);
   return <details className={styles.quest}>
     <summary>{quest[lang]}</summary>
-    <small>{[c.level + " " + info.min, info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : ""].filter(Boolean).join(" · ")}</small>
+    <small>{[c.level + " " + info.min, classes.join(" / "), info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : ""].filter(Boolean).join(" · ")}</small>
     {places.map(({ place, label }, i) => <p key={i}><strong>{label}</strong> · {place[lang]}
       {place.coords && <> <GuideValue>({place.coords.map(n => n.toLocaleString(lang)).join(" / ")})</GuideValue></>}</p>)}
     {[false, true].map(choice => {
