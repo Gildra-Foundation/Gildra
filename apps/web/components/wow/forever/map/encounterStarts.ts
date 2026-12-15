@@ -11,7 +11,7 @@ export function startPoint(slug: string, stop: Stop) {
 }
 
 type Observations = Pick<Start, "floor" | "samples"> & {
-  patrolReference?: { spawn: number; x: number; y: number };
+  patrolReference?: { x: number; y: number };
 };
 const dispersed: Record<string, Record<string, Observations>> = observations;
 
@@ -22,7 +22,7 @@ export function openingSamples(slug: string, stop: Stop) {
 }
 
 // A moving boss has no single reliable pull site. Use an actual encounter
-// observation only where the archived patrol also places this NPC nearby.
+// observation only where an independent patrol record places this NPC nearby.
 export function patrolSighting(slug: string, stop: Stop) {
   const logged = dispersed[slug]?.[stop.units[0].name];
   const anchor = logged?.patrolReference;

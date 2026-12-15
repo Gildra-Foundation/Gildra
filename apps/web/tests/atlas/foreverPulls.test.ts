@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 249);
-    assert.deepEqual({ matched, unverified }, { matched: 333, unverified: 19 });
+    assert.deepEqual({ matched, unverified }, { matched: 334, unverified: 18 });
   }
 });
 
@@ -163,6 +163,20 @@ test("split encounters keep every observation but only corroborated patrol sight
       }
     }
     assert.equal(count, 16);
+  }
+});
+
+test("Blackmaw patrols keep the observed pull separate from the route and the first sighting", () => {
+  const slug = "blackmaw-hold";
+  for (const lang of ["en", "ru"] as const) {
+    const { stops: [bear, impaan] } = pullModel(slug, dungeonGuides[slug], lang);
+    assert.deepEqual([bear.floor, bear.x, bear.y], [2, 74.73, 24.16]);
+    assert.equal(positionSource(slug, bear), "roamingMarker");
+    assert.equal(hasPositionMatch(slug, { ...bear, floor: 1 }), false);
+    assert.equal(hasPositionMatch(slug, { ...bear, x: 73.78, y: 24.25 }), false);
+    assert.deepEqual([impaan.floor, impaan.x, impaan.y], [1, 43.07, 71.16]);
+    assert.equal(positionSource(slug, impaan), "routeMarker");
+    assert.equal(openingSamples(slug, impaan)?.length, 4);
   }
 });
 
