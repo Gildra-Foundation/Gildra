@@ -38,6 +38,7 @@ const terraceSightings = new Set(["1:43.38:36.07:Ravasaur Stalker", "1:45.3:36.4
 // A moved pin or a different lead NPC needs a new check.
 export function positionSource(slug: string, stop: Stop) {
   const key = [stop.floor, stop.x, stop.y, stop.units[0].name].join(":");
+  if (slug === "scholomance" && key === "4:40.62:87.43:Kormok") return "kormokSummonMarker";
   if (slug === "shapers-terrace") {
     if (terracePanels.has(key)) return "summonPanelMarker";
     if (terraceSightings.has(key)) return "sightingMarker";

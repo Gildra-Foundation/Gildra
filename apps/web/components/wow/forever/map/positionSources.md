@@ -468,3 +468,13 @@ before Grox on frame 1030391. NPC 258102 has two positions here in
 and two more in [71037](https://github.com/JIVESCORP/eg-link-output-wowf/blob/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/data/wowf/1.60.1.71037/creatures.json)
 at (-7471.58, -3780.29) and (-7467.16, -3776.79). All four lie within 1.4% of map height
 of the logged point. The observations establish neither patrol size nor a fixed spawn.
+
+## Kormok in Scholomance
+
+[ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
+spawn 2890399 (trigger 16047) at −24.898, 141.242, 84.0468 uses
+creature_ai_scripts 1604701 and 1604702 to call creature_ai_summons 33
+for NPC 16118. The summon at −21.7459, 141.394, 83.925 projects to
+40.59/87.41 on floor 309, beside the trigger at 40.61/88.30.
+[Forever guide](https://azeroth.wiki/forever/dungeons/scholomance/kormok)
+confirms the laboratory and brazier. The coordinates come from Classic.
