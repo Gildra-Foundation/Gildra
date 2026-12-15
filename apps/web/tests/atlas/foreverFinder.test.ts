@@ -154,3 +154,10 @@ test("quest faction and class restrictions can apply together", () => {
   assert.equal(questFacts["panic-at-the-digsite"].faction, "alliance");
   assert.equal(questFacts["a-wee-bit-o-necromancy"].faction, null);
 });
+
+test("Forever entry levels distinguish client data from conflicting guide values", () => {
+  assert.equal(questFacts["unending-torment"].min, 15);
+  const temple = questFacts["into-the-temple-of-atal-hakkar"];
+  assert.equal(temple.min, 38);
+  assert.equal(temple.guideMin, 41);
+});

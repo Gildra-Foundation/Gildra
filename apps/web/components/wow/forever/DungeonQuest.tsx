@@ -8,7 +8,7 @@ import styles from "./expedition.module.css";
 type Title = Record<Lang, string>;
 type Location = Title & { coords: number[] | null };
 type Info = {
-  min: number; baseXp: number; xpEstimate?: boolean; faction: string | null; copper: number | null;
+  min: number; guideMin?: number; baseXp: number; xpEstimate?: boolean; faction: string | null; copper: number | null;
   classIds?: number[];
   givers: Location[];
   returnToGiver?: boolean;
@@ -30,7 +30,8 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
     .map((value, i) => value ? value + " " + [c.gold, c.silver, c.copper][i] : "").filter(Boolean);
   return <details className={styles.quest}>
     <summary>{quest[lang]}</summary>
-    <small>{[c.level + " " + info.min, classes.join(" / "), info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : ""].filter(Boolean).join(" · ")}</small>
+    <small>{[!info.guideMin && c.level + " " + info.min, classes.join(" / "), info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : ""].filter(Boolean).join(" · ")}</small>
+    {info.guideMin && <small>{c.clientLevel} {info.min} · {c.guideLevel} {info.guideMin}</small>}
     {places.map(({ place, label }, i) => <p key={i}><strong>{label}</strong> · {place[lang]}
       {place.coords && <> <GuideValue>({place.coords.map(n => n.toLocaleString(lang)).join(" / ")})</GuideValue></>}</p>)}
     {[false, true].map(choice => {
