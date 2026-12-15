@@ -170,3 +170,11 @@ test("Blackrock Depths uses the active Attunement to the Core record", () => {
   assert.equal(quest.baseXp, 6600);
   assert.equal(quest.copper, 19800);
 });
+
+test("quest benefits show the player spell or access without exposing cleanup scripts", () => {
+  assert.equal(questFacts["arcane-refreshment"].benefit.spellId, 10140);
+  assert.match(questFacts["arcane-refreshment"].benefit.ru, /Сотворение воды/);
+  assert.equal(questFacts["attunement-to-the-core"].benefit.spellId, 22877);
+  assert.match(questFacts["attunement-to-the-core"].benefit.en, /Lothos/);
+  assert.ok(!("benefit" in questFacts["the-eye-of-bhossca"]));
+});

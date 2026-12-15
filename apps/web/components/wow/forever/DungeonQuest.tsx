@@ -10,6 +10,7 @@ type Location = Title & { coords: number[] | null };
 type Info = {
   min: number; guideMin?: number; baseXp: number; faction: string | null; copper: number | null;
   classIds?: number[];
+  benefit?: Title & { spellId: number };
   givers: Location[];
   returnToGiver?: boolean;
   turnIn?: Location;
@@ -41,6 +42,7 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
         <ul>{items.map(i => <li key={i.id} title={i.en}>{i[lang]}{i.qty > 1 && " × " + i.qty}</li>)}</ul>
       </div>;
     })}
+    {info.benefit && <p><strong>{c.receive}</strong> · {info.benefit[lang]}</p>}
     {!!coins.length && <p>{coins.join(" ")}</p>}
     <p>{info.baseXp === 0 ? c.noXp : <>{c.baseXp} · {info.baseXp.toLocaleString(lang)}</>}</p>
     {info.locationSource && <a target="_blank" rel="noreferrer" href={info.locationSource}>{c.locationSource} ↗</a>}

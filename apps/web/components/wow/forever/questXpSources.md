@@ -59,3 +59,10 @@ builds 70888, 70938, 70959, 71037, 71091, 71139, 71309 and 71346 returns
 NorgannonDB flags 7487 as hidden in Questie but has xpConfirmed and 6600
 for this exact ID. Level 60, XP difficulty 5 and multiplier 1.0 also
 match quest 5213. The Azeroth Wiki page provides directions only.
+
+## Player-facing spell rewards
+
+Use the client reward displaySpells entry 10140 for 7463, not its
+teaching spell 10143. Spell 22877 on 7487 grants the Lothos shortcut.
+Check names in the [Russian spell table](https://wago.tools/db2/SpellName/csv?build=1.60.1.71346&locale=ruRU).
+Spell 427931 on 78676 only removes quest items. Exclude it.
