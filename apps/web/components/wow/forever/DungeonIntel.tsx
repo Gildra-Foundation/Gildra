@@ -278,10 +278,10 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
   const schools: Record<number, string> = copy.schools;
   const seconds = (ms: number) => <GuideValue>{(ms / 1000).toLocaleString(lang)}{copy.secondsSuffix}</GuideValue>;
   return <span className={styles.cast}>
-    <small data-school={spell.schoolMask}>{copy.school} · {schools[spell.schoolMask]} · #{spell.id} · 1.60.1.71346</small>
+    <small data-school={spell.schoolMask}>{copy.school} · {schools[spell.schoolMask]}</small>
     <SpellCategory id={spell.id} lang={lang} />
     {spell.recorded && <small data-cast-build={spell.recorded.build}>
-      {dungeonText(ru).loggedCasts} · {spell.recorded.count.toLocaleString(lang)} · {spell.recorded.build}
+      {dungeonText(ru).loggedCasts} · {spell.recorded.count.toLocaleString(lang)}
     </small>}
     {spell.description?.[lang] || (dungeonText(ru).effectNoVerifiedData)}
     <small>{[

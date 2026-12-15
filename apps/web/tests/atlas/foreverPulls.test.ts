@@ -32,6 +32,11 @@ for (const slug of Object.keys(routes)) {
         assert.deepEqual(rows.flatMap(row => row.spells.map(spell => spell.id)).sort(), spells.map(spell => spell.id).sort());
         assert.ok(unit.skills.every(skill => rows.some(row => row.advice.includes(skill.advice))));
         assert.ok(rows.every(row => existsSync("public" + row.icon)), unit.name);
+        for (const skill of unit.skills) {
+          for (const title of skill.label.split(" · ")) {
+            assert.ok(rows.some(row => row.title === title), unit.name + " · " + title);
+          }
+        }
       }
       const encounters = [...stops.flatMap(s => s.encounter ? [s.encounter] : []), ...otherBosses.map(b => b.encounter)];
       assert.deepEqual(encounters.sort((a, b) => a - b), guide.bosses.map((_, i) => i + 1));
