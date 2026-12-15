@@ -42,3 +42,25 @@ For Druid of the Fang (3840) only [this recording](https://github.com/foreverfra
 among 37 files records loot. It has one item 3198 in nine observations.
 The [weekly buckets](https://github.com/foreverfraddons/forever-db/blob/cfb0d81d9c94b7389cd2eb33f73ed75a15a286fd/ForeverDB_Collector/DBCollector.lua#L665-L676)
 repeat those observations. Rechecking the other four pairs leaves their counts unchanged.
+
+### Recorded drops without a denominator
+
+Data from ForeverDB.net (https://foreverdb.net), GPL-3.0. Checked on 2026-12-15.
+In the [BestiaryForever export](https://github.com/soyelchecho/BestiaryForever/blob/96c1f886ed7261ec839bd5d55b9b6f793db52a03/data/creatures.json)
+match the item under the NPC ID, require forever=true, rateSrc=forever and seen>0.
+Each of these NPCs also appears in the corresponding Forever Dungeons spawn archive.
+Six previously unnamed items have the following sources.
+
+| Instance | Item | NPC | Name |
+| --- | --- | --- | --- |
+| 389 | 14722 | 11324 | Searing Blade Warlock |
+| 2959 | 3045 | 246890 | Arcane Manaling |
+| 2959 | 4711, 9841 | 247003 | Seeking Remnant |
+| 2959 | 15934 | 255066 | Fallen Mage |
+| 3065 | 3205 | 263396 | Dark Iron Looter |
+
+[ForeverDB 0.91.0](https://www.curseforge.com/wow/addons/foreverdb/files/10233221)
+also names Ragefire Trogg (11318) for 14722 in ForeverDB_Helper/Data/Dungeons.lua
+under instance 389. Retain the separate source without borrowing the warlock count.
+The 3205 entry for Skeletal Miner belongs to map 36. The 14171 rate in the same
+release belongs to Captain Greenskin in map 36, so Shadowfang Keep still has no source.
