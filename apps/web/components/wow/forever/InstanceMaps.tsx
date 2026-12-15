@@ -191,7 +191,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
             <output className={styles.reading} aria-live="polite">
               <strong>{active.units[0].label}</strong> · {archive ? opening[0] : `${copy.clientBuild} 1.60.1.${opening[0]}`} · X {opening[1].toLocaleString(lang)}% · Y {opening[2].toLocaleString(lang)}%
             </output>
-            <small>{archive ? copy.archiveDisclaimer : `${copy.locationNote} · Efficient Games · CC BY 4.0`}</small>
+            <small>{archive ? (slug === "razorfen-downs" ? copy.rareArchive : copy.archiveDisclaimer) : `${copy.locationNote} · Efficient Games · CC BY 4.0`}</small>
           </>}
         </div>}
         {credit && <small><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></small>}

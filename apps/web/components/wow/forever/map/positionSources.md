@@ -580,3 +580,10 @@ The Forever Dungeons spawn ID is the same record plus 20000000. Count it only on
 The closest logged engagement in dispersedStarts (EG Link 71139) is 30.95/83.41.
 Projecting onto segment 7–8 gives 30.94/80.95, a gap of 2.46% of map height.
 The guide uses the actual engagement, not the projection. The polyline is historical.
+
+### Razorfen Downs · optional encounter
+
+In the same VMaNGOS dump, pool_template 12901 has limit 1. Its pool_creature
+records are GUID 31774 (7354, Ragglesnout) and 87241 (7344, Splinterbone
+Warrior). They have different coordinates. This is archival context only.
+No current Forever probability, replacement rule or position is inferred.
