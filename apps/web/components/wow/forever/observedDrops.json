@@ -467,5 +467,12 @@
       "trials": 7474,
       "source": "item=9841"
     }
+  },
+  "hall-of-thanes": {
+    "Dark Iron Looter/3205": {
+      "seen": 89,
+      "trials": 37211,
+      "source": "item=3205"
+    }
   }
 }
