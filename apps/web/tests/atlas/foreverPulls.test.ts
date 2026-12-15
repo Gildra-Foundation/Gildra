@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 252);
-    assert.deepEqual({ matched, unverified }, { matched: 339, unverified: 13 });
+    assert.deepEqual({ matched, unverified }, { matched: 340, unverified: 12 });
   }
 });
 
@@ -312,5 +312,18 @@ test("Locate the Dreadsteed ritual separately from the boss", () => {
     assert.deepEqual([stop.units[0].name, stop.floor, stop.x, stop.y], ["Lord Hel'nurath", 6, 35.03, 57.78]);
     assert.equal(positionSource(slug, stop), "dreadsteedRitualMarker");
     assert.equal(hasPositionMatch(slug, { ...stop, floor: 99 }), false);
+  }
+});
+
+test("Locate Guard Fengus on his historical patrol", () => {
+  const slug = "dire-maul";
+  for (const lang of ["en", "ru"] as const) {
+    const stop = pullModel(slug, dungeonGuides[slug], lang).stops[9];
+    assert.deepEqual([stop.units[0].name, stop.floor, stop.x, stop.y], ["Guard Fengus", 3, 44.82, 78.17]);
+    assert.equal(positionSource(slug, stop), "archivedPatrolMarker");
+    assert.equal(hasPositionMatch(slug, { ...stop, floor: 99 }), false);
+    const path = stop.patrol!.split(" ");
+    assert.equal(path.length, 29);
+    assert.equal(path[21], "44.75,78.05");
   }
 });
