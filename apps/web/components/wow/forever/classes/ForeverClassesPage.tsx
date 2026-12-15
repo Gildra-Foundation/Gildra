@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { AtlasLinkButton } from '@gildra/atlas-ui/AtlasButton';
+import { ClassLinkButton } from '@/components/wow/shared/ClassLinkButton';
 import { ArrowRight, GitCompareArrows, Network } from 'lucide-react';
 import { AtlasSection } from '@/components/atlas';
 import { MaterialLinkButton } from '@/components/wow/shared/materialAtlas';
@@ -57,8 +57,8 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
                 </li>)}
               </ul>
               <ul className={styles.classLinks}>
-                <li><AtlasLinkButton size="sm" icon={<Network aria-hidden="true" />}  href={foreverCalculatorPath(lang, c.slug)} prefetch={false}>{t.talents}</AtlasLinkButton></li>
-                <li><AtlasLinkButton size="sm" icon={<GitCompareArrows aria-hidden="true" />}  href={`${page}#changes`} prefetch={false}>{t.classChanges}</AtlasLinkButton></li>
+                <li><ClassLinkButton size="sm" icon={<Network aria-hidden="true" />} href={foreverCalculatorPath(lang, c.slug)} prefetch={false}>{t.talents}</ClassLinkButton></li>
+                <li><ClassLinkButton size="sm" icon={<GitCompareArrows aria-hidden="true" />} href={`${page}#changes`} prefetch={false}>{t.classChanges}</ClassLinkButton></li>
               </ul>
             </ForeverPanel>;
           })}
