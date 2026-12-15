@@ -1,6 +1,6 @@
 "use client";
 import { GuideValue } from "./shared/GuideValue";
-import { archiveComparison, openingSamples } from "./map/encounterStarts";
+import { archiveComparison, openingSamples, locationCaution } from "./map/encounterStarts";
 import { RouteLines } from "./map/RouteLines";
 import { DungeonQuest } from "./DungeonQuest";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
@@ -84,6 +84,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const c = dungeonGuideCopy[lang];
   const [role, setRole] = usePartyRole();
   const [showRoute, setShowRoute] = useState(true);
+  const caution = active && locationCaution(slug, active, lang);
   const archives = active && archiveComparison(slug, active);
   const fights = active && openingSamples(slug, active);
   const [inspection, setInspection] = useState<{ pull: number; sample: number; slug: string; archive?: boolean }>();
@@ -209,6 +210,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           <p><small>{sample?.event ? dungeonCopy[lang].eventMarker : dungeonCopy[lang][positionSource(slug, active)]}
             {sample && <span data-start-samples={sample.total}> · {sample.nearby}/{sample.total}. {sample.event ? dungeonCopy[lang].eventSource : dungeonCopy[lang].mobileBoss}</span>}
           </small></p>
+          {caution && <p className={styles.patrolNote}>{caution}</p>}
           {active.patrol && !opening && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
           {active.notes.map(note => <p key={note}>{note}</p>)}
