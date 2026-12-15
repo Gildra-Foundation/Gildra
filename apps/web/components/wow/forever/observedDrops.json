@@ -455,5 +455,17 @@
       "trials": 1607,
       "source": "item=287036"
     }
+  },
+  "city-of-dalaran": {
+    "Arcane Manaling/3045": {
+      "seen": 19,
+      "trials": 3362,
+      "source": "item=3045"
+    },
+    "Seeking Remnant/9841": {
+      "seen": 3,
+      "trials": 7474,
+      "source": "item=9841"
+    }
   }
 }
