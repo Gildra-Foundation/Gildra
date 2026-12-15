@@ -201,3 +201,28 @@ test("Terrace player pins corroborate Nanaya but Snowtalon remains approximate",
     assert.ok(Math.hypot((snow.x - 11) * 1.5, snow.y - 14.2) > 3);
   }
 });
+
+test("approach packs have actionable abilities, stable bosses and their own recorded points", () => {
+  for (const lang of ["en", "ru"] as const) {
+    for (const slug of Object.keys(routes)) {
+      const guide = slug === "hall-of-thanes" ? hall : dungeonGuides[slug];
+      const { stops } = pullModel(slug, guide, lang);
+      for (const stop of stops.filter(s => s.kind === "area")) {
+        for (const unit of stop.units) assert.ok(unit.skills.some(s => s.advice && s.icons.length && s.icons.every(Boolean)), unit.name);
+      }
+    }
+    const ruins = pullModel("ruins-of-lordaeron", dungeonGuides["ruins-of-lordaeron"], lang).stops;
+    for (const [i, name] of [[1, "The Baron"], [5, "Bjork"]] as const) {
+      assert.equal(positionSource("ruins-of-lordaeron", ruins[i]), "loggedMarker");
+      assert.equal(ruins[i + 1].units[0].name, name);
+      assert.notEqual(ruins[i].x, ruins[i + 1].x);
+    }
+    assert.equal(ruins[1].units[0].skills[0].icons.length, 2);
+    const [opening, boss] = pullModel("alcaz-prison", dungeonGuides["alcaz-prison"], lang).stops;
+    assert.equal(positionSource("alcaz-prison", opening), "loggedMarker");
+    assert.equal(boss.units[0].name, "Tidemistress Ca’zass");
+    assert.equal(opening.units[0].count, 2);
+    assert.deepEqual(boss.units[1], opening.units[0]);
+    assert.ok(opening.notes.length && boss.notes.length);
+  }
+});
