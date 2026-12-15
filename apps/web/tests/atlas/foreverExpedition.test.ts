@@ -209,7 +209,15 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 88);
+  assert.equal(total, 89);
+  const slayer = collectorSample("blackmaw-hold", "Trash mobs", 287036);
+  assert.ok(slayer);
+  assert.equal(collected["blackmaw-hold"]["Trash mobs/287036"].npc, 255347);
+  assert.equal(lootFrequency(slayer, "en"), "1 / 10");
+  assert.equal(lootFrequency(slayer, "ru"), "1 / 10");
+  assert.match(slayer.member?.en ?? "", /Legashi Slayer/);
+  assert.match(slayer.member?.ru ?? "", /душегуб из племени Легаши/);
+  assert.equal(collectorSample("blackmaw-hold", "Legashi Ritualist", 287036), undefined);
   const hammer = collectorSample("wailing-caverns", "Druid of the Fang", 3198);
   assert.ok(hammer);
   assert.equal(lootFrequency(hammer, "en"), "1 / 9");
