@@ -1,3 +1,4 @@
+import { disputedDrop } from "../lootSource";
 import { observedDrop } from "../observedDrops";
 import extra from "./supplementalRates.json";
 import { pickerRecord } from "@/lib/forever/database/picker";
@@ -28,7 +29,7 @@ export async function raidLoot(slug: RaidId): Promise<LootItem[]> {
     const name = { en, ru: record.name.ru ?? itemRu[String(id) as keyof typeof itemRu] ?? en };
     const rate = frequency(book, source, item);
     return {
-      id, slot, boss, icon, name, chase: chase[boss] === id, dropper: { en: boss, ru: tactics[boss].ru },
+      id, slot, boss, icon, name, disputed: disputedDrop(slug, boss, id), chase: chase[boss] === id, dropper: { en: boss, ru: tactics[boss].ru },
       quality: Number(quality), level: Number(level), itemLevel: Number(itemLevel), url: "",
       record: { ...record, name, slotId: slot, relations: [] },
       rate: rate ? { percent: rate.percent, href: rate.href, rare: rate.rare, trials: "kills" in rate ? rate.kills : undefined, seen: "seen" in rate && typeof rate.seen === "number" ? rate.seen : undefined } : published[boss]?.[id] ?? observedDrop(slug, boss, id),

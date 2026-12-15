@@ -103,3 +103,13 @@ Data/Pictures.lua for 3052, floor 1030521 (40.12, −1036.2, 1607.41, 1313.58)
 and Data/Floors.lua for 249, floor 248 (−223.83, −371.73, 98.25, 111.38).
 Round only the final percentages to two decimals. Preserve the source order
 for browsing. It is not a timeline. No map 2981 positions in this sample.
+
+## Disputed Hyjal drop, 15 December 2026
+
+[Method](https://www.method.gg/wow-forever/raids/hyjal-summit/gharalis-the-abyssal)
+and [WoW Forever Progress](https://wowforeverprogress.com/en/raids/hyjal-summit/gharalis-the-abyssal)
+list Dreamless Sky Epaulets (278441) with Gharalis. The [WoWTBC table](https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/)
+now lists Nythus in its encounter and item data. Neither the 60.tools kill samples
+nor NeverFF provides a matching rate. Keep a single record and the old link,
+surface the discrepancy in both guides and search, and include the row under
+either filter until an observed drop resolves the disagreement.

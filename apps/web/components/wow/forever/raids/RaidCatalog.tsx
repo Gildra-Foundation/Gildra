@@ -56,7 +56,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       const icon = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : undefined;
       const href = url + "#bosses";
       const drops = items.filter(row => row.boss === boss).map(row => ({
-        name: row.name, note: title + " · " + name[lang], href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: row.id,
+        name: row.name, note: title + " · " + (row.disputed?.[lang] ?? name[lang]), href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: row.id,
       }));
       const events = timeline[boss as keyof typeof timeline]?.events ?? [];
       const skills: RaidResult[] = events.flatMap((event, eventIndex) =>
