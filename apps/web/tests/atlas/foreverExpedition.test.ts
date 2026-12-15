@@ -209,7 +209,7 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 105);
+  assert.equal(total, 108);
   const slayer = collectorSample("blackmaw-hold", "Trash mobs", 287036);
   assert.ok(slayer);
   assert.equal(collected["blackmaw-hold"]["Trash mobs/287036"].npc, 255347);

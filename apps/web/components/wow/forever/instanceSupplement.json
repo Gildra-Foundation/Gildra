@@ -2365,6 +2365,19 @@
         "url": "https://foreverdb.net/item/11981"
       },
       {
+        "id": 11981,
+        "name": {
+          "en": "Lead Band",
+          "ru": "Lead Band"
+        },
+        "icon": "/images/wow/forever/icons/133343.webp",
+        "level": 15,
+        "itemLevel": 20,
+        "slot": 11,
+        "boss": "Druid of the Fang",
+        "url": "https://foreverdb.net/item/11981"
+      },
+      {
         "id": 14374,
         "name": {
           "en": "Sanguine Sandals",
@@ -3581,6 +3594,19 @@
         "itemLevel": 25,
         "slot": 10,
         "boss": "Geilhast",
+        "url": "https://foreverdb.net/item/9771"
+      },
+      {
+        "id": 9771,
+        "name": {
+          "en": "Greenweave Gloves",
+          "ru": "Greenweave Gloves"
+        },
+        "icon": "/images/wow/forever/icons/132952.webp",
+        "level": 20,
+        "itemLevel": 25,
+        "slot": 10,
+        "boss": "Twilight Acolyte",
         "url": "https://foreverdb.net/item/9771"
       },
       {
@@ -14384,6 +14410,19 @@
         "itemLevel": 59,
         "slot": 3,
         "boss": "Archivist Galford",
+        "url": "https://foreverdb.net/item/10374"
+      },
+      {
+        "id": 10374,
+        "name": {
+          "en": "Imbued Plate Pauldrons",
+          "ru": "Imbued Plate Pauldrons"
+        },
+        "icon": "/images/wow/forever/icons/135033.webp",
+        "level": 54,
+        "itemLevel": 59,
+        "slot": 3,
+        "boss": "Crimson Guardsman",
         "url": "https://foreverdb.net/item/10374"
       },
       {

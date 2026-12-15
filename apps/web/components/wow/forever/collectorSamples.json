@@ -145,6 +145,12 @@
       "seen": 1,
       "trials": 31,
       "source": "ForeverDB.net"
+    },
+    "Twilight Acolyte/9771": {
+      "npc": 4809,
+      "seen": 1,
+      "trials": 7,
+      "source": "EverlookDB Collector"
     }
   },
   "scarlet-monastery": {
@@ -652,6 +658,12 @@
       "trials": 12,
       "source": "EG Link",
       "groupBuild": 71346
+    },
+    "Druid of the Fang/11981": {
+      "npc": 3840,
+      "seen": 1,
+      "trials": 7,
+      "source": "EverlookDB Collector"
     }
   },
   "blackmaw-hold": {
@@ -697,6 +709,14 @@
       "trials": 6,
       "source": "EG Link",
       "groupBuild": 70938
+    }
+  },
+  "stratholme": {
+    "Crimson Guardsman/10374": {
+      "npc": 10418,
+      "seen": 1,
+      "trials": 79,
+      "source": "EverlookDB Collector"
     }
   }
 }
