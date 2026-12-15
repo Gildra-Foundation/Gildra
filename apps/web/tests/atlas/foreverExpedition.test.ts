@@ -737,3 +737,11 @@ test("the upstream small sample flag suppresses percentages even above ten obser
     for (const lang of ["en", "ru"] as const) assert.equal(lootFrequency(sample, lang), pair);
   }
 });
+
+test("War Paint Anklewraps retain two independent Ragefire samples", () => {
+  const group = samples["ragefire-chasm"];
+  const warlock = group["Searing Blade Warlock/14722"];
+  const trogg = group["Ragefire Trogg/14722"];
+  assert.deepEqual([warlock.seen, warlock.trials], [19, 15611]);
+  assert.deepEqual([trogg.seen, trogg.trials], [50, 46158]);
+});
