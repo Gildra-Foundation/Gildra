@@ -7,15 +7,15 @@ import type { Lang } from "@/lib/i18n-paths";
 import { briefCopy } from "./briefCopy";
 import styles from "./expedition.module.css";
 
-export function TacticBrief({ lang, title, lines, children }: {
-  lang: Lang; title: string; lines: string[]; children: ReactNode;
+export function TacticBrief({ lang, title, lines, briefLines, children }: {
+  lang: Lang; title: string; lines: string[]; briefLines?: string[]; children: ReactNode;
 }) {
   const [mode, change] = useState<"short" | "full">("full");
   const [status, set] = useState<{text: string; ok: boolean}>();
   const c = briefCopy[lang];
   const unique = [...new Set(lines.filter(Boolean))];
   if (!unique.length) return children;
-  const rows = mode === "short" ? unique.slice(0, 3) : unique;
+  const rows = mode === "short" ? (briefLines ?? unique).slice(0, 3) : unique;
   const text = [title, ...rows.map(line => "• " + line)].join("\n");
   const copied = status?.text === text && status.ok;
   async function copy() {

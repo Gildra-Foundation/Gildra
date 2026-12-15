@@ -1,4 +1,5 @@
 "use client";
+import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { dungeonAccess } from "./dungeonAccess";
 import { GuideValue } from "./shared/GuideValue";
 import world from "./dungeonWorld.json";
@@ -175,7 +176,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(dungeonAccess(d.slug, lang)?.slice(0, 1) ?? []), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
       </div>
       <nav className={css.jumps} aria-label={d.name}>
-        {Object.entries({map: c.map, bosses: t.bosses, loot: loot.loot}).map(([id,label]) =>
+        {Object.entries({map: c.map, route: dungeonGuideCopy[lang].route, loot: loot.loot}).map(([id,label]) =>
           <Link key={id} href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#" + id} prefetch={false}>{label}</Link>)}
       </nav>
       <details className={css.preview}>
