@@ -609,7 +609,11 @@ test("client effect types stay distinct from schools, cast completion and interr
     Object.values(startedCasts).flat(),
     Object.values(casts).flatMap(g => g.events),
     raidRecords.flatMap(g => g.casts),
-    Object.values(raidSequence).flatMap(g => g.events).flatMap(e => "spell" in e && e.spell ? [e.spell] : []),
+    Object.values(raidSequence).flatMap(group => group.events.flatMap(event => [
+      ...("spell" in event && event.spell ? [event.spell] : []),
+      ...("aura" in event && event.aura ? [event.aura] : []),
+      ...("related" in event && event.related ? event.related.map(skill => skill.spell) : []),
+    ])),
   ];
   const matched = sources.map(rows => rows.map(s => s.id).filter(id => Object.hasOwn(spellCategories, id)));
   assert.deepEqual(matched.map(rows => rows.length), [394, 2, 42, 4, 6]);
