@@ -64,7 +64,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 256);
-    assert.deepEqual({ matched, unverified }, { matched: 346, unverified: 6 });
+    assert.deepEqual({ matched, unverified }, { matched: 347, unverified: 5 });
   }
 });
 
@@ -102,7 +102,7 @@ test("historical patrols stay on their artwork and appear under the patrol filte
       paths.add(stop.patrol);
     });
   }
-  assert.equal(paths.size, 36);
+  assert.equal(paths.size, 37);
 });
 
 import starts from "../../components/wow/forever/map/encounterStarts.json" with { type: "json" };
@@ -427,5 +427,18 @@ test("conflicting archive pins stay separate from route confidence and fight sta
     assert.equal(openingSamples(slug, stop)?.length ?? 0, count);
     assert.equal(hasPositionMatch(slug, stop), false);
     assert.equal(archiveComparison(slug, { ...stop, floor: stop.floor + 1 }), undefined);
+  }
+});
+
+test("Match Dreamscythe to the logged engagement near its historical patrol", () => {
+  const slug = "sunken-temple";
+  for (const lang of ["en", "ru"] as const) {
+    const stop = pullModel(slug, dungeonGuides[slug], lang).stops[4];
+    assert.equal(positionSource(slug, stop), "roamingMarker");
+    assert.deepEqual([stop.units[0].name, stop.x, stop.y], ["Dreamscythe", 55.03, 49.3]);
+    const path = stop.patrol!.split(" ");
+    assert.equal(path.length, 12);
+    assert.deepEqual(path.slice(1, 3), ["54.38,52.28", "56,48.13"]);
+    assert.ok(openingSamples(slug, stop)?.some(([build, x, y]) => build === 71139 && x === stop.x && y === stop.y));
   }
 });
