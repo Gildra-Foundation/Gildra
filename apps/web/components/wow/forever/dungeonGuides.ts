@@ -896,12 +896,6 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "mechanics": [
           {"name": "Rend", "icon": "/images/wow/forever/abilities/ability_gouge.jpg", "response": {"en": "Keep the tank healed through the bleed.", "ru": "Лечите танка, пока действует кровотечение."}},
           {"name": "Drain Life", "icon": "/images/wow/forever/abilities/spell_shadow_lifedrain02.jpg", "response": {"en": "Interrupt the channel or dispel it.", "ru": "Прервите вытягивание жизни или снимите эффект."}}
-        ],
-        "preparation": [
-          {
-            "en": "Restore resources before this prolonged fight.",
-            "ru": "Восстановите ресурсы перед затяжным боем."
-          }
         ]
       },
       {
