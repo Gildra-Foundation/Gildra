@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import combatRecords from "../../components/wow/forever/raids/combatLog.json";
 import chaseItems from "../../components/wow/forever/raids/chaseItems.json";
 import raidDrops from "../../components/wow/forever/raids/drops.json";
 import { currentRealm, realmsFor, linksFor } from "../../components/platform/navigation/navigationMap.ts";
@@ -33,4 +34,19 @@ test("Each documented chase drop belongs to its own encounter and stays separate
   }
   assert.equal(chaseItems["Time-Lost Battalion"], 278498);
   assert.equal(chaseItems.Onyxia, 279047);
+});
+
+test("raid observations stay on the measured floors without implying a route", () => {
+  const count = (id: string) => combatRecords.filter(r => r.raid === id).flatMap(r => r.positions).length;
+  assert.equal(count("barrow-deeps"), 161);
+  assert.equal(count("onyxias-lair"), 32);
+  assert.equal(count("hyjal-summit"), 0);
+  assert.equal(new Set(combatRecords.map(row => row.id)).size, 44);
+  for (const { positions } of combatRecords) {
+    assert.ok(positions.length > 0);
+    assert.equal(new Set(positions.map(point => point.join(","))).size, positions.length);
+    assert.ok(positions.every(point => point.length === 2 && point.every(v => v > 0 && v < 100)));
+  }
+  assert.deepEqual(combatRecords.find(row => row.id === 10184)?.positions, [[67.67, 42.1], [67.99, 38.05]]);
+  assert.deepEqual(combatRecords.find(row => row.id === 259867)?.positions, [[45.85, 51]]);
 });
