@@ -5,9 +5,13 @@ import { questCopy } from "./questCopy";
 import styles from "./expedition.module.css";
 
 type Title = Record<Lang, string>;
+type Location = Title & { coords: number[] | null };
 type Info = {
   min: number; baseXp?: number; faction: string | null; copper: number | null;
-  givers: (Title & {coords: number[] | null})[];
+  givers: Location[];
+  returnToGiver?: boolean;
+  turnIn?: Location;
+  locationSource?: string;
   items: (Title & {qty: number; choice: boolean; id: number})[];
 };
 const index: Record<string, Info> = facts;
@@ -16,14 +20,16 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
   const c = questCopy[lang];
   const info = index[quest.url.split("/").pop() ?? ""];
   if (!info) return <a href={quest.url} target="_blank" rel="noreferrer">{quest[lang]} ↗</a>;
+  const places = info.givers.map(place => ({ place, label: info.returnToGiver ? c.both : c.start }));
+  if (info.turnIn) places.push({ place: info.turnIn, label: c.end });
   const amount = info.copper ?? 0;
   const coins = [Math.floor(amount / 10000), Math.floor(amount / 100) % 100, amount % 100]
     .map((value, i) => value ? value + " " + [c.gold, c.silver, c.copper][i] : "").filter(Boolean);
   return <details className={styles.quest}>
     <summary>{quest[lang]}</summary>
     <small>{[c.level + " " + info.min, info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : ""].filter(Boolean).join(" · ")}</small>
-    {info.givers.map((giver, i) => <p key={i}><strong>{c.start}</strong> · {giver[lang]}
-      {giver.coords && <> <GuideValue>({giver.coords.map(n => n.toLocaleString(lang)).join(" / ")})</GuideValue></>}</p>)}
+    {places.map(({ place, label }, i) => <p key={i}><strong>{label}</strong> · {place[lang]}
+      {place.coords && <> <GuideValue>({place.coords.map(n => n.toLocaleString(lang)).join(" / ")})</GuideValue></>}</p>)}
     {[false, true].map(choice => {
       const items = info.items.filter(i => i.choice === choice);
       if (!items.length) return null;
@@ -34,6 +40,7 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
     {!!coins.length && <p>{coins.join(" ")}</p>}
     {info.baseXp && <p>{c.baseXp} · {info.baseXp.toLocaleString(lang)}</p>}
     {!info.baseXp && !info.items.length && !amount && <p>{c.unknown}</p>}
+    {info.locationSource && <a target="_blank" rel="noreferrer" href={info.locationSource}>{c.locationSource} ↗</a>}
     <a target="_blank" rel="noreferrer" href={quest.url}>{c.source} ↗</a>
   </details>;
 }
