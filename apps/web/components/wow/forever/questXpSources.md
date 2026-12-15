@@ -66,3 +66,15 @@ Use the client reward displaySpells entry 10140 for 7463, not its
 teaching spell 10143. Spell 22877 on 7487 grants the Lothos shortcut.
 Check names in the [Russian spell table](https://wago.tools/db2/SpellName/csv?build=1.60.1.71346&locale=ruRU).
 Spell 427931 on 78676 only removes quest items. Exclude it.
+
+## Objectives
+
+Short editorial instructions in both languages use the same EG Link
+Forever quest caches. Resolve each numeric quest ID in the newest enUS
+file containing it up through build 71346. Check objectivesText, description,
+objective type, object ID and amount together. A monster ID and an item ID
+can refer to different things even when the number matches. On 95682 the
+two monster entries are 275045 and 275044. Only 284844 is an item.
+For 96394 the description also mentions Anvilmar, while the two counted
+goals cover apparitions and souls. The following quest 96395 names Faldrim.
+Do not treat delivery or dialogue quests as additional boss kills.

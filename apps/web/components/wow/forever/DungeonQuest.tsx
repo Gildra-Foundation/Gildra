@@ -11,6 +11,7 @@ type Info = {
   min: number; guideMin?: number; baseXp: number; faction: string | null; copper: number | null;
   classIds?: number[];
   benefit?: Title & { spellId: number };
+  objective: Title;
   givers: Location[];
   returnToGiver?: boolean;
   turnIn?: Location;
@@ -37,6 +38,7 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
       classes.join(" / "),
       info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : "",
     ].filter(Boolean).join(" · ")}</small>
+    <p><strong>{c.objective}</strong> · {info.objective[lang]}</p>
     {places.map(({ place, label }, i) => <p key={i}><strong>{label}</strong> · {place[lang]}
       {place.coords && <> <GuideValue>({place.coords.map(n => n.toLocaleString(lang)).join(" / ")})</GuideValue></>}</p>)}
     {[false, true].map(choice => {

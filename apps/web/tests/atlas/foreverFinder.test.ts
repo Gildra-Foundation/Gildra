@@ -178,3 +178,17 @@ test("quest benefits show the player spell or access without exposing cleanup sc
   assert.match(questFacts["attunement-to-the-core"].benefit.en, /Lothos/);
   assert.ok(!("benefit" in questFacts["the-eye-of-bhossca"]));
 });
+
+test("every preparation and pull quest gives actionable localized objectives", () => {
+  for (const { objective } of Object.values(questFacts)) {
+    assert.match(objective.ru, /[А-Яа-я]/);
+    assert.match(objective.en, /[A-Za-z]/);
+    assert.doesNotMatch(objective.en + objective.ru, /\$|undefined/);
+    const amounts = (text: string) => text.match(/\d+/g) ?? [];
+    assert.deepEqual(amounts(objective.en), amounts(objective.ru));
+  }
+  assert.match(questFacts["into-the-temple-of-atal-hakkar"].objective.en, /10 Atal/);
+  assert.match(questFacts["open-the-maw"].objective.ru, /2 диверсантов и 4 стражей/);
+  assert.match(questFacts["the-horn-of-xelthos"].objective.en, /alone/);
+  assert.match(questFacts["the-eye-of-bhossca"].objective.ru, /одиночку/);
+});
