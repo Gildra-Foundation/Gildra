@@ -17,6 +17,7 @@ import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route, Crosshair } from
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
+import { roleAdvice } from "./map/roleAdviceCopy";
 import { MapViewport } from "../shared/dungeons/foreverMap/MapViewport";
 import { pinMetrics, positionPins } from "../shared/dungeons/foreverMap/positionPins";
 import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
@@ -143,7 +144,6 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
       </>}
     </MapViewport>;
   }
-  const hasRoles = stops.some(stop => stop.units.some(unit => unit.skills.some(skill => skill.roles.length)));
   return <div ref={root} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}
     aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
     <RunControls title={name} bosses={stops.filter(s => s.kind === "boss").length}
@@ -203,7 +203,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           <button type="button" disabled={previous === undefined} onClick={() => select(previous!)} aria-label={t.prev}><ChevronLeft /></button>
           <button type="button" disabled={following === undefined} onClick={() => select(following!)} aria-label={t.next}><ChevronRight /></button>
         </header>
-        {hasRoles && <AtlasSegmented aria-label={c.role} size="sm" fullWidth value={role} onValueChange={setRole}
+        {active && <AtlasSegmented aria-label={c.role} size="sm" fullWidth value={role} onValueChange={setRole}
           options={([ "all", "tank", "healer", "dps" ] as const).map(value => ({ value, label: c[value] }))} />}
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
           <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
@@ -213,6 +213,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           {caution && <p className={styles.patrolNote}>{caution}</p>}
           {active.patrol && !opening && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
+          <div aria-live="polite">{role !== "all" && <p data-role-advice={role}><strong>{c[role]} · </strong>{roleAdvice(active.units[0].name, role, lang, active)}</p>}</div>
           {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map(unit => <section key={unit.label}>
             <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}
