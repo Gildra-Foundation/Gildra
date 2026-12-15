@@ -10,7 +10,7 @@ Retrieved 2026-12-14 from [EverlookDB](https://everlookdb.com/), client build 1.
 
 Match item ID and looted NPC ID against the Forever Dungeons spawn list of
 the same dungeon. Use one row per NPC and retain the original item and gear
-metadata. These matches use the December 14 snapshots of Forever Drop Tables
+metadata. These matches use the December 14 and 15 snapshots of Forever Drop Tables
 and ForeverDB Collector identified below. Russian NPC names use the existing
 Forever glossary or the matching locale 7 NPC tooltip by ID.
 
@@ -20,7 +20,9 @@ Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables
 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The extracted
 Forever Drop Tables rows in collectorSamples.json are also CC BY-SA 4.0.
 
-Use [snapshot c3d8651](https://github.com/valcheffnet/DropTables/tree/c3d86512693e6ece345100b6603f988d15c2fcc0/data).
+Use [snapshot 3609c24](https://github.com/valcheffnet/DropTables/tree/3609c24abbdd7382b30a287094e2d1430bee1eba/data).
+Submission 247 adds 17 opened windows from six NPCs in the Ruins of Lordaeron.
+Eight item rows change because two NPCs each have two tracked items.
 Rebuilt the shared buckets with its tools/build_data.py and checked them
 against shared.json. Rebuilt again omitting the blackthornes-mit beta import.
 Keep the snapshot's reset dates, submission deduplication and quest exclusions.

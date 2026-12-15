@@ -307,31 +307,31 @@
     "Flesh Golem/3652": {
       "npc": 255109,
       "seen": 1,
-      "trials": 32,
+      "trials": 33,
       "source": "Forever Drop Tables"
     },
     "Ragged Ghoul/3652": {
       "npc": 250622,
       "seen": 2,
-      "trials": 133,
+      "trials": 143,
       "source": "Forever Drop Tables"
     },
     "Spider/3652": {
       "npc": 250484,
       "seen": 1,
-      "trials": 114,
+      "trials": 116,
       "source": "Forever Drop Tables"
     },
     "Broodling/6550": {
       "npc": 250625,
       "seen": 1,
-      "trials": 81,
+      "trials": 82,
       "source": "Forever Drop Tables"
     },
     "Deep Widow/6550": {
       "npc": 256040,
       "seen": 1,
-      "trials": 46,
+      "trials": 48,
       "source": "Forever Drop Tables"
     },
     "Fallen Berserker/6550": {
@@ -343,7 +343,7 @@
     "Plague Ghoul/6550": {
       "npc": 250630,
       "seen": 1,
-      "trials": 33,
+      "trials": 34,
       "source": "Forever Drop Tables"
     },
     "Vengeful Citizen/6550": {
@@ -355,13 +355,13 @@
     "Broodling/9786": {
       "npc": 250625,
       "seen": 1,
-      "trials": 81,
+      "trials": 82,
       "source": "Forever Drop Tables"
     },
     "Deep Widow/9786": {
       "npc": 256040,
       "seen": 1,
-      "trials": 46,
+      "trials": 48,
       "source": "Forever Drop Tables"
     },
     "Fallen Berserker/9786": {

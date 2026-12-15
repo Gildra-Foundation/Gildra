@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/i18n-paths";
 
 export const dropTables = "Forever Drop Tables";
-export const dropTablesSource = "https://github.com/valcheffnet/DropTables/tree/c3d86512693e6ece345100b6603f988d15c2fcc0/data";
+export const dropTablesSource = "https://github.com/valcheffnet/DropTables/tree/3609c24abbdd7382b30a287094e2d1430bee1eba/data";
 
 type Sample = { seen?: number; trials?: number; percent: number; source?: string };
 
