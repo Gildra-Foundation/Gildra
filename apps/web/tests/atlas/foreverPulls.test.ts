@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 252);
-    assert.deepEqual({ matched, unverified }, { matched: 338, unverified: 14 });
+    assert.deepEqual({ matched, unverified }, { matched: 339, unverified: 13 });
   }
 });
 
@@ -301,6 +301,16 @@ test("Identify the laboratory summon for Kormok", () => {
     const stop = pullModel(slug, dungeonGuides[slug], lang).stops[6];
     assert.deepEqual([stop.units[0].name, stop.floor, stop.x, stop.y], ["Kormok", 4, 40.62, 87.43]);
     assert.equal(positionSource(slug, stop), "kormokSummonMarker");
+    assert.equal(hasPositionMatch(slug, { ...stop, floor: 99 }), false);
+  }
+});
+
+test("Locate the Dreadsteed ritual separately from the boss", () => {
+  const slug = "dire-maul";
+  for (const lang of ["en", "ru"] as const) {
+    const stop = pullModel(slug, dungeonGuides[slug], lang).stops[19];
+    assert.deepEqual([stop.units[0].name, stop.floor, stop.x, stop.y], ["Lord Hel'nurath", 6, 35.03, 57.78]);
+    assert.equal(positionSource(slug, stop), "dreadsteedRitualMarker");
     assert.equal(hasPositionMatch(slug, { ...stop, floor: 99 }), false);
   }
 });

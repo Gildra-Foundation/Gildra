@@ -478,3 +478,12 @@ for NPC 16118. The summon at −21.7459, 141.394, 83.925 projects to
 40.59/87.41 on floor 309, beside the trigger at 40.61/88.30.
 [Forever guide](https://azeroth.wiki/forever/dungeons/scholomance/kormok)
 confirms the laboratory and brazier. The coordinates come from Classic.
+
+## Lord Hel’nurath in Dire Maul West
+
+[ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
+event 8428 summons the Dreadsteed (14502) at −39.0447, 812.591, −29.4525,
+or 34.99/57.81 on floor 238. Script 1450204 then calls NPC 14506.
+The [Forever ritual guide](https://mobalytics.gg/wow-forever/dungeons/dire-maul-west-guide)
+and [room description](https://foreverbase.org/en/db/instance/dire-maul-west/)
+identify the same event. Only the circle is marked. The boss can join later.
