@@ -49,3 +49,24 @@ for (const k of slugs)
           );
     }
   });
+
+test("every map encounter resolves to a pull and every extra enemy keeps its localized abilities", async () => {
+  const { buildReviewedPull } = await import("../../components/wow/mythic/mdtPullIntel.ts");
+  for (const slug of slugs) {
+    const { pulls } = pullMapModel(mdt[slug]);
+    for (const boss of guides[slug].bosses)
+      assert.ok(pulls.some((group) => group.some((node) => boss.npc.includes(node.npcId))));
+    const catalogue = combat[slug] as Parameters<typeof buildReviewedPull>[1];
+    for (const locale of ["ru", "en"] as const) {
+      for (const enemy of catalogue.enemies) {
+        const card = buildReviewedPull([{ npcId: enemy.npcId, name: enemy.name.en }], catalogue, locale);
+        assert.equal(card.enemies[0].name, enemy.name[locale]);
+        assert.equal(card.enemies[0].displayId, enemy.displayId);
+        assert.deepEqual(
+          card.mechanics.map((a) => a.name),
+          enemy.abilities.map((a) => a.name[locale]),
+        );
+      }
+    }
+  }
+});

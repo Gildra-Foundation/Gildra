@@ -156,3 +156,11 @@
 }
 .place { position:absolute; display:grid; place-items:center; transform:translate(-50%,-50%); width:1.9rem; height:1.9rem; border-radius:50%; text-decoration:none; font-weight:700; border:2px solid var(--atlas-accent); background:var(--atlas-bg); box-shadow:var(--atlas-shadow-card); }
 .place:is(:hover,:focus-visible) { outline:2px solid var(--atlas-text-strong); }
+
+.finder { min-width: 0; margin-block: var(--atlas-space-2); }
+.finder summary { cursor: pointer; color: var(--atlas-accent-strong); padding-block: var(--atlas-space-2); }
+.finder svg { vertical-align: middle; }
+.matches { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: var(--atlas-space-1); max-height: 16rem; overflow: auto; }
+.matches a { display: flex; justify-content: space-between; align-items: center; gap: var(--atlas-space-2); padding: var(--atlas-space-2); overflow-wrap: anywhere; border-bottom: 1px solid var(--atlas-line); }
+.matches a:hover, .matches a:focus-visible { background: var(--atlas-surface-raised); }
+.matches small { color: var(--atlas-text-muted); text-align: end; }

@@ -25,7 +25,7 @@ import { TalentImportPanel } from "./TalentImportPanel";
 import type { MdtDataset } from "@/lib/data/wow/mythicReview.types";
 import type { RouteStop } from "@/lib/data/wow/mythic/rubyLifePoolsData";
 import type { DungeonCombatIntel } from "./dungeonCombatIntel.types";
-import { buildMdtPullIntel } from "./mdtPullIntel";
+import { buildMdtPullIntel, buildReviewedPull } from "./mdtPullIntel";
 import { MdtPullDetails } from "./MdtPullDetails";
 import { PullActionPanel } from "./PullActionPanel";
 import { pullMapModel, pullPosition } from "./pullMapModel";
@@ -82,6 +82,17 @@ export default function MdtPullMap({
     () => pulls.map((members) => buildMdtPullIntel(members, stops, combatIntel, locale)),
     [pulls, stops, combatIntel, locale],
   );
+  const positions = useMemo(() => {
+    const index = new Map<number, number[]>();
+    pullIntel.forEach((pull, i) =>
+      pull.enemies.forEach((e) => {
+        if (e.npcId) index.set(e.npcId, [...(index.get(e.npcId) ?? []), i]);
+      }),
+    );
+    return index;
+  }, [pullIntel]);
+  const [outside, setOutside] = useState<number | null>(null);
+  const extra = combatIntel.reviewed?.enemies.find((e) => e.npcId === outside);
   const label = authored ? copy.pull : copy.group;
   const active = Math.min(selected, Math.max(0, pulls.length - 1));
   const tr = translate(locale);
@@ -167,6 +178,27 @@ export default function MdtPullMap({
   useEffect(() => {
     // On a phone the initial camera must show the initially selected pull too.
     const restore = () => {
+      const hash = location.hash;
+      const boss = combatIntel.guide?.bosses.find((b) => hash === "#boss-" + b.id);
+      const npc = boss?.npc.find((id) => positions.has(id)) ?? Number(hash.match(/^#npc-(\d+)$/)?.[1]);
+      const enemy = combatIntel.reviewed?.enemies.find((e) => e.npcId === npc);
+      setOutside(null);
+      if (enemy) {
+        const index = positions.get(npc)?.[0];
+        if (index === undefined) setOutside(npc);
+        else {
+          setFilter(0);
+          setSelected(index);
+        }
+        requestAnimationFrame(() => {
+          if (index !== undefined) revealMarker(index);
+          const card = document.getElementById("npc-" + npc);
+          card?.querySelector("details")?.setAttribute("open", "");
+          card?.scrollIntoView({ block: "start" });
+          card?.querySelector("summary")?.focus({ preventScroll: true });
+        });
+        return;
+      }
       const index = Number(location.hash.match(/^#pull-(\d+)$/)?.[1] ?? 0) - 1;
       if (index >= 0 && index < pulls.length) {
         setFilter(0);
@@ -180,9 +212,10 @@ export default function MdtPullMap({
         });
       } else if (/^#(map|bosses|enemies|route|loot|prepare|boss-\d+|npc-\d+)$/.test(location.hash))
         requestAnimationFrame(() => {
-          const target = document.getElementById(location.hash.slice(1));
+          const target = document.getElementById(
+            hash === "#route" ? "map" : hash === "#bosses" || hash === "#enemies" ? "enemy-search" : hash.slice(1),
+          );
           if (target instanceof HTMLDetailsElement) target.open = true;
-          if (target?.id === "route") target.querySelector("details")?.setAttribute("open", "");
           target?.scrollIntoView();
         });
     };
@@ -192,6 +225,7 @@ export default function MdtPullMap({
     });
     const back = () => {
       if (!location.hash) {
+        setOutside(null);
         setFilter(0);
         setSelected(0);
         requestAnimationFrame(() => revealMarker(0));
@@ -204,8 +238,9 @@ export default function MdtPullMap({
       window.removeEventListener("hashchange", restore);
       cancelAnimationFrame(frame);
     };
-  }, [pulls, revealMarker]);
+  }, [pulls, revealMarker, positions, combatIntel]);
   function selectPull(index: number, reveal = false, layer = filter) {
+    setOutside(null);
     if (!groups[layer].includes(index)) setFilter(0);
     const hash = "#pull-" + (index + 1);
     if (location.hash !== hash) history.pushState(history.state, "", hash);
@@ -228,7 +263,7 @@ export default function MdtPullMap({
   }
   return (
     <>
-      <Expedition locale={locale} slug={slug} name={name} intel={pullIntel} authored={authored} />
+      <Expedition locale={locale} slug={slug} name={name} intel={pullIntel} />
       <section
         id="map"
         tabIndex={-1}
@@ -325,6 +360,9 @@ export default function MdtPullMap({
               }}
             />
             {!visible.length && <p role="status">{tr("No matching markers", "Нет подходящих меток")}</p>}
+            {combatIntel.reviewed && (
+              <Bestiary enemies={combatIntel.reviewed.enemies} locale={locale} positions={positions} />
+            )}
             <nav className={styles.pullNav} aria-label={authored ? t.poolList : t.groupList}>
               <ol
                 ref={attachPullStrip}
@@ -488,48 +526,64 @@ export default function MdtPullMap({
                 aria-label={title}
               >
                 <header className={styles.selectedHeader}>
-                  <div className={styles.selectedIdentity}>
-                    <b className={styles.selectedNumber} data-pull-art-emblem aria-hidden="true">
-                      {active + 1}
-                    </b>
-                    <div>
-                      <h4 aria-live="polite" aria-atomic="true">
+                  {extra ? (
+                    <>
+                      <h4>{tr("Off route", "Вне маршрута")}</h4>
+                      <AtlasButton size="sm" onClick={() => selectPull(active, true)}>
+                        <ChevronLeft size={16} />
                         {title}
-                      </h4>
-                      <span>
-                        {copy.enemyCount(members.length)} · {t.forces}{" "}
-                        {forcesPercent(members.reduce((sum, node) => sum + node.forces, 0))}
-                      </span>
-                    </div>
-                  </div>
-                  <div className={styles.pullArrows}>
-                    <AtlasButton
-                      data-pull-art-control="icon"
-                      size="sm"
-                      variant="ghost"
-                      disabled={visible.indexOf(active) <= 0}
-                      aria-label={`${t.previous} ${label.toLocaleLowerCase(locale)}`}
-                      onClick={() => selectPull(visible[visible.indexOf(active) - 1], true)}
-                    >
-                      <ChevronLeft size={20} aria-hidden="true" />
-                    </AtlasButton>
-                    <AtlasButton
-                      data-pull-art-control="icon"
-                      size="sm"
-                      variant="ghost"
-                      disabled={visible.indexOf(active) < 0 || visible.indexOf(active) === visible.length - 1}
-                      aria-label={`${t.next} ${label.toLocaleLowerCase(locale)}`}
-                      onClick={() => selectPull(visible[visible.indexOf(active) + 1], true)}
-                    >
-                      <ChevronRight size={20} aria-hidden="true" />
-                    </AtlasButton>
-                  </div>
+                      </AtlasButton>
+                    </>
+                  ) : (
+                    <>
+                      <div className={styles.selectedIdentity}>
+                        <div>
+                          <h4 aria-live="polite" aria-atomic="true">
+                            {title} / {pulls.length}
+                          </h4>
+                          <span>
+                            {copy.enemyCount(members.length)} · {t.forces}{" "}
+                            {forcesPercent(members.reduce((sum, node) => sum + node.forces, 0))}
+                          </span>
+                        </div>
+                      </div>
+                      <div className={styles.pullArrows}>
+                        <AtlasButton
+                          data-pull-art-control="icon"
+                          size="sm"
+                          variant="ghost"
+                          disabled={visible.indexOf(active) <= 0}
+                          aria-label={`${t.previous} ${label.toLocaleLowerCase(locale)}`}
+                          onClick={() => selectPull(visible[visible.indexOf(active) - 1], true)}
+                        >
+                          <ChevronLeft size={20} aria-hidden="true" />
+                        </AtlasButton>
+                        <AtlasButton
+                          data-pull-art-control="icon"
+                          size="sm"
+                          variant="ghost"
+                          disabled={visible.indexOf(active) < 0 || visible.indexOf(active) === visible.length - 1}
+                          aria-label={`${t.next} ${label.toLocaleLowerCase(locale)}`}
+                          onClick={() => selectPull(visible[visible.indexOf(active) + 1], true)}
+                        >
+                          <ChevronRight size={20} aria-hidden="true" />
+                        </AtlasButton>
+                      </div>
+                    </>
+                  )}
                 </header>
-                <div className={styles.selectedBody} key={active}>
+                <div className={styles.selectedBody} key={extra ? "extra-" + outside : active}>
                   <PullActionPanel
-                    themeClassName={themeClassName}
-                    title={title}
-                    intel={pullIntel[active]}
+                    guide={combatIntel.guide}
+                    intel={
+                      extra && combatIntel.reviewed
+                        ? buildReviewedPull(
+                            [{ npcId: extra.npcId, name: extra.name[locale] }],
+                            combatIntel.reviewed,
+                            locale,
+                          )
+                        : pullIntel[active]
+                    }
                     locale={locale}
                     role={activeRole}
                     spec={selectedSpec}
@@ -541,62 +595,11 @@ export default function MdtPullMap({
           </>
         )}
       </section>
-      <section className={g.section} id="route">
-        <details>
-          <summary>
-            {authored ? t.route : t.groups} · {pulls.length}
-          </summary>
-          <div className={g.grid}>
-            {pullIntel.map((info, i) => (
-              <div className={g.entry} key={i}>
-                <a
-                  href={"#pull-" + (i + 1)}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    selectPull(i, true);
-                    root.current?.scrollIntoView();
-                  }}
-                >
-                  {run.done.includes(i) ? "✓ " : ""}
-                  {label} {i + 1} · {forcesPercent(pulls[i].reduce((v, n) => v + n.forces, 0))}
-                </a>
-                <p>{info.enemies.map((x) => x.name + (x.count > 1 ? " ×" + x.count : "")).join(", ")}</p>
-                {[
-                  ...new Set(
-                    info.mechanics
-                      .filter((x) => activeRole === "all" || x.role === "all" || x.role === activeRole)
-                      .map((x) => t.action[x.action] + " · " + x.name),
-                  ),
-                ].map((x) => (
-                  <small key={x}>
-                    {x}
-                    <br />
-                  </small>
-                ))}
-              </div>
-            ))}
-          </div>
-        </details>
+      <div className={g.bar}>
         <RunJournal id={id} locale={locale} />
         <DungeonSync slug={id} ru={locale === "ru"} total={pulls.length} />
-      </section>
-      {combatIntel.guide && combatIntel.reviewed && (
-        <Bestiary
-          guide={combatIntel.guide}
-          enemies={combatIntel.reviewed.enemies}
-          pulls={pulls}
-          locale={locale}
-          label={label}
-          role={activeRole}
-          go={(i) => {
-            selectPull(i, true);
-            root.current?.scrollIntoView();
-          }}
-        />
-      )}
-      {combatIntel.guide && (
-        <SeasonLoot guide={combatIntel.guide} locale={locale} level={keyLevel} profile={profile} />
-      )}
+      </div>
+      {combatIntel.guide && <SeasonLoot guide={combatIntel.guide} locale={locale} level={keyLevel} profile={profile} />}
     </>
   );
 }
