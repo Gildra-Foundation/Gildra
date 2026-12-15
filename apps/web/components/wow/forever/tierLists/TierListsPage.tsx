@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Sparkles } from 'lucide-react';
+import { AtlasLinkButton } from '@gildra/atlas-ui/AtlasButton';
+import { Network } from 'lucide-react';
 import { AtlasBadge } from '@gildra/atlas-ui/AtlasBadge';
 import { AtlasSection } from '@/components/atlas';
 import { tierStyle } from '@/components/blocks/wow/tierWorkspace/tierVisuals';
@@ -51,7 +52,7 @@ export function TierListsPage({ lang, mode, classSlug }: { lang: Lang; mode?: st
                   <h4><Link href={p(lang, `/wow/forever/classes/${e.classSlug}`)} prefetch={false}>{names[e.classSlug][lang]}</Link></h4>
                   <p>{e.rationale[lang]}</p>
                 </div>
-                <Link className={styles.talents} href={foreverCalculatorPath(lang, e.classSlug)} prefetch={false} aria-label={c.talentsOf(names[e.classSlug][lang])} title={c.talents}><Sparkles aria-hidden="true" /></Link>
+                <AtlasLinkButton size="sm" icon={<Network aria-hidden="true" />} className={styles.talents} href={foreverCalculatorPath(lang, e.classSlug)} prefetch={false}><span aria-hidden="true">{c.talents}</span><span className="sr-only">{c.talentsOf(names[e.classSlug][lang])}</span></AtlasLinkButton>
               </li>)}
             </ul>
           </section>)}</div> : <ForeverEmpty lang={lang} reset={`${base}?mode=${board.id}#ranking`} />}
