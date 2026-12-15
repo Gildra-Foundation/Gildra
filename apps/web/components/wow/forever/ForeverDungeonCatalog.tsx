@@ -63,10 +63,6 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     const best = history.length ? bestTime(history) : undefined;
     return { ...d, run, history, cleared, record: best ? best[1] - best[0] : Infinity };
   });
-  const history = pages.flatMap(d => d.history.map(pair => ({ d, pair }))).sort((a,b) => b.pair[1] - a.pair[1]);
-  const complete = pages.filter(d => d.history.length).length;
-  const explored = pages.reduce((n,d) => n + (d.history.length ? d.total : d.cleared), 0);
-  const total = pages.reduce((n,d) => n + d.total, 0);
   const itemId = lootQueryId(query);
   const results: { name: string; detail: string; href: string }[] = [];
   const ordered = sort === "short" ? [...pages].sort((a,b) => a.total - b.total)
@@ -101,37 +97,9 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     }
     return results.length > before;
   });
-  const next = rows.filter(d => d.run.started && !d.run.finished).sort((a,b) => b.run.started! - a.run.started!)[0]
-    ?? rows.find(d => !d.history.length) ?? rows[0];
-  const resume = next?.run.started && !next.run.finished;
-  const target = next ? Array.from({ length: next.total }, (_, i) => i).find(i => !next.run.done.includes(i)) : undefined;
   const upcoming = level && !query && !gearOnly && !favorites && !origin && !region && !progress
     ? pages.filter(d => d.min > Number(level)).slice(0, 3) : [];
   return <div className={styles.catalog}>
-    <ForeverPanel>
-      <div className={css.overview}>
-        <div className={css.progress}>
-          <strong>{dungeonText(ru).dungeonsCleared} · <GuideValue>{complete} / {pages.length}</GuideValue></strong>
-          <progress value={explored} max={total} aria-label={dungeonText(ru).pullsExplored} />
-          <small>{dungeonText(ru).pullsExplored} · {explored} / {total}</small>
-        </div>
-        {next && <Link className={css.next} prefetch={false} href={p(lang, "/wow/forever/dungeons/" + next.slug) + (resume && target !== undefined ? "#pull-" + (target + 1) : "")}>
-          <span>{resume ? (dungeonText(ru).resume) : next.history.length ? (dungeonText(ru).runAgain) : (dungeonText(ru).upNext)}</span>
-          <strong>{next.name} →</strong>
-          <small>{t.level} {next.min}–{next.max}{resume && target !== undefined ? (dungeonText(ru).pullLabel) + (target + 1) : ""}</small>
-        </Link>}
-      </div>
-      <details className={css.history}>
-        <summary>{dungeonText(ru).runHistoryAndRecords}</summary>
-        {!history.length ? <p>{dungeonText(ru).clearInstructions}</p> :
-          <ol>{history.map(({d, pair}) => <li key={d.slug + pair[0]}>
-            <Link href={p(lang, "/wow/forever/dungeons/" + d.slug)}>{d.name}</Link>
-            <time dateTime={new Date(pair[1]).toISOString()}>{new Date(pair[1]).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" })}</time>
-            <span>{duration(pair)}</span>
-            {pair === bestTime(d.history) && <b>{dungeonText(ru).best}</b>}
-          </li>)}</ol>}
-      </details>
-    </ForeverPanel>
     <ForeverPanel>
       <ForeverFilters lang={lang} live inline onReset={query || level || favorites || gearOnly || filters.some(f => f[2]) ? () => updateGuide({ q: "", level: "", favorites: "", region: "", progress: "", origin: "", order: "", player: "", spec: "", lootSlot: "" }) : undefined}
         search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={c.hint} value={query} onChange={e => { setLimit(8); updateGuide({ q: e.target.value }); }} />}>
