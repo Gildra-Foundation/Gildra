@@ -62,8 +62,8 @@ test("route position matches are language-independent and cannot follow a moved 
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
       }
     }
-    assert.equal(logged, 252);
-    assert.deepEqual({ matched, unverified }, { matched: 341, unverified: 11 });
+    assert.equal(logged, 253);
+    assert.deepEqual({ matched, unverified }, { matched: 342, unverified: 10 });
   }
 });
 
@@ -101,7 +101,7 @@ test("historical patrols stay on their artwork and appear under the patrol filte
       paths.add(stop.patrol);
     });
   }
-  assert.equal(paths.size, 32);
+  assert.equal(paths.size, 33);
 });
 
 import starts from "../../components/wow/forever/map/encounterStarts.json" with { type: "json" };
@@ -338,5 +338,17 @@ test("Show the Dark Iron Ambassador patrol and archived sighting", () => {
     const path = stop.patrol!.split(" ");
     assert.equal(path.length, 24);
     assert.equal(path[10], "43.89,59.33");
+  }
+});
+
+test("Gnomeregan pull 3 follows patrol 9000395 near the build 71309 combat observation", () => {
+  for (const lang of ["en", "ru"] as const) {
+    const stops = pullModel("gnomeregan", dungeonGuides.gnomeregan, lang).stops;
+    const stop = stops[2];
+    assert.deepEqual([stop.floor, stop.x, stop.y, stop.units[0].name], [2, 45.05, 69.86, "Mobile Alert System"]);
+    assert.equal(positionSource("gnomeregan", stop), "loggedMarker");
+    const path = stop.patrol!.split(" ");
+    assert.equal(path.length, 44);
+    assert.equal(path[6], "44.68,69.83");
   }
 });

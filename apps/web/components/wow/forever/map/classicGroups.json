@@ -431,8 +431,8 @@
   "gnomeregan": [
     {
       "floor": 2,
-      "x": 62.95,
-      "y": 47.64,
+      "x": 45.05,
+      "y": 69.86,
       "enemies": [
         "Mobile Alert System"
       ]
