@@ -5,6 +5,7 @@ export type RaidSearchFields = {
   note: string;
   item?: number;
   spell?: number;
+  aura?: number;
   npc?: number;
   encounter?: number;
 };
@@ -21,7 +22,7 @@ const aliases: Readonly<Record<number, string>> = {
 
 export function matchesRaidSearch(query: string, row: RaidSearchFields) {
   const id = /^#?(\d+)$/.exec(query.trim());
-  if (id) return [row.item, row.spell, row.npc, row.encounter].includes(Number(id[1]));
+  if (id) return [row.item, row.spell, row.aura, row.npc, row.encounter].includes(Number(id[1]));
   const alias = row.encounter ? aliases[row.encounter] : undefined;
   return matchesSearch(query, [row.name.en, row.name.ru, alias ?? "", row.item ? row.note : ""]);
 }
