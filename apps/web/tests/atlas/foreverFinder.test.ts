@@ -73,7 +73,12 @@ test("individual NPC names lead to their parent encounters", () => {
 
 test("every Forever quest identifies its start and destination in both locales", () => {
   const quests = Object.values(questFacts);
-  assert.equal(quests.filter(q => "baseXp" in q && q.baseXp > 0).length, 99);
+  assert.ok(quests.every(q => Number.isInteger(q.baseXp) && q.baseXp >= 0));
+  assert.deepEqual(quests.filter(q => q.baseXp === 0).map(q => q.id), [7508, 5122]);
+  assert.deepEqual(quests.filter(q => "xpEstimate" in q).map(q => q.id), [7848]);
+  assert.equal(questFacts["elemental-aid"].baseXp, 6950);
+  assert.equal(questFacts["a-wee-bit-o-necromancy"].baseXp, 16900);
+  assert.equal(questFacts["the-spectral-chalice"].baseXp, 5650);
   assert.equal(quests.filter(q => "turnIn" in q).length, 30);
   for (const q of quests) {
     assert.ok(q.givers.length > 0);

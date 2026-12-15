@@ -7,7 +7,7 @@ import styles from "./expedition.module.css";
 type Title = Record<Lang, string>;
 type Location = Title & { coords: number[] | null };
 type Info = {
-  min: number; baseXp?: number; faction: string | null; copper: number | null;
+  min: number; baseXp: number; xpEstimate?: boolean; faction: string | null; copper: number | null;
   givers: Location[];
   returnToGiver?: boolean;
   turnIn?: Location;
@@ -38,8 +38,10 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
       </div>;
     })}
     {!!coins.length && <p>{coins.join(" ")}</p>}
-    {info.baseXp && <p>{c.baseXp} · {info.baseXp.toLocaleString(lang)}</p>}
-    {!info.baseXp && !info.items.length && !amount && <p>{c.unknown}</p>}
+    <p>{info.baseXp === 0 ? c.noXp : <>
+      {c.baseXp} · {info.baseXp.toLocaleString(lang)}
+      {info.xpEstimate && <small> · {c.xpEstimate}</small>}
+    </>}</p>
     {info.locationSource && <a target="_blank" rel="noreferrer" href={info.locationSource}>{c.locationSource} ↗</a>}
     <a target="_blank" rel="noreferrer" href={quest.url}>{c.source} ↗</a>
   </details>;

@@ -1,0 +1,15 @@
+# Forever dungeon quest experience
+
+Checked 15 December 2026 against [the NorgannonDB 1.9 quest cache export](https://github.com/zmarotrix/NorgannonDB/blob/d3d144a8b2d32ae7fb6a0390141f35b3aa55d216/data/quests.lua)
+by exact quest ID. Only the numerical reward facts are used.
+[Reward semantics](https://github.com/zmarotrix/NorgannonDB/blob/d3d144a8b2d32ae7fb6a0390141f35b3aa55d216/SPEC.md#L127-L129)
+distinguish 101 records with xpConfirmed from Classic fallback values.
+The guide displays the full amount before player-specific adjustments.
+Confirmed quests 5122 and 7508 award no XP. Quest 7848 is the sole
+unconfirmed entry. Its Azeroth Wiki estimate is labeled separately.
+
+All 83 non-level-60 records also agree with the corresponding Out of Games
+quest cards. For example, [84330](https://outof.games/realms/forever/quest/84330-a-wee-bit-o-necromancy/)
+and [79360](https://foreverdb.net/quest/79360-elemental-aid) award 16900
+and 6950 XP respectively. For level 60, the separate database reports lower
+numbers on 17 quests. Do not mix those figures with full cache rewards.
