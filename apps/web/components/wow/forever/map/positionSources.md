@@ -392,3 +392,18 @@ to rounding. Treat these as one route source. They do not establish spawn locati
 
 Keep the approach pack near the Hunters approximate. Preserve recorded starts
 as a separate layer for the two Blackmaw Hold bosses.
+
+## Ruins of Lordaeron approaches
+
+[EG Link 70790](https://github.com/JIVESCORP/eg-link-output-wowf/blob/main/data/wowf/1.60.1.70790/creatures.json)
+on map 2999, using frame 1029991 above. The first enemy of each approach
+has a combat observation near both the route and a stationary archive entry.
+
+- NPC 250626 at 1534.21, 127.25 projects to 63.83/62.73. Compare spawn
+  21300106 at 63.87/63.05 and the approach to the Baron at 63.85/62.00.
+- NPC 250622 at 1677.64, 340.18 projects to 42.93/41.02. Compare spawn
+  21300045 at 44.07/41.45 and the path north to Bjork at 41.99/41.38.
+
+[Method](https://www.method.gg/wow-forever/dungeons/ruins-of-lordaeron)
+describes the two enemy groups. Treat the marks as places to check for
+the first enemy, without assuming every mage or ghoul joins the pull.

@@ -7,8 +7,8 @@ export const dungeonPulls: Record<string, Pull[]> = {
   ],
   "ruins-of-lordaeron": [
     { enemies: ["Witherfang"], en: "Pull the patrol with both escorts and focus Witherfang.", ru: "Заберите патруль с двумя спутниками. Сначала убейте Сухожвала." },
-    { enemies: ["Skeletal Soldiers · Skeletal Mages"], en: "Clear the groups of three before The Baron.", ru: "Перед Бароном зачищайте скелетов по три за раз." },
-    { enemies: ["Ragged Ghoul · Ghoul"], en: "Separate the groups of three or four. Pull back into cleared ground.", ru: "Отводите группы по 3–4 вурдалака на зачищенное место." },
+    { enemies: ["Skeletal Soldiers · Skeletal Mages"], en: "Stop short of the Baron. Pull the nearest soldiers back along the cleared path and check for a roaming mage before moving closer.", ru: "Остановитесь перед Бароном. Вытяните ближайших солдат на зачищенную дорожку. Перед следующим пулом проверьте, где патрулирует маг." },
+    { enemies: ["Ragged Ghoul · Ghoul"], en: "On the way north to Bjork, pull the closest group back toward the cleared room. Focus the Ragged Ghoul and leave the next group alone.", ru: "По пути на север к Бьорку отведите ближайшую группу в зачищенный зал. Первым убейте оборванного вурдалака, чтобы бойцы не пошли за следующей группой." },
   ],
   "city-of-dalaran": [
     { enemies: ["3 × Kirin Tor Necromancer"], en: "Pick off the necromancers while Atrexis patrols away.", ru: "Разберите некромантов, пока патрулирующий Атрейксис отошёл." },

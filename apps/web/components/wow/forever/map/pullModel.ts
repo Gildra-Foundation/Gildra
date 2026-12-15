@@ -40,6 +40,15 @@ const approaches: Record<string, string[]> = {
   "Tidemistress Ca’zass": ["Strashaz Enchantress"],
 };
 
+// Observed combat locations for the lead enemy on the approach.
+// Preserve the encounter anchor for boss navigation and route ordering.
+const approachLocations: Record<string, Record<string, Point>> = {
+  "ruins-of-lordaeron": {
+    "The Baron": { floor: 1, x: 63.83, y: 62.73 },
+    Bjork: { floor: 1, x: 42.93, y: 41.02 },
+  },
+};
+
 export function pullModel(slug: string, guide: Guide, lang: Lang) {
   const route = routes[slug as keyof typeof routes];
   const { maps, associations } = route;
@@ -68,7 +77,9 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     const { floor, x, y } = point;
     const before = approaches[boss.name];
     if (before) {
-      stops.push({ floor, x, y, kind: "area", units: before.map(unit),
+      const location = approachLocations[slug]?.[boss.name];
+      const anchor = location?.floor === floor ? location : { floor, x, y };
+      stops.push({ ...anchor, kind: "area", units: before.map(unit),
         notes: notes.filter(note => before.includes(note.enemies[0])).map(note => note[lang]) });
     }
     if (boss.name === "Durgen Dirgehammer") {
