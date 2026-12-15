@@ -13,12 +13,18 @@ export function unitAbilities<T extends { id: number; name: Record<Lang, string>
   const key = (name: string) => name.trim().toLowerCase().replaceAll("’", "'");
   const byName = new Map<string, Row>();
   for (const skill of unit.skills) {
-    const id = key(skill.label);
-    const row: Row = rows.get(id) ?? { title: skill.label, icon: skill.icons[0], advice: [], spells: [], match: false };
-    if (!row.advice.includes(skill.advice)) row.advice.push(skill.advice);
-    row.match ||= skill.roles.includes(role);
-    rows.set(id, row);
-    for (const name of skill.ability.split(" · ")) byName.set(key(name), row);
+    const titles = skill.label.split(" · ");
+    const names = skill.ability.split(" · ");
+    names.forEach((name, i) => {
+      const title = titles[i] ?? name;
+      const id = key(title);
+      const row: Row = rows.get(id) ?? { title, icon: skill.icons[i], advice: [], spells: [], match: false };
+      // A shared instruction belongs to the group, not every spell in it.
+      if (i === names.length - 1 && !row.advice.includes(skill.advice)) row.advice.push(skill.advice);
+      row.match ||= skill.roles.includes(role);
+      rows.set(id, row);
+      byName.set(key(name), row);
+    });
   }
   for (const spell of spells) {
     const title = spell.name[lang];
