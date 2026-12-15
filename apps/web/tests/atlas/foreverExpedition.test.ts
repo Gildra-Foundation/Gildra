@@ -209,7 +209,7 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 101);
+  assert.equal(total, 102);
   const slayer = collectorSample("blackmaw-hold", "Trash mobs", 287036);
   assert.ok(slayer);
   assert.equal(collected["blackmaw-hold"]["Trash mobs/287036"].npc, 255347);
@@ -716,4 +716,12 @@ test("obsolete dungeon source filters open the recorded dropper in the matching 
     assert.ok(sample);
     assert.equal(lootFrequency(sample, "ru"), count);
   }
+});
+
+test("the legacy Gelihast key keeps the ForeverDB.net sample for NPC 6243", () => {
+  const sample = collectorSample("blackfathom-deeps", "Geilhast", 9771);
+  assert.ok(sample);
+  assert.equal(collected["blackfathom-deeps"]["Geilhast/9771"].npc, 6243);
+  assert.deepEqual([sample.seen, sample.trials], [1, 31]);
+  assert.equal(sample.href, "https://everlookdb.com/item/9771");
 });
