@@ -8,3 +8,9 @@
 
 /* Catalogue: the search panel above the cards. */
 .catalog { display: grid; gap: var(--atlas-space-5); min-width: 0; }
+
+/* Keep the counters on the shaded side of the pass, clear of the carved gateway. */
+.gateHero > div:has(h1) { grid-template-columns: minmax(0, 1fr); align-content: center; }
+@media (min-width: 900px) {
+  .gateHero { width: min(57%, 760px); min-height: clamp(350px, 44lvh, 510px); align-content: center; }
+}

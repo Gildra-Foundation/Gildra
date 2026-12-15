@@ -1,3 +1,4 @@
+import { atlasScenes } from "@/lib/atlas/scenes";
 import { instanceArt } from "@/components/wow/forever/instanceArt";
 import type { Metadata } from "next";
 import type { Lang } from "@/lib/i18n-paths";
@@ -7,7 +8,7 @@ import { pairedAlternates, pageOpenGraph } from "./metadata";
 
 export function dungeonPreview(lang: Lang, title: string, description: string, path: string, slug?: string): Metadata {
   const scene = slug && instanceArt(slug);
-  const { src, width, height } = scene || { src: "/assets/wow/loading/dungeon.webp", width: 1920, height: 1080 };
+  const { src, width, height } = scene || { src: atlasScenes.foreverDungeons.art, width: 1672, height: 941 };
   const url = process.env.GILDRA_DEV_DUNGEON_PREVIEWS === "1" ? `https://dev.wowarcana.com${src}` : src;
   const images = [{ url, width, height, alt: title }];
   return {

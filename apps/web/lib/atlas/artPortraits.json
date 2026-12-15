@@ -142,5 +142,11 @@
   "x": 0.66,
   "width": 847,
   "height": 941
+ },
+ "/images/wow/forever/scenes/dwarven-gate.webp": {
+  "src": "/images/wow/forever/scenes/dwarven-gate-portrait.webp",
+  "x": 0.79,
+  "width": 847,
+  "height": 941
  }
 }
