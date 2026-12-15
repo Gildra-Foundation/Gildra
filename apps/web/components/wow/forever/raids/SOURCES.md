@@ -161,3 +161,8 @@ Soul Vigor (1270187) stacks on spawn, independent of whether the souls arrive.
 [Time-Lost Battalion](https://pullplan.net/hyjal-summit/time-lost-battalion.html)
 records the wave order. Glaive (1289449) and Poison Spear (1294189) belong
 to different adds. The approximate first arrival is not a spell timer.
+
+[Onyxia](https://pullplan.net/onyxias-lair/onyxia.html) documents Breath
+(1297517), guard Blast Nova (1298428), Bellowing Roar and Lava Eruption
+(1297431). [Onyxia kill observations](https://zephras.com/forever/enUS/npc/10184/)
+identify Roar as 22686. No event ID for flight, landing or whelp arrival.
