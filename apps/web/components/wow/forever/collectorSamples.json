@@ -67,6 +67,19 @@
       "seen": 1,
       "trials": 35,
       "source": "EG Link"
+    },
+    "Goblin Shipbuilder/3184": {
+      "npc": 3947,
+      "seen": 1,
+      "trials": 1,
+      "source": "ForeverDB Collector"
+    },
+    "Defias Overseer/10401": {
+      "npc": 634,
+      "seen": 1,
+      "trials": 2,
+      "source": "EG Link",
+      "groupBuild": 70938
     }
   },
   "shadowfang-keep": {
@@ -583,6 +596,14 @@
         "en": "Legashi Slayer only. The overall trash drop rate is unknown.",
         "ru": "Только душегуб из племени Легаши. Общий шанс с рядовых врагов неизвестен."
       }
+    }
+  },
+  "dire-maul": {
+    "Gordok Warlock/4500": {
+      "npc": 11448,
+      "seen": 1,
+      "trials": 8,
+      "source": "ForeverDB Collector"
     }
   }
 }

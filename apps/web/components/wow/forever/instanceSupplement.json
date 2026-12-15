@@ -796,6 +796,19 @@
         "level": 14,
         "itemLevel": 19,
         "slot": 10,
+        "boss": "Defias Overseer",
+        "url": "https://foreverdb.net/item/10401"
+      },
+      {
+        "id": 10401,
+        "name": {
+          "en": "Blackened Defias Gloves",
+          "ru": "Blackened Defias Gloves"
+        },
+        "icon": "/images/wow/forever/icons/132952.webp",
+        "level": 14,
+        "itemLevel": 19,
+        "slot": 10,
         "boss": "Sneed",
         "url": "https://foreverdb.net/item/10401"
       },
@@ -1318,6 +1331,19 @@
         "slot": 10,
         "boss": "Goblin Craftsman",
         "url": "https://foreverdb.net/item/2984"
+      },
+      {
+        "id": 3184,
+        "name": {
+          "en": "Hook Dagger",
+          "ru": "Кинжал-крюк"
+        },
+        "icon": "/images/wow/forever/icons/135637.webp",
+        "level": 15,
+        "itemLevel": 20,
+        "slot": 13,
+        "boss": "Goblin Shipbuilder",
+        "url": "https://foreverdb.net/item/3184"
       },
       {
         "id": 3184,
@@ -12716,6 +12742,19 @@
         "slot": 10,
         "boss": "King Gordok",
         "url": "https://foreverdb.net/item/18527"
+      },
+      {
+        "id": 4500,
+        "name": {
+          "en": "Traveler's Backpack",
+          "ru": "Заплечный мешок путника"
+        },
+        "icon": "/images/wow/forever/icons/133633.webp",
+        "level": 0,
+        "itemLevel": 55,
+        "slot": 18,
+        "boss": "Gordok Warlock",
+        "url": "https://foreverdb.net/item/4500"
       },
       {
         "id": 4500,

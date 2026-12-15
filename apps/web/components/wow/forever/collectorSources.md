@@ -87,3 +87,8 @@ an estimated percentage. An opened window does not represent every kill.
 Keep other builds and other NPCs separate. Names use the Forever client and
 the existing localization glossary. Only accept NPCs on the same dungeon
 map in the [spawn archive](https://assets.foreverdungeons.com/fc88df8ff5ac8f89ac3d7e29/catalog.json).
+
+Deadmines: item 3184 on Goblin Shipbuilder (3947), one of one in Collector.
+Defias Overseer (634) has 10401 in one of two EG Link windows in build 70938.
+Dire Maul: item 4500 on Gordok Warlock (11448), one of eight in Collector.
+Keep separate rows for the original sources with unknown odds.
