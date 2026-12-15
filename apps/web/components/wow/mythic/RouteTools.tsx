@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { Copy, ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { translate, type Language } from "./guideCopy";
 import type { MdtNode } from "@/lib/data/wow/mythicReview.types";
 import { pullPosition } from "./pullMapModel";
@@ -24,7 +24,6 @@ export function RouteTools({
   setZoom,
   active,
   reveal,
-  image,
   authored,
   line,
   toggle,
@@ -38,7 +37,6 @@ export function RouteTools({
   setZoom: (z: number) => void;
   active: number;
   reveal: (i: number) => void;
-  image: string;
   authored: boolean;
   line: boolean;
   toggle: () => void;
@@ -46,8 +44,7 @@ export function RouteTools({
   filter: number;
   choose: (i: number) => void;
 }) {
-  const t = translate(locale),
-    [copied, copy] = useState(false);
+  const t = translate(locale);
   const drag = useRef<{ x: number; y: number; left: number; top: number; node: HTMLElement } | null>(null);
   function scale(z: number) {
     setZoom(Math.max(100, Math.min(400, z)));
@@ -81,10 +78,6 @@ export function RouteTools({
       node.removeEventListener("lostpointercapture", end);
     };
   }, [root]);
-  useEffect(() => {
-    const timer = setTimeout(() => copy(false), 2200);
-    return () => clearTimeout(timer);
-  }, [copied]);
   return (
     <div
       className={s.bar}
@@ -135,25 +128,6 @@ export function RouteTools({
           </option>
         ))}
       </select>
-      <AtlasButton
-        size="sm"
-        icon={<Copy size={16} />}
-        onClick={async () => {
-          const url = new URL(location.href);
-          url.hash = "pull-" + (active + 1);
-          try {
-            await navigator.clipboard.writeText(url.href);
-            copy(true);
-          } catch {
-            window.prompt(t("Link", "Ссылка"), url.href);
-          }
-        }}
-      >
-        {copied ? t("Copied", "Скопировано") : t("Copy link", "Ссылка")}
-      </AtlasButton>
-      <a href={image} target="_blank" rel="noreferrer">
-        {t("Original", "Оригинал")} <ExternalLink size={14} />
-      </a>
     </div>
   );
 }

@@ -280,18 +280,11 @@ export default function MdtPullMap({
             {copy.authoredRoute}
           </a>
         </header>
-        <div className={styles.playerBar}>
-          <div className={styles.rolePicker} data-testid="pull-role-picker">
-            <AtlasSegmented
-              aria-label={roles.label}
-              animation="spring"
-              size="lg"
-              fullWidth
-              value={activeRole}
-              onValueChange={selectRole}
-              options={(["all", "tank", "healer", "dps"] as const).map((value) => ({ value, label: roles[value] }))}
-            />
-          </div>
+        <details ref={builds} className={styles.buildDisclosure}>
+          <summary data-pull-art-control="material">
+            {tr("Class and talents", "Класс и таланты")}
+            {selectedSpec && <span>{selectedSpec.name[locale]}</span>}
+          </summary>
           <PlayerProfilePicker
             locale={locale}
             themeClassName={themeClassName}
@@ -299,20 +292,14 @@ export default function MdtPullMap({
             onProfileChange={setProfile}
             onRoleChange={setSelectedRole}
           />
-          <details ref={builds} className={styles.buildDisclosure}>
-            <summary data-pull-art-control="material">
-              {t.build}
-              <span>{talents.selection ? t.imported : t.options}</span>
-            </summary>
-            <TalentImportPanel
-              locale={locale}
-              profile={profile}
-              result={talents.result}
-              onProfileChange={setProfile}
-              onRoleChange={setSelectedRole}
-            />
-          </details>
-        </div>
+          <TalentImportPanel
+            locale={locale}
+            profile={profile}
+            result={talents.result}
+            onProfileChange={setProfile}
+            onRoleChange={setSelectedRole}
+          />
+        </details>
         {!authored && (
           <p className={styles.routeStatus} data-testid="mdt-route-status">
             {t.unverified} · {copy.incompatible}
@@ -346,7 +333,6 @@ export default function MdtPullMap({
               setZoom={setZoom}
               active={active}
               reveal={revealMarker}
-              image={data.image}
               authored={authored}
               line={line}
               toggle={() => toggleLine(!line)}
@@ -572,6 +558,21 @@ export default function MdtPullMap({
                     </>
                   )}
                 </header>
+                <div className={styles.rolePicker} data-testid="pull-role-picker">
+                  <AtlasSegmented
+                    aria-label={roles.label}
+                    animation="spring"
+                    size="sm"
+                    fullWidth
+                    value={activeRole}
+                    onValueChange={selectRole}
+                    options={(["all", "tank", "healer", "dps"] as const).map((value) => ({
+                      value,
+                      ariaLabel: roles[value],
+                      label: value === "all" ? tr("All", "Все") : roles[value],
+                    }))}
+                  />
+                </div>
                 <div className={styles.selectedBody} key={extra ? "extra-" + outside : active}>
                   <PullActionPanel
                     guide={combatIntel.guide}

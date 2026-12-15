@@ -293,8 +293,18 @@
 .stats[open] summary svg:last-child { transform: rotate(180deg); }
 .unit p { margin: var(--atlas-space-1) 0; }
 .unit small, .stats p { font-size: var(--atlas-text-meta); color: var(--atlas-text-muted); }
-.unit svg { vertical-align: middle; }
+.unit svg { display: inline-block; vertical-align: middle; }
 .cast { margin-top: var(--atlas-space-3); }
 .castIdentity > div { min-width: 0; }
 .castIdentity > span { flex: none; }
 .unit :focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
+.selectedPanel .rolePicker { padding: var(--atlas-space-2); }
+.panel[data-dungeon-map] .selectedPanel .rolePicker :global(.ui-segmented-control__item) { min-height: 34px; min-width: 0; padding-inline: 2px; font-size: var(--atlas-text-meta); }
+.panel[data-dungeon-map] .buildDisclosure > summary { width: fit-content; min-height: 0; display: flex; align-items: center; gap: var(--atlas-space-2); flex-wrap: wrap; }
+.buildDisclosure > summary::before { content: "+"; color: var(--atlas-accent-strong); }
+.buildDisclosure[open] > summary::before { content: "−"; }
+.buildDisclosure[open] > summary { margin-bottom: var(--atlas-space-3); }
+.panel[data-dungeon-map] .selectedPanel .selectedBody { max-height: max(14rem, min(680px, calc(100dvh - 270px))); }
+@media (max-width: 960px) {
+  .panel[data-dungeon-map] .selectedPanel .selectedBody { max-height: none; }
+}
