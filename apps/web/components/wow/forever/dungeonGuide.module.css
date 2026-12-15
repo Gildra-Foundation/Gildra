@@ -219,7 +219,23 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   .bossSummary { min-height: 108px; }
   .bossBody .treasure { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); }
   .treasure :is(h4, a:last-child) { grid-column: 1 / -1; }
-  .bossBody:not(:has(.treasure h4)) { display: block; }
+  .bossBody:not(:has(.treasure h4)), .bossBody:has(.mechanics) { display: block; }
+  .tactics:has(.mechanics) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--atlas-space-6);
+    align-items: start;
+  }
+  .tactics > div:has(> .mechanics) { display: contents; }
+  .tactics > div:has(> .mechanics) > :not(.mechanics) { grid-column: 1; min-width: 0; }
+  .tactics .mechanics {
+    grid-column: 2;
+    grid-row: 1 / span 8;
+    gap: var(--atlas-space-3);
+    min-width: 0;
+  }
+  .bossBody:has(.mechanics) .treasure { margin-top: var(--atlas-space-4); }
+  .bossBody:not(:has(.treasure h4)) .treasure { display: flex; flex-wrap: wrap; }
 }
 .scene > button { margin: 0 var(--atlas-space-3) var(--atlas-space-2) 0; }
 .pulls .routeBoss { flex-wrap: wrap; }
