@@ -7,8 +7,8 @@ import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { mapCopy } from "./mapCopy";
 import styles from "./map.module.css";
 
-export function MapViewport({ src, width, height, viewBox, label, lang, children, activePoint, tools }: {
-  src: string; width?: number; height?: number; viewBox?: string; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
+export function MapViewport({ src, width, height, viewBox, label, lang, children, activePoint, tools, showOriginal = true }: {
+  showOriginal?: boolean; src: string; width?: number; height?: number; viewBox?: string; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
   /** More controls of the toolbar (a link to this floor). */
   tools?: ReactNode;
 }) {
@@ -97,7 +97,7 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
       <button type="button" aria-label={t.reset} title={t.reset} disabled={zoom === 1} onClick={() => changeZoom(1, true)}><RotateCcw aria-hidden="true" /></button>
       <span className={styles.spacer} />
       {tools}
-      <a href={src} target="_blank" rel="noreferrer" aria-label={t.original} title={t.original}><ExternalLink aria-hidden="true" /></a>
+      {showOriginal && <a href={src} target="_blank" rel="noreferrer" aria-label={t.original} title={t.original}><ExternalLink aria-hidden="true" /></a>}
     </div>
     {state !== "ready" && <div className={styles.status} role="status">{state === "loading" ? t.loading : <>{t.error} <button type="button" onClick={() => { setState("loading"); setAttempt(value => value + 1); }}>{t.retry}</button></>}</div>}
     <div className={styles.frameSpace}>

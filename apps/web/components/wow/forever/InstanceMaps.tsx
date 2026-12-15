@@ -13,7 +13,7 @@ import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Link2, Check, Skull, Route, Crosshair } from "lucide-react";
+import { ChevronLeft, ChevronRight, Skull, Route, Crosshair } from "lucide-react";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
@@ -95,7 +95,6 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const cursor = inspection?.sample;
   const opening = cursor !== undefined ? openings?.[cursor] : undefined;
   const copy = dungeonCopy[lang];
-  const [copied, setCopied] = useState(false);
   useEffect(() => {
     const row = strip.current;
     const item = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -117,21 +116,12 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   }
   const floorName = (map: InstanceMap, i: number) => map.label?.[lang] ?? `${t.floor} ${i + 1}`;
   function content(map: InstanceMap, i: number) {
-    return <MapViewport key={map.src} src={map.src} width={map.width} height={map.height}
+    return <MapViewport showOriginal={false} key={map.src} src={map.src} width={map.width} height={map.height}
       label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={opening ? { x: opening[1], y: opening[2] } : active?.floor === i + 1 ? active : undefined}
       tools={<>
         {!!map.lines?.length && !opening && <button type="button" aria-pressed={showRoute} title={t.route} aria-label={t.route}
           onClick={() => setShowRoute(value => !value)}><Route /></button>}
-        <button type="button" aria-label={t.share} title={t.share} onClick={async () => {
-        const link = new URL(window.location.href);
-        link.searchParams.set("mapFloor", String(i + 1));
-        link.hash = active ? `pull-${index + 1}` : `map-floor-${i + 1}`;
-        try {
-          await navigator.clipboard.writeText(link.href);
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1600);
-        } catch { window.prompt(t.share, link.href); }
-      }}>{copied ? <Check /> : <Link2 />}</button></>}>
+      </>}>
       {opening && openings ? <div className={styles.glowLayer} aria-hidden="true">
         {openings.map(([build, x, y], j) => <span key={j} className={styles.sighting}
           data-observation={archive ? undefined : build} data-archive={archive ? build : undefined} data-selected={cursor === j} style={{ left: x + "%", top: y + "%" }} />)}
