@@ -11,13 +11,11 @@ export function Expedition({
   slug,
   name,
   intel,
-  authored,
 }: {
   locale: Language;
   slug: DungeonSlug;
   name: string;
   intel: PullIntel[];
-  authored: boolean;
 }) {
   const t = translate(locale),
     copy = pullWorkspaceCopy[locale];
@@ -27,15 +25,13 @@ export function Expedition({
       <nav className={s.bar} aria-label={name}>
         <SeasonStar slug={slug} locale={locale} name={name} />
         <SeasonEntrance slug={slug} locale={locale} name={name} />
+        <a href="#prepare">{t("Prepare", "Подготовка")}</a>
         <a href="#map">{t("Map", "Карта")}</a>
-        <a href="#route">{authored ? copy.route : copy.groups}</a>
-        <a href="#bosses">{t("Bosses", "Боссы")}</a>
-        <a href="#enemies">{t("Enemies", "Противники")}</a>
         <a href="#loot">{t("Loot", "Добыча")}</a>
       </nav>
       <details className={s.section} id="prepare">
         <summary>
-          {t("Before the run", "Подготовка")} · {t("Level 90 · 5 players", "Уровень 90 · 5 игроков")}
+          {t("Level 90 · 5 players", "Уровень 90 · 5 игроков")}
         </summary>
         <p>{mythicHubThemes[slug].description[locale]}</p>
         <p>

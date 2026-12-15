@@ -80,7 +80,7 @@ export function buildMdtPullIntel(members: MdtNode[], stops: RouteStop[], intel:
 
 
 /** The reviewed catalogue binds by NPC ID, including separate IDs with the same display name. */
-function buildReviewedPull(members: MdtNode[], catalogue: NonNullable<DungeonCombatIntel["reviewed"]>, locale: "ru" | "en"): PullIntel {
+export function buildReviewedPull(members: Pick<MdtNode, "npcId" | "name">[], catalogue: NonNullable<DungeonCombatIntel["reviewed"]>, locale: "ru" | "en"): PullIntel {
   const byNpc = new Map(catalogue.enemies.map(enemy => [enemy.npcId, enemy]));
   const counts = new Map<number, { name: string; count: number }>();
   for (const node of members) {

@@ -281,3 +281,20 @@
 .panel[data-dungeon-map] :global(.ui-button[data-pull-art-control="icon"]) { min-width:2.55rem; min-height:2.55rem; }
 .panel[data-dungeon-map][data-expanded] { padding-bottom:5rem; }
 .panel progress { accent-color:var(--atlas-accent); }
+
+.unit { min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 8rem; font: 400 var(--atlas-text-small)/1.5 var(--atlas-font-ui); }
+.unit + .unit { margin-top: var(--atlas-space-4); padding-top: var(--atlas-space-4); border-top: 1px solid var(--atlas-line-strong); }
+.unit:target .unitHead strong, .stats summary, .stats a { color: var(--atlas-accent-strong); }
+.unitHead { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: var(--atlas-space-2); align-items: center; }
+.unitHead strong { color: var(--atlas-text-strong); font: 600 var(--atlas-text-body)/1.2 var(--atlas-font-display); }
+.unitHead > img { box-sizing: border-box; object-fit: contain; border-radius: 50%; border: 1px solid var(--atlas-accent); background: var(--atlas-surface-sunken); }
+.stats summary, .stats a { display: flex; gap: var(--atlas-space-2); align-items: center; min-height: 40px; cursor: pointer; }
+.stats summary::-webkit-details-marker { display: none; }
+.stats[open] summary svg:last-child { transform: rotate(180deg); }
+.unit p { margin: var(--atlas-space-1) 0; }
+.unit small, .stats p { font-size: var(--atlas-text-meta); color: var(--atlas-text-muted); }
+.unit svg { vertical-align: middle; }
+.cast { margin-top: var(--atlas-space-3); }
+.castIdentity > div { min-width: 0; }
+.castIdentity > span { flex: none; }
+.unit :focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }

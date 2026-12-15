@@ -16,7 +16,7 @@ type Entry = { slug: Place; name: string; alias: string; href: string; total: nu
 const keys = Object.keys(gates).map((k) => ({ slug: bookKey(k) }));
 function resume(row: Entry, done: number[]) {
   const next = Array.from({ length: row.total }, (_, i) => i).find((i) => !done.includes(i));
-  return row.href + (next === undefined ? "#route" : "#pull-" + (next + 1));
+  return row.href + (next === undefined ? "#map" : "#pull-" + (next + 1));
 }
 export function CardProgress({ entry, locale }: { entry: Entry; locale: Language }) {
   const { slug, name, total } = entry,
