@@ -2,7 +2,10 @@
 import { SpellCategory } from "./SpellCategory";
 import { GuideValue } from "./shared/GuideValue";
 import { dungeonCopy, dungeonText } from "../shared/dungeons/dungeonCopy";
-import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
+import { ChevronsUp, Droplet, Heart, Shield } from "lucide-react";
+import { unitAbilities } from "./map/unitAbilities";
+import type { Stop } from "./map/pullModel";
+import type { PartyRole } from "../shared/dungeons/useDungeonSave";
 import { archiveEvidence, conflictingLevels } from "./creatureEvidence";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";
@@ -10,7 +13,6 @@ import { createContext, Fragment, useContext } from "react";
 import type { Lang } from "@/lib/i18n-paths";
 import { instanceName } from "./instanceLocalization";
 import starts from "./castStarts.json";
-import spellIcons from "./spellIcons.json";
 import styles from "./intel.module.css";
 
 function StartedCasts({ npc, lang }: { npc: number; lang: Lang }) {
@@ -28,7 +30,6 @@ function StartedCasts({ npc, lang }: { npc: number; lang: Lang }) {
   </details>;
 }
 
-const icons: Record<number, string> = spellIcons;
 type Text = Record<Lang, string>;
 type HitSample = { min: number; max: number; avg: number; hits: number };
 type Pace = {
@@ -169,41 +170,62 @@ function CombatReadings({ rows, lang }: { rows: StatSample[]; lang: Lang }) {
   </div>;
 }
 
-export function UnitFacts({ name, lang }: { name: string; lang: Lang }) {
-  const people = useContext(Intel)[name];
+function range(values: number[], lang: Lang) {
+  if (!values.length) return;
+  const min = Math.min(...values), max = Math.max(...values);
+  return min === max ? min.toLocaleString(lang) : min.toLocaleString(lang) + "–" + max.toLocaleString(lang);
+}
+
+export function UnitFacts({ unit, lang, role }: { unit: Stop["units"][number]; lang: Lang; role: PartyRole }) {
+  const people = useContext(Intel)[unit.name] ?? [];
   const ru = lang === "ru";
-  if (!people) return null;
-  return <>
-  <DungeonThreats name={name} lang={lang} />
-  <details className={styles.facts}>
-    <summary>{dungeonText(ru).statsAndAbilities}</summary>
-    {people.map(p => <div key={p.url} data-npc-id={p.npcId}>
-      <a target="_blank" rel="noreferrer" href={`https://azeroth.wiki/forever/creatures/${p.url}`}>{p.unitName?.[lang] ?? instanceName(p.unit, lang)} ↗</a>
-      <div>{[
-        p.type && (ru ? types[p.type] : p.type),
-        dungeonText(ru).creatureRanks[p.rank as keyof typeof dungeonCopy.en.creatureRanks],
-        p.level && (conflictingLevels(p) ? dungeonText(ru).referenceLevel : dungeonText(ru).levelPrefix) + p.level,
-        p.hp && (p.observedHealth ? dungeonText(ru).referenceHealth + p.hp.replaceAll(",", ru ? " " : ",") : ru ? "Здоровье " + p.hp.replaceAll(",", " ") : "Health " + p.hp),
-        p.mana && (p.observedHealth?.mana || p.combatStats?.some(row => row.mana !== undefined) ? dungeonText(ru).referenceMana : dungeonText(ru).mana) + p.mana.replaceAll(",", ru ? " " : ","),
-        p.armor != null && (hasArmorReadings(p) ? dungeonText(ru).referenceArmor : dungeonText(ru).armor) + p.armor.toLocaleString(lang),
-      ].filter(Boolean).join(" · ")}</div>
-      {p.combatStats && <CombatReadings rows={p.combatStats} lang={lang} />}
-      {p.census && <CensusReadings data={p.census} lang={lang} />}
-      {p.observedHealth && <LoggedStats log={p.observedHealth} lang={lang} />}
-      <MissingFacts person={p} ru={ru} />
-      {p.skills.map(s => <details key={s.id} data-fact-spell={s.id}>
-        <summary className={styles.spell}>
-          <AbilityIcon src={"/images/wow/forever/" + icons[s.id]} />
-          <span>{s.name[lang]}{p.skills.some(other => other.id !== s.id && other.name[lang] === s.name[lang]) && <small> · #{s.id}</small>}</span>
+  const copy = dungeonText(ru);
+  const spells = [...new Map(people.flatMap(p => p.skills).map(s => [s.id, s])).values()];
+  const rows = unitAbilities(unit, spells, lang, role);
+  return <div className={styles.facts}>
+    {people.map(p => {
+      const health = range(p.observedHealth?.levels.flatMap(row => row.hp) ?? [], lang) ?? p.hp?.replaceAll(",", ru ? " " : ",");
+      const armor = range((p.combatStats ?? []).flatMap(row => row.armor ?? []), lang) ??
+        range((p.census?.levels ?? []).map(row => row.armor), lang) ?? p.armor?.toLocaleString(lang);
+      const mana = range(p.observedHealth?.mana ?? [], lang) ??
+        range((p.combatStats ?? []).flatMap(row => row.mana ?? []), lang) ?? p.mana?.replaceAll(",", ru ? " " : ",");
+      const level = range(conflictingLevels(p) ?? [], lang) ?? p.level;
+      return <details key={p.url} className={styles.stats} data-npc-id={p.npcId}>
+        <summary>
+          {people.length > 1 && <strong>{p.unitName?.[lang] ?? instanceName(p.unit, lang)}</strong>}
+          <span className={styles.kind}>{[p.type && (ru ? types[p.type] : p.type), copy.creatureRanks[p.rank as keyof typeof dungeonCopy.en.creatureRanks]].filter(Boolean).join(" · ")}</span>
+          {level && <span title={copy.levelPrefix}><ChevronsUp aria-hidden="true" /><span className="sr-only">{copy.levelPrefix}</span>{level}</span>}
+          {health && <span title={copy.maxHealth}><Heart aria-hidden="true" /><span className="sr-only">{copy.maxHealth}</span>{health}</span>}
+          {armor && <span title={copy.armor}><Shield aria-hidden="true" /><span className="sr-only">{copy.armor}</span>{armor}</span>}
+          {mana && mana !== "0" && <span title={copy.mana}><Droplet aria-hidden="true" /><span className="sr-only">{copy.mana}</span>{mana}</span>}
+          {!health && !level && !armor && !mana && <span>{copy.noVerifiedData}</span>}
         </summary>
-        <Cast spell={s} lang={lang} />
-        {s.pace && <ObservedPace sample={s.pace} lang={lang} />}
-        {s.damageSample && <ObservedHits sample={s.damageSample} lang={lang} />}
-      </details>)}
-      {p.sharedCensus && <SharedSample data={p.sharedCensus} skills={p.skills} lang={lang} />}
-      <StartedCasts npc={p.npcId} lang={lang} />
-    </div>)}
-  </details></>;
+        <a target="_blank" rel="noreferrer" href={`https://azeroth.wiki/forever/creatures/${p.url}`}>Azeroth Wiki ↗</a>
+        {p.combatStats && <CombatReadings rows={p.combatStats} lang={lang} />}
+        {p.census && <CensusReadings data={p.census} lang={lang} />}
+        {p.observedHealth && <LoggedStats log={p.observedHealth} lang={lang} />}
+        <MissingFacts person={p} ru={ru} />
+        {p.sharedCensus && <SharedSample data={p.sharedCensus} skills={p.skills} lang={lang} />}
+        <StartedCasts npc={p.npcId} lang={lang} />
+      </details>;
+    })}
+    {!people.length && <small className={styles.note}>{copy.noVerifiedData}</small>}
+    <DungeonThreats name={unit.name} lang={lang} />
+    {rows.map(({ title, icon, advice, spells, match }) => {
+      const heading = <><AbilityIcon src={icon} /><span>{title}</span></>;
+      return <section key={title} className={styles.ability} data-match={match || undefined}>
+        {spells.length ? <details>
+          <summary className={styles.spell}>{heading}</summary>
+          {spells.map(s => <div key={s.id} data-fact-spell={s.id}>
+            <Cast spell={s} lang={lang} />
+            {s.pace && <ObservedPace sample={s.pace} lang={lang} />}
+            {s.damageSample && <ObservedHits sample={s.damageSample} lang={lang} />}
+          </div>)}
+        </details> : <strong className={styles.staticSpell}>{heading}</strong>}
+        {advice.map(text => <p key={text}>{text}</p>)}
+      </section>;
+    })}
+  </div>;
 }
 
 export function Roster({ value, children }: { value: Records; children: React.ReactNode }) {
@@ -270,22 +292,4 @@ function Cast({ spell, lang }: { spell: Spell; lang: Lang }) {
       !!spell.cooldown && <>{copy.cooldown}{seconds(spell.cooldown)}</>,
     ].filter(Boolean).map((part, i) => <Fragment key={i}>{i > 0 && " · "}{part}</Fragment>)}</small>
   </span>;
-}
-
-export function SpellTip({ name, ability, lang }: { name: string; ability: string; lang: Lang }) {
-  const spells = useContext(Intel)[name]?.flatMap(p => p.skills).filter(s => s.name.en === ability);
-  return spells?.filter((s, i, all) => all.findIndex(other => other.id === s.id) === i).map(s => <Cast key={s.id} spell={s} lang={lang} />);
-}
-
-export function AbilityTip({ name, ability, lang, advice, icon, label }: {
-  name: string; ability: string; lang: Lang; advice: string; icon: string; label?: string;
-}) {
-  const title = label ?? instanceName(ability, lang);
-  return <AtlasTooltip focusable content={<div className={styles.tip}>
-    <strong>{title}</strong>
-    <SpellTip name={name} ability={ability} lang={lang} />
-    <p>{advice}</p>
-  </div>}>
-    <span aria-label={title}><AbilityIcon src={icon} /></span>
-  </AtlasTooltip>;
 }
