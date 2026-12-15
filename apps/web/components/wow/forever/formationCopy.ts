@@ -254,7 +254,7 @@ export const dungeonLayouts: Record<string, Layout> = {
   "Tidemistress Ca’zass": "avoid",
   "Katerina the Cleaner": "pack",
   "The Questioner": "cast",
-  "Blazeroar": "distance",
+  "Blazeroar": "flank",
   "Withermaw": "reinforce",
   "Impaan the Imprisoner": "reinforce",
   "Bonesnout the Unbroken": "distance",
