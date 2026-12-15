@@ -479,5 +479,16 @@
       "trials": 37211,
       "source": "item=3205"
     }
+  },
+  "blackrock-depths": {
+    "The Seven/11923": {
+      "seen": 512,
+      "trials": 2237,
+      "source": "item=11923",
+      "member": {
+        "en": "Chest openings",
+        "ru": "Открытия сундука"
+      }
+    }
   }
 }
