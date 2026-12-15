@@ -52,7 +52,13 @@
           487.51,
           347
         ]
-      ]
+      ],
+      "patrolReference": {
+        "spawn": 84381,
+        "segment": 7,
+        "x": 30.94,
+        "y": 80.95
+      }
     }
   },
   "ruins-of-lordaeron": {
