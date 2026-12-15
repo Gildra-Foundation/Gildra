@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { lootQueryId, matchesLoot } from "../../components/wow/forever/foreverFilters.ts";
 import { dungeonIndex } from "../../components/wow/forever/dungeonIndex.ts";
 import { dungeonGuides } from "../../components/wow/forever/dungeonGuides.ts";
 import { hallBosses, hallTrash } from "../../components/wow/forever/hallOfThanes.ts";
@@ -202,4 +203,28 @@ test("quest chains separate optional leads, joint requirements and faction varia
   assert.deepEqual(questFacts["into-the-temple-of-atal-hakkar"].before.ids, [1469]);
   assert.deepEqual(questFacts["get-to-the-roots-of-it-92344"].before.ids, [92345]);
   assert.deepEqual(questFacts["elemental-aid"].before.ids, [1531, 1532, 96136]);
+});
+
+test("catalog item IDs keep every source and exclude longer IDs in both languages", () => {
+  for (const lang of ["en", "ru"] as const) {
+    const items = allDungeons.flatMap(({ slug }) => {
+      const guide = slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash } : dungeonGuides[slug];
+      const { stops } = pullModel(slug, guide, lang);
+      return dungeonIndex(slug, lang, guide, stops).items;
+    });
+    for (const q of ["1292", " #1292 "]) {
+      const exact = items.filter(([id]) => String(id) === lootQueryId(q));
+      assert.deepEqual(exact.map(row => row[3]), ["Razorclaw the Butcher"]);
+      assert.ok(items.some(([id]) => id === 12926));
+    }
+    const shared = items.filter(([id]) => String(id) === lootQueryId("#252455"));
+    assert.ok(shared.length > 8);
+    assert.ok(shared.some(row => row[3] === "Lorgus Jett"));
+    for (const [id, name, alias] of items) {
+      assert.ok(matchesLoot(String(id), { id, name: { en: name, ru: alias } }));
+      assert.equal(lootQueryId("#" + id), String(id));
+    }
+  }
+  assert.equal(lootQueryId("cleaver 1292"), undefined);
+  assert.equal(lootQueryId(""), undefined);
 });

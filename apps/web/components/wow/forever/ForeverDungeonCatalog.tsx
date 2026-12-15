@@ -23,7 +23,7 @@ import { ForeverEmpty } from "./shared/ForeverStates";
 import { bossCount, instanceCopy } from "./instanceCopy";
 import type { DungeonCardFacts } from "./instanceFacts";
 import { InstanceCard, InstanceCardGrid } from "./InstanceCard";
-import { matchesSearch, matchesLevel } from "./foreverFilters";
+import { lootQueryId, matchesSearch, matchesLevel } from "./foreverFilters";
 import styles from "./foreverInstances.module.css";
 
 /** Every dungeon as a card with its painting; search by name or place, filter by the player's level. */
@@ -65,6 +65,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   const complete = pages.filter(d => d.history.length).length;
   const explored = pages.reduce((n,d) => n + (d.history.length ? d.total : d.cleared), 0);
   const total = pages.reduce((n,d) => n + d.total, 0);
+  const itemId = lootQueryId(query);
   const results: { name: string; detail: string; href: string }[] = [];
   const ordered = sort === "short" ? [...pages].sort((a,b) => a.total - b.total)
     : sort === "record" ? [...pages].sort((a,b) => a.record - b.record) : pages;
@@ -75,11 +76,11 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     if (progress === "new" && d.history.length) return false;
     if (progress === "done" && !d.history.length) return false;
     if (progress === "active" && (!d.run.started || d.run.finished)) return false;
-    const direct = matchesSearch(query, d.search);
+    const direct = !itemId && matchesSearch(query, d.search);
     if (!gearOnly && direct) return true;
     const before = results.length;
     const path = p(lang, "/wow/forever/dungeons/" + d.slug);
-    if (!gearOnly) {
+    if (!gearOnly && !itemId) {
       for (const [name, alias, anchor] of d.hits) {
         if (matchesSearch(query, [name, alias, ...d.search])) results.push({ name, detail: d.name, href: path + "#" + anchor });
       }
@@ -87,8 +88,10 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     for (const [id, name, alias, source, label, type, required] of d.items) {
       if (slot && slotName(type) !== slotName(Number(slot))) continue;
       if ((level && required > Number(level)) || !matchesGear(id, gear)) continue;
-      if (!direct && !matchesSearch(query, [name, alias, String(id), label, source, ...d.search])) continue;
-      const link = new URLSearchParams({ lootSearch: name });
+      if (itemId) {
+        if (String(id) !== itemId) continue;
+      } else if (!direct && !matchesSearch(query, [name, alias, String(id), label, source, ...d.search])) continue;
+      const link = new URLSearchParams({ lootSearch: String(id) });
       if (source) link.set("lootFrom", source);
       if (gear.player) link.set("player", gear.player);
       if (gear.spec) link.set("spec", gear.spec);
