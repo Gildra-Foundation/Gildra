@@ -75,7 +75,8 @@ test("every Forever quest identifies its start and destination in both locales",
   const quests = Object.values(questFacts);
   assert.ok(quests.every(q => Number.isInteger(q.baseXp) && q.baseXp >= 0));
   assert.deepEqual(quests.filter(q => q.baseXp === 0).map(q => q.id), [7508, 5122]);
-  assert.deepEqual(quests.filter(q => "xpEstimate" in q).map(q => q.id), [7848]);
+  assert.ok(quests.every(q => !("xpEstimate" in q)));
+  assert.equal(new Set(quests.map(q => q.id)).size, 102);
   assert.equal(questFacts["elemental-aid"].baseXp, 6950);
   assert.equal(questFacts["a-wee-bit-o-necromancy"].baseXp, 16900);
   assert.equal(questFacts["the-spectral-chalice"].baseXp, 5650);
@@ -140,7 +141,7 @@ test("Forever reward menus list every option without guaranteeing the first item
 
 test("Forever quest payouts keep exact copper amounts including partial silver", () => {
   const amounts = Object.values(questFacts).filter(q => q.copper !== null);
-  assert.equal(amounts.length, 47);
+  assert.equal(amounts.length, 48);
   assert.equal(questFacts["the-lost-tablets-of-will"].copper, 13000);
   assert.equal(questFacts["a-wee-bit-o-necromancy"].copper, 23144);
   assert.equal(questFacts["panic-at-the-digsite"].copper, 9000);
@@ -160,4 +161,12 @@ test("Forever entry levels distinguish client data from conflicting guide values
   const temple = questFacts["into-the-temple-of-atal-hakkar"];
   assert.equal(temple.min, 38);
   assert.equal(temple.guideMin, 41);
+});
+
+test("Blackrock Depths uses the active Attunement to the Core record", () => {
+  const quest = questFacts["attunement-to-the-core"];
+  assert.equal(quest.id, 7487);
+  assert.equal(quest.min, 55);
+  assert.equal(quest.baseXp, 6600);
+  assert.equal(quest.copper, 19800);
 });
