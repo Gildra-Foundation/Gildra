@@ -1,3 +1,4 @@
+import { followGuideLink } from "./guideLink";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { useEffect, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -239,7 +240,7 @@ export function SeasonLoot({
                   <strong>{name}</strong>
                 </AtlasTooltip>
                 <small>
-                  {t(...labels[slots[r.slot]])} · <a href={"#boss-" + r.boss}>{b?.name[locale]}</a>
+                  {t(...labels[slots[r.slot]])} · <a onClick={followGuideLink} href={"#boss-" + r.boss}>{b?.name[locale]}</a>
                 </small>
                 <a href={prefix + "/wow/characters?lootSlot=" + slots[r.slot]}>{gear}</a>
               </div>

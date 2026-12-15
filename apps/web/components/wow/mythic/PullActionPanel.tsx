@@ -1,3 +1,4 @@
+import { followGuideLink } from "./guideLink";
 import { DungeonModel } from "../shared/dungeons/DungeonModel";
 import {
   Ban,
@@ -108,7 +109,7 @@ export function PullActionPanel({ guide, intel, locale, role, spec, spells }: Pr
                   </p>
                 )}
                 {boss && (
-                  <a href={"#loot-" + boss.id}>
+                  <a onClick={followGuideLink} href={"#loot-" + boss.id}>
                     <Package size={15} aria-hidden /> {tr("Boss loot", "Добыча босса")}
                   </a>
                 )}
