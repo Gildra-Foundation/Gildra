@@ -62,8 +62,8 @@ test("route position matches are language-independent and cannot follow a moved 
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
       }
     }
-    assert.equal(logged, 249);
-    assert.deepEqual({ matched, unverified }, { matched: 334, unverified: 18 });
+    assert.equal(logged, 250);
+    assert.deepEqual({ matched, unverified }, { matched: 335, unverified: 17 });
   }
 });
 
@@ -261,5 +261,16 @@ test("Alcaz quest routing preserves the return trip and the two healer prioritie
     assert.equal(questioner.units[0].name, "The Questioner");
     assert.ok(flag(dragon).quest && flag(questioner).quest);
     assert.ok(questioner.notes.some(s => s.includes(lang === "ru" ? "Человек в железных цепях" : "The Man in the Iron Chains")));
+  }
+});
+
+test("Krol’dok shows the approach sighting separately from Grox without renumbering either pull", () => {
+  const slug = "kroldok-stronghold";
+  for (const lang of ["en", "ru"] as const) {
+    const [riders, grox] = pullModel(slug, dungeonGuides[slug], lang).stops;
+    assert.deepEqual([riders.units[0].name, riders.floor, riders.x, riders.y], ["Twilight Outrider", 1, 23.26, 70.77]);
+    assert.equal(positionSource(slug, riders), "loggedMarker");
+    assert.match(riders.notes.join(" "), lang === "en" ? /approximate/ : /примерная/);
+    assert.deepEqual([grox.units[0].name, grox.x, grox.y], ["Slavecrusher Grox", 29.25, 71.45]);
   }
 });

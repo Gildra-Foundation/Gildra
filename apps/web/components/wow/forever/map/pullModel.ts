@@ -44,6 +44,9 @@ const approaches: Record<string, string[]> = {
 // Recorded locations for the lead enemy on the approach.
 // Preserve the encounter anchor for boss navigation and route ordering.
 const approachLocations: Record<string, Record<string, Point>> = {
+  "kroldok-stronghold": {
+    "Slavecrusher Grox": { floor: 1, x: 23.26, y: 70.77 },
+  },
   "shapers-terrace": {
     "Ravasaur Hunters": { floor: 1, x: 43.38, y: 36.07 },
   },

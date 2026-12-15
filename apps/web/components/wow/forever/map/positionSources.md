@@ -293,6 +293,7 @@ The table lists the build suffix and world coordinates alongside the projected p
 | the-drowned-city | 1:51:70:Var’Taka | 258924 | 70938 | 2970 | -13515.43 | 2787.81 | 52.18 | 68.34 |
 | the-drowned-city | 1:53.6:35.85:Captain Dreadrise | 260042 | 70938 | 2970 | -13093.97 | 2739.33 | 53.6 | 35.85 |
 | the-drowned-city | 1:19.09:49.93:Min’loth the Serpent | 260243 | 70959 | 2970 | -13322.66 | 3335.87 | 19.09 | 49.93 |
+| kroldok-stronghold | 1:23.26:70.77:Twilight Outrider | 258102 | 70959 | 3039 | -7480.27 | -3769.34 | 23.26 | 70.77 |
 | kroldok-stronghold | 1:29.25:71.45:Slavecrusher Grox | 258966 | 70938 | 3039 | -7488.82 | -3874.41 | 29.25 | 71.45 |
 | kroldok-stronghold | 1:41.12:72.66:Twilight Commander Zarmok | 258972 | 70938 | 3039 | -7504.29 | -4082.36 | 41.12 | 72.66 |
 | kroldok-stronghold | 1:37.24:57.21:Nar’gurk | 258964 | 70938 | 3039 | -7317.86 | -4019.73 | 37.24 | 57.21 |
@@ -449,3 +450,13 @@ first sightings. The four control locations remain distinct from the
 [observed summon points](https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L417-L434).
 Titanosaur and King Op project to the edge of or outside the painted
 floor, so both existing guide markers retain their warnings.
+
+### Krol’dok approach to Grox
+
+The previous approach inherited the boss coordinates. Use the combat sighting nearest the
+[entrance route](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua#L615)
+before Grox on frame 1030391. NPC 258102 has two positions here in
+[70959](https://github.com/JIVESCORP/eg-link-output-wowf/blob/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/data/wowf/1.60.1.70959/creatures.json)
+and two more in [71037](https://github.com/JIVESCORP/eg-link-output-wowf/blob/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/data/wowf/1.60.1.71037/creatures.json)
+at (-7471.58, -3780.29) and (-7467.16, -3776.79). All four lie within 1.4% of map height
+of the logged point. The observations establish neither patrol size nor a fixed spawn.
