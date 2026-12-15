@@ -30,3 +30,14 @@ export function patrolSighting(slug: string, stop: Stop) {
   const sample = logged.samples.find(([, x, y]) => Math.hypot((anchor.x - x) * 1.5, anchor.y - y) <= 3);
   if (sample) return { x: sample[1], y: sample[2] };
 }
+
+// Same map projection as the route pins. Never feed an archival comparison
+// into the encounter sample count or treat either record as a position match.
+export function archiveComparison(slug: string, stop: Stop): [string, number, number][] | undefined {
+  if (stop.kind !== "boss") return;
+  const name = stop.units[0].name;
+  if (slug === "razorfen-downs" && name === "Ragglesnout" && stop.floor === 1)
+    return [["ClassicDB", 52.95, 67.23], ["Forever Dungeons · 70450", 46.88, 48.5]];
+  if (slug === "dire-maul" && name === "Illyanna Ravenoak" && stop.floor === 4)
+    return [["ClassicDB", 20.2, 81.24], ["Forever Dungeons · 70450", 20.55, 61.32]];
+}

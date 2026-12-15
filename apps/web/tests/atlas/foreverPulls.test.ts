@@ -1,3 +1,4 @@
+import { archiveComparison, openingSamples } from "../../components/wow/forever/map/encounterStarts.ts";
 import { routeChoices } from "../../components/wow/forever/routeChoices.ts";
 import { flag, hasPositionMatch, positionSource } from "../../components/wow/forever/map/layers.ts";
 import test from "node:test";
@@ -138,7 +139,6 @@ test("opening positions need a nearby majority from multiple builds and keep sha
 });
 
 import dispersed from "../../components/wow/forever/map/dispersedStarts.json" with { type: "json" };
-import { openingSamples } from "../../components/wow/forever/map/encounterStarts.ts";
 
 test("split encounters keep every observation but only corroborated patrol sightings move pins", () => {
   for (const lang of ["en", "ru"] as const) {
@@ -412,5 +412,20 @@ test("Druid of the Fang on pull 23 stays distinct from the same NPC on pull 27",
     assert.equal(stop.patrol?.split(" ")[1], "82.38,66.68");
     assert.equal(stops[26].units[0].name, stop.units[0].name);
     assert.notEqual(stops[26].patrol, stop.patrol);
+  }
+});
+
+test("conflicting archive pins stay separate from route confidence and fight starts", () => {
+  for (const [slug, i, x, y, count] of [
+    ["razorfen-downs", 6, 46.88, 48.5, 0],
+    ["dire-maul", 15, 20.55, 61.32, 1],
+  ] as const) for (const lang of ["en", "ru"] as const) {
+    const { stops } = pullModel(slug, dungeonGuides[slug], lang);
+    const stop = stops[i];
+    assert.deepEqual(stops.filter(s => archiveComparison(slug, s)), [stop]);
+    assert.deepEqual(archiveComparison(slug, stop)?.[1], ["Forever Dungeons · 70450", x, y]);
+    assert.equal(openingSamples(slug, stop)?.length ?? 0, count);
+    assert.equal(hasPositionMatch(slug, stop), false);
+    assert.equal(archiveComparison(slug, { ...stop, floor: stop.floor + 1 }), undefined);
   }
 });
