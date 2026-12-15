@@ -62,8 +62,8 @@ test("route position matches are language-independent and cannot follow a moved 
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
       }
     }
-    assert.equal(logged, 253);
-    assert.deepEqual({ matched, unverified }, { matched: 342, unverified: 10 });
+    assert.equal(logged, 254);
+    assert.deepEqual({ matched, unverified }, { matched: 343, unverified: 9 });
   }
 });
 
@@ -350,5 +350,17 @@ test("Gnomeregan pull 3 follows patrol 9000395 near the build 71309 combat obser
     const path = stop.patrol!.split(" ");
     assert.equal(path.length, 44);
     assert.equal(path[6], "44.68,69.83");
+  }
+});
+
+test("Gnomeregan pull 6 follows patrol 9000396 near the build 70862 combat observation", () => {
+  for (const lang of ["en", "ru"] as const) {
+    const stops = pullModel("gnomeregan", dungeonGuides.gnomeregan, lang).stops;
+    const stop = stops[5];
+    assert.deepEqual([stop.floor, stop.x, stop.y, stop.units[0].name], [3, 45.34, 88.87, "Mobile Alert System"]);
+    assert.equal(positionSource("gnomeregan", stop), "loggedMarker");
+    const path = stop.patrol!.split(" ");
+    assert.equal(path.length, 17);
+    assert.equal(path[15], "43.83,88.49");
   }
 });
