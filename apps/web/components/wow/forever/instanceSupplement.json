@@ -2040,6 +2040,32 @@
         "url": "https://foreverdb.net/item/14129"
       },
       {
+        "id": 14129,
+        "name": {
+          "en": "Ritual Sandals",
+          "ru": "Ritual Sandals"
+        },
+        "icon": "/images/wow/forever/icons/132537.webp",
+        "level": 15,
+        "itemLevel": 20,
+        "slot": 8,
+        "boss": "Druid of the Fang",
+        "url": "https://foreverdb.net/item/14129"
+      },
+      {
+        "id": 14129,
+        "name": {
+          "en": "Ritual Sandals",
+          "ru": "Ritual Sandals"
+        },
+        "icon": "/images/wow/forever/icons/132537.webp",
+        "level": 15,
+        "itemLevel": 20,
+        "slot": 8,
+        "boss": "Deviate Ravager",
+        "url": "https://foreverdb.net/item/14129"
+      },
+      {
         "id": 15110,
         "name": {
           "en": "Rigid Belt",
@@ -2115,6 +2141,19 @@
         "itemLevel": 21,
         "slot": 7,
         "boss": "Mutanus the Devourer",
+        "url": "https://foreverdb.net/item/14565"
+      },
+      {
+        "id": 14565,
+        "name": {
+          "en": "Prospector's Woolies",
+          "ru": "Prospector's Woolies"
+        },
+        "icon": "/images/wow/forever/icons/134582.webp",
+        "level": 16,
+        "itemLevel": 21,
+        "slot": 7,
+        "boss": "Skum",
         "url": "https://foreverdb.net/item/14565"
       },
       {
@@ -2287,6 +2326,19 @@
         "url": "https://foreverdb.net/item/15307"
       },
       {
+        "id": 15307,
+        "name": {
+          "en": "Feral Buckler",
+          "ru": "Feral Buckler"
+        },
+        "icon": "/images/wow/forever/icons/134955.webp",
+        "level": 14,
+        "itemLevel": 19,
+        "slot": 14,
+        "boss": "Druid of the Fang",
+        "url": "https://foreverdb.net/item/15307"
+      },
+      {
         "id": 11981,
         "name": {
           "en": "Lead Band",
@@ -2336,6 +2388,19 @@
         "itemLevel": 21,
         "slot": 11,
         "boss": "Mutanus the Devourer",
+        "url": "https://foreverdb.net/item/12053"
+      },
+      {
+        "id": 12053,
+        "name": {
+          "en": "Volcanic Rock Ring",
+          "ru": "Volcanic Rock Ring"
+        },
+        "icon": "/images/wow/forever/icons/133343.webp",
+        "level": 16,
+        "itemLevel": 21,
+        "slot": 11,
+        "boss": "Druid of the Fang",
         "url": "https://foreverdb.net/item/12053"
       },
       {
@@ -7067,6 +7132,19 @@
         "url": "https://foreverdb.net/item/7556"
       },
       {
+        "id": 7556,
+        "name": {
+          "en": "Twilight Orb",
+          "ru": "Сумеречная сфера"
+        },
+        "icon": "/images/wow/forever/icons/134336.webp",
+        "level": 35,
+        "itemLevel": 40,
+        "slot": 23,
+        "boss": "Stonevault Cave Lurker",
+        "url": "https://foreverdb.net/item/7556"
+      },
+      {
         "id": 9899,
         "name": {
           "en": "Jazeraint Shield",
@@ -7945,6 +8023,19 @@
         "itemLevel": 47,
         "slot": 7,
         "boss": "Antu'sul",
+        "url": "https://foreverdb.net/item/14840"
+      },
+      {
+        "id": 14840,
+        "name": {
+          "en": "Tyrant's Legplates",
+          "ru": "Tyrant's Legplates"
+        },
+        "icon": "/images/wow/forever/icons/134586.webp",
+        "level": 42,
+        "itemLevel": 47,
+        "slot": 7,
+        "boss": "Sandfury Witch Doctor",
         "url": "https://foreverdb.net/item/14840"
       },
       {

@@ -209,7 +209,7 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 92);
+  assert.equal(total, 99);
   const slayer = collectorSample("blackmaw-hold", "Trash mobs", 287036);
   assert.ok(slayer);
   assert.equal(collected["blackmaw-hold"]["Trash mobs/287036"].npc, 255347);
@@ -685,4 +685,18 @@ test("standalone sightings stay scoped to the individual dropper and never imply
   assert.equal(dropSightings("shadowfang-keep", "Baron Silverlaine", 3212), undefined);
   assert.equal(dropSightings("city-of-dalaran", "Seeking Remnant", 9841), 6);
   assert.equal(dropSightings("shadowfang-keep", "Wolf Master Nandos", 3212), 4);
+});
+
+test("group recordings show counts for the correct NPC and client build", () => {
+  for (const [boss, id, count, build] of [
+    ["Deviate Ravager", 14129, "2 / 32", 70790],
+    ["Druid of the Fang", 14129, "1 / 71", 70790],
+    ["Druid of the Fang", 12053, "1 / 12", 71346],
+  ] as const) {
+    const row = collectorSample("wailing-caverns", boss, id);
+    assert.ok(row);
+    assert.ok(row.href.endsWith("/1.60.1." + build + "/loot.json"));
+    for (const lang of ["en", "ru"] as const) assert.equal(lootFrequency(row, lang), count);
+  }
+  assert.equal(collectorSample("wailing-caverns", "Lord Serpentis", 14129), undefined);
 });
