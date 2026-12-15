@@ -62,3 +62,9 @@ test("Hyjal samples identify the exact item and the correct member of a shared f
     }
   }
 });
+
+test("Summon Tears uses the boss cast, not the triggered individual tear", () => {
+  const tears = timeline["Well of Sorrow"].events.find(e => e.name.en === "Summon Tears");
+  assert.deepEqual(tears?.spell, { id: 1293400, cast: 0 });
+  assert.equal(tears?.at, "30–31");
+});

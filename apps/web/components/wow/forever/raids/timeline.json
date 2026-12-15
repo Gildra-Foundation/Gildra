@@ -265,6 +265,10 @@
         "action": {
           "en": "Leave the off-tank a clear lane",
           "ru": "Освободите путь второму танку"
+        },
+        "spell": {
+          "id": 1293400,
+          "cast": 0
         }
       }
     ]

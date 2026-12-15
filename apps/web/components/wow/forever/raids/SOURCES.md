@@ -113,3 +113,11 @@ now lists Nythus in its encounter and item data. Neither the 60.tools kill sampl
 nor NeverFF provides a matching rate. Keep a single record and the old link,
 surface the discrepancy in both guides and search, and include the row under
 either filter until an observed drop resolves the disagreement.
+
+## Well of Sorrow — spell identification, 15 Dec 2026
+
+[Zephras, NPC 259866](https://zephras.com/forever/enUS/npc/259866/) reports
+Summon Tears in nine kills on build 1.60.1.71346. The [instant boss spell](https://nether.wowhead.com/forever/tooltip/spell/1293400?locale=0)
+references [the individual tear summon](https://nether.wowhead.com/forever/tooltip/spell/1293401?locale=0).
+Index the former. Keep the first occurrence from PullPlan separate from the
+observed repeat interval. The summon does not establish a damage school.
