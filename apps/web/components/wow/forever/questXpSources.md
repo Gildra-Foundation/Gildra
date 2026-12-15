@@ -13,3 +13,7 @@ quest cards. For example, [84330](https://outof.games/realms/forever/quest/84330
 and [79360](https://foreverdb.net/quest/79360-elemental-aid) award 16900
 and 6950 XP respectively. For level 60, the separate database reports lower
 numbers on 17 quests. Do not mix those figures with full cache rewards.
+
+For the 11 class-restricted quests, decode the same quest record's classes
+mask with bit (class ID minus one). Match labels against the Forever roster.
+Quest 7508 permits both warriors and paladins.
