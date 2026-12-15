@@ -37,8 +37,8 @@ export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: L
     return { x: x * 2 - 50, y };
   });
   const pins = positionPins(points, size.width, size.height, 17, 0);
-  return <details className={css.history} open={open} onToggle={e => show(e.currentTarget.open)}>
-    <summary><Map size={17} /> {dungeonText(ru).worldMap}</summary>
+  return <details className={css.disclosure} open={open} onToggle={e => show(e.currentTarget.open)}>
+    <summary><Map size={17} aria-hidden /> {dungeonText(ru).worldMap}</summary>
     {open && <div className={css.world}>
       <div>
         <AtlasSegmented aria-label={dungeonText(ru).continent} size="sm" value={String(continent)}

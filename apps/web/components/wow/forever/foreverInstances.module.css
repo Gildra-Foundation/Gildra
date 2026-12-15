@@ -14,3 +14,19 @@
 @media (min-width: 900px) {
   .gateHero { width: min(57%, 760px); min-height: clamp(350px, 44lvh, 510px); align-content: center; }
 }
+
+.catalog {
+  --gate-stone: color-mix(in srgb, var(--atlas-info) 12%, var(--atlas-dungeon-entrance-base));
+  --gate-light: color-mix(in srgb, var(--atlas-ruby-gold) 55%, var(--atlas-ruby-strong));
+  --gate-brass: color-mix(in srgb, var(--atlas-ruby-gold) 42%, transparent);
+}
+.catalog, .catalog article[data-instance-frame], .catalog > :first-child {
+  --material-light: var(--gate-light);
+  --material-line: var(--gate-brass);
+  --material-base: var(--gate-stone);
+}
+.catalog article[data-instance-frame]::before {
+  background: linear-gradient(155deg, var(--gate-stone), var(--atlas-dungeon-entrance-base));
+}
+.gateHero h1 { color: var(--atlas-ruby-strong); }
+.gateHero [role="listitem"] { color: var(--atlas-dungeon-nalorakk-accent-strong); }
