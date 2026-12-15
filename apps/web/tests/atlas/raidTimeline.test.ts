@@ -85,3 +85,23 @@ test("Nythus marks the disabling Brambles effect at its first observed timing", 
   assert.deepEqual(brambles?.spell, { id: 1271000, cast: 0, school: "nature" });
   assert.equal(brambles?.at, "30–34");
 });
+
+test("the first Wild King transformation offers three alternatives distinct from Wild Form", () => {
+  const opening = timeline["The Wild King"].events[0];
+  assert.equal(opening.at, "23");
+  assert.deepEqual(opening.related?.map(s => [s.spell.id, s.spell.cast]), [[1268815, 3], [1268774, 3], [1268826, 3]]);
+});
+
+test("phase-specific spells have unique search anchors, casts and instructions for both languages", () => {
+  for (const { events } of Object.values(timeline)) {
+    for (const event of events) {
+      if (!("related" in event) || !event.related) continue;
+      const ids = new Set<number>();
+      for (const { name, spell, action } of event.related) {
+        assert.ok(name.ru && name.en && action.ru && action.en);
+        assert.ok(spell.cast >= 0 && spell.id > 0 && !ids.has(spell.id));
+        ids.add(spell.id);
+      }
+    }
+  }
+});

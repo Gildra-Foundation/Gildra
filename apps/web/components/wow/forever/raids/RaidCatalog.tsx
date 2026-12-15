@@ -59,12 +59,19 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
         name: row.name, note: title + " · " + (row.disputed?.[lang] ?? name[lang]), href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: row.id,
       }));
       const events = timeline[boss as keyof typeof timeline]?.events ?? [];
-      const skills: RaidResult[] = events.flatMap((event, eventIndex) =>
-        events.findIndex(e => e.name.en === event.name.en) !== eventIndex ? [] : [{
+      const skills: RaidResult[] = events.flatMap((event, eventIndex) => {
+        const href = url + "#ability-" + (eventIndex + 1);
+        const note = title + " · " + name[lang];
+        const related = "related" in event ? event.related ?? [] : [];
+        const entries: RaidResult[] = related.map(skill => ({
+          name: skill.name, spell: skill.spell.id, note, href: href + "-" + skill.spell.id, icon,
+        }));
+        if (events.findIndex(e => e.name.en === event.name.en) === eventIndex) entries.unshift({
           name: event.name, spell: "spell" in event ? event.spell?.id : undefined,
-          aura: "aura" in event ? event.aura?.id : undefined, note: title + " · " + name[lang],
-          href: url + "#ability-" + (eventIndex + 1), icon,
-        }]);
+          aura: "aura" in event ? event.aura?.id : undefined, note, href, icon,
+        });
+        return entries;
+      });
       const preview = previews[boss as keyof typeof previews];
       for (const skill of preview?.skills ?? []) {
         skills.push({

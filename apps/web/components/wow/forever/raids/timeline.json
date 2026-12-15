@@ -1183,9 +1183,53 @@
           "ru": "Звериная форма"
         },
         "action": {
-          "en": "Identify the form",
-          "ru": "Определите форму"
-        }
+          "en": "The form is random and lasts 30 seconds. React to the one you see.",
+          "ru": "Босс случайно выбирает одну форму на 30 секунд. Следите за превращением."
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Spider Form",
+              "ru": "Облик паука"
+            },
+            "spell": {
+              "id": 1268815,
+              "cast": 3
+            },
+            "action": {
+              "en": "Remove Malignancy from all five poisoned players immediately.",
+              "ru": "Сразу снимите яд со всех пяти поражённых игроков."
+            }
+          },
+          {
+            "name": {
+              "en": "Dread Raven Form",
+              "ru": "Облик жуткого ворона"
+            },
+            "spell": {
+              "id": 1268774,
+              "cast": 3
+            },
+            "action": {
+              "en": "Swap tanks after each Dire Laceration. The bleeding tank receives half healing.",
+              "ru": "Меняйте танка после каждого рваного удара. Пока длится кровотечение, танк получает вдвое меньше исцеления."
+            }
+          },
+          {
+            "name": {
+              "en": "Thunder Lizard Form",
+              "ru": "Облик грозового ящера"
+            },
+            "spell": {
+              "id": 1268826,
+              "cast": 3
+            },
+            "action": {
+              "en": "Leave gaps even in melee so Chain Lightning cannot jump through the group.",
+              "ru": "Держите дистанцию даже в ближнем бою, чтобы цепная молния не перескакивала между игроками."
+            }
+          }
+        ]
       },
       {
         "at": "55",
