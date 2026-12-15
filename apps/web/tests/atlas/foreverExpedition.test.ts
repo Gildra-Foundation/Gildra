@@ -745,3 +745,12 @@ test("War Paint Anklewraps retain two independent Ragefire samples", () => {
   assert.deepEqual([warlock.seen, warlock.trials], [19, 15611]);
   assert.deepEqual([trogg.seen, trogg.trials], [50, 46158]);
 });
+
+test("The Hammer of Grace counts chest openings separately from kills and the three EG openings", async () => {
+  const { observedDrop } = await import("../../components/wow/forever/observedDrops.ts");
+  const hammer = observedDrop("blackrock-depths", "The Seven", 11923);
+  assert.deepEqual([hammer?.seen, hammer?.trials], [512, 2237]);
+  assert.deepEqual(hammer?.member, { en: "Chest openings", ru: "Открытия сундука" });
+  assert.equal(observedDrop("blackrock-depths", "The Vault", 11923), undefined);
+  assert.equal(chestSample("blackrock-depths", "The Seven", 11923), undefined);
+});
