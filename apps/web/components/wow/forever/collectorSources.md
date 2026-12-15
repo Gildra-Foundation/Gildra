@@ -97,3 +97,12 @@ Wailing Caverns: group build 70790 records item 14129 from both 3636 and
 3840, item 15307 from 3840 and item 14565 from 3674. For item 12053 use
 build 71346 and NPC 3840. Build 70938 also records 7556 from 4850 in
 Uldaman and 14840 from 5650 in Zul'Farrak.
+
+## Corrected sources for shared URLs
+
+In Ruins of Lordaeron, item 3195 occurs once in three Collector observations
+of Fallen Necromancer (255964). In Hall of Thanes, item 6557 occurs once in
+22 group windows for Enraged Apparition (263389) in EG Link build 71139.
+The previously listed Verog and Tunnel Rat Digger have no matching spawn
+in their respective instances. Resolve legacy filters within those two
+guides only. No frequency was transferred between enemies.

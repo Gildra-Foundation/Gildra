@@ -406,6 +406,12 @@
       "seen": 1,
       "trials": 5,
       "source": "ForeverDB Collector"
+    },
+    "Fallen Necromancer/3195": {
+      "npc": 255964,
+      "seen": 1,
+      "trials": 3,
+      "source": "ForeverDB Collector"
     }
   },
   "city-of-dalaran": {
@@ -476,6 +482,13 @@
       "seen": 1,
       "trials": 15,
       "source": "Forever Drop Tables"
+    },
+    "Enraged Apparition/6557": {
+      "npc": 263389,
+      "seen": 1,
+      "trials": 22,
+      "source": "EG Link",
+      "groupBuild": 71139
     }
   },
   "alcaz-prison": {
