@@ -168,6 +168,14 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
           "en": "Fight away from uncleared packs.",
           "ru": "Держитесь подальше от незачищенных групп."
         }
+      },
+      {
+        "name": "Skeletal Soldiers · Skeletal Mages",
+        "ability": "Curse of Agony · Frost Armor",
+        "response": {
+          "en": "Pull the soldiers back from the Baron. If a mage joins, break line of sight to draw it in. Focus the mage and remove Curse of Agony if possible. Frost Armor slows melee attackers, so let the tank group the enemies before chasing a caster.",
+          "ru": "Отведите солдат от Барона. Если в бой вступил маг, зайдите за угол, чтобы он подошёл. Сначала убейте мага и по возможности снимите «Проклятие агонии». «Морозный доспех» замедляет бойцов ближнего боя, поэтому дайте танку собрать врагов."
+        }
       }
     ],
     "viewBox": "670 940 760 820"
