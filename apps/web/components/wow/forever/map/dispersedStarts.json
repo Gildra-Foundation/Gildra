@@ -29,7 +29,13 @@
           48.61,
           3588
         ]
-      ]
+      ],
+      "patrolReference": {
+        "spawn": 300997,
+        "segment": 2,
+        "x": 55.41,
+        "y": 49.64
+      }
     }
   },
   "dire-maul": {

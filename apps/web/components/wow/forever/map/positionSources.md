@@ -560,3 +560,13 @@ the combat samples near waypoint 3 to pull 23 as they also match pull 27.
 
 The route already follows ClassicDB here. It cannot corroborate its own
 coordinates. These records do not establish patrol paths or live spawn points.
+
+### Dreamscythe · sunken-temple pull 5
+
+[VMaNGOS](https://github.com/vmangos/core/releases/tag/db_latest), db-sqlite-0b25313.zip
+(SHA256 49f23ae471fe48c0d4fbc442ca52dcc89648672a1a0c9021b768776279293317),
+creature 300997, NPC 5721, creature_movement, 12 ordered waypoints.
+The Forever Dungeons spawn ID is the same record plus 20000000. Count it only once.
+The closest logged engagement in dispersedStarts (EG Link 71139) is 55.03/49.3.
+Projecting onto segment 2–3 gives 55.41/49.64, a gap of 0.66% of map height.
+The guide uses the actual engagement, not the projection. The polyline is historical.
