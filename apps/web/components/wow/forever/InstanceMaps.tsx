@@ -1,6 +1,6 @@
 "use client";
 import { GuideValue } from "./shared/GuideValue";
-import { openingSamples } from "./map/encounterStarts";
+import { archiveComparison, openingSamples } from "./map/encounterStarts";
 import { RouteLines } from "./map/RouteLines";
 import { DungeonQuest } from "./DungeonQuest";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
@@ -84,9 +84,12 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const c = dungeonGuideCopy[lang];
   const [role, setRole] = usePartyRole();
   const [showRoute, setShowRoute] = useState(true);
-  const openings = active && openingSamples(slug, active);
-  const [inspection, setInspection] = useState<{ pull: number; sample: number; slug: string }>();
+  const archives = active && archiveComparison(slug, active);
+  const fights = active && openingSamples(slug, active);
+  const [inspection, setInspection] = useState<{ pull: number; sample: number; slug: string; archive?: boolean }>();
   if (inspection && (inspection.pull !== index || inspection.slug !== slug)) setInspection(undefined);
+  const archive = inspection?.archive;
+  const openings = archive ? archives : fights;
   const cursor = inspection?.sample;
   const opening = cursor !== undefined ? openings?.[cursor] : undefined;
   const copy = dungeonCopy[lang];
@@ -129,7 +132,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
       }}>{copied ? <Check /> : <Link2 />}</button></>}>
       {opening && openings ? <div className={styles.glowLayer} aria-hidden="true">
         {openings.map(([build, x, y], j) => <span key={j} className={styles.sighting}
-          data-observation={build} data-selected={cursor === j} style={{ left: x + "%", top: y + "%" }} />)}
+          data-observation={archive ? undefined : build} data-archive={archive ? build : undefined} data-selected={cursor === j} style={{ left: x + "%", top: y + "%" }} />)}
       </div> : <>
         {showRoute && <RouteLines map={map} patrol={active?.floor === i + 1 ? active.patrol : undefined} />}
         {active?.floor === i + 1 && <span className={styles.glowLayer} aria-hidden="true">
@@ -166,25 +169,29 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
         {maps.length === 1 ? content(maps[0], 0) : <AtlasTabs label={t.map} value={String(floor)}
           onChange={id => navigateDungeon(`#map-floor-${id}`, Number(id))}
           tabs={maps.map((map, i) => ({ id: String(i + 1), label: floorName(map, i), content: floor === i + 1 ? content(map, i) : null }))} />}
-        {openings && active && <div className={styles.observations}>
+        {(archives || fights) && active && <div className={styles.observations}>
           <div className={styles.controls}>
-            <button type="button" className={styles.inspect} aria-pressed={!!opening}
-              onClick={() => setInspection(opening ? undefined : { slug, pull: index, sample: openings.length - 1 })}>
+            {archives && !opening && <button type="button" className={styles.inspect}
+              onClick={() => setInspection({ slug, pull: index, sample: 0, archive: true })}>
+              <Crosshair aria-hidden="true" />{copy.compareArchives}
+            </button>}
+            {(opening || fights) && <button type="button" className={styles.inspect} aria-pressed={!!opening}
+              onClick={() => setInspection(opening ? undefined : { slug, pull: index, sample: (fights?.length ?? 1) - 1 })}>
               <Crosshair aria-hidden="true" />{opening ? copy.backToPulls : copy.fightLocations}
-            </button>
-            {opening && cursor !== undefined && openings.length > 1 && <>
+            </button>}
+            {opening && openings && cursor !== undefined && openings.length > 1 && <>
               <button type="button" aria-label={copy.previousLocation}
-                onClick={() => setInspection({ slug, pull: index, sample: (cursor + openings.length - 1) % openings.length })}><ChevronLeft /></button>
+                onClick={() => setInspection({ slug, pull: index, archive, sample: (cursor + openings.length - 1) % openings.length })}><ChevronLeft /></button>
               <span><GuideValue>{cursor + 1} / {openings.length}</GuideValue></span>
               <button type="button" aria-label={copy.nextLocation}
-                onClick={() => setInspection({ slug, pull: index, sample: (cursor + 1) % openings.length })}><ChevronRight /></button>
+                onClick={() => setInspection({ slug, pull: index, archive, sample: (cursor + 1) % openings.length })}><ChevronRight /></button>
             </>}
           </div>
           {opening && <>
             <output className={styles.reading} aria-live="polite">
-              <strong>{active.units[0].label}</strong> · {copy.clientBuild} 1.60.1.{opening[0]} · X {opening[1].toLocaleString(lang)}% · Y {opening[2].toLocaleString(lang)}%
+              <strong>{active.units[0].label}</strong> · {archive ? opening[0] : `${copy.clientBuild} 1.60.1.${opening[0]}`} · X {opening[1].toLocaleString(lang)}% · Y {opening[2].toLocaleString(lang)}%
             </output>
-            <small>{copy.locationNote} · Efficient Games · CC BY 4.0</small>
+            <small>{archive ? copy.archiveDisclaimer : `${copy.locationNote} · Efficient Games · CC BY 4.0`}</small>
           </>}
         </div>}
         {credit && <small><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></small>}
