@@ -86,3 +86,12 @@ test("Prison previews have local icons and role notes without implying a verifie
   assert.equal(ids.size, 16);
   assert.ok(ids.has(1293030) && ids.has(1293031));
 });
+
+test("raid encounter ids are distinct from NPC identifiers, including multi-actor encounters", () => {
+  const rows = Object.values(drops).flat();
+  assert.equal(new Set(rows.map(r => r.encounterId)).size, 22);
+  assert.ok(rows.every(r => r.encounterId > 0 && r.encounterId !== r.npcId));
+  assert.deepEqual(drops["hyjal-summit"].map(row => row.encounterId),
+    [3337, 3344, 3339, 3340, 3338, 3345, 3346, 3341, 3342, 3343, 3347, 3348, 3349]);
+  assert.equal(drops["hyjal-summit"][2].npcId, null);
+});
