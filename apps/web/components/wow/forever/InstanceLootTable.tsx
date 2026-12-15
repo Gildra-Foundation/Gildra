@@ -3,6 +3,7 @@ import { GuideValue } from "./shared/GuideValue";
 import { countsOnly, lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
 import { groupedSources, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
+import { dropSightings } from "./dropSightings";
 import { foreverHotfixes } from "./raids/raidChangesCopy";
 import { selectedGear, matchesGear } from "./raids/gearFilter";
 import { DropSource } from "./DropSource";
@@ -50,6 +51,14 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const unavailable = (field: string) => <span className={styles.unavailable}>
     <span>{field} · </span>{dungeonText(ru).noVerifiedData}
   </span>;
+  function unmeasuredDrop(row: LootItem) {
+    const seen = dropSightings(slug, row.boss, row.id);
+    if (!seen) return unavailable(dungeonText(ru).dropRate);
+    return <DropSource href="https://foreverdb.net/" className={styles.rate}>
+      {dungeonText(ru).dropsSeen} <GuideValue>{seen}</GuideValue>
+      <small className={styles.alias}>{dungeonText(ru).unknownTrials} · ForeverDB.net</small>
+    </DropSource>;
+  }
   if (!items?.length) return null;
   const t = instanceDetailCopy[lang];
   const groups = groupedSources(items);
@@ -112,7 +121,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
             </small>}
             {row.rate.source && <small className={styles.alias}>{row.rate.source} · {dungeonText(ru).smallSample}</small>}
             {row.rate.rare && <small className={styles.alias}>{dungeonText(ru).rareKill}</small>}
-          </DropSource> : unavailable(dungeonText(ru).dropRate) },
+          </DropSource> : unmeasuredDrop(row) },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? <><span className={styles.levelLabel}>{dungeonText(ru).itemLevel} </span>{row.itemLevel}</> : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
         { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },
