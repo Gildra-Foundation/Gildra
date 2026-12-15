@@ -228,3 +228,20 @@ test("approach packs have actionable abilities, stable bosses and their own reco
     assert.notDeepEqual(opening.notes, boss.notes);
   }
 });
+
+test("Alcaz quest routing preserves the return trip and the two healer priorities", () => {
+  const slug = "alcaz-prison";
+  for (const lang of ["ru", "en"] as const) {
+    const { stops } = pullModel(slug, dungeonGuides[slug], lang);
+    const [,, wrex, cleaner, dragon, questioner] = stops;
+    assert.equal(wrex.units[0].name, "Overseer Wrex");
+    assert.ok(wrex.units[0].skills.some(s => s.ability === "Mortal Strike"));
+    assert.deepEqual(cleaner.units[0].skills.map(s => s.ability), ["Alcaz Chaplains", "Grievous Garrote", "Deadly Poison"]);
+    assert.ok(cleaner.units[0].skills[1].advice.includes("90%"));
+    assert.equal(dragon.units[0].skills.length, 6);
+    assert.ok(dragon.notes.some(s => s.includes("30%")));
+    assert.equal(questioner.units[0].name, "The Questioner");
+    assert.ok(flag(dragon).quest && flag(questioner).quest);
+    assert.ok(questioner.notes.some(s => s.includes(lang === "ru" ? "Человек в железных цепях" : "The Man in the Iron Chains")));
+  }
+});
