@@ -1,3 +1,4 @@
+import { roleAdvice } from "../../components/wow/forever/map/roleAdviceCopy.ts";
 import { archiveComparison, locationCaution, openingSamples } from "../../components/wow/forever/map/encounterStarts.ts";
 import { routeChoices } from "../../components/wow/forever/routeChoices.ts";
 import { flag, hasPositionMatch, positionSource } from "../../components/wow/forever/map/layers.ts";
@@ -24,6 +25,11 @@ for (const slug of Object.keys(routes)) {
       for (const stop of stops) {
         assert.ok(maps[stop.floor - 1]);
         assert.ok(stop.units.length);
+        const tips = (["tank", "healer", "dps"] as const).map(role => roleAdvice(stop.units[0].name, role, locale, stop));
+        assert.ok(tips.every(Boolean));
+        assert.equal(new Set(tips).size, 3);
+        assert.equal(roleAdvice(stop.units[0].name, "all", locale, stop), undefined);
+        if (stop.units[0].name === "Twilight Outrider") assert.match(tips[1]!, /поворота|bend/);
         for (const unit of stop.units) {
           assert.ok(unit.count >= 1 && unit.label);
           for (const file of [unit.portrait, ...unit.skills.flatMap(s => s.icons)]) {

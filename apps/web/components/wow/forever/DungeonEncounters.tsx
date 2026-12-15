@@ -14,6 +14,7 @@ import { navigateDungeon } from "./map/navigation";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonModel } from "./DungeonModel";
 import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
+import { roleAdvice } from "./map/roleAdviceCopy";
 import { usePartyRole } from "../shared/dungeons/useDungeonSave";
 import { useEffect } from "react";
 import { ChevronDown, Skull } from "lucide-react";
@@ -37,7 +38,6 @@ const ROLES: Role[] = ["tank", "healer", "dps"];
 const audienceRole: Record<string, Role> = { Tank: "tank", Healer: "healer", Damage: "dps" };
 const mechanicRoles = (mechanic: Mechanic): Role[] => mechanic.roles?.length ? mechanic.roles : audienceRole[mechanic.audience?.en ?? ""] ? [audienceRole[mechanic.audience!.en]] : [];
 const bossRoles = (boss: Boss) => ROLES.filter(role => boss.mechanics?.some((mechanic: Mechanic) => mechanicRoles(mechanic).includes(role)));
-const hasRoles = (bosses: Boss[]) => bosses.some(boss => bossRoles(boss).length);
 const mechanicName = (mechanic: Mechanic, lang: Lang) => lang === "ru" ? mechanic.nameRu ?? instanceName(mechanic.name, lang) : mechanic.name;
 const portraitFrame = foreverIconFrame(80);
 
@@ -58,7 +58,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
     return () => window.removeEventListener("hashchange", reveal);
   }, []);
   return <>
-    {hasRoles(bosses) && <div id="encounter-role" className={styles.roleFilter}>
+    {bosses.length > 0 && <div id="encounter-role" className={styles.roleFilter}>
       <ForeverChips label={t.role} chips={[
         { label: t.all, active: role === "all", onClick: () => setRole("all") },
         ...ROLES.map(value => ({ label: roleName[value], icon: WOW_UI_TEXTURES.roles[value], active: role === value, onClick: () => setRole(value) })),
@@ -72,7 +72,8 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
         const preparation = boss.preparation?.filter(note => note[lang] !== page.context);
         const mechanics = (boss.mechanics ?? []).slice().sort((a, b) =>
           Number(mechanicRoles(b).includes(role as Role)) - Number(mechanicRoles(a).includes(role as Role)));
-        const lines = [...mechanics.map(m => mechanicName(m, lang) + " — " + m.response[lang]),
+        const tip = roleAdvice(boss.name, role, lang);
+        const lines = [...(tip ? [tip] : []), ...mechanics.map(m => mechanicName(m, lang) + " — " + m.response[lang]),
           ...(preparation ?? []).map(note => note[lang]), page.context ?? ""];
         const head = <>
           <span className={`${foreverPanelStyles.iconFrame} ${styles.portrait}`} style={portraitFrame}>
@@ -103,6 +104,7 @@ export function DungeonEncounters({ bosses, lang, scene, journal }: { bosses: Bo
                     <a href="#map">{dungeonText(ru).dungeonOverview} ↑</a>}
                 </div>
                 <TacticBrief title={bossName(boss, lang)} lang={lang} lines={lines}>
+                {tip && role !== "all" && <p data-role-advice={role}><strong>{roleName[role]} · </strong>{tip}</p>}
                 {!!preparation?.length && <div className={styles.bossPreparation}><h4>{t.preparation}</h4>{preparation.map(note => <p key={note.en}>{note[lang]}</p>)}</div>}
                 {dungeonLayouts[boss.name] && <Formation lang={lang} layout={[dungeonLayouts[boss.name]]} />}
                 <DungeonCasts boss={boss.name} lang={lang} />
