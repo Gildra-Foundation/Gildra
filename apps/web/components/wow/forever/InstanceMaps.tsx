@@ -13,8 +13,7 @@ import { RunControls } from "../shared/dungeons/RunControls";
 import { useRun, usePartyRole } from "../shared/dungeons/useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Skull, Route, Crosshair } from "lucide-react";
-import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
+import { ChevronLeft, ChevronRight, Skull, Route, Crosshair, MapPin, Layers } from "lucide-react";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
 import { roleAdvice } from "./map/roleAdviceCopy";
@@ -146,7 +145,8 @@ export function InstanceMaps({ journal, unplaced, otherBosses, flags, slug, maps
     window.history.pushState(window.history.state, "", link);
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
-  const floorName = (map: InstanceMap, i: number) => map.label?.[lang] ?? `${t.floor} ${i + 1}`;
+  const floorName = (map: InstanceMap, i: number) => (slug !== "blackrock-spire" && map.label?.[lang]) || `${t.floor} ${i + 1}`;
+  const hasTransit = maps.some((_, i) => !stops.some(stop => stop.floor === i + 1));
   function content(map: InstanceMap, i: number) {
     return <MapViewport showOriginal={false} key={map.src} src={map.src} width={map.width} height={map.height}
       label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={opening ? { x: opening[1], y: opening[2] } : active?.floor === i + 1 ? active : undefined}
@@ -189,9 +189,21 @@ export function InstanceMaps({ journal, unplaced, otherBosses, flags, slug, maps
     </nav>
     <div className={styles.workspace}>
       <div className={styles.root}>
-        {maps.length === 1 ? content(maps[0], 0) : <AtlasTabs label={t.map} value={String(floor)}
-          onChange={id => navigateDungeon(`#map-floor-${id}`, Number(id))}
-          tabs={maps.map((map, i) => ({ id: String(i + 1), label: floorName(map, i), content: floor === i + 1 ? content(map, i) : null }))} />}
+        {content(maps[floor - 1], floor - 1)}
+        <div className={styles.mapMeta}>
+          {hasTransit && <label><Layers size={15} aria-hidden="true" />
+            <select aria-label={t.floor} value={floor} onChange={event => {
+              const next = Number(event.target.value);
+              navigateDungeon(`#map-floor-${next}`, next);
+            }}>{maps.map((map, i) => <option key={map.src} value={i + 1}>{floorName(map, i)}</option>)}</select>
+          </label>}
+          {active && <details className={styles.evidence} onToggle={event => {
+            if (!event.currentTarget.open) setInspection(undefined);
+          }}>
+            <summary><MapPin size={15} aria-hidden="true" />{extraCopy[lang].marker}</summary>
+          <p><small>{sample?.event ? dungeonCopy[lang].eventMarker : dungeonCopy[lang][positionSource(slug, active)]}
+            {sample && <span data-start-samples={sample.total}> · {sample.nearby}/{sample.total}. {sample.event ? dungeonCopy[lang].eventSource : dungeonCopy[lang].mobileBoss}</span>}
+          </small></p>
         {(archives || fights) && active && <div className={styles.observations}>
           <div className={styles.controls}>
             {archives && !opening && <button type="button" className={styles.inspect}
@@ -217,6 +229,8 @@ export function InstanceMaps({ journal, unplaced, otherBosses, flags, slug, maps
             <small>{archive ? (slug === "razorfen-downs" ? copy.rareArchive : copy.archiveDisclaimer) : `${copy.locationNote} · Efficient Games · CC BY 4.0`}</small>
           </>}
         </div>}
+          </details>}
+        </div>
         {credit && <small><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></small>}
       </div>
       <aside ref={panelRef} tabIndex={-1} className={styles.panel} data-testid="pull-selected-panel">
@@ -228,10 +242,6 @@ export function InstanceMaps({ journal, unplaced, otherBosses, flags, slug, maps
         {active && <AtlasSegmented aria-label={c.role} size="sm" fullWidth value={role} onValueChange={setRole}
           options={([ "all", "tank", "healer", "dps" ] as const).map(value => ({ value, label: c[value] }))} />}
         {!active ? <p>{t.transit}</p> : <div key={index} className={styles.details}>
-          <small>{t[active.kind]}{flags[index].danger && " · ⚠ " + layers.danger[lang === "ru" ? 1 : 0]}</small>
-          <p><small>{sample?.event ? dungeonCopy[lang].eventMarker : dungeonCopy[lang][positionSource(slug, active)]}
-            {sample && <span data-start-samples={sample.total}> · {sample.nearby}/{sample.total}. {sample.event ? dungeonCopy[lang].eventSource : dungeonCopy[lang].mobileBoss}</span>}
-          </small></p>
           {caution && <p className={styles.patrolNote}>{caution}</p>}
           {active.patrol && !opening && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
