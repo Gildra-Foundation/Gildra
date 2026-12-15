@@ -62,8 +62,8 @@ test("route position matches are language-independent and cannot follow a moved 
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
       }
     }
-    assert.equal(logged, 254);
-    assert.deepEqual({ matched, unverified }, { matched: 343, unverified: 9 });
+    assert.equal(logged, 255);
+    assert.deepEqual({ matched, unverified }, { matched: 344, unverified: 8 });
   }
 });
 
@@ -101,7 +101,7 @@ test("historical patrols stay on their artwork and appear under the patrol filte
       paths.add(stop.patrol);
     });
   }
-  assert.equal(paths.size, 33);
+  assert.equal(paths.size, 34);
 });
 
 import starts from "../../components/wow/forever/map/encounterStarts.json" with { type: "json" };
@@ -362,5 +362,17 @@ test("Gnomeregan pull 6 follows patrol 9000396 near the build 70862 combat obser
     const path = stop.patrol!.split(" ");
     assert.equal(path.length, 17);
     assert.equal(path[15], "43.83,88.49");
+  }
+});
+
+test("Gnomeregan pull 7 follows patrol 9000398 near the build 70938 combat observation", () => {
+  for (const lang of ["en", "ru"] as const) {
+    const stops = pullModel("gnomeregan", dungeonGuides.gnomeregan, lang).stops;
+    const stop = stops[6];
+    assert.deepEqual([stop.floor, stop.x, stop.y, stop.units[0].name], [4, 47.89, 54.9, "Mobile Alert System"]);
+    assert.equal(positionSource("gnomeregan", stop), "loggedMarker");
+    const path = stop.patrol!.split(" ");
+    assert.equal(path.length, 50);
+    assert.equal(path[1], "46.28,53.97");
   }
 });

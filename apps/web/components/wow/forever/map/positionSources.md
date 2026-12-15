@@ -139,6 +139,7 @@ The table lists the build suffix and world coordinates alongside the projected p
 | gnomeregan | 2:24.56:68.44:Electrocutioner 6000 | 6235 | 70862 | 90 | -554.48 | 502.53 | 24.6 | 68.91 |
 | gnomeregan | 3:45.34:88.87:Mobile Alert System | 7849 | 70862 | 90 | -902.79 | 347.61 | 45.34 | 88.87 |
 | gnomeregan | 3:43.81:86.53:Crowd Pummeler 9-60 | 6229 | 70862 | 90 | -889.14 | 360.67 | 43.84 | 86.51 |
+| gnomeregan | 4:47.89:54.9:Mobile Alert System | 7849 | 70938 | 90 | -675.88 | 526.22 | 47.89 | 54.9 |
 | gnomeregan | 4:31.34:29.94:Mekgineer Thermaplugg | 7800 | 70862 | 90 | -531.32 | 670.16 | 31.33 | 29.97 |
 | razorfen-kraul | 1:80.84:54.49:Aggem Thorncurse | 4424 | 70888 | 47 | 2082.31 | 1463.54 | 80.84 | 54.45 |
 | razorfen-kraul | 1:83.58:55.18:Razorfen Groundshaker | 4523 | 70888 | 47 | 2075.21 | 1439.47 | 84.11 | 55.9 |
@@ -521,3 +522,4 @@ identify the area and cannot establish the exact creature GUID.
 | --- | --- | --- | --- | --- | --- | --- |
 | 3 | 227 | 9000395 | 7 | 44.68, 69.83 | 45.05, 69.86 | 71309 |
 | 6 | 228 | 9000396 | 16 | 43.83, 88.49 | 45.34, 88.87 | 70862 |
+| 7 | 229 | 9000398 | 2 | 46.28, 53.97 | 47.89, 54.9 | 70938 |
