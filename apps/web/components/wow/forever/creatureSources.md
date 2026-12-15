@@ -193,3 +193,16 @@ explicitly, outside the per-ID census. Keep individual armor unverified.
 [Sneed](https://wowcensus.io/forever/npc/sneed/) match NPCs 4421, 6243 and
 643 by ID, level and logged maximum health. Sneed's reading duplicates
 ArmorDex and is not counted twice. Chain Bolt is spell 8292.
+
+## Client effect categories
+
+For build 1.60.1.71346 use [SpellCategories](https://wago.tools/db2/SpellCategories/csv?build=1.60.1.71346)
+with DifficultyID 0 only. Join by SpellID across dungeonIntel, dungeonCasts,
+castStarts, raids/combatLog and raids/timeline. The values in spellCategories.json
+are [DispelType, Mechanic]. Keep a single unambiguous row with at least one
+nonzero field. Do not derive either field from the damage school or name.
+Check the labels against [SpellDispelType](https://wago.tools/db2/SpellDispelType/csv?build=1.60.1.71346)
+and [SpellMechanic](https://wago.tools/db2/SpellMechanic/csv?build=1.60.1.71346).
+The client can classify beneficial spells too. A category does not establish
+who can remove an effect or interrupt the cast. A missing row does not imply
+immunity. No matches for the sealed raid encounters in this build.
