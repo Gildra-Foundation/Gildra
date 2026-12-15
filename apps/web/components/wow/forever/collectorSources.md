@@ -118,3 +118,7 @@ to this same NPC. Keep the existing URL key.
 For 10401 (Gilnid), 15928 (Herod) and 8144 (Galgann Firehammer) the
 ForeverDB.net rows carry the EverlookDB est flag. The API describes it
 as a small sample. Preserve the observed counts and withhold the percent.
+
+EverlookDB Collector corpse observations, same client build. Require
+players.dropped_by.source = npc, how = corpse and matching map and NPC:
+11981 on 3840 (43), 9771 on 4809 (48) and 10374 on 10418 (329).
