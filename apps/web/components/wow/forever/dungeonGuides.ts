@@ -1184,7 +1184,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Ravasaur Hunters",
-        "preparation": [{"en": "Izha'Rel and Tor'Rel patrol together northeast of the tar pits. Clear the path first. The tank picks up both hunters while the party focuses Tor'Rel.", "ru": "Ижа'Рел и Тор'Рел патрулируют дорогу к северо-востоку от смоляных ям. Сначала зачистите путь. Танк забирает обоих охотников, группа бьёт Тор'Рела."}],
+        "preparation": [{"en": "Check the north side of the tar pits for stealthed stalkers. Clear them away from the patrol. Pulling either hunter brings both. Let the tank pick up Izha'Rel and Tor'Rel together, then focus Tor'Rel before he enrages.", "ru": "На северной стороне смоляных ям проверьте траву на скрытых ящеров. Отведите их от патруля и убейте отдельно. Если задеть одного охотника, придут оба. Дайте танку забрать Ижа'Рела и Тор'Рела, затем сосредоточьте урон на Тор'Реле до его исступления."}],
         "mechanics": [
           {"name": "Frost Shock", "nameRu": "Ледяной шок", "icon": "/images/wow/forever/abilities/spell_frost_frostshock.jpg", "response": {"en": "Izha'Rel slows the tank. Dispel the slow before moving the pair.", "ru": "Ижа'Рел замедляет танка. Снимите замедление перед перемещением пары."}, "roles": ["healer"]},
           {"name": "Chilled", "nameRu": "Окоченение", "icon": "/images/wow/forever/abilities/spell_frost_frostarmor02.jpg", "response": {"en": "Melee attacking Izha'Rel are slowed. Keep hitting Tor'Rel first to avoid this effect.", "ru": "Удары по Ижа'Релу замедляют бойцов ближнего боя. Сначала бейте Тор'Рела."}, "roles": ["dps"]},
@@ -1199,7 +1199,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
           {"name": "Shock", "nameRu": "Шок", "icon": "/images/wow/forever/abilities/spell_nature_wispheal.jpg", "response": {"en": "Top up the tank between casts.", "ru": "Восполняйте здоровье танка между заклинаниями."}},
           {"name": "Chain Lightning", "nameRu": "Цепная молния", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
           {"name": "Thunderclap", "nameRu": "Раскат грома", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Dispel the attack speed reduction from melee.", "ru": "Снимайте замедление атак с бойцов ближнего боя."}},
-          {"name": "Lightning Cloud", "nameRu": "Грозовая туча", "icon": "/images/wow/forever/abilities/spell_nature_callstorm.jpg", "response": {"en": "Move the boss out of the cloud.", "ru": "Выведите босса из облака."}}
+          {"name": "Lightning Cloud", "nameRu": "Грозовая туча", "icon": "/images/wow/forever/abilities/spell_nature_callstorm.jpg", "response": {"en": "A cloud forms at a player\u2019s location. Move at least 7 yards away and keep that patch clear for 15 seconds. The tank should move the boss if the cloud covers melee.", "ru": "Туча появляется на месте одного из игроков. Отойдите дальше чем на 7 м и обходите этот участок 15 секунд. Если туча накрыла бойцов ближнего боя, танку нужно отвести босса."}}
         ]
       },
       {
@@ -1237,8 +1237,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Snowtalon",
         "preparation": [{
-          "en": "Use 15 blue crystals at the Tribunal of Ages in the northwest. Pull the boss outside the dome so ranged players have room to avoid Frost Nova.",
-          "ru": "На северо-западе у Трибунала веков вставьте 15 синих кристаллов. Выведите босса из-под купола, чтобы дальняя группа могла избежать приморозки."
+          "en": "Find the ice panel in the cave behind the northwestern waterfall. Use 15 blue crystals. Have the tank pull the boss out of the dome so ranged players can stay clear of Frost Nova.",
+          "ru": "За северо-западным водопадом найдите пещеру с ледяной панелью. Вставьте 15 синих кристаллов. Танк выводит босса из-под купола, чтобы дальняя группа могла держаться вне радиуса Кольца льда."
         }],
         "mechanics": [
           {"name": "Frost Nova", "nameRu": "Кольцо льда", "icon": "/images/wow/forever/abilities/spell_frost_frostnova.jpg", "response": {"en": "Keep ranged players outside the root.", "ru": "Бойцам дальнего боя стоит держаться вне радиуса приморозки."}},
@@ -1248,8 +1248,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Bolt",
         "preparation": [{
-          "en": "Look for the panel by the double gate near Venomridge at the southern tar pits. Clear nearby packs separately and spread out before using 15 yellow crystals.",
-          "ru": "У южных смоляных ям найдите панель перед двойными воротами рядом с Ядовитым Гребнем. Уберите соседние группы по одной и разойдитесь до активации панели за 15 жёлтых кристаллов."
+          "en": "Clear the packs by the double gate behind Venomridge. Spread out before using 15 yellow crystals. Wait by the panel as the boss jumps down from the cliff. Let the tank catch him below so the group stays spread for Chain Lightning.",
+          "ru": "Зачистите площадку у двойных ворот за Ядовитым Гребнем. Разойдитесь до активации панели за 15 жёлтых кристаллов. Дождитесь у панели, пока босс спрыгнет со скалы. Танк встречает его внизу, остальные держат дистанцию друг от друга из-за Цепной молнии."
         }],
         "mechanics": [
           {"name": "Chain Lightning", "nameRu": "Цепная молния", "icon": "/images/wow/forever/abilities/spell_nature_chainlightning.jpg", "response": {"en": "Spread out to limit jumps between players.", "ru": "Разойдитесь, чтобы молния не перескакивала между игроками."}},
@@ -1259,8 +1259,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Vitrix",
         "preparation": [{
-          "en": "Find the cave under the large tree in the north. Clear a retreat path and assign poison removal before using 15 green crystals.",
-          "ru": "На севере найдите пещеру под большим деревом. Освободите путь для отхода и назначьте игрока для снятия яда, затем вставьте 15 зелёных кристаллов."
+          "en": "Find the green panel in the cave beneath the large tree to the north. Clear the approach from the west and assign a poison cleanse before using 15 green crystals. The boss runs in from the west. Let the tank intercept her before attacking.",
+          "ru": "В пещере под большим деревом на севере найдите зелёную панель. Зачистите западный подход и назначьте игрока для снятия яда. Вставьте 15 зелёных кристаллов. Босс прибежит с запада. Дайте танку перехватить её, затем начинайте бить."
         }],
         "mechanics": [
           {"name": "Poison Shock", "nameRu": "Ядовитый шок", "icon": "/images/wow/forever/abilities/spell_nature_acid_01.jpg", "response": {"en": "Keep tank health near full before the hit.", "ru": "Перед ударом держите здоровье танка близким к максимуму."}},
@@ -1270,8 +1270,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Nanaya",
         "preparation": [{
-          "en": "Activate all four colored panels. Take the northern causeway to the island and use the Titan Panel at the Pillar of Assimilation. Watch which crystal she draws power from. Only the matching color effect is active alongside the screech and slam.",
-          "ru": "Активируйте все четыре цветные панели. По северной дамбе выйдите на остров и используйте панель титанов у Столпа ассимиляции. Следите, от какого кристалла она получает силу. К визгу и удару добавится эффект выбранного цвета."
+          "en": "After the four colored panels, cross the northern causeway to the Pillar of Assimilation. Check the pillar before touching the Titan Panel. In one recorded run Nanaya appeared on her own. Watch the crystal she channels. Blue and then red were seen in that run, but the order may vary.",
+          "ru": "После четырёх цветных панелей пройдите по северной дамбе к Столпу ассимиляции. Прежде чем трогать панель титанов, осмотрите столп. В одном из прохождений Наная появилась сама. Следите, от какого кристалла она получает силу. В записи первым был синий, затем красный. Порядок может меняться."
         }],
         "mechanics": [
           {"name": "Powerful Slam", "nameRu": "Сильный удар", "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg", "response": {"en": "As soon as the slam starts, run beyond 15 yards. Regroup after impact to avoid the two-second stun.", "ru": "В начале замаха отойдите дальше чем на 15 метров. Возвращайтесь после удара, иначе получите оглушение на 2 секунды."}, "roles": ["tank", "healer", "dps"]},
