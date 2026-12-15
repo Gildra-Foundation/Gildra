@@ -9,7 +9,8 @@ import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverFrame } from "../ForeverFrame";
 import { ForeverHero } from "../shared";
-import { foreverRaids, raidEncounters } from "../instanceData";
+import dropsByRaid from "./drops.json";
+import { foreverRaids } from "../instanceData";
 import { instanceCopy } from "../instanceCopy";
 import { instanceArt } from "../instanceArt";
 import { instanceName } from "../instanceLocalization";
@@ -48,7 +49,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       }
     }
     const items = await raidLoot(raid.id);
-    const roster = raidEncounters[raid.id].map((boss, i) => {
+    const roster = dropsByRaid[raid.id].map(({ boss, encounterId, npcId }, i) => {
       const { ru, notes } = tactics[boss];
       const name = { en: boss, ru };
       const url = path + "?boss=" + (i + 1);
@@ -71,7 +72,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
           href: url + "#preview-" + skill.id,
         });
       }
-      return { result: { name, note: title, href, icon }, drops, skills };
+      return { result: { name, note: title, href, icon, encounter: encounterId, npc: npcId ?? undefined }, drops, skills };
     });
     return { title, id: raid.id, roster, entry, enemies, observations };
   }));
