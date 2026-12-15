@@ -754,3 +754,11 @@ test("The Hammer of Grace counts chest openings separately from kills and the th
   assert.equal(observedDrop("blackrock-depths", "The Vault", 11923), undefined);
   assert.equal(chestSample("blackrock-depths", "The Seven", 11923), undefined);
 });
+
+test("Axe of the Enforcer counts Snapjaw kills independently of Aku'mai", () => {
+  const group = samples["blackfathom-deeps"];
+  const snapjaw = group["Aku'mai Snapjaw/1454"];
+  assert.deepEqual(snapjaw, { seen: 3, trials: 13690, source: "npc=4825" });
+  assert.equal(supplement["blackfathom-deeps"].loot.filter(r =>
+    r.id === 1454 && r.boss === "Aku'mai Snapjaw").length, 1);
+});
