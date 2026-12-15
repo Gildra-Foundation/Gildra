@@ -119,3 +119,23 @@ test("boss search accepts log aliases, encounter IDs and NPCs without partial nu
   assert.deepEqual(find("Sylvesteris Dusksong"), [3340]);
   assert.deepEqual(find("#349"), []);
 });
+
+import { disputedDrop, matchesDropBoss } from "../../components/wow/forever/lootSource.ts";
+
+test("Hyjal keeps one disputed item with both encounter filters and its original link", () => {
+  const ambiguous = Object.entries(drops).flatMap(([slug, list]) => list.flatMap(({ boss, items }) =>
+    items.flatMap(({ id }) => {
+      const disputed = disputedDrop(slug, boss, id);
+      return disputed ? [{ id, boss, disputed }] : [];
+    })));
+  assert.equal(ambiguous.length, 1);
+  const row = ambiguous[0];
+  assert.equal(row.id, 278441);
+  assert.equal(row.boss, "Gharalis the Abyssal");
+  assert.ok(matchesDropBoss(row, row.boss));
+  assert.ok(matchesDropBoss(row, "Nythus the Dreambound"));
+  assert.ok(!matchesDropBoss(row, "The Wild King"));
+  assert.ok(!matchesDropBoss({ boss: row.boss }, "Nythus the Dreambound"));
+  assert.match(row.disputed.en, /Unconfirmed.*Gharalis.*Nythus/);
+  assert.match(row.disputed.ru, /не подтверждён.*Гаралиса.*Нитуса/);
+});

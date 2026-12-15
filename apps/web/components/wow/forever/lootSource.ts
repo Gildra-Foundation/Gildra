@@ -26,3 +26,16 @@ export function groupedSources(rows: Drop[]) {
 export function bossLootQuery(lootFrom: string) {
   return { lootFrom, raidItem: "", lootSearch: "", lootLevel: "", lootSlot: "", showDrops: "" };
 }
+
+export function disputedDrop(slug: string, boss: string, id: number) {
+  if (slug !== "hyjal-summit" || id !== 278441 || boss !== "Gharalis the Abyssal") return;
+  return {
+    alternate: "Nythus the Dreambound",
+    en: "Unconfirmed. Method and WoW Forever Progress list Gharalis. WoWTBC lists Nythus.",
+    ru: "Источник не подтверждён. Method и WoW Forever Progress указывают Гаралиса, WoWTBC — Нитуса.",
+  };
+}
+
+export function matchesDropBoss(row: Drop & { disputed?: { alternate: string } }, boss: string) {
+  return lootSource(row) === boss || row.disputed?.alternate === boss;
+}

@@ -1,7 +1,7 @@
 "use client";
 import { GuideValue } from "./shared/GuideValue";
 import { countsOnly, lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
-import { groupedSources, lootSource as source } from "./lootSource";
+import { groupedSources, matchesDropBoss, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { dropSightings } from "./dropSightings";
 import { foreverHotfixes } from "./raids/raidChangesCopy";
@@ -26,7 +26,7 @@ import { instanceName } from "./instanceLocalization";
 import { matchesLoot } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
 export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; chase?: boolean; external?: boolean;
-  dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { lootWindows?: number; source?: string; member?: Record<Lang, string>; percent: number; href: string; rare?: boolean; seen?: number; trials?: number } };
+  disputed?: { alternate: string } & Record<Lang, string>; dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { lootWindows?: number; source?: string; member?: Record<Lang, string>; percent: number; href: string; rare?: boolean; seen?: number; trials?: number } };
 /** A long list opens with its first rows; the rest is one press away. */
 // Indices correspond to the Forever simulator's equipment-rules.json specializations.
 const specs = [
@@ -74,7 +74,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const reset = () => updateGuide({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
     lootFrom: "", lootSearch: "", lootSlot: "", showDrops: "" });
   const rows = items.filter(row =>
-    matchesGear(row.id, gear) && matchesLoot(query, row) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
+    matchesGear(row.id, gear) && matchesLoot(query, row) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || matchesDropBoss(row, boss) || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
@@ -124,7 +124,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
           </DropSource> : unmeasuredDrop(row) },
         { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
         { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? <><span className={styles.levelLabel}>{dungeonText(ru).itemLevel} </span>{row.itemLevel}</> : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
-        { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },
+        { key: "boss", header: t.enemy, cell: row => row.disputed?.[lang] ?? (sourceName(row) || unavailable(t.enemy)) },
       ]} />
       {shown.some(row => row.rate?.source === dropTables) && <p className={styles.alias}>
         {dungeonText(ru).openedLootWindows}{" "}

@@ -11,7 +11,7 @@ import { usePartyRole } from "../../shared/dungeons/useDungeonSave";
 import { PartyRole } from "../PartyRole";
 import { TacticBrief } from "../TacticBrief";
 import { updateGuide } from "../guideQuery";
-import { bossLootQuery } from "../lootSource";
+import { bossLootQuery, matchesDropBoss } from "../lootSource";
 import { AtlasSection } from "@/components/atlas";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
@@ -43,7 +43,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   const requested = Number(params.get("boss")) - 1;
   const index = roster[requested] ? requested : slug === "barrow-deeps" ? 2 : 0;
   const boss = roster[index];
-  const item = items.find(row => row.id === Number(params.get("raidItem")) && row.boss === boss);
+  const item = items.find(row => row.id === Number(params.get("raidItem")) && matchesDropBoss(row, boss));
   const { notes, ru: name } = tactics[boss];
   const [role] = usePartyRole();
   const phases = slug === "onyxias-lair";
@@ -114,6 +114,6 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
       </ForeverPanel>
     </AtlasSection>
     <InstanceLootTable slug={slug} lang={lang} items={items}
-      initialQuery={item?.name[lang]} raidBoss={item?.boss ?? ""} />
+      initialQuery={item?.name[lang]} raidBoss={item ? boss : ""} />
   </>;
 }
