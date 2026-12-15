@@ -91,7 +91,8 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
       stops.push({ floor, x: 50.9, y: 36, kind: "area", units: bridge.enemies.map(unit), notes: [bridge[lang]] });
     }
     const names = new Set([boss.name, ...(linked?.enemies ?? []), ...(escorts[boss.name] ?? [])]);
-    const tip = linked ?? notes.find(n => n.enemies.some(name => names.has(name)));
+    // A shared escort can have separate instructions on the preceding step.
+    const tip = linked ?? notes.find(n => !before?.includes(n.enemies[0]) && n.enemies.some(name => names.has(name)));
     const units = [...names].map(unit);
     if (boss.name === "Theka the Martyr") {
       // Scarabs are neutral, so they are not a separate pull.
