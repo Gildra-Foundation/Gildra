@@ -1,3 +1,5 @@
+import { unitAbilities } from "../../components/wow/forever/map/unitAbilities.ts";
+import unitRecords from "../../components/wow/forever/dungeonIntel.json";
 import { roleAdvice } from "../../components/wow/forever/map/roleAdviceCopy.ts";
 import { archiveComparison, locationCaution, openingSamples } from "../../components/wow/forever/map/encounterStarts.ts";
 import { routeChoices } from "../../components/wow/forever/routeChoices.ts";
@@ -21,6 +23,16 @@ for (const slug of Object.keys(routes)) {
       assert.ok(choice[locale].trim().length);
       const { maps, stops, unplaced, otherBosses } = pullModel(slug, guide, locale);
       const mapped = stops.flatMap(stop => stop.units);
+      const records: Record<string, { skills: { id: number; name: Record<"ru" | "en", string> }[] }[]> = unitRecords;
+      for (const unit of [...mapped, ...unplaced, ...otherBosses.map(b => b.unit)]) {
+        const spells = [...new Map((records[unit.name] ?? []).flatMap(p => p.skills).map(spell => [spell.id, spell])).values()];
+        const rows = unitAbilities(unit, spells, locale, "all");
+        assert.ok(rows.length, unit.name);
+        assert.equal(new Set(rows.map(row => row.title)).size, rows.length);
+        assert.deepEqual(rows.flatMap(row => row.spells.map(spell => spell.id)).sort(), spells.map(spell => spell.id).sort());
+        assert.ok(unit.skills.every(skill => rows.some(row => row.advice.includes(skill.advice))));
+        assert.ok(rows.every(row => existsSync("public" + row.icon)), unit.name);
+      }
       const encounters = [...stops.flatMap(s => s.encounter ? [s.encounter] : []), ...otherBosses.map(b => b.encounter)];
       assert.deepEqual(encounters.sort((a, b) => a - b), guide.bosses.map((_, i) => i + 1));
       for (const enemy of guide.trash ?? []) {

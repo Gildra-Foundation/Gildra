@@ -13,7 +13,7 @@ import { RunControls } from "../shared/dungeons/RunControls";
 import { useRun, usePartyRole } from "../shared/dungeons/useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Skull, Route, Crosshair, MapPin, Layers } from "lucide-react";
+import { ChevronLeft, ChevronRight, Skull, Route, Crosshair, MapPin, Layers, MapPinOff } from "lucide-react";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
 import { roleAdvice } from "./map/roleAdviceCopy";
@@ -123,7 +123,7 @@ export function InstanceMaps({ journal, unplaced, otherBosses, flags, slug, maps
           if (extra) extra.open = true;
           other.open = true;
         }
-        const fight = (other ?? panel).querySelector<HTMLDetailsElement>("[data-fight]");
+        const fight = other ?? panel.querySelector<HTMLDetailsElement>("[data-fight]");
         if (fight) fight.open = true;
         const target = other?.querySelector("summary") ?? panel;
         target.focus({ preventScroll: true });
@@ -246,25 +246,20 @@ export function InstanceMaps({ journal, unplaced, otherBosses, flags, slug, maps
           {active.patrol && !opening && <p className={styles.patrolNote}>{showRoute ? dungeonCopy[lang].patrolVisible : dungeonCopy[lang].patrolHidden}</p>}
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
           <div aria-live="polite">{role !== "all" && <p data-role-advice={role}><strong>{c[role]} · </strong>{roleAdvice(active.units[0].name, role, lang, active)}</p>}</div>
-          {active.notes.map(note => <p key={note}>{note}</p>)}
           {active.units.map((unit, i) => <PullUnit key={unit.name} unit={unit} lang={lang} role={role}
             fight={i === 0 && active.encounter ? journal[active.encounter - 1] : undefined}
-            plan={i === 0 ? [roleAdvice(unit.name, role, lang, active) ?? "", ...active.notes] : undefined}
+            plan={i === 0 ? active.notes : undefined}
             closeMap={() => setExpanded(false)} />)}
         </div>}
         {(unplaced.length > 0 || otherBosses.length > 0) && <details className={styles.extra} data-unplaced="">
-          <summary>{extraCopy[lang].title}</summary>
+          <summary><MapPinOff aria-hidden="true" size={15} /> {extraCopy[lang].title}</summary>
           <div className={styles.details}>
             <small>{extraCopy[lang].location}</small>
             {unplaced.map(unit => <PullUnit key={unit.name} unit={unit} lang={lang} role={role} />)}
             {otherBosses.map(({ unit, encounter, plan }) => {
               const tip = roleAdvice(unit.name, role, lang);
-              return <details key={unit.name} className={styles.extra} data-other-boss={encounter}>
-                <summary>{t.boss} · {unit.label}</summary>
-                {tip && <p><strong>{c[role]} · </strong>{tip}</p>}
-                <PullUnit unit={unit} lang={lang} role={role} plan={tip ? [tip] : []} closeMap={() => setExpanded(false)}
-                  fight={{ ...journal[encounter - 1], notes: [...new Set([...plan, ...journal[encounter - 1].notes])] }} />
-              </details>;
+              return <PullUnit key={unit.name} otherBoss={encounter} unit={unit} lang={lang} role={role}
+                plan={tip ? [tip, ...plan] : plan} closeMap={() => setExpanded(false)} fight={journal[encounter - 1]} />;
             })}
           </div>
         </details>}

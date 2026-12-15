@@ -1,3 +1,4 @@
+import { Timer } from "lucide-react";
 import { SpellCategory } from "./SpellCategory";
 import type { Lang } from "@/lib/i18n-paths";
 import { AbilityIcon } from "./DungeonIcon";
@@ -16,7 +17,7 @@ export function DungeonCasts({ boss, lang }: { boss: string; lang: Lang }) {
   const capture = block.source.startsWith("https://github.com/Karrz1/ForeverCore/");
   const note = block.source.includes("/blackmaw_hold/") ? c.blackmaw : capture ? c.capture : c.note;
   return <details className={styles.facts} data-encounter-casts="">
-    <summary>{c.title} · {block.events.length}</summary>
+    <summary><Timer size={15} aria-hidden="true" /> {c.title} · {block.events.length}</summary>
     <div>
       <a href={block.source} target="_blank" rel="noreferrer">{capture ? "ForeverCore" : "ForeverDB"} · {c.sample} {block.fights} ↗</a>
       <small className={styles.note}>{note}</small>
