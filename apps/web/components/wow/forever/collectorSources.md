@@ -106,3 +106,11 @@ of Fallen Necromancer (255964). In Hall of Thanes, item 6557 occurs once in
 The previously listed Verog and Tunnel Rat Digger have no matching spawn
 in their respective instances. Resolve legacy filters within those two
 guides only. No frequency was transferred between enemies.
+
+## December 15 item-level checks
+
+[EverlookDB item 9771](https://everlookdb.com/item/9771.json) attributes
+one drop in 31 observations to NPC 6243 in instance 1604. This is the
+ForeverDB.net row under classic_db.eg_dropped_by, build 1.60.1.71346.
+The historical guide key Geilhast and the client spelling Gelihast refer
+to this same NPC. Keep the existing URL key.
