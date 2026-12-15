@@ -906,13 +906,91 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Blazeroar",
+        "preparation": [
+          {
+            "en": "Fight Zarla near a stone pillar. Save burst damage for the transformation at 30% health. Once the dragon falls, visit the cell beyond the room before returning to the Questioner.",
+            "ru": "Сражайтесь с Зарлой у каменной колонны. Сохраните усиления урона до превращения на 30% здоровья. После победы над драконом загляните в камеру за залом и только потом возвращайтесь к Дознавателю."
+          }
+        ],
         "mechanics": [
           {
-            "name": "Fire immunity",
+            "name": "Fireball",
+            "nameRu": "Огненный шар",
+            "icon": "/images/wow/forever/icons/135812.webp",
             "response": {
-              "en": "Use another damage school after Zarla transforms.",
-              "ru": "После превращения Зарлы используйте другую школу урона."
-            }
+              "en": "Phase 1. Fireball cannot be interrupted. Keep the tank in sight when moving between pillars.",
+              "ru": "Фаза 1. Огненный шар нельзя прервать. При смене позиции у колонн держите танка в поле зрения."
+            },
+            "roles": [
+              "tank",
+              "healer"
+            ]
+          },
+          {
+            "name": "Flamestrike",
+            "nameRu": "Огненный столб",
+            "icon": "/images/wow/forever/icons/135826.webp",
+            "response": {
+              "en": "Step out of the flames. If Zarla stays inside, the tank can step behind a pillar to bring her out. Keep the healer in sight.",
+              "ru": "Выйдите из огня. Если Зарла осталась в нём, танку стоит зайти за колонну, чтобы она подошла. Сохраняйте прямую видимость с лекарем."
+            },
+            "roles": [
+              "tank",
+              "healer",
+              "dps"
+            ]
+          },
+          {
+            "name": "Flame Breath",
+            "nameRu": "Пламенное дыхание",
+            "icon": "/images/wow/forever/icons/135805.webp",
+            "response": {
+              "en": "Phase 2. Face the dragon away from the party. Only the tank should be in front. Fight from a flank.",
+              "ru": "Фаза 2. Разверните дракона от группы. Перед ним остаётся только танк. Атакуйте сбоку."
+            },
+            "roles": [
+              "tank",
+              "dps"
+            ]
+          },
+          {
+            "name": "Thrash",
+            "nameRu": "Взбучка",
+            "icon": "/images/wow/forever/icons/132152.webp",
+            "response": {
+              "en": "Watch for a burst of extra swings. Guard the tank even while healing the party.",
+              "ru": "Будьте готовы к серии дополнительных ударов. Следите за здоровьем танка и во время лечения группы."
+            },
+            "roles": [
+              "tank",
+              "healer"
+            ]
+          },
+          {
+            "name": "Fear",
+            "nameRu": "Страх",
+            "icon": "/images/wow/forever/icons/136183.webp",
+            "response": {
+              "en": "Top up the tank before the party loses control for four seconds. Use fear protection if available.",
+              "ru": "Подлечите танка до того, как группа потеряет контроль на четыре секунды. По возможности используйте защиту от страха."
+            },
+            "roles": [
+              "healer",
+              "dps"
+            ]
+          },
+          {
+            "name": "Searing Scales",
+            "nameRu": "Обжигающая чешуя",
+            "icon": "/images/wow/forever/abilities/inv_misc_monsterscales_08.jpg",
+            "response": {
+              "en": "Prepare party healing for repeated fire damage. Use offensive cooldowns and switch away from fire spells in dragon form.",
+              "ru": "Подготовьте групповое лечение к периодическому урону огнём. Используйте усиления урона и смените огненные заклинания на другую школу."
+            },
+            "roles": [
+              "healer",
+              "dps"
+            ]
           }
         ]
       }
