@@ -139,3 +139,11 @@ test("Hyjal keeps one disputed item with both encounter filters and its original
   assert.match(row.disputed.en, /Unconfirmed.*Gharalis.*Nythus/);
   assert.match(row.disputed.ru, /не подтверждён.*Гаралиса.*Нитуса/);
 });
+
+test("raid cards use the post-hotfix combat values and weapon units", () => {
+  assert.equal(new Set(media.raidIds).size, 259);
+  const mantle = media.extra["278263"];
+  assert.equal(mantle[3], 68);
+  assert.deepEqual(mantle[6], {"2":11,"3":26,"4":31,"5":10,"18":14,"27":78});
+  assert.deepEqual(media.extra["278669"][7], {speed:3300, damage:"177–266"});
+});
