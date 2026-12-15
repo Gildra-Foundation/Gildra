@@ -122,3 +122,18 @@ test("class quests retain their eligibility separately from faction", () => {
   assert.deepEqual(questFacts["elemental-aid"].classIds, [7]);
   assert.deepEqual(questFacts["arcane-refreshment"].classIds, [8]);
 });
+
+test("Forever reward menus list every option without guaranteeing the first item", () => {
+  for (const [id, ids] of [
+    [1139, [6723, 270095]],
+    [7488, [18491, 270124, 270125]],
+    [92066, [279891, 279892]],
+    [95924, [279903, 279905]],
+    [95925, [279908, 279910, 279912]],
+  ] as const) {
+    const quest = Object.values(questFacts).find(q => q.id === id);
+    assert.ok(quest);
+    assert.deepEqual(quest.items.map(item => item.id), ids);
+    assert.ok(quest.items.every(item => item.choice && item.qty === 1));
+  }
+});

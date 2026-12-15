@@ -17,3 +17,13 @@ numbers on 17 quests. Do not mix those figures with full cache rewards.
 For the 11 class-restricted quests, decode the same quest record's classes
 mask with bit (class ID minus one). Match labels against the Forever roster.
 Quest 7508 permits both warriors and paladins.
+
+## Reward choices
+
+Data from Efficient Games (https://efficient.games), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Forever client 71346](https://github.com/JIVESCORP/eg-link-output-wowf/blob/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/data/wowf/1.60.1.71346/quests.enUS.json)
+provides the ordered choices and quantities for quests 1139, 7488, 92066,
+95924 and 95925. In each case take one item. The first entry is not
+guaranteed. English names match the NorgannonDB item IDs. Russian names
+for the ten additions are editorial translations.
