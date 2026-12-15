@@ -12,13 +12,12 @@ Retain a match only within three percent of floor height, weighting horizontal d
 | Hall of Thanes | 21400025, 21400108 |
 | Krol’dok Stronghold | 48110000, 48110001, 48110005, 48110007 |
 | Ruins of Lordaeron | 21300238 |
-| Shaper’s Terrace | 48140002, 48141189, 48141188, 48141261 |
+| Shaper’s Terrace | 48141189, 48141188, 48141261 |
 | The Drowned City | 48100000, 48100001, 48100002, 48100008 |
 
 ## Encounter aliases and summons
 
 - The [route addon](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua) associates encounter 3495 (Infurnus) with Magmatus. Stationary spawn 21400025 (NPC 261316) projects to 72.60%, 49.12% on floor 1030651. The route places the encounter at 72.07%, 47.29% in Dark Iron Ingress.
-- Cinder is an optional summon. Stationary spawn 48140002 (NPC 261974) projects to 16.41%, 69.41% on floor 1030011. Encounter 3503 is at 15.82%, 67.50% on the route. The marker identifies the red panel encounter at Ruby Spring.
 
 ## Blackrock Spire
 
@@ -373,11 +372,6 @@ spawns on map 3001 to these player marks by encounter ID.
 
 - Nanaya, 3502, NPC 261809, spawn 48140010. Archive 72.84/60.28 and
   player 73.50/60.70 differ by 1.08% of map height. Mark as an archive match.
-- Snowtalon, 3597, NPC 262297, spawn 48140004. The player pin 11.00/14.20
-  and the route addon 13.28/19.77 flank the archive 12.19/16.89. Use the
-  archive point as the guide estimate. The player pin differs by 3.23% of
-  map height, outside the 3% threshold. Keep the approximate label.
-
 ## Guide approaches on illustrated floors
 
 [Forever Dungeon Routes 1.7.1](https://www.curseforge.com/wow/addons/forever-dungeon-routes/files/10300601),
@@ -388,9 +382,9 @@ to rounding. Treat these as one route source. They do not establish spawn locati
 
 - 1029742 Withermaw 23.44/47.73
 - 1029741 Impaan the Imprisoner 43.07/71.16
-- 1030011 Titanosaur 18.36/44.22, Ravasaur Hunters 63.96/38.07, Vitrix 52.83/31.19
+- 1030011 Titanosaur 18.36/44.22
 
-Keep the approach pack near the Hunters approximate. Preserve recorded starts
+Preserve recorded starts
 as a separate layer for the two Blackmaw Hold bosses.
 
 ## Ruins of Lordaeron approaches
@@ -417,3 +411,28 @@ at 35.72/71.30, 35.33/68.72 and 34.05/71.39 corroborate this combat area.
 The [encounter guide](https://www.wowhead.com/forever/guide/alcaz-prison-dungeon-overview-location-rewards)
 places two enchantresses with Ca’zass. The first step covers their control
 during the same fight. Preserve both existing step links.
+
+## Shaper’s Terrace panel and first-sighting markers
+
+Project the [25 November observations](https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/sql/custom/world/2026_11_25_82_world_forever_shapers_terrace_live_spawns.sql)
+on map 3001 through frame 1030011. Use only directly recorded rows.
+The same file retains older hand-placed boss entries which are excluded here.
+The [1 December clear](https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/sql/custom/world/2026_12_01_60_world_forever_shapers_terrace_panel_bosses.sql)
+identifies the panel colors and reports the summons after activation.
+Coordinates on the illustrated map remain approximate.
+
+| Step | Recorded object or creature | ID | World X, Y | Map X%, Y% |
+| --- | --- | --- | --- | --- |
+| 1 | Cinder, fire panel | 673520 | -5912.026, -860.622 | 16.25, 70.31 |
+| 3 | Snowtalon, ice panel | 672256 | -5439.085, -785.523 | 11.66, 16.46 |
+| 4 | Ravasaur Stalker | 261934 | -5627.085, -1200.430 | 43.38, 36.07 |
+| 5 | Izha'Rel | 253218 | -5631.651, -1225.237 | 45.30, 36.47 |
+| 6 | Vitrix, green panel | 650303 | -5510.299, -1330.030 | 53.76, 22.08 |
+| 8 | Bolt, yellow panel | 672255 | -5935.514, -1221.014 | 44.17, 71.32 |
+
+A second stalker at 42.95/35.83 and Tor'Rel at 45.20/36.10 support
+the two approach points. The mobile enemies may move away from these
+first sightings. The four control locations remain distinct from the
+[observed summon points](https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L417-L434).
+Titanosaur and King Op project to the edge of or outside the painted
+floor, so both existing guide markers retain their warnings.

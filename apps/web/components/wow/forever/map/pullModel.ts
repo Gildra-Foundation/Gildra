@@ -41,9 +41,12 @@ const approaches: Record<string, string[]> = {
   "Tidemistress Ca’zass": ["2 × Strashaz Enchantress"],
 };
 
-// Observed combat locations for the lead enemy on the approach.
+// Recorded locations for the lead enemy on the approach.
 // Preserve the encounter anchor for boss navigation and route ordering.
 const approachLocations: Record<string, Record<string, Point>> = {
+  "shapers-terrace": {
+    "Ravasaur Hunters": { floor: 1, x: 43.38, y: 36.07 },
+  },
   "alcaz-prison": {
     "Tidemistress Ca’zass": { floor: 1, x: 34.17, y: 69.64 },
   },

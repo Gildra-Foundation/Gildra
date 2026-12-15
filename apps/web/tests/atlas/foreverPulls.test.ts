@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 249);
-    assert.deepEqual({ matched, unverified }, { matched: 328, unverified: 24 });
+    assert.deepEqual({ matched, unverified }, { matched: 333, unverified: 19 });
   }
 });
 
@@ -188,17 +188,21 @@ test("fight inspection preserves each projected location and build on the correc
   assert.equal(total, 115);
 });
 
-test("Terrace player pins corroborate Nanaya but Snowtalon remains approximate", () => {
+test("Terrace marks the actual panel and separates the two observed raptor packs", () => {
   const slug = "shapers-terrace";
   for (const locale of ["en", "ru"] as const) {
     const { stops } = pullModel(slug, dungeonGuides[slug], locale);
     const snow = stops[2], nanaya = stops[10];
-    assert.deepEqual([snow.units[0].name, snow.x, snow.y], ["Snowtalon", 12.19, 16.89]);
+    assert.deepEqual([snow.units[0].name, snow.x, snow.y], ["Snowtalon", 11.66, 16.46]);
     assert.deepEqual([nanaya.units[0].name, nanaya.x, nanaya.y], ["Nanaya", 72.84, 60.28]);
-    assert.equal(positionSource(slug, snow), "approximateMarker");
+    for (const index of [0, 2, 5, 7]) assert.equal(positionSource(slug, stops[index]), "summonPanelMarker");
+    for (const index of [3, 4]) assert.equal(positionSource(slug, stops[index]), "sightingMarker");
+    assert.deepEqual(stops.slice(3, 5).map(s => [s.x, s.y]), [[43.38, 36.07], [45.3, 36.47]]);
+    assert.equal(hasPositionMatch(slug, stops[1]), false);
+    assert.equal(hasPositionMatch(slug, stops[11]), false);
     assert.equal(positionSource(slug, nanaya), "archivedMarker");
     assert.ok(Math.hypot((nanaya.x - 73.5) * 1.5, nanaya.y - 60.7) <= 3);
-    assert.ok(Math.hypot((snow.x - 11) * 1.5, snow.y - 14.2) > 3);
+    assert.ok(Math.hypot((snow.x - 11) * 1.5, snow.y - 14.2) <= 3);
   }
 });
 
