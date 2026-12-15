@@ -271,3 +271,12 @@
 .extra > summary { cursor: pointer; color: var(--material-light); padding-block: var(--atlas-space-3); font-weight: var(--atlas-weight-display); }
 .extra > summary:hover, .extra > summary:focus-visible { color: var(--atlas-text-strong); }
 .panel, .extra { scroll-margin-block-start: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-5)); }
+
+.mapMeta { display: flex; align-items: start; flex-wrap: wrap; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.mapMeta label, .evidence > summary { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 36px; cursor: pointer; }
+.mapMeta select { min-width: 0; max-width: 100%; color: var(--atlas-text); background: var(--atlas-bg); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); padding: var(--atlas-space-1); }
+.mapMeta label, .evidence { min-width: 0; max-width: 100%; }
+.evidence[open] { flex-basis: 100%; }
+.evidence > summary { list-style: none; }
+.evidence > summary::-webkit-details-marker { display: none; }
+.evidence > summary:hover, .evidence[open] > summary { color: var(--material-light); }
