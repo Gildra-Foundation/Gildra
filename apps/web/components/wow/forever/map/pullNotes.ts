@@ -14,7 +14,7 @@ export const dungeonPulls: Record<string, Pull[]> = {
     { enemies: ["3 × Kirin Tor Necromancer"], en: "Pick off the necromancers while Atrexis patrols away.", ru: "Разберите некромантов, пока патрулирующий Атрейксис отошёл." },
   ],
   "kroldok-stronghold": [
-    { enemies: ["3 × Twilight Outrider"], en: "Watch the road and pull the mounted patrol separately.", ru: "Следите за дорогой и забирайте конный патруль отдельно." },
+    { enemies: ["3 × Twilight Outrider"], en: "Watch the bend before Grox. Wait until the riders are clear of the boss, then pull them back toward the entrance. Check how many follow before moving up. The marker shows a recorded fight, and the patrol size is approximate.", ru: "Следите за поворотом перед Гроксом. Дождитесь, пока всадники отойдут от босса, и отведите их к входу. Прежде чем идти дальше, проверьте, сколько всадников увязалось за вами. Метка показывает место боя, численность патруля примерная." },
   ],
   "alcaz-prison": [
     { enemies: ["2 × Strashaz Enchantress"], en: "This is the opening of the Ca’zass fight. Mark the two enchantresses in the south room before engaging. Control one away from area damage and focus the other.", ru: "Это начало боя с Ка’засс. В южном зале до пула отметьте обеих чародеек. Одну держите в контроле вне зоны массовых атак, вторую убейте первой." },
