@@ -62,8 +62,8 @@ test("route position matches are language-independent and cannot follow a moved 
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
       }
     }
-    assert.equal(logged, 255);
-    assert.deepEqual({ matched, unverified }, { matched: 344, unverified: 8 });
+    assert.equal(logged, 256);
+    assert.deepEqual({ matched, unverified }, { matched: 345, unverified: 7 });
   }
 });
 
@@ -101,7 +101,7 @@ test("historical patrols stay on their artwork and appear under the patrol filte
       paths.add(stop.patrol);
     });
   }
-  assert.equal(paths.size, 34);
+  assert.equal(paths.size, 35);
 });
 
 import starts from "../../components/wow/forever/map/encounterStarts.json" with { type: "json" };
@@ -384,5 +384,19 @@ test("each Gnomeregan alarm note links to just one pull on its own floor", () =>
     assert.deepEqual(alarms.map(s => s.floor), [2, 3, 4]);
     assert.deepEqual(alarms.map(s => stops.findIndex(row => row.notes.includes(s.notes[0])) + 1), [3, 6, 7]);
     assert.ok(alarms.every(s => s.notes.length === 1 && s.notes[0].includes(lang === "ru" ? "робот" : "bot")));
+  }
+});
+
+test("Warpwood Tangler on pull 2 stays distinct from the same NPC on pull 6", () => {
+  const slug = "dire-maul";
+  for (const lang of ["en", "ru"] as const) {
+    const { stops } = pullModel(slug, dungeonGuides[slug], lang);
+    const stop = stops[1];
+    assert.deepEqual([stop.units[0].name, stop.floor, stop.x, stop.y], ["Warpwood Tangler", 2, 48.55, 79.37]);
+    assert.equal(positionSource(slug, stop), "loggedMarker");
+    assert.equal(stop.patrol?.split(" ").length, 6);
+    assert.equal(stop.patrol?.split(" ")[3], "48.86,80.0");
+    assert.equal(stops[5].units[0].name, stop.units[0].name);
+    assert.notEqual(stops[5].patrol, stop.patrol);
   }
 });

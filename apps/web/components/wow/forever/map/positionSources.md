@@ -254,6 +254,7 @@ The table lists the build suffix and world coordinates alongside the projected p
 | blackrock-spire | 9:63.67:36.68:The Beast | 10430 | 71309 | 229 | 94.87 | -553.66 | 63.62 | 35.44 |
 | blackrock-spire | 9:33.43:45.36:General Drakkisath | 10363 | 71309 | 229 | 36.45 | -285.99 | 33.44 | 45.32 |
 | blackrock-spire | 9:61.78:41.77:Lord Valthalak | 16042 | 71346 | 229 | 47.85 | -532.75 | 61.27 | 43.39 |
+| dire-maul | 2:48.55:79.37:Warpwood Tangler | 11464 | 71139 | 429 | -65.91 | -360.82 | 48.55 | 79.37 |
 | dire-maul | 2:57.49:74.55:Zevrim Thornhoof | 11490 | 71139 | 429 | -36.33 | -448.99 | 57.59 | 74.82 |
 | dire-maul | 2:56.49:68.56:Hydrospawn | 13280 | 71139 | 429 | 1.7 | -427.95 | 55.43 | 68.97 |
 | dire-maul | 1:42.61:48.2:Lethtendris | 14327 | 71139 | 429 | -10.55 | -444.12 | 43.02 | 49.17 |
@@ -523,3 +524,13 @@ identify the area and cannot establish the exact creature GUID.
 | 3 | 227 | 9000395 | 7 | 44.68, 69.83 | 45.05, 69.86 | 71309 |
 | 6 | 228 | 9000396 | 16 | 43.83, 88.49 | 45.34, 88.87 | 70862 |
 | 7 | 229 | 9000398 | 2 | 46.28, 53.97 | 47.89, 54.9 | 70938 |
+
+## Warpwood Tangler by the east approach
+
+[Build 71139](https://github.com/JIVESCORP/eg-link-output-wowf/blob/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/data/wowf/1.60.1.71139/creatures.json)
+records NPC 11464 at −65.91, −360.82. Compare all six [ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
+patrol paths in Dire Maul. The combat point is 0.02 yards from the segment
+between waypoints 3 and 4 of creature_movement 4290362. The next closest
+path is 24.01 yards away. Use the combat position on floor 240 for pull 2.
+Keep the northern patrol (4290364) separate on pull 6. The combat log
+does not identify the individual creature.
