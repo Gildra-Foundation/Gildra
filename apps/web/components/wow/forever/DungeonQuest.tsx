@@ -12,6 +12,7 @@ type Info = {
   classIds?: number[];
   benefit?: Title & { spellId: number };
   objective: Title;
+  before?: Title & { ids: number[]; kind: string };
   givers: Location[];
   returnToGiver?: boolean;
   turnIn?: Location;
@@ -27,6 +28,9 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
   const places = info.givers.map(place => ({ place, label: info.returnToGiver ? c.both : c.start }));
   if (info.turnIn) places.push({ place: info.turnIn, label: c.end });
   const classes = foreverClasses.filter(row => info.classIds?.includes(row.id)).map(row => row.name[lang]);
+  const stepLabels: Record<string, string> = {
+    lead: c.lead, both: c.bothRequired, variant: c.variant, linked: c.linked, previous: c.previous,
+  };
   const amount = info.copper ?? 0;
   const coins = [Math.floor(amount / 10000), Math.floor(amount / 100) % 100, amount % 100]
     .map((value, i) => value ? value + " " + [c.gold, c.silver, c.copper][i] : "").filter(Boolean);
@@ -38,6 +42,10 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
       classes.join(" / "),
       info.faction === "alliance" ? c.alliance : info.faction === "horde" ? c.horde : "",
     ].filter(Boolean).join(" · ")}</small>
+    {info.before && <p>
+      <strong>{stepLabels[info.before.kind] ?? c.previous}</strong> · {info.before[lang]}{" "}
+      <small>({info.before.ids.map(id => "#" + id).join(info.before.kind === "variant" ? " / " : " + ")})</small>
+    </p>}
     <p><strong>{c.objective}</strong> · {info.objective[lang]}</p>
     {places.map(({ place, label }, i) => <p key={i}><strong>{label}</strong> · {place[lang]}
       {place.coords && <> <GuideValue>({place.coords.map(n => n.toLocaleString(lang)).join(" / ")})</GuideValue></>}</p>)}

@@ -78,3 +78,15 @@ two monster entries are 275045 and 275044. Only 284844 is an item.
 For 96394 the description also mentions Anvilmar, while the two counted
 goals cover apparitions and souls. The following quest 96395 names Faldrim.
 Do not treat delivery or dialogue quests as additional boss kills.
+
+## Earlier steps
+
+Cross-check EG Link nextQuestId pointers with the same NorgannonDB
+prerequisites, exclusiveTo and breadcrumbFor fields. An incoming pointer
+alone does not prove a hard requirement. Mark five breadcrumbs as optional
+and 84319 as related. Keep both predecessors for 92752 and 95776.
+The three variants of Call of Air are alternatives, while 92345 leads
+to 92344 for the Alliance and 92346 leads elsewhere for the Horde.
+Identify similarly named steps by quest ID. For 1475, the final step
+of the [temple chain](https://azeroth.wiki/forever/quests/into-the-temple-of-atal-hakkar),
+show 1469 even when the character meets the level requirement.

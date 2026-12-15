@@ -192,3 +192,14 @@ test("every preparation and pull quest gives actionable localized objectives", (
   assert.match(questFacts["the-horn-of-xelthos"].objective.en, /alone/);
   assert.match(questFacts["the-eye-of-bhossca"].objective.ru, /одиночку/);
 });
+
+test("quest chains separate optional leads, joint requirements and faction variants", () => {
+  const links = Object.values(questFacts).flatMap(q => "before" in q ? [q.before] : []);
+  assert.equal(links.length, 46);
+  assert.equal(links.filter(row => row.kind === "lead").length, 5);
+  assert.deepEqual(links.filter(row => row.kind === "both").map(row => row.ids), [[92749, 92751], [95770, 95773]]);
+  assert.ok(links.every(row => row.ru && row.en && row.ids.length > 0));
+  assert.deepEqual(questFacts["into-the-temple-of-atal-hakkar"].before.ids, [1469]);
+  assert.deepEqual(questFacts["get-to-the-roots-of-it-92344"].before.ids, [92345]);
+  assert.deepEqual(questFacts["elemental-aid"].before.ids, [1531, 1532, 96136]);
+});
