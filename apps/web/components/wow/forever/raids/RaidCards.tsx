@@ -29,7 +29,8 @@ export function RaidCards({ lang, except }: { lang: Lang; except?: RaidId }) {
     <InstanceCardGrid>
     {foreverRaids.filter(r => r.id !== except && (!only || stars.includes(r.id))).map(r =>
       <li key={r.id} id={r.id} className={except ? undefined : s.door}>
-        <InstanceCard art={r.id} title={instanceName(r.name, lang)} alias={lang === "ru" ? r.name : undefined}
+        <InstanceCard tag={r.id === "barrow-deeps" ? c.restricted : r.id === "onyxias-lair" ? c.amulet : undefined}
+          art={r.id} title={instanceName(r.name, lang)} alias={lang === "ru" ? r.name : undefined}
           location={instanceName(r.location, lang)} href={p(lang, raidPath(r.id))}
           facts={[playerCount(r.players, lang), bossCount(r.bosses, lang)]} />
         {!except && <nav aria-label={instanceName(r.name, lang)} className={s.shortcuts}>
