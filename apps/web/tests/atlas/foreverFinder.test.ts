@@ -92,3 +92,19 @@ test("every Forever quest identifies its start and destination in both locales",
   assert.equal(questFacts["arcane-refreshment"].givers.length, 1);
   assert.match(questFacts["vorrel-s-revenge"].turnIn.ru, /Моника/);
 });
+
+test("preparation covers the quest catalogue and every quest pin exists on the route", () => {
+  const available = new Set<string>();
+  const names = new Set<string>();
+  for (const {slug} of allDungeons) {
+    const guide = slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash } : dungeonGuides[slug];
+    for (const stop of pullModel(slug, guide, "en").stops) {
+      names.add(stop.units[0].name.replaceAll("'", "’"));
+    }
+    const quests = entries[slug as keyof typeof entries].quests;
+    assert.equal(new Set(quests.map(q => q.url)).size, quests.length);
+    for (const q of quests) available.add(q.url.split("/").pop() ?? "");
+  }
+  assert.deepEqual(available, new Set(Object.keys(questFacts)));
+  for (const name of Object.keys(stops)) assert.ok(names.has(name), name);
+});
