@@ -3,6 +3,7 @@ import { GuideValue } from "./shared/GuideValue";
 import { countsOnly, lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
 import { groupedSources, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
+import { foreverHotfixes } from "./raids/raidChangesCopy";
 import { selectedGear, matchesGear } from "./raids/gearFilter";
 import { DropSource } from "./DropSource";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
@@ -68,8 +69,8 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
-    {(slug === "hyjal-summit" || slug === "barrow-deeps") && <p className={styles.alias}>
-      <a href="https://us.forums.blizzard.com/en/wow/t/wow-forever-raid-items-update-incoming/2447823/1" target="_blank" rel="noreferrer">
+    {raid && <p className={styles.alias}>
+      <a href={foreverHotfixes} target="_blank" rel="noreferrer">
         {dungeonText(ru).raidChanges} ↗
       </a>
     </p>}
