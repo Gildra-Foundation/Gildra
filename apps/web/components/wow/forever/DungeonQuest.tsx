@@ -32,7 +32,7 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
       </div>;
     })}
     {!!coins.length && <p>{coins.join(" ")}</p>}
-    {info.baseXp && <p>{lang === "ru" ? "Базовый опыт" : "Base XP"} · {info.baseXp.toLocaleString(lang)}</p>}
+    {info.baseXp && <p>{c.baseXp} · {info.baseXp.toLocaleString(lang)}</p>}
     {!info.baseXp && !info.items.length && !amount && <p>{c.unknown}</p>}
     <a target="_blank" rel="noreferrer" href={quest.url}>{c.source} ↗</a>
   </details>;
