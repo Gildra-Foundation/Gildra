@@ -1131,8 +1131,13 @@
           "ru": "Сокрушающие шипы"
         },
         "action": {
-          "en": "Keep space around allies",
-          "ru": "Оставьте место вокруг союзников"
+          "en": "Spread out, then destroy the brambles in your sector. Trapped players cannot act.",
+          "ru": "Разойдитесь и сразу разбейте шипы в своём секторе. Опутанные игроки не могут действовать."
+        },
+        "spell": {
+          "id": 1271000,
+          "cast": 0,
+          "school": "nature"
         }
       },
       {

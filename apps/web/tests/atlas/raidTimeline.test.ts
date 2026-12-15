@@ -79,3 +79,9 @@ test("both Power Overwhelming IDs resolve to the same event without treating the
   for (const q of ["#1293537", "1311134", event.name.ru, event.name.en]) assert.ok(matchesRaidSearch(q, row));
   assert.equal(matchesRaidSearch("129353", row), false);
 });
+
+test("Nythus marks the disabling Brambles effect at its first observed timing", () => {
+  const brambles = timeline["Nythus the Dreambound"].events.find(e => e.name.en === "Crushing Brambles");
+  assert.deepEqual(brambles?.spell, { id: 1271000, cast: 0, school: "nature" });
+  assert.equal(brambles?.at, "30–34");
+});

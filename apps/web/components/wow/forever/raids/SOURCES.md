@@ -128,3 +128,12 @@ PullPlan links the [player aura](https://nether.wowhead.com/forever/tooltip/spel
 in [fight 71](https://forever.warcraftlogs.com/reports/4MnvkrafJC1qNWFy?fight=71&type=auras&spells=debuffs&ability=1293537&view=events).
 The timeline time refers to the observed effect. Do not shift it by the cast
 duration or use the cast's school as the damage school of the aura.
+
+## Nythus — Crushing Brambles, 15 Dec 2026
+
+[Zephras Hyjal deaths by encounter](https://zephras.com/guides/dungeons-raids/hyjal-summit/)
+links Nythus to [1271000](https://zephras.com/forever/enUS/spell/1271000/).
+The [Forever tooltip](https://nether.wowhead.com/forever/tooltip/spell/1271000?locale=0)
+identifies an instant immobilizing effect that prevents actions and deals Nature damage.
+Do not infer the damage interval from this tooltip. It differs from the
+[recorded fights](https://pullplan.net/hyjal-summit/nythus.html).
