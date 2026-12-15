@@ -1,5 +1,6 @@
 export const accessCopy = {
   ru: {
+    locked: "Проход закрыт до открытия врат брошью Стражей.",
     gated: "За вратами",
     restricted: "3 босса за вратами",
     sealedLoot: "Добыча указана для первых пяти встреч. Для трёх боссов за закрытыми вратами подтверждённых данных о добыче пока нет.",
@@ -19,6 +20,7 @@ export const accessCopy = {
     },
   },
   en: {
+    locked: "Access is locked until the raid opens the gate with the Brooch of the Wardens.",
     gated: "Behind the gate",
     restricted: "3 bosses behind the gate",
     sealedLoot: "Loot covers the first five encounters. Drops from the three bosses behind the locked gate are unconfirmed.",
