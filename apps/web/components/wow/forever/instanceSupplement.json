@@ -796,7 +796,7 @@
         "level": 14,
         "itemLevel": 19,
         "slot": 10,
-        "boss": "Defias Overseer",
+        "boss": "Sneed",
         "url": "https://foreverdb.net/item/10401"
       },
       {
@@ -809,7 +809,7 @@
         "level": 14,
         "itemLevel": 19,
         "slot": 10,
-        "boss": "Sneed",
+        "boss": "Defias Overseer",
         "url": "https://foreverdb.net/item/10401"
       },
       {
@@ -1342,7 +1342,7 @@
         "level": 15,
         "itemLevel": 20,
         "slot": 13,
-        "boss": "Goblin Shipbuilder",
+        "boss": "Defias Strip Miner",
         "url": "https://foreverdb.net/item/3184"
       },
       {
@@ -1355,7 +1355,7 @@
         "level": 15,
         "itemLevel": 20,
         "slot": 13,
-        "boss": "Defias Strip Miner",
+        "boss": "Goblin Shipbuilder",
         "url": "https://foreverdb.net/item/3184"
       },
       {
@@ -12753,7 +12753,7 @@
         "level": 0,
         "itemLevel": 55,
         "slot": 18,
-        "boss": "Gordok Warlock",
+        "boss": "Captain Kromcrush",
         "url": "https://foreverdb.net/item/4500"
       },
       {
@@ -12766,7 +12766,7 @@
         "level": 0,
         "itemLevel": 55,
         "slot": 18,
-        "boss": "Captain Kromcrush",
+        "boss": "Gordok Warlock",
         "url": "https://foreverdb.net/item/4500"
       },
       {
