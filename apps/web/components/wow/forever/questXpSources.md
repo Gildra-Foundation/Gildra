@@ -3,10 +3,9 @@
 Checked 15 December 2026 against [the NorgannonDB 1.9 quest cache export](https://github.com/zmarotrix/NorgannonDB/blob/d3d144a8b2d32ae7fb6a0390141f35b3aa55d216/data/quests.lua)
 by exact quest ID. Only the numerical reward facts are used.
 [Reward semantics](https://github.com/zmarotrix/NorgannonDB/blob/d3d144a8b2d32ae7fb6a0390141f35b3aa55d216/SPEC.md#L127-L129)
-distinguish 101 records with xpConfirmed from Classic fallback values.
+distinguish 102 records with xpConfirmed from Classic fallback values.
 The guide displays the full amount before player-specific adjustments.
-Confirmed quests 5122 and 7508 award no XP. Quest 7848 is the sole
-unconfirmed entry. Its Azeroth Wiki estimate is labeled separately.
+Confirmed quests 5122 and 7508 award no XP.
 
 All 83 non-level-60 records also agree with the corresponding Out of Games
 quest cards. For example, [84330](https://outof.games/realms/forever/quest/84330-a-wee-bit-o-necromancy/)
@@ -50,3 +49,13 @@ Thirteen locale/build cache files each agree on minimum level 15 for
 and 38 for 1475. [Out of Games](https://outof.games/realms/forever/quest/1475-into-the-temple-of-atalhakkar/)
 and NorgannonDB report 41 for 1475. Show both figures until an actual
 acceptance settles the discrepancy. Prior quest 1469 is a separate step.
+
+## Attunement to the Core
+
+The client has two records with the same title. [Server scans](https://github.com/JIVESCORP/eg-link-output-wowf/blob/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/data/wowf/1.60.1.71346/quest_scan.json)
+returned 7487 for both factions. 7848 is in noData. The client cache for
+builds 70888, 70938, 70959, 71037, 71091, 71139, 71309 and 71346 returns
+7487 with the same objective (18412), 19800 copper and spell 22877.
+NorgannonDB flags 7487 as hidden in Questie but has xpConfirmed and 6600
+for this exact ID. Level 60, XP difficulty 5 and multiplier 1.0 also
+match quest 5213. The Azeroth Wiki page provides directions only.
