@@ -815,6 +815,10 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "name": "Tidemistress Ca’zass",
+        "preparation": [{
+          "en": "The two enchantresses join Ca’zass. Hold the boss away from the controlled add. Once both adds are down, switch to Ca’zass and keep an interrupt for Frostbolt Volley.",
+          "ru": "Две чародейки вступают в бой вместе с Ка’засс. Держите босса в стороне от цели под контролем. После гибели обеих чародеек переключитесь на Ка’засс и оставьте прерывание на «Залп ледяных стрел»."
+        }],
         "mechanics": [
           {"name": "Frost Nova", "nameRu": "Кольцо льда", "icon": "/images/wow/forever/abilities/spell_frost_frostnova.jpg", "response": {"en": "Remove the root first from anyone trapped in the blizzard.", "ru": "В первую очередь освободите тех, кто примёрз в зоне метели."}, "roles": ["healer"]},
           {"name": "Frostbolt Volley", "nameRu": "Залп ледяных стрел", "icon": "/images/wow/forever/abilities/spell_frost_frostbolt02.jpg", "response": {"en": "Interrupt the volley to keep the party mobile. Dispel the slow on players still in the storm.", "ru": "Прервите залп, чтобы группа могла двигаться. Снимите замедление с тех, кто остался в метели."}, "roles": ["healer", "dps"]},
@@ -889,8 +893,8 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
         "name": "Strashaz Enchantress",
         "ability": "Polymorph",
         "response": {
-          "en": "Assign an interrupt before pulling Ca’zass.",
-          "ru": "Назначьте прерывание перед пулом Ка’засс."
+          "en": "Assign a player to interrupt Polymorph on the active enchantress. Keep a second interrupt for the boss so the healer can keep casting.",
+          "ru": "Назначьте игрока, который будет сбивать «Превращение» активной чародейке. Оставьте второе прерывание на босса, чтобы лекарь мог продолжать лечение."
         }
       }
     ]
