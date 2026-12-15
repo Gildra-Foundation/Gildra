@@ -156,6 +156,8 @@
     "Swarming Imp": "swarming-imp.jpg"
   },
   "abilities": {
+    "Curse of Agony": "/images/wow/forever/icons/136139.webp",
+    "Frost Armor": "/images/wow/forever/icons/135843.webp",
     "Pummel": "/images/wow/forever/icons/132938.webp",
     "Snap Kick": "/images/wow/forever/icons/132219.webp",
     "Shoot": "ability_marksmanship.jpg",
