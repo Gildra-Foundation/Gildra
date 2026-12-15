@@ -135,6 +135,7 @@ The table lists the build suffix and world coordinates alongside the projected p
 | the-stockade | 1:83.47:50.04:Bazil Thredd | 1716 | 71309 | 34 | 94.13 | -123.15 | 82.76 | 50.18 |
 | the-stockade | 1:67.26:31.92:Defias Insurgent | 1715 | 70938 | 34 | 137.74 | -66.29 | 67.73 | 32.88 |
 | the-stockade | 1:38.11:24.03:Defias Insurgent | 1715 | 71309 | 34 | 160.05 | 45.71 | 38.11 | 24.03 |
+| gnomeregan | 2:45.05:69.86:Mobile Alert System | 7849 | 71309 | 90 | -559.34 | 345.18 | 45.05 | 69.86 |
 | gnomeregan | 2:24.56:68.44:Electrocutioner 6000 | 6235 | 70862 | 90 | -554.48 | 502.53 | 24.6 | 68.91 |
 | gnomeregan | 3:43.81:86.53:Crowd Pummeler 9-60 | 6229 | 70862 | 90 | -889.14 | 360.67 | 43.84 | 86.51 |
 | gnomeregan | 4:31.34:29.94:Mekgineer Thermaplugg | 7800 | 70862 | 90 | -531.32 | 670.16 | 31.33 | 29.97 |
@@ -504,3 +505,17 @@ on floor 229. [ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full
 spawn 9000180 follows creature_movement_template 6228. Waypoint 11
 (−701.512, 561.003, −282.06) projects to 43.89/59.33 at the same elevation.
 Retain all 24 points, including the return along the lower levels.
+
+## Mobile Alert Systems in Gnomeregan
+
+Use the [ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
+creature_movement table, ordered by spawn and point. Check each observation
+for NPC 7849 against all three recorded paths on map 90. Only one path falls within 3% of the
+floor height for each observation. The nearest other paths in the XY plane
+are 186.74, 265.75 and 29.61 yards away for pulls 3, 6 and 7 respectively.
+The floor is inferred from the corridors on the artwork. Combat positions
+identify the area and cannot establish the exact creature GUID.
+
+| Pull | Floor | Spawn | Waypoint | Waypoint % | Observation % | Build |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 227 | 9000395 | 7 | 44.68, 69.83 | 45.05, 69.86 | 71309 |
