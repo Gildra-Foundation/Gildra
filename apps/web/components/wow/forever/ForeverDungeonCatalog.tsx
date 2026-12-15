@@ -12,7 +12,7 @@ import { instanceDetailCopy } from "./instanceDetailCopy";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { DungeonWorld } from "./DungeonWorld";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Gem, SlidersHorizontal, Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
 import { historyOf, duration, bestTime } from "../shared/dungeons/dungeonHistory";
@@ -100,28 +100,31 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   const upcoming = level && !query && !gearOnly && !favorites && !origin && !region && !progress
     ? pages.filter(d => d.min > Number(level)).slice(0, 3) : [];
   return <div className={styles.catalog}>
-    <ForeverPanel>
+    <ForeverPanel className={css.filters}>
       <ForeverFilters lang={lang} live inline onReset={query || level || favorites || gearOnly || filters.some(f => f[2]) ? () => updateGuide({ q: "", level: "", favorites: "", region: "", progress: "", origin: "", order: "", player: "", spec: "", lootSlot: "" }) : undefined}
         search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={c.hint} value={query} onChange={e => { setLimit(8); updateGuide({ q: e.target.value }); }} />}>
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
         <AtlasButton size="sm" aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
       </ForeverFilters>
-      <details className={css.history} open={filters.some(f => f[2]) || undefined}>
-        <summary>{c.filters}</summary>
-        <div className={css.tools}>
-        {filters.map(([key,label,value,options]) => <ForeverSelect key={key} id={"finder-" + key} label={label} value={value}
-          onChange={event => updateGuide({ [key]: event.target.value })} options={options.map(([value, label]) => ({value, label}))} />)}
-        </div>
-      </details>
-      <details className={css.history} open={gearOnly || undefined}>
-        <summary>{c.gear}</summary>
-        <div className={css.tools}>
-          <RaidGearFields lang={lang} value={gear} change={value => { setLimit(8); updateGuide(value); }} />
-          <ForeverSelect id="finder-slot" label={loot.slot} value={slot}
-            onChange={e => { setLimit(8); updateGuide({ lootSlot: e.target.value }); }}
-            options={[{ value: "", label: loot.allSlots }, ...Array.from(slots, ([label, value]) => ({label, value})).sort((a,b) => a.label.localeCompare(b.label, lang))]} />
-        </div>
-      </details>
+      <div className={css.toolsRow}>
+        <details className={css.disclosure} open={filters.some(f => f[2]) || undefined}>
+          <summary><SlidersHorizontal size={17} aria-hidden /> {c.filters}</summary>
+          <div className={css.tools}>
+          {filters.map(([key,label,value,options]) => <ForeverSelect key={key} id={"finder-" + key} label={label} value={value}
+            onChange={event => updateGuide({ [key]: event.target.value })} options={options.map(([value, label]) => ({value, label}))} />)}
+          </div>
+        </details>
+        <details className={css.disclosure} open={gearOnly || undefined}>
+          <summary><Gem size={17} aria-hidden /> {c.gear}</summary>
+          <div className={css.tools}>
+            <RaidGearFields lang={lang} value={gear} change={value => { setLimit(8); updateGuide(value); }} />
+            <ForeverSelect id="finder-slot" label={loot.slot} value={slot}
+              onChange={e => { setLimit(8); updateGuide({ lootSlot: e.target.value }); }}
+              options={[{ value: "", label: loot.allSlots }, ...Array.from(slots, ([label, value]) => ({label, value})).sort((a,b) => a.label.localeCompare(b.label, lang))]} />
+          </div>
+        </details>
+        <DungeonWorld rows={rows} lang={lang} />
+      </div>
       {!!results.length && <div className={css.results}>
         <strong aria-live="polite">{c.found} · {results.length}</strong>
         <div>{results.slice(0, limit).map((hit, i) => <Link href={hit.href} key={hit.href + i} prefetch={false}>
@@ -133,7 +136,6 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         <strong>{c.next}</strong>
         {upcoming.map(d => <Link key={d.slug} href={p(lang, "/wow/forever/dungeons/" + d.slug)} prefetch={false}>{d.name} · {d.min}–{d.max}</Link>)}
       </div>}
-      <DungeonWorld rows={rows} lang={lang} />
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
     </ForeverPanel>
     {!!rows.length && <InstanceCardGrid>{rows.map(d => <li className={css.tile} key={d.slug}>
