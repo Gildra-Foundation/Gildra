@@ -803,13 +803,32 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
     "bosses": [
       {
         "name": "Overseer Wrex",
+        "preparation": [
+          {
+            "en": "Wait for Wrex to enter a side room. Pull enemies from a different room back down the entrance corridor. Stop runners before they reach the doorway. Clear all three side rooms and the round hall before engaging Wrex.",
+            "ru": "Дождитесь, пока Рекс войдёт в боковую комнату. Вытяните врагов из другой комнаты в коридор у входа. Останавливайте бегущих до двери. До пула Рекса зачистите все три комнаты и круглый зал."
+          }
+        ],
         "mechanics": [
           {
             "name": "Reinforcements",
             "response": {
-              "en": "Pull into the corridor; control the jailers called from the room.",
-              "ru": "Оттяните в коридор; контролируйте тюремщиков из комнаты."
+              "en": "Check every room before pulling. Any survivors join Wrex, even from a room behind you. Loot his keyring before descending.",
+              "ru": "Проверьте каждую комнату. Все оставшиеся в живых враги придут на помощь Рексу, даже из комнаты за спиной. Перед спуском заберите связку ключей."
             }
+          },
+          {
+            "name": "Mortal Strike",
+            "nameRu": "Смертельный удар",
+            "icon": "/images/wow/forever/icons/132355.webp",
+            "response": {
+              "en": "Keep the tank healthy before the strike. Use a defensive while healing is reduced and save a large heal for when the effect ends.",
+              "ru": "Держите здоровье танка высоким до удара. Пока лечение ослаблено, используйте защитную способность. Оставьте сильное исцеление на конец эффекта."
+            },
+            "roles": [
+              "tank",
+              "healer"
+            ]
           }
         ]
       },
