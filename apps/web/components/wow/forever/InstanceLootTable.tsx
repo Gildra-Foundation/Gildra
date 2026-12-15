@@ -52,7 +52,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const unavailable = (field: string) => <span className={styles.unavailable}>
     <span>{field} · </span>{dungeonText(ru).noVerifiedData}
   </span>;
-  const noRate = ru ? "Частота выпадения не подтверждена" : "Drop rate unconfirmed";
+  const noRate = dungeonText(ru).unconfirmedRate;
   function unmeasuredDrop(row: LootItem) {
     const seen = dropSightings(slug, row.boss, row.id);
     if (!seen) return <span className={styles.unavailable}>{noRate}</span>;

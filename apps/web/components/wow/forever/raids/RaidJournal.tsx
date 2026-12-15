@@ -106,9 +106,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
                 <Supplies lang={lang} level={60} boss={boss} />
               </> :
                 <>
-                  {slug === "barrow-deeps" && <p><strong>{accessCopy[lang].gated}</strong> · {ru
-                    ? "Проход закрыт до открытия врат брошью Стражей."
-                    : "Access is locked until the raid opens the gate with the Brooch of the Wardens."}</p>}
+                  {slug === "barrow-deeps" && <p><strong>{accessCopy[lang].gated}</strong> · {accessCopy[lang].locked}</p>}
                   <p>{c.unknown}</p>
                   <RaidPreview boss={boss} lang={lang} name={ru ? name : boss} />
                 </>}
