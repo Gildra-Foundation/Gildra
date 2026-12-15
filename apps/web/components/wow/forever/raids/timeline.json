@@ -1377,9 +1377,25 @@
           "ru": "Взлёт"
         },
         "action": {
-          "en": "Spread and watch the eggs",
-          "ru": "Разойдитесь и следите за яйцами"
-        }
+          "en": "Spread without stepping on eggs. Watch Onyxia’s facing throughout the air phase.",
+          "ru": "Разойдитесь, не задевая яйца. В воздухе следите, куда смотрит Ониксия."
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Deep Breath",
+              "ru": "Глубокое дыхание"
+            },
+            "spell": {
+              "id": 1297517,
+              "cast": 5
+            },
+            "action": {
+              "en": "Move to her side as the cast begins. Avoid the middle. There is no fixed time or confirmed safe lane.",
+              "ru": "В начале каста уходите в сторону от головы. Избегайте центра. Точный момент и безопасная полоса не подтверждены."
+            }
+          }
+        ]
       },
       {
         "at": "65% + 15",
@@ -1388,9 +1404,26 @@
           "ru": "Дракончики"
         },
         "action": {
-          "en": "Gather the wave",
-          "ru": "Соберите волну"
-        }
+          "en": "Gather the whelps at the raid and kill them first. Keep them away from the guard tank. More waves can arrive roughly every 90 seconds.",
+          "ru": "Соберите дракончиков у рейда подальше от танка стражей. Убейте их первыми. Новая волна возможна примерно через 90 секунд."
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Blast Nova",
+              "ru": "Взрывная волна"
+            },
+            "spell": {
+              "id": 1298428,
+              "cast": 5,
+              "school": "fire"
+            },
+            "action": {
+              "en": "If a lair guard joins the fight, move more than 12 yards away from it before the cast finishes.",
+              "ru": "Если в бой вступил страж логова, до конца каста отойдите от него дальше чем на 12 метров."
+            }
+          }
+        ]
       },
       {
         "at": "65% + 35",
@@ -1417,7 +1450,38 @@
         "action": {
           "en": "Let the tank turn her north",
           "ru": "Дайте танку развернуть её на север"
-        }
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Bellowing Roar",
+              "ru": "Раскатистый рёв"
+            },
+            "spell": {
+              "id": 22686,
+              "cast": 1.5
+            },
+            "action": {
+              "en": "Prepare fear protection for landing. Keep the tank in position so the boss faces away from the raid.",
+              "ru": "К посадке подготовьте защиту от страха. Помогите танку удержать босса спиной к рейду."
+            }
+          },
+          {
+            "name": {
+              "en": "Lava Eruption",
+              "ru": "Извержение лавы"
+            },
+            "spell": {
+              "id": 1297431,
+              "cast": 0,
+              "school": "fire"
+            },
+            "action": {
+              "en": "Top up the raid before the roar. Lava erupts about two seconds after the roar starts.",
+              "ru": "Восстановите здоровье рейда до рёва. Лава извергается примерно через две секунды после его начала."
+            }
+          }
+        ]
       }
     ]
   }
