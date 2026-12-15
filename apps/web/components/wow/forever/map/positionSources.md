@@ -29,11 +29,13 @@ For map 229 use the [archived Classic creature table](https://github.com/cmangos
 | Halycon | 2290485 | 5 | 39.32, 84.28 | 37.82, 83.92 |
 | Emberseer | 2290394 | 8 | 30.29, 27.03 | 29.96, 26.98 |
 
-Invokers 2290256 and 2290254 are below Vosh'gajin. The two elevated approaches use [Bloodaxe Veterans](https://azeroth.wiki/forever/creatures/bloodaxe-veteran) 2290329 and 2290320 at elevations 70.94 and 77.83. Those packs and Gizrul's arrival remain approximate.
+Invokers 2290256 and 2290252 are below Vosh'gajin. The two elevated approaches use [Bloodaxe Veterans](https://azeroth.wiki/forever/creatures/bloodaxe-veteran) 2290329 and 2290320 at elevations 70.94 and 77.83. Those packs and Gizrul's arrival remain approximate.
 
 ## Sunken Temple
 
 Use the build 71139 combat observation for Hazzas in the Chamber of the Dreamer. The [route addon](https://github.com/Checkov23/ForeverDungeonRoutes/blob/17b44ec029295307a1ddbf22bb2df2d0bfa8ab73/ForeverDungeonRoutes/Data/DefaultRoutes.lua#L1368) places encounter 3585 at 49.32, 88.73 on UI map 220, within 2.80% of the map height. The marker indicates combat in the shared room with Morphaz. Neither order nor spawn point is guaranteed.
+
+For the middle Invoker group use ClassicDB 2290252 (−77.619, −452.602, −18.935). Builds 71139 and 71346 (−70.36, −438.95 → 50.69, 63.39) both place combat within 2.7% of the map height of that anchor. Each observation is more than 5% from the two adjacent markers. Logs do not identify individual spawn GUIDs.
 
 ## Shadowfang Keep
 
@@ -234,6 +236,7 @@ The table lists the build suffix and world coordinates alongside the projected p
 | blackrock-spire | 2:44.09:58.48:Spirestone Mystic | 9198 | 71139 | 229 | -35.08 | -395.48 | 45.79 | 57.42 |
 | blackrock-spire | 3:55.59:72.01:Shadow Hunter Vosh'gajin | 9236 | 71309 | 229 | -122.05 | -482.43 | 55.59 | 72.13 |
 | blackrock-spire | 4:55.23:71.39:Firebrand Invoker | 9262 | 71139 | 229 | -117.41 | -479.48 | 55.26 | 71.34 |
+| blackrock-spire | 4:52.23:64.61:Firebrand Invoker | 9262 | 71139 | 229 | -73.47 | -441.27 | 50.95 | 63.91 |
 | blackrock-spire | 4:47.56:60.31:Firebrand Invoker | 9262 | 71139 | 229 | -61.2 | -413.02 | 47.77 | 61.84 |
 | blackrock-spire | 4:52.89:53.14:War Master Voone | 9237 | 71309 | 229 | -14.64 | -456.85 | 52.71 | 53.96 |
 | blackrock-spire | 4:64.97:74.4:Mother Smolderweb | 10596 | 71309 | 229 | -140.73 | -567.03 | 65.13 | 75.29 |

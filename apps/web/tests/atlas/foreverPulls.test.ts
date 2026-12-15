@@ -62,8 +62,8 @@ test("route position matches are language-independent and cannot follow a moved 
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);
       }
     }
-    assert.equal(logged, 251);
-    assert.deepEqual({ matched, unverified }, { matched: 336, unverified: 16 });
+    assert.equal(logged, 252);
+    assert.deepEqual({ matched, unverified }, { matched: 337, unverified: 15 });
   }
 });
 
@@ -281,6 +281,16 @@ test("sunken-temple keeps the logged combat marker between its original neighbor
     const stops = pullModel(slug, dungeonGuides[slug], lang).stops.slice(6, 9);
     assert.deepEqual(stops.map(s => s.units[0].name), ["Morphaz", "Hazzas", "Shade of Eranikus"]);
     assert.deepEqual([stops[1].floor, stops[1].x, stops[1].y], [2, 48.78, 86.06]);
+    assert.equal(positionSource(slug, stops[1]), "loggedMarker");
+  }
+});
+
+test("blackrock-spire keeps the logged combat marker between its original neighbors", () => {
+  const slug = "blackrock-spire";
+  for (const lang of ["en", "ru"] as const) {
+    const stops = pullModel(slug, dungeonGuides[slug], lang).stops.slice(4, 7);
+    assert.deepEqual(stops.map(s => [s.floor, s.x, s.y]), [[4, 55.23, 71.39], [4, 52.23, 64.61], [4, 47.56, 60.31]]);
+    assert.ok(stops.every(s => s.units[0].name === "Firebrand Invoker"));
     assert.equal(positionSource(slug, stops[1]), "loggedMarker");
   }
 });
