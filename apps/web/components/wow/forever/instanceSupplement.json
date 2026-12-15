@@ -1368,6 +1368,19 @@
         "level": 15,
         "itemLevel": 20,
         "slot": 13,
+        "boss": "Rhahk'Zor",
+        "url": "https://foreverdb.net/item/3184"
+      },
+      {
+        "id": 3184,
+        "name": {
+          "en": "Hook Dagger",
+          "ru": "Кинжал-крюк"
+        },
+        "icon": "/images/wow/forever/icons/135637.webp",
+        "level": 15,
+        "itemLevel": 20,
+        "slot": 13,
         "boss": "Goblin Shipbuilder",
         "url": "https://foreverdb.net/item/3184"
       },
@@ -2062,6 +2075,19 @@
         "level": 15,
         "itemLevel": 20,
         "slot": 8,
+        "boss": "Lord Cobrahn",
+        "url": "https://foreverdb.net/item/14129"
+      },
+      {
+        "id": 14129,
+        "name": {
+          "en": "Ritual Sandals",
+          "ru": "Ritual Sandals"
+        },
+        "icon": "/images/wow/forever/icons/132537.webp",
+        "level": 15,
+        "itemLevel": 20,
+        "slot": 8,
         "boss": "Druid of the Fang",
         "url": "https://foreverdb.net/item/14129"
       },
@@ -2154,6 +2180,19 @@
         "itemLevel": 21,
         "slot": 7,
         "boss": "Mutanus the Devourer",
+        "url": "https://foreverdb.net/item/14565"
+      },
+      {
+        "id": 14565,
+        "name": {
+          "en": "Prospector's Woolies",
+          "ru": "Prospector's Woolies"
+        },
+        "icon": "/images/wow/forever/icons/134582.webp",
+        "level": 16,
+        "itemLevel": 21,
+        "slot": 7,
+        "boss": "Lord Cobrahn",
         "url": "https://foreverdb.net/item/14565"
       },
       {
@@ -3267,6 +3306,19 @@
         "url": "https://foreverdb.net/item/9802"
       },
       {
+        "id": 9802,
+        "name": {
+          "en": "Superior Boots",
+          "ru": "Superior Boots"
+        },
+        "icon": "/images/wow/forever/icons/132537.webp",
+        "level": 21,
+        "itemLevel": 26,
+        "slot": 8,
+        "boss": "Wolf Master Nandos",
+        "url": "https://foreverdb.net/item/9802"
+      },
+      {
         "id": 4064,
         "name": {
           "en": "Emblazoned Buckler",
@@ -3636,6 +3688,19 @@
         "url": "https://foreverdb.net/item/15259"
       },
       {
+        "id": 15259,
+        "name": {
+          "en": "Hefty Battlehammer",
+          "ru": "Hefty Battlehammer"
+        },
+        "icon": "/images/wow/forever/icons/133053.webp",
+        "level": 20,
+        "itemLevel": 25,
+        "slot": 17,
+        "boss": "Twilight Lord Kelris",
+        "url": "https://foreverdb.net/item/15259"
+      },
+      {
         "id": 273841,
         "name": {
           "en": "Twilight Maul",
@@ -3880,6 +3945,19 @@
         "itemLevel": 28,
         "slot": 3,
         "boss": "Twilight Loreseeker",
+        "url": "https://foreverdb.net/item/14182"
+      },
+      {
+        "id": 14182,
+        "name": {
+          "en": "Watcher's Mantle",
+          "ru": "Watcher's Mantle"
+        },
+        "icon": "/images/wow/forever/icons/135040.webp",
+        "level": 23,
+        "itemLevel": 28,
+        "slot": 3,
+        "boss": "Old Serra'kis",
         "url": "https://foreverdb.net/item/14182"
       },
       {

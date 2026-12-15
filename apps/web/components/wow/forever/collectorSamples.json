@@ -87,6 +87,12 @@
       "trials": 23,
       "source": "ForeverDB.net",
       "smallSample": true
+    },
+    "Rhahk'Zor/3184": {
+      "npc": 644,
+      "seen": 1,
+      "trials": 31,
+      "source": "ForeverDB.net"
     }
   },
   "shadowfang-keep": {
@@ -116,6 +122,12 @@
     },
     "Commander Springvale/3647": {
       "npc": 4278,
+      "seen": 2,
+      "trials": 36,
+      "source": "ForeverDB.net"
+    },
+    "Wolf Master Nandos/9802": {
+      "npc": 3927,
       "seen": 2,
       "trials": 36,
       "source": "ForeverDB.net"
@@ -151,6 +163,18 @@
       "seen": 1,
       "trials": 7,
       "source": "EverlookDB Collector"
+    },
+    "Twilight Lord Kelris/15259": {
+      "npc": 4832,
+      "seen": 2,
+      "trials": 52,
+      "source": "ForeverDB.net"
+    },
+    "Old Serra'kis/14182": {
+      "npc": 4830,
+      "seen": 2,
+      "trials": 42,
+      "source": "ForeverDB.net"
     }
   },
   "scarlet-monastery": {
@@ -664,6 +688,18 @@
       "seen": 1,
       "trials": 7,
       "source": "EverlookDB Collector"
+    },
+    "Lord Cobrahn/14129": {
+      "npc": 3669,
+      "seen": 1,
+      "trials": 37,
+      "source": "ForeverDB.net"
+    },
+    "Lord Cobrahn/14565": {
+      "npc": 3669,
+      "seen": 1,
+      "trials": 37,
+      "source": "ForeverDB.net"
     }
   },
   "blackmaw-hold": {

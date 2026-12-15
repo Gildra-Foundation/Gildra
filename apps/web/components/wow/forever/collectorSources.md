@@ -122,3 +122,8 @@ as a small sample. Preserve the observed counts and withhold the percent.
 EverlookDB Collector corpse observations, same client build. Require
 players.dropped_by.source = npc, how = corpse and matching map and NPC:
 11981 on 3840 (43), 9771 on 4809 (48) and 10374 on 10418 (329).
+
+Six further ForeverDB.net records in the same API are 3184 on 644 (799),
+14129 and 14565 on 3669 (796), 9802 on 3927 (800), 15259 on 4832 and 14182
+on 4830 (1604). Require a matching Forever instance and a positive drop
+count with a denominator consistent with the published ratio.
