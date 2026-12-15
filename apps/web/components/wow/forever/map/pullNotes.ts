@@ -17,6 +17,7 @@ export const dungeonPulls: Record<string, Pull[]> = {
     { enemies: ["3 × Twilight Outrider"], en: "Watch the road and pull the mounted patrol separately.", ru: "Следите за дорогой и забирайте конный патруль отдельно." },
   ],
   "alcaz-prison": [
+    { enemies: ["2 × Strashaz Enchantress"], en: "This is the opening of the Ca’zass fight. Mark the two enchantresses in the south room before engaging. Control one away from area damage and focus the other.", ru: "Это начало боя с Ка’засс. В южном зале до пула отметьте обеих чародеек. Одну держите в контроле вне зоны массовых атак, вторую убейте первой." },
     { enemies: ["Katerina the Cleaner", "2 × Alcaz Chaplains"], en: "Control one chaplain and interrupt the other’s heals.", ru: "Держите одного капеллана в контроле, второму сбивайте лечение." },
   ],
   "shapers-terrace": [

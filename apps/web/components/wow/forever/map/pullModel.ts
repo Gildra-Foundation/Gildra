@@ -18,6 +18,7 @@ export type Stop = Point & {
 };
 type Guide = Pick<DungeonGuide, "bosses" | "trash">;
 const escorts: Record<string, string[]> = {
+  "Tidemistress Ca’zass": ["2 × Strashaz Enchantress"],
   "Var’Taka": ["2 × Brinescale Priestess"],
   Shadetooth: ["2 × Thicket Hunter"],
   "Impaan the Imprisoner": ["3 × Swarming Imp"],
@@ -37,12 +38,15 @@ const approaches: Record<string, string[]> = {
   "Atrexis the Grave Knight": ["3 × Kirin Tor Necromancer"],
   "Slavecrusher Grox": ["3 × Twilight Outrider"],
   "Ravasaur Hunters": ["Ravasaur Stalker", "Ravasaur Juvenile"],
-  "Tidemistress Ca’zass": ["Strashaz Enchantress"],
+  "Tidemistress Ca’zass": ["2 × Strashaz Enchantress"],
 };
 
 // Observed combat locations for the lead enemy on the approach.
 // Preserve the encounter anchor for boss navigation and route ordering.
 const approachLocations: Record<string, Record<string, Point>> = {
+  "alcaz-prison": {
+    "Tidemistress Ca’zass": { floor: 1, x: 34.17, y: 69.64 },
+  },
   "ruins-of-lordaeron": {
     "The Baron": { floor: 1, x: 63.83, y: 62.73 },
     Bjork: { floor: 1, x: 42.93, y: 41.02 },

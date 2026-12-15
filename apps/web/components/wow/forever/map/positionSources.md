@@ -407,3 +407,13 @@ has a combat observation near both the route and a stationary archive entry.
 [Method](https://www.method.gg/wow-forever/dungeons/ruins-of-lordaeron)
 describes the two enemy groups. Treat the marks as places to check for
 the first enemy, without assuming every mage or ghoul joins the pull.
+
+## Alcaz Prison opening
+
+NPC 255373, map 2994, frame 1029941. The [71037 log](https://github.com/JIVESCORP/eg-link-output-wowf/blob/main/data/wowf/1.60.1.71037/creatures.json)
+records −8795.63, 2965.69 (34.17/69.64). Three
+[71139 observations](https://github.com/JIVESCORP/eg-link-output-wowf/blob/main/data/wowf/1.60.1.71139/creatures.json)
+at 35.72/71.30, 35.33/68.72 and 34.05/71.39 corroborate this combat area.
+The [encounter guide](https://www.wowhead.com/forever/guide/alcaz-prison-dungeon-overview-location-rewards)
+places two enchantresses with Ca’zass. The first step covers their control
+during the same fight. Preserve both existing step links.
