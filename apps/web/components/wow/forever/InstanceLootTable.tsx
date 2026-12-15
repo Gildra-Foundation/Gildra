@@ -51,11 +51,13 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const unavailable = (field: string) => <span className={styles.unavailable}>
     <span>{field} · </span>{dungeonText(ru).noVerifiedData}
   </span>;
+  const noRate = ru ? "Частота выпадения не подтверждена" : "Drop rate unconfirmed";
   function unmeasuredDrop(row: LootItem) {
     const seen = dropSightings(slug, row.boss, row.id);
-    if (!seen) return unavailable(dungeonText(ru).dropRate);
+    if (!seen) return <span className={styles.unavailable}>{noRate}</span>;
     return <DropSource href="https://foreverdb.net/" className={styles.rate}>
       {dungeonText(ru).dropsSeen} <GuideValue>{seen}</GuideValue>
+      <small className={styles.alias}>{noRate}</small>
       <small className={styles.alias}>{dungeonText(ru).unknownTrials} · ForeverDB.net</small>
     </DropSource>;
   }
@@ -110,6 +112,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
         </a></AtlasTooltip></div> },
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
           <DropSource href={row.rate.href} className={styles.rate}><GuideValue>{lootFrequency(row.rate, lang)}</GuideValue>
+            {countsOnly(row.rate) && <small className={styles.alias}>{noRate}</small>}
             {row.rate.member && <small className={styles.alias}>{row.rate.member[lang]}</small>}
             {row.rate.lootWindows && <small className={styles.alias}>
               AHledger · {dungeonText(ru).lootWindows} {row.rate.lootWindows.toLocaleString(lang)}
@@ -122,8 +125,8 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
             {row.rate.source && <small className={styles.alias}>{row.rate.source} · {dungeonText(ru).smallSample}</small>}
             {row.rate.rare && <small className={styles.alias}>{dungeonText(ru).rareKill}</small>}
           </DropSource> : unmeasuredDrop(row) },
-        { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
-        { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? <><span className={styles.levelLabel}>{dungeonText(ru).itemLevel} </span>{row.itemLevel}</> : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
+        { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || unavailable(t.slot) },
+        { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? <><span className={styles.levelLabel}>{dungeonText(ru).itemLevel} </span>{row.itemLevel}</> : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : unavailable(t.required) },
         { key: "boss", header: t.enemy, cell: row => row.disputed?.[lang] ?? (sourceName(row) || unavailable(t.enemy)) },
       ]} />
       {shown.some(row => row.rate?.source === dropTables) && <p className={styles.alias}>
