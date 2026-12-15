@@ -545,3 +545,18 @@ spawn 4300133 follows an eight-point linear path. Its second waypoint is
 segment. All other archived paths or stationary positions for this NPC are
 at least 47.21 yards away. This marks an archived area only. Do not assign
 the combat samples near waypoint 3 to pull 23 as they also match pull 27.
+
+### Disputed positions shown only during archive comparison
+
+[ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
+(blob 0a77f5230a3d5d6db968678203dfe3b30c34b8a9) vs
+[Forever Dungeons](https://assets.foreverdungeons.com/fc88df8ff5ac8f89ac3d7e29/catalog.json)
+(build 70450). World x/y/z and projected percentages on the selected floor:
+
+- Map 129 floor 1, NPC 7354: 1290255 (2364.75,904.524,28.7671) → 52.95/67.23
+  vs 20031774 (2453.29,947.528,36.0121) → 46.88/48.50.
+- Map 429 floor 4, NPC 11488: 4290558 (-84.3469,543.958,28.6151) → 20.20/81.24
+  vs 20084381 (-14.613,542.093,28.6039) → 20.55/61.32.
+
+The route already follows ClassicDB here. It cannot corroborate its own
+coordinates. These records do not establish patrol paths or live spawn points.
