@@ -1,4 +1,5 @@
 "use client";
+import { dungeonAccess } from "./dungeonAccess";
 import { GuideValue } from "./shared/GuideValue";
 import world from "./dungeonWorld.json";
 import { useState } from "react";
@@ -171,7 +172,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
       <button type="button" className={css.star} aria-pressed={stars.includes(d.slug)} onClick={() => toggleStar(d.slug)}
         aria-label={(dungeonText(ru).favorite) + d.name}><Star size={18} fill={stars.includes(d.slug) ? "currentColor" : "none"} /></button>
       <InstanceCard compact art={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)} title={d.name} alias={d.alias} location={d.location}
-        tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
+        tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(dungeonAccess(d.slug, lang)?.slice(0, 1) ?? []), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
       </div>
       <nav className={css.jumps} aria-label={d.name}>
         {Object.entries({map: c.map, bosses: t.bosses, loot: loot.loot}).map(([id,label]) =>

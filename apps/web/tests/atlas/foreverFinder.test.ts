@@ -228,3 +228,17 @@ test("catalog item IDs keep every source and exclude longer IDs in both language
   assert.equal(lootQueryId("cleaver 1292"), undefined);
   assert.equal(lootQueryId(""), undefined);
 });
+
+import { dungeonAccess } from "../../components/wow/forever/dungeonAccess.ts";
+
+test("entry requirements distinguish locked gates from optional wings and shortcuts", () => {
+  for (const lang of ["ru", "en"] as const) {
+    for (const slug of ["city-of-dalaran", "scholomance", "scarlet-monastery", "dire-maul", "blackrock-spire", "stratholme"]) {
+      const access = dungeonAccess(slug, lang);
+      assert.ok(access && access.every(text => text.length > 0));
+      assert.match(access[1], lang === "ru" ? /[а-я]/ : /[a-z]/);
+    }
+    assert.equal(dungeonAccess("blackrock-depths", lang), undefined);
+    assert.equal(dungeonAccess("ragefire-chasm", lang), undefined);
+  }
+});
