@@ -41,6 +41,7 @@ export function positionSource(slug: string, stop: Stop) {
   if (slug === "scholomance" && key === "4:40.62:87.43:Kormok") return "kormokSummonMarker";
   if (slug === "dire-maul" && key === "6:35.03:57.78:Lord Hel'nurath") return "dreadsteedRitualMarker";
   if (slug === "dire-maul" && key === "3:44.82:78.17:Guard Fengus") return "archivedPatrolMarker";
+  if (slug === "wailing-caverns" && key === "2:82.85:69.1:Druid of the Fang") return "archivedPatrolMarker";
   if (slug === "gnomeregan" && key === "4:44.01:58.78:Dark Iron Ambassador") return "archivedPatrolMarker";
   if (slug === "shapers-terrace") {
     if (terracePanels.has(key)) return "summonPanelMarker";
