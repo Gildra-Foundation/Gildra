@@ -24,7 +24,7 @@ Role counts are suggested starting groups, not fixed requirements. Compared with
 
 Each entry in timeline.json links to the encounter analysis on PullPlan. The first occurrence of a cast is an example from recorded fights. The anchor can be a mechanic or a phase change. Health transitions use percentages. Do not extrapolate the sample into a fixed timer or predict prison mechanics.
 
-For 69 occurrences across 19 fights, spell IDs follow the encounter-specific
+For 69 original timeline references across 19 fights, spell IDs follow the encounter-specific
 PullPlan references, verified against the Forever tooltip endpoint
 https://nether.wowhead.com/forever/tooltip/spell/1302882?locale=0
 (substitute the spell ID, checked 14 Dec 2026). Cast and channel times are
@@ -121,3 +121,10 @@ Summon Tears in nine kills on build 1.60.1.71346. The [instant boss spell](https
 references [the individual tear summon](https://nether.wowhead.com/forever/tooltip/spell/1293401?locale=0).
 Index the former. Keep the first occurrence from PullPlan separate from the
 observed repeat interval. The summon does not establish a damage school.
+
+For Power Overwhelming, the same Zephras sample identifies the [three-second
+boss cast](https://nether.wowhead.com/forever/tooltip/spell/1311134?locale=0).
+PullPlan links the [player aura](https://nether.wowhead.com/forever/tooltip/spell/1293537?locale=0)
+in [fight 71](https://forever.warcraftlogs.com/reports/4MnvkrafJC1qNWFy?fight=71&type=auras&spells=debuffs&ability=1293537&view=events).
+The timeline time refers to the observed effect. Do not shift it by the cast
+duration or use the cast's school as the damage school of the aura.

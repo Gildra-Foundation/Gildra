@@ -68,3 +68,14 @@ test("Summon Tears uses the boss cast, not the triggered individual tear", () =>
   assert.deepEqual(tears?.spell, { id: 1293400, cast: 0 });
   assert.equal(tears?.at, "30–31");
 });
+
+import { matchesRaidSearch } from "../../components/wow/forever/raids/raidSearch.ts";
+
+test("both Power Overwhelming IDs resolve to the same event without treating the aura as the boss cast", () => {
+  const event = timeline["Well of Sorrow"].events[0];
+  assert.deepEqual(event.spell, { id: 1311134, cast: 3 });
+  assert.deepEqual(event.aura, { id: 1293537, cast: 0, school: "frost" });
+  const row = { name: event.name, note: "", spell: event.spell.id, aura: event.aura?.id };
+  for (const q of ["#1293537", "1311134", event.name.ru, event.name.en]) assert.ok(matchesRaidSearch(q, row));
+  assert.equal(matchesRaidSearch("129353", row), false);
+});

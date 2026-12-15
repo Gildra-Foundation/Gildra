@@ -40,7 +40,10 @@ export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
       <strong>{event.at}</strong>
       <span>{event.name[lang]}{lang === "ru" && <small lang="en">{event.name.en}</small>}
         {"spell" in event && event.spell && <>
-          <SpellFacts spell={event.spell} lang={lang} />
+          {"aura" in event && event.aura ? <>
+            <small data-raid-spell={event.spell.id}>{c.bossCast} · {event.spell.cast.toLocaleString(lang)} {c.seconds} · #{event.spell.id}</small>
+            <small data-raid-spell={event.aura.id}>{c.playerAura} · {c.damage[event.aura.school as keyof typeof c.damage]} · #{event.aura.id}</small>
+          </> : <SpellFacts spell={event.spell} lang={lang} />}
           <SpellCategory id={event.spell.id} lang={lang} />
         </>}
         <span>{event.action[lang]}</span>

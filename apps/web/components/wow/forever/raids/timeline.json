@@ -218,10 +218,14 @@
           "en": "Use separate spots",
           "ru": "Займите отдельные позиции"
         },
-        "spell": {
+        "aura": {
           "id": 1293537,
           "cast": 0,
           "school": "frost"
+        },
+        "spell": {
+          "id": 1311134,
+          "cast": 3
         }
       },
       {

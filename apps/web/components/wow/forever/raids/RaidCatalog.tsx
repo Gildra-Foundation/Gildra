@@ -61,7 +61,8 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       const events = timeline[boss as keyof typeof timeline]?.events ?? [];
       const skills: RaidResult[] = events.flatMap((event, eventIndex) =>
         events.findIndex(e => e.name.en === event.name.en) !== eventIndex ? [] : [{
-          name: event.name, spell: "spell" in event ? event.spell?.id : undefined, note: title + " · " + name[lang],
+          name: event.name, spell: "spell" in event ? event.spell?.id : undefined,
+          aura: "aura" in event ? event.aura?.id : undefined, note: title + " · " + name[lang],
           href: url + "#ability-" + (eventIndex + 1), icon,
         }]);
       const preview = previews[boss as keyof typeof previews];
