@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 252);
-    assert.deepEqual({ matched, unverified }, { matched: 337, unverified: 15 });
+    assert.deepEqual({ matched, unverified }, { matched: 338, unverified: 14 });
   }
 });
 
@@ -292,5 +292,15 @@ test("blackrock-spire keeps the logged combat marker between its original neighb
     assert.deepEqual(stops.map(s => [s.floor, s.x, s.y]), [[4, 55.23, 71.39], [4, 52.23, 64.61], [4, 47.56, 60.31]]);
     assert.ok(stops.every(s => s.units[0].name === "Firebrand Invoker"));
     assert.equal(positionSource(slug, stops[1]), "loggedMarker");
+  }
+});
+
+test("Identify the laboratory summon for Kormok", () => {
+  const slug = "scholomance";
+  for (const lang of ["en", "ru"] as const) {
+    const stop = pullModel(slug, dungeonGuides[slug], lang).stops[6];
+    assert.deepEqual([stop.units[0].name, stop.floor, stop.x, stop.y], ["Kormok", 4, 40.62, 87.43]);
+    assert.equal(positionSource(slug, stop), "kormokSummonMarker");
+    assert.equal(hasPositionMatch(slug, { ...stop, floor: 99 }), false);
   }
 });
