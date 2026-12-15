@@ -70,3 +70,25 @@ test("individual NPC names lead to their parent encounters", () => {
     }
   }
 });
+
+test("every Forever quest identifies its start and destination in both locales", () => {
+  const quests = Object.values(questFacts);
+  assert.equal(quests.filter(q => "baseXp" in q && q.baseXp > 0).length, 99);
+  assert.equal(quests.filter(q => "turnIn" in q).length, 30);
+  for (const q of quests) {
+    assert.ok(q.givers.length > 0);
+    assert.notEqual("returnToGiver" in q && q.returnToGiver, "turnIn" in q);
+    const places = [...q.givers, ...("turnIn" in q ? [q.turnIn] : [])];
+    for (const place of places) {
+      assert.ok(place.ru && place.en);
+      if (place.coords) {
+        assert.equal(place.coords.length, 2);
+        assert.ok(place.coords.every(n => n >= 0 && n <= 100));
+      }
+    }
+  }
+  assert.equal(questFacts["abominable-creatures"].min, 15);
+  assert.match(questFacts["abominable-creatures"].givers[0].en, /Captain Truman/);
+  assert.equal(questFacts["arcane-refreshment"].givers.length, 1);
+  assert.match(questFacts["vorrel-s-revenge"].turnIn.ru, /Моника/);
+});
