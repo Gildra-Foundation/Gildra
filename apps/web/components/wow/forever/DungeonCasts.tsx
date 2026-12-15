@@ -13,18 +13,19 @@ export function DungeonCasts({ boss, lang }: { boss: string; lang: Lang }) {
   const block = casts[boss as keyof typeof casts];
   if (!block) return null;
   const c = dungeonCastCopy[lang];
+  const capture = block.source.startsWith("https://github.com/Karrz1/ForeverCore/");
   return <details className={styles.facts} data-encounter-casts="">
     <summary>{c.title} · {block.events.length}</summary>
     <div>
-      <a href={block.source} target="_blank" rel="noreferrer">ForeverDB · {c.sample} {block.fights} ↗</a>
-      <small className={styles.note}>{c.note}</small>
+      <a href={block.source} target="_blank" rel="noreferrer">{capture ? "ForeverCore" : "ForeverDB"} · {c.sample} {block.fights} ↗</a>
+      <small className={styles.note}>{capture ? c.capture : c.note}</small>
       <ol className={styles.log}>
         {block.events.map(event => <li key={event.id + "-" + event.at}>
           <time dateTime={"PT" + event.at + "S"}>{timestamp(event.at)}</time>
-          <AbilityIcon src={"/images/wow/forever/abilities/" + event.icon} />
+          <AbilityIcon src={"/images/wow/forever/" + (event.icon.startsWith("icons/") ? event.icon : "abilities/" + event.icon)} />
           <span>{event[lang]}
             <SpellCategory id={event.id} lang={lang} />
-            {event.interval != null && <small className={styles.note}>{c.repeat} ≈ {event.interval} {c.seconds}</small>}
+            {event.interval != null && <small className={styles.note}>{c.repeat} ≈ {event.interval.toLocaleString(lang)} {c.seconds}</small>}
           </span>
         </li>)}
       </ol>
