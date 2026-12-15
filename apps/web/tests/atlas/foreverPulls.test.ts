@@ -1,4 +1,4 @@
-import { archiveComparison, openingSamples } from "../../components/wow/forever/map/encounterStarts.ts";
+import { archiveComparison, locationCaution, openingSamples } from "../../components/wow/forever/map/encounterStarts.ts";
 import { routeChoices } from "../../components/wow/forever/routeChoices.ts";
 import { flag, hasPositionMatch, positionSource } from "../../components/wow/forever/map/layers.ts";
 import test from "node:test";
@@ -58,6 +58,7 @@ test("route position matches are language-independent and cannot follow a moved 
       const guide = slug === "hall-of-thanes" ? hall : dungeonGuides[slug];
       for (const stop of pullModel(slug, guide, lang).stops) {
         if (positionSource(slug, stop) === "loggedMarker") logged++;
+        assert.equal(Boolean(locationCaution(slug, stop, lang)), !hasPositionMatch(slug, stop));
         if (hasPositionMatch(slug, stop)) matched++;
         else unverified++;
         assert.equal(hasPositionMatch(slug, { ...stop, x: stop.x + 0.001 }), false);

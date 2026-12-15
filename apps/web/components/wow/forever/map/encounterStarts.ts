@@ -41,3 +41,16 @@ export function archiveComparison(slug: string, stop: Stop): [string, number, nu
   if (slug === "dire-maul" && name === "Illyanna Ravenoak" && stop.floor === 4)
     return [["ClassicDB", 20.2, 81.24], ["Forever Dungeons · 70450", 20.55, 61.32]];
 }
+
+export function locationCaution(slug: string, stop: Stop, lang: "ru" | "en") {
+  const name = stop.units[0].name;
+  if (slug === "razorfen-downs" && name === "Ragglesnout")
+    return lang === "ru" ? "Архивы указывают разные места. Сравните обе точки под картой." :
+      "The archives disagree. Compare both locations below the map.";
+  if (slug === "blackmaw-hold" && name === "Impaan the Imprisoner")
+    return lang === "ru" ? "В четырёх записях бой начинался в разных местах. Перед пулом найдите босса на месте." :
+      "The four recorded fights started in different places. Locate the boss before pulling.";
+  if (slug === "shapers-terrace" && (name === "Titanosaur" || name === "King Op"))
+    return lang === "ru" ? "Архивные координаты расходятся с границами карты. Метка показывает только участок маршрута." :
+      "The archived coordinates do not line up with the map bounds. The pin shows only the route area.";
+}
