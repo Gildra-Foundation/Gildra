@@ -92,3 +92,8 @@ Deadmines: item 3184 on Goblin Shipbuilder (3947), one of one in Collector.
 Defias Overseer (634) has 10401 in one of two EG Link windows in build 70938.
 Dire Maul: item 4500 on Gordok Warlock (11448), one of eight in Collector.
 Keep separate rows for the original sources with unknown odds.
+
+Wailing Caverns: group build 70790 records item 14129 from both 3636 and
+3840, item 15307 from 3840 and item 14565 from 3674. For item 12053 use
+build 71346 and NPC 3840. Build 70938 also records 7556 from 4850 in
+Uldaman and 14840 from 5650 in Zul'Farrak.

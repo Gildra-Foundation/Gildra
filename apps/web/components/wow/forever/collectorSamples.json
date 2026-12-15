@@ -584,6 +584,41 @@
       "seen": 1,
       "trials": 9,
       "source": "ForeverDB Collector"
+    },
+    "Deviate Ravager/14129": {
+      "npc": 3636,
+      "seen": 2,
+      "trials": 32,
+      "source": "EG Link",
+      "groupBuild": 70790
+    },
+    "Skum/14565": {
+      "npc": 3674,
+      "seen": 1,
+      "trials": 4,
+      "source": "EG Link",
+      "groupBuild": 70790
+    },
+    "Druid of the Fang/14129": {
+      "npc": 3840,
+      "seen": 1,
+      "trials": 71,
+      "source": "EG Link",
+      "groupBuild": 70790
+    },
+    "Druid of the Fang/15307": {
+      "npc": 3840,
+      "seen": 2,
+      "trials": 71,
+      "source": "EG Link",
+      "groupBuild": 70790
+    },
+    "Druid of the Fang/12053": {
+      "npc": 3840,
+      "seen": 1,
+      "trials": 12,
+      "source": "EG Link",
+      "groupBuild": 71346
     }
   },
   "blackmaw-hold": {
@@ -604,6 +639,24 @@
       "seen": 1,
       "trials": 8,
       "source": "ForeverDB Collector"
+    }
+  },
+  "uldaman": {
+    "Stonevault Cave Lurker/7556": {
+      "npc": 4850,
+      "seen": 1,
+      "trials": 6,
+      "source": "EG Link",
+      "groupBuild": 70938
+    }
+  },
+  "zul-farrak": {
+    "Sandfury Witch Doctor/14840": {
+      "npc": 5650,
+      "seen": 1,
+      "trials": 6,
+      "source": "EG Link",
+      "groupBuild": 70938
     }
   }
 }
