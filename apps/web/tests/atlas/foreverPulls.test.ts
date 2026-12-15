@@ -63,7 +63,7 @@ test("route position matches are language-independent and cannot follow a moved 
       }
     }
     assert.equal(logged, 256);
-    assert.deepEqual({ matched, unverified }, { matched: 345, unverified: 7 });
+    assert.deepEqual({ matched, unverified }, { matched: 346, unverified: 6 });
   }
 });
 
@@ -101,7 +101,7 @@ test("historical patrols stay on their artwork and appear under the patrol filte
       paths.add(stop.patrol);
     });
   }
-  assert.equal(paths.size, 35);
+  assert.equal(paths.size, 36);
 });
 
 import starts from "../../components/wow/forever/map/encounterStarts.json" with { type: "json" };
@@ -398,5 +398,19 @@ test("Warpwood Tangler on pull 2 stays distinct from the same NPC on pull 6", ()
     assert.equal(stop.patrol?.split(" ")[3], "48.86,80.0");
     assert.equal(stops[5].units[0].name, stop.units[0].name);
     assert.notEqual(stops[5].patrol, stop.patrol);
+  }
+});
+
+test("Druid of the Fang on pull 23 stays distinct from the same NPC on pull 27", () => {
+  const slug = "wailing-caverns";
+  for (const lang of ["en", "ru"] as const) {
+    const { stops } = pullModel(slug, dungeonGuides[slug], lang);
+    const stop = stops[22];
+    assert.deepEqual([stop.units[0].name, stop.floor, stop.x, stop.y], ["Druid of the Fang", 2, 82.85, 69.1]);
+    assert.equal(positionSource(slug, stop), "archivedPatrolMarker");
+    assert.equal(stop.patrol?.split(" ").length, 8);
+    assert.equal(stop.patrol?.split(" ")[1], "82.38,66.68");
+    assert.equal(stops[26].units[0].name, stop.units[0].name);
+    assert.notEqual(stops[26].patrol, stop.patrol);
   }
 });

@@ -534,3 +534,14 @@ between waypoints 3 and 4 of creature_movement 4290362. The next closest
 path is 24.01 yards away. Use the combat position on floor 240 for pull 2.
 Keep the northern patrol (4290364) separate on pull 6. The combat log
 does not identify the individual creature.
+
+## Druid of the Fang before Skum
+
+On [Forever Dungeons](https://assets.foreverdungeons.com/fc88df8ff5ac8f89ac3d7e29/catalog.json)
+map 43, spawn 20086013 of NPC 3840 is at −209.561, −195.677, −62.2591.
+Use the cropped floor 279 projection. [ClassicDB](https://github.com/cmangos/classic-db/blob/master/Full_DB/ClassicDB_1_12_1_z2815.sql.gz)
+spawn 4300133 follows an eight-point linear path. Its second waypoint is
+−195.439, −191.494, −63.4557. The sighting is 6.78 yards from the next
+segment. All other archived paths or stationary positions for this NPC are
+at least 47.21 yards away. This marks an archived area only. Do not assign
+the combat samples near waypoint 3 to pull 23 as they also match pull 27.
