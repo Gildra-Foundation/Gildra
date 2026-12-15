@@ -42,3 +42,11 @@ the client. A broad client race mask alone does not grant access to an
 enemy quest giver. For example, [1654](https://outof.games/realms/forever/quest/1654-the-test-of-righteousness/)
 uses mask 5 in NorgannonDB and is tagged Alliance. Leave 84330 without a
 faction label because the sources disagree. Class limits remain separate.
+
+## Level requirements
+
+Thirteen locale/build cache files each agree on minimum level 15 for
+[97288](https://outof.games/realms/forever/quest/97288-unending-torment/)
+and 38 for 1475. [Out of Games](https://outof.games/realms/forever/quest/1475-into-the-temple-of-atalhakkar/)
+and NorgannonDB report 41 for 1475. Show both figures until an actual
+acceptance settles the discrepancy. Prior quest 1469 is a separate step.
