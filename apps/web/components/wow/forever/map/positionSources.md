@@ -364,6 +364,19 @@ points or direction of movement can be inferred.
 | Witherfang 250483 | 2999 | 21300000 | 70.57 / 30.64 | 70.48 / 32.91 | 70790 | 3353 |
 | Shadetooth 260325 | 2998 | 26032500 | 26.01 / 40.09 | 26.23 / 38.77 | 71309 | 3481 |
 
+### Blackmaw Hold, map 2974
+
+[First sightings, 25–26 November, client 71139](https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/sql/custom/world/2026_11_26_41_world_forever_blackmaw_hold_live_spawns.sql)
+describe two sightings of both movers. Use the reported horizontal coordinates
+only. The reconstructed paths and spawn settings are not evidence.
+
+- Withermaw 247195, observation 48142000, 3734.324 / 3369.234, frame 1029742
+  at 73.78 / 24.25. The EG Link 71309 pull (3315) at 3734.58 / 3364.88
+  is 4.36 yards away. Use the pull at 74.73 / 24.16 for the patrol marker.
+- Impaan 247206, observation 48142002, 3348.147 / 3641.885, frame 1029741
+  at 34.45 / 69.98. None of the four pulls is within the 3% threshold.
+  Keep the route approach. The closest pull was 61.41 yards away.
+
 ## Shaper’s Terrace player pins
 
 [Beester’s Dungeon Maps, player placements](https://github.com/JWPaasse/beesters-dungeon-maps/blob/b076147ff9d1c141cdf583d4c083e8a83c672347/tools/placed_positions.json#L424-L458)
@@ -380,7 +393,7 @@ of the same illustrated floors match the routeBosses points in
 [Dungeon Map Position Tracker](https://www.curseforge.com/wow/addons/dungeon-map-position-tracker/files/10183900)
 to rounding. Treat these as one route source. They do not establish spawn locations.
 
-- 1029742 Withermaw 23.44/47.73
+- 1029742 Withermaw 23.44/47.73 (route ordering only)
 - 1029741 Impaan the Imprisoner 43.07/71.16
 - 1030011 Titanosaur 18.36/44.22
 

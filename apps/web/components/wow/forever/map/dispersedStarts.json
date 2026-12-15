@@ -147,7 +147,12 @@
           3364.88,
           3315
         ]
-      ]
+      ],
+      "patrolReference": {
+        "observation": 48142000,
+        "x": 73.78,
+        "y": 24.25
+      }
     },
     "Impaan the Imprisoner": {
       "npc": 247206,
