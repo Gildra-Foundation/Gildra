@@ -224,5 +224,7 @@ test("approach packs have actionable abilities, stable bosses and their own reco
     assert.equal(opening.units[0].count, 2);
     assert.deepEqual(boss.units[1], opening.units[0]);
     assert.ok(opening.notes.length && boss.notes.length);
+    assert.deepEqual(boss.notes, dungeonGuides["alcaz-prison"].bosses[1].preparation!.map(p => p[lang]));
+    assert.notDeepEqual(opening.notes, boss.notes);
   }
 });
