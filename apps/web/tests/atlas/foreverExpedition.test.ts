@@ -610,3 +610,21 @@ test("client effect types stay distinct from schools, cast completion and interr
     }
   }
 });
+
+test("Ruins of Lordaeron loot uses the opened windows of each NPC without double-counting shared drops", () => {
+  for (const [boss, items, count] of [
+    ["Flesh Golem", [3652], "1 / 33"],
+    ["Ragged Ghoul", [3652], "2 / 143"],
+    ["Spider", [3652], "1 / 116"],
+    ["Broodling", [6550, 9786], "1 / 82"],
+    ["Deep Widow", [6550, 9786], "1 / 48"],
+    ["Plague Ghoul", [6550], "1 / 34"],
+  ] as const) {
+    for (const item of items) {
+      const row = collectorSample("ruins-of-lordaeron", boss, item);
+      assert.ok(row);
+      assert.match(row.href, /DropTables\/tree\/3609c24/);
+      for (const lang of ["en", "ru"] as const) assert.equal(lootFrequency(row, lang), count);
+    }
+  }
+});
