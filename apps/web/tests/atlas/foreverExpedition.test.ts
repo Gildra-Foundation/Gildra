@@ -580,3 +580,33 @@ test("Measured cast intervals and actual interrupts stay separate from pooled NP
   assert.equal(phantom.census, undefined);
   assert.equal(phantom.skills.find(s => s.id === phantom.sharedCensus?.spell)?.pace, undefined);
 });
+
+import spellCategories from "../../components/wow/forever/spellCategories.json";
+import { spellCategoryCopy } from "../../components/wow/forever/spellCategoryCopy.ts";
+import startedCasts from "../../components/wow/forever/castStarts.json";
+import raidRecords from "../../components/wow/forever/raids/combatLog.json";
+import raidSequence from "../../components/wow/forever/raids/timeline.json";
+
+test("client effect types stay distinct from schools, cast completion and interruptibility", () => {
+  const sources = [
+    Object.values(intel).flat().flatMap(p => p.skills),
+    Object.values(startedCasts).flat(),
+    Object.values(casts).flatMap(g => g.events),
+    raidRecords.flatMap(g => g.casts),
+    Object.values(raidSequence).flatMap(g => g.events).flatMap(e => "spell" in e && e.spell ? [e.spell] : []),
+  ];
+  const matched = sources.map(rows => rows.map(s => s.id).filter(id => Object.hasOwn(spellCategories, id)));
+  assert.deepEqual(matched.map(rows => rows.length), [394, 2, 29, 4, 6]);
+  assert.deepEqual(new Set(matched.flat()), new Set(Object.keys(spellCategories).map(Number)));
+  assert.deepEqual(spellCategories[1271761], [0, 15]);
+  assert.deepEqual(spellCategories[3583], [4, 0]);
+  assert.deepEqual(spellCategories[18266], [2, 0]);
+  assert.equal(Object.hasOwn(spellCategories, 12466), false);
+  for (const [dispel, mechanic] of Object.values(spellCategories)) {
+    assert.ok(dispel || mechanic);
+    for (const labels of Object.values(spellCategoryCopy)) {
+      if (dispel) assert.ok(Object.hasOwn(labels.dispel, dispel));
+      if (mechanic) assert.ok(Object.hasOwn(labels.mechanic, mechanic));
+    }
+  }
+});
