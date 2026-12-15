@@ -436,12 +436,16 @@
       {
         "at": "6–13",
         "name": {
-          "en": "Mushrooms",
-          "ru": "Взрывы грибов"
+          "en": "Spore Explosion",
+          "ru": "Взрыв спор"
         },
         "action": {
-          "en": "Move onto clean ground",
-          "ru": "Перейдите на чистую землю"
+          "en": "Each mushroom explodes five seconds after it grows. Move more than five yards away together, behind the boss.",
+          "ru": "Каждый гриб взрывается через пять секунд после появления. Вместе отойдите от него дальше чем на пять метров, оставаясь за спиной босса."
+        },
+        "spell": {
+          "id": 1315458,
+          "cast": 5
         }
       },
       {

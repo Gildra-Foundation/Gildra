@@ -148,3 +148,7 @@ were checked against the Forever spell tooltips as above.
 chooses one of Spider (1268815), Dread Raven (1268774) and Thunder Lizard
 (1268826). Each transformation takes 3 seconds and lasts 30 seconds.
 The later Wild Form is a different cast.
+
+[Ancient of Decay](https://pullplan.net/hyjal-summit/ancient-of-decay.html):
++6 to +13 marks the explosions, not the appearance of mushrooms. Spore
+Explosion (1315458) takes five seconds for each individual mushroom.
