@@ -1,7 +1,7 @@
 "use client";
 import { GuideValue } from "./shared/GuideValue";
 import { countsOnly, lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
-import { groupedSources, matchesDropBoss, lootSource as source } from "./lootSource";
+import { currentLootSource, groupedSources, matchesDropBoss, lootSource as source } from "./lootSource";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { dropSightings } from "./dropSightings";
 import { foreverHotfixes } from "./raids/raidChangesCopy";
@@ -65,7 +65,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const sourceName = (row: LootItem) => row.dropper?.[lang] ?? instanceName(row.boss, lang);
   const enemies = new Map(items.filter(row => source(row)).map(row => [source(row), sourceName(row)]));
   for (const [key, name] of groups) enemies.set(key, dungeonText(ru).wholeEncounter + " · " + instanceName(name, lang));
-  const selected = params.get("lootFrom") ?? raidBoss ?? "";
+  const selected = currentLootSource(slug, params.get("lootFrom") ?? raidBoss ?? "");
   const boss = enemies.has(selected) ? selected
     : selected === "Gelihast" && enemies.has("Geilhast") ? "Geilhast" : "";
   const slotId = Number(params.get("lootSlot"));

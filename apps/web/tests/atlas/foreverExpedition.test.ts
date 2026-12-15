@@ -209,7 +209,7 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
       total++;
     }
   }
-  assert.equal(total, 99);
+  assert.equal(total, 101);
   const slayer = collectorSample("blackmaw-hold", "Trash mobs", 287036);
   assert.ok(slayer);
   assert.equal(collected["blackmaw-hold"]["Trash mobs/287036"].npc, 255347);
@@ -699,4 +699,21 @@ test("group recordings show counts for the correct NPC and client build", () => 
     for (const lang of ["en", "ru"] as const) assert.equal(lootFrequency(row, lang), count);
   }
   assert.equal(collectorSample("wailing-caverns", "Lord Serpentis", 14129), undefined);
+});
+
+import { currentLootSource } from "../../components/wow/forever/lootSource.ts";
+
+test("obsolete dungeon source filters open the recorded dropper in the matching instance only", () => {
+  for (const [slug, old, name, id, count] of [
+    ["hall-of-thanes", "Tunnel Rat Digger", "Enraged Apparition", 6557, "1 / 22"],
+    ["ruins-of-lordaeron", "Verog the Dervish", "Fallen Necromancer", 3195, "1 / 3"],
+  ] as const) {
+    assert.equal(currentLootSource(slug, old), name);
+    assert.equal(currentLootSource("the-deadmines", old), old);
+    assert.deepEqual(equipment[slug].filter(row => row.id === id).map(row => row.boss), [name]);
+    assert.equal(collectorSample(slug, old, id), undefined);
+    const sample = collectorSample(slug, name, id);
+    assert.ok(sample);
+    assert.equal(lootFrequency(sample, "ru"), count);
+  }
 });

@@ -39,3 +39,10 @@ export function disputedDrop(slug: string, boss: string, id: number) {
 export function matchesDropBoss(row: Drop & { disputed?: { alternate: string } }, boss: string) {
   return lootSource(row) === boss || row.disputed?.alternate === boss;
 }
+
+// Older shared URLs used NPCs from outside these instances.
+export function currentLootSource(slug: string, selected: string) {
+  if (slug === "ruins-of-lordaeron" && selected === "Verog the Dervish") return "Fallen Necromancer";
+  if (slug === "hall-of-thanes" && selected === "Tunnel Rat Digger") return "Enraged Apparition";
+  return selected;
+}
