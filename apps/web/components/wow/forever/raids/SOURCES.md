@@ -152,3 +152,8 @@ The later Wild Form is a different cast.
 [Ancient of Decay](https://pullplan.net/hyjal-summit/ancient-of-decay.html):
 +6 to +13 marks the explosions, not the appearance of mushrooms. Spore
 Explosion (1315458) takes five seconds for each individual mushroom.
+
+[Kathris](https://pullplan.net/hyjal-summit/kathris.html): the three health
+thresholds trigger Soul Tether (1270498). Fractured Soul (1269557) hits
+about five seconds after cast start. Omit the disputed damage fraction.
+Soul Vigor (1270187) stacks on spawn, independent of whether the souls arrive.

@@ -807,13 +807,48 @@
       {
         "at": "30%, 20%, 10%",
         "name": {
-          "en": "Souls",
-          "ru": "Души"
+          "en": "Soul Tether",
+          "ru": "Связь душ"
         },
         "action": {
-          "en": "Watch for each wave",
-          "ru": "Встречайте каждую волну"
-        }
+          "en": "Expect 5, then 8, then 10 targets. Spread immediately. Kill the souls before they reach Kathris or the whole raid takes damage.",
+          "ru": "Целей по волнам — 5, 8 и 10. Сразу разойдитесь. Убейте души до того, как они дойдут до Катрис, иначе пострадает весь рейд."
+        },
+        "spell": {
+          "id": 1270498,
+          "cast": 3
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Fractured Soul",
+              "ru": "Расколотая душа"
+            },
+            "spell": {
+              "id": 1269557,
+              "cast": 0,
+              "school": "shadow"
+            },
+            "action": {
+              "en": "Get more than five yards from allies before the burst, roughly five seconds after the cast begins. It stuns for two seconds.",
+              "ru": "За пять секунд от начала каста отойдите от союзников дальше чем на пять метров. Взрыв оглушает на две секунды."
+            }
+          },
+          {
+            "name": {
+              "en": "Soul Vigor",
+              "ru": "Сила душ"
+            },
+            "spell": {
+              "id": 1270187,
+              "cast": 0
+            },
+            "action": {
+              "en": "Each new soul increases the boss’s Shadow damage by 2% even if killed. Save healing cooldowns for later waves.",
+              "ru": "Каждая новая душа повышает урон босса от тёмной магии на 2% даже после её гибели. Приберегите мощные исцеления для последних волн."
+            }
+          }
+        ]
       }
     ]
   },
