@@ -266,3 +266,8 @@
   .sighting { outline: 2px solid CanvasText; }
   .sighting[data-selected=true]::after { border-color: Highlight; }
 }
+
+.extra { min-width: 0; overflow-wrap: anywhere; border-block-end: 1px solid var(--atlas-line-soft); }
+.extra > summary { cursor: pointer; color: var(--material-light); padding-block: var(--atlas-space-3); font-weight: var(--atlas-weight-display); }
+.extra > summary:hover, .extra > summary:focus-visible { color: var(--atlas-text-strong); }
+.panel, .extra { scroll-margin-block-start: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-5)); }

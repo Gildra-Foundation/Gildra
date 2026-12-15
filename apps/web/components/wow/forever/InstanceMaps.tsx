@@ -6,12 +6,12 @@ import { DungeonQuest } from "./DungeonQuest";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { DungeonSync } from "../shared/dungeons/DungeonSync";
 import { encounterStart, positionSource, layers, nearby, type Layer, type flag } from "./map/layers";
-import { AbilityTip, UnitFacts } from "./DungeonIntel";
+import { PullUnit, type Fight } from "./PullUnit";
+import { extraCopy } from "./map/extraCopy";
+import type { pullModel } from "./map/pullModel";
 import { RunControls } from "../shared/dungeons/RunControls";
 import { useRun, usePartyRole } from "../shared/dungeons/useDungeonSave";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { DungeonModel } from "./DungeonModel";
-import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Skull, Route, Crosshair } from "lucide-react";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
@@ -29,13 +29,15 @@ import styles from "../shared/dungeons/foreverMap/map.module.css";
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
-export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
+export function InstanceMaps({ journal, unplaced, otherBosses, flags, slug, maps, stops, lang, name, credit }: Pick<ReturnType<typeof pullModel>, "unplaced" | "otherBosses"> & {
+  journal: Fight[];
   flags: ReturnType<typeof flag>[]; slug: string; credit?: string; maps: InstanceMap[]; stops: Stop[]; lang: Lang; name: string;
 }) {
   const url = useDungeonLocation();
   const location = readDungeonLocation(url);
   const number = Number(url.match(/#pull-([1-9]\d*)$/)?.[1]);
-  const explicit = stops[number - 1] ?? (location.encounter ? stops.find(s => s.encounter === location.encounter) : undefined);
+  const hash = url.split("#")[1];
+  const explicit = (hash === "bosses" ? stops.find(s => s.encounter) : undefined) ?? stops[number - 1] ?? (location.encounter ? stops.find(s => s.encounter === location.encounter) : undefined);
   const selected = new URLSearchParams(url.split("#")[0]).get("layer") as Layer;
   const layer = selected && Object.hasOwn(layers, selected) && selected !== "all" && flags.some(f => f[selected]) && (!explicit || flags[stops.indexOf(explicit)][selected]) ? selected : "all";
   const visible = stops.flatMap((_, i) => layer === "all" || flags[i][layer] ? [i] : []);
@@ -47,6 +49,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   const previous = visible.filter(i => i < index).at(-1);
   const following = visible.find(i => i > index);
   const strip = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [run] = useRun(slug);
   const [expanded, setExpanded] = useState(false);
@@ -58,7 +61,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
       if (node.querySelector("dialog[open]")) return;
       if (e.key === "Escape") setExpanded(false);
       if (e.key !== "Tab") return;
-      const controls = Array.from(node.querySelectorAll<HTMLElement>("button:enabled, a[href], [tabindex]"))
+      const controls = Array.from(node.querySelectorAll<HTMLElement>("button:enabled, a[href], summary, [tabindex]"))
         .filter(el => el.tabIndex >= 0 && el.getClientRects().length);
       const first = controls[0], last = controls[controls.length - 1];
       if (!first || !last) return;
@@ -103,6 +106,35 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
   useEffect(() => {
     if (window.location.hash.match(/^#(pull-|map-floor-)\d+$/)) root.current?.scrollIntoView({ block: "start" });
   }, []);
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const reveal = () => {
+      if (window.location.hash.slice(1) !== hash) return;
+      if (hash === "pulls") root.current?.scrollIntoView();
+      if (hash === "enemies" || hash === "unplaced") {
+        const extra = panel.querySelector<HTMLDetailsElement>("[data-unplaced]");
+        if (extra) extra.open = true;
+        (extra ?? panel).scrollIntoView();
+      }
+      if (hash === "bosses" || location.encounter) {
+        const other = panel.querySelector<HTMLDetailsElement>(`[data-other-boss="${location.encounter}"]`);
+        if (other) {
+          const extra = other.closest<HTMLDetailsElement>("[data-unplaced]");
+          if (extra) extra.open = true;
+          other.open = true;
+        }
+        const fight = (other ?? panel).querySelector<HTMLDetailsElement>("[data-fight]");
+        if (fight) fight.open = true;
+        const target = other?.querySelector("summary") ?? panel;
+        target.focus({ preventScroll: true });
+        (other ?? panel).scrollIntoView();
+      }
+    };
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, [hash, location.encounter]);
   const select = (i: number) => navigateDungeon(`#pull-${i + 1}`, stops[i].floor);
   function changeLayer(value: Layer) {
     const link = new URL(window.location.href);
@@ -187,7 +219,7 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
         </div>}
         {credit && <small><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></small>}
       </div>
-      <aside className={styles.panel} data-testid="pull-selected-panel">
+      <aside ref={panelRef} tabIndex={-1} className={styles.panel} data-testid="pull-selected-panel">
         <header className={styles.head}>
           <h3 aria-live="polite">{active ? <>{t.pull} <GuideValue>{index + 1} / {stops.length}</GuideValue></> : floorName(maps[floor - 1], floor - 1)}</h3>
           <button type="button" disabled={previous === undefined} onClick={() => select(previous!)} aria-label={t.prev}><ChevronLeft /></button>
@@ -205,22 +237,27 @@ export function InstanceMaps({ flags, slug, maps, stops, lang, name, credit }: {
           {nearby(active).map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
           <div aria-live="polite">{role !== "all" && <p data-role-advice={role}><strong>{c[role]} · </strong>{roleAdvice(active.units[0].name, role, lang, active)}</p>}</div>
           {active.notes.map(note => <p key={note}>{note}</p>)}
-          {active.units.map(unit => <section key={unit.label}>
-            <h4><DungeonPortrait src={unit.portrait} size={48} shape="circle" />{unit.count > 1 && `${unit.count} × `}{unit.label}
-              <DungeonModel name={unit.name} label={unit.label} lang={lang} portrait={unit.portrait} />
-            </h4>
-            <UnitFacts name={unit.name} lang={lang} />
-            {unit.skills.slice().sort((a,b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role))).map(skill =>
-              <div key={skill.label} className={styles.skill} data-match={skill.roles.includes(role)}>
-                <strong>
-                  {skill.icons.map((icon, i) => <AbilityTip key={i} name={unit.name} ability={skill.ability.split(" · ")[i]} lang={lang} advice={skill.advice} icon={icon} />)}
-                  <span>{skill.label}</span>
-                </strong>
-                <p>{skill.advice}</p>
-              </div>)}
-          </section>)}
-          {active.encounter && <a onClick={() => setExpanded(false)} href={`#encounter-${active.encounter}`}>{t.fight} ↓</a>}
+          {active.units.map((unit, i) => <PullUnit key={unit.name} unit={unit} lang={lang} role={role}
+            fight={i === 0 && active.encounter ? journal[active.encounter - 1] : undefined}
+            plan={i === 0 ? [roleAdvice(unit.name, role, lang, active) ?? "", ...active.notes] : undefined}
+            closeMap={() => setExpanded(false)} />)}
         </div>}
+        {(unplaced.length > 0 || otherBosses.length > 0) && <details className={styles.extra} data-unplaced="">
+          <summary>{extraCopy[lang].title}</summary>
+          <div className={styles.details}>
+            <small>{extraCopy[lang].location}</small>
+            {unplaced.map(unit => <PullUnit key={unit.name} unit={unit} lang={lang} role={role} />)}
+            {otherBosses.map(({ unit, encounter, plan }) => {
+              const tip = roleAdvice(unit.name, role, lang);
+              return <details key={unit.name} className={styles.extra} data-other-boss={encounter}>
+                <summary>{t.boss} · {unit.label}</summary>
+                {tip && <p><strong>{c[role]} · </strong>{tip}</p>}
+                <PullUnit unit={unit} lang={lang} role={role} plan={tip ? [tip] : []} closeMap={() => setExpanded(false)}
+                  fight={{ ...journal[encounter - 1], notes: [...new Set([...plan, ...journal[encounter - 1].notes])] }} />
+              </details>;
+            })}
+          </div>
+        </details>}
       </aside>
     </div>
   </div>;

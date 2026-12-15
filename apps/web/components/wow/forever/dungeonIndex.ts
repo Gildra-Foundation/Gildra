@@ -32,7 +32,7 @@ export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide,
   }
   for (const enemy of guide.trash ?? []) {
     if (!stops.some(stop => stop.units.some(unit => unit.name === enemy.name))) {
-      add(enemy.name, instanceName(enemy.name, "ru"), "enemies");
+      add(enemy.name, instanceName(enemy.name, "ru"), "unplaced");
     }
   }
   guide.bosses.forEach((boss, i) => {
