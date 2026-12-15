@@ -6,7 +6,7 @@ import styles from "./expedition.module.css";
 
 type Title = Record<Lang, string>;
 type Info = {
-  min: number; faction: string | null; copper: number | null;
+  min: number; baseXp?: number; faction: string | null; copper: number | null;
   givers: (Title & {coords: number[] | null})[];
   items: (Title & {qty: number; choice: boolean; id: number})[];
 };
@@ -32,7 +32,8 @@ export function DungeonQuest({ quest, lang }: { quest: Title & {url: string}; la
       </div>;
     })}
     {!!coins.length && <p>{coins.join(" ")}</p>}
-    {!info.items.length && !amount && <p>{c.unknown}</p>}
+    {info.baseXp && <p>{lang === "ru" ? "Базовый опыт" : "Base XP"} · {info.baseXp.toLocaleString(lang)}</p>}
+    {!info.baseXp && !info.items.length && !amount && <p>{c.unknown}</p>}
     <a target="_blank" rel="noreferrer" href={quest.url}>{c.source} ↗</a>
   </details>;
 }

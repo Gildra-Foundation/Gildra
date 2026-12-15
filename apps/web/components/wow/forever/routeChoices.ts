@@ -129,8 +129,8 @@ export const routeChoices: Record<string, { boss: string; ru: string; en: string
   },
   "alcaz-prison": {
     boss: "Overseer Wrex",
-    ru: "Перед спуском проверьте связку ключей. Если её нет, вернитесь к Рексу и соберите добычу. С ключами ведите группу на нижний этаж, не разделяясь у двери.",
-    en: "Check for the keyring before descending. If it is missing, return to loot Wrex. With the keys, take the group downstairs together.",
+    ru: "Если нужен узорчатый ключ от оков, пропустите Дознавателя до победы над Огнерыком и принятия задания в камере. Перед спуском проверьте связку ключей. Если её нет, вернитесь к Рексу и соберите добычу. С ключами ведите группу на нижний этаж, не разделяясь у двери.",
+    en: "For the Ornate Shackle Key, skip the Questioner until you defeat Blazeroar and accept the quest in the cell. Check for the keyring before descending. If it is missing, return to loot Wrex. With the keys, take the group downstairs together.",
   },
   "blackmaw-hold": {
     boss: "Moontouched Wanderer",
