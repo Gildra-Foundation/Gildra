@@ -507,9 +507,41 @@
           "ru": "Подкрепление"
         },
         "action": {
-          "en": "Group up adds",
-          "ru": "Соберите подкрепление"
-        }
+          "en": "Clear the waves with area damage, then return to the boss. Around a minute apart in the sample: Huntress and Archers, Druid and Saplings, Dryad and Archers.",
+          "ru": "Убейте подкрепление массовыми атаками и вернитесь к боссу. В записи волны идут примерно через минуту одна за другой. Сначала охотница с лучниками, затем друид с саженцами и дриада с лучниками."
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Glaive",
+              "ru": "Глефа"
+            },
+            "spell": {
+              "id": 1289449,
+              "cast": 0,
+              "school": "physical"
+            },
+            "action": {
+              "en": "Spread while the Huntress is alive. Her glaive bounces to nearby players.",
+              "ru": "Пока жива охотница, держите дистанцию. Глефа отскакивает к ближайшим игрокам."
+            }
+          },
+          {
+            "name": {
+              "en": "Poison Spear",
+              "ru": "Отравленное копьё"
+            },
+            "spell": {
+              "id": 1294189,
+              "cast": 2,
+              "school": "nature"
+            },
+            "action": {
+              "en": "Stay away from the Dryad’s target. Cleanse the slowing poison so players can move out.",
+              "ru": "Отойдите от цели дриады. Снимите замедляющий яд, чтобы игроки могли выйти из опасной зоны."
+            }
+          }
+        ]
       },
       {
         "at": "40",

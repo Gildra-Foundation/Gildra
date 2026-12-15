@@ -157,3 +157,7 @@ Explosion (1315458) takes five seconds for each individual mushroom.
 thresholds trigger Soul Tether (1270498). Fractured Soul (1269557) hits
 about five seconds after cast start. Omit the disputed damage fraction.
 Soul Vigor (1270187) stacks on spawn, independent of whether the souls arrive.
+
+[Time-Lost Battalion](https://pullplan.net/hyjal-summit/time-lost-battalion.html)
+records the wave order. Glaive (1289449) and Poison Spear (1294189) belong
+to different adds. The approximate first arrival is not a spell timer.
