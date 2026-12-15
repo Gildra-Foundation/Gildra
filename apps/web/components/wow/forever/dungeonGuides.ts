@@ -1048,7 +1048,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Withermaw",
         "mechanics": [
-          {"name": "Maul", "nameRu": "Трепка", "icon": "/images/wow/forever/abilities/trade_engineering.jpg", "response": {"en": "Face the bear away from the party and hold it on cleared ground.", "ru": "Разверните медведя спиной к группе и держите на зачищенном месте."}, "roles": ["tank"]},
+          {"name": "Maul", "nameRu": "Трепка", "icon": "/images/wow/forever/abilities/trade_engineering.jpg", "response": {"en": "Watch the upper right of the grotto map for the bear. Clear a retreat lane, wait for the patrol to separate, then pull back and face it away from the party.", "ru": "Проверьте верхнюю правую часть карты грота. Зачистите путь отхода, дождитесь, пока медведь отойдёт от других врагов, отведите его назад и разверните спиной к группе."}, "roles": ["tank"]},
           {"name": "Writhing Mass", "nameRu": "Корчащаяся масса", "icon": "/images/wow/forever/abilities/achievement_halloween_worms_01.jpg", "response": {"en": "Pick up the maggots next to the boss and cleave them down as they emerge.", "ru": "Собирайте личинок под боссом и убивайте их уроном по площади сразу после появления."}, "roles": ["tank", "dps"]},
           {"name": "Intimidating Roar", "nameRu": "Устрашающий рев", "icon": "/images/wow/forever/abilities/ability_golemthunderclap.jpg", "response": {"en": "Clear patrols first. Use fear prevention before the roar so nobody runs into the next pack.", "ru": "Сначала уберите патрули. Перед рёвом защитите группу от страха, чтобы никто не вбежал в соседний пак."}, "roles": ["tank", "healer"]}
         ]
@@ -1056,7 +1056,7 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Impaan the Imprisoner",
         "mechanics": [
-          {"name": "Imps!!", "nameRu": "Бесы!", "icon": "/images/wow/forever/abilities/inv_imp3_purple.jpg", "response": {"en": "Kill the three imps immediately to remove the boss’s protection.", "ru": "Сразу убейте трёх бесов, чтобы снять защиту босса."}},
+          {"name": "Imps!!", "nameRu": "Бесы!", "icon": "/images/wow/forever/abilities/inv_imp3_purple.jpg", "response": {"en": "Scout west of the route marker if the patrol is out of sight. Pull back to cleared ground. Use the four-second summon to mark the first imp. Kill all three one at a time to break the shield, healing between explosions.", "ru": "Если патруля не видно, проверьте участок западнее метки. Отведите босса на зачищенную площадку. За четыре секунды призыва отметьте первого беса. Чтобы снять щит, убейте всех трёх по очереди, восстанавливая здоровье между взрывами."}},
           {"name": "Improved Shadowbolt", "nameRu": "Бесящая стрела Тьмы", "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}}
         ]
       },
@@ -1088,11 +1088,11 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       {
         "name": "Blackmaw Behemoth",
         "mechanics": [
-          {"name": "Improvised Weapon", "nameRu": "Самодельное оружие", "icon": "/images/wow/forever/abilities/inv_pet_diseasedbearcub.jpg", "response": {"en": "Focus Clawbert first. Use a defensive when the boss picks him up.", "ru": "Первым убейте Клоберта. Включите защиту, когда босс поднимет его."}},
-          {"name": "Best Served Cold", "nameRu": "Холодная месть", "icon": "/images/wow/forever/abilities/spell_nature_lightningbolt.jpg", "response": {"en": "When Clawbert falls, use the eight-second transition to spread out. Assign an interrupt for Lightning Bolt.", "ru": "После гибели Клоберта за 8 секунд перехода разойдитесь и назначьте игрока для прерывания молнии."}, "roles": ["tank", "dps"]},
-          {"name": "Lightning Bolt", "nameRu": "Молния", "icon": "/images/wow/forever/abilities/spell_nature_lightning.jpg", "response": {"en": "Interrupt the cast to reduce tank damage.", "ru": "Прерывайте каст, чтобы снизить урон по танку."}},
+          {"name": "Improvised Weapon", "nameRu": "Самодельное оружие", "icon": "/images/wow/forever/abilities/inv_pet_diseasedbearcub.jpg", "response": {"en": "Mark Clawbert and focus him first. Restore brings the behemoth back to full health, so splitting damage wastes time. The tank should use a defensive when the boss picks him up.", "ru": "Отметьте Клоберта и всей группой бейте его первым. «Восстановление» полностью исцеляет босса, поэтому делить урон невыгодно. Когда босс поднимет Клоберта, танку стоит применить защиту."}},
+          {"name": "Best Served Cold", "nameRu": "Холодная месть", "icon": "/images/wow/forever/abilities/spell_nature_lightningbolt.jpg", "response": {"en": "When Clawbert reaches 1 health, the boss starts an eight-second cast and heals to full. Use the transition to spread out, heal the group and assign the next interrupt to Thunder Roar.", "ru": "Когда у Клоберта останется 1 ед. здоровья, босс начнёт восьмисекундное заклинание и полностью исцелится. За это время разойдитесь, подлечите группу и назначьте игрока, который прервёт громовой рёв."}, "roles": ["tank", "dps"]},
+          {"name": "Lightning Bolt", "nameRu": "Молния", "icon": "/images/wow/forever/abilities/spell_nature_lightning.jpg", "response": {"en": "Interrupt Clawbert’s Lightning Bolt while he is active. Restore cannot be interrupted. Keep attacking Clawbert throughout the heal.", "ru": "Пока Клоберт в бою, прерывайте его «Молнию». «Восстановление» прервать нельзя. Продолжайте бить Клоберта во время лечения."}},
           {"name": "Bestial Roar", "icon": "/images/wow/forever/abilities/ability_druid_demoralizingroar.jpg", "response": {"en": "Interrupt to prevent the damage penalty.", "ru": "Прерывайте рык, чтобы группа не потеряла урон."}},
-          {"name": "Thunder Roar", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "After Clawbert dies, save an interrupt for the group stun.", "ru": "После гибели Клоберта оставьте прерывание на массовое оглушение."}},
+          {"name": "Thunder Roar", "icon": "/images/wow/forever/abilities/spell_nature_thunderclap.jpg", "response": {"en": "Once Clawbert is gone, interrupt Thunder Roar to prevent the group stun.", "ru": "Когда Клоберт исчезнет, прерывайте громовой рёв, чтобы избежать оглушения всей группы."}},
           {"name": "Whirlwind", "icon": "/images/wow/forever/abilities/ability_whirlwind.jpg", "response": {"en": "Move out of melee range during the spin.", "ru": "Отойдите от босса на время вращения."}}
         ]
       },
