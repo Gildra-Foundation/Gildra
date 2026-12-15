@@ -572,5 +572,17 @@
       "trials": 9,
       "source": "ForeverDB Collector"
     }
+  },
+  "blackmaw-hold": {
+    "Trash mobs/287036": {
+      "npc": 255347,
+      "seen": 1,
+      "trials": 10,
+      "source": "Forever Scout",
+      "member": {
+        "en": "Legashi Slayer only. The overall trash drop rate is unknown.",
+        "ru": "Только душегуб из племени Легаши. Общий шанс с рядовых врагов неизвестен."
+      }
+    }
   }
 }
