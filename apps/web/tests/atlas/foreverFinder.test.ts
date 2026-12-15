@@ -145,3 +145,12 @@ test("Forever quest payouts keep exact copper amounts including partial silver",
   assert.equal(questFacts["a-wee-bit-o-necromancy"].copper, 23144);
   assert.equal(questFacts["panic-at-the-digsite"].copper, 9000);
 });
+
+test("quest faction and class restrictions can apply together", () => {
+  const quests = Object.values(questFacts);
+  assert.equal(quests.filter(q => q.faction === "alliance").length, 36);
+  assert.equal(quests.filter(q => q.faction === "horde").length, 28);
+  assert.equal(questFacts["the-test-of-righteousness-1654"].faction, "alliance");
+  assert.equal(questFacts["panic-at-the-digsite"].faction, "alliance");
+  assert.equal(questFacts["a-wee-bit-o-necromancy"].faction, null);
+});
