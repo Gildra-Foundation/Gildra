@@ -1,3 +1,4 @@
+import { SpellCategory } from "../SpellCategory";
 import { GuideValue } from "../shared/GuideValue";
 import { useEffect, useRef } from "react";
 import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
@@ -37,7 +38,10 @@ export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
     <ol>{block.events.map((event, i) => <li id={`ability-${i + 1}`} aria-current={target === `ability-${i + 1}` ? "location" : undefined} key={i}>
       <strong>{event.at}</strong>
       <span>{event.name[lang]}{lang === "ru" && <small lang="en">{event.name.en}</small>}
-        {"spell" in event && event.spell && <SpellFacts spell={event.spell} lang={lang} />}
+        {"spell" in event && event.spell && <>
+          <SpellFacts spell={event.spell} lang={lang} />
+          <SpellCategory id={event.spell.id} lang={lang} />
+        </>}
         <span>{event.action[lang]}</span>
       </span>
     </li>)}</ol>

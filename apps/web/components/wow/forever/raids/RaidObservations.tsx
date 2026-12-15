@@ -1,3 +1,4 @@
+import { SpellCategory } from "../SpellCategory";
 import { RaidSightings } from "./RaidSightings";
 import { GuideValue } from "../shared/GuideValue";
 import { useEffect, useRef } from "react";
@@ -50,6 +51,7 @@ export function RaidObservations({ slug, lang, hash }: { slug: RaidId; lang: Lan
       {!row.casts.length && <p>{c.empty}</p>}
       {row.casts.map(cast => <div key={cast.id} id={`npc-${row.id}-spell-${cast.id}`}>
         {cast.name[lang]} <small>#{cast.id}</small>
+        <SpellCategory id={cast.id} lang={lang} />
         <span><GuideValue>{c.starts} {cast.starts}</GuideValue> · <GuideValue>{c.successes} {cast.successes}</GuideValue></span>
       </div>)}
     </details>)}
