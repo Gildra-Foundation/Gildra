@@ -1,3 +1,4 @@
+import { RaidSightings } from "./RaidSightings";
 import { GuideValue } from "../shared/GuideValue";
 import { useEffect, useRef } from "react";
 import type { Lang } from "@/lib/i18n-paths";
@@ -45,6 +46,7 @@ export function RaidObservations({ slug, lang, hash }: { slug: RaidId; lang: Lan
         {c.level} {level} · {c.hp} {format.format(health)}
         {melee && <span>{c.melee} <GuideValue>{format.format(melee.low)}–{format.format(melee.high)}</GuideValue> · {c.hits} {melee.hits}</span>}
       </p>)}
+      <RaidSightings slug={slug} lang={lang} name={row.name[lang]} positions={row.positions} />
       {!row.casts.length && <p>{c.empty}</p>}
       {row.casts.map(cast => <div key={cast.id} id={`npc-${row.id}-spell-${cast.id}`}>
         {cast.name[lang]} <small>#{cast.id}</small>

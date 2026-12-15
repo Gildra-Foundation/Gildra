@@ -18,3 +18,20 @@
 .log span { display: block; }
 .log span, .log p, .log small { font-size: var(--atlas-text-meta); color: var(--atlas-text-muted); }
 .log :target { background: var(--atlas-accent-wash); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height)); }
+
+.actor { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  width: 10px;
+  aspect-ratio: 1;
+  background: var(--atlas-accent-strong);
+  border: 2px solid var(--atlas-bg);
+  border-radius: 50%;
+}
+.dot[data-selected=true] {
+  z-index: 1;
+  background: var(--metal);
+  box-shadow: 0 0 0 2px var(--metal), 0 0 0 4px var(--atlas-bg);
+}
