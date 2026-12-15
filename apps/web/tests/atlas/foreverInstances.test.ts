@@ -50,3 +50,15 @@ test("raid observations stay on the measured floors without implying a route", (
   assert.deepEqual(combatRecords.find(row => row.id === 10184)?.positions, [[67.67, 42.1], [67.99, 38.05]]);
   assert.deepEqual(combatRecords.find(row => row.id === 259867)?.positions, [[45.85, 51]]);
 });
+
+test("later raid hotfixes retain the December 10 notes and mark changed Anara timings", async () => {
+  const { latestChanges, notes, anaraTiming } = await import("../../components/wow/forever/raids/raidChangesCopy.ts");
+  for (const lang of ["en", "ru"] as const) {
+    for (const name of ["Anara Chillwind", "Well of Sorrow", "hyjal-summit"]) {
+      assert.ok(notes[name][lang]);
+      assert.ok(latestChanges[name].note[lang]);
+      assert.ok(latestChanges[name].date[lang].includes(name === "Anara Chillwind" ? "11" : "14"));
+    }
+    assert.match(anaraTiming[lang], lang === "en" ? /five players/ : /пять игроков/);
+  }
+});

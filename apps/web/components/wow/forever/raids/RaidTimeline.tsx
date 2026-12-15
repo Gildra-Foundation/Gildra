@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
 import type { Lang } from "@/lib/i18n-paths";
 import timeline from "./timeline.json";
+import { anaraTiming } from "./raidChangesCopy";
 import { timelineCopy } from "./timelineCopy";
 import s from "./raid.module.css";
 
@@ -34,7 +35,7 @@ export function RaidTimeline({ boss, lang }: { boss: string; lang: Lang }) {
   const c = timelineCopy[lang];
   return <details ref={ref} className={s.events}>
     <summary>{c.title} · {block.events.length}</summary>
-    <p>{c[block.base as Exclude<keyof typeof c, "damage">]}. {c.caution}</p>
+    <p>{c[block.base as Exclude<keyof typeof c, "damage">]}. {boss === "Anara Chillwind" ? anaraTiming[lang] : c.caution}</p>
     <ol>{block.events.map((event, i) => <li id={`ability-${i + 1}`} aria-current={target === `ability-${i + 1}` ? "location" : undefined} key={i}>
       <strong>{event.at}</strong>
       <span>{event.name[lang]}{lang === "ru" && <small lang="en">{event.name.en}</small>}
