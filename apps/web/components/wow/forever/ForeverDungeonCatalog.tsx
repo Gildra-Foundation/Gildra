@@ -1,7 +1,6 @@
 "use client";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { dungeonAccess } from "./dungeonAccess";
-import { GuideValue } from "./shared/GuideValue";
 import world from "./dungeonWorld.json";
 import { useState } from "react";
 import { RaidGearFields } from "./raids/RaidGearFields";

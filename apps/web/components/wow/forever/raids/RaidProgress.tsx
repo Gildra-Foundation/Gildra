@@ -1,13 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Star, Check } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { p, type Lang } from "@/lib/i18n-paths";
+import type { RaidId } from "./raidInfo";
+import type { Lang } from "@/lib/i18n-paths";
 import { useDungeonStars } from "../../shared/dungeons/useDungeonSave";
 import { raidEncounters } from "../instanceData";
-import { raidPath, type RaidId } from "./raidInfo";
-import { stops } from "./interiors";
 import { tactics } from "./tactics";
 import { nextReset, regions, type Region } from "./resets";
 import { changeWeek, readWeeks, type Week } from "./raidProgress";
@@ -20,7 +18,7 @@ function read(key: string) {
   catch { return memory.get(key) ?? null; }
 }
 
-export function RaidProgress({ slug, lang, boss }: { slug: RaidId; lang: Lang; boss?: string }) {
+export function RaidProgress({ slug, lang, boss }: { slug: RaidId; lang: Lang; boss: string }) {
   const [stars, toggle] = useDungeonStars("forever:raids");
   const [book, set] = useState<{region: Region; reset: number; weeks: Week[]; key: string}>();
   const [temporary, warn] = useState(false);
@@ -50,11 +48,10 @@ export function RaidProgress({ slug, lang, boss }: { slug: RaidId; lang: Lang; b
   }, [roster, slug]);
   const kills = book?.weeks.find(w => w.reset === book.reset)?.kills ?? [];
   const previous = book?.weeks.filter(w => w.reset < book.reset) ?? [];
-  const done = !!boss && kills.includes(boss);
+  const done = kills.includes(boss);
   const favorite = stars.includes(slug);
-  const next = stops[slug].find(([i]) => !kills.includes(roster[i]));
   function mark() {
-    if (!book || !boss || !roster.includes(boss)) return;
+    if (!book || !roster.includes(boss)) return;
     const updated = changeWeek(readWeeks(read(book.key), roster), book.region, Date.now(), boss);
     const raw = JSON.stringify(updated);
     try { localStorage.setItem(book.key, raw); memory.delete(book.key); warn(false); }
@@ -65,13 +62,10 @@ export function RaidProgress({ slug, lang, boss }: { slug: RaidId; lang: Lang; b
     <strong>{c.title} · {book?.region} · {kills.length}/{roster.length}</strong>
     <progress max={roster.length} value={kills.length} aria-label={c.title} />
     <div>
-      {boss && <AtlasButton size="sm" disabled={!book} icon={<Check />} aria-pressed={done} onClick={mark}>{done ? c.done : c.add}</AtlasButton>}
+      <AtlasButton size="sm" disabled={!book} icon={<Check />} aria-pressed={done} onClick={mark}>{done ? c.done : c.add}</AtlasButton>
       <AtlasButton size="sm" icon={<Star fill={favorite ? "currentColor" : "none"} />} aria-pressed={favorite} onClick={() => toggle(slug)}>{favorite ? c.saved : c.favorite}</AtlasButton>
     </div>
     {temporary && <small role="status">{c.memory}</small>}
-    {next && !boss && <Link prefetch={false} href={p(lang, raidPath(slug)) + "?boss=" + (next[0] + 1) + "#bosses"}>
-      {c.next} · {lang === "ru" ? tactics[roster[next[0]]].ru : roster[next[0]]} →
-    </Link>}
     <details>
       <summary>{c.history}</summary>
       <small>{c.local}</small>
