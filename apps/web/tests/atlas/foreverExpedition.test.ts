@@ -222,7 +222,7 @@ test("collector observations resolve to unique loot rows and stay scoped to the 
   assert.ok(hammer);
   assert.equal(lootFrequency(hammer, "en"), "1 / 9");
   assert.equal(lootFrequency(hammer, "ru"), "1 / 9");
-  assert.match(hammer.href, /foreverfraddons.*cfb0d81/);
+  assert.match(hammer.href, /foreverfraddons.*0599753/);
   assert.equal(collectorSample("wailing-caverns", "Lady Anacondra", 3198), undefined);
   for (const id of [11921, 11925, 280013]) {
     const row = id === 280013 ? collectorSample("shapers-terrace", "Izha'Rel and Tor'Rel", id)

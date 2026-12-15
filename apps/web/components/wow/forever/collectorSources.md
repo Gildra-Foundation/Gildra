@@ -72,3 +72,18 @@ The same export records Defias Strip Miner (4416, item 3184), Aku'mai Snapjaw
 Never combine these sightings with another feed's denominator or interpret the
 unknown percentage as zero. Verog (3395) and Tunnel Rat Digger (1175) lack a
 matching instance record in the reviewed archives, so omit their counts.
+
+## Group loot and recording checks, 15 December 2026
+
+[ForeverDB Collector snapshot](https://github.com/foreverfraddons/forever-db/tree/05997533d604b07bdc8754808c06a72e9ae445aa/combed)
+has 40 combed files. Rechecking all 40 preserved the five older observations.
+Count each file once and omit the weekly buckets and incoming copies.
+
+[EG Link](https://github.com/JIVESCORP/eg-link-output-wowf/tree/cc1a3c7a35079b9d1b5e4fdbbd742d7fbaad036a/data/wowf)
+by Efficient Games, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+For groupBuild rows use loot.json for that specific build, keyed by
+sources["npc:<ID>|group"]. Report the item's drops over windows, without
+an estimated percentage. An opened window does not represent every kill.
+Keep other builds and other NPCs separate. Names use the Forever client and
+the existing localization glossary. Only accept NPCs on the same dungeon
+map in the [spawn archive](https://assets.foreverdungeons.com/fc88df8ff5ac8f89ac3d7e29/catalog.json).
