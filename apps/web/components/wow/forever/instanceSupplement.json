@@ -323,7 +323,20 @@
         "level": 12,
         "itemLevel": 17,
         "slot": 8,
-        "boss": "",
+        "boss": "Searing Blade Warlock",
+        "url": "https://foreverdb.net/item/14722"
+      },
+      {
+        "id": 14722,
+        "name": {
+          "en": "War Paint Anklewraps",
+          "ru": "War Paint Anklewraps"
+        },
+        "icon": "/images/wow/forever/icons/132540.webp",
+        "level": 12,
+        "itemLevel": 17,
+        "slot": 8,
+        "boss": "Ragefire Trogg",
         "url": "https://foreverdb.net/item/14722"
       },
       {
@@ -16122,7 +16135,7 @@
         "level": 12,
         "itemLevel": 17,
         "slot": 9,
-        "boss": "",
+        "boss": "Dark Iron Looter",
         "url": "https://foreverdb.net/item/3205"
       },
       {
@@ -17827,7 +17840,7 @@
         "level": 22,
         "itemLevel": 27,
         "slot": 8,
-        "boss": "",
+        "boss": "Arcane Manaling",
         "url": "https://foreverdb.net/item/3045"
       },
       {
@@ -17853,7 +17866,7 @@
         "level": 23,
         "itemLevel": 28,
         "slot": 16,
-        "boss": "",
+        "boss": "Seeking Remnant",
         "url": "https://foreverdb.net/item/4711"
       },
       {
@@ -17905,7 +17918,7 @@
         "level": 27,
         "itemLevel": 32,
         "slot": 7,
-        "boss": "",
+        "boss": "Seeking Remnant",
         "url": "https://foreverdb.net/item/9841"
       },
       {
@@ -17918,7 +17931,7 @@
         "level": 27,
         "itemLevel": 32,
         "slot": 23,
-        "boss": "",
+        "boss": "Fallen Mage",
         "url": "https://foreverdb.net/item/15934"
       },
       {

@@ -653,3 +653,13 @@ test("Terrace timings omit speculative casts, repeat intervals and the absent ra
   }
   assert.equal(casts.Cinder.events[0].interval, 25.5);
 });
+
+test("formerly unnamed Forever drops keep dungeon-specific sources in the index and guide", () => {
+  const sources = (slug: keyof typeof equipment, id: number) => equipment[slug].filter(row => row.id === id).map(row => row.boss);
+  assert.deepEqual(sources("ragefire-chasm", 14722), ["Searing Blade Warlock", "Ragefire Trogg"]);
+  assert.deepEqual(sources("hall-of-thanes", 3205), ["Dark Iron Looter"]);
+  for (const id of [4711, 9841]) assert.deepEqual(sources("city-of-dalaran", id), ["Seeking Remnant"]);
+  assert.deepEqual(sources("city-of-dalaran", 3045), ["Arcane Manaling"]);
+  assert.deepEqual(sources("city-of-dalaran", 15934), ["Fallen Mage"]);
+  assert.deepEqual(sources("shadowfang-keep", 14171), [""]);
+});
