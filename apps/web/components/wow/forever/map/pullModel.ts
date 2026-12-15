@@ -1,3 +1,4 @@
+import { extraCopy } from "./extraCopy";
 import type { Lang } from "@/lib/i18n-paths";
 import { dungeonPulls, extraSkills, scarabWarning } from "./pullNotes";
 import type { DungeonGuide } from "../dungeonGuides";
@@ -104,8 +105,12 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
       // Scarabs are neutral, so they are not a separate pull.
       units[0].skills.push({ ability: scarabWarning[lang].label, icons: [unitImage("Scarab")], ...scarabWarning[lang], roles: [] });
     }
-    stops.push({ ...point, kind: "boss", units,
-      notes: tip && boss.name !== "Theka the Martyr" ? [tip[lang]] : (boss.preparation ?? []).map(p => p[lang]) });
+    const plan = tip && boss.name !== "Theka the Martyr" ? [tip[lang]] : (boss.preparation ?? []).map(p => p[lang]);
+    if (boss.name === "Interrogator Vishas") {
+      const escort = notes.find(n => n.enemies.includes("Scarlet Scryer"));
+      if (escort) plan.push(extraCopy[lang].escort + " · " + escort.enemies.map(name => instanceName(name, lang)).join(" / ") + ". " + escort[lang]);
+    }
+    stops.push({ ...point, kind: "boss", units, notes: plan });
   }
 
   // Insert Classic references along the drawn path without reordering the guide's bosses.
@@ -141,5 +146,13 @@ export function pullModel(slug: string, guide: Guide, lang: Lang) {
     const path = pathsByLead?.[key];
     if (path) stop.patrol = path.points;
   }
-  return { maps, stops, credit: "credit" in route ? route.credit : undefined };
+  // Keep unlocated enemies searchable without inventing a marker or changing saved pull numbers.
+  const mapped = new Set(stops.flatMap(stop => stop.units.map(u => u.name)));
+  const unplaced = (guide.trash ?? []).filter(e => !mapped.has(e.name)).map(e => unit(e.name));
+  const otherBosses = guide.bosses.flatMap((boss, i) => {
+    if (stops.some(stop => stop.encounter === i + 1)) return [];
+    const plan = notes.filter(n => n.enemies.includes(boss.name)).map(n => n[lang]);
+    return [{ unit: unit(boss.name), encounter: i + 1, plan }];
+  });
+  return { maps, stops, unplaced, otherBosses, credit: "credit" in route ? route.credit : undefined };
 }

@@ -19,7 +19,17 @@ for (const slug of Object.keys(routes)) {
     assert.ok(guide.bosses.some(b => b.name === choice.boss));
     for (const locale of ["ru", "en"] as const) {
       assert.ok(choice[locale].trim().length);
-      const { maps, stops } = pullModel(slug, guide, locale);
+      const { maps, stops, unplaced, otherBosses } = pullModel(slug, guide, locale);
+      const mapped = stops.flatMap(stop => stop.units);
+      const encounters = [...stops.flatMap(s => s.encounter ? [s.encounter] : []), ...otherBosses.map(b => b.encounter)];
+      assert.deepEqual(encounters.sort((a, b) => a - b), guide.bosses.map((_, i) => i + 1));
+      for (const enemy of guide.trash ?? []) {
+        const matches = [...mapped, ...unplaced].filter(unit => unit.name === enemy.name);
+        assert.ok(matches.some(unit => unit.skills.some(skill => skill.advice === enemy.response[locale])));
+      }
+      assert.ok(unplaced.every(unit => !mapped.some(mappedUnit => mappedUnit.name === unit.name)));
+      if (slug === "the-stockade") assert.deepEqual(otherBosses.filter(n => n.plan.length).map(n => n.unit.name), ["Targorr the Dread", "Dextren Ward"]);
+      if (slug === "scarlet-monastery") assert.ok(stops.find(s => s.units[0].name === "Interrogator Vishas")?.notes.some(note => note.includes(" / ")));
       assert.ok(stops.some(s => s.kind === "boss"));
       assert.ok(stops.some(s => s.kind !== "boss" || s.units.length > 1 || s.notes.length));
       for (const stop of stops) {
