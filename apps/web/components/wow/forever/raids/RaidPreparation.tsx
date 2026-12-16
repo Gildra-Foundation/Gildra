@@ -9,7 +9,9 @@ import { accessCopy } from "./accessCopy";
 import { foreverRaids } from "../instanceData";
 import { playerCount, bossCount } from "../instanceCopy";
 import Link from "next/link";
-import { LockKeyhole } from "lucide-react";
+import { useState } from "react";
+import { instanceArt } from "../instanceArt";
+import { ChevronDown, Columns2, LockKeyhole, Map, Route, ShieldCheck, Skull } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverPanel } from "../shared/ForeverPanel";
@@ -23,6 +25,7 @@ import s from "./catalog.module.css";
 type Guide = { title: string; id: RaidId; encounters: { name: string; href: string; icon?: string }[] };
 
 export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang }) {
+  const [tool, setTool] = useState<"overview" | "compare" | null>(null);
   const params = useGuideQuery();
   const index = Math.max(0, guides.findIndex(g => g.id === params.get("raid")));
   const select = (i: number) => updateGuide({ raid: guides[i].id });
@@ -37,9 +40,18 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
   const [where, before] = approach[id][lang];
   const order = stops[id].map(([i]) => i);
   const list = [...order, ...encounters.map((_, i) => i).filter(i => !order.includes(i))];
-  return <ForeverPanel>
-    <details className={s.compare}>
-      <summary>{c.overview}</summary>
+  return <ForeverPanel className={s.harbor}>
+    <div className={s.utilities}>
+      {(["overview", "compare"] as const).map(key =>
+        <AtlasButton key={key} aria-expanded={tool === key} aria-controls={"raid-" + key}
+          icon={key === "overview" ? <Map aria-hidden /> : <Columns2 aria-hidden />}
+          iconAfter={<ChevronDown aria-hidden />}
+          onClick={() => setTool(tool === key ? null : key)}>
+          {key === "overview" ? c.overview : a.compare}
+        </AtlasButton>
+      )}
+    </div>
+    <div id="raid-overview" hidden={tool !== "overview"} className={s.compare}>
       <div>{regions.map(map => {
         const markers = guides.map((guide, i) => ({ ...guide, ...approach[guide.id], i })).filter(g => g.map === map);
         return <figure className={s.region} key={map}>
@@ -56,9 +68,8 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
           {markers[0].id !== "onyxias-lair" && <small>{raidCopy[lang].approximate}</small>}
         </figure>;
       })}</div>
-    </details>
-    <details className={s.compare}>
-      <summary>{a.compare}</summary>
+    </div>
+    <div id="raid-compare" hidden={tool !== "compare"} className={s.compare}>
       <div>{guides.map((guide, i) => {
         const raid = foreverRaids.find(row => row.id === guide.id)!;
         return <section key={guide.id}>
@@ -69,20 +80,26 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
           <AtlasButton size="sm" onClick={() => visit(i)}>{a.selected}</AtlasButton>
         </section>;
       })}</div>
-    </details>
-    <div id="raid-selection" role="group" aria-label={c.choose} className={s.choices}>
-      {guides.map((guide, i) => <AtlasButton key={guide.id} aria-pressed={i === index} onClick={() => select(i)}>{guide.title}</AtlasButton>)}
+    </div>
+    <div id="raid-selection" role="group" aria-label={c.choose} className={s.destinations}>
+      {guides.map((guide, i) => {
+        const art = instanceArt(guide.id);
+        return <AtlasButton key={guide.id} aria-pressed={i === index} onClick={() => select(i)}
+          style={art ? { backgroundImage: `linear-gradient(90deg, var(--atlas-dungeon-entrance-base), var(--atlas-dungeon-model-toolbar) 44%, transparent), url("${art.src}")` } : undefined}>
+          {guide.title}
+        </AtlasButton>;
+      })}
     </div>
     <div key={id} className={s.prepare}>
       <RaidMap slug={id} lang={lang} />
       <div>
-        <h3>{raidCopy[lang].entrance}</h3>
+        <h3><Route aria-hidden />{raidCopy[lang].entrance}</h3>
         <p>{where}</p>
-        <h3>{raidCopy[lang].prepare}</h3>
+        <h3><ShieldCheck aria-hidden />{raidCopy[lang].prepare}</h3>
         <p>{before}</p>
         <RaidComposition slug={id} lang={lang} />
         <RaidAccess slug={id} lang={lang} />
-        <h3>{raidCopy[lang].bosses}</h3>
+        <h3><Skull aria-hidden />{raidCopy[lang].bosses}</h3>
         <div className={s.portraits}>
           {list.map(i => {
             const boss = encounters[i];
