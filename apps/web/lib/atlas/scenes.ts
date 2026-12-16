@@ -31,8 +31,8 @@ export const atlasScenes = {
   forever: { art: `${L}/forever-old-road-20261111.webp`, position: "70% 38%", og: [0.7, 0.38] },
   foreverCrafts: { art: `${L}/forever-crafthall-20261111.webp`, position: "70% 40%", og: [0.7, 0.4] },
   // Forever pages each stand in a place of their own (components/wow/forever/shared/foreverScenes.ts).
-  foreverDungeons: { art: `${L}/dungeon.webp`, position: "center 45%", horizon: "rgba(190, 140, 70, .16)", og: [0.5, 0.45] },
-  foreverRaids: { art: `${L}/tier.webp`, position: "70% 40%", horizon: "rgba(200, 120, 60, .16)", og: [0.6, 0.45] },
+  foreverDungeons: { art: "/images/wow/forever/scenes/dwarven-gate.webp", position: "79% 10%", horizon: "rgba(60, 115, 160, .16)", og: [0.77, 0.32] },
+  foreverRaids: { art: "/images/wow/forever/raids/teldrassil-harbor.webp", position: "66% 80%", horizon: "rgba(120, 110, 200, .12)", og: [0.65, 0.3] },
   foreverClasses: { art: `${L}/talents-wow.webp`, position: "70% 40%", horizon: "rgba(220, 150, 90, .16)", og: [0.6, 0.45] },
   foreverLibrary: { art: `${L}/archive.webp`, position: "70% 40%", horizon: "rgba(110, 170, 120, .16)", og: [0.6, 0.45] },
   talents: { art: `${L}/talents-hall-20261106.webp`, position: "70% 40%", og: [0.7, 0.4] },

@@ -247,8 +247,8 @@
     },
     {
       "floor": 2,
-      "x": 84.27,
-      "y": 64.28,
+      "x": 82.85,
+      "y": 69.1,
       "enemies": [
         "Druid of the Fang"
       ]
@@ -431,24 +431,24 @@
   "gnomeregan": [
     {
       "floor": 2,
-      "x": 62.95,
-      "y": 47.64,
+      "x": 45.05,
+      "y": 69.86,
       "enemies": [
         "Mobile Alert System"
       ]
     },
     {
       "floor": 3,
-      "x": 39.55,
-      "y": 87.5,
+      "x": 45.34,
+      "y": 88.87,
       "enemies": [
         "Mobile Alert System"
       ]
     },
     {
-      "floor": 3,
-      "x": 26.39,
-      "y": 44.34,
+      "floor": 4,
+      "x": 47.89,
+      "y": 54.9,
       "enemies": [
         "Mobile Alert System"
       ]
@@ -825,7 +825,7 @@
       ]
     },
     {
-      "floor": 3,
+      "floor": 4,
       "x": 55.23,
       "y": 71.39,
       "enemies": [
@@ -833,9 +833,9 @@
       ]
     },
     {
-      "floor": 3,
-      "x": 48.67,
-      "y": 67.43,
+      "floor": 4,
+      "x": 52.23,
+      "y": 64.61,
       "enemies": [
         "Firebrand Invoker"
       ]
@@ -850,26 +850,26 @@
     },
     {
       "floor": 5,
-      "x": 36.91,
-      "y": 59.55,
+      "x": 39.4,
+      "y": 61,
       "enemies": [
-        "Spirestone Mystic"
+        "Bloodaxe Veteran"
       ]
     },
     {
       "floor": 6,
-      "x": 48.79,
-      "y": 58.66,
+      "x": 49.4,
+      "y": 61.13,
       "enemies": [
-        "Firebrand Invoker"
+        "Bloodaxe Veteran"
       ]
     }
   ],
   "dire-maul": [
     {
       "floor": 2,
-      "x": 49.3,
-      "y": 74.46,
+      "x": 48.55,
+      "y": 79.37,
       "enemies": [
         "Warpwood Tangler"
       ]

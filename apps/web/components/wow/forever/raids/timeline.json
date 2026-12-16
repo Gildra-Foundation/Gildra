@@ -1,0 +1,1488 @@
+{
+  "Chillhowl": {
+    "base": "squall",
+    "href": "https://pullplan.net/barrow-deeps/chillhowl.html",
+    "events": [
+      {
+        "at": "0",
+        "name": {
+          "en": "Frigid Squall",
+          "ru": "Ледяной шквал"
+        },
+        "action": {
+          "en": "Run out against the pull",
+          "ru": "Бегите от босса против притяжения"
+        },
+        "spell": {
+          "id": 1302882,
+          "cast": 10,
+          "channel": true
+        }
+      },
+      {
+        "at": "11",
+        "name": {
+          "en": "Furious Smash",
+          "ru": "Яростный удар"
+        },
+        "action": {
+          "en": "Clear the inner 20 yd",
+          "ru": "Выйдите за радиус 20 м"
+        },
+        "spell": {
+          "id": 1304936,
+          "cast": 1,
+          "school": "frost"
+        }
+      },
+      {
+        "at": "13",
+        "name": {
+          "en": "Stalagmite",
+          "ru": "Сталагмит"
+        },
+        "action": {
+          "en": "Spread 5 yd",
+          "ru": "Держите дистанцию 5 м"
+        },
+        "spell": {
+          "id": 1302987,
+          "cast": 0,
+          "school": "frost"
+        }
+      },
+      {
+        "at": "18",
+        "name": {
+          "en": "Snowlder Toss",
+          "ru": "Снежная глыба"
+        },
+        "action": {
+          "en": "Watch the targeted player",
+          "ru": "Следите за выбранной целью"
+        },
+        "spell": {
+          "id": 1302770,
+          "cast": 1.5,
+          "school": "frost"
+        }
+      }
+    ]
+  },
+  "Elder Tangleclaw": {
+    "base": "pull",
+    "href": "https://pullplan.net/barrow-deeps/elder-tangleclaw.html",
+    "events": [
+      {
+        "at": "8",
+        "name": {
+          "en": "Chain Lightning",
+          "ru": "Цепная молния"
+        },
+        "action": {
+          "en": "Keep gaps between players",
+          "ru": "Разойдитесь цепочкой с интервалами"
+        },
+        "spell": {
+          "id": 1302131,
+          "cast": 3,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "13–15",
+        "name": {
+          "en": "Summon Totem",
+          "ru": "Призыв тотемов"
+        },
+        "action": {
+          "en": "Switch off the boss",
+          "ru": "Переключитесь с босса на тотемы"
+        },
+        "spell": {
+          "id": 1298801,
+          "cast": 0
+        }
+      },
+      {
+        "at": "58",
+        "name": {
+          "en": "Summon Totem",
+          "ru": "Призыв тотемов"
+        },
+        "action": {
+          "en": "Regroup for the next pair",
+          "ru": "Снова переключитесь на пару тотемов"
+        },
+        "spell": {
+          "id": 1298801,
+          "cast": 0
+        }
+      },
+      {
+        "at": "30%",
+        "name": {
+          "en": "Totemic Resurgence",
+          "ru": "Возрождение тотемов"
+        },
+        "action": {
+          "en": "Watch the totems again",
+          "ru": "Следите за повторным появлением тотемов"
+        },
+        "spell": {
+          "id": 1302496,
+          "cast": 0
+        }
+      }
+    ]
+  },
+  "Amethrax": {
+    "base": "pull",
+    "href": "https://pullplan.net/barrow-deeps/amethrax.html",
+    "events": [
+      {
+        "at": "8, 20",
+        "name": {
+          "en": "Geode Pulse",
+          "ru": "Пульсация жеоды"
+        },
+        "action": {
+          "en": "Top off the raid twice",
+          "ru": "Дважды восстановите здоровье рейда"
+        },
+        "spell": {
+          "id": 1305867,
+          "cast": 1.9,
+          "school": "arcane"
+        }
+      },
+      {
+        "at": "33",
+        "name": {
+          "en": "Amethyst Attunement",
+          "ru": "Настройка на аметист"
+        },
+        "action": {
+          "en": "Clear the front",
+          "ru": "Освободите сектор перед боссом"
+        },
+        "spell": {
+          "id": 1304518,
+          "cast": 3
+        }
+      },
+      {
+        "at": "41, 50, 60",
+        "name": {
+          "en": "Crystal Breaker",
+          "ru": "Дробление кристалла"
+        },
+        "action": {
+          "en": "Swap after each hit",
+          "ru": "Меняйте танка после каждого удара"
+        },
+        "spell": {
+          "id": 1322304,
+          "cast": 1,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "63",
+        "name": {
+          "en": "Amethyst Expulsion",
+          "ru": "Выброс аметиста"
+        },
+        "action": {
+          "en": "Shift along the wall",
+          "ru": "Сместитесь вдоль стены"
+        },
+        "spell": {
+          "id": 1305127,
+          "cast": 3
+        }
+      }
+    ]
+  },
+  "Well of Sorrow": {
+    "base": "pull",
+    "href": "https://pullplan.net/barrow-deeps/well-of-sorrow.html",
+    "events": [
+      {
+        "at": "13",
+        "name": {
+          "en": "Power Overwhelming",
+          "ru": "Переполняющая мощь"
+        },
+        "action": {
+          "en": "Use separate spots",
+          "ru": "Займите отдельные позиции"
+        },
+        "aura": {
+          "id": 1293537,
+          "cast": 0,
+          "school": "frost"
+        },
+        "spell": {
+          "id": 1311134,
+          "cast": 3
+        }
+      },
+      {
+        "at": "17",
+        "name": {
+          "en": "Hydraulic Press",
+          "ru": "Гидравлический пресс"
+        },
+        "action": {
+          "en": "Watch tank health",
+          "ru": "Следите за здоровьем танка"
+        },
+        "spell": {
+          "id": 1293599,
+          "cast": 0,
+          "school": "frost"
+        }
+      },
+      {
+        "at": "27",
+        "name": {
+          "en": "Merciless Flood",
+          "ru": "Безжалостный потоп"
+        },
+        "action": {
+          "en": "Check the safe lane",
+          "ru": "Найдите свободный проход"
+        },
+        "spell": {
+          "id": 1293569,
+          "cast": 2,
+          "school": "frost"
+        }
+      },
+      {
+        "at": "30–31",
+        "name": {
+          "en": "Summon Tears",
+          "ru": "Призыв слёз"
+        },
+        "action": {
+          "en": "Leave the off-tank a clear lane",
+          "ru": "Освободите путь второму танку"
+        },
+        "spell": {
+          "id": 1293400,
+          "cast": 0
+        }
+      }
+    ]
+  },
+  "Khalith the Dreadspinner": {
+    "base": "pull",
+    "href": "https://pullplan.net/barrow-deeps/khalith.html",
+    "events": [
+      {
+        "at": "1",
+        "name": {
+          "en": "Fixate",
+          "ru": "Фиксация"
+        },
+        "action": {
+          "en": "Kite around the perimeter",
+          "ru": "Бегите по внешнему кругу"
+        },
+        "spell": {
+          "id": 1308207,
+          "cast": 1
+        }
+      },
+      {
+        "at": "12",
+        "name": {
+          "en": "Dreadful Pierce",
+          "ru": "Жуткий прокол"
+        },
+        "action": {
+          "en": "Watch the Broodweaver tank",
+          "ru": "Следите за танком Матери выводка"
+        },
+        "spell": {
+          "id": 1292327,
+          "cast": 2,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "20",
+        "name": {
+          "en": "Ruinous Blight",
+          "ru": "Губительная зараза"
+        },
+        "action": {
+          "en": "Cleanse the debuff",
+          "ru": "Снимите эффект"
+        },
+        "spell": {
+          "id": 1292328,
+          "cast": 0,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "22",
+        "name": {
+          "en": "Fixate",
+          "ru": "Фиксация"
+        },
+        "action": {
+          "en": "Identify the new runner",
+          "ru": "Проверьте новую цель погони"
+        },
+        "spell": {
+          "id": 1308207,
+          "cast": 1
+        }
+      }
+    ]
+  },
+  "Bandalar": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/bandalar.html",
+    "events": [
+      {
+        "at": "13",
+        "name": {
+          "en": "Wild Slash",
+          "ru": "Дикий размах"
+        },
+        "action": {
+          "en": "Only the tank in front",
+          "ru": "Перед боссом только танк"
+        },
+        "spell": {
+          "id": 1250494,
+          "cast": 1,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "20",
+        "name": {
+          "en": "Force of Nature",
+          "ru": "Сила природы"
+        },
+        "action": {
+          "en": "Focus treants",
+          "ru": "Убейте древней"
+        },
+        "spell": {
+          "id": 1250316,
+          "cast": 10,
+          "channel": true
+        }
+      },
+      {
+        "at": "49",
+        "name": {
+          "en": "Entangling Roots",
+          "ru": "Гнев деревьев"
+        },
+        "action": {
+          "en": "Dispel the roots",
+          "ru": "Снимите обездвиживание"
+        },
+        "spell": {
+          "id": 1250381,
+          "cast": 3
+        }
+      },
+      {
+        "at": "51–58",
+        "name": {
+          "en": "Heaven’s Wrath",
+          "ru": "Гнев небес"
+        },
+        "action": {
+          "en": "Marked players move to the edge",
+          "ru": "Отмеченные отходят на край"
+        },
+        "spell": {
+          "id": 1250387,
+          "cast": 2
+        }
+      }
+    ]
+  },
+  "Ancient of Decay": {
+    "base": "rot",
+    "href": "https://pullplan.net/hyjal-summit/ancient-of-decay.html",
+    "events": [
+      {
+        "at": "0",
+        "name": {
+          "en": "Putrefaction",
+          "ru": "Гниение"
+        },
+        "action": {
+          "en": "Locate the mushrooms",
+          "ru": "Найдите грибы"
+        },
+        "spell": {
+          "id": 1258974,
+          "cast": 8,
+          "channel": true
+        }
+      },
+      {
+        "at": "6–13",
+        "name": {
+          "en": "Spore Explosion",
+          "ru": "Взрыв спор"
+        },
+        "action": {
+          "en": "Each mushroom explodes five seconds after it grows. Move more than five yards away together, behind the boss.",
+          "ru": "Каждый гриб взрывается через пять секунд после появления. Вместе отойдите от него дальше чем на пять метров, оставаясь за спиной босса."
+        },
+        "spell": {
+          "id": 1315458,
+          "cast": 5
+        }
+      },
+      {
+        "at": "8",
+        "name": {
+          "en": "Mycosis",
+          "ru": "Микоз"
+        },
+        "action": {
+          "en": "Take spores outside",
+          "ru": "Унесите споры на край"
+        },
+        "spell": {
+          "id": 1258971,
+          "cast": 0
+        }
+      },
+      {
+        "at": "9, 25",
+        "name": {
+          "en": "Rotting Breath",
+          "ru": "Гнилостное дыхание"
+        },
+        "action": {
+          "en": "Turn away from the group",
+          "ru": "Разверните босса от рейда"
+        },
+        "spell": {
+          "id": 1258572,
+          "cast": 0
+        }
+      }
+    ]
+  },
+  "Time-Lost Battalion": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/time-lost-battalion.html",
+    "events": [
+      {
+        "at": "5",
+        "name": {
+          "en": "Chaos Brand",
+          "ru": "Клеймо хаоса"
+        },
+        "action": {
+          "en": "Use the side lane",
+          "ru": "Выйдите к краю"
+        },
+        "spell": {
+          "id": 1290793,
+          "cast": 0,
+          "school": "fire"
+        }
+      },
+      {
+        "at": "25",
+        "name": {
+          "en": "Reinforcements",
+          "ru": "Подкрепление"
+        },
+        "action": {
+          "en": "Clear the waves with area damage, then return to the boss. Around a minute apart in the sample: Huntress and Archers, Druid and Saplings, Dryad and Archers.",
+          "ru": "Убейте подкрепление массовыми атаками и вернитесь к боссу. В записи волны идут примерно через минуту одна за другой. Сначала охотница с лучниками, затем друид с саженцами и дриада с лучниками."
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Glaive",
+              "ru": "Глефа"
+            },
+            "spell": {
+              "id": 1289449,
+              "cast": 0,
+              "school": "physical"
+            },
+            "action": {
+              "en": "Spread while the Huntress is alive. Her glaive bounces to nearby players.",
+              "ru": "Пока жива охотница, держите дистанцию. Глефа отскакивает к ближайшим игрокам."
+            }
+          },
+          {
+            "name": {
+              "en": "Poison Spear",
+              "ru": "Отравленное копьё"
+            },
+            "spell": {
+              "id": 1294189,
+              "cast": 2,
+              "school": "nature"
+            },
+            "action": {
+              "en": "Stay away from the Dryad’s target. Cleanse the slowing poison so players can move out.",
+              "ru": "Отойдите от цели дриады. Снимите замедляющий яд, чтобы игроки могли выйти из опасной зоны."
+            }
+          }
+        ]
+      },
+      {
+        "at": "40",
+        "name": {
+          "en": "Metamorphosis",
+          "ru": "Метаморфоза"
+        },
+        "action": {
+          "en": "Spread apart",
+          "ru": "Разойдитесь"
+        },
+        "spell": {
+          "id": 1291019,
+          "cast": 3
+        }
+      },
+      {
+        "at": "56",
+        "name": {
+          "en": "Boulder Toss",
+          "ru": "Бросок валуна"
+        },
+        "action": {
+          "en": "Dodge sideways",
+          "ru": "Шагните в сторону"
+        },
+        "spell": {
+          "id": 1291088,
+          "cast": 0,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "115",
+        "name": {
+          "en": "Arcane Bloom",
+          "ru": "Чародейское цветение"
+        },
+        "action": {
+          "en": "Dispel",
+          "ru": "Рассеяйте эффект"
+        },
+        "spell": {
+          "id": 1291383,
+          "cast": 0,
+          "school": "arcane"
+        }
+      }
+    ]
+  },
+  "Sylvestris Dusksong": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/sylvestris-dusksong.html",
+    "events": [
+      {
+        "at": "11",
+        "name": {
+          "en": "Ricochet",
+          "ru": "Рикошет"
+        },
+        "action": {
+          "en": "Check spacing",
+          "ru": "Проверьте дистанцию"
+        },
+        "spell": {
+          "id": 1272758,
+          "cast": 2,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "15",
+        "name": {
+          "en": "Charged Shot",
+          "ru": "Заряженный выстрел"
+        },
+        "action": {
+          "en": "Tank backs onto the pillar",
+          "ru": "Танк упирается спиной в колонну"
+        },
+        "spell": {
+          "id": 1272771,
+          "cast": 4,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "64",
+        "name": {
+          "en": "Storm Leap",
+          "ru": "Грозовой прыжок"
+        },
+        "action": {
+          "en": "Watch the landing",
+          "ru": "Следите за местом приземления"
+        },
+        "spell": {
+          "id": 1272962,
+          "cast": 0,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "66",
+        "name": {
+          "en": "Ruination",
+          "ru": "Разорение"
+        },
+        "action": {
+          "en": "Check the curse",
+          "ru": "Проверьте проклятие"
+        },
+        "spell": {
+          "id": 1272973,
+          "cast": 0,
+          "school": "shadow"
+        }
+      }
+    ]
+  },
+  "Old Gloomlurker": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/old-gloomlurker.html",
+    "events": [
+      {
+        "at": "17",
+        "name": {
+          "en": "Gruesome Wail",
+          "ru": "Жуткий вой"
+        },
+        "action": {
+          "en": "Stay in healing range",
+          "ru": "Оставайтесь в радиусе лечения"
+        },
+        "spell": {
+          "id": 1271848,
+          "cast": 0,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "33",
+        "name": {
+          "en": "Horror",
+          "ru": "Ужас"
+        },
+        "action": {
+          "en": "Separate the add",
+          "ru": "Отведите помощника в сторону"
+        },
+        "spell": {
+          "id": 1315307,
+          "cast": 3
+        }
+      },
+      {
+        "at": "35",
+        "name": {
+          "en": "Mournful Blow",
+          "ru": "Скорбный удар"
+        },
+        "action": {
+          "en": "Prepare for knockback",
+          "ru": "Подготовьтесь к отбрасыванию"
+        },
+        "spell": {
+          "id": 1306438,
+          "cast": 0
+        }
+      }
+    ]
+  },
+  "Gharalis the Abyssal": {
+    "base": "hull",
+    "href": "https://pullplan.net/hyjal-summit/gharalis.html",
+    "events": [
+      {
+        "at": "11",
+        "name": {
+          "en": "Rotting Spit",
+          "ru": "Гнилая слюна"
+        },
+        "action": {
+          "en": "Leave the group",
+          "ru": "Отойдите от группы"
+        },
+        "spell": {
+          "id": 1263726,
+          "cast": 3,
+          "school": "shadow"
+        }
+      },
+      {
+        "at": "14",
+        "name": {
+          "en": "Boiling Scream",
+          "ru": "Кипящий крик"
+        },
+        "action": {
+          "en": "Get out of the water",
+          "ru": "Выйдите из воды"
+        },
+        "spell": {
+          "id": 1263086,
+          "cast": 2,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "14",
+        "name": {
+          "en": "Reeking Miasma",
+          "ru": "Зловонные миазмы"
+        },
+        "action": {
+          "en": "Move to the rim",
+          "ru": "Отойдите к краю"
+        },
+        "spell": {
+          "id": 1298627,
+          "cast": 0,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "20",
+        "name": {
+          "en": "Vicious Bite",
+          "ru": "Свирепый укус"
+        },
+        "action": {
+          "en": "Top up the tank",
+          "ru": "Подлечите танка"
+        },
+        "spell": {
+          "id": 1263129,
+          "cast": 0,
+          "school": "physical"
+        }
+      }
+    ]
+  },
+  "Kathris the Haunted": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/kathris.html",
+    "events": [
+      {
+        "at": "6",
+        "name": {
+          "en": "Shrouding Bolt",
+          "ru": "Окутывающая стрела"
+        },
+        "action": {
+          "en": "Watch repeat hits",
+          "ru": "Следите за повторными попаданиями"
+        },
+        "spell": {
+          "id": 1269404,
+          "cast": 1.5,
+          "school": "shadow"
+        }
+      },
+      {
+        "at": "7, 15",
+        "name": {
+          "en": "Shriek",
+          "ru": "Визг"
+        },
+        "action": {
+          "en": "Rotate interrupts",
+          "ru": "Сбивайте по очереди"
+        },
+        "spell": {
+          "id": 1269546,
+          "cast": 2,
+          "school": "shadow"
+        }
+      },
+      {
+        "at": "22",
+        "name": {
+          "en": "Haunt",
+          "ru": "Блуждающий дух"
+        },
+        "action": {
+          "en": "Restore health",
+          "ru": "Восстановите здоровье"
+        },
+        "spell": {
+          "id": 1269872,
+          "cast": 1.5,
+          "school": "shadow"
+        }
+      },
+      {
+        "at": "30%, 20%, 10%",
+        "name": {
+          "en": "Soul Tether",
+          "ru": "Связь душ"
+        },
+        "action": {
+          "en": "Expect 5, then 8, then 10 targets. Spread immediately. Kill the souls before they reach Kathris or the whole raid takes damage.",
+          "ru": "Целей по волнам — 5, 8 и 10. Сразу разойдитесь. Убейте души до того, как они дойдут до Катрис, иначе пострадает весь рейд."
+        },
+        "spell": {
+          "id": 1270498,
+          "cast": 3
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Fractured Soul",
+              "ru": "Расколотая душа"
+            },
+            "spell": {
+              "id": 1269557,
+              "cast": 0,
+              "school": "shadow"
+            },
+            "action": {
+              "en": "Get more than five yards from allies before the burst, roughly five seconds after the cast begins. It stuns for two seconds.",
+              "ru": "За пять секунд от начала каста отойдите от союзников дальше чем на пять метров. Взрыв оглушает на две секунды."
+            }
+          },
+          {
+            "name": {
+              "en": "Soul Vigor",
+              "ru": "Сила душ"
+            },
+            "spell": {
+              "id": 1270187,
+              "cast": 0
+            },
+            "action": {
+              "en": "Each new soul increases the boss’s Shadow damage by 2% even if killed. Save healing cooldowns for later waves.",
+              "ru": "Каждая новая душа повышает урон босса от тёмной магии на 2% даже после её гибели. Приберегите мощные исцеления для последних волн."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "Anara Chillwind": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/anara-chillwind.html",
+    "events": [
+      {
+        "at": "7",
+        "name": {
+          "en": "Lunar Mark",
+          "ru": "Лунная метка"
+        },
+        "action": {
+          "en": "Use the lunar marker",
+          "ru": "Отнесите метку к лунной отметке"
+        },
+        "spell": {
+          "id": 1271351,
+          "cast": 1.5,
+          "school": "arcane"
+        }
+      },
+      {
+        "at": "18",
+        "name": {
+          "en": "Starfall",
+          "ru": "Звездопад"
+        },
+        "action": {
+          "en": "Move together",
+          "ru": "Смещайтесь вместе"
+        },
+        "spell": {
+          "id": 1294728,
+          "cast": 0,
+          "school": "arcane"
+        }
+      },
+      {
+        "at": "62",
+        "name": {
+          "en": "Astral Bulwark",
+          "ru": "Астральный оплот"
+        },
+        "action": {
+          "en": "Track the shield",
+          "ru": "Следите за щитом"
+        },
+        "spell": {
+          "id": 1271632,
+          "cast": 2
+        }
+      },
+      {
+        "at": "82",
+        "name": {
+          "en": "Umbral Mark",
+          "ru": "Теневая метка"
+        },
+        "action": {
+          "en": "Use the other marker",
+          "ru": "Отойдите ко второй отметке"
+        },
+        "spell": {
+          "id": 1271352,
+          "cast": 1.5,
+          "school": "shadow"
+        }
+      }
+    ]
+  },
+  "Elder Minderel": {
+    "base": "active",
+    "href": "https://pullplan.net/hyjal-summit/elder-minderel.html",
+    "events": [
+      {
+        "at": "4",
+        "name": {
+          "en": "Crystallize",
+          "ru": "Кристаллизация"
+        },
+        "action": {
+          "en": "Use the stun window",
+          "ru": "Используйте время оглушения"
+        },
+        "spell": {
+          "id": 1293889,
+          "cast": 0
+        }
+      },
+      {
+        "at": "16",
+        "name": {
+          "en": "Cyclone",
+          "ru": "Смерч"
+        },
+        "action": {
+          "en": "Dodge both passes",
+          "ru": "Уклонитесь и на обратном пути"
+        },
+        "spell": {
+          "id": 1289916,
+          "cast": 2,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "17",
+        "name": {
+          "en": "Moonfire",
+          "ru": "Лунный огонь"
+        },
+        "action": {
+          "en": "Heal the target",
+          "ru": "Подлечите цель"
+        },
+        "spell": {
+          "id": 1331079,
+          "cast": 0,
+          "school": "arcane"
+        }
+      },
+      {
+        "at": "45",
+        "name": {
+          "en": "Crystallize",
+          "ru": "Кристаллизация"
+        },
+        "action": {
+          "en": "Prepare another burst",
+          "ru": "Повторите серию атак"
+        },
+        "spell": {
+          "id": 1293889,
+          "cast": 0
+        }
+      }
+    ]
+  },
+  "Tracker Stillwind": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/tracker-stillwind.html",
+    "events": [
+      {
+        "at": "9",
+        "name": {
+          "en": "Serrated Barb",
+          "ru": "Зазубренный шип"
+        },
+        "action": {
+          "en": "Check the target",
+          "ru": "Проверьте цель"
+        },
+        "spell": {
+          "id": 1287976,
+          "cast": 0.5,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "11, 32",
+        "name": {
+          "en": "Multi-Shot",
+          "ru": "Залп"
+        },
+        "action": {
+          "en": "Stay behind the boss",
+          "ru": "Стойте за спиной босса"
+        },
+        "spell": {
+          "id": 1288961,
+          "cast": 4,
+          "channel": true,
+          "school": "physical"
+        }
+      },
+      {
+        "at": "55",
+        "name": {
+          "en": "Freezing Arrow",
+          "ru": "Ледяная стрела"
+        },
+        "action": {
+          "en": "Keep a side lane open",
+          "ru": "Оставьте свободный проход сбоку"
+        },
+        "spell": {
+          "id": 1288850,
+          "cast": 1,
+          "school": "frost"
+        }
+      },
+      {
+        "at": "60",
+        "name": {
+          "en": "Howling Wind",
+          "ru": "Завывающий ветер"
+        },
+        "action": {
+          "en": "Check group position",
+          "ru": "Проверьте позицию группы"
+        },
+        "spell": {
+          "id": 1285990,
+          "cast": 3
+        }
+      }
+    ]
+  },
+  "Council of Thorns": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/council-of-thorns.html",
+    "events": [
+      {
+        "at": "16",
+        "name": {
+          "en": "Treants",
+          "ru": "Древни"
+        },
+        "action": {
+          "en": "Elder’s tank picks them up",
+          "ru": "Подхватывает танк Старейшины"
+        },
+        "spell": {
+          "id": 1281765,
+          "cast": 0
+        }
+      },
+      {
+        "at": "20",
+        "name": {
+          "en": "Tranquility",
+          "ru": "Спокойствие"
+        },
+        "action": {
+          "en": "Interrupt Mave",
+          "ru": "Прервите заклинание Мейв"
+        },
+        "spell": {
+          "id": 1280634,
+          "cast": 1.5
+        }
+      },
+      {
+        "at": "33",
+        "name": {
+          "en": "Hurricane",
+          "ru": "Ураган"
+        },
+        "action": {
+          "en": "Exit the storm",
+          "ru": "Выйдите из зоны урагана"
+        },
+        "spell": {
+          "id": 1289129,
+          "cast": 3,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "46",
+        "name": {
+          "en": "Mass Insect Swarm",
+          "ru": "Массовый рой насекомых"
+        },
+        "action": {
+          "en": "Cleanse affected players",
+          "ru": "Снимите эффект с игроков"
+        },
+        "spell": {
+          "id": 1289133,
+          "cast": 0,
+          "school": "nature"
+        }
+      }
+    ]
+  },
+  "Nythus the Dreambound": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/nythus.html",
+    "events": [
+      {
+        "at": "10–12",
+        "name": {
+          "en": "Emerald Lightning",
+          "ru": "Изумрудная молния"
+        },
+        "action": {
+          "en": "Keep players apart",
+          "ru": "Сохраняйте интервалы"
+        },
+        "spell": {
+          "id": 1270262,
+          "cast": 0,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "15–17",
+        "name": {
+          "en": "Breath of Decay",
+          "ru": "Дыхание разложения"
+        },
+        "action": {
+          "en": "Face outward",
+          "ru": "Разверните босса наружу"
+        },
+        "spell": {
+          "id": 1315237,
+          "cast": 3,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "30–34",
+        "name": {
+          "en": "Crushing Brambles",
+          "ru": "Сокрушающие шипы"
+        },
+        "action": {
+          "en": "Spread out, then destroy the brambles in your sector. Trapped players cannot act.",
+          "ru": "Разойдитесь и сразу разбейте шипы в своём секторе. Опутанные игроки не могут действовать."
+        },
+        "spell": {
+          "id": 1271000,
+          "cast": 0,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "56",
+        "name": {
+          "en": "Unstable Dream",
+          "ru": "Нестабильный сон"
+        },
+        "action": {
+          "en": "Watch the five-second cast",
+          "ru": "Следите за пятисекундным произнесением"
+        },
+        "spell": {
+          "id": 1270643,
+          "cast": 5
+        }
+      },
+      {
+        "at": "86",
+        "name": {
+          "en": "Dreamless Waking",
+          "ru": "Пробуждение без снов"
+        },
+        "action": {
+          "en": "Check both groups",
+          "ru": "Проверьте обе группы"
+        },
+        "spell": {
+          "id": 1270648,
+          "cast": 0
+        }
+      }
+    ]
+  },
+  "The Wild King": {
+    "base": "pull",
+    "href": "https://pullplan.net/hyjal-summit/the-wild-king.html",
+    "events": [
+      {
+        "at": "23",
+        "name": {
+          "en": "Animal form",
+          "ru": "Звериная форма"
+        },
+        "action": {
+          "en": "The form is random and lasts 30 seconds. React to the one you see.",
+          "ru": "Босс случайно выбирает одну форму на 30 секунд. Следите за превращением."
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Spider Form",
+              "ru": "Облик паука"
+            },
+            "spell": {
+              "id": 1268815,
+              "cast": 3
+            },
+            "action": {
+              "en": "Remove Malignancy from all five poisoned players immediately.",
+              "ru": "Сразу снимите яд со всех пяти поражённых игроков."
+            }
+          },
+          {
+            "name": {
+              "en": "Dread Raven Form",
+              "ru": "Облик жуткого ворона"
+            },
+            "spell": {
+              "id": 1268774,
+              "cast": 3
+            },
+            "action": {
+              "en": "Swap tanks after each Dire Laceration. The bleeding tank receives half healing.",
+              "ru": "Меняйте танка после каждого рваного удара. Пока длится кровотечение, танк получает вдвое меньше исцеления."
+            }
+          },
+          {
+            "name": {
+              "en": "Thunder Lizard Form",
+              "ru": "Облик грозового ящера"
+            },
+            "spell": {
+              "id": 1268826,
+              "cast": 3
+            },
+            "action": {
+              "en": "Leave gaps even in melee so Chain Lightning cannot jump through the group.",
+              "ru": "Держите дистанцию даже в ближнем бою, чтобы цепная молния не перескакивала между игроками."
+            }
+          }
+        ]
+      },
+      {
+        "at": "55",
+        "name": {
+          "en": "Dreamfall",
+          "ru": "Падение в сон"
+        },
+        "action": {
+          "en": "Prepare for silence",
+          "ru": "Подготовьтесь к немоте"
+        },
+        "spell": {
+          "id": 1269045,
+          "cast": 0,
+          "school": "nature"
+        }
+      },
+      {
+        "at": "65%",
+        "name": {
+          "en": "Convoke the Spirits",
+          "ru": "Созыв духов"
+        },
+        "action": {
+          "en": "Open lanes for fixates",
+          "ru": "Освободите проходы для преследуемых"
+        },
+        "spell": {
+          "id": 1269047,
+          "cast": 0
+        }
+      },
+      {
+        "at": "45%",
+        "name": {
+          "en": "Wild Form",
+          "ru": "Дикая форма"
+        },
+        "action": {
+          "en": "Prepare for the final phase",
+          "ru": "Подготовьтесь к последней фазе"
+        },
+        "spell": {
+          "id": 1269150,
+          "cast": 15
+        }
+      }
+    ]
+  },
+  "Onyxia": {
+    "base": "pull",
+    "href": "https://pullplan.net/onyxias-lair/onyxia.html",
+    "events": [
+      {
+        "at": "16",
+        "name": {
+          "en": "Flame Breath",
+          "ru": "Огненное дыхание"
+        },
+        "action": {
+          "en": "Keep both flanks clear of the cone",
+          "ru": "Стойте сбоку вне конуса"
+        },
+        "spell": {
+          "id": 18435,
+          "cast": 2,
+          "school": "fire"
+        }
+      },
+      {
+        "at": "65%",
+        "name": {
+          "en": "Takeoff",
+          "ru": "Взлёт"
+        },
+        "action": {
+          "en": "Spread without stepping on eggs. Watch Onyxia’s facing throughout the air phase.",
+          "ru": "Разойдитесь, не задевая яйца. В воздухе следите, куда смотрит Ониксия."
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Deep Breath",
+              "ru": "Глубокое дыхание"
+            },
+            "spell": {
+              "id": 1297517,
+              "cast": 5
+            },
+            "action": {
+              "en": "Move to her side as the cast begins. Avoid the middle. There is no fixed time or confirmed safe lane.",
+              "ru": "В начале каста уходите в сторону от головы. Избегайте центра. Точный момент и безопасная полоса не подтверждены."
+            }
+          }
+        ]
+      },
+      {
+        "at": "65% + 15",
+        "name": {
+          "en": "Whelps",
+          "ru": "Дракончики"
+        },
+        "action": {
+          "en": "Gather the whelps at the raid and kill them first. Keep them away from the guard tank. More waves can arrive roughly every 90 seconds.",
+          "ru": "Соберите дракончиков у рейда подальше от танка стражей. Убейте их первыми. Новая волна возможна примерно через 90 секунд."
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Blast Nova",
+              "ru": "Взрывная волна"
+            },
+            "spell": {
+              "id": 1298428,
+              "cast": 5,
+              "school": "fire"
+            },
+            "action": {
+              "en": "If a lair guard joins the fight, move more than 12 yards away from it before the cast finishes.",
+              "ru": "Если в бой вступил страж логова, до конца каста отойдите от него дальше чем на 12 метров."
+            }
+          }
+        ]
+      },
+      {
+        "at": "65% + 35",
+        "name": {
+          "en": "Fireball",
+          "ru": "Огненный шар"
+        },
+        "action": {
+          "en": "Keep distance from allies",
+          "ru": "Отойдите от союзников"
+        },
+        "spell": {
+          "id": 18392,
+          "cast": 3,
+          "school": "fire"
+        }
+      },
+      {
+        "at": "40%",
+        "name": {
+          "en": "Landing",
+          "ru": "Посадка"
+        },
+        "action": {
+          "en": "Let the tank turn her north",
+          "ru": "Дайте танку развернуть её на север"
+        },
+        "related": [
+          {
+            "name": {
+              "en": "Bellowing Roar",
+              "ru": "Раскатистый рёв"
+            },
+            "spell": {
+              "id": 22686,
+              "cast": 1.5
+            },
+            "action": {
+              "en": "Prepare fear protection for landing. Keep the tank in position so the boss faces away from the raid.",
+              "ru": "К посадке подготовьте защиту от страха. Помогите танку удержать босса спиной к рейду."
+            }
+          },
+          {
+            "name": {
+              "en": "Lava Eruption",
+              "ru": "Извержение лавы"
+            },
+            "spell": {
+              "id": 1297431,
+              "cast": 0,
+              "school": "fire"
+            },
+            "action": {
+              "en": "Top up the raid before the roar. Lava erupts about two seconds after the roar starts.",
+              "ru": "Восстановите здоровье рейда до рёва. Лава извергается примерно через две секунды после его начала."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

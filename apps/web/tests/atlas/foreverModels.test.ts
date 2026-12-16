@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { animationLabel, availableAnimations, shortcuts } from "../../components/wow/forever/dungeonAnimations.ts";
+import { animationLabel, availableAnimations, shortcuts } from "../../components/wow/shared/dungeons/dungeonAnimations.ts";
 import { dungeonGuides } from "../../components/wow/forever/dungeonGuides.ts";
 import { hallBosses, hallTrash } from "../../components/wow/forever/hallOfThanes.ts";
 import { dungeonPulls } from "../../components/wow/forever/map/pullNotes.ts";

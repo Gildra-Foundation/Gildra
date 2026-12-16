@@ -1,22 +1,23 @@
-export type Pull = { enemies: string[]; en: string; ru: string };
+export type Pull = { enemies: string[]; floor?: number; en: string; ru: string };
 export const dungeonPulls: Record<string, Pull[]> = {
   "hall-of-thanes": [
-    { enemies: ["Magmatus", "Dark Iron Summoner"], en: "Bring the caster around the corner and kill it first.", ru: "Заведите заклинателя за угол и убейте первым." },
+    { enemies: ["Magmatus", "Dark Iron Summoner"], en: "Enter the Dark Iron cave east of the main hall. Pull the summoner around the corner and kill it first.", ru: "Из главного зала идите на восток в пещеру Чёрного Железа. Заведите призывателя за угол и убейте первым." },
     { enemies: ["Lesser Stone Golem", "Dark Iron Looter", "Dark Iron Summoner"], en: "Before Durgen, polymorph the Summoner and kill the Looter and Golem.", ru: "Перед Дургеном дайте «Превращение» в призывателя и убейте мародёра с големом." },
     { enemies: ["Durgen Dirgehammer", "2 × Lesser Stone Golem"], en: "Clear the edges before the fear. Pick up both golems.", ru: "Зачистите края зала до страха. Заберите обоих големов." },
   ],
   "ruins-of-lordaeron": [
     { enemies: ["Witherfang"], en: "Pull the patrol with both escorts and focus Witherfang.", ru: "Заберите патруль с двумя спутниками. Сначала убейте Сухожвала." },
-    { enemies: ["Skeletal Soldiers · Skeletal Mages"], en: "Clear the groups of three before The Baron.", ru: "Перед Бароном зачищайте скелетов по три за раз." },
-    { enemies: ["Ragged Ghoul · Ghoul"], en: "Separate the groups of three or four. Pull back into cleared ground.", ru: "Отводите группы по 3–4 вурдалака на зачищенное место." },
+    { enemies: ["Skeletal Soldiers · Skeletal Mages"], en: "Stop short of the Baron. Pull the nearest soldiers back along the cleared path and check for a roaming mage before moving closer.", ru: "Остановитесь перед Бароном. Вытяните ближайших солдат на зачищенную дорожку. Перед следующим пулом проверьте, где патрулирует маг." },
+    { enemies: ["Ragged Ghoul · Ghoul"], en: "On the way north to Bjork, pull the closest group back toward the cleared room. Focus the Ragged Ghoul and leave the next group alone.", ru: "По пути на север к Бьорку отведите ближайшую группу в зачищенный зал. Первым убейте оборванного вурдалака, чтобы бойцы не пошли за следующей группой." },
   ],
   "city-of-dalaran": [
     { enemies: ["3 × Kirin Tor Necromancer"], en: "Pick off the necromancers while Atrexis patrols away.", ru: "Разберите некромантов, пока патрулирующий Атрейксис отошёл." },
   ],
   "kroldok-stronghold": [
-    { enemies: ["3 × Twilight Outrider"], en: "Watch the road and pull the mounted patrol separately.", ru: "Следите за дорогой и забирайте конный патруль отдельно." },
+    { enemies: ["3 × Twilight Outrider"], en: "Watch the bend before Grox. Wait until the riders are clear of the boss, then pull them back toward the entrance. Check how many follow before moving up. The marker shows a recorded fight, and the patrol size is approximate.", ru: "Следите за поворотом перед Гроксом. Дождитесь, пока всадники отойдут от босса, и отведите их к входу. Прежде чем идти дальше, проверьте, сколько всадников увязалось за вами. Метка показывает место боя, численность патруля примерная." },
   ],
   "alcaz-prison": [
+    { enemies: ["2 × Strashaz Enchantress"], en: "This is the opening of the Ca’zass fight. Mark the two enchantresses in the south room before engaging. Control one away from area damage and focus the other.", ru: "Это начало боя с Ка’засс. В южном зале до пула отметьте обеих чародеек. Одну держите в контроле вне зоны массовых атак, вторую убейте первой." },
     { enemies: ["Katerina the Cleaner", "2 × Alcaz Chaplains"], en: "Control one chaplain and interrupt the other’s heals.", ru: "Держите одного капеллана в контроле, второму сбивайте лечение." },
   ],
   "shapers-terrace": [
@@ -58,7 +59,9 @@ export const dungeonPulls: Record<string, Pull[]> = {
     { enemies: ["Dextren Ward"], en: "Pull back to the cleared corridor before the fear.", ru: "До страха выведите босса в зачищенный коридор." },
   ],
   "gnomeregan": [
-    { enemies: ["Mobile Alert System"], en: "Wait for the patrol to separate, then kill it before it sounds the alarm.", ru: "Дождитесь, пока патруль отойдёт от группы, и убейте его до тревоги." },
+    { enemies: ["Mobile Alert System"], floor: 2, en: "On the way to the Launch Bay, wait at the bend until the alarm bot leaves its escorts behind. Focus it before it calls for help.", ru: "По пути к пусковой установке остановитесь на повороте. Дождитесь, пока робот отойдёт от группы, и убейте его до сигнала тревоги." },
+    { enemies: ["Mobile Alert System"], floor: 3, en: "Watch the south side of the Engineering Labs. Catch the alarm bot on the cleared side of the room so you can finish it without pulling the next pack.", ru: "Следите за южной стороной инженерной лаборатории. Перехватите робота на зачищенной стороне комнаты, чтобы убить его до тревоги и не зацепить следующую группу." },
+    { enemies: ["Mobile Alert System"], floor: 4, en: "At the top of the ramp to Tinkers’ Court, check for both the alarm bot and the Ambassador. Let them separate, then kill the bot before following the ramp down.", ru: "У спуска во Двор Механиков проверьте, где робот и посол. Дождитесь, пока они разойдутся, убейте робота до сигнала тревоги и только потом спускайтесь." },
   ],
   "razorfen-downs": [
     { enemies: ["Tuten'kash"], en: "Start spider waves one at a time. Let the tank pick them up and recover mana between waves.", ru: "Запускайте волны пауков по одной. Дайте танку собрать их и восполните ману до следующей волны." },
@@ -106,9 +109,6 @@ export const extraSkills: Record<string, { name: string; icon: string; ru: strin
   ],
   "Brinescale Priestess": [
     { name: "Heal", icon: "/images/wow/forever/icons/135915.webp", ru: "Сначала убейте жриц или держите их в контроле. Сбивайте лечение босса.", en: "Focus or control the priestesses and interrupt heals on the boss." },
-  ],
-  "Swarming Imp": [
-    { name: "Soulburst", icon: "/images/wow/forever/abilities/spell_shadow_deathcoil.jpg", ru: "После гибели беса урон получают игроки в радиусе 30 м. Убивайте бесов по очереди.", en: "The death burst hits within 30 yards. Stagger the kills." },
   ],
 };
 

@@ -575,12 +575,13 @@
         "name": "Kresh",
         "mechanics": [
           {
-            "name": "Bite",
+            "name": "Dazed",
+            "nameRu": "Замедление",
             "response": {
-              "en": "Keep tank healthy through bites.",
-              "ru": "Поддерживайте здоровье танка перед укусами."
+              "en": "Finish clearing the approach before engaging. A slowed tank should hold position instead of chasing the next pack.",
+              "ru": "Заранее зачистите подход. Если танк замедлен, держите бой на месте и не бегите к следующей группе."
             },
-            "icon": "/images/wow/forever/icons/132278.webp"
+            "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg"
           }
         ],
         "portrait": "/images/wow/forever/portraits/kresh-639.jpg"
@@ -712,6 +713,21 @@
               "en": "Remove the accompanying druids first.",
               "ru": "Сначала убейте сопровождающих друидов."
             }
+          },
+          {
+            "name": "Dazed",
+            "nameRu": "Замедление",
+            "response": {
+              "en": "Pull the pack to a cleared spot before the slow. Keep the sleeping druid outside area attacks.",
+              "ru": "До замедления отведите группу в зачищенную зону. Не зацепите подконтрольного друида уроном по площади."
+            },
+            "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg"
+          }
+        ],
+        "preparation": [
+          {
+            "en": "Expect four elites. Control one Druid of the Fang and interrupt the other druid’s sleep while focusing it. Keep area damage away from the controlled druid.",
+            "ru": "В группе четыре элитных противника. Выведите из боя одного друида Клыка, второго убейте первым, прерывая сон. Не сбейте контроль уроном по площади."
           }
         ]
       }
@@ -1399,11 +1415,11 @@
       },
       {
         "title": {
-          "en": "Geilhast and Lorgus",
+          "en": "Gelihast and Lorgus",
           "ru": "Гелихаст и Лоргус"
         },
         "description": {
-          "en": "Continue through the encounters with Geilhast and Lorgus Jett.",
+          "en": "Continue through the encounters with Gelihast and Lorgus Jett.",
           "ru": "Продолжайте прохождение через бои с Гелихастом и Лоргусом Джеттом."
         },
         "bosses": [
@@ -1568,11 +1584,19 @@
         "portrait": "/images/wow/forever/portraits/bruegal-ironknuckle-rare-676.jpg",
         "mechanics": [
           {
-            "name": "Approach",
+            "name": "Dazed",
+            "nameRu": "Замедление",
             "response": {
-              "en": "Check the left-side cells for this rare enemy.",
-              "ru": "Ищите редкого противника в камерах слева."
-            }
+              "en": "Finish clearing the approach before engaging. A slowed tank should hold position instead of chasing the next pack.",
+              "ru": "Заранее зачистите подход. Если танк замедлен, держите бой на месте и не бегите к следующей группе."
+            },
+            "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg"
+          }
+        ],
+        "preparation": [
+          {
+            "en": "Check the left-side cells for this rare enemy.",
+            "ru": "Ищите редкого противника в камерах слева."
           }
         ]
       }
@@ -1792,9 +1816,24 @@
               "en": "Group",
               "ru": "Группа"
             }
+          },
+          {
+            "name": "Dazed",
+            "nameRu": "Замедление",
+            "response": {
+              "en": "Hold the pair in the cleared cave entrance. Do not chase Chomper while slowed.",
+              "ru": "Удерживайте обе цели у зачищенного входа в пещеру. Под замедлением не гонитесь за питомцем."
+            },
+            "icon": "/images/wow/forever/abilities/spell_frost_stun.jpg"
           }
         ],
-        "portrait": "/images/wow/forever/portraits/grubbis-682.jpg"
+        "portrait": "/images/wow/forever/portraits/grubbis-682.jpg",
+        "preparation": [
+          {
+            "en": "Speak to Emi Shortfuse near the Hall of Gears. Hold each wave at the cave mouth. Before the second cave closes, save a stun for Chomper and let the tank collect both enemies.",
+            "ru": "Поговорите с Эмми рядом с Чертогом Механизмов. Встречайте волны у выхода из пещеры. Перед обвалом второй пещеры оставьте оглушение на питомца и дайте танку собрать обе цели."
+          }
+        ]
       },
       {
         "name": "Dark Iron Ambassador",
@@ -2088,14 +2127,21 @@
         "mechanics": [
           {
             "name": "Sonic Burst",
+            "nameRu": "Грохот",
             "response": {
-              "en": "Pause casting during Sonic Burst to avoid spell interruption.",
-              "ru": "Останавливайте чтение заклинаний во время «Звукового взрыва», чтобы избежать прерывания."
+              "en": "Heal the tank before the burst. Casters stay back to avoid being silenced.",
+              "ru": "Подлечите танка до звуковой волны. Заклинателям стоит отойти, чтобы избежать немоты."
             },
-            "audience": {
-              "en": "Casters",
-              "ru": "Заклинатели"
-            }
+            "icon": "/images/wow/forever/abilities/spell_shadow_teleport.jpg"
+          },
+          {
+            "name": "Ravage",
+            "nameRu": "Накинуться",
+            "response": {
+              "en": "Keep the tank healthy before the two-second stun. Avoid pulling extra bats.",
+              "ru": "До двухсекундного оглушения восполните здоровье танка. Не зацепите соседних летучих мышей."
+            },
+            "icon": "/images/wow/forever/abilities/ability_ghoulfrenzy.jpg"
           }
         ]
       },
@@ -2464,6 +2510,14 @@
           "en": "Clear before Vishas.",
           "ru": "Убейте до Вишаса."
         }
+      },
+      {
+        "name": "Scarlet Scryer",
+        "ability": "Sleep · Shadow Bolt",
+        "response": {
+          "en": "Vishas may have a scryer instead of a torturer. Keep Vishas on the tank, focus the scryer and save an interrupt for Sleep so the healer can keep casting.",
+          "ru": "Вместо истязателя с Вишасом может прийти провидец. Танк удерживает Вишаса, бойцы убивают провидца. Оставьте прерывание на «Сон», чтобы лекарь не потерял контроль."
+        }
       }
     ],
     "preparation": [
@@ -2580,7 +2634,17 @@
             }
           }
         ],
-        "portrait": "/images/wow/forever/portraits/ui-ej-boss-the-lost-dwarves-644045091b30.webp"
+        "portrait": "/images/wow/forever/portraits/ui-ej-boss-the-lost-dwarves-644045091b30.webp",
+        "preparation": [
+          {
+            "en": "Alliance players can walk past. If the dwarves are hostile, clear the approach before engaging. Use the doorway to break Baelog’s line of sight and bring the archer to the tank.",
+            "ru": "Альянс может пройти мимо. Если дворфы враждебны, сначала зачистите подход. Зайдите за дверной проём, чтобы Бейлог потерял цель из виду и подошёл к танку."
+          },
+          {
+            "en": "Let the tank secure all three. Keep the healer close enough to recover after Eric charges. Focus one dwarf at a time and keep Olaf away from casters while he uses Shield Slam.",
+            "ru": "Дайте танку собрать всех троих. Лекарю стоит держаться рядом с группой, чтобы после рывка Эрика танк мог быстро его забрать. Бейте одну цель. Удерживайте Олафа с его ударом щитом подальше от заклинателей."
+          }
+        ]
       },
       {
         "name": "Ironaya",
@@ -4142,6 +4206,20 @@
               "ru": "Соберитесь перед началом."
             }
           }
+        ],
+        "preparation": [
+          {
+            "en": "Bring everyone inside before stepping on the central grate. The gates close. Hold the waves near their entry gate, away from the healer, and save cooldowns for one of six opponents.",
+            "ru": "До активации решётки в центре заведите всех внутрь. Ворота закроются. Танк встречает волны у ворот, подальше от лекаря. Сохраните сильные способности на бой с одним из шести противников."
+          },
+          {
+            "en": "Against Gorosh, back out of Whirlwind and cover the tank during Mortal Strike. Save a defensive for Grizzle’s Enrage. Against Eviscerator, watch the group’s health during Shadow Bolt Volley.",
+            "ru": "Против Гороша выходите из вихря и страхуйте танка во время смертельного удара. На исступление Гриззла оставьте защиту. У Потрошителя следите за здоровьем всей группы во время залпа стрел Тьмы."
+          },
+          {
+            "en": "Interrupt Ok’thor’s Polymorph and keep ranged players outside Arcane Explosion. Remove Curse of Tongues from the healer against Anub’shiah. Against Hedrum, assign a poison cleanse before the pull.",
+            "ru": "У Ок’тора сбивайте превращение и держитесь на расстоянии от чародейского взрыва. У Ануб’шиа снимайте с лекаря проклятие косноязычия. На Хедруме заранее назначьте того, кто будет снимать яд."
+          }
         ]
       },
       {
@@ -4408,6 +4486,20 @@
               "en": "Damage",
               "ru": "Бойцы"
             }
+          }
+        ],
+        "preparation": [
+          {
+            "en": "Before speaking to Doom’rel, restore mana and assign two interrupts. Keep the centre clear so the tank can pick up each new spirit before it reaches the healer.",
+            "ru": "До разговора с Рок’релом восполните ману и назначьте двух игроков на прерывания. Освободите центр зала, чтобы танк перехватывал каждого нового духа до того, как тот доберётся до лекаря."
+          },
+          {
+            "en": "Turn Gloom’rel and Seeth’rel away from the party for Cleave and Cone of Cold. Stop Hate’rel’s Mana Burn. Against Vile’rel, alternate interrupts on Heal and Prayer of Healing.",
+            "ru": "Отверните Мрак’нела и Беше’рела от группы из-за рассекающего удара и конуса холода. Сбивайте сжигание маны Злоб’рела. На Гнус’реле по очереди прерывайте исцеление и молитву исцеления."
+          },
+          {
+            "en": "If spirits overlap, pick up the newcomer and finish the wounded spirit. When Doom’rel summons voidwalkers, gather them at the tank before using area damage.",
+            "ru": "Если второй дух уже вступил в бой, танк забирает его, а бойцы добивают раненого. Когда Рок’рел призовёт демонов Бездны, соберите их у танка и только потом бейте по площади."
           }
         ]
       },
@@ -5017,6 +5109,14 @@
         "response": {
           "en": "Stop summons with control; prioritize this enemy.",
           "ru": "Останавливайте призыв контролем; убивайте этого врага первым."
+        }
+      },
+      {
+        "name": "Bloodaxe Veteran",
+        "ability": "Pummel · Snap Kick",
+        "response": {
+          "en": "Pull the veteran back to cleared ground. Healers should stay beyond five yards to avoid Pummel and keep the tank healthy through the two-second stun.",
+          "ru": "Отведите ветерана на зачищенную площадку. Лекарю стоит держаться дальше 5 м, чтобы избежать «Зуботычины», и подлечить танка до двухсекундного оглушения."
         }
       }
     ],
@@ -5733,6 +5833,24 @@
               "en": "Damage",
               "ru": "Бойцы"
             }
+          },
+          {
+            "name": "Shoot",
+            "nameRu": "Выстрел",
+            "response": {
+              "en": "Keep the cannon operator within healing range. Keep Willey away from the cannon when repositioning.",
+              "ru": "Не выпускайте стрелка у пушки из радиуса лечения. При смене позиции отведите босса от пушки."
+            },
+            "icon": "/images/wow/forever/abilities/ability_marksmanship.jpg"
+          },
+          {
+            "name": "Pummel",
+            "nameRu": "Зуботычина",
+            "response": {
+              "en": "Healers and casters stay outside melee range to avoid losing a cast.",
+              "ru": "Лекарю и заклинателям стоит держаться вне ближнего боя, чтобы босс не сорвал заклинание."
+            },
+            "icon": "/images/wow/forever/abilities/inv_gauntlets_04.jpg"
           }
         ]
       },
@@ -5768,25 +5886,58 @@
         "name": "Balnazzar",
         "mechanics": [
           {
-            "name": "Mind control",
+            "name": "Domination",
+            "nameRu": "Власть",
             "response": {
-              "en": "Control affected allies.",
-              "ru": "Контролируйте захваченных союзников."
-            }
+              "en": "Stop attacking the controlled ally. Use a short disable until control ends.",
+              "ru": "Не бейте подчинённого союзника. Ненадолго обездвижьте или оглушите его."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_shadowworddominate.jpg"
           },
           {
-            "name": "Sleep · Psychic Scream",
+            "name": "Psychic Scream",
+            "nameRu": "Ментальный крик",
             "response": {
-              "en": "Dispel sleep and prepare fear protection for the tank.",
-              "ru": "Снимайте сон и подготовьте защиту танка от страха."
+              "en": "Clear the room first. Ranged and healers stay back. Protect the tank against fear.",
+              "ru": "Заранее зачистите зал. Лекарю и стрелкам держаться поодаль. Защитите танка от страха."
             },
-            "audience": {
-              "en": "Healer",
-              "ru": "Лекарь"
-            }
+            "icon": "/images/wow/forever/abilities/spell_shadow_psychicscream.jpg"
+          },
+          {
+            "name": "Mind Blast",
+            "nameRu": "Взрыв разума",
+            "response": {
+              "en": "Interrupt if another player can cover Sleep. Otherwise heal the target immediately.",
+              "ru": "Прервите, если другой игрок сможет сбить сон. Иначе сразу подлечите цель."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_unholyfrenzy.jpg"
+          },
+          {
+            "name": "Shadow Shock",
+            "nameRu": "Удар Тени",
+            "response": {
+              "en": "Keep ranged players out of melee and top up the front line after the burst.",
+              "ru": "Дальней группе не стоит подходить вплотную. После всплеска подлечите бойцов у босса."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg"
+          },
+          {
+            "name": "Sleep",
+            "nameRu": "Сон",
+            "response": {
+              "en": "Assign a backup dispeller in case the healer falls asleep.",
+              "ru": "Назначьте второго игрока для рассеивания на случай, если уснёт лекарь."
+            },
+            "icon": "/images/wow/forever/abilities/spell_nature_sleep.jpg"
           }
         ],
-        "portrait": "/images/wow/forever/portraits/ui-ej-boss-balnazzar-b0d406097666.webp"
+        "portrait": "/images/wow/forever/portraits/ui-ej-boss-balnazzar-b0d406097666.webp",
+        "preparation": [
+          {
+            "en": "Start on Dathrohan. Save fear protection and a dispel for the transformation around half health.",
+            "ru": "Сначала бейте Датрохана. Приберегите защиту от страха и рассеивание к превращению примерно на половине здоровья."
+          }
+        ]
       },
       {
         "name": "The Unforgiven",
@@ -5805,11 +5956,40 @@
         "name": "Baroness Anastari",
         "mechanics": [
           {
-            "name": "Possession",
+            "name": "Possess",
+            "nameRu": "Одержимость",
             "response": {
-              "en": "Damage ally carefully.",
-              "ru": "Осторожно бейте захваченного союзника."
-            }
+              "en": "Switch to the possessed ally. Bring them to half health with controlled hits and stop as soon as the Baroness returns. Avoid lingering damage.",
+              "ru": "Переключитесь на союзника. Одиночными ударами снизьте здоровье до половины и остановитесь, как только вернётся баронесса. Не вешайте периодический урон."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_charm.jpg"
+          },
+          {
+            "name": "Banshee Curse",
+            "nameRu": "Проклятие банши",
+            "response": {
+              "en": "Remove the curse from melee before the next possession so their attacks hit reliably.",
+              "ru": "До следующего подчинения снимите проклятие с бойцов ближнего боя, чтобы они не промахивались."
+            },
+            "icon": "/images/wow/forever/abilities/spell_nature_drowsy.jpg"
+          },
+          {
+            "name": "Banshee Wail",
+            "nameRu": "Вой банши",
+            "response": {
+              "en": "Interrupt the wail when a second player is ready for Silence.",
+              "ru": "Сбивайте вой, если второй игрок готов прервать немоту."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_shadowbolt.jpg"
+          },
+          {
+            "name": "Silence",
+            "nameRu": "Молчание",
+            "response": {
+              "en": "Interrupt before it reaches your healer. Ranged should stay back.",
+              "ru": "Сбейте заклинание до того, как лекарь потеряет возможность лечить. Дальней группе держаться в стороне."
+            },
+            "icon": "/images/wow/forever/abilities/spell_holy_silence.jpg"
           }
         ],
         "portrait": "/images/wow/forever/portraits/ui-ej-boss-baroness-anastari-d75493ef9d49.webp"
@@ -5843,22 +6023,30 @@
         "mechanics": [
           {
             "name": "Ice Tomb",
+            "nameRu": "Ледяная могила",
             "response": {
-              "en": "Cover disabled role.",
-              "ru": "Подстрахуйте отключённую роль."
+              "en": "If the tank freezes, stop burst damage. Protect the next player on threat until the tank can act again.",
+              "ru": "Если замёрз танк, придержите сильные атаки. Защитите второго по угрозе, пока танк не освободится."
             },
-            "icon": "/images/wow/forever/icons/135852.webp"
+            "icon": "/images/wow/forever/abilities/spell_frost_glacier.jpg"
           },
           {
             "name": "Drain Life",
+            "nameRu": "Похищение жизни",
             "response": {
-              "en": "Interrupt the drain; heal the frozen player.",
-              "ru": "Прерывайте похищение жизни; лечите замороженного игрока."
+              "en": "Save an interrupt for the drain to prevent the boss healing.",
+              "ru": "Оставьте прерывание на похищение жизни, чтобы босс не восстановил здоровье."
             },
-            "audience": {
-              "en": "Group",
-              "ru": "Группа"
-            }
+            "icon": "/images/wow/forever/abilities/spell_shadow_lifedrain02.jpg"
+          },
+          {
+            "name": "Frostbolt",
+            "nameRu": "Ледяная стрела",
+            "response": {
+              "en": "Use a spare interrupt on Frostbolt and keep the path to the tank clear.",
+              "ru": "Если есть свободное прерывание, сбейте ледяную стрелу. Оставьте свободный проход к танку."
+            },
+            "icon": "/images/wow/forever/abilities/spell_frost_frostbolt02.jpg"
           }
         ],
         "portrait": "/images/wow/forever/portraits/ui-ej-boss-maleki-the-pallid-38e403974480.webp"
@@ -6193,17 +6381,30 @@
           },
           {
             "name": "Curse of Blood",
+            "nameRu": "Проклятие крови",
             "response": {
-              "en": "Remove the curse promptly. Kill illusions individually if they threaten the party.",
-              "ru": "Быстро снимайте проклятие. Убивайте иллюзии по одной, если они угрожают группе."
+              "en": "Remove the curse first from the tank. Focus individual illusions if they reach the healer.",
+              "ru": "Сначала снимите проклятие с танка. Иллюзии, добравшиеся до лекаря, убивайте по одной."
             },
-            "audience": {
-              "en": "Group",
-              "ru": "Группа"
-            }
+            "icon": "/images/wow/forever/abilities/spell_shadow_ritualofsacrifice.jpg"
+          },
+          {
+            "name": "Banish",
+            "nameRu": "Изгнание",
+            "response": {
+              "en": "Switch targets while a target is banished. Hold damage cooldowns until it returns.",
+              "ru": "Переключитесь с изгнанной цели. Отложите сильные атаки до её возвращения."
+            },
+            "icon": "/images/wow/forever/abilities/spell_shadow_cripple.jpg"
           }
         ],
-        "portrait": "/images/wow/forever/portraits/ui-ej-boss-jandice-barov-646f070dc116.webp"
+        "portrait": "/images/wow/forever/portraits/ui-ej-boss-jandice-barov-646f070dc116.webp",
+        "preparation": [
+          {
+            "en": "Use the torch on the south wall to reach her. Mark the original before she splits. Look for the wounded target among the copies.",
+            "ru": "Откройте проход факелом на южной стене. До разделения пометьте босса. Среди копий ищите раненую цель."
+          }
+        ]
       },
       {
         "name": "Rattlegore",

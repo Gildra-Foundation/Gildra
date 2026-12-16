@@ -18,6 +18,11 @@
         "url": "https://azeroth.wiki/forever/quests/slaying-the-beast",
         "en": "Slaying the Beast",
         "ru": "Убийство зверя"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/searching-for-the-lost-satchel",
+        "en": "Searching for the Lost Satchel",
+        "ru": "Поиски потерянного ранца"
       }
     ],
     "intro": {
@@ -234,6 +239,11 @@
         "url": "https://azeroth.wiki/forever/quests/test-of-lore-1160",
         "en": "Test of Lore",
         "ru": "Испытание знаний"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/vorrel-s-revenge",
+        "en": "Vorrel's Revenge",
+        "ru": "Месть Воррела"
       }
     ],
     "intro": {
@@ -261,6 +271,26 @@
         "url": "https://azeroth.wiki/forever/quests/restoring-the-necklace",
         "en": "Restoring the Necklace, Alliance",
         "ru": "Возвращение ожерелья · Альянс"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/back-to-uldaman",
+        "en": "Back to Uldaman",
+        "ru": "Возвращение в Ульдаман"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-hidden-chamber",
+        "en": "The Hidden Chamber",
+        "ru": "Потайная комната"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-lost-tablets-of-will",
+        "en": "The Lost Tablets of Will",
+        "ru": "Утерянные таблички Воли"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/find-the-gems",
+        "en": "Find the Gems",
+        "ru": "Поиск самоцветов"
       }
     ],
     "intro": {
@@ -288,6 +318,11 @@
         "url": "https://azeroth.wiki/forever/quests/the-coldbringer-s-eye",
         "en": "The Coldbringer's Eye",
         "ru": "Око Хладовея"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/extinguishing-the-idol",
+        "en": "Extinguishing the Idol",
+        "ru": "Погасить идола"
       }
     ],
     "intro": {
@@ -364,6 +399,16 @@
         "url": "https://azeroth.wiki/forever/quests/the-sunken-temple",
         "en": "The Sunken Temple",
         "ru": "Затонувший храм"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/into-the-depths",
+        "en": "Into the Depths",
+        "ru": "В глубины"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/secret-of-the-circle",
+        "en": "Secret of the Circle",
+        "ru": "Тайна круга"
       }
     ],
     "intro": {
@@ -385,12 +430,32 @@
       {
         "url": "https://azeroth.wiki/forever/quests/commander-gor-shak",
         "en": "Commander Gor'shak",
-        "ru": "Командир Гор'шак"
+        "ru": "Командир Гор’шак"
       },
       {
         "url": "https://azeroth.wiki/forever/quests/kill-on-sight-dark-iron-dwarves",
         "en": "KILL ON SIGHT: Dark Iron Dwarves",
         "ru": "Разыскиваются дворфы Черного Железа"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/marshal-windsor",
+        "en": "Marshal Windsor",
+        "ru": "Маршал Виндзор"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-love-potion",
+        "en": "The Love Potion",
+        "ru": "Любовный эликсир"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/attunement-to-the-core",
+        "en": "Attunement to the Core",
+        "ru": "Сродство с недрами"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-spectral-chalice",
+        "en": "The Spectral Chalice",
+        "ru": "Призрачный кубок"
       }
     ],
     "intro": {
@@ -445,6 +510,36 @@
         "url": "https://azeroth.wiki/forever/quests/the-forging-of-quel-serrar",
         "en": "The Forging of Quel'Serrar",
         "ru": "Закалка Кель'Серрара"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-gordok-ogre-suit",
+        "en": "The Gordok Ogre Suit",
+        "ru": "Броня огров Гордока"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/holy-bologna-what-the-light-won-t-tell-you",
+        "en": "Holy Bologna: What the Light Won't Tell You",
+        "ru": "Святая Болонья. О чём умалчивает Свет"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-light-and-how-to-swing-it",
+        "en": "The Light and How To Swing It",
+        "ru": "Свет и как его раскачать"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/arcane-refreshment",
+        "en": "Arcane Refreshment",
+        "ru": "Магическая вода"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/garona-a-study-on-stealth-and-treachery",
+        "en": "Garona: A Study on Stealth and Treachery",
+        "ru": "Гарона. Исследование уловок и предательства"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/unfinished-gordok-business",
+        "en": "Unfinished Gordok Business",
+        "ru": "Незаконченное дело в Гордоке"
       }
     ],
     "intro": {
@@ -471,7 +566,22 @@
       {
         "url": "https://azeroth.wiki/forever/quests/the-active-agent",
         "en": "The Active Agent",
-        "ru": "Активный агент"
+        "ru": "Активный компонент"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-medallion-of-faith",
+        "en": "The Medallion of Faith",
+        "ru": "Медальон веры"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/menethil-s-gift",
+        "en": "Menethil's Gift",
+        "ru": "Дар Менетила"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-archivist",
+        "en": "The Archivist",
+        "ru": "Архивариус"
       }
     ],
     "intro": {
@@ -656,6 +766,11 @@
         "url": "https://azeroth.wiki/forever/quests/a-little-payback",
         "en": "A Little Payback",
         "ru": "Небольшая расплата"
+      },
+      {
+        "url": "https://azeroth.wiki/forever/quests/the-man-in-the-iron-chains",
+        "en": "The Man in the Iron Chains",
+        "ru": "Человек в железных цепях"
       }
     ],
     "intro": {

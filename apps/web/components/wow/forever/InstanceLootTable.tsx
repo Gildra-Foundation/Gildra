@@ -1,13 +1,20 @@
 "use client";
-import { dungeonText } from "./dungeonCopy";
+import { GuideValue } from "./shared/GuideValue";
+import { countsOnly, lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
+import { currentLootSource, groupedSources, matchesDropBoss, lootSource as source } from "./lootSource";
+import { RaidGearFields } from "./raids/RaidGearFields";
+import { accessCopy } from "./raids/accessCopy";
+import { dropSightings } from "./dropSightings";
+import { foreverHotfixes } from "./raids/raidChangesCopy";
+import { selectedGear, matchesGear } from "./raids/gearFilter";
+import { DropSource } from "./DropSource";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { chapter } from "./ChapterTitle";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
-import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
-import { Check, Star } from "lucide-react";
+import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { RecordTooltip } from "./library/RecordTooltip";
 import type { ForeverRecord } from "@/lib/forever/database/contract";
-import { useCollected, useFavorites } from "./useDungeonSave";
-import { useState } from "react";
+import { updateGuide, useGuideQuery } from "./guideQuery";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
@@ -17,10 +24,10 @@ import { ForeverPanel, foreverIconFrame, foreverPanelStyles } from "./shared/For
 import { ForeverEmpty } from "./shared/ForeverStates";
 import { instanceDetailCopy } from "./instanceDetailCopy";
 import { instanceName } from "./instanceLocalization";
-import { matchesSearch } from "./foreverFilters";
+import { matchesLoot } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
-export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; external?: boolean;
-  dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { percent: number; href: string } };
+export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; chase?: boolean; external?: boolean;
+  disputed?: { alternate: string } & Record<Lang, string>; dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { groupBuild?: number; smallSample?: boolean; lootWindows?: number; source?: string; member?: Record<Lang, string>; percent: number; href: string; rare?: boolean; seen?: number; trials?: number } };
 /** A long list opens with its first rows; the rest is one press away. */
 // Indices correspond to the Forever simulator's equipment-rules.json specializations.
 const specs = [
@@ -34,79 +41,102 @@ const specs = [
 ];
 const FIRST_ROWS = 12;
 const iconFrame = foreverIconFrame(40);
-export function InstanceLootTable({ slug, items, lang }: { slug: string; items: LootItem[]; lang: Lang }) {
-  const [query, setQuery] = useState("");
-  const [slot, setSlot] = useState("");
-  const [boss, setBoss] = useState("");
-  const [level, setLevel] = useState("");
-  const [all, setAll] = useState(false);
-  const [favorites, save] = useFavorites();
-  const [obtained, collect] = useCollected(slug);
-  const [missing, showMissing] = useState(false);
-  const unique = new Set(items.map(item => item.id));
-  const [onlyStars, stars] = useState(false);
-  const [spec, setSpec] = useState("");
+export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = "" }: { initialQuery?: string; raidBoss?: string; slug: string; items: LootItem[]; lang: Lang }) {
+  const params = useGuideQuery();
+  const query = params.get("lootSearch") ?? initialQuery;
+  const raid = raidBoss !== undefined;
+  const level = raid ? "" : params.get("lootLevel") ?? "";
+  const all = params.get("showDrops") === "all";
+  const gear = selectedGear(params);
   const ru = lang === "ru";
   const unavailable = (field: string) => <span className={styles.unavailable}>
     <span>{field} · </span>{dungeonText(ru).noVerifiedData}
   </span>;
+  const noRate = dungeonText(ru).unconfirmedRate;
+  function unmeasuredDrop(row: LootItem) {
+    const seen = dropSightings(slug, row.boss, row.id);
+    if (!seen) return <span className={styles.unavailable}>{noRate}</span>;
+    return <DropSource href="https://foreverdb.net/" className={styles.rate}>
+      {dungeonText(ru).dropsSeen} <GuideValue>{seen}</GuideValue>
+      <small className={styles.alias}>{noRate}</small>
+      <small className={styles.alias}>{dungeonText(ru).unknownTrials} · ForeverDB.net</small>
+    </DropSource>;
+  }
   if (!items?.length) return null;
   const t = instanceDetailCopy[lang];
-  const filtered = Boolean(missing || onlyStars || spec || query || slot || boss || level);
-  const reset = () => { showMissing(false); stars(false); setSpec(""); setQuery(""); setSlot(""); setBoss(""); setLevel(""); };
-  const source = (row: LootItem) => row.dropper?.en ?? row.boss;
+  const groups = groupedSources(items);
   const sourceName = (row: LootItem) => row.dropper?.[lang] ?? instanceName(row.boss, lang);
-  const rows = items.filter(row => (!missing || !obtained.includes(row.id)) && (!onlyStars || favorites.includes(row.id)) &&
-    (!spec || row.specs?.includes(Number(spec))) && matchesSearch(query, [row.name.en, row.name.ru]) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || source(row) === boss) && (!level || row.level <= Number(level)));
+  const enemies = new Map(items.filter(row => source(row)).map(row => [source(row), sourceName(row)]));
+  for (const [key, name] of groups) enemies.set(key, dungeonText(ru).wholeEncounter + " · " + instanceName(name, lang));
+  const selected = currentLootSource(slug, params.get("lootFrom") ?? raidBoss ?? "");
+  const boss = enemies.has(selected) ? selected
+    : selected === "Gelihast" && enemies.has("Geilhast") ? "Geilhast" : "";
+  const slotId = Number(params.get("lootSlot"));
+  const slot = slotId && items.some(row => row.slot === slotId) ? t.slots[slotId] || t.other : "";
+  const filtered = Boolean(gear.player || query || slot || boss || level);
+  const reset = () => updateGuide({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
+    lootFrom: "", lootSearch: "", lootSlot: "", showDrops: "" });
+  const rows = items.filter(row =>
+    matchesGear(row.id, gear) && matchesLoot(query, row) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || matchesDropBoss(row, boss) || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
   const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
-  const enemies = new Map(items.filter(row => source(row)).map(row => [source(row), sourceName(row)]));
   return <AtlasSection id="loot" title={chapter("loot", t.loot)}><ForeverPanel>
+    {slug === "barrow-deeps" && <p>{accessCopy[lang].sealedLoot}</p>}
+    {raid && <p className={styles.alias}>
+      <a href={foreverHotfixes} target="_blank" rel="noreferrer">
+        {dungeonText(ru).raidChanges} ↗
+      </a>
+    </p>}
     <ForeverFilters lang={lang} live inline onReset={filtered ? reset : undefined}
-      search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => setQuery(e.target.value)} />}>
-      <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => setSlot(e.target.value)} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
-      <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => setBoss(e.target.value)} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
-      <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => setLevel(e.target.value)} />
+      search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => updateGuide({ lootSearch: e.target.value, raidItem: "", lootFrom: boss })} />}>
+      <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => updateGuide({ lootSlot: e.target.value ? String(items.find(row => (t.slots[row.slot] || t.other) === e.target.value)?.slot) : "" })} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
+      <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => updateGuide({ lootFrom: e.target.value, raidItem: "" })} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
+      {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ lootLevel: e.target.value })} />}
     </ForeverFilters>
     <div className={styles.tools}>
-      <ForeverSelect id="loot-spec" label={dungeonText(ru).classAndSpecialization} value={spec} onChange={e => setSpec(e.target.value)}
-        options={[{ value: "", label: dungeonText(ru).allClasses }, ...specs.map((pair, i) => ({ value: String(i), label: pair[ru ? 1 : 0] }))]} />
-      <AtlasButton size="sm" aria-pressed={onlyStars} onClick={() => stars(!onlyStars)} icon={<Star fill={onlyStars ? "currentColor" : "none"} />}>{dungeonText(ru).favorites}</AtlasButton>
-      <AtlasButton size="sm" aria-pressed={missing} onClick={() => showMissing(!missing)}>
-        {dungeonText(ru).missing} · {unique.size - obtained.filter(id => unique.has(id)).length}
-      </AtlasButton>
+      <RaidGearFields lang={lang} value={gear} change={value => updateGuide({ ...value, showDrops: "", lootSpec: "" })} />
       <AtlasLinkButton size="sm" prefetch={false} href={`${ru ? "/ru" : ""}/wow/forever/auction?dungeon=${slug}`}>{dungeonText(ru).compareInSimulator}</AtlasLinkButton>
     </div>
     {rows.length ? <>
       <AtlasTable className={styles.loot} label={t.loot} rows={shown} rowKey={row => `${row.id}-${row.boss}`} columns={[
         { key: "item", header: t.item, rowHeader: true, cell: row => <div className={styles.choice}>
-          <button type="button" className={styles.collected} aria-pressed={obtained.includes(row.id)}
-            title={dungeonText(ru).collected} aria-label={(dungeonText(ru).collectedLabel) + row.name[lang]}
-            onClick={() => collect(obtained.includes(row.id) ? obtained.filter(id => id !== row.id) : [...obtained, row.id])}>
-            <Check size={16} />
-          </button>
-          <button type="button" className={styles.star} aria-pressed={favorites.includes(row.id)}
-            aria-label={(dungeonText(ru).favorite) + row.name[lang]}
-            onClick={() => save(favorites.includes(row.id) ? favorites.filter(id => id !== row.id) : [...favorites, row.id])}>
-            <Star size={18} fill={favorites.includes(row.id) ? "currentColor" : "none"} />
-          </button>
           <AtlasTooltip content={row.record ? <RecordTooltip record={row.record} lang={lang} /> :
             <span>{row.name[lang]} · {dungeonText(ru).itemLevel} {row.itemLevel}</span>}>
-          <a className={styles.item} href={row.url} {...(row.external ? { target: "_blank", rel: "noreferrer" } : {})}>
+          <a className={styles.item} href={row.url || undefined} tabIndex={row.url ? undefined : 0} {...(row.external ? { target: "_blank", rel: "noreferrer" } : {})}>
           <span className={foreverPanelStyles.iconFrame} style={iconFrame}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={row.icon} alt="" width={40} height={40} loading="lazy" />
           </span>
-          <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}{Object.entries(row.bis ?? {}).filter(([i]) => !spec || spec === i).map(([i, label]) =>
+          <span className={styles.itemName} style={row.quality !== undefined && row.quality in itemQualityColors ? { color: itemQualityColors[row.quality as keyof typeof itemQualityColors].text } : undefined}>{row.name[lang]}
+            {row.chase && <small className={styles.alias} data-chase-item={row.id}>{dungeonText(ru).chaseItem} · Icy Veins</small>}
+            {Object.entries(row.bis ?? {}).filter(([i]) => !gear.player || specs[Number(i)][0].toLowerCase().startsWith(gear.player)).map(([i, label]) =>
             <small key={i} className={styles.alias}>{label} · {specs[Number(i)][ru ? 1 : 0]} · WoWSims</small>)}</span>
         </a></AtlasTooltip></div> },
         { key: "rate", header: dungeonText(ru).dropRate, cell: row => row.rate ?
-          <a href={row.rate.href} target="_blank" rel="noreferrer" className={styles.rate}>{row.rate.percent.toLocaleString(lang, { maximumSignificantDigits: 4 })}%</a> : unavailable(dungeonText(ru).dropRate) },
-        { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || "—" },
-        { key: "level", header: t.required, numeric: true, cell: row => row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : "—" },
-        { key: "boss", header: t.enemy, cell: row => sourceName(row) || unavailable(t.enemy) },
+          <DropSource href={row.rate.href} className={styles.rate}><GuideValue>{lootFrequency(row.rate, lang)}</GuideValue>
+            {countsOnly(row.rate) && <small className={styles.alias}>{noRate}</small>}
+            {row.rate.member && <small className={styles.alias}>{row.rate.member[lang]}</small>}
+            {row.rate.lootWindows && <small className={styles.alias}>
+              AHledger · {dungeonText(ru).lootWindows} {row.rate.lootWindows.toLocaleString(lang)}
+            </small>}
+            {row.rate.trials && !countsOnly(row.rate) && <small className={styles.alias}>
+              {row.rate.seen !== undefined
+                ? <GuideValue>{row.rate.seen} / {row.rate.trials.toLocaleString(lang)}</GuideValue>
+                : <>{dungeonText(ru).killSample} {row.rate.trials.toLocaleString(lang)}</>}
+            </small>}
+            {row.rate.source && <small className={styles.alias}>{row.rate.source} · {dungeonText(ru).smallSample}</small>}
+            {row.rate.rare && <small className={styles.alias}>{dungeonText(ru).rareKill}</small>}
+          </DropSource> : unmeasuredDrop(row) },
+        { key: "slot", header: t.slot, cell: row => t.slots[row.slot] || unavailable(t.slot) },
+        { key: "level", header: raid ? dungeonText(ru).itemLevel : t.required, numeric: true, cell: row => raid ? <><span className={styles.levelLabel}>{dungeonText(ru).itemLevel} </span>{row.itemLevel}</> : row.level ? <><span className={styles.levelLabel}>{t.levelShort} </span>{row.level}</> : unavailable(t.required) },
+        { key: "boss", header: t.enemy, cell: row => row.disputed?.[lang] ?? (sourceName(row) || unavailable(t.enemy)) },
       ]} />
-      {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
+      {shown.some(row => row.rate?.source === dropTables) && <p className={styles.alias}>
+        {dungeonText(ru).openedLootWindows}{" "}
+        <a href={dropTablesSource} target="_blank" rel="noreferrer">Forever Drop Tables contributors</a>
+        {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>
+      </p>}
+      {rows.length > FIRST_ROWS && <div className={styles.more}><button type="button" className={foreverPanelStyles.link} aria-expanded={all} onClick={() => updateGuide({ showDrops: all ? "" : "all" })}>{all ? t.showLess : `${t.showAll} · ${rows.length}`}</button></div>}
     </> : <ForeverEmpty lang={lang} title={t.noResults} />}
   </ForeverPanel></AtlasSection>;
 }

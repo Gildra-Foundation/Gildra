@@ -1,0 +1,66 @@
+{
+  "247206": [
+    {
+      "id": 1243089,
+      "name": {
+        "en": "Improper Shadowbolt",
+        "ru": "Бесчувственная стрела Тьмы"
+      },
+      "build": "1.60.1.71037",
+      "starts": 1,
+      "icon": "icons/136197.webp"
+    },
+    {
+      "id": 1243074,
+      "name": {
+        "en": "Important Shadowbolt",
+        "ru": "Беспокойная стрела Тьмы"
+      },
+      "build": "1.60.1.71139",
+      "starts": 1,
+      "icon": "icons/136197.webp"
+    },
+    {
+      "id": 1243082,
+      "name": {
+        "en": "Impotent Shadowbolt",
+        "ru": "Беспомощная стрела Тьмы"
+      },
+      "build": "1.60.1.71139",
+      "starts": 1,
+      "icon": "icons/136197.webp"
+    },
+    {
+      "id": 1243073,
+      "name": {
+        "en": "Impure Shadowbolt",
+        "ru": "Беспристрастная стрела Тьмы"
+      },
+      "build": "1.60.1.71309",
+      "starts": 1,
+      "icon": "icons/136197.webp"
+    }
+  ],
+  "9039": [
+    {
+      "id": 8994,
+      "name": {
+        "en": "Banish",
+        "ru": "Изгнание"
+      },
+      "build": "1.60.1.71139",
+      "starts": 2,
+      "icon": "icons/136135.webp"
+    },
+    {
+      "id": 8994,
+      "name": {
+        "en": "Banish",
+        "ru": "Изгнание"
+      },
+      "build": "1.60.1.71309",
+      "starts": 1,
+      "icon": "icons/136135.webp"
+    }
+  ]
+}

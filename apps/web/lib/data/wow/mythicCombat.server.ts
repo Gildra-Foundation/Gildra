@@ -6,3 +6,4 @@ import type { ReviewedCombat } from "./mythicCombat.types";
 export function getMythicCombatReview(slug: DungeonSlug): ReviewedCombat {
   return catalogue[slug] as ReviewedCombat;
 }
+export { default as guides } from "@/data/wow/mythic-reviews/fieldGuide.json";

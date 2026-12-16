@@ -4,6 +4,9 @@ import type { Lang } from "@/lib/i18n-paths";
 // Map/client names: apps/web/data/wow/map/maps.json (IDs listed in UX research).
 // Alterac: map/eras.json; Sunken Temple: Blizzard ru-ru/news/23739169.
 const names: Record<string, string> = {
+  "Winterspring": "Зимние Ключи",
+  "The Barrow Deeps": "Глубины узилища", "Hyjal Summit": "Вершина Хиджала", "Onyxia’s Lair": "Логово Ониксии",
+  "Mount Hyjal": "Гора Хиджал", "Nordrassil": "Нордрассил",
   "Wailing Caverns": "Пещеры Стенаний",
   "Uldaman": "Ульдаман",
   "Tirisfal Glades": "Тирисфальские леса",
@@ -58,7 +61,8 @@ const names: Record<string, string> = {
   "Miner Johnson": "Шахтер Джонсон", // 3586
 };
 export function instanceName(name: string, lang: Lang): string {
-  if (lang !== "ru") return name;
+  // Keep the legacy guide and loot key stable. NPC 6243 is Gelihast in the client.
+  if (lang !== "ru") return name === "Geilhast" ? "Gelihast" : name;
   const count = name.match(/^\d+ × /)?.[0] ?? "";
   return count + name.slice(count.length).split(" · ").map(part => {
     const key = part.replace(/['‘]/g, "’");

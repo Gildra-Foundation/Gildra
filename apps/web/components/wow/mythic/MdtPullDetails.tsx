@@ -57,14 +57,14 @@ function PullBriefing({ intel, locale, selectedRole, selectedSpec, selectedSpell
   </div>;
   return <div className={styles.briefing} data-testid="pull-briefing">
     <section><h4>{t.enemies}</h4><ul className={styles.enemies}>{intel.enemies.map(enemy => <li key={enemy.npcId ?? enemy.name}>
-      <span className={styles.enemyIdentity}><ResilientImage className={styles.portrait} src={enemy.portraitUrl} alt="" width={48} height={48} loading="lazy" data-testid="pull-npc-image" fallback={<span className={styles.portraitFallback} aria-hidden="true">{enemy.name.slice(0, 1)}</span>} /><span><b>{enemy.count} ×</b> {enemy.name}{full && enemy.url && <a className={styles.entitySource} href={enemy.url} target="_blank" rel="noreferrer">{t.npc} ↗</a>}</span></span>
+      <span className={styles.enemyIdentity}><ResilientImage className={styles.portrait} src={enemy.portraitUrl} alt="" width={48} height={48} loading="lazy" data-testid="pull-npc-image" fallback={<span className={styles.portraitFallback} aria-hidden="true">{enemy.name.slice(0, 1)}</span>} /><span><b>{enemy.count} ×</b> {enemy.name}</span></span>
       {!enemy.covered && <small>{t.uncovered}</small>}{enemy.note && <p className={styles.eventNote}>{enemy.note}</p>}
     </li>)}</ul></section>
     <section><h4>{t.casts}</h4>{intel.mechanics.length ? <ul className={styles.mechanics}>{intel.mechanics.slice(0, full ? undefined : 3).map(ability => <li key={`${ability.npcId ?? ability.source}:${ability.name}`}>
       <div className={styles.abilityIdentity}><DungeonSpellIcon data-combat-icon="spell" src={ability.iconUrl} alt="" width={36} height={36} loading="lazy" data-testid="pull-spell-image" /><div><b>{ability.name}</b><span>{ability.source}</span></div></div>
       <p className={styles.action}>{t.actions[ability.action]} · {t[ability.role]}</p>
       {ability.response && <p className={styles.response}>{ability.response}</p>}
-      {full && ability.url && <div className={styles.abilitySources}><a href={ability.url} target="_blank" rel="noreferrer">{t.spell} #{ability.spellId} ↗</a>{ability.guideUrl && <a href={ability.guideUrl} target="_blank" rel="noreferrer">{t.guide} ↗</a>}</div>}
+      {full && ability.guideUrl && <div className={styles.abilitySources}><a href={ability.guideUrl} target="_blank" rel="noreferrer">{t.guide} ↗</a></div>}
     </li>)}</ul> : <p className={styles.muted}>{intel.checkedAt ? t.noCasts : t.missing}</p>}{!full && intel.mechanics.length > 3 && <p className={styles.muted}>{t.more(intel.mechanics.length - 3)}</p>}</section>
     {(full || selectedRole === "all") && <section><h4>{t.roles}</h4><dl className={styles.roles}>{(["tank", "healer", "dps"] as PullRole[]).map(role => {
       const tasks = intel.mechanics.filter(ability => ability.role === role || ability.role === "all");

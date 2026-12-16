@@ -1,13 +1,13 @@
 "use client";
-import { dungeonText } from "./dungeonCopy";
-import { ZoneTiles } from "./ZoneTiles";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
+import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import { useRef, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { MapPin, X, ZoomIn, ZoomOut } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import approaches from "./dungeonApproaches.json";
 import entries from "./dungeonEntry.json";
-import styles from "./run.module.css";
+import styles from "../shared/dungeons/run.module.css";
 
 export function EntranceMap({ slug, lang }: { slug: string; lang: Lang }) {
   const dialog = useRef<HTMLDialogElement>(null);

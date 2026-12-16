@@ -1,0 +1,1326 @@
+{
+  "Witherfang": {
+    "source": "https://foreverdb.net/dungeon/2999-ruins-of-lordaeron",
+    "fights": 2,
+    "events": [
+      {
+        "id": 3358,
+        "en": "Leech Poison",
+        "ru": "Яд пиявки",
+        "icon": "spell_nature_nullifypoison.jpg",
+        "at": 12,
+        "interval": 38
+      }
+    ]
+  },
+  "The Abandoned": {
+    "source": "https://foreverdb.net/dungeon/2999-ruins-of-lordaeron",
+    "fights": 2,
+    "events": [
+      {
+        "id": 6136,
+        "en": "Chilled",
+        "ru": "Окоченение",
+        "icon": "spell_frost_frostarmor02.jpg",
+        "at": 1,
+        "interval": 7
+      },
+      {
+        "id": 1266011,
+        "en": "Life Drain",
+        "ru": "Похищение жизни",
+        "icon": "spell_shadow_lifedrain02.jpg",
+        "at": 7,
+        "interval": 13
+      },
+      {
+        "id": 14907,
+        "en": "Frost Nova",
+        "ru": "Кольцо льда",
+        "icon": "spell_frost_frostnova.jpg",
+        "at": 15,
+        "interval": null
+      }
+    ]
+  },
+  "Viktor the Vile": {
+    "source": "https://foreverdb.net/dungeon/2999-ruins-of-lordaeron",
+    "fights": 2,
+    "events": [
+      {
+        "id": 3358,
+        "en": "Leech Poison",
+        "ru": "Яд пиявки",
+        "icon": "spell_nature_nullifypoison.jpg",
+        "at": 13,
+        "interval": null
+      }
+    ]
+  },
+  "Bjork": {
+    "source": "https://foreverdb.net/dungeon/2999-ruins-of-lordaeron",
+    "fights": 2,
+    "events": [
+      {
+        "id": 14099,
+        "en": "Mighty Blow",
+        "ru": "Могучий удар",
+        "icon": "inv_gauntlets_05.jpg",
+        "at": 9,
+        "interval": 8
+      },
+      {
+        "id": 1301635,
+        "en": "Anti-Magic Shield",
+        "ru": "Антимагический щит",
+        "icon": "spell_shadow_antimagicshell.jpg",
+        "at": 14,
+        "interval": null
+      }
+    ]
+  },
+  "Rath’mael": {
+    "source": "https://foreverdb.net/dungeon/2999-ruins-of-lordaeron",
+    "fights": 2,
+    "events": [
+      {
+        "id": 13376,
+        "en": "Fire Shield",
+        "ru": "Огненный щит",
+        "icon": "spell_fire_immolation.jpg",
+        "at": 2,
+        "interval": 3
+      },
+      {
+        "id": 18399,
+        "en": "Flamestrike",
+        "ru": "Огненный столб",
+        "icon": "spell_fire_selfdestruct.jpg",
+        "at": 15,
+        "interval": 14
+      }
+    ]
+  },
+  "Lady Anacondra": {
+    "source": "https://foreverdb.net/dungeon/43-wailing-caverns",
+    "fights": 2,
+    "events": [
+      {
+        "id": 9532,
+        "en": "Lightning Bolt",
+        "ru": "Молния",
+        "icon": "spell_nature_lightning.jpg",
+        "at": 0,
+        "interval": 7
+      },
+      {
+        "id": 8148,
+        "en": "Thorns Aura",
+        "ru": "Аура возмездия",
+        "icon": "spell_nature_thorns.jpg",
+        "at": 10,
+        "interval": null
+      },
+      {
+        "id": 700,
+        "en": "Sleep",
+        "ru": "Сон",
+        "icon": "spell_nature_sleep.jpg",
+        "at": 11,
+        "interval": 15
+      },
+      {
+        "id": 5187,
+        "en": "Healing Touch",
+        "ru": "Целительное прикосновение",
+        "icon": "spell_nature_healingtouch.jpg",
+        "at": 48,
+        "interval": null
+      },
+      {
+        "id": 7948,
+        "en": "Wild Regeneration",
+        "ru": "Дикое восстановление",
+        "icon": "spell_nature_rejuvenation.jpg",
+        "at": 774,
+        "interval": 51
+      }
+    ]
+  },
+  "Lord Cobrahn": {
+    "source": "https://foreverdb.net/dungeon/43-wailing-caverns",
+    "fights": 1,
+    "events": [
+      {
+        "id": 9532,
+        "en": "Lightning Bolt",
+        "ru": "Молния",
+        "icon": "spell_nature_lightning.jpg",
+        "at": 0,
+        "interval": null
+      },
+      {
+        "id": 5188,
+        "en": "Healing Touch",
+        "ru": "Целительное прикосновение",
+        "icon": "spell_nature_healingtouch.jpg",
+        "at": 7,
+        "interval": null
+      },
+      {
+        "id": 7965,
+        "en": "Cobrahn Serpent Form",
+        "ru": "Змеиный облик Кобрана",
+        "icon": "spell_nature_guardianward.jpg",
+        "at": 18,
+        "interval": null
+      }
+    ]
+  },
+  "Lord Pythas": {
+    "source": "https://foreverdb.net/dungeon/43-wailing-caverns",
+    "fights": 1,
+    "events": [
+      {
+        "id": 9532,
+        "en": "Lightning Bolt",
+        "ru": "Молния",
+        "icon": "spell_nature_lightning.jpg",
+        "at": 1,
+        "interval": 7
+      },
+      {
+        "id": 8147,
+        "en": "Thunderclap",
+        "ru": "Раскат грома",
+        "icon": "spell_nature_thunderclap.jpg",
+        "at": 5,
+        "interval": 14
+      },
+      {
+        "id": 700,
+        "en": "Sleep",
+        "ru": "Сон",
+        "icon": "spell_nature_sleep.jpg",
+        "at": 12,
+        "interval": null
+      },
+      {
+        "id": 5187,
+        "en": "Healing Touch",
+        "ru": "Целительное прикосновение",
+        "icon": "spell_nature_healingtouch.jpg",
+        "at": 28,
+        "interval": null
+      }
+    ]
+  },
+  "Skum": {
+    "source": "https://foreverdb.net/dungeon/43-wailing-caverns",
+    "fights": 2,
+    "events": [
+      {
+        "id": 6254,
+        "en": "Chained Bolt",
+        "ru": "Звенья молний",
+        "icon": "spell_nature_chainlightning.jpg",
+        "at": 0,
+        "interval": 5
+      }
+    ]
+  },
+  "Lord Serpentis": {
+    "source": "https://foreverdb.net/dungeon/43-wailing-caverns",
+    "fights": 2,
+    "events": [
+      {
+        "id": 9532,
+        "en": "Lightning Bolt",
+        "ru": "Молния",
+        "icon": "spell_nature_lightning.jpg",
+        "at": 0,
+        "interval": 5
+      },
+      {
+        "id": 7399,
+        "en": "Terrify",
+        "ru": "Запугивание",
+        "icon": "ability_physical_taunt.jpg",
+        "at": 15,
+        "interval": 15
+      },
+      {
+        "id": 6778,
+        "en": "Healing Touch",
+        "ru": "Целительное прикосновение",
+        "icon": "spell_nature_healingtouch.jpg",
+        "at": 33,
+        "interval": null
+      },
+      {
+        "id": 700,
+        "en": "Sleep",
+        "ru": "Сон",
+        "icon": "spell_nature_sleep.jpg",
+        "at": 47,
+        "interval": 24
+      }
+    ]
+  },
+  "Verdan the Everliving": {
+    "source": "https://foreverdb.net/dungeon/43-wailing-caverns",
+    "fights": 1,
+    "events": [
+      {
+        "id": 8142,
+        "en": "Grasping Vines",
+        "ru": "Хваткие лозы",
+        "icon": "spell_nature_earthquake.jpg",
+        "at": 25,
+        "interval": null
+      }
+    ]
+  },
+  "Mutanus the Devourer": {
+    "source": "https://foreverdb.net/dungeon/43-wailing-caverns",
+    "fights": 1,
+    "events": [
+      {
+        "id": 8150,
+        "en": "Thundercrack",
+        "ru": "Громовой грохот",
+        "icon": "spell_nature_thunderclap.jpg",
+        "at": 1,
+        "interval": null
+      },
+      {
+        "id": 7399,
+        "en": "Terrify",
+        "ru": "Запугивание",
+        "icon": "ability_physical_taunt.jpg",
+        "at": 7,
+        "interval": 13
+      },
+      {
+        "id": 7967,
+        "en": "Naralex's Nightmare",
+        "ru": "Кошмар Наралекса",
+        "icon": "spell_nature_sleep.jpg",
+        "at": 10,
+        "interval": 18
+      },
+      {
+        "id": 7294,
+        "en": "Retribution Aura",
+        "ru": "Аура воздаяния",
+        "icon": "spell_holy_auraoflight.jpg",
+        "at": 47,
+        "interval": 8
+      }
+    ]
+  },
+  "Revelosh": {
+    "source": "https://foreverdb.net/dungeon/70-uldaman",
+    "fights": 1,
+    "events": [
+      {
+        "id": 15801,
+        "en": "Lightning Bolt",
+        "ru": "Молния",
+        "icon": "spell_nature_lightning.jpg",
+        "at": 0,
+        "interval": 4
+      }
+    ]
+  },
+  "Ironaya": {
+    "source": "https://foreverdb.net/dungeon/70-uldaman",
+    "fights": 1,
+    "events": [
+      {
+        "id": 8374,
+        "en": "Arcing Smash",
+        "ru": "Удар по дуге",
+        "icon": "ability_warrior_cleave.jpg",
+        "at": 9,
+        "interval": 4
+      }
+    ]
+  },
+  "Obsidian Sentinel": {
+    "source": "https://foreverdb.net/dungeon/70-uldaman",
+    "fights": 2,
+    "events": [
+      {
+        "id": 10061,
+        "en": "Summon Obsidian Shard",
+        "ru": "Призыв обсидианового осколка",
+        "icon": "spell_shadow_teleport.jpg",
+        "at": 15,
+        "interval": 4
+      },
+      {
+        "id": 10072,
+        "en": "Splintered Obsidian",
+        "ru": "Треснувший обсидиан",
+        "icon": "spell_shadow_burningspirit.jpg",
+        "at": 15,
+        "interval": 4
+      }
+    ]
+  },
+  "Ancient Stone Keeper": {
+    "source": "https://foreverdb.net/dungeon/70-uldaman",
+    "fights": 3,
+    "events": [
+      {
+        "id": 10094,
+        "en": "Sand Storms",
+        "ru": "Песчаные бури",
+        "icon": "spell_nature_earthbind.jpg",
+        "at": 11,
+        "interval": 36
+      },
+      {
+        "id": 6524,
+        "en": "Ground Tremor",
+        "ru": "Дрожание земли",
+        "icon": "spell_nature_earthquake.jpg",
+        "at": 11,
+        "interval": 11
+      },
+      {
+        "id": 10132,
+        "en": "Sand Storms",
+        "ru": "Песчаные бури",
+        "icon": "spell_nature_earthbind.jpg",
+        "at": 12,
+        "interval": null
+      }
+    ]
+  },
+  "Galgann Firehammer": {
+    "source": "https://foreverdb.net/dungeon/70-uldaman",
+    "fights": 1,
+    "events": [
+      {
+        "id": 8053,
+        "en": "Flame Shock",
+        "ru": "Огненный шок",
+        "icon": "spell_fire_flameshock.jpg",
+        "at": 5,
+        "interval": null
+      },
+      {
+        "id": 3356,
+        "en": "Flame Lash",
+        "ru": "Пламенный кнут",
+        "icon": "spell_fire_fireball.jpg",
+        "at": 15,
+        "interval": null
+      },
+      {
+        "id": 11969,
+        "en": "Fire Nova",
+        "ru": "Кольцо огня",
+        "icon": "spell_fire_sealoffire.jpg",
+        "at": 19,
+        "interval": null
+      },
+      {
+        "id": 9482,
+        "en": "Amplify Flames",
+        "ru": "Усиленное пламя",
+        "icon": "spell_fire_fireball.jpg",
+        "at": 25,
+        "interval": null
+      }
+    ]
+  },
+  "Grimlok": {
+    "source": "https://foreverdb.net/dungeon/70-uldaman",
+    "fights": 1,
+    "events": [
+      {
+        "id": 9532,
+        "en": "Lightning Bolt",
+        "ru": "Молния",
+        "icon": "spell_nature_lightning.jpg",
+        "at": 1,
+        "interval": 4
+      },
+      {
+        "id": 8292,
+        "en": "Chain Bolt",
+        "ru": "Цепной удар",
+        "icon": "spell_nature_chainlightning.jpg",
+        "at": 11,
+        "interval": null
+      },
+      {
+        "id": 6742,
+        "en": "Bloodlust",
+        "ru": "Кровожадность",
+        "icon": "spell_nature_bloodlust.jpg",
+        "at": 14,
+        "interval": null
+      }
+    ]
+  },
+  "Archaedas": {
+    "source": "https://foreverdb.net/dungeon/70-uldaman",
+    "fights": 1,
+    "events": [
+      {
+        "id": 10252,
+        "en": "Awaken Earthen Guardians",
+        "ru": "Пробуждение глиняных землестражей",
+        "icon": "spell_nature_earthquake.jpg",
+        "at": 24,
+        "interval": null
+      },
+      {
+        "id": 10258,
+        "en": "Awaken Vault Warder",
+        "ru": "Пробуждение тюремщика подземелья",
+        "icon": "spell_nature_earthquake.jpg",
+        "at": 44,
+        "interval": null
+      },
+      {
+        "id": 6524,
+        "en": "Ground Tremor",
+        "ru": "Дрожание земли",
+        "icon": "spell_nature_earthquake.jpg",
+        "at": 57,
+        "interval": null
+      }
+    ]
+  },
+  "Shade of Eranikus": {
+    "source": "https://foreverdb.net/dungeon/109-sunken-temple",
+    "fights": 1,
+    "events": [
+      {
+        "id": 12891,
+        "en": "Acid Breath",
+        "ru": "Кислотное дыхание",
+        "icon": "spell_nature_acid_01.jpg",
+        "at": 8,
+        "interval": null
+      },
+      {
+        "id": 12890,
+        "en": "Deep Slumber",
+        "ru": "Глубокая дремота",
+        "icon": "spell_shadow_cripple.jpg",
+        "at": 13,
+        "interval": null
+      },
+      {
+        "id": 3391,
+        "en": "Thrash",
+        "ru": "Взмах",
+        "icon": "ability_ghoulfrenzy.jpg",
+        "at": 16,
+        "interval": null
+      }
+    ]
+  },
+  "Morphaz": {
+    "source": "https://foreverdb.net/dungeon/109-sunken-temple",
+    "fights": 1,
+    "events": [
+      {
+        "id": 12884,
+        "en": "Acid Breath",
+        "ru": "Кислотное дыхание",
+        "icon": "spell_nature_acid_01.jpg",
+        "at": 6,
+        "interval": null
+      },
+      {
+        "id": 12884,
+        "en": "Acid Breath",
+        "ru": "Кислотное дыхание",
+        "icon": "spell_nature_acid_01.jpg",
+        "at": 8,
+        "interval": null
+      },
+      {
+        "id": 12882,
+        "en": "Wing Flap",
+        "ru": "Взмах крыла",
+        "icon": "spell_nature_earthbind.jpg",
+        "at": 10,
+        "interval": null
+      }
+    ]
+  },
+  "Weaver": {
+    "source": "https://foreverdb.net/dungeon/109-sunken-temple",
+    "fights": 1,
+    "events": [
+      {
+        "id": 12882,
+        "en": "Wing Flap",
+        "ru": "Взмах крыла",
+        "icon": "spell_nature_earthbind.jpg",
+        "at": 11,
+        "interval": null
+      }
+    ]
+  },
+  "Dreamscythe": {
+    "source": "https://foreverdb.net/dungeon/109-sunken-temple",
+    "fights": 1,
+    "events": [
+      {
+        "id": 12884,
+        "en": "Acid Breath",
+        "ru": "Кислотное дыхание",
+        "icon": "spell_nature_acid_01.jpg",
+        "at": 2,
+        "interval": null
+      },
+      {
+        "id": 12882,
+        "en": "Wing Flap",
+        "ru": "Взмах крыла",
+        "icon": "spell_nature_earthbind.jpg",
+        "at": 10,
+        "interval": null
+      }
+    ]
+  },
+  "Jammal'an the Prophet": {
+    "source": "https://foreverdb.net/dungeon/109-sunken-temple",
+    "fights": 2,
+    "events": [
+      {
+        "id": 12492,
+        "en": "Healing Wave",
+        "ru": "Волна исцеления",
+        "icon": "spell_nature_magicimmunity.jpg",
+        "at": 6,
+        "interval": 27
+      },
+      {
+        "id": 8376,
+        "en": "Earthgrab Totem",
+        "ru": "Тотем хватки Земли",
+        "icon": "spell_nature_naturetouchdecay.jpg",
+        "at": 12,
+        "interval": null
+      },
+      {
+        "id": 12468,
+        "en": "Flamestrike",
+        "ru": "Огненный столб",
+        "icon": "spell_fire_selfdestruct.jpg",
+        "at": 17,
+        "interval": null
+      },
+      {
+        "id": 12480,
+        "en": "Hex of Jammal'an",
+        "ru": "Проклятие Джаммал'ана",
+        "icon": "spell_shadow_antishadow.jpg",
+        "at": 60,
+        "interval": null
+      }
+    ]
+  },
+  "Pyroguard Emberseer": {
+    "source": "https://foreverdb.net/dungeon/229-blackrock-spire",
+    "fights": 2,
+    "events": [
+      {
+        "id": 13376,
+        "en": "Fire Shield",
+        "ru": "Огненный щит",
+        "icon": "spell_fire_immolation.jpg",
+        "at": 3,
+        "interval": 3
+      },
+      {
+        "id": 16536,
+        "en": "Flame Buffet",
+        "ru": "Удар пламенем",
+        "icon": "spell_fire_fireball.jpg",
+        "at": 4,
+        "interval": 6
+      },
+      {
+        "id": 16079,
+        "en": "Fire Nova",
+        "ru": "Кольцо огня",
+        "icon": "spell_fire_sealoffire.jpg",
+        "at": 8,
+        "interval": null
+      }
+    ]
+  },
+  "Warchief Rend Blackhand": {
+    "source": "https://foreverdb.net/dungeon/229-blackrock-spire",
+    "fights": 1,
+    "events": [
+      {
+        "id": 16359,
+        "en": "Corrosive Acid Breath",
+        "ru": "Дыхание разъедающей кислоты",
+        "icon": "spell_nature_acid_01.jpg",
+        "at": 10,
+        "interval": null
+      },
+      {
+        "id": 16390,
+        "en": "Flame Breath",
+        "ru": "Пламенное дыхание",
+        "icon": "spell_fire_fire.jpg",
+        "at": 11,
+        "interval": null
+      },
+      {
+        "id": 10101,
+        "en": "Knock Away",
+        "ru": "Отталкивание",
+        "icon": "inv_gauntlets_05.jpg",
+        "at": 16,
+        "interval": null
+      },
+      {
+        "id": 16350,
+        "en": "Freeze",
+        "ru": "Холод",
+        "icon": "spell_frost_glacier.jpg",
+        "at": 16,
+        "interval": null
+      },
+      {
+        "id": 16328,
+        "en": "Summon Rend Blackhand",
+        "ru": "Вызов Ренда Чернорука",
+        "icon": "ability_parry.jpg",
+        "at": 24,
+        "interval": null
+      },
+      {
+        "id": 15708,
+        "en": "Mortal Strike",
+        "ru": "Смертельный удар",
+        "icon": "ability_warrior_savageblow.jpg",
+        "at": 39,
+        "interval": null
+      },
+      {
+        "id": 15754,
+        "en": "Cleave",
+        "ru": "Рассекающий удар",
+        "icon": "ability_warrior_cleave.jpg",
+        "at": 39,
+        "interval": null
+      },
+      {
+        "id": 13736,
+        "en": "Whirlwind",
+        "ru": "Вихрь",
+        "icon": "ability_whirlwind.jpg",
+        "at": 42,
+        "interval": null
+      },
+      {
+        "id": 15589,
+        "en": "Whirlwind",
+        "ru": "Вихрь",
+        "icon": "ability_whirlwind.jpg",
+        "at": 44,
+        "interval": null
+      }
+    ]
+  },
+  "The Beast": {
+    "source": "https://foreverdb.net/dungeon/229-blackrock-spire",
+    "fights": 1,
+    "events": [
+      {
+        "id": 16144,
+        "en": "Fire Blast",
+        "ru": "Огненный взрыв",
+        "icon": "spell_fire_fireball.jpg",
+        "at": 8,
+        "interval": 9
+      },
+      {
+        "id": 14100,
+        "en": "Terrifying Roar",
+        "ru": "Ужасающий рев",
+        "icon": "ability_devour.jpg",
+        "at": 11,
+        "interval": 19
+      },
+      {
+        "id": 16636,
+        "en": "Berserker Charge",
+        "ru": "Атака берсерка",
+        "icon": "ability_warrior_charge.jpg",
+        "at": 13,
+        "interval": 15
+      },
+      {
+        "id": 16785,
+        "en": "Flamebreak",
+        "ru": "Огненный разрыв",
+        "icon": "spell_holy_excorcism_02.jpg",
+        "at": 16,
+        "interval": 12
+      },
+      {
+        "id": 15570,
+        "en": "Immolate",
+        "ru": "Жертвенный огонь",
+        "icon": "spell_fire_immolation.jpg",
+        "at": 16,
+        "interval": 10
+      },
+      {
+        "id": 16788,
+        "en": "Fireball",
+        "ru": "Огненный шар",
+        "icon": "spell_fire_flamebolt.jpg",
+        "at": 18,
+        "interval": null
+      }
+    ]
+  },
+  "General Drakkisath": {
+    "source": "https://foreverdb.net/dungeon/229-blackrock-spire",
+    "fights": 1,
+    "events": [
+      {
+        "id": 16789,
+        "en": "Rage",
+        "ru": "Гнев",
+        "icon": "spell_shadow_unholyfrenzy.jpg",
+        "at": 6,
+        "interval": null
+      },
+      {
+        "id": 15754,
+        "en": "Cleave",
+        "ru": "Рассекающий удар",
+        "icon": "ability_warrior_cleave.jpg",
+        "at": 10,
+        "interval": 14
+      },
+      {
+        "id": 16419,
+        "en": "Flamestrike",
+        "ru": "Огненный столб",
+        "icon": "spell_fire_selfdestruct.jpg",
+        "at": 13,
+        "interval": null
+      },
+      {
+        "id": 15588,
+        "en": "Thunderclap",
+        "ru": "Раскат грома",
+        "icon": "spell_nature_thunderclap.jpg",
+        "at": 22,
+        "interval": null
+      },
+      {
+        "id": 12097,
+        "en": "Pierce Armor",
+        "ru": "Пронзенная броня",
+        "icon": "spell_shadow_vampiricaura.jpg",
+        "at": 35,
+        "interval": null
+      },
+      {
+        "id": 16805,
+        "en": "Conflagration",
+        "ru": "Воспламенение",
+        "icon": "spell_fire_incinerate.jpg",
+        "at": 42,
+        "interval": null
+      }
+    ]
+  },
+  "Lord Valthalak": {
+    "source": "https://foreverdb.net/dungeon/229-blackrock-spire",
+    "fights": 5,
+    "events": [
+      {
+        "id": 27286,
+        "en": "Shadow Wrath",
+        "ru": "Гнев теней",
+        "icon": "spell_shadow_siphonmana.jpg",
+        "at": 6,
+        "interval": 12
+      },
+      {
+        "id": 27249,
+        "en": "Summon Spectral Assassin",
+        "ru": "Вызов призрачного убийцы",
+        "icon": "spell_shadow_charm.jpg",
+        "at": 12,
+        "interval": 12
+      },
+      {
+        "id": 27383,
+        "en": "Shadow Bolt Volley",
+        "ru": "Залп стрел Тьмы",
+        "icon": "spell_shadow_shadowbolt.jpg",
+        "at": 127,
+        "interval": 2
+      }
+    ]
+  },
+  "The Baron": {
+    "source": "https://foreverdb.net/dungeon/2999-ruins-of-lordaeron",
+    "fights": 2,
+    "events": [
+      {
+        "id": 1326990,
+        "en": "Mind Blast",
+        "ru": "Взрыв разума",
+        "icon": "spell_shadow_unholyfrenzy.jpg",
+        "at": 5,
+        "interval": 29
+      },
+      {
+        "id": 17307,
+        "en": "Knockout",
+        "ru": "Нокаут",
+        "icon": "inv_gauntlets_05.jpg",
+        "at": 15,
+        "interval": 16
+      },
+      {
+        "id": 5568,
+        "en": "Trample",
+        "ru": "Топот",
+        "icon": "spell_nature_natureswrath.jpg",
+        "at": 16,
+        "interval": 13
+      }
+    ]
+  },
+  "Titanosaur": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1294313,
+        "en": "Terrifying Roar",
+        "ru": "Ужасающий рев",
+        "icon": "ability_devour.jpg",
+        "at": 17,
+        "interval": 38
+      },
+      {
+        "id": 1294312,
+        "en": "Mighty Blow",
+        "ru": "Могучий удар",
+        "icon": "inv_gauntlets_05.jpg",
+        "at": 57,
+        "interval": null
+      }
+    ]
+  },
+  "Ravasaur Hunters": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1287756,
+        "en": "Fiery Talons",
+        "ru": "Огненные когти",
+        "icon": "spell_shaman_lavaburst.jpg",
+        "at": 4,
+        "interval": null
+      },
+      {
+        "id": 15089,
+        "en": "Frost Shock",
+        "ru": "Ледяной шок",
+        "icon": "icons/135849.webp",
+        "at": 12,
+        "interval": null
+      },
+      {
+        "id": 1287747,
+        "en": "Berserk",
+        "ru": "Берсерк",
+        "icon": "ability_druid_challangingroar.jpg",
+        "at": 19,
+        "interval": null
+      }
+    ]
+  },
+  "Thunderhoof": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 8078,
+        "en": "Thunderclap",
+        "ru": "Раскат грома",
+        "icon": "icons/136105.webp",
+        "at": 10,
+        "interval": null
+      },
+      {
+        "id": 6535,
+        "en": "Lightning Cloud",
+        "ru": "Грозовая туча",
+        "icon": "icons/136014.webp",
+        "at": 11,
+        "interval": null
+      },
+      {
+        "id": 1310513,
+        "en": "Chain Lightning",
+        "ru": "Цепная молния",
+        "icon": "spell_nature_chainlightning.jpg",
+        "at": 15,
+        "interval": null
+      },
+      {
+        "id": 12553,
+        "en": "Shock",
+        "ru": "Шок",
+        "icon": "icons/136115.webp",
+        "at": 17,
+        "interval": 17
+      }
+    ]
+  },
+  "Venomridge": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1310365,
+        "en": "Poison Bolt Volley",
+        "ru": "Ядовитый град",
+        "icon": "spell_nature_corrosivebreath.jpg",
+        "at": 7,
+        "interval": 18
+      },
+      {
+        "id": 3604,
+        "en": "Tendon Rip",
+        "ru": "Повреждение сухожилий",
+        "icon": "icons/132109.webp",
+        "at": 13,
+        "interval": 22
+      }
+    ]
+  },
+  "Direhorn Matriarch": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1287886,
+        "en": "Puncture",
+        "ru": "Прокол",
+        "icon": "ability_warrior_shieldbreak.jpg",
+        "at": 5,
+        "interval": null
+      },
+      {
+        "id": 1287872,
+        "en": "Tail Lash",
+        "ru": "Удар хвостом",
+        "icon": "ability_racial_tailswipe.jpg",
+        "at": 13,
+        "interval": 23
+      },
+      {
+        "id": 1287876,
+        "en": "Trihorn Charge",
+        "ru": "Рывок трирога",
+        "icon": "ability_warrior_bullrush.jpg",
+        "at": 18,
+        "interval": 29
+      }
+    ]
+  },
+  "Cinder": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1310512,
+        "en": "Conflagration",
+        "ru": "Воспламенение",
+        "icon": "spell_fire_incinerate.jpg",
+        "at": 11,
+        "interval": 25.5
+      }
+    ]
+  },
+  "Snowtalon": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1310514,
+        "en": "Howling Blast",
+        "ru": "Воющий ветер",
+        "icon": "spell_frost_glacier.jpg",
+        "at": 4,
+        "interval": null
+      },
+      {
+        "id": 1310354,
+        "en": "Frost Nova",
+        "ru": "Кольцо льда",
+        "icon": "spell_frost_frostnova.jpg",
+        "at": 8,
+        "interval": null
+      }
+    ]
+  },
+  "Bolt": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1310513,
+        "en": "Chain Lightning",
+        "ru": "Цепная молния",
+        "icon": "spell_nature_chainlightning.jpg",
+        "at": 5,
+        "interval": null
+      },
+      {
+        "id": 15588,
+        "en": "Thunderclap",
+        "ru": "Раскат грома",
+        "icon": "icons/136105.webp",
+        "at": 7,
+        "interval": 13.4
+      }
+    ]
+  },
+  "Vitrix": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1312870,
+        "en": "Poison Shock",
+        "ru": "Ядовитый шок",
+        "icon": "icons/136007.webp",
+        "at": 5,
+        "interval": null
+      },
+      {
+        "id": 1312869,
+        "en": "Leech Poison",
+        "ru": "Яд пиявки",
+        "icon": "icons/136067.webp",
+        "at": 12,
+        "interval": null
+      }
+    ]
+  },
+  "Nanaya": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/shapers_terrace/classic_instance_shapers_terrace.cpp#L25-L61",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1290464,
+        "en": "Sonic Screech",
+        "ru": "Ультразвуковой визг",
+        "icon": "ability_vehicle_sonicshockwave.jpg",
+        "at": 10,
+        "interval": null
+      },
+      {
+        "id": 1290463,
+        "en": "Powerful Slam",
+        "ru": "Сильный удар",
+        "icon": "spell_frost_stun.jpg",
+        "at": 52,
+        "interval": null
+      }
+    ]
+  },
+  "Withermaw": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L292-L293",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1242907,
+        "en": "Maul",
+        "ru": "Трепка",
+        "icon": "icons/136243.webp",
+        "at": 3,
+        "interval": null
+      },
+      {
+        "id": 1242884,
+        "en": "Intimidating Roar",
+        "ru": "Устрашающий рев",
+        "icon": "icons/132154.webp",
+        "at": 10,
+        "interval": 23.1
+      }
+    ]
+  },
+  "Bonesnout the Unbroken": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L341-L342",
+    "fights": 1,
+    "events": [
+      {
+        "id": 5568,
+        "en": "Trample",
+        "ru": "Топот",
+        "icon": "icons/136063.webp",
+        "at": 7,
+        "interval": null
+      },
+      {
+        "id": 1244416,
+        "en": "Stomp",
+        "ru": "Топот",
+        "icon": "icons/132368.webp",
+        "at": 12,
+        "interval": 15.8
+      }
+    ]
+  },
+  "Impaan the Imprisoner": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L398-L399",
+    "fights": 2,
+    "events": [
+      {
+        "id": 1243312,
+        "en": "Imps!!",
+        "ru": "Бесы!",
+        "icon": "icons/5178162.webp",
+        "at": 23,
+        "interval": null
+      }
+    ]
+  },
+  "Elder Shaman Bloodmane": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L460-L461",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1245338,
+        "en": "Feral Spirit",
+        "ru": "Дух дикого зверя",
+        "icon": "icons/136095.webp",
+        "at": 0,
+        "interval": null
+      },
+      {
+        "id": 1245324,
+        "en": "Chain Lightning",
+        "ru": "Цепная молния",
+        "icon": "icons/136015.webp",
+        "at": 11,
+        "interval": null
+      },
+      {
+        "id": 1245883,
+        "en": "Purge",
+        "ru": "Очищение",
+        "icon": "icons/136075.webp",
+        "at": 16,
+        "interval": null
+      }
+    ]
+  },
+  "Blackmaw Behemoth": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L701-L804",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1244981,
+        "en": "Lightning Bolt",
+        "ru": "Молния",
+        "icon": "icons/136048.webp",
+        "at": 6,
+        "interval": 11
+      },
+      {
+        "id": 1245119,
+        "en": "Bestial Roar",
+        "ru": "Звериный рык",
+        "icon": "icons/463283.webp",
+        "at": 11,
+        "interval": 17
+      },
+      {
+        "id": 1244951,
+        "en": "Restore",
+        "ru": "Восстановление",
+        "icon": "icons/136042.webp",
+        "at": 13,
+        "interval": 11
+      },
+      {
+        "id": 1245164,
+        "en": "Vicious Maul",
+        "ru": "Злобный удар",
+        "icon": "icons/136168.webp",
+        "at": 14,
+        "interval": null
+      },
+      {
+        "id": 1244484,
+        "en": "Whirlwind",
+        "ru": "Вихрь",
+        "icon": "icons/132369.webp",
+        "at": 20,
+        "interval": null
+      }
+    ]
+  },
+  "Varrox Bleakhoof": {
+    "source": "https://github.com/Karrz1/ForeverCore/blob/fb61a0b14a61394779fae0d84e14f3c49473ea79/src/server/scripts/Custom/Classic/instances/blackmaw_hold/classic_instance_blackmaw_hold.cpp#L943-L944",
+    "fights": 1,
+    "events": [
+      {
+        "id": 1246456,
+        "en": "Crimson Wrest",
+        "ru": "Багровое подчинение",
+        "icon": "icons/237564.webp",
+        "at": 13,
+        "interval": null
+      },
+      {
+        "id": 1247087,
+        "en": "Fear",
+        "ru": "Страх",
+        "icon": "icons/136183.webp",
+        "at": 22,
+        "interval": null
+      },
+      {
+        "id": 1246364,
+        "en": "Nightmare Detonation",
+        "ru": "Взрыв кошмара",
+        "icon": "icons/1357798.webp",
+        "at": 23,
+        "interval": null
+      },
+      {
+        "id": 9081,
+        "en": "Shadow Bolt Volley",
+        "ru": "Залп стрел Тьмы",
+        "icon": "icons/136197.webp",
+        "at": 24,
+        "interval": null
+      }
+    ]
+  }
+}

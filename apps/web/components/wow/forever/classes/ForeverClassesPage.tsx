@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, GitCompareArrows, Sparkles } from 'lucide-react';
+import { ClassLinkButton } from '@/components/wow/shared/ClassLinkButton';
+import { ArrowRight, GitCompareArrows, Network } from 'lucide-react';
 import { AtlasSection } from '@/components/atlas';
 import { MaterialLinkButton } from '@/components/wow/shared/materialAtlas';
 import { pageGlyphs, realmGlyphs } from '@/components/platform/navigation/SiteGlyphs';
@@ -56,8 +57,8 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
                 </li>)}
               </ul>
               <ul className={styles.classLinks}>
-                <li><Link className={foreverPanelStyles.link} href={foreverCalculatorPath(lang, c.slug)} prefetch={false}><Sparkles aria-hidden="true" />{t.talents}</Link></li>
-                <li><Link className={foreverPanelStyles.link} href={`${page}#changes`} prefetch={false}><GitCompareArrows aria-hidden="true" />{t.classChanges}</Link></li>
+                <li><ClassLinkButton size="sm" icon={<Network aria-hidden="true" />} href={foreverCalculatorPath(lang, c.slug)} prefetch={false}>{t.talents}</ClassLinkButton></li>
+                <li><ClassLinkButton size="sm" icon={<GitCompareArrows aria-hidden="true" />} href={`${page}#changes`} prefetch={false}>{t.classChanges}</ClassLinkButton></li>
               </ul>
             </ForeverPanel>;
           })}

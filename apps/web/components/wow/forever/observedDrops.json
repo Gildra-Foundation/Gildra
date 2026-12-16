@@ -1,0 +1,499 @@
+{
+  "hyjal-summit": {
+    "Bandalar/18202": {
+      "seen": 42,
+      "trials": 649,
+      "source": "item=18202"
+    },
+    "Sylvestris Dusksong/18203": {
+      "seen": 1,
+      "trials": 30,
+      "source": "npc=257638"
+    },
+    "Time-Lost Battalion/278520": {
+      "seen": 4,
+      "trials": 88,
+      "source": "item=278520",
+      "member": {
+        "en": "Vaelorian",
+        "ru": "Ваэлориан"
+      }
+    },
+    "Elder Minderel/278321": {
+      "seen": 3,
+      "trials": 18,
+      "source": "item=278321"
+    },
+    "Elder Minderel/278322": {
+      "seen": 2,
+      "trials": 18,
+      "source": "item=278322"
+    },
+    "Council of Thorns/278409": {
+      "seen": 1,
+      "trials": 6,
+      "source": "item=278409",
+      "member": {
+        "en": "Mave Whisperwind",
+        "ru": "Мейв"
+      }
+    },
+    "Council of Thorns/278454": {
+      "seen": 1,
+      "trials": 5,
+      "source": "item=278454",
+      "member": {
+        "en": "Lady Starsong",
+        "ru": "Госпожа Звёздная Песнь"
+      }
+    },
+    "Council of Thorns/278456": {
+      "seen": 1,
+      "trials": 4,
+      "source": "item=278456",
+      "member": {
+        "en": "Lady Starsong",
+        "ru": "Госпожа Звёздная Песнь"
+      }
+    },
+    "Council of Thorns/278457": {
+      "seen": 1,
+      "trials": 5,
+      "source": "item=278457",
+      "member": {
+        "en": "Lady Starsong",
+        "ru": "Госпожа Звёздная Песнь"
+      }
+    },
+    "The Wild King/278427": {
+      "seen": 1,
+      "trials": 2,
+      "source": "npc=250079",
+      "member": {
+        "en": "Valdrus Blackthorne",
+        "ru": "Валдрус Черношип"
+      }
+    },
+    "The Wild King/278481": {
+      "seen": 1,
+      "trials": 2,
+      "source": "npc=250079",
+      "member": {
+        "en": "Valdrus Blackthorne",
+        "ru": "Валдрус Черношип"
+      }
+    }
+  },
+  "scholomance": {
+    "Lorekeeper Polkelt/22206": {
+      "seen": 17,
+      "trials": 1781,
+      "source": "item=22206"
+    },
+    "Vectus/10374": {
+      "seen": 1,
+      "trials": 764,
+      "source": "item=10374"
+    },
+    "Instructor Malicia/10374": {
+      "seen": 1,
+      "trials": 1955,
+      "source": "item=10374"
+    },
+    "Kirtonos/10374": {
+      "seen": 1,
+      "trials": 1897,
+      "source": "item=10374"
+    }
+  },
+  "ragefire-chasm": {
+    "Searing Blade Cultist/3287": {
+      "seen": 92,
+      "trials": 47159,
+      "source": "item=3287"
+    },
+    "Searing Blade Cultist/2632": {
+      "seen": 394,
+      "trials": 45383,
+      "source": "item=2632"
+    },
+    "Ragefire Shaman/4571": {
+      "seen": 39,
+      "trials": 16571,
+      "source": "item=4571"
+    },
+    "Ragefire Trogg/2075": {
+      "seen": 91,
+      "trials": 33894,
+      "source": "item=2075"
+    },
+    "Ragefire Trogg/14109": {
+      "seen": 51,
+      "trials": 33894,
+      "source": "item=14109"
+    },
+    "Molten Elemental/14096": {
+      "seen": 26,
+      "trials": 9719,
+      "source": "item=14096"
+    },
+    "Searing Blade Cultist/15011": {
+      "seen": 221,
+      "trials": 48027,
+      "source": "item=15011"
+    },
+    "Earthborer/15016": {
+      "seen": 24,
+      "trials": 10608,
+      "source": "item=15016"
+    },
+    "Molten Elemental/15303": {
+      "seen": 91,
+      "trials": 9719,
+      "source": "item=15303"
+    },
+    "Searing Blade Cultist/15945": {
+      "seen": 90,
+      "trials": 46063,
+      "source": "item=15945"
+    },
+    "Molten Elemental/15970": {
+      "seen": 94,
+      "trials": 9719,
+      "source": "item=15970"
+    },
+    "Ragefire Trogg/14722": {
+      "seen": 50,
+      "trials": 46158,
+      "source": "item=14722"
+    },
+    "Searing Blade Warlock/14722": {
+      "seen": 19,
+      "trials": 15611,
+      "source": "item=14722"
+    }
+  },
+  "the-deadmines": {
+    "Sneed/5207": {
+      "seen": 17,
+      "trials": 6276,
+      "source": "item=5207"
+    },
+    "Defias Taskmaster/2973": {
+      "seen": 37,
+      "trials": 10144,
+      "source": "item=2973"
+    },
+    "Goblin Craftsman/2984": {
+      "seen": 114,
+      "trials": 17843,
+      "source": "item=2984"
+    },
+    "Defias Pirate/12975": {
+      "seen": 17,
+      "trials": 46281,
+      "source": "item=12975"
+    },
+    "Defias Pirate/9780": {
+      "seen": 138,
+      "trials": 34320,
+      "source": "item=9780"
+    },
+    "Goblin Woodcarver/6378": {
+      "seen": 32,
+      "trials": 21058,
+      "source": "item=6378"
+    },
+    "Goblin Woodcarver/6547": {
+      "seen": 30,
+      "trials": 24981,
+      "source": "item=6547"
+    },
+    "Defias Squallshaper/9784": {
+      "seen": 54,
+      "trials": 17522,
+      "source": "item=9784"
+    },
+    "Defias Pirate/14173": {
+      "seen": 151,
+      "trials": 34320,
+      "source": "item=14173"
+    },
+    "Defias Strip Miner/15248": {
+      "seen": 45,
+      "trials": 32599,
+      "source": "item=15248"
+    }
+  },
+  "wailing-caverns": {
+    "Deviate Ravager/14124": {
+      "seen": 87,
+      "trials": 57302,
+      "source": "item=14124"
+    },
+    "Deviate Viper/14125": {
+      "seen": 35,
+      "trials": 22950,
+      "source": "item=14125"
+    },
+    "Evolving Ectoplasm/4571": {
+      "seen": 244,
+      "trials": 39476,
+      "source": "item=4571"
+    },
+    "Deviate Crocolisk/14131": {
+      "seen": 45,
+      "trials": 36686,
+      "source": "item=14131"
+    },
+    "Deviate Viper/14565": {
+      "seen": 44,
+      "trials": 27536,
+      "source": "item=14565"
+    },
+    "Deviate Venomwing/15971": {
+      "seen": 31,
+      "trials": 18546,
+      "source": "item=15971"
+    },
+    "Lord Serpentis/15110": {
+      "seen": 7,
+      "trials": 6141,
+      "source": "item=15110"
+    }
+  },
+  "shadowfang-keep": {
+    "Bleak Worg/2981": {
+      "seen": 13,
+      "trials": 13756,
+      "source": "item=2981"
+    },
+    "Shadowfang Moonwalker/2984": {
+      "seen": 28,
+      "trials": 18741,
+      "source": "item=2984"
+    },
+    "Haunted Servitor/3184": {
+      "seen": 184,
+      "trials": 35418,
+      "source": "item=3184"
+    },
+    "Shadowfang Darksoul/3198": {
+      "seen": 12,
+      "trials": 9444,
+      "source": "item=3198"
+    },
+    "Tormented Officer/3740": {
+      "seen": 29,
+      "trials": 6966,
+      "source": "item=3740"
+    },
+    "Shadowfang Whitescalp/6563": {
+      "seen": 37,
+      "trials": 13647,
+      "source": "item=6563"
+    },
+    "Lupine Horror/9805": {
+      "seen": 37,
+      "trials": 9164,
+      "source": "npc=3863"
+    },
+    "Shadowfang Ragetooth/9782": {
+      "seen": 43,
+      "trials": 14708,
+      "source": "item=9782"
+    },
+    "Shadowfang Whitescalp/15248": {
+      "seen": 33,
+      "trials": 13647,
+      "source": "item=15248"
+    },
+    "Son of Arugal/9813": {
+      "seen": 32,
+      "trials": 18390,
+      "source": "item=9813"
+    },
+    "Shadowfang Whitescalp/15222": {
+      "seen": 78,
+      "trials": 20596,
+      "source": "item=15222"
+    },
+    "Shadowfang Ragetooth/6578": {
+      "seen": 28,
+      "trials": 12371,
+      "source": "item=6578"
+    }
+  },
+  "blackfathom-deeps": {
+    "Ghamoo-ra/14165": {
+      "seen": 12,
+      "trials": 7997,
+      "source": "item=14165"
+    },
+    "Blackfathom Sea Witch/14179": {
+      "seen": 90,
+      "trials": 26260,
+      "source": "item=14179"
+    },
+    "Blackfathom Sea Witch/14162": {
+      "seen": 92,
+      "trials": 26260,
+      "source": "item=14162"
+    },
+    "Twilight Lord Kelris/10287": {
+      "seen": 6,
+      "trials": 11345,
+      "source": "item=10287"
+    },
+    "Barbed Crustacean/14187": {
+      "seen": 12,
+      "trials": 9584,
+      "source": "item=14187"
+    },
+    "Aku'mai Snapjaw/14186": {
+      "seen": 16,
+      "trials": 11231,
+      "source": "item=14186"
+    },
+    "Fallenroot Shadowstalker/14562": {
+      "seen": 36,
+      "trials": 13128,
+      "source": "item=14562"
+    },
+    "Fallenroot Hellcaller/15122": {
+      "seen": 14,
+      "trials": 6779,
+      "source": "item=15122"
+    },
+    "Murkshallow Snapclaw/14746": {
+      "seen": 20,
+      "trials": 6252,
+      "source": "item=14746"
+    },
+    "Twilight Elementalist/15126": {
+      "seen": 8,
+      "trials": 9268,
+      "source": "item=15126"
+    },
+    "Aku'mai Snapjaw/1454": {
+      "seen": 3,
+      "trials": 13690,
+      "source": "npc=4825"
+    }
+  },
+  "the-stockade": {
+    "Defias Inmate/3066": {
+      "seen": 110,
+      "trials": 27427,
+      "source": "item=3066"
+    },
+    "Defias Inmate/6587": {
+      "seen": 130,
+      "trials": 41868,
+      "source": "item=6587"
+    },
+    "Defias Inmate/6578": {
+      "seen": 30,
+      "trials": 27427,
+      "source": "item=6578"
+    }
+  },
+  "gnomeregan": {
+    "Mechanized Sentry/6613": {
+      "seen": 83,
+      "trials": 13818,
+      "source": "item=6613"
+    }
+  },
+  "scarlet-monastery": {
+    "Interrogator Vishas/15286": {
+      "seen": 3,
+      "trials": 5220,
+      "source": "item=15286"
+    },
+    "Interrogator Vishas/15928": {
+      "seen": 2,
+      "trials": 3553,
+      "source": "item=15928"
+    },
+    "Anguished Dead/15285": {
+      "seen": 27,
+      "trials": 7274,
+      "source": "item=15285"
+    },
+    "High Inquisitor Fairbanks/7482": {
+      "seen": 1,
+      "trials": 4977,
+      "source": "item=7482"
+    },
+    "Herod/9899": {
+      "seen": 2,
+      "trials": 4610,
+      "source": "item=9899"
+    },
+    "High Inquisitor Fairbanks/9290": {
+      "seen": 1,
+      "trials": 4977,
+      "source": "item=9290"
+    }
+  },
+  "maraudon": {
+    "Landslide/14794": {
+      "seen": 2,
+      "trials": 1936,
+      "source": "item=14794"
+    }
+  },
+  "blackrock-spire": {
+    "Halycon/10374": {
+      "seen": 2,
+      "trials": 1887,
+      "source": "item=10374"
+    }
+  },
+  "ruins-of-lordaeron": {
+    "Lordaeron Captain/6641": {
+      "seen": 98,
+      "trials": 187,
+      "source": "item=6641",
+      "rare": true
+    }
+  },
+  "blackmaw-hold": {
+    "Legashi Ritualist/287036": {
+      "seen": 52,
+      "trials": 1607,
+      "source": "item=287036"
+    }
+  },
+  "city-of-dalaran": {
+    "Arcane Manaling/3045": {
+      "seen": 19,
+      "trials": 3362,
+      "source": "item=3045"
+    },
+    "Seeking Remnant/9841": {
+      "seen": 3,
+      "trials": 7474,
+      "source": "item=9841"
+    }
+  },
+  "hall-of-thanes": {
+    "Dark Iron Looter/3205": {
+      "seen": 89,
+      "trials": 37211,
+      "source": "item=3205"
+    }
+  },
+  "blackrock-depths": {
+    "The Seven/11923": {
+      "seen": 512,
+      "trials": 2237,
+      "source": "item=11923",
+      "member": {
+        "en": "Chest openings",
+        "ru": "Открытия сундука"
+      }
+    }
+  }
+}

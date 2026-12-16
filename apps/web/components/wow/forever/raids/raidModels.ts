@@ -1,0 +1,26 @@
+// Display IDs, not NPC IDs. Visual Classic references, never Forever identities.
+// Multi-actor encounters include more than one shape when available.
+export const raidModels: Record<string, number[]> = {
+  "Chillhowl": [13990],
+  "Elder Tangleclaw": [6211],
+  "Khalith the Dreadspinner": [15928, 520],
+  "Well of Sorrow": [470, 110],
+  "Amethrax": [12293],
+  "Del’lynar Songwood": [14386],
+  "Ravus and Darlissa": [1014],
+  "Sonya Darkhallow": [14393],
+  "Bandalar": [12350],
+  "Ancient of Decay": [14383],
+  "Time-Lost Battalion": [4211, 1918, 14421],
+  "Sylvestris Dusksong": [14400, 507],
+  "Old Gloomlurker": [480],
+  "Gharalis the Abyssal": [245, 915],
+  "Kathris the Haunted": [915],
+  "Anara Chillwind": [14410],
+  "Elder Minderel": [14384, 1455],
+  "Tracker Stillwind": [14398],
+  "Council of Thorns": [14386, 14411, 14412, 14421],
+  "Nythus the Dreambound": [864],
+  "The Wild King": [892, 15928, 507, 2179],
+  "Onyxia": [8570],
+};

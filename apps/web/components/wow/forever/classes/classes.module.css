@@ -24,7 +24,10 @@
 .treeRow img { display: block; width: 36px; height: 36px; border-radius: var(--atlas-radius-control); box-shadow: 0 0 0 1px color-mix(in srgb, var(--class-color) 45%, transparent); }
 .treeRow strong { min-width: 0; font-size: var(--atlas-text-body); font-weight: 650; line-height: var(--atlas-leading-snug); overflow-wrap: break-word; }
 .treeRow .roles { justify-content: flex-end; }
-.classLinks { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-5); margin: calc(var(--atlas-space-2) * -1) 0 calc(var(--atlas-space-3) * -1); padding: 0; list-style: none; }
+.classLinks { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
+.classLinks li { flex: 1 1 130px; }
+.classLinks li a { width: 100%; border-color: color-mix(in srgb, var(--class-color) 38%, var(--atlas-line)); }
+
 /* The role filter hides the trees of other roles and the classes without them. */
 .roster[data-role-filter="tank"] .treeRows > li:not([data-roles~="tank"]),
 .roster[data-role-filter="healer"] .treeRows > li:not([data-roles~="healer"]),
