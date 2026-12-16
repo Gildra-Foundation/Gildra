@@ -68,6 +68,8 @@ test("every map encounter resolves to a pull and every extra enemy keeps its loc
           assert.match(portraitUrl ?? "", /\/spell-.*\.jpg$/);
         } else {
           assert.equal(displayId, enemy.displayId);
+          if (portraitUrl !== enemy.portraitUrl || displayId === 108318 || displayId === 85677)
+            assert.equal(portraitUrl, `/assets/wow/mythic/briefings/viewer-${displayId}.png`);
         }
         assert.ok(portraitUrl && existsSync(new URL("../../public" + portraitUrl, import.meta.url)));
         assert.deepEqual(
