@@ -17,7 +17,7 @@ export const packs: Record<RaidId, Pack[]> = {
       en: ["Deepscar Seer, Brute and Wendigo", "Break line of sight to bring the Seer in. Mark it first. The second tank faces the Brute and Wendigo into a wall. Healers stand clear of the five-second War Stomp stun.", "Interrupt Regrowth. The Seer also hastes the group. The Brute cleaves three targets and can execute below or at 20% health, so keep a generous buffer on the tank."],
     },
     {
-      displays: [6211, 16064],
+      displays: [1010, 6746],
       ru: ["Фурболги · шаман, тотемист и медведь", "Остановите шамана прерыванием и отведите к танку. Медведя забирает второй танк. Не объединяйте группы, иначе ускорение фурболгов совпадёт с нарастающими ударами медведя.", "Одного бойца оставьте на прерывании волны исцеления. Остальные сразу ломают исцеляющий идол и огненный тотем, затем убивают шамана. При росте урона смените танка медведя."],
       en: ["Blackmaw Shaman, Totemic and Ursa", "Interrupt the Shaman to draw it in. Give the Ursa to a separate tank. Avoid double pulls because melee haste compounds the Ursa’s escalating hits.", "Keep one player interrupting Healing Wave. Everyone else breaks Healing Ward and Fire Nova Totem immediately, then finishes the Shaman. Swap the Ursa off its tank as damage builds."],
     },
