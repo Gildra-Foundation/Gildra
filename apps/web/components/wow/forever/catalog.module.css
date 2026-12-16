@@ -47,8 +47,8 @@
   .control { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .drawer { transition: grid-template-rows 260ms ease, opacity 200ms ease; }
-  .control, .control svg, .star { transition: transform 180ms ease, box-shadow 180ms ease, color 180ms ease, border-color 180ms ease; }
+  .drawer { transition: grid-template-rows var(--atlas-duration-slow) ease, opacity var(--atlas-duration-fast) ease; }
+  .control, .control svg, .star { transition: transform var(--atlas-duration-fast) ease, box-shadow var(--atlas-duration-fast) ease, color var(--atlas-duration-fast) ease, border-color var(--atlas-duration-fast) ease; }
   .control:active, .star:active { transform: scale(.97); }
 }
 .tile { position: relative; }
@@ -134,7 +134,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .jumps a, .preview, .preview svg, .preview a, .preview summary {
-    transition: color 160ms ease, border-color 180ms ease, transform 200ms ease, box-shadow 180ms ease;
+    transition: color var(--atlas-duration-fast) ease, border-color var(--atlas-duration-fast) ease, transform var(--atlas-duration-fast) ease, box-shadow var(--atlas-duration-fast) ease;
   }
   .jumps a:active { transform: scale(.96); }
   @supports (interpolate-size: allow-keywords) {
@@ -143,7 +143,7 @@
       height: 0;
       opacity: 0;
       overflow: clip;
-      transition: height 260ms ease, opacity 200ms ease, content-visibility 260ms allow-discrete;
+      transition: height var(--atlas-duration-slow) ease, opacity var(--atlas-duration-fast) ease, content-visibility var(--atlas-duration-slow) allow-discrete;
     }
     .preview[open]::details-content { height: auto; opacity: 1; }
   }
