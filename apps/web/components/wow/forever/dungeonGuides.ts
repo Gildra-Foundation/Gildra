@@ -271,12 +271,12 @@ export const dungeonGuides: Record<string, DungeonGuide> = {
       },
       {
         "en": "To summon Lyn, take the Black Tome upstairs in Arugal’s room in Shadowfang Keep. Use Ambermill’s Leyline Focus in the town hall to make the Tome of Dalaran. In Dalaran, pass Atrexis and enter the side chamber before the ramp to the streets; use the tome at its summoning circle.",
-        "ru": "Для призыва Лин возьмите чёрный фолиант наверху комнаты Аругала в Крепости Темного Клыка. Превратите его в фолиант Даларана у средоточия силовых линий в ратуше Янтарной Мельницы. В Даларане после Атрексиса зайдите в боковую комнату перед подъёмом на улицы и используйте том у круга призыва."
+        "ru": "Для призыва Лина возьмите чёрный фолиант наверху комнаты Аругала в Крепости Темного Клыка. Превратите его в фолиант Даларана у средоточия силовых линий в ратуше Янтарной Мельницы. В Даларане после Атрексиса зайдите в боковую комнату перед подъёмом на улицы и используйте том у круга призыва."
       }
     ],
     "entrance": {
       "en": "The sewer approach is outside the northwestern gate. Bring the Tome of Dalaran for Lyn the Ignored.",
-      "ru": "Вход в канализацию находится с внешней стороны северо-западных ворот. Для призыва Лин возьмите «Том Даларана»."
+      "ru": "Вход в канализацию находится с внешней стороны северо-западных ворот. Для призыва Лина возьмите «Том Даларана»."
     },
     "map": "/images/wow/forever/city-of-dalaran/2.webp",
     "bosses": [
