@@ -1,3 +1,4 @@
+import entrances from "@/lib/data/wow/mythicEntrances";
 import { auth } from "@/auth";
 import { gearOwner } from "@/lib/wow/gear/owner";
 import { withDungeonStore } from "@/lib/wow/dungeonStorage";
@@ -23,7 +24,8 @@ export async function POST(request: Request) {
   if (raw.length > 262144) return reply({}, 413);
   try {
     const { slug, version, run, collected } = JSON.parse(raw) ?? {};
-    if (typeof slug !== "string" || !Object.hasOwn(entries, slug)) return reply({}, 400);
+    const retail = typeof slug === "string" && slug.startsWith("midnight-season-2:") && Object.hasOwn(entrances, slug.slice("midnight-season-2:".length));
+    if (typeof slug !== "string" || (!retail && !Object.hasOwn(entries, slug))) return reply({}, 400);
     return withDungeonStore(owner, slug, (saved, save) => {
       const now = Date.now();
       const current = saved ?? { version: null };

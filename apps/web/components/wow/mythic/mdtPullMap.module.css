@@ -22,7 +22,7 @@
 .pullNav { min-width: 0; margin-bottom: var(--atlas-space-3); }
 .pullStrip { display: flex; gap: var(--atlas-space-2); list-style: none; margin: 0; padding: var(--atlas-space-1) var(--atlas-space-1) var(--atlas-space-2); overflow-x: auto; scrollbar-width: thin; }
 .pullStrip li { flex: 0 0 auto; }
-.pullStrip button { display: grid; justify-items: start; min-width: 76px; min-height: 64px; padding: var(--atlas-space-2) var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--dungeon-glass, var(--atlas-bg)); color: var(--atlas-text); font: inherit; cursor: pointer; }
+.pullStrip button { display: grid; justify-items: center; align-items: center; min-width: 76px; min-height: 64px; padding: var(--atlas-space-2) var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--dungeon-glass, var(--atlas-bg)); color: var(--atlas-text); font: inherit; cursor: pointer; }
 .pullStrip b { font-size: var(--atlas-text-title); font-variant-numeric: tabular-nums; }
 .pullStrip span { display: flex; align-items: center; gap: var(--atlas-space-1); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); white-space: nowrap; }
 .pullStrip [aria-pressed="true"] { border-color: var(--atlas-accent); box-shadow: inset 0 -3px var(--atlas-accent); background: var(--atlas-accent-soft); }
@@ -241,7 +241,7 @@
 }
 
 /* Rounded command controls retain the existing Valyro selection and native fields. */
-.panel[data-dungeon-map] .rolePicker :global(.ui-segmented-control) { padding: 5px; border-radius: 16px; box-shadow: inset 0 1px 0 var(--atlas-line-soft), 0 5px 18px var(--atlas-bg); }
+.panel[data-dungeon-map] .rolePicker :global(.ui-segmented-control) { height: 46px; padding: 0; border-radius: 16px; box-shadow: inset 0 1px 0 var(--atlas-line-soft), 0 5px 18px var(--atlas-bg); }
 .panel[data-dungeon-map] .rolePicker :global(.ui-segmented-control__thumb) { border-radius: 11px; }
 .panel[data-dungeon-map] .rolePicker :global(.ui-segmented-control__item) { border-radius: 11px; }
 .panel[data-dungeon-map] .pickerIcon { border-radius: 7px; }
@@ -269,3 +269,56 @@
 }
 
 @media (max-width: 600px) { .panel[data-dungeon-map] .actionGroup.actionGroup p { font-size: var(--atlas-text-body); } }
+
+.panel .composition li > span { min-width: 0; overflow-wrap: anywhere; }
+.panel { scroll-margin-top: 6rem; }
+.viewport { cursor: grab; }
+.viewport:active { cursor: grabbing; }
+.panel[data-expanded] { position:fixed; inset:0; z-index:1000; background:var(--atlas-bg); overflow:auto; overscroll-behavior:contain; }
+.panel [data-cleared=true] { box-shadow:inset 0 0 0 2px var(--atlas-positive); }
+.panel button[data-cleared=true] > :first-child { color:var(--atlas-positive); }
+.marker[data-danger=true] { outline:2px solid var(--atlas-caution); outline-offset:2px; }
+.panel[data-dungeon-map] :global(.ui-button[data-pull-art-control="icon"]) { min-width:2.55rem; min-height:2.55rem; }
+.panel[data-dungeon-map][data-expanded] { padding-bottom:5rem; }
+.panel progress { accent-color:var(--atlas-accent); }
+
+.unit { min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 8rem; font: 400 var(--atlas-text-small)/1.5 var(--atlas-font-ui); }
+.unit + .unit { margin-top: var(--atlas-space-4); padding-top: var(--atlas-space-4); border-top: 1px solid var(--atlas-line-strong); }
+.unit:target .unitHead strong, .stats summary, .stats a { color: var(--atlas-accent-strong); }
+.unitHead { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: var(--atlas-space-2); align-items: center; }
+.unitHead strong { color: var(--atlas-text-strong); font: 600 var(--atlas-text-body)/1.2 var(--atlas-font-display); }
+.unitHead > img { box-sizing: border-box; object-fit: contain; border-radius: 50%; border: 1px solid var(--atlas-accent); background: var(--atlas-surface-sunken); }
+.stats summary, .stats a { display: flex; gap: var(--atlas-space-2); align-items: center; min-height: 40px; cursor: pointer; }
+.stats summary::-webkit-details-marker { display: none; }
+.stats[open] summary svg:last-child { transform: rotate(180deg); }
+.unit p { margin: var(--atlas-space-1) 0; }
+.unit small, .stats p { font-size: var(--atlas-text-meta); color: var(--atlas-text-muted); }
+.unit svg { display: inline-block; vertical-align: middle; }
+.cast { margin-top: var(--atlas-space-3); }
+.castIdentity > div { min-width: 0; }
+.castIdentity > span { flex: none; }
+.unit :focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
+.selectedPanel .rolePicker { padding: var(--atlas-space-2); }
+.panel[data-dungeon-map] .selectedPanel .rolePicker :global(.ui-segmented-control__item) { min-width: 0; padding-inline: 2px; font-size: var(--atlas-text-meta); }
+.panel[data-dungeon-map] .buildDisclosure > summary { width: fit-content; min-height: 0; display: flex; align-items: center; gap: var(--atlas-space-2); flex-wrap: wrap; }
+.buildDisclosure > summary::before { content: "+"; color: var(--atlas-accent-strong); }
+.buildDisclosure[open] > summary::before { content: "−"; }
+.buildDisclosure[open] > summary { margin-bottom: var(--atlas-space-3); }
+.panel[data-dungeon-map] .selectedPanel .selectedBody { max-height: max(14rem, min(680px, calc(100dvh - 270px))); }
+@media (max-width: 960px) {
+  .panel[data-dungeon-map] .selectedPanel .selectedBody { max-height: none; }
+}
+.mapOptions, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-4); }
+.mapOptions { border-bottom: 1px solid var(--atlas-line); padding-bottom: var(--atlas-space-2); }
+.mapOptions details[open] { flex-basis: 100%; }
+
+.toolbar { justify-content: space-between; margin-block: var(--atlas-space-3); }
+.toolbar > div, .toolbar > div > div:has(progress) { margin-block: 0; min-width: 0; max-width: 100%; }
+.toolbar > div > div:has(progress) { flex: 1 1 19rem; }
+.toolbar > div:first-child { flex: 1 1 auto; }
+.toolbar > div:last-child { flex: 0 1 auto; }
+.toolbar > div > div:not(:has(progress)) { margin: 0; }
+@media (max-width: 520px) {
+  .toolbar > div:first-child:not(:has(progress)) > button { flex: 1 1 10rem; }
+  .toolbar > div:last-child > select { flex: 1 1 8rem; }
+}

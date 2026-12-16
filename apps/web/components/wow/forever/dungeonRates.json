@@ -55,6 +55,41 @@
     "Oggleflint/14723": {
       "percent": 0.0136,
       "url": "oggleflint"
+    },
+    "Ragefire Trogg/5071": {
+      "percent": 2.564103,
+      "seen": 1,
+      "trials": 39,
+      "url": "shadow-wand",
+      "source": "items"
+    },
+    "Oggleflint/4569": {
+      "percent": 6.060606,
+      "source": "foreverdb",
+      "url": "389-ragefire-chasm",
+      "seen": 2,
+      "trials": 33
+    },
+    "Jergosh the Invoker/3654": {
+      "percent": 6.060606,
+      "source": "foreverdb",
+      "url": "389-ragefire-chasm",
+      "seen": 2,
+      "trials": 33
+    },
+    "Bazzalan/14151": {
+      "percent": 3.030303,
+      "source": "foreverdb",
+      "url": "389-ragefire-chasm",
+      "seen": 1,
+      "trials": 33
+    },
+    "Bazzalan/3283": {
+      "percent": 6.060606,
+      "source": "foreverdb",
+      "url": "389-ragefire-chasm",
+      "seen": 2,
+      "trials": 33
     }
   },
   "the-deadmines": {
@@ -73,6 +108,111 @@
     "Cookie/11982": {
       "percent": 0.045,
       "url": "cookie"
+    },
+    "Defias Miner/1930": {
+      "percent": 10.0,
+      "seen": 1,
+      "trials": 10,
+      "url": "stonemason-cloak",
+      "source": "items"
+    },
+    "Rhahk'Zor/3645": {
+      "percent": 4.444444,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 2,
+      "trials": 45
+    },
+    "Sneed/1945": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 3,
+      "trials": 45
+    },
+    "Sneed/4571": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 3,
+      "trials": 45
+    },
+    "Sneed/3195": {
+      "percent": 4.444444,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 2,
+      "trials": 45
+    },
+    "Gilnid/10402": {
+      "percent": 13.333333,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 6,
+      "trials": 45
+    },
+    "Gilnid/9788": {
+      "percent": 15.555556,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 7,
+      "trials": 45
+    },
+    "Gilnid/1944": {
+      "percent": 13.333333,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 6,
+      "trials": 45
+    },
+    "Gilnid/3040": {
+      "percent": 8.888889,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 4,
+      "trials": 45
+    },
+    "Gilnid/2078": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 3,
+      "trials": 45
+    },
+    "Gilnid/3196": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 3,
+      "trials": 45
+    },
+    "Captain Greenskin/4699": {
+      "percent": 8.888889,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 4,
+      "trials": 45
+    },
+    "Captain Greenskin/14167": {
+      "percent": 4.444444,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 2,
+      "trials": 45
+    },
+    "Mr. Smite/14174": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 3,
+      "trials": 45
+    },
+    "Mr. Smite/4575": {
+      "percent": 4.444444,
+      "source": "foreverdb",
+      "url": "36-deadmines",
+      "seen": 2,
+      "trials": 45
     }
   },
   "wailing-caverns": {
@@ -107,6 +247,33 @@
     "Mutanus the Devourer/15503": {
       "percent": 0.14631,
       "url": "mutanus-the-devourer"
+    },
+    "Lady Anacondra/15312": {
+      "percent": 4.081633,
+      "source": "foreverdb",
+      "url": "43-wailing-caverns",
+      "seen": 2,
+      "trials": 49
+    },
+    "Skum/12979": {
+      "percent": 4.651163,
+      "source": "foreverdb",
+      "url": "43-wailing-caverns",
+      "seen": 2,
+      "trials": 43
+    },
+    "Skum/2078": {
+      "percent": 4.651163,
+      "source": "foreverdb",
+      "url": "43-wailing-caverns",
+      "seen": 2,
+      "trials": 43
+    },
+    "Lady Anacondra/14568": {
+      "percent": 0.9,
+      "url": "3671",
+      "source": "ahledger",
+      "lootWindows": 320
     }
   },
   "shadowfang-keep": {
@@ -129,6 +296,69 @@
     "Wolf Master Nandos/2292": {
       "percent": 0.0227,
       "url": "wolf-master-nandos"
+    },
+    "Rethilgore/6545": {
+      "percent": 7.142857,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 3,
+      "trials": 42
+    },
+    "Baron Silverlaine/3193": {
+      "percent": 4.761905,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 2,
+      "trials": 42
+    },
+    "Odo the Blindwatcher/6642": {
+      "percent": 7.142857,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 3,
+      "trials": 42
+    },
+    "Odo the Blindwatcher/6567": {
+      "percent": 4.761905,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 2,
+      "trials": 42
+    },
+    "Fenrus the Devourer/15223": {
+      "percent": 9.756098,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 4,
+      "trials": 41
+    },
+    "Fenrus the Devourer/5943": {
+      "percent": 2.439024,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 1,
+      "trials": 41
+    },
+    "Wolf Master Nandos/6552": {
+      "percent": 2.380952,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 1,
+      "trials": 42
+    },
+    "Wolf Master Nandos/9814": {
+      "percent": 2.380952,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 1,
+      "trials": 42
+    },
+    "Archmage Arugal/6382": {
+      "percent": 2.380952,
+      "source": "foreverdb",
+      "url": "33-shadowfang-keep",
+      "seen": 1,
+      "trials": 42
     }
   },
   "blackfathom-deeps": {
@@ -191,6 +421,54 @@
     "Old Serra'kis/14163": {
       "percent": 0.0115,
       "url": "old-serra-kis"
+    },
+    "Lady Sarevess/14749": {
+      "percent": 3.921569,
+      "source": "foreverdb",
+      "url": "48-blackfathom-deeps",
+      "seen": 2,
+      "trials": 51
+    },
+    "Geilhast/2879": {
+      "percent": 3.636364,
+      "source": "foreverdb",
+      "url": "48-blackfathom-deeps",
+      "seen": 2,
+      "trials": 55
+    },
+    "Geilhast/9781": {
+      "percent": 3.636364,
+      "source": "foreverdb",
+      "url": "48-blackfathom-deeps",
+      "seen": 2,
+      "trials": 55
+    },
+    "Old Serra'kis/252513": {
+      "percent": 4.651163,
+      "source": "foreverdb",
+      "url": "48-blackfathom-deeps",
+      "seen": 2,
+      "trials": 43
+    },
+    "Twilight Lord Kelris/2072": {
+      "percent": 3.773585,
+      "source": "foreverdb",
+      "url": "48-blackfathom-deeps",
+      "seen": 2,
+      "trials": 53
+    },
+    "Twilight Lord Kelris/14163": {
+      "percent": 3.773585,
+      "source": "foreverdb",
+      "url": "48-blackfathom-deeps",
+      "seen": 2,
+      "trials": 53
+    },
+    "Old Serra'kis/252455": {
+      "percent": 0.4,
+      "url": "4830",
+      "source": "ahledger",
+      "lootWindows": 243
     }
   },
   "the-stockade": {
@@ -209,6 +487,34 @@
     "Bazil Thredd/4716": {
       "percent": 0.0095,
       "url": "bazil-thredd"
+    },
+    "Defias Inmate/15269": {
+      "percent": 0.934579,
+      "seen": 1,
+      "trials": 107,
+      "url": "massive-battle-axe",
+      "source": "items"
+    },
+    "Kam Deepfury/274092": {
+      "percent": 10.344828,
+      "source": "foreverdb",
+      "url": "34-stormwind-stockade",
+      "seen": 3,
+      "trials": 29
+    },
+    "Hamhock/9798": {
+      "percent": 3.448276,
+      "source": "foreverdb",
+      "url": "34-stormwind-stockade",
+      "seen": 1,
+      "trials": 29
+    },
+    "Dextren Ward/9805": {
+      "percent": 3.703704,
+      "source": "foreverdb",
+      "url": "34-stormwind-stockade",
+      "seen": 1,
+      "trials": 27
     }
   },
   "gnomeregan": {
@@ -271,6 +577,18 @@
     "Mekgineer Thermaplugg/4717": {
       "percent": 0.4329,
       "url": "mekgineer-thermaplugg"
+    },
+    "Viscous Fallout/6388": {
+      "percent": 1.1,
+      "url": "7079",
+      "source": "ahledger",
+      "lootWindows": 367
+    },
+    "Viscous Fallout/7330": {
+      "percent": 0.3,
+      "url": "7079",
+      "source": "ahledger",
+      "lootWindows": 367
     }
   },
   "razorfen-kraul": {
@@ -307,6 +625,41 @@
     "Arcanist Doan/274294": {
       "percent": 29.29176,
       "url": "arcanist-doan"
+    },
+    "Interrogator Vishas/2080": {
+      "percent": 4.761905,
+      "source": "foreverdb",
+      "url": "189-scarlet-monastery",
+      "seen": 2,
+      "trials": 42
+    },
+    "Interrogator Vishas/3197": {
+      "percent": 4.761905,
+      "source": "foreverdb",
+      "url": "189-scarlet-monastery",
+      "seen": 2,
+      "trials": 42
+    },
+    "Bloodmage Thalnos/252515": {
+      "percent": 5,
+      "source": "foreverdb",
+      "url": "189-scarlet-monastery",
+      "seen": 2,
+      "trials": 40
+    },
+    "Bloodmage Thalnos/4065": {
+      "percent": 5,
+      "source": "foreverdb",
+      "url": "189-scarlet-monastery",
+      "seen": 2,
+      "trials": 40
+    },
+    "High Inquisitor Whitemane/10330": {
+      "percent": 25,
+      "source": "foreverdb",
+      "url": "189-scarlet-monastery",
+      "seen": 5,
+      "trials": 20
     }
   },
   "uldaman": {
@@ -695,6 +1048,14 @@
     "Plugger Spazzring/12793": {
       "percent": 24.30939,
       "url": "plugger-spazzring"
+    },
+    "Emperor Dagran Thaurissan/21524": {
+      "percent": 2.9,
+      "url": "blackrock-depths",
+      "source": "neverff",
+      "trials": 7807,
+      "rare": false,
+      "section": 21
     }
   },
   "blackrock-spire": {
@@ -709,6 +1070,47 @@
     "Pyroguard Emberseer/12926": {
       "percent": 18.59813,
       "url": "pyroguard-emberseer"
+    },
+    "Warchief Rend Blackhand/22225": {
+      "percent": 24,
+      "source": "foreverdb",
+      "url": "229-blackrock-spire",
+      "seen": 6,
+      "trials": 25
+    },
+    "Warchief Rend Blackhand/12953": {
+      "percent": 28,
+      "source": "foreverdb",
+      "url": "229-blackrock-spire",
+      "seen": 7,
+      "trials": 25
+    },
+    "Warchief Rend Blackhand/16669": {
+      "percent": 28,
+      "source": "foreverdb",
+      "url": "229-blackrock-spire",
+      "seen": 7,
+      "trials": 25
+    },
+    "Warchief Rend Blackhand/12960": {
+      "percent": 16,
+      "source": "foreverdb",
+      "url": "229-blackrock-spire",
+      "seen": 4,
+      "trials": 25
+    },
+    "Warchief Rend Blackhand/12952": {
+      "percent": 4,
+      "source": "foreverdb",
+      "url": "229-blackrock-spire",
+      "seen": 1,
+      "trials": 25
+    },
+    "War Master Voone/10374": {
+      "percent": 0.1,
+      "url": "9237",
+      "source": "ahledger",
+      "lootWindows": 687
     }
   },
   "dire-maul": {
@@ -739,6 +1141,14 @@
     "Cho'Rush the Observer/18490": {
       "percent": 41.46341,
       "url": "cho-rush-the-observer"
+    },
+    "Prince Tortheldrin/21525": {
+      "percent": 2.6,
+      "url": "dire-maul",
+      "source": "neverff",
+      "trials": 2198,
+      "rare": false,
+      "section": 10
     }
   },
   "stratholme": {
@@ -849,6 +1259,14 @@
     "Stonespine/13399": {
       "percent": 30.8642,
       "url": "stonespine"
+    },
+    "Cannon Master Willey/21524": {
+      "percent": 3.5,
+      "url": "stratholme",
+      "source": "neverff",
+      "trials": 5119,
+      "rare": false,
+      "section": 4
     }
   },
   "scholomance": {
@@ -931,6 +1349,401 @@
     "Venomridge/280015": {
       "percent": 33.03769,
       "url": "venomridge"
+    }
+  },
+  "the-drowned-city": {
+    "Gill/286646": {
+      "percent": 51.7,
+      "url": "drowned-city",
+      "source": "neverff",
+      "trials": 437,
+      "rare": true,
+      "section": 5
+    },
+    "Gill/286649": {
+      "percent": 48.3,
+      "url": "drowned-city",
+      "source": "neverff",
+      "trials": 437,
+      "rare": true,
+      "section": 5
+    }
+  },
+  "kroldok-stronghold": {
+    "War Handler Ashka/275001": {
+      "percent": 34.5,
+      "url": "krol-dok-stronghold",
+      "source": "neverff",
+      "trials": 4209,
+      "rare": false,
+      "section": 3
+    },
+    "Bossman Toof/286429": {
+      "percent": 32.8,
+      "url": "krol-dok-stronghold",
+      "source": "neverff",
+      "trials": 3937,
+      "rare": false,
+      "section": 5
+    },
+    "Bossman Toof/286430": {
+      "percent": 35.6,
+      "url": "krol-dok-stronghold",
+      "source": "neverff",
+      "trials": 3937,
+      "rare": false,
+      "section": 5
+    },
+    "Overlord Mugg/275007": {
+      "percent": 23.4,
+      "url": "krol-dok-stronghold",
+      "source": "neverff",
+      "trials": 5284,
+      "rare": false,
+      "section": 7
+    },
+    "Overlord Mugg/275009": {
+      "percent": 22.8,
+      "url": "krol-dok-stronghold",
+      "source": "neverff",
+      "trials": 5284,
+      "rare": false,
+      "section": 7
+    }
+  },
+  "hall-of-thanes": {
+    "Faldrim Anvilmar/5071": {
+      "percent": 3.571429,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 28
+    },
+    "Faldrim Anvilmar/6543": {
+      "percent": 3.571429,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 28
+    },
+    "Faldrim Anvilmar/6554": {
+      "percent": 3.571429,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 28
+    },
+    "Faldrim Anvilmar/9765": {
+      "percent": 3.571429,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 28
+    },
+    "Plunder/2632": {
+      "percent": 8,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 2,
+      "trials": 25
+    },
+    "Plunder/6268": {
+      "percent": 4,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 25
+    },
+    "Plunder/9764": {
+      "percent": 4,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 25
+    },
+    "Durgen Dirgehammer/6541": {
+      "percent": 4.166667,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 24
+    },
+    "Durgen Dirgehammer/9748": {
+      "percent": 4.166667,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 24
+    },
+    "Magmatus/4569": {
+      "percent": 3.846154,
+      "source": "foreverdb",
+      "url": "3065-the-hall-of-thanes",
+      "seen": 1,
+      "trials": 26
+    }
+  },
+  "ruins-of-lordaeron": {
+    "Witherfang/286978": {
+      "percent": 6.451613,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 31
+    },
+    "Witherfang/286979": {
+      "percent": 6.451613,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 31
+    },
+    "Witherfang/3036": {
+      "percent": 6.451613,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 31
+    },
+    "Witherfang/6542": {
+      "percent": 6.451613,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 31
+    },
+    "Witherfang/9749": {
+      "percent": 6.451613,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 31
+    },
+    "Witherfang/2974": {
+      "percent": 3.225806,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 31
+    },
+    "Witherfang/9779": {
+      "percent": 3.225806,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 31
+    },
+    "Witherfang/15926": {
+      "percent": 3.225806,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 31
+    },
+    "The Abandoned/286978": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 30
+    },
+    "The Abandoned/286980": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 30
+    },
+    "The Abandoned/5071": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 30
+    },
+    "The Abandoned/9757": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 30
+    },
+    "The Abandoned/6541": {
+      "percent": 3.333333,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 30
+    },
+    "Viktor the Vile/286979": {
+      "percent": 3.448276,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 29
+    },
+    "Viktor the Vile/2970": {
+      "percent": 3.448276,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 29
+    },
+    "Viktor the Vile/2977": {
+      "percent": 3.448276,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 29
+    },
+    "Viktor the Vile/4570": {
+      "percent": 3.448276,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 29
+    },
+    "Viktor the Vile/6551": {
+      "percent": 3.448276,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 29
+    },
+    "Viktor the Vile/9763": {
+      "percent": 3.448276,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 29
+    },
+    "Viktor the Vile/9785": {
+      "percent": 3.448276,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 29
+    },
+    "Bjork/286977": {
+      "percent": 10,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 3,
+      "trials": 30
+    },
+    "Bjork/286980": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 30
+    },
+    "Bjork/4571": {
+      "percent": 6.666667,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 30
+    },
+    "Bjork/3645": {
+      "percent": 3.333333,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 30
+    },
+    "Bjork/5207": {
+      "percent": 3.333333,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 30
+    },
+    "Bjork/6542": {
+      "percent": 3.333333,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 30
+    },
+    "Bjork/6545": {
+      "percent": 3.333333,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 30
+    },
+    "Rath'mael/286977": {
+      "percent": 5.714286,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 2,
+      "trials": 35
+    },
+    "Rath'mael/6542": {
+      "percent": 8.571429,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 3,
+      "trials": 35
+    },
+    "Rath'mael/9748": {
+      "percent": 2.857143,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 35
+    },
+    "Rath'mael/9764": {
+      "percent": 2.857143,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 35
+    },
+    "The Baron/4567": {
+      "percent": 3.030303,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 33
+    },
+    "The Baron/9764": {
+      "percent": 3.030303,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 33
+    },
+    "The Baron/15926": {
+      "percent": 3.030303,
+      "source": "foreverdb",
+      "url": "2999-ruins-of-lordaeron",
+      "seen": 1,
+      "trials": 33
+    }
+  },
+  "city-of-dalaran": {
+    "Unstable Sentinel/4714": {
+      "percent": 4.545455,
+      "source": "foreverdb",
+      "url": "2959-city-of-dalaran",
+      "seen": 1,
+      "trials": 22
+    },
+    "Unstable Sentinel/6407": {
+      "percent": 4.545455,
+      "source": "foreverdb",
+      "url": "2959-city-of-dalaran",
+      "seen": 1,
+      "trials": 22
+    },
+    "Atrexis the Grave Knight/720": {
+      "percent": 4.166667,
+      "source": "foreverdb",
+      "url": "2959-city-of-dalaran",
+      "seen": 1,
+      "trials": 24
     }
   }
 }

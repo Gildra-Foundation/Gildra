@@ -3,3 +3,5 @@
  * need names and crests only, without the class changes snapshot that lib/data/wow/foreverClasses brings.
  */
 export { foreverClasses, type ForeverClass } from '@/data/wow/forever/classes/roster';
+export type { ClassSlug } from '@/data/wow/forever/classes/model';
+export { default as classTrees } from '@/data/wow/forever/classes/trees.json';

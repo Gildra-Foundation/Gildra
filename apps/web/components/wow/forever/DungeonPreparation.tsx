@@ -1,7 +1,9 @@
-import { dungeonText } from "./dungeonCopy";
+import { DungeonQuest } from "./DungeonQuest";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import stories from "./dungeonStories.json";
 import { PartyRole } from "./PartyRole";
-import { partySize } from "./instanceFacts";
+import { Supplies } from "./Supplies";
+import { allDungeons, partySize } from "./instanceFacts";
 import { Backpack, BookOpen, Shield } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverPanel } from "./shared";
@@ -25,7 +27,15 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
   const advice = guide.bosses.flatMap(b => (b.mechanics ?? []).map(m => ({ ...m, boss: bossName(b, lang) })));
   const dangers = advice.filter(m => /interrupt|cleanse|dispel|purge|remove the curse/i.test(m.response.en));
   const threat = (dangers.length ? dangers : advice).slice(0, 2);
-  const fire = advice.some(m => /fire damage|fire nova|fireball|flame breath/i.test(m.name));
+  const level = allDungeons.find(d => d.slug === slug)!.min;
+  const spells = advice.map(m => m.name + " " + m.response.en).join(" ");
+  const defenses = [
+    { type: "fire", pattern: /fire damage|fire nova|fireball|flame breath/i },
+    { type: "frost", pattern: /frost damage|frostbolt|blizzard|frost nova/i },
+    { type: "nature", pattern: /nature damage|chain lightning|lightning bolt/i },
+    { type: "shadow", pattern: /shadow damage|shadow bolt|shadow nova/i },
+    { type: "arcane", pattern: /arcane damage|arcane explosion|arcane missiles/i },
+  ] as const;
   return <ForeverPanel as="section" id="prepare" className={styles.prepare} title={dungeonText(ru).beforeTheRun} headingLevel={2}>
     <PartyRole lang={lang} />
     <details className={styles.story}>
@@ -37,7 +47,7 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
         <p>{guide.entrance[lang]}</p>
         {access[slug] && <p>{access[slug][ru ? 1 : 0]}</p>}
         {guide.preparation?.map(note => <p key={note.en}>{note[lang]}</p>)}
-        <p>{fire ? (dungeonText(ru).fireSupplies) : (dungeonText(ru).generalSupplies)}</p>
+        <Supplies lang={lang} level={level} defenses={defenses.filter(d => d.pattern.test(spells)).map(d => d.type)} />
       </div>
       <div><h3><Shield />{dungeonText(ru).partyAndThreats}</h3>
         <p>{partySize(slug) === "5" ? (dungeonText(ru).partyOfFive)
@@ -45,7 +55,7 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
         {threat.map(m => <p key={m.boss + m.name}><strong>{m.boss} · {m.nameRu && ru ? m.nameRu : instanceName(m.name, lang)}</strong><br />{m.response[lang]}</p>)}
       </div>
       <div><h3><BookOpen />{dungeonText(ru).quests}</h3>
-        {entry.quests.map(q => <a key={q.url} target="_blank" rel="noreferrer" href={q.url}>{q[lang]} ↗</a>)}
+        {entry.quests.map(q => <DungeonQuest key={q.url} quest={q} lang={lang} />)}
       </div>
     </div>
   </ForeverPanel>;

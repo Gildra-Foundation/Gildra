@@ -325,7 +325,7 @@
 
 /* Scope feedback to the dungeon catalog and guides, including touch and keyboard use. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :global(html:not([data-motion="reduced"])) .page[data-forever="dungeons"] {
+  :global(html:not([data-motion="reduced"])) .page:is([data-forever="dungeons"], [data-forever="raids"]) {
     & :where(button, summary, input, select, a[href]) {
       transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast), border-color var(--atlas-duration-fast), box-shadow var(--atlas-duration),
         scale var(--atlas-duration-fast) var(--atlas-ease), filter var(--atlas-duration) var(--atlas-ease);

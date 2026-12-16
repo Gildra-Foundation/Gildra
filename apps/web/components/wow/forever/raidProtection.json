@@ -1,0 +1,182 @@
+{
+  "Chillhowl": {
+    "schools": [
+      "frost",
+      "physical"
+    ],
+    "protection": [
+      "frost"
+    ]
+  },
+  "Elder Tangleclaw": {
+    "schools": [
+      "physical",
+      "nature",
+      "fire"
+    ],
+    "protection": [
+      "nature",
+      "fire"
+    ]
+  },
+  "Amethrax": {
+    "schools": [
+      "arcane",
+      "physical"
+    ],
+    "protection": [
+      "arcane"
+    ]
+  },
+  "Well of Sorrow": {
+    "schools": [
+      "frost",
+      "physical"
+    ],
+    "protection": [
+      "frost"
+    ]
+  },
+  "Khalith the Dreadspinner": {
+    "schools": [
+      "nature",
+      "physical"
+    ],
+    "protection": [
+      "nature"
+    ]
+  },
+  "Bandalar": {
+    "schools": [
+      "nature",
+      "physical"
+    ],
+    "protection": [
+      "nature"
+    ]
+  },
+  "Ancient of Decay": {
+    "schools": [
+      "nature",
+      "physical"
+    ],
+    "protection": [
+      "nature"
+    ]
+  },
+  "Time-Lost Battalion": {
+    "schools": [
+      "physical",
+      "arcane",
+      "chaos",
+      "fire"
+    ],
+    "protection": [
+      "arcane"
+    ]
+  },
+  "Sylvestris Dusksong": {
+    "schools": [
+      "physical",
+      "nature"
+    ],
+    "protection": [
+      "nature"
+    ]
+  },
+  "Old Gloomlurker": {
+    "schools": [
+      "nature",
+      "physical"
+    ],
+    "protection": [
+      "nature"
+    ]
+  },
+  "Gharalis the Abyssal": {
+    "schools": [
+      "physical",
+      "nature",
+      "shadow"
+    ],
+    "protection": [
+      "nature"
+    ]
+  },
+  "Kathris the Haunted": {
+    "schools": [
+      "shadow",
+      "physical"
+    ],
+    "protection": [
+      "shadow"
+    ]
+  },
+  "Anara Chillwind": {
+    "schools": [
+      "arcane",
+      "shadow",
+      "physical"
+    ],
+    "protection": [
+      "arcane",
+      "shadow"
+    ]
+  },
+  "Elder Minderel": {
+    "schools": [
+      "arcane",
+      "physical",
+      "nature"
+    ],
+    "protection": [
+      "arcane"
+    ]
+  },
+  "Tracker Stillwind": {
+    "schools": [
+      "physical",
+      "frost",
+      "fire"
+    ],
+    "protection": [
+      "frost"
+    ]
+  },
+  "Council of Thorns": {
+    "schools": [
+      "physical",
+      "nature",
+      "arcane",
+      "fire"
+    ],
+    "protection": []
+  },
+  "Nythus the Dreambound": {
+    "schools": [
+      "nature",
+      "physical"
+    ],
+    "protection": [
+      "nature"
+    ]
+  },
+  "The Wild King": {
+    "schools": [
+      "nature",
+      "physical"
+    ],
+    "protection": [
+      "nature"
+    ]
+  },
+  "Onyxia": {
+    "schools": [
+      "fire",
+      "physical"
+    ],
+    "protection": [
+      "fire"
+    ]
+  }
+}

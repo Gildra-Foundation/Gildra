@@ -66,7 +66,12 @@
     "6:48.9:76.08:Lupine Horror",
     "6:56.79:46.23:Lupine Horror",
     "7:40.25:83.23:Wailing Guardsman",
-    "7:46.65:84.8:Wailing Guardsman"
+    "7:46.65:84.8:Wailing Guardsman",
+    "3:55.09:77.1:Odo the Blindwatcher",
+    "3:62.97:52.54:Deathsworn Captain",
+    "6:57.39:43.26:Fenrus the Devourer",
+    "7:59.08:53.29:Wolf Master Nandos",
+    "7:63.87:20.06:Archmage Arugal"
   ],
   "blackfathom-deeps": [
     "1:32.93:60.18:Ghamoo-ra",
@@ -252,5 +257,47 @@
     "4:67.42:34.69:Blood Steward of Kirtonos",
     "4:84.33:30.84:Lord Alexei Barov",
     "4:67.07:6.14:Lady Illucia Barov"
+  ],
+  "alcaz-prison": [
+    "2:39:72:Katerina the Cleaner"
+  ],
+  "city-of-dalaran": [
+    "2:52.61:85.01:Arcane Anomaly",
+    "2:61.46:41.62:Unstable Sentinel",
+    "2:41.49:73.09:Mana Devourer",
+    "2:51.78:55.51:Fel Ancient"
+  ],
+  "excavation-site": [
+    "1:35.05:64.05:Relic Guardian"
+  ],
+  "hall-of-thanes": [
+    "1:50.9:36:Lesser Stone Golem",
+    "1:72.6:49.12:Magmatus"
+  ],
+  "kroldok-stronghold": [
+    "1:29.25:71.45:Slavecrusher Grox",
+    "1:41.12:72.66:Twilight Commander Zarmok",
+    "1:37.24:57.21:Nar’gurk",
+    "1:68.51:16.69:Overseer Mugg"
+  ],
+  "ruins-of-lordaeron": [
+    "1:45.74:63.47:Rath’mael"
+  ],
+  "shapers-terrace": [
+    "1:42:68.39:Venomridge",
+    "1:62.95:72.12:Thunderhoof",
+    "1:84.63:60.48:Direhorn Matriarch",
+    "1:72.84:60.28:Nanaya"
+  ],
+  "the-drowned-city": [
+    "1:70.86:55.29:Zul’Alai",
+    "1:51:70:Var’Taka",
+    "1:53.6:35.85:Captain Dreadrise",
+    "1:19.09:49.93:Min’loth the Serpent"
+  ],
+  "blackrock-spire": [
+    "3:55.59:72.01:Shadow Hunter Vosh'gajin",
+    "5:39.32:84.28:Halycon",
+    "8:30.34:27.1:Pyroguard Emberseer"
   ]
 }

@@ -10,7 +10,7 @@ import sharp from "sharp";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const dirs = ["public/assets/wow/loading", "public/assets/wow/raids", "public/assets/wow/lairs", "public/assets/wow/mythic", "public/assets/characters"];
 // Single paintings used as scenes outside those folders (lib/atlas/scenes.ts).
-const files = ["public/assets/wow/character-book/intro/varok-home-background-v2.webp"];
+const files = ["public/images/wow/forever/scenes/dwarven-gate.webp", "public/images/wow/forever/raids/teldrassil-harbor.webp", "public/assets/wow/character-book/intro/varok-home-background-v2.webp"];
 const extensions = /\.(webp|jpe?g|png)$/i;
 
 function* walk(dir) {

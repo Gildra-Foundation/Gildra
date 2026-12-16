@@ -60,7 +60,6 @@
     "interrupt"
   ],
   "Skeletal Soldiers · Skeletal Mages": [
-    "poison",
     "curse"
   ],
   "Spawn of Hakkar": [
@@ -92,5 +91,22 @@
   "Warpwood Tangler": [
     "magic",
     "interrupt"
+  ],
+  "Katerina the Cleaner": [
+    "poison"
+  ],
+  "The Questioner": [
+    "interrupt"
+  ],
+  "Strashaz Enchantress": [
+    "interrupt",
+    "magic"
+  ],
+  "Tidemistress Ca’zass": [
+    "interrupt",
+    "magic"
+  ],
+  "Blazeroar": [
+    "fear"
   ]
 }

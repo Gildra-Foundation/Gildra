@@ -13,13 +13,6 @@
       "ru": "Испытание доблести"
     }
   ],
-  "Fel Steed": [
-    {
-      "url": "https://azeroth.wiki/forever/quests/the-test-of-righteousness-1654",
-      "en": "The Test of Righteousness",
-      "ru": "Испытание доблести"
-    }
-  ],
   "Interrogator Vishas": [
     {
       "url": "https://azeroth.wiki/forever/quests/vorrel-s-revenge",
@@ -41,13 +34,6 @@
       "ru": "Возвращение в Ульдаман"
     }
   ],
-  "Baelog": [
-    {
-      "url": "https://azeroth.wiki/forever/quests/find-the-gems",
-      "en": "Find the Gems",
-      "ru": "Поиск самоцветов"
-    }
-  ],
   "Galgann Firehammer": [
     {
       "url": "https://azeroth.wiki/forever/quests/the-lost-tablets-of-will",
@@ -60,13 +46,6 @@
       "url": "https://azeroth.wiki/forever/quests/the-lost-tablets-of-will",
       "en": "The Lost Tablets of Will",
       "ru": "Утерянные таблички Воли"
-    }
-  ],
-  "Plaguemaw the Rotting": [
-    {
-      "url": "https://azeroth.wiki/forever/quests/extinguishing-the-idol",
-      "en": "Extinguishing the Idol",
-      "ru": "Погасить идола"
     }
   ],
   "Dreamscythe": [
@@ -166,18 +145,6 @@
       "ru": "Любовный эликсир"
     }
   ],
-  "Doom’rel": [
-    {
-      "url": "https://azeroth.wiki/forever/quests/the-spectral-chalice",
-      "en": "The Spectral Chalice",
-      "ru": "Призрачный кубок"
-    },
-    {
-      "url": "https://azeroth.wiki/forever/quests/attunement-to-the-core",
-      "en": "Attunement to the Core",
-      "ru": "Сродство с недрами"
-    }
-  ],
   "Guard Slip’kik": [
     {
       "url": "https://azeroth.wiki/forever/quests/the-gordok-ogre-suit",
@@ -190,6 +157,11 @@
       "url": "https://azeroth.wiki/forever/quests/the-gordok-ogre-suit",
       "en": "The Gordok Ogre Suit",
       "ru": "Броня огров Гордока"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/unfinished-gordok-business",
+      "en": "Unfinished Gordok Business",
+      "ru": "Незаконченное дело в Гордоке"
     }
   ],
   "Prince Tortheldrin": [
@@ -275,11 +247,44 @@
       "ru": "Дар Менетила"
     }
   ],
-  "Ramstein the Gorger": [
+  "The Questioner": [
     {
-      "url": "https://azeroth.wiki/forever/quests/menethil-s-gift",
-      "en": "Menethil's Gift",
-      "ru": "Дар Менетила"
+      "url": "https://azeroth.wiki/forever/quests/the-man-in-the-iron-chains",
+      "en": "The Man in the Iron Chains",
+      "ru": "Человек в железных цепях"
+    }
+  ],
+  "Blazeroar": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-man-in-the-iron-chains",
+      "en": "The Man in the Iron Chains",
+      "ru": "Человек в железных цепях"
+    }
+  ],
+  "The Lost Dwarves": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/find-the-gems",
+      "en": "Find the Gems",
+      "ru": "Поиск самоцветов"
+    }
+  ],
+  "The Seven": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/the-spectral-chalice",
+      "en": "The Spectral Chalice",
+      "ru": "Призрачный кубок"
+    },
+    {
+      "url": "https://azeroth.wiki/forever/quests/attunement-to-the-core",
+      "en": "Attunement to the Core",
+      "ru": "Сродство с недрами"
+    }
+  ],
+  "Hydrospawn": [
+    {
+      "url": "https://azeroth.wiki/forever/quests/arcane-refreshment",
+      "en": "Arcane Refreshment",
+      "ru": "Магическая вода"
     }
   ]
 }
