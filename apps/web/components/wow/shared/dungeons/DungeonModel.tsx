@@ -9,13 +9,13 @@ import { DungeonPortrait } from "./DungeonPortrait";
 import styles from "./dungeonModel.module.css";
 
 const Stage = dynamic(() => import("./DungeonModelStage"), { ssr: false });
-type Appearance = { displays: number[]; reference?: boolean; live?: boolean };
+type Appearance = { variants: { id: number; live: boolean; portrait?: string }[]; reference?: boolean };
 type Props = { retailDisplay?: number; appearance?: Appearance; name: string; label: string; portrait: string; lang: Lang };
 
 export function DungeonModel(props: Props) {
   const [open, setOpen] = useState(false);
-  const row: Appearance | undefined = props.retailDisplay ? { displays: [props.retailDisplay], live: true } : props.appearance;
-  if (!row) return null;
+  const row: Appearance | undefined = props.retailDisplay ? { variants: [{ id: props.retailDisplay, live: true }] } : props.appearance;
+  if (!row?.variants.length) return null;
   const similar = row.reference;
   const title = props.lang === "ru" ? (similar ? "Похожий облик в 3D" : "Посмотреть в 3D")
     : (similar ? "Similar appearance in 3D" : "View in 3D");
@@ -28,11 +28,13 @@ export function DungeonModel(props: Props) {
   </>;
 }
 
-function ModelDialog({ model, label, portrait, lang, close }: Props & { model: Appearance; close: () => void }) {
+function ModelDialog({ model, label, portrait: primary, lang, close }: Props & { model: Appearance; close: () => void }) {
   const ru = lang === "ru";
   const dialog = useRef<HTMLDialogElement>(null);
   const [expanded, expand] = useState(false);
   const [variant, choose] = useState(0);
+  const actor = model.variants[variant];
+  const portrait = actor.portrait ?? primary;
   const [ready, loaded] = useState(false);
   const size = expanded ? (dungeonText(ru).restore) : (dungeonText(ru).fullScreen);
   useEffect(() => {
@@ -50,16 +52,16 @@ function ModelDialog({ model, label, portrait, lang, close }: Props & { model: A
         <DungeonPortrait src={portrait} size={44} shape="circle" />
         <div><h3>{label}</h3>
           <small>{model.reference
-            ? (model.live ? dungeonText(ru).similarAppearanceRetail : dungeonText(ru).similarAppearanceClassic)
-            : (model.live ? "WoW Retail" : "WoW Classic")}</small>
+            ? (actor.live ? dungeonText(ru).similarAppearanceRetail : dungeonText(ru).similarAppearanceClassic)
+            : (actor.live ? "WoW Retail" : "WoW Classic")}</small>
         </div>
         <button type="button" title={size} aria-label={size} onClick={() => expand(!expanded)}>
           {expanded ? <Minimize2 /> : <Maximize2 />}
         </button>
         <button type="button" aria-label={dungeonText(ru).backToPortrait} onClick={close}>2D <X /></button>
       </header>
-      {model.displays.length > 1 && <div className={styles.variants}>
-        {model.displays.map((id, i) => <button key={id} type="button" aria-pressed={i === variant}
+      {model.variants.length > 1 && <div className={styles.variants}>
+        {model.variants.map(({ id }, i) => <button key={id} type="button" aria-pressed={i === variant}
           onClick={() => { if (i !== variant) { loaded(false); choose(i); } }}>{dungeonText(ru).model} {i + 1}</button>)}
       </div>}
       <div className={styles.stage}>
@@ -67,7 +69,7 @@ function ModelDialog({ model, label, portrait, lang, close }: Props & { model: A
           <DungeonPortrait src={portrait} size={112} shape="circle" />
           <span>{dungeonText(ru).loadingModel}</span>
         </div>}
-        <Stage retail={model.live} key={variant} display={model.displays[variant]} lang={lang} label={label} loaded={loaded} portrait={portrait} />
+        <Stage retail={actor.live} key={variant} display={actor.id} lang={lang} label={label} loaded={loaded} portrait={portrait} />
       </div>
     </div>
   </dialog>;

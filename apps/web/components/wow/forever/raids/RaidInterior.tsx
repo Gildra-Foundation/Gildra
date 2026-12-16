@@ -19,7 +19,7 @@ import type { RaidId } from "./raidInfo";
 import { routeCopy } from "./routeCopy";
 import { floors, stops, connections } from "./interiors";
 import { packs } from "./packs";
-import { instanceArt } from "../instanceArt";
+import { modelAppearance, modelThumbnail } from "../modelAppearance";
 import { DungeonModel } from "../../shared/dungeons/DungeonModel";
 import { approaches } from "./approaches";
 import s from "./interior.module.css";
@@ -141,8 +141,8 @@ export function RaidInterior({ slug, index, lang, select }: {
               <summary>{name}</summary>
               <p><strong>{c.pull}</strong> {pull}</p>
               <p><strong>{c.priority}</strong> {priority}</p>
-              <div><DungeonModel name={pack.en[0]} label={name} lang={lang} portrait={instanceArt(slug)!.src}
-                appearance={{ displays: pack.displays, reference: true }} />
+              <div><DungeonModel name={pack.en[0]} label={name} lang={lang} portrait={modelThumbnail(pack.displays[0])}
+                appearance={modelAppearance(pack.displays)} />
                 <small>{raidCopy[lang].typeOnly}</small></div>
             </details>;
           })}
