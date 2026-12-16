@@ -84,7 +84,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={notes ? s.portrait : s.scene} src={image} alt="" width={300} height={300} />
             <DungeonModel name={boss} label={ru ? name : boss} lang={lang} portrait={image!}
-              classic={{ displays: raidModels[boss], ...(slug !== "onyxias-lair" && { reference: true }) }} />
+              appearance={{ displays: raidModels[boss], ...(slug !== "onyxias-lair" && { reference: true }) }} />
             <small>{slug === "onyxias-lair" ? "WoW Classic" : !notes ? c.typeOnly : boss === "Gharalis the Abyssal" ? c.spirit : c.similar}</small>
             </div>
             <div>

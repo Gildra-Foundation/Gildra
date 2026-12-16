@@ -142,7 +142,7 @@ export function RaidInterior({ slug, index, lang, select }: {
               <p><strong>{c.pull}</strong> {pull}</p>
               <p><strong>{c.priority}</strong> {priority}</p>
               <div><DungeonModel name={pack.en[0]} label={name} lang={lang} portrait={instanceArt(slug)!.src}
-                classic={{ displays: pack.displays, reference: true }} />
+                appearance={{ displays: pack.displays, reference: true }} />
                 <small>{raidCopy[lang].typeOnly}</small></div>
             </details>;
           })}
