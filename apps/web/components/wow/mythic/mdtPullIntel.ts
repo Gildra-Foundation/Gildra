@@ -79,6 +79,18 @@ export function buildMdtPullIntel(members: MdtNode[], stops: RouteStop[], intel:
 }
 
 
+// Rendered from the live viewer where upstream thumbnails omit equipment or use a different skin.
+const viewerPortraits = new Set([
+  107397, 108318, 146299, 76055, 83364, 83363, 85287, 85284, 83544, 85272,
+  85274, 85677, 84140, 84112, 84163, 85125, 84133, 84271, 84272, 84688, 84024,
+]);
+
+function reviewedPortrait(displayId?: number | null, original?: string | null) {
+  return displayId && viewerPortraits.has(displayId)
+    ? `/assets/wow/mythic/briefings/viewer-${displayId}.png`
+    : original ?? undefined;
+}
+
 // These encounter triggers use invisible meshes or unrelated stand-ins in MDT.
 // Scope each exception to the reviewed pair so a new display can replace it.
 const effectIcons: Partial<Record<number, readonly [display: number, icon: string]>> = {
@@ -123,7 +135,7 @@ export function buildReviewedPull(members: Pick<MdtNode, "npcId" | "name">[], ca
     return {
       name: localizedName, count, npcId, covered: Boolean(entry),
       displayId: icon ? undefined : entry?.displayId ?? undefined,
-      portraitUrl: icon ? `/assets/wow/mythic/briefings/spell-${icon}.jpg` : entry?.portraitUrl ?? undefined,
+      portraitUrl: icon ? `/assets/wow/mythic/briefings/spell-${icon}.jpg` : reviewedPortrait(entry?.displayId, entry?.portraitUrl),
       note: entry?.note?.[locale], url: entry?.url,
     };
   });
