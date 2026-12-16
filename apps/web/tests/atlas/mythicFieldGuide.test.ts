@@ -51,6 +51,7 @@ for (const k of slugs)
   });
 
 test("every map encounter resolves to a pull and every extra enemy keeps its localized abilities", async () => {
+  const placeholders = new Set([169, 11686, 16956, 46710, 51418, 55649, 76137, 83574, 141000]);
   const { buildReviewedPull } = await import("../../components/wow/mythic/mdtPullIntel.ts");
   for (const slug of slugs) {
     const { pulls } = pullMapModel(mdt[slug]);
@@ -61,7 +62,14 @@ test("every map encounter resolves to a pull and every extra enemy keeps its loc
       for (const enemy of catalogue.enemies) {
         const card = buildReviewedPull([{ npcId: enemy.npcId, name: enemy.name.en }], catalogue, locale);
         assert.equal(card.enemies[0].name, enemy.name[locale]);
-        assert.equal(card.enemies[0].displayId, enemy.displayId);
+        const { displayId, portraitUrl } = card.enemies[0];
+        if (enemy.displayId && placeholders.has(enemy.displayId)) {
+          assert.equal(displayId, undefined);
+          assert.match(portraitUrl ?? "", /\/spell-.*\.jpg$/);
+        } else {
+          assert.equal(displayId, enemy.displayId);
+        }
+        assert.ok(portraitUrl && existsSync(new URL("../../public" + portraitUrl, import.meta.url)));
         assert.deepEqual(
           card.mechanics.map((a) => a.name),
           enemy.abilities.map((a) => a.name[locale]),
