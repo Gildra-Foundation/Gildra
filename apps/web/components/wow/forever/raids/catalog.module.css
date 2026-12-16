@@ -50,7 +50,6 @@
 .filters summary { color: var(--atlas-accent-strong); cursor: pointer; font-size: var(--atlas-text-small); font-weight: 600; padding-block: var(--atlas-space-2); }
 .filters summary:hover { color: var(--atlas-text-strong); }
 .compare { margin-bottom: var(--atlas-space-4); }
-.compare summary { color: var(--atlas-accent-strong); cursor: pointer; padding-block: var(--atlas-space-3); }
 .compare > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: var(--atlas-space-3); }
 .compare section { display: grid; justify-items: start; grid-template-rows: auto auto auto 1fr auto; padding: var(--atlas-space-3); background: var(--atlas-accent-wash); border-top: 1px solid var(--atlas-line); }
 .compare h3 { margin: 0 0 var(--atlas-space-2); color: var(--atlas-accent-strong); }
@@ -61,3 +60,84 @@
 .region small { flex-basis: 100%; color: var(--atlas-text-muted); }
 .region > div button { position: absolute; transform: translate(-50%,-50%); display: grid; place-items: center; padding: 0; width: clamp(32px, 4vw, 42px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--atlas-accent-strong); color: var(--atlas-text-strong); background: var(--atlas-bg); cursor: pointer; font-weight: 700; }
 .region > div button:is(:hover, :focus-visible, [aria-pressed=true]) { color: var(--atlas-bg); background: var(--atlas-accent-strong); }
+
+/* Carry the harbor light into preparation without the opaque Forever plaque. */
+.catalog .harbor {
+  --material-line: var(--atlas-line);
+  --metal: var(--atlas-accent-strong);
+  padding: clamp(14px, 2vw, 32px);
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius);
+  background:
+    linear-gradient(110deg, var(--atlas-dungeon-model-toolbar), var(--atlas-dungeon-model-shade) 55%, var(--atlas-dungeon-model-toolbar)),
+    url("/images/wow/forever/raids/teldrassil-harbor.webp") center / cover;
+  box-shadow: var(--atlas-shadow-panel);
+}
+.harbor.harbor::before { content: none; }
+.utilities, .destinations {
+  display: grid;
+  gap: var(--atlas-space-3);
+  margin-bottom: var(--atlas-space-5);
+}
+.utilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.destinations { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.harbor :is(.utilities, .destinations) button {
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: start;
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
+  background-color: var(--atlas-dungeon-model-control);
+  color: var(--atlas-text-strong);
+}
+.utilities button > :last-child { margin-inline-start: auto; }
+.utilities button svg, .prepare h3 svg { color: var(--atlas-accent); }
+.utilities button[aria-expanded=true] > :last-child { rotate: 180deg; }
+.harbor .destinations button {
+  min-height: 76px;
+  background-size: cover;
+  background-position: center;
+  font: 700 var(--atlas-text-h3)/var(--atlas-leading-snug) var(--atlas-font-display);
+  text-shadow: var(--atlas-text-shadow-art);
+}
+.harbor :is(.utilities, .destinations) button:is(:hover, :focus-visible, [aria-expanded=true], [aria-pressed=true]) {
+  color: var(--atlas-accent-strong);
+  border-color: var(--atlas-accent);
+  box-shadow: var(--atlas-shadow-lift);
+}
+.harbor .destinations button[aria-pressed=true] {
+  box-shadow: inset 0 -3px var(--atlas-accent), inset 0 0 24px var(--atlas-accent-glow), var(--atlas-glow-sm);
+}
+.prepare > div { min-width: 0; }
+.prepare h3 { display: flex; align-items: center; gap: var(--atlas-space-2); }
+.prepare h3 svg { width: 20px; height: 20px; flex: none; }
+.prepare button[aria-haspopup=dialog], .region img {
+  border-radius: var(--atlas-radius-control);
+  overflow: hidden;
+  box-shadow: var(--atlas-shadow-card);
+}
+.prepare dl {
+  padding: var(--atlas-space-3);
+  background: var(--atlas-dungeon-model-control);
+  border-radius: var(--atlas-radius-control);
+}
+.prepare .portraits a {
+  background: var(--atlas-dungeon-model-control);
+  border: 1px solid var(--atlas-line-soft);
+}
+.prepare .portraits a:is(:hover,:focus-visible) { border-color: var(--atlas-line-strong); }
+@media (max-width: 760px) {
+  .utilities, .destinations { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-2); }
+  .harbor .destinations button { min-height: 56px; }
+  .harbor .utilities button { padding-inline: var(--atlas-space-3); }
+  .prepare dl { padding-inline: var(--atlas-space-1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .harbor :is(.prepare,.compare:not([hidden])) {
+    animation: revealRaid var(--atlas-duration) var(--atlas-ease);
+  }
+  :global(html:not([data-motion="reduced"])) .utilities button > :last-child {
+    transition: rotate var(--atlas-duration) var(--atlas-ease);
+  }
+}
+@keyframes revealRaid { from { opacity: 0; transform: translateY(4px); } }
