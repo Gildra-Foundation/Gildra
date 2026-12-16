@@ -79,6 +79,39 @@ export function buildMdtPullIntel(members: MdtNode[], stops: RouteStop[], intel:
 }
 
 
+// Rendered from the live viewer where upstream thumbnails omit equipment or use a different skin.
+const viewerPortraits = new Set([
+  107397, 108318, 146299, 76055, 83364, 83363, 85287, 85284, 83544, 85272,
+  85274, 85677, 84140, 84112, 84163, 85125, 84133, 84271, 84272, 84688, 84024,
+]);
+
+function reviewedPortrait(displayId?: number | null, original?: string | null) {
+  return displayId && viewerPortraits.has(displayId)
+    ? `/assets/wow/mythic/briefings/viewer-${displayId}.png`
+    : original ?? undefined;
+}
+
+// These encounter triggers use invisible meshes or unrelated stand-ins in MDT.
+// Scope each exception to the reviewed pair so a new display can replace it.
+const effectIcons: Partial<Record<number, readonly [display: number, icon: string]>> = {
+  268358: [11686, "ability_hunter_snaketrap"], // Ritual Snake
+  235520: [16956, "inv_axe_2h_earthendungeon_c_01"], // Legion Axe
+  244696: [169, "ability_deathknight_frozencenter"], // Raging Squall
+  251189: [169, "ability_mage_coldasice"], // Snow Orb Stalker
+  253571: [141000, "inv_-misc_herb_marrowroot_leaf"], // Bloodthorn Roots
+  255000: [169, "inv_ability_voidweaverpriest_entropicrift"], // Targeting Stalker
+  255001: [169, "inv_everburningignition_blue"], // Gravitic Orb
+  136256: [76137, "achievement_bg_xkills_avgraveyard"], // Coffin
+  134388: [83574, "ability_hunter_snaketrap"], // A Knot of Snakes
+  135445: [46710, "ability_thunderking_lightningwhip"], // Lightning Spire
+  139108: [51418, "ability_thunderking_balllightning"], // Loose Spark
+  139131: [46710, "ability_thunderking_lightningwhip"], // Polarized Spire
+  240681: [169, "inv_nature_beam"], // Eye of Sethraliss
+  263181: [55649, "inv_egg_03"], // Egg
+  268364: [169, "inv_nullstone_shadow"], // Lifeforce
+  268747: [169, "inv_nullstone_shadow"], // Lesser Lifeforce
+};
+
 /** The reviewed catalogue binds by NPC ID, including separate IDs with the same display name. */
 export function buildReviewedPull(members: Pick<MdtNode, "npcId" | "name">[], catalogue: NonNullable<DungeonCombatIntel["reviewed"]>, locale: "ru" | "en"): PullIntel {
   const byNpc = new Map(catalogue.enemies.map(enemy => [enemy.npcId, enemy]));
@@ -97,7 +130,14 @@ export function buildReviewedPull(members: Pick<MdtNode, "npcId" | "name">[], ca
       npcId, response: ability.response[locale], spellId: ability.spellId, iconUrl: ability.iconUrl ?? undefined,
       url: ability.url, guideUrl: ability.source,
     });
-    return { name: localizedName, count, npcId, displayId: entry?.displayId ?? undefined, covered: Boolean(entry), portraitUrl: entry?.portraitUrl ?? undefined, note: entry?.note?.[locale], url: entry?.url };
+    const effect = effectIcons[npcId];
+    const icon = effect && entry?.displayId === effect[0] ? effect[1] : undefined;
+    return {
+      name: localizedName, count, npcId, covered: Boolean(entry),
+      displayId: icon ? undefined : entry?.displayId ?? undefined,
+      portraitUrl: icon ? `/assets/wow/mythic/briefings/spell-${icon}.jpg` : reviewedPortrait(entry?.displayId, entry?.portraitUrl),
+      note: entry?.note?.[locale], url: entry?.url,
+    };
   });
   return {
     enemies, mechanics, roleNotes: { tank: [], healer: [], dps: [] }, facts: [], hasConflicts: false,

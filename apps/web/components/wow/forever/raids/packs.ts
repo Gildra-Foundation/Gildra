@@ -1,7 +1,8 @@
+import type { Display } from "../modelAppearance";
 import type { Lang } from "@/lib/i18n-paths";
 import type { RaidId } from "./raidInfo";
 
-type Pack = Record<Lang, [name: string, pull: string, priority: string]> & { displays: number[] };
+type Pack = Record<Lang, [name: string, pull: string, priority: string]> & { displays: Display[] };
 
 // Conditional advice by enemy type. Do not assign fixed spawn positions to these packs.
 export const packs: Record<RaidId, Pack[]> = {
@@ -17,7 +18,7 @@ export const packs: Record<RaidId, Pack[]> = {
       en: ["Deepscar Seer, Brute and Wendigo", "Break line of sight to bring the Seer in. Mark it first. The second tank faces the Brute and Wendigo into a wall. Healers stand clear of the five-second War Stomp stun.", "Interrupt Regrowth. The Seer also hastes the group. The Brute cleaves three targets and can execute below or at 20% health, so keep a generous buffer on the tank."],
     },
     {
-      displays: [6211, 16064],
+      displays: [1010, 6746],
       ru: ["Фурболги · шаман, тотемист и медведь", "Остановите шамана прерыванием и отведите к танку. Медведя забирает второй танк. Не объединяйте группы, иначе ускорение фурболгов совпадёт с нарастающими ударами медведя.", "Одного бойца оставьте на прерывании волны исцеления. Остальные сразу ломают исцеляющий идол и огненный тотем, затем убивают шамана. При росте урона смените танка медведя."],
       en: ["Blackmaw Shaman, Totemic and Ursa", "Interrupt the Shaman to draw it in. Give the Ursa to a separate tank. Avoid double pulls because melee haste compounds the Ursa’s escalating hits.", "Keep one player interrupting Healing Wave. Everyone else breaks Healing Ward and Fire Nova Totem immediately, then finishes the Shaman. Swap the Ursa off its tank as damage builds."],
     },
@@ -29,12 +30,12 @@ export const packs: Record<RaidId, Pack[]> = {
   ],
   "hyjal-summit": [
     {
-      displays: [864],
+      displays: [1461],
       ru: ["Древень со стальной корой", "Вытяните на край поляны. Танк стоит один у ствола, остальные держатся за пределами удара по земле. Назначьте мага или чернокнижника на огонь.", "Огнём ослабьте кору, которая поглощает урон. Затем подключается весь рейд. На Smash ближний бой отходит, возвращается только после удара."],
       en: ["Steelbark Ancient", "Pull to the edge of the clearing. Only the tank stands at the trunk. Assign a mage or warlock to open with fire.", "Strip the protective bark with fire before committing raid cooldowns. Melee step out for Smash and return after the hit."],
     },
     {
-      displays: [892],
+      displays: [4211, 2281],
       ru: ["Друид-медведь", "Разведите патрули по времени. Заберите друида на зачищенную площадку отдельно и оставьте второго танка свободным для перехвата.", "При превращении следите за рёвом или берсерком. Рёв удваивает скорость атак на 30 секунд. Начните с личной защиты, затем попросите внешнюю. Не начинайте следующий пул во время усиления."],
       en: ["Druid of the Claw", "Wait for patrols to separate. Pull the druid onto cleared ground alone and leave a second tank available to take over.", "On the bear shift watch for Roar or Berserk. Roar doubles attack speed for 30 seconds. Chain personal and external protection. Do not start another pull during the buff."],
     },
@@ -44,7 +45,7 @@ export const packs: Record<RaidId, Pack[]> = {
       en: ["Undergrove · Seeping Wretch", "Wait on the near side of a bend. Bring enemies back into healer sight. Identify and mark the Wretch creating the mist.", "Kill it first. The mist obscures players while Shadow Bolt Volley hits the group. If healers lose the tank, retreat along the cleared path toward the raid."],
     },
     {
-      displays: [2078],
+      displays: [{ retail: 40543 }],
       ru: ["Подземная роща · разоритель", "Подтяните разорителя к группе на прямом участке прохода. Если рядом источник тумана, сначала уберите его. Лекари заранее делят группы для наблюдения за Mistrot.", "Отметьте всех поражённых гнилью. Урон от тьмы продолжается до минуты, в том числе после смерти врага. Перед следующим пулом проверьте здоровье этих игроков и запас маны."],
       en: ["Undergrove · Mistborn Ravager", "Pull the Ravager back on a straight stretch. Clear any mist source first. Divide Mistrot coverage between healers by group.", "Track every affected player. Shadow damage can persist for a minute, even after the kill. Check their health and healer mana before the next pull."],
     },
