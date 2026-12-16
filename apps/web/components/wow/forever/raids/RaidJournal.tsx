@@ -19,7 +19,7 @@ import type { Lang } from "@/lib/i18n-paths";
 import { ForeverSelect } from "../shared/ForeverFilters";
 import { ForeverPanel } from "../shared";
 import { InstanceLootTable, type LootItem } from "../InstanceLootTable";
-import { instanceArt } from "../instanceArt";
+import { modelAppearance, modelThumbnail } from "../modelAppearance";
 import { raidEncounters } from "../instanceData";
 import { chapter } from "../ChapterTitle";
 import { useDungeonLocation } from "../../shared/dungeons/useDungeonLocation";
@@ -56,7 +56,8 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
   const entries = notes?.map((pair, i) => ({ label: labels[i], advice: pair[ru ? 1 : 0], i }));
   const focus = ["all", "tank", "healer", "dps"].indexOf(role);
   const summary = entries?.filter(row => phases || !focus || [0, focus, 4].includes(row.i));
-  const image = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : instanceArt(slug)?.src;
+  const displays = raidModels[boss];
+  const image = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : modelThumbnail(displays[0]);
   function select(i: number, hash = "bosses") {
     const focusLoot = hash === "loot" || params.has("lootFrom") || Boolean(item);
     const from = focusLoot && items.some(row => row.boss === roster[i]) ? roster[i] : "";
@@ -82,9 +83,9 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
           <div className={s.boss} key={boss} data-encounter={boss}>
             <div className={s.model}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={notes ? s.portrait : s.scene} src={image} alt="" width={300} height={300} />
-            <DungeonModel name={boss} label={ru ? name : boss} lang={lang} portrait={image!}
-              classic={{ displays: raidModels[boss], ...(slug !== "onyxias-lair" && { reference: true }) }} />
+            <img className={s.portrait} src={image} alt="" width={300} height={300} />
+            <DungeonModel name={boss} label={ru ? name : boss} lang={lang} portrait={image}
+              appearance={modelAppearance(displays, slug !== "onyxias-lair")} />
             <small>{slug === "onyxias-lair" ? "WoW Classic" : !notes ? c.typeOnly : boss === "Gharalis the Abyssal" ? c.spirit : c.similar}</small>
             </div>
             <div>

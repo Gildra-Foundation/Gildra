@@ -114,7 +114,7 @@ export const routeChoices: Record<string, { boss: string; ru: string; en: string
   },
   "city-of-dalaran": {
     boss: "Lyn the Ignored",
-    ru: "Подготовьте фолиант Даларана до входа в канализацию. Если его нет, пропустите призыв Лин и не возвращайтесь за книгой посреди зачистки.",
+    ru: "Подготовьте фолиант Даларана до входа в канализацию. Если его нет, пропустите призыв Лина и не возвращайтесь за книгой посреди зачистки.",
     en: "Prepare the Tome of Dalaran before entering the sewers. Without it, skip Lyn’s summon to avoid backtracking mid-run.",
   },
   "the-drowned-city": {
