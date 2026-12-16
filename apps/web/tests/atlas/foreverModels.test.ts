@@ -70,5 +70,5 @@ test("Mixed encounters use each form’s own model catalogue and thumbnail", () 
   assert.deepEqual(models.Sneed.displays, [1269, 7125]);
   assert.deepEqual(models["Lyn the Ignored"].displays, [3559]);
   assert.deepEqual(models["Var’Taka"], { displays: [91294], reference: true, live: true });
-  assert.deepEqual(raidModels["Time-Lost Battalion"], [4211, 1918, 1267]);
+  assert.deepEqual(raidModels["Time-Lost Battalion"], [4248, 1918, 1267]);
 });
