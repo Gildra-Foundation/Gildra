@@ -1,22 +1,11 @@
 "use client";
-import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { DungeonPortrait } from "./DungeonPortrait";
+import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import type { Lang } from "@/lib/i18n-paths";
 import type { DungeonGuide } from "./dungeonGuides";
 import styles from "./dungeonGuide.module.css";
-import mapStyles from "./map/map.module.css";
+import mapStyles from "../shared/dungeons/foreverMap/map.module.css";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
-import { mapCopy } from "./map/mapCopy";
-
-export function revealEncounter(hash: string, focus = false) {
-  if (!/^#encounter-\d+$/.test(hash)) return;
-  const target = document.getElementById(hash.slice(1));
-  if (!target) return;
-  const disclosure = target.querySelector("details");
-  if (disclosure) disclosure.open = true;
-  if (focus) target.focus({ preventScroll: true });
-  target.scrollIntoView({ block: "start", behavior: lessMotion() ? "instant" : "smooth" });
-}
+import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
 
 /** A boss as the route names it: the guide's name is the key, the label is what the page shows. */
 export type RouteBoss = { name: string; label: string; portrait?: string };
@@ -44,7 +33,8 @@ export function DungeonRoute({ steps, bosses, lang }: { steps: (NonNullable<Dung
       return <li key={name}><a className={styles.routeBoss} href={href} onClick={event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         // The address and the step's mark change together, whatever the browser does with the anchor.
-        event.preventDefault(); navigateDungeon(href); revealEncounter(href, true);
+        event.preventDefault();
+        navigateDungeon(href);
       }}>
         {boss.portrait && <DungeonPortrait src={boss.portrait} size={28} shape="circle" />}{boss.label}
       </a></li>;

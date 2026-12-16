@@ -219,7 +219,42 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   .bossSummary { min-height: 108px; }
   .bossBody .treasure { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); }
   .treasure :is(h4, a:last-child) { grid-column: 1 / -1; }
-  .bossBody:not(:has(.treasure h4)) { display: block; }
+  .bossBody:not(:has(.treasure h4)), .bossBody:has(.mechanics) { display: block; }
+  .tactics:has(.mechanics) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--atlas-space-6);
+    align-items: start;
+  }
+  .tactics > div:has(> .mechanics) { display: contents; }
+  .tactics > div:has(> .mechanics) > :not(.mechanics) { grid-column: 1; min-width: 0; }
+  .tactics .mechanics {
+    grid-column: 2;
+    grid-row: 1 / span 8;
+    gap: var(--atlas-space-3);
+    min-width: 0;
+  }
+  .bossBody:has(.mechanics) .treasure { margin-top: var(--atlas-space-4); }
+  .bossBody:not(:has(.treasure h4)) .treasure { display: flex; flex-wrap: wrap; }
 }
 .scene > button { margin: 0 var(--atlas-space-3) var(--atlas-space-2) 0; }
 .pulls .routeBoss { flex-wrap: wrap; }
+.choice { margin-bottom: var(--atlas-space-5); padding: var(--atlas-space-3) var(--atlas-space-4); border-inline-start: 2px solid var(--material-light); background: color-mix(in srgb, var(--material-light) 6%, transparent); line-height: var(--atlas-leading-body); overflow-wrap: anywhere; }
+.choice p { margin: var(--atlas-space-2) 0; }
+.choice a { display: inline-block; padding-block: var(--atlas-space-1); color: var(--atlas-accent-strong); }
+
+/* Keep the level badge in the flow even when a translated title wraps. */
+.recommendations[data-fit]:not([data-strip]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--forever-min)), 1fr));
+}
+.recommendations > li > a {
+  height: auto;
+  min-height: 100%;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.recommendations > li > a > span:first-of-type {
+  position: static;
+  align-self: flex-end;
+  margin-block-end: auto;
+}

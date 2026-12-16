@@ -1,0 +1,218 @@
+{
+  "ruby-life-pools": {
+    "zone": {
+      "en": "The Waking Shores",
+      "ru": "Берега Пробуждения"
+    },
+    "map": 2022,
+    "slug": "the-waking-shores",
+    "x": 0.603463,
+    "y": 0.753331,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Dragon Isles",
+      "ru": "Драконьи острова"
+    },
+    "continent": {
+      "map": 1978,
+      "name": {
+        "en": "Dragon Isles",
+        "ru": "Драконьи острова"
+      },
+      "x": 0.52992,
+      "y": 0.41634,
+      "width": 960,
+      "height": 640
+    }
+  },
+  "altar-of-fangs": {
+    "zone": {
+      "en": "Vaults of Atal'Utek",
+      "ru": "Хранилища Атал'Утека"
+    },
+    "map": 2509,
+    "slug": "vaults-of-atalutek",
+    "x": 0.472414,
+    "y": 0.681292,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "The Coiled Isle",
+      "ru": "Спиральный остров"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.91772,
+      "y": 0.8447,
+      "width": 960,
+      "height": 640
+    }
+  },
+  "murder-row": {
+    "zone": {
+      "en": "Silvermoon City",
+      "ru": "Луносвет"
+    },
+    "map": 2393,
+    "slug": "silvermoon-city",
+    "x": 0.572221,
+    "y": 0.610485,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Eversong Woods",
+      "ru": "Леса Вечной Песни"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.29155,
+      "y": 0.37401,
+      "width": 960,
+      "height": 640
+    }
+  },
+  "den-of-nalorakk": {
+    "zone": {
+      "en": "Zul'Aman",
+      "ru": "Зул'Аман"
+    },
+    "map": 2437,
+    "slug": "zulaman",
+    "x": 0.298319,
+    "y": 0.845031,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Quel'Thalas",
+      "ru": "Кель'Талас"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.38034,
+      "y": 0.89617,
+      "width": 960,
+      "height": 640
+    }
+  },
+  "the-blinding-vale": {
+    "zone": {
+      "en": "Harandar",
+      "ru": "Харандар"
+    },
+    "map": 2413,
+    "slug": "harandar",
+    "x": 0.26467,
+    "y": 0.780473,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Quel'Thalas",
+      "ru": "Кель'Талас"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.77632,
+      "y": 0.24183,
+      "width": 960,
+      "height": 640
+    }
+  },
+  "voidscar-arena": {
+    "zone": {
+      "en": "Slayer's Rise",
+      "ru": "Зубец убийцы"
+    },
+    "map": 2444,
+    "slug": "slayers-rise",
+    "x": 0.536537,
+    "y": 0.333909,
+    "width": 1002,
+    "height": 668,
+    "region": {
+      "en": "Voidstorm",
+      "ru": "Буря Бездны"
+    },
+    "continent": {
+      "map": 2537,
+      "name": {
+        "en": "Quel'Thalas",
+        "ru": "Кель'Талас"
+      },
+      "x": 0.53575,
+      "y": 0.1278,
+      "width": 960,
+      "height": 640
+    }
+  },
+  "kings-rest": {
+    "zone": {
+      "en": "Zuldazar",
+      "ru": "Зулдазар"
+    },
+    "map": 862,
+    "slug": "zuldazar",
+    "x": 0.373112,
+    "y": 0.395002,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Zandalar",
+      "ru": "Зандалар"
+    },
+    "continent": {
+      "map": 875,
+      "name": {
+        "en": "Zandalar",
+        "ru": "Зандалар"
+      },
+      "x": 0.45191,
+      "y": 0.59046,
+      "width": 960,
+      "height": 640
+    }
+  },
+  "temple-of-sethraliss": {
+    "zone": {
+      "en": "Vol'dun",
+      "ru": "Вол'дун"
+    },
+    "map": 864,
+    "slug": "voldun",
+    "x": 0.519311,
+    "y": 0.243106,
+    "width": 960,
+    "height": 640,
+    "region": {
+      "en": "Zandalar",
+      "ru": "Зандалар"
+    },
+    "continent": {
+      "map": 875,
+      "name": {
+        "en": "Zandalar",
+        "ru": "Зандалар"
+      },
+      "x": 0.40804,
+      "y": 0.14243,
+      "width": 960,
+      "height": 640
+    }
+  }
+}

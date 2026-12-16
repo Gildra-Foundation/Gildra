@@ -1,4 +1,5 @@
 "use client";
+import {guideSlot} from "@/lib/wow/guideSlot";
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Image from "next/image";
@@ -67,6 +68,11 @@ export function CharacterRoster({ locale, copy, pendingRegions }: {
   const prefix = locale === "ru" ? "/ru" : "";
   const localeCode = locale === "ru" ? "ru-RU" : "en-US";
   const [characters, setCharacters] = useState<BattleNetCharacter[]>([]);
+  const [guide, setGuide] = useState("");
+  useEffect(() => {
+    const slot = guideSlot(window.location.search);
+    if (slot) setGuide(`?lootSlot=${slot}#upgrades`);
+  }, []);
   const [error, setError] = useState<RosterError>();
   const [loading, setLoading] = useState(pendingRegions.length > 0);
   const [query, setQuery] = useState("");
@@ -183,7 +189,7 @@ export function CharacterRoster({ locale, copy, pendingRegions }: {
               {group.list.map((character) => {
                 const icon = classIcon(classIcons[character.playableClass.id] ?? "");
                 const colorKey = classColorKeys[character.playableClass.id];
-                const href = `${prefix}/wow/characters/${characterSlug(character)}`;
+                const href = `${prefix}/wow/characters/${characterSlug(character)}${guide}`;
                 const style = { "--class-color": colorKey ? classColors[colorKey] : "var(--atlas-accent)" } as CSSProperties;
                 return (
                   <li key={characterKey(character)} className={styles.card} style={style} data-character-card>

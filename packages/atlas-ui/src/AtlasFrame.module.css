@@ -232,20 +232,20 @@
 /* The account roster is one environment, from its title to its legal line.
    A viewport-sized painting stays in its own page-length track, so a long
    roster neither magnifies the image nor runs out of scenery. No scroll JS. */
-.frame:is([data-roster-view], [data-forever="dungeons"]) .atmosphere {
+.frame:is([data-roster-view], [data-forever="dungeons"], [data-forever="raids"]) .atmosphere {
   inset: 0;
   height: auto;
   overflow: clip;
   mask-image: none;
 }
 
-.frame:is([data-roster-view], [data-forever="dungeons"]) .scene {
+.frame:is([data-roster-view], [data-forever="dungeons"], [data-forever="raids"]) .scene {
   position: sticky;
   top: 0;
   height: 100lvh;
 }
 
-.frame:is([data-roster-view], [data-forever="dungeons"]) .scene::before { opacity: .35; }
+.frame:is([data-roster-view], [data-forever="dungeons"], [data-forever="raids"]) .scene::before { opacity: .35; }
 
 .frame[data-roster-view] .scene::after {
   background:
@@ -254,20 +254,20 @@
 }
 
 /* The full dungeon painting stays in the viewport as the player scrolls through the catalog or guide. */
-.frame[data-forever="dungeons"] .art { filter: var(--dungeon-art-filter, none); scale: none; }
-.frame[data-forever="dungeons"] .scene::after {
+.frame:is([data-forever="dungeons"], [data-forever="raids"]) .art { filter: var(--dungeon-art-filter, none); scale: none; }
+.frame:is([data-forever="dungeons"], [data-forever="raids"]) .scene::after {
   --night: color-mix(in srgb, var(--dungeon-shadow, var(--atlas-bg)) 55%, var(--atlas-dungeon-scene-base));
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--night) 94%, transparent), color-mix(in srgb, var(--night) 72%, transparent) 33%, transparent 72%),
     linear-gradient(180deg, var(--atlas-dungeon-scene-top), transparent 31%, var(--atlas-dungeon-scene-bottom) 65%, var(--night));
 }
 @media (max-width: 899px), (prefers-contrast: more) {
-  .frame[data-forever="dungeons"] .scene::after {
+  .frame:is([data-forever="dungeons"], [data-forever="raids"]) .scene::after {
     background: linear-gradient(90deg, var(--atlas-dungeon-mobile-night), var(--atlas-dungeon-mobile-haze)), linear-gradient(transparent, var(--dungeon-shadow, var(--atlas-bg)));
   }
 }
-.frame[data-forever="dungeons"] .embers { display: none; }
-.frame[data-forever="dungeons"] .artLayer { z-index: 1; scale: none; }
+.frame:is([data-forever="dungeons"], [data-forever="raids"]) .embers { display: none; }
+.frame:is([data-forever="dungeons"], [data-forever="raids"]) .artLayer { z-index: 1; scale: none; }
 
 .frame[data-roster-view] .art { filter: saturate(.72) contrast(1.02) brightness(.82); }
 
@@ -288,7 +288,7 @@
 }
 
 @media (forced-colors: active) {
-  .frame:is([data-roster-view], [data-forever="dungeons"]) .atmosphere,
+  .frame:is([data-roster-view], [data-forever="dungeons"], [data-forever="raids"]) .atmosphere,
   .frame[data-roster-view] .foot { display: none; }
 }
 
@@ -355,14 +355,14 @@
   .deep .scene::after {
     background: linear-gradient(180deg, rgba(4, 5, 6, .5), rgba(4, 5, 6, .68) 45%, var(--atlas-bg) 90%);
   }
-  .frame:is([data-roster-view], [data-forever="dungeons"]) .scene::after {
+  .frame:is([data-roster-view], [data-forever="dungeons"], [data-forever="raids"]) .scene::after {
     background: linear-gradient(180deg, color-mix(in srgb, var(--atlas-bg) 58%, transparent), color-mix(in srgb, var(--atlas-bg) 66%, transparent) 48%, color-mix(in srgb, var(--atlas-bg) 88%, transparent));
   }
 }
 
 /* User contrast preference takes precedence over the mobile scene veil. */
 @media (prefers-contrast: more) {
-  .frame:is([data-roster-view], [data-forever="dungeons"]) .scene::after { background: color-mix(in srgb, var(--atlas-bg) 90%, transparent); }
+  .frame:is([data-roster-view], [data-forever="dungeons"], [data-forever="raids"]) .scene::after { background: color-mix(in srgb, var(--atlas-bg) 90%, transparent); }
 }
 
 /* The footer closes the page flush with its lower edge. */

@@ -1,4 +1,5 @@
 "use client";
+import {MoreRoutes} from "./MoreRoutes";
 
 import dynamic from "next/dynamic";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -22,7 +23,7 @@ import { trail } from "@/lib/routes/registry";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
 import { relatedCopy } from "@/components/wow/shared/relatedLinksCopy";
 
-const MdtPullMap = dynamic(() => import("./MdtPullMap"), { ssr: false, loading: () => <div className={styles.mdtLoading} aria-busy="true" /> });
+const MdtPullMap = dynamic(() => import("./MdtPullMap"), { ssr: false, loading: () => <div className={styles.mdtLoading} aria-busy="true" role="status" aria-labelledby="route-title" /> });
 const locations = { "ruby-life-pools": "Dragon Isles", "altar-of-fangs": "The Coiled Isle", "murder-row": "Silvermoon", "den-of-nalorakk": "Zul'Aman", "the-blinding-vale": "Harandar", "voidscar-arena": "Voidstorm", "kings-rest": "Zuldazar", "temple-of-sethraliss": "Vol'dun" };
 
 /** `footer` is the site's footer, rendered on the server; it follows <main> (the page's contentinfo). */
@@ -48,7 +49,7 @@ export function MythicRouteMapClient({ locale, dungeon, dungeonOptions, combatIn
     <main
       className={`${styles.page} ${themeClassName}`}
       data-dungeon={dungeon.slug}
-      style={{ "--dungeon-accent": dungeonArtDirections[dungeon.slug].accent, "--dungeon-glow": dungeonArtDirections[dungeon.slug].glow } as CSSProperties}
+      style={{ "--metal": "var(--atlas-accent-strong)", "--dungeon-crest": "var(--pull-marker-image)", "--material-line": "var(--atlas-line)", "--dungeon-shadow": "var(--atlas-surface)", "--dungeon-scene": `url(${dungeonBackdropSmall(dungeon.slug)})`, "--dungeon-accent": dungeonArtDirections[dungeon.slug].accent, "--dungeon-glow": dungeonArtDirections[dungeon.slug].glow } as CSSProperties}
     >
       <div className={styles.backdrop} data-testid="dungeon-backdrop" aria-hidden="true"><div className={styles.backdropScene}>
         <picture>
@@ -74,13 +75,17 @@ export function MythicRouteMapClient({ locale, dungeon, dungeonOptions, combatIn
           <div className={styles.routeControls} role="group" aria-label={copy.controlsLabel}>
             <DungeonTalentCalculatorButton locale={locale} themeClassName={themeClassName} />
             <div className={styles.selectorRow}>
-              <MythicRouteSelectors locale={locale} dungeonSlug={dungeon.slug} dungeonOptions={dungeonOptions} keyLevel={keyLevel} onKeyLevelChange={setKeyLevel} />
+              <MythicRouteSelectors locale={locale} dungeonSlug={dungeon.slug} dungeonOptions={dungeonOptions} keyLevel={keyLevel} onKeyLevelChange={level=>{
+                setKeyLevel(level);
+                try {const key=`gildra:mythic:${dungeon.slug}:v3`;localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)??"{}"),keyLevel:level}))}catch{/* Storage disabled */}
+              }} />
             </div>
 
           </div>
         </section>
 
-        <div className={styles.panel}><MdtPullMap key={dungeon.slug} slug={dungeon.slug} locale={locale} routeUrl={dungeon.mdtRouteUrl} data={combatIntel.mdt} stops={dungeon.stops} combatIntel={combatIntel} /></div>
+        <div className={styles.panel}><MdtPullMap name={dungeonName} keyLevel={keyLevel} key={dungeon.slug} slug={dungeon.slug} locale={locale} routeUrl={dungeon.mdtRouteUrl} data={combatIntel.mdt} stops={dungeon.stops} combatIntel={combatIntel} /></div>
+        <MoreRoutes options={dungeonOptions} slug={dungeon.slug} locale={locale}/>
         <RelatedLinks label={relatedCopy[locale].label} links={[
           { href: `${localePrefix}/wow/mythic-plus/comps?dungeon=${dungeon.slug}`, label: relatedCopy[locale].comps, icon: <Users aria-hidden="true" /> },
           { href: `${localePrefix}/wow/mythic-plus/routes?dungeon=${dungeon.slug}`, label: relatedCopy[locale].runs, icon: <Route aria-hidden="true" /> },

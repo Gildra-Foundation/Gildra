@@ -1,5 +1,5 @@
 import { instanceArt } from "./instanceArt";
-import { classicFrameStyle } from "./map/classicFrame";
+import { classicFrameStyle, frameArt } from "./map/classicFrame";
 import frames from "./map/frames.json";
 import type { CSSProperties } from "react";
 import type routes from "./map/routes.json";
@@ -11,6 +11,9 @@ function theme(accent: string, metal: string, shadow: string, weather: Weather, 
 }
 
 const themes = {
+  "barrow-deeps": theme("#8edbff", "#ceb7ff", "#101129", "souls", -28, 17),
+  "hyjal-summit": theme("#b2ed9a", "#ffe29b", "#142614", "pollen", 58, 21),
+  "onyxias-lair": theme("#ff9958", "#ffc270", "#2c0f0b", "embers", 42, 13),
   "hall-of-thanes": theme("#72beff", "#ebbc70", "#091932", "snow", 28, 12),
   "city-of-dalaran": theme("#d6a1ff", "#ffda98", "#241036", "void", -32, 16),
   "ruins-of-lordaeron": theme("#8eb2e8", "#dbd8cb", "#111c2c", "souls", 16, 23),
@@ -39,13 +42,14 @@ const themes = {
   "the-stockade": theme("#80aeff", "#ffcc7e", "#10182c", "mist", 39, 31),
   "uldaman": theme("#7dd9ff", "#e7b979", "#281d0e", "sand", 68, 23),
   "zul-farrak": theme("#ffd178", "#ffbd58", "#31200c", "sand", -155, 12),
-} satisfies Record<keyof typeof routes, ReturnType<typeof theme>>;
+} satisfies Record<keyof typeof routes | import("./raids/raidInfo").RaidId, ReturnType<typeof theme>>;
 
 export function dungeonTheme(slug: string) {
   const d = themes[slug as keyof typeof themes];
   if (!d) return;
-  const crest = `/images/wow/forever/crests/${slug}.webp`;
-  const { w, h, bands } = frames[slug as keyof typeof frames];
+  const art = frameArt(slug);
+  const crest = `/images/wow/forever/crests/${art}.webp`;
+  const { w, h, bands } = frames[art as keyof typeof frames];
   const x = Math.floor(w * .4), y = Math.floor(h * .46);
   return { ...d, crest, style: {
     "--dungeon-shadow": d.shadow,
@@ -54,8 +58,8 @@ export function dungeonTheme(slug: string) {
     "--atlas-accent-wash-strong": `color-mix(in srgb, ${d.accent} 24%, transparent)`,
     "--atlas-ember": d.metal,
     "--atlas-frame-horizon": d.shadow,
-    "--dungeon-frame": `url("/images/wow/forever/frames/${slug}.webp")`,
-    "--pull-medallion": `url("/images/wow/forever/medallions/${slug}.webp")`,
+    "--dungeon-frame": `url("/images/wow/forever/frames/${art}.webp")`,
+    "--pull-medallion": `url("/images/wow/forever/medallions/${art}.webp")`,
     "--dungeon-slice": `${y} ${x}`,
     ...classicFrameStyle(slug, "map"),
     "--panel-border": `${y * .21}px ${x * .21}px`,

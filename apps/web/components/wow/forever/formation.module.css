@@ -1,0 +1,23 @@
+/* atlas:strict */
+.root { min-width: 0; margin-block: var(--atlas-space-3); border-block: 1px solid var(--atlas-line); }
+.root summary { cursor: pointer; color: var(--atlas-accent-strong); padding-block: var(--atlas-space-3); }
+.root > svg { display: block; width: min(100%, 470px); margin: var(--atlas-space-3) auto; background: radial-gradient(ellipse,var(--atlas-accent-wash),var(--atlas-bg)); border-radius: var(--atlas-radius); }
+.ring { fill: none; stroke: var(--atlas-line); stroke-dasharray: 4 3; }
+.root circle { fill: var(--atlas-bg); stroke: currentColor; stroke-width: 1.5; }
+.root .focus { fill: none; stroke-width: 2; }
+.root text { fill: currentColor; font-weight: 700; font-size: 15px; }
+.path, .wall { fill: none; stroke: var(--atlas-text-strong); stroke-width: 3; }
+.path { stroke-dasharray: 5 4; }
+.hazard { fill: var(--atlas-negative); opacity: .24; }
+.options, .legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
+.legend, .root small { font-size: var(--atlas-text-meta); color: var(--atlas-text-muted); }
+.boss { color: var(--atlas-negative); }
+.tank { color: var(--atlas-accent-strong); }
+.healer { color: var(--atlas-positive); }
+.dps { color: var(--atlas-text-strong); }
+.marked { color: var(--material-light); }
+@keyframes revealPlan { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .root[open] > svg { animation: revealPlan var(--atlas-duration) var(--atlas-ease); }
+  :global(html:not([data-motion="reduced"])) .root g { transition: transform var(--atlas-duration) var(--atlas-ease); }
+}

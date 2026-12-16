@@ -1,0 +1,136 @@
+{
+  "heal": [
+    {
+      "id": 858,
+      "en": "Lesser Healing Potion",
+      "ru": "Простое лечебное зелье",
+      "level": 3
+    },
+    {
+      "id": 929,
+      "en": "Healing Potion",
+      "ru": "Лечебное зелье",
+      "level": 12
+    },
+    {
+      "id": 1710,
+      "en": "Greater Healing Potion",
+      "ru": "Сильное лечебное зелье",
+      "level": 21
+    },
+    {
+      "id": 3928,
+      "en": "Superior Healing Potion",
+      "ru": "Мощное лечебное зелье",
+      "level": 35
+    },
+    {
+      "id": 13446,
+      "en": "Major Healing Potion",
+      "ru": "Сильнейшее лечебное зелье",
+      "level": 45
+    }
+  ],
+  "mana": [
+    {
+      "id": 2455,
+      "en": "Minor Mana Potion",
+      "ru": "Слабое зелье маны",
+      "level": 5
+    },
+    {
+      "id": 3385,
+      "en": "Lesser Mana Potion",
+      "ru": "Малое зелье маны",
+      "level": 14
+    },
+    {
+      "id": 3827,
+      "en": "Mana Potion",
+      "ru": "Зелье маны",
+      "level": 22
+    },
+    {
+      "id": 6149,
+      "en": "Greater Mana Potion",
+      "ru": "Сильное зелье маны",
+      "level": 31
+    },
+    {
+      "id": 13443,
+      "en": "Superior Mana Potion",
+      "ru": "Высшее зелье маны",
+      "level": 41
+    },
+    {
+      "id": 13444,
+      "en": "Major Mana Potion",
+      "ru": "Сильнейшее зелье маны",
+      "level": 49
+    }
+  ],
+  "fire": [
+    {
+      "id": 6049,
+      "en": "Fire Protection Potion",
+      "ru": "Зелье защиты от огня",
+      "level": 23
+    },
+    {
+      "id": 13457,
+      "en": "Greater Fire Protection Potion",
+      "ru": "Сильное зелье защиты от огня",
+      "level": 48
+    }
+  ],
+  "frost": [
+    {
+      "id": 6050,
+      "en": "Frost Protection Potion",
+      "ru": "Зелье защиты от магии льда",
+      "level": 28
+    },
+    {
+      "id": 13456,
+      "en": "Greater Frost Protection Potion",
+      "ru": "Сильное зелье защиты от магии льда",
+      "level": 48
+    }
+  ],
+  "nature": [
+    {
+      "id": 6052,
+      "en": "Nature Protection Potion",
+      "ru": "Зелье защиты от сил природы",
+      "level": 28
+    },
+    {
+      "id": 13458,
+      "en": "Greater Nature Protection Potion",
+      "ru": "Сильное зелье защиты от сил природы",
+      "level": 48
+    }
+  ],
+  "shadow": [
+    {
+      "id": 6048,
+      "en": "Shadow Protection Potion",
+      "ru": "Зелье защиты от темной магии",
+      "level": 17
+    },
+    {
+      "id": 13459,
+      "en": "Greater Shadow Protection Potion",
+      "ru": "Сильное зелье защиты от темной магии",
+      "level": 48
+    }
+  ],
+  "arcane": [
+    {
+      "id": 13461,
+      "en": "Greater Arcane Protection Potion",
+      "ru": "Сильное зелье защиты от тайной магии",
+      "level": 48
+    }
+  ]
+}

@@ -1,11 +1,12 @@
-import { dungeonText } from "./dungeonCopy";
+import styles from "./dungeonGuide.module.css";
+import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { chapter } from "./ChapterTitle";
 import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverArtCard, ForeverArtGrid } from "./shared";
 import { instanceArt, instanceDoorPosition } from "./instanceArt";
 import { allDungeons, dungeonFacts } from "./instanceFacts";
-import { RunProgress } from "./RunControls";
+import { RunProgress } from "../shared/dungeons/RunControls";
 
 export function DungeonNext({ slug, total, lang }: { slug: string; total: number; lang: Lang }) {
   const here = allDungeons.find(d => d.slug === slug)!;
@@ -17,7 +18,7 @@ export function DungeonNext({ slug, total, lang }: { slug: string; total: number
   const title = dungeonText(ru).whereToGoNext;
   return <AtlasSection id="next" title={chapter("next", title)}>
     <RunProgress slug={slug} ru={ru} total={total} />
-    <ForeverArtGrid label={title} min={240} fit>
+    <ForeverArtGrid className={styles.recommendations} label={title} min={240} fit>
       {picks.map(dungeon => {
         const d = dungeonFacts(dungeon, lang);
         return <ForeverArtCard key={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)}

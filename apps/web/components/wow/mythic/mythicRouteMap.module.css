@@ -1298,3 +1298,18 @@
 
 /* Touch: 16 px fields, so iOS does not zoom on focus (import string, filters). */
 @media (pointer: coarse) { .page[data-dungeon] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { font-size: max(16px, 1em); } }
+.panel > nav { padding-inline:var(--atlas-space-4); font-size:var(--atlas-text-small); }
+.panel > section[id]:not([data-dungeon-map]), .panel > details { margin-inline:var(--atlas-space-3); }
+.page .mdtLoading {
+  min-height: min(80dvh, 60rem);
+  background: linear-gradient(180deg,var(--atlas-accent-wash),transparent),var(--dungeon-scene) center / cover;
+  position:relative;
+}
+.page .mdtLoading::after {
+  content:"";
+  display:block;
+  position:absolute;
+  inset:0;
+  background:var(--dungeon-glass,var(--atlas-bg));
+  opacity:.75;
+}

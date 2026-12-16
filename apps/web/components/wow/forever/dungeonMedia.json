@@ -1,5 +1,6 @@
 {
   "units": {
+    "Bloodaxe Veteran": "9633.png",
     "Brinescale Priestess": "spell_holy_heal.jpg",
     "Anvilrage Medic": "8752.png",
     "Arcane Anomaly": "arcane-anomaly-56-avatar-03b0dcf01352bc5f.jpg",
@@ -155,6 +156,14 @@
     "Swarming Imp": "swarming-imp.jpg"
   },
   "abilities": {
+    "Curse of Agony": "/images/wow/forever/icons/136139.webp",
+    "Frost Armor": "/images/wow/forever/icons/135843.webp",
+    "Pummel": "/images/wow/forever/icons/132938.webp",
+    "Snap Kick": "/images/wow/forever/icons/132219.webp",
+    "Shoot": "ability_marksmanship.jpg",
+    "Hooked Net": "ability_ensnare.jpg",
+    "Multi-Shot": "ability_upgrademoonglaive.jpg",
+    "Soulburst": "spell_shadow_deathcoil.jpg",
     "Acid of Hakkar": "spell_nature_acid_01.jpg",
     "Alarm": "inv_gizmo_01.jpg",
     "Alcaz Chaplains": "/images/wow/forever/units/alcaz-chaplain-59-thumbnail-a3144fad26fbe88d.jpg",
@@ -287,6 +296,8 @@
     "Paralyzing Poison": "ability_poisonsting.jpg",
     "Patrol": "ability_meleedamage.jpg",
     "Pierce Armor": "/images/wow/forever/icons/136231.webp",
+    "Web Spin": "spell_nature_earthbind.jpg",
+    "Mighty Blow": "inv_gauntlets_05.jpg",
     "Poison": "ability_poisons.jpg",
     "Poison Cloud": "spell_nature_regenerate.jpg",
     "Poisoned blades": "ability_poisons.jpg",

@@ -20,8 +20,12 @@
 /* The class name is the link of the whole line; the talents link stays above it. */
 .entry h4 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .entry p { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); text-wrap: pretty; }
-.talents { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 50%, transparent); color: var(--atlas-text-muted); }
-.talents svg { width: 16px; height: 16px; }
+.entry .talents { position: relative; z-index: 1; border-color: color-mix(in srgb, var(--class-color) 38%, var(--atlas-line)); }
+.entries { container-type: inline-size; }
+@container (max-width: 320px) {
+  .entry { grid-template-columns: auto minmax(0, 1fr); }
+  .talents { grid-column: 1 / -1; }
+}
 
 /* My tier list: one line and the painted button; the board takes their place. */
 .personal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-3) var(--atlas-space-5); }
@@ -43,7 +47,7 @@
   .tierBadge { border-right: 1px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
 }
 
-@media (pointer: coarse) { .talents { width: 44px; height: 44px; } }
+
 @media (max-width: 700px) {
   .tierRow { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   /* The letter and its meaning share one line above the classes of the tier. */
