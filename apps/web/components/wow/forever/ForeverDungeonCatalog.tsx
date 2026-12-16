@@ -54,6 +54,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   ] as const;
   const filtered = filters.some(f => f[2]);
   const [tool, setTool] = useState<string | null>(null);
+  const [mapLoaded, loadMap] = useState(false);
   const expanded = tool ?? (gearOnly ? "loot" : filtered ? "filters" : "");
   const tools = [
     ["filters", c.filters, SlidersHorizontal, filtered],
@@ -117,7 +118,10 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         {tools.map(([id, label, Icon, active]) =>
           (id !== "world" || rows.length > 0) && <button type="button" key={id}
             className={css.control} aria-expanded={expanded === id} aria-controls={"catalog-" + id}
-            data-active={active || undefined} onClick={() => setTool(expanded === id ? "" : id)}>
+            data-active={active || undefined} onClick={() => {
+              if (id === "world") loadMap(true);
+              setTool(expanded === id ? "" : id);
+            }}>
             <Icon size={17} aria-hidden />{label}<ChevronDown size={16} aria-hidden />
           </button>)}
       </div>
@@ -136,7 +140,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         </div></div>
       </div>
       <div id="catalog-world" className={css.drawer} inert={expanded !== "world"}>
-        <div><DungeonWorld rows={rows} lang={lang} open={expanded === "world"} /></div>
+        <div>{mapLoaded && <DungeonWorld rows={rows} lang={lang} open={expanded === "world"} />}</div>
       </div>
       {!!results.length && <div className={css.results}>
         <strong aria-live="polite">{c.found} · {results.length}</strong>

@@ -15,8 +15,6 @@ const coords = (slug: string) => positions[slug as keyof typeof positions];
 
 export function DungeonWorld({ rows, lang, open }: { open: boolean; rows: DungeonCardFacts[]; lang: Lang }) {
   const ru = lang === "ru";
-  const [mounted, mount] = useState(false);
-  useEffect(() => { if (open) mount(true); }, [open]);
   const [slug, select] = useState("");
   const ref = useRef<HTMLDivElement>(null);
   const [size, measure] = useState({ width: 0, height: 0 });
@@ -25,8 +23,8 @@ export function DungeonWorld({ rows, lang, open }: { open: boolean; rows: Dungeo
     const observer = new ResizeObserver(([e]) => measure({ width: e.contentRect.width, height: e.contentRect.height }));
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [open, mounted, rows.length]);
-  if (!mounted || !rows.length) return null;
+  }, [open, rows.length]);
+  if (!rows.length) return null;
   const active = rows.find(d => d.slug === slug) ?? rows[0];
   const continent = coords(active.slug)[0];
   const base = `/maps/tiles/era/classic/${ru ? "ru/" : ""}${continent}/2`;
