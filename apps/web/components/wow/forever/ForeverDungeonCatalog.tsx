@@ -170,7 +170,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         <summary><span>{c.preview} · {d.total}{d.time && " · ≈ " + d.time + " " + dungeonText(ru).minutesSuffix}</span><ChevronDown size={16} aria-hidden /></summary>
         <ol>{d.route.map(([name, pull], i) => <li key={name}>
           <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#encounter-" + (i + 1)} prefetch={false}>{name}</Link>
-          {!!pull && <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#pull-" + pull} prefetch={false}>{dungeonText(ru).pullLabel}{pull}</Link>}
+          {!!pull && <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#pull-" + pull} prefetch={false}>{dungeonText(ru).pull} {pull}</Link>}
         </li>)}</ol>
       </details>
     </li>)}</InstanceCardGrid>}

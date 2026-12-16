@@ -157,3 +157,9 @@
   .placeholders > [role=status] { grid-template-columns: minmax(0, 1fr); }
   .placeholders > [role=status] > :not(:last-child) { aspect-ratio: auto; min-height: 230px; }
 }
+@media (max-width: 480px) {
+  .filters [data-inline] > :has(> .favorite) { column-gap: 8px; grid-template-columns: minmax(0, 1fr) minmax(128px, 1fr); }
+  .filters .favorite.favorite { padding-inline: 5px; font-size: var(--atlas-text-meta); gap: 4px; white-space: nowrap; }
+  .filters .control { font-size: var(--atlas-text-meta); padding-inline: 10px; gap: 6px; }
+  .filters input[type=search]::placeholder { font-size: var(--atlas-text-meta); }
+}
