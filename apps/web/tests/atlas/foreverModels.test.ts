@@ -18,7 +18,7 @@ test("The model selector only offers names the actor exposes", () => {
 });
 
 for (const slug of Object.keys(routes)) {
-  test(`Classic display references cover every ${slug} unit independently of locale`, () => {
+  test(`Display references cover every ${slug} unit independently of locale`, () => {
     const guide = slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash } : dungeonGuides[slug];
     const roster = (["ru", "en"] as const).map(lang => pullModel(slug, guide, lang).stops.flatMap(s => s.units.map(u => u.name)));
     assert.deepEqual(roster[0], roster[1]);
@@ -31,3 +31,18 @@ for (const slug of Object.keys(routes)) {
     }
   });
 }
+
+test("Forever substitutes use the reviewed display in its own model catalogue", () => {
+  // Classic 2882 is a male dwarf in the same robes. 2885 is the female orc.
+  assert.deepEqual(models["Twilight Outrider"], { displays: [2885], reference: true });
+  assert.deepEqual(models["Twilight Commander Zarmok"], { displays: [2900], reference: true });
+  for (const [unit, display] of [
+    ["Nar’gurk", 19751], // two-headed ogre
+    ["Snowtalon", 72526], // frost raptor
+    ["Cinder", 72509], // fire raptor
+    ["Bolt", 72528], // lightning raptor
+    ["Bonesnout the Unbroken", 52694], // giant boar
+  ] as const) {
+    assert.deepEqual(models[unit], { displays: [display], reference: true, live: true }, unit);
+  }
+});
