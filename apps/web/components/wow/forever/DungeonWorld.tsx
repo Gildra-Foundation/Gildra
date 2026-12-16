@@ -3,7 +3,6 @@ import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Map } from "lucide-react";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { positionPins } from "../shared/dungeons/foreverMap/positionPins";
@@ -14,9 +13,10 @@ import css from "./catalog.module.css";
 
 const coords = (slug: string) => positions[slug as keyof typeof positions];
 
-export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: Lang }) {
+export function DungeonWorld({ rows, lang, open }: { open: boolean; rows: DungeonCardFacts[]; lang: Lang }) {
   const ru = lang === "ru";
-  const [open, show] = useState(false);
+  const [mounted, mount] = useState(false);
+  useEffect(() => { if (open) mount(true); }, [open]);
   const [slug, select] = useState("");
   const ref = useRef<HTMLDivElement>(null);
   const [size, measure] = useState({ width: 0, height: 0 });
@@ -25,8 +25,8 @@ export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: L
     const observer = new ResizeObserver(([e]) => measure({ width: e.contentRect.width, height: e.contentRect.height }));
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [open, rows.length]);
-  if (!rows.length) return null;
+  }, [open, mounted, rows.length]);
+  if (!mounted || !rows.length) return null;
   const active = rows.find(d => d.slug === slug) ?? rows[0];
   const continent = coords(active.slug)[0];
   const base = `/maps/tiles/era/classic/${ru ? "ru/" : ""}${continent}/2`;
@@ -37,9 +37,7 @@ export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: L
     return { x: x * 2 - 50, y };
   });
   const pins = positionPins(points, size.width, size.height, 17, 0);
-  return <details className={css.disclosure} open={open} onToggle={e => show(e.currentTarget.open)}>
-    <summary><Map size={17} aria-hidden /> {dungeonText(ru).worldMap}</summary>
-    {open && <div className={css.world}>
+  return <div className={css.world}>
       <div>
         <AtlasSegmented aria-label={dungeonText(ru).continent} size="sm" value={String(continent)}
           onValueChange={id => select(rows.find(d => coords(d.slug)[0] === Number(id))!.slug)}
@@ -62,6 +60,5 @@ export function DungeonWorld({ rows, lang }: { rows: DungeonCardFacts[]; lang: L
           {visible.map((d,i) => <button key={d.slug} type="button" aria-pressed={d === active} onClick={() => select(d.slug)}>{i+1}. {d.name}</button>)}
         </nav>
       </div>
-    </div>}
-  </details>;
+    </div>;
 }
