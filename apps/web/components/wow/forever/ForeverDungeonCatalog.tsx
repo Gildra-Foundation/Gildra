@@ -11,7 +11,7 @@ import { instanceDetailCopy } from "./instanceDetailCopy";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { DungeonWorld } from "./DungeonWorld";
 import Link from "next/link";
-import { ChevronDown, Gem, Map as WorldMap, SlidersHorizontal, Star } from "lucide-react";
+import { ChevronDown, Gem, Map as WorldMap, MapPinned, Route, SlidersHorizontal, Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
 import { historyOf, duration, bestTime } from "../shared/dungeons/dungeonHistory";
@@ -159,11 +159,11 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(dungeonAccess(d.slug, lang)?.slice(0, 1) ?? []), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
       </div>
       <nav className={css.jumps} aria-label={d.name}>
-        {Object.entries({map: c.map, route: dungeonGuideCopy[lang].route, loot: loot.loot}).map(([id,label]) =>
-          <Link key={id} href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#" + id} prefetch={false}>{label}</Link>)}
+        {([["map", c.map, MapPinned], ["route", dungeonGuideCopy[lang].route, Route], ["loot", loot.loot, Gem]] as const).map(([id,label,Icon]) =>
+          <Link key={id} href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#" + id} prefetch={false}><Icon size={16} aria-hidden />{label}</Link>)}
       </nav>
       <details className={css.preview}>
-        <summary>{c.preview} · {d.total}{d.time && " · ≈ " + d.time + " " + dungeonText(ru).minutesSuffix}</summary>
+        <summary><span>{c.preview} · {d.total}{d.time && " · ≈ " + d.time + " " + dungeonText(ru).minutesSuffix}</span><ChevronDown size={16} aria-hidden /></summary>
         <ol>{d.route.map(([name, pull], i) => <li key={name}>
           <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#encounter-" + (i + 1)} prefetch={false}>{name}</Link>
           {!!pull && <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#pull-" + pull} prefetch={false}>{dungeonText(ru).pullLabel}{pull}</Link>}
