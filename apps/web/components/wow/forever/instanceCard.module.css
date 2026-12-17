@@ -14,7 +14,7 @@
 .art { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--atlas-radius); background: var(--material-base); }
 .art::after { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--material-line), inset 0 -36px 36px -24px var(--material-base); content: ""; pointer-events: none; }
 /* One pass of light over the painting when the card is pointed at. */
-.art::before { position: absolute; z-index: 1; inset: 0; background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--atlas-text-strong) 16%, transparent) 50%, transparent 62%) no-repeat -160% 0 / 55% 100%; content: ""; pointer-events: none; }
+.art::before { position: absolute; z-index: 1; inset: 0; background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--atlas-text-strong) 16%, transparent) 50%, transparent 62%) no-repeat center / 55% 100%; translate: -100% 0; content: ""; pointer-events: none; }
 .scene { object-fit: cover; }
 .tag { position: absolute; z-index: 2; top: var(--atlas-space-2); left: var(--atlas-space-2); padding: var(--atlas-space-1) var(--atlas-space-2); border: 1px solid var(--material-line); border-radius: var(--atlas-radius); background: color-mix(in srgb, var(--atlas-bg) 82%, transparent); color: var(--material-light); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); line-height: 1.3; text-transform: uppercase; }
 
@@ -56,8 +56,9 @@
   :global(html:not([data-motion="reduced"])) .card[data-link] .scene { transition: scale var(--atlas-duration-art) var(--atlas-ease); }
   :global(html:not([data-motion="reduced"])) .card[data-link] :is(.title a, .arrow) { transition: color var(--atlas-duration) var(--atlas-ease), translate var(--atlas-duration) var(--atlas-ease); }
   :global(html:not([data-motion="reduced"])) .card[data-link]:hover { translate: 0 -3px; }
-  :global(html:not([data-motion="reduced"])) .card[data-link]:hover .scene { scale: 1.045; }
-  :global(html:not([data-motion="reduced"])) .card[data-link]:hover .art::before { background-position: 260% 0; transition: background-position var(--atlas-duration-sweep) var(--atlas-ease); }
+  :global(html:not([data-motion="reduced"])) .card[data-link]:hover .scene { scale: 1.032; }
+  :global(html:not([data-motion="reduced"])) .card[data-link] .art::before { transition: translate var(--atlas-duration-art) var(--atlas-ease); }
+  :global(html:not([data-motion="reduced"])) .card[data-link]:is(:hover, :focus-within) .art::before { translate: 100% 0; }
   :global(html:not([data-motion="reduced"])) .card[data-link]:hover .arrow { translate: 3px 0; }
   :global(html:not([data-motion="reduced"])) .card[data-link]:active { translate: none; }
 }

@@ -47,9 +47,9 @@ export const approaches: Record<string, Record<Lang, [string, string]>> = {
   },
   "Sonya Darkhallow": {
     ru: ["Соня находится в закрытой части тюрьмы. После «Уважения» купите у Неланны в лагере Стражей филигрань за 200 золотых для продолжения задания.",
-      "Подготовьте два арканитовых слитка и одну великую вечную субстанцию. Вернитесь с материалами к Тере, затем с брошью к воротам. Состав паков за дверью, позиции танков и фазы Сони пока не подтверждены."],
+      "Подготовьте два арканитовых слитка и одну великую вечную субстанцию. Вернитесь с материалами к Тере, затем с брошью к воротам. После победы воскресите Соню, чтобы открыть дополнительный бой с Умбринотом (Umbrinoth). Для прохождения восьми основных боссов этот бой не требуется."],
     en: ["Sonya is in the sealed prison. At Honored buy the Intricate Filigree for 200 gold from Nelanna in the Watchers camp to advance the quest.",
-      "Bring two Arcanite Bars and one Greater Eternal Essence to Thera, then return to the gate with the brooch. Packs beyond the gate, tank positions and Sonya’s phases remain unconfirmed."],
+      "Bring two Arcanite Bars and one Greater Eternal Essence to Thera, then return to the gate with the brooch. After defeating Sonya, resurrect her to unlock Umbrinoth. This optional fight is separate from the eight main encounters."],
   },
   "Bandalar": {
     ru: ["От западных ворот выйдите к круглой площадке. Бандалар открывает развилку. Здесь маршрут сначала ведёт на восток, затем к северному озеру и в южные горы. Крылья можно менять местами.",

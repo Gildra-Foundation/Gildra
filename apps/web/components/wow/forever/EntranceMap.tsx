@@ -1,4 +1,5 @@
 "use client";
+import { EntranceLink } from "./EntranceLink";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import { useRef, useState } from "react";
@@ -24,6 +25,7 @@ export function EntranceMap({ slug, lang }: { slug: string; lang: Lang }) {
     <AtlasButton icon={<MapPin />} aria-haspopup="dialog" onClick={() => {
       setOpen(true); setZoom(false); dialog.current?.showModal();
     }}>{label} · {gate.x}, {gate.y}</AtlasButton>
+    <EntranceLink slug={slug} lang={lang} />
     <dialog ref={dialog} className={styles.modal} aria-label={label} onClose={() => setOpen(false)}>
       <div className={styles.bar}>
         <strong className={styles.zoneTitle}>{area.zone[lang]}</strong>

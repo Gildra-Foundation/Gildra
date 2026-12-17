@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { connection } from "next/server";
-import { internalApiJson } from "@/lib/api/internal";
+import { publicMythicSnapshot } from "./publicMythicSnapshot";
 import { runtimeFlags } from "@/lib/flags";
 import type { MythicPlusMetaPayload } from "./mythicPlusMetaView";
 
@@ -38,11 +38,7 @@ export async function loadMythicPlusMeta(): Promise<MythicPlusMetaResult> {
     return { state: "ready", meta: { game: "wow", status: "live", fetchedAt: data.fetched_at, checkedAt: data.fetched_at, data } };
   }
   try {
-    const meta = await internalApiJson<MythicPlusMetaResponse>("/v1/meta/wow/mythic-plus/meta", {
-      label: "Mythic+ meta",
-      timeoutMs,
-      next: { revalidate: 900, tags: ["mythic-plus-meta"] },
-    });
+    const meta = await publicMythicSnapshot<MythicPlusMetaResponse>("meta", "Mythic+ meta", "mythic-plus-meta");
     return meta.data?.seasons?.length ? { state: "ready", meta } : { state: "empty" };
   } catch (error) {
     if (error instanceof Error && error.message.includes("(404)")) return { state: "empty" };

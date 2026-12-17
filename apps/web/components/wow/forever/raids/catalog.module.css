@@ -4,7 +4,7 @@
   translate: 0 -12%;
   mask-image: linear-gradient(var(--atlas-bg) 74%, transparent 100%);
 }
-.tools { display: grid; width: min(100%, 450px); min-width: 0; gap: var(--atlas-space-6); }
+.tools { display: grid; width: min(100%, 540px); grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--atlas-space-6); }
 .finder { min-width: 0; }
 .finder input { background: color-mix(in srgb, var(--atlas-bg) 82%, transparent); }
 .results { margin-top: var(--atlas-space-2); padding: var(--atlas-space-3); background: var(--atlas-bg); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); }
@@ -47,10 +47,40 @@
     transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast);
   }
 }
-.filters summary { color: var(--atlas-accent-strong); cursor: pointer; font-size: var(--atlas-text-small); font-weight: 600; padding-block: var(--atlas-space-2); }
-.filters summary:hover { color: var(--atlas-text-strong); }
-.compare { margin-bottom: var(--atlas-space-4); }
-.compare > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: var(--atlas-space-3); }
+.finder .filters { margin-top: var(--atlas-space-2); }
+.filters summary {
+  display: flex;
+  align-items: center;
+  gap: var(--atlas-space-2);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: var(--atlas-space-2) var(--atlas-space-3);
+  border: 1px solid var(--atlas-glass-edge);
+  border-radius: var(--atlas-radius-control);
+  background: linear-gradient(110deg, var(--atlas-accent-wash), transparent), var(--atlas-surface-sunken);
+  color: var(--atlas-text-strong);
+  font-size: var(--atlas-text-small);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.filters summary::-webkit-details-marker { display: none; }
+.filters summary svg { color: var(--atlas-accent-strong); flex: none; }
+.filters summary svg:last-child { margin-inline-start: auto; }
+.filters[open] summary svg:last-child { transform: rotate(180deg); }
+.filters[open] summary, .filters summary:is(:hover, :focus-visible) { border-color: var(--atlas-accent); }
+.filters > div { padding-top: var(--atlas-space-3); }
+.filters select { min-height: 44px; border-radius: var(--atlas-radius-control); }
+@media (max-width: 550px) { .filters summary { width: 100%; } }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .filters summary svg:last-child { transition: transform var(--atlas-duration-fast) var(--atlas-ease); }
+}
+.compare { display: grid; grid-template-rows: 1fr; }
+.compare[inert] { grid-template-rows: 0fr; opacity: 0; }
+.compare > div { min-height: 0; overflow: clip; }
+.compare:not([inert]) > div { overflow-clip-margin: 5px; }
+.comparisonGrid { padding-bottom: var(--atlas-space-4); display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: var(--atlas-space-3); }
 .compare section { display: grid; justify-items: start; grid-template-rows: auto auto auto 1fr auto; padding: var(--atlas-space-3); background: var(--atlas-accent-wash); border-top: 1px solid var(--atlas-line); }
 .compare h3 { margin: 0 0 var(--atlas-space-2); color: var(--atlas-accent-strong); }
 .region { min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-content: start; gap: var(--atlas-space-2); }
@@ -133,11 +163,44 @@
   .prepare dl { padding-inline: var(--atlas-space-1); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .harbor :is(.prepare,.compare:not([hidden])) {
-    animation: revealRaid var(--atlas-duration) var(--atlas-ease);
+  :global(html:not([data-motion="reduced"])) .compare {
+    transition: grid-template-rows var(--atlas-duration-slow) var(--atlas-ease), opacity var(--atlas-duration) ease;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    :global(html:not([data-motion="reduced"])) .filters::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: height var(--atlas-duration-slow) var(--atlas-ease), opacity var(--atlas-duration) ease,
+        content-visibility var(--atlas-duration-slow) allow-discrete;
+    }
+    :global(html:not([data-motion="reduced"])) .filters[open]::details-content {
+      height: auto;
+      opacity: 1;
+      overflow-clip-margin: 4px;
+    }
   }
   :global(html:not([data-motion="reduced"])) .utilities button > :last-child {
     transition: rotate var(--atlas-duration) var(--atlas-ease);
   }
 }
-@keyframes revealRaid { from { opacity: 0; transform: translateY(4px); } }
+.gateLinks { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--atlas-space-2); width: 100%; }
+
+/* hall */
+.tools .finder {
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top, var(--atlas-accent-wash-strong), transparent 72%) padding-box,
+    linear-gradient(120deg, var(--hall-depth), var(--atlas-bg)) padding-box,
+    var(--hall-rim) border-box;
+  box-shadow: var(--hall-edge), var(--atlas-glass-depth);
+}
+.tools .filters summary { width: 100%; }
+.catalog .harbor {
+  border-radius: 16px;
+  border-color: color-mix(in srgb, var(--hall-glint) 48%, transparent);
+  box-shadow: var(--hall-edge), var(--atlas-glass-depth);
+}

@@ -1,4 +1,5 @@
 import "server-only";
+import { publicMythicSnapshot } from "./publicMythicSnapshot";
 import { internalApiJson } from "@/lib/api/internal";
 import { runtimeFlags } from "@/lib/flags";
 import type { TierEntry } from "@/lib/platform/games/intelligence";
@@ -76,9 +77,9 @@ export async function loadSpecTiers(): Promise<Record<string, SpecTier[]>> {
 
 async function boardPage(specId: number, region: LeaderboardRegion, limit: number) {
   try {
-    const page = await internalApiJson<LeaderboardPage>(`/v1/meta/wow/mythic-plus/leaderboard?spec=${specId}&region=${region}&limit=${limit}`, {
-      label: "class leaderboard", timeoutMs: 4_000, next: { revalidate: 900, tags: ["mythic-plus-leaderboard"] },
-    });
+    const page = await publicMythicSnapshot<LeaderboardPage>(
+      `leaderboard?spec=${specId}&region=${region}&limit=${limit}`, "class leaderboard", "mythic-plus-leaderboard",
+    );
     return Array.isArray(page.entries) ? page : null;
   } catch {
     return null;

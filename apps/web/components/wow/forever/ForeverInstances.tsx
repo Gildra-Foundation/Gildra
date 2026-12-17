@@ -1,3 +1,4 @@
+import hall from "./shared/forever.module.css";
 import { dungeonIndex } from "./dungeonIndex";
 import { dungeonGuides } from "./dungeonGuides";
 import { hallBosses, hallTrash } from "./hallOfThanes";
@@ -23,7 +24,7 @@ export function ForeverInstances({ lang, kind }: { lang: Lang; kind: "raids" | "
     const { stops } = pullModel(dungeon.slug, guide, lang);
     return { ...dungeonFacts(dungeon, lang), ...dungeonIndex(dungeon.slug, lang, guide, stops), total: stops.length };
   });
-  return <ForeverFrame lang={lang} page={kind}>
+  return <ForeverFrame lang={lang} className={hall.catalog} page={kind}>
     <ForeverHero lang={lang} className={styles.gateHero} trail={[{ label: t[kind] }]} title={t[kind]} lede={t.dungeonLede}
       stats={[{ value: dungeons.length, label: t.dungeons }, { value: dungeons.reduce((sum, dungeon) => sum + dungeon.bosses, 0), label: t.bosses }, { value: `${dungeons[0].min}–60`, label: t.level }]} />
     <AtlasSection><ForeverDungeonCatalog lang={lang} dungeons={dungeons} /></AtlasSection>

@@ -108,13 +108,14 @@ export function mythicPlusMetaView(payload: MythicPlusMetaPayload): MythicPlusMe
     roles[role].forEach((spec, index) => { spec.rank = index + 1; });
   }
   const period = payload.current_period?.period_id === latest.period_id ? payload.current_period : null;
+  const current = { ...summary(latest), averageKey: period?.average_key ?? latest.average_key };
   return {
     season: { slug: season.slug, label: season.label, number: seasonNumber(season.slug), sourceUrl: season.source_url },
-    week: summary(latest),
+    week: current,
     previous: previous ? summary(previous) : null,
     period,
     roles,
-    weeks: chronological.map(summary),
+    weeks: chronological.map(week => week === latest ? current : summary(week)),
     sourceUrl: payload.source_url,
   };
 }

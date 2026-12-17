@@ -34,3 +34,37 @@ test("relation filters retain the exact edge and never widen missing sources",as
   assert.equal((await foreverSearch({type:"item",related:"recipe:999999999",edge:"reagent"})).total,0);
   assert.equal((await foreverSearch({type:"item",related:"recipe:1245250",edge:"missing"})).total,0);
 });
+test("Forever Russian names retain English lookup and matching quest objectives",async()=>{
+  for (const [type,id,ru,en] of [["npc",3,"Плотояд","Flesh Eater"],["quest",2,"Коготь гиппогрифа Острокогтя","Sharptalon's Claw"]] as const){
+    const row=await foreverRecord(type,id);
+    assert.equal(row?.name.ru,ru);
+    if(type==="quest") assert.match(row?.description?.ru ?? "",/Сенани/);
+    for(const q of [ru,en])assert.ok((await foreverSearch({type,q})).records.some(x=>x.id===id));
+  }
+});
+
+test("Forever tooltip translations resolve placeholders and keep both names searchable", async () => {
+  for (const [type, id, ru, en] of [
+    ["npc", 252802, "Голодный бандит", "Hungry Bandit"],
+    ["quest", 97921, "Основы походной жизни: травничество", "Camping 101: Herbalism"],
+  ] as const) {
+    const row = await foreverRecord(type, id);
+    assert.deepEqual(row?.name, { en, ru });
+    for (const q of [ru, en]) assert.ok((await foreverSearch({ type, q })).records.some(x => x.id === id));
+  }
+  assert.match((await foreverRecord("quest", 96898))?.description?.ru ?? "", /12 осколков/);
+});
+
+test("site translations preserve the pinned effect, English search and recipe identity", async () => {
+  const item = await foreverRecord("item", 18304);
+  assert.deepEqual(item?.name, { en: "Greenroot Mail", ru: "Кольчуга Зеленого Корня", editorial: true });
+  for (const q of ["Greenroot Mail", "Кольчуга Зеленого Корня"]) {
+    assert.ok((await foreverSearch({ type: "item", q })).records.some(x => x.id === 18304));
+  }
+  const effect = await foreverRecord("spell", 1301249);
+  assert.match(effect?.name.en ?? "", /Berserk$/);
+  assert.match(effect?.name.ru ?? "", /Берсерк$/);
+  assert.equal(effect?.name.editorial, true);
+  assert.deepEqual((await foreverRecord("recipe", 1248668))?.name, (await foreverRecord("spell", 1248668))?.name);
+  assert.equal((await foreverRecord("spell", 11968))?.name.editorial, undefined);
+});

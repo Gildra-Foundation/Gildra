@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { p } from "@/lib/i18n-paths";
 import { AtlasBadge, AtlasFrame, AtlasHero, AtlasSection, formatAtlasDate, type AtlasBadgeTone } from "@/components/atlas";
 import { changelog, type ChangeKind } from "./changelog";
 import { whatsNewCopy } from "./whatsNewCopy";
@@ -23,7 +25,7 @@ export function WhatsNewPage({ locale }: { locale: "en" | "ru" }) {
               {release.changes.map((change) => (
                 <li key={change.en} className={styles.change}>
                   <AtlasBadge tone={tone[change.kind]} className={styles.kind}>{copy.kinds[change.kind]}</AtlasBadge>
-                  <span className={styles.text}>{change[locale]}</span>
+                  <span className={styles.text}>{change.href ? <Link href={p(locale, change.href)}>{change[locale]}</Link> : change[locale]}</span>
                 </li>
               ))}
             </ul>

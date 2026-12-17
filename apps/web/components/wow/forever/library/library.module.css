@@ -7,15 +7,48 @@
 
 .types { margin-top: var(--atlas-space-4); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
 .types > li { display: grid; min-width: 0; }
-.types .type { display: grid; align-content: start; justify-items: start; gap: var(--atlas-space-2); padding: 30px 30px 32px; }
-.typeName { margin: var(--atlas-space-1) 0 0; font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); text-shadow: 0 1px 3px var(--atlas-bg); }
-.typeName a { color: var(--atlas-text-strong); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-/* The name link covers the plate. */
-.typeName a::after { content: ""; position: absolute; inset: 0; }
-.typeName a:focus-visible { outline: none; }
-.typeName a:focus-visible::after { outline: 2px solid var(--material-light, var(--atlas-accent-strong)); outline-offset: -6px; }
-.typeNote { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); text-shadow: 0 1px 3px var(--atlas-bg); }
-.typeCount { margin: var(--atlas-space-1) 0 0; color: var(--material-light, var(--atlas-accent)); font-size: var(--atlas-text-small); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.type { display: grid; grid-template-rows: auto auto 1fr auto; text-align: center; }
+.sign { display: grid; place-items: center; height: 106px; border-bottom: 1px solid var(--metal); }
+.sign > span:first-child { height: 106px; border-radius: 5px 5px 0 0; }
+.sign::after {
+  content: "";
+  position: absolute;
+  top: 100px;
+  width: 10px;
+  height: 10px;
+  rotate: 45deg;
+  background: linear-gradient(135deg, var(--gilt), var(--metal));
+  border: 2px solid var(--atlas-bg);
+}
+.types .type h2 { margin: var(--atlas-space-4) var(--atlas-space-2) var(--atlas-space-2); }
+.typeNote { margin: 0; padding: 0 var(--atlas-space-3) var(--atlas-space-4); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); text-wrap: balance; }
+.typeCount {
+  margin: 0 var(--atlas-space-3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--atlas-space-2);
+  padding: var(--atlas-space-3) 0;
+  background: var(--hall-rule) center top / 100% 1px no-repeat;
+  color: var(--gilt);
+  font: var(--atlas-weight-display) var(--atlas-text-h3)/1.2 var(--atlas-font-display);
+  font-variant-numeric: tabular-nums;
+}
+.searchPanel { padding: clamp(12px, 2vw, 22px); }
+.searchPanel.searchPanel form button[type="submit"]:global(.ui-button) {
+  width: 100%;
+  min-width: 120px;
+  min-height: 48px;
+  border-radius: 4px;
+  border: 1px solid var(--gilt);
+  color: var(--atlas-bg);
+  background: linear-gradient(var(--gilt), var(--atlas-caution));
+  font-family: var(--atlas-font-display);
+  box-shadow: inset 0 0 0 2px var(--metal);
+}
+.searchPanel.searchPanel form button[type="submit"]:global(.ui-button):is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 18px var(--gilt), 0 0 14px var(--metal);
+}
 
 /* ---------- A record type: cards on glass under the filter panel ---------- */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
@@ -28,18 +61,6 @@
 .rowIcon { display: block; flex: none; }
 .rowName { font-weight: inherit; }
 
-/* Answer to the pointer; motion is switched on only where the reader has not asked for less of it. */
-@media (hover: hover) and (pointer: fine) {
-  .typeName a { transition: text-decoration-color var(--atlas-duration-fast) var(--atlas-ease); }
-  .type:hover .typeName a { text-decoration-color: currentColor; }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .types .type { transition: translate var(--atlas-duration-fast) var(--atlas-ease); }
-  :global(html:not([data-motion="reduced"])) .types .type:hover { translate: 0 -3px; }
-  :global(html:not([data-motion="reduced"])) .type :global(img) { transition: scale var(--atlas-duration) var(--atlas-ease); }
-  :global(html:not([data-motion="reduced"])) .type:hover :global(img) { scale: 1.08; }
-}
-
 @media (max-width: 1180px) {
   .types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -50,10 +71,40 @@
   /* Phones: a two-column shelf of types, the last one across. */
   .types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-2); }
   .types > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .types .type { padding: 22px 20px 24px; }
-  .typeName { font-size: var(--atlas-text-title); }
+  .types .type h2, .typeCount { font-size: clamp(16px, 4vw, 21px); }
   .typeNote { display: none; }
+  .type { grid-template-rows: auto 1fr auto; }
 }
-@media (forced-colors: active) {
-  .typeName a { color: LinkText; }
+
+.categories.categories a {
+  flex: none;
+  min-height: 44px;
+  padding-inline: var(--atlas-space-4);
+  border-color: var(--guide-edge);
+  color: var(--guide-gold);
+}
+.categories.categories a[aria-current] {
+  background: linear-gradient(var(--guide-gold), var(--atlas-caution));
+  color: var(--atlas-bg);
+  border-color: var(--guide-gold);
+}
+.categories.categories a[aria-current] span { color: inherit; }
+.cards > li[data-hover-preview] {
+  border-radius: 6px;
+  border-color: var(--guide-edge);
+  background: linear-gradient(110deg, var(--record-tint), transparent 62%), linear-gradient(155deg, var(--guide-ink), var(--atlas-bg));
+}
+.cards > li[data-hover-preview]:is(:hover,:focus-within) {
+  border-color: var(--guide-gold);
+  box-shadow: inset 0 0 24px var(--record-tint), var(--atlas-glass-depth);
+}
+.record.record > span:last-child { font-size: clamp(24px, 3.2vw, 46px); }
+.record.record > span:last-child[data-long] { font-size: clamp(21px, 2.4vw, 36px); }
+.related section h3 { color: var(--guide-gold); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .cards > li[data-hover-preview] {
+    transition: transform var(--atlas-duration) var(--atlas-ease), box-shadow var(--atlas-duration) var(--atlas-ease), border-color var(--atlas-duration) var(--atlas-ease);
+    & img { transition: scale var(--atlas-duration) var(--atlas-ease); }
+    &:is(:hover,:focus-within) img { scale: 1.08; }
+  }
 }

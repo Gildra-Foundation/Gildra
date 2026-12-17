@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { searchCursor, searchListParams } from "../../components/platform/search/searchList.ts";
+import { creatureNamesakes, searchCursor, searchListParams } from "../../components/platform/search/searchList.ts";
 
 describe("site search: show more", () => {
   it("carries the page's query and the cursor, and leaves the default kind out", () => {
@@ -12,4 +12,10 @@ describe("site search: show more", () => {
     assert.equal(searchCursor("eyJpZCI6IjEyMyJ9"), "eyJpZCI6IjEyMyJ9");
     for (const bad of ["", "a b", "../x", "a/b", "x".repeat(129), ["a", "b"], null, undefined]) assert.equal(searchCursor(bad), "", `rejected: ${JSON.stringify(bad)}`);
   });
+});
+
+it("disambiguates only creatures with namesakes after appending a page", () => {
+  const row = { id:"a", name:"Arthas", typeLabel:"Creature", href:"/", meta:[], creatureId:"1" };
+  assert.equal(creatureNamesakes([row, {...row, creatureId:undefined}]).size, 0);
+  assert.deepEqual([...creatureNamesakes([row, {...row,id:"b",creatureId:"2"}])],["Arthas"]);
 });

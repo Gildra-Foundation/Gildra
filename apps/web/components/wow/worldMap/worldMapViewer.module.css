@@ -186,7 +186,17 @@
 }
 .eventMarker:focus-visible { outline: none; }
 .eventMarker:focus-visible .eventRune { outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px; }
-.eventMarker .markerName { top: calc(100% + 4px); font-family: var(--atlas-font-display); font-size: 0.9375rem; }
+.eventMarker .markerName {
+  top: calc(100% + 4px);
+  width: max-content;
+  max-width: calc(var(--map-width) - 16px);
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transform: translateX(clamp(calc(8px - var(--event-x)), -50%, calc(var(--map-width) - var(--event-x) - 100% - 8px)));
+  font-family: var(--atlas-font-display);
+  font-size: 0.9375rem;
+}
 
 /* A point's name on the free side of its icon. */
 .poi[data-side="above"] .markerName { top: auto; bottom: calc(100% + 1px); }
@@ -740,3 +750,23 @@
 
 /* Touch: the folded sheet's tab is 44 px too. */
 @media (max-width: 760px) and (pointer: coarse) { .place[data-sheet]:not([data-open]) .sheetHandle { min-height: 44px; } }
+
+.markers .entrancePin {
+  z-index: 4;
+  pointer-events: none;
+  text-align: center;
+  color: var(--atlas-text-strong);
+  filter: drop-shadow(0 2px 3px var(--atlas-bg));
+}
+.entrancePin span {
+  display: block;
+  width: max-content;
+  max-width: min(230px, 70vw);
+  padding: var(--atlas-space-1) var(--atlas-space-2);
+  background: var(--atlas-bg);
+  border: 1px solid var(--atlas-accent-strong);
+  border-radius: var(--atlas-radius-control);
+  font-size: var(--atlas-text-small);
+  font-weight: 700;
+}
+.entrancePin svg { display: block; margin: auto; width: 36px; height: 36px; fill: var(--atlas-negative); }
