@@ -65,7 +65,7 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
           </div>
           {markers.map(({ id, title, i }) => <span key={id} className={s.gateLinks}>
             <AtlasButton size="sm" aria-pressed={i === index} onClick={() => visit(i)}>
-            {i + 1} · {title}
+              {i + 1} · {title}
             </AtlasButton>
             <EntranceLink slug={id} lang={lang} />
           </span>)}

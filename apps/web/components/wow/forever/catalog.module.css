@@ -8,7 +8,8 @@
 }
 .filters.filters::before { content: none; }
 .filters label { color: var(--gate-light); }
-.favorite.favorite { min-height: var(--atlas-control-height); }
+.filters .favorite.favorite { min-height: 46px; border-radius: var(--atlas-radius-control); border-color: var(--material-line); }
+.filters .favorite.favorite:is(:hover, [aria-pressed=true]) { color: var(--gate-light); border-color: currentColor; }
 .filters .toolsRow {
   display: flex;
   flex-wrap: wrap;
