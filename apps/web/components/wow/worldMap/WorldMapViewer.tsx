@@ -22,6 +22,7 @@ import { placeFacts } from "./ui/placeFacts";
 import type { StageCrumb, StageHandle } from "./WorldMapStage";
 import { worldMapCopy } from "./worldMapCopy";
 import { artErasAt, artKey, eraAt, hiddenAt, eraFromParam, eventComparison, eventMoment, mapIdOfPath, mapLine, orderedEras, patchPosition, positionToPatch, pushesHistory, queryToView, restOf, viewToQuery } from "./worldMapModel";
+import { foreverEntranceSet } from "./foreverEntranceSet";
 import { entranceTarget } from "../forever/entranceTarget";
 import { instanceName } from "../forever/instanceLocalization";
 import styles from "./worldMapViewer.module.css";
@@ -156,7 +157,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     const set = hidden.size ? { ...all, maps: new Map([...all.maps].filter(([id]) => !hidden.has(id))) } : all;
     const first = artNow[0] ? eraData[artNow[0].id] : undefined;
     // That era's own points (its client's portals and flight paths); a point leading to a map of another time is left out.
-    const pois = (first?.pois ?? bundle.pois).filter((poi) => !(set.key.endsWith("-forever") && poi.map === 198) && set.maps.has(poi.map) && (poi.target === undefined || set.maps.has(poi.target)));
+    const pois = (first?.pois ?? bundle.pois).filter((poi) => !(set.key.endsWith("-forever-hyjal") && poi.map === 198) && set.maps.has(poi.map) && (poi.target === undefined || set.maps.has(poi.target)));
     // Events sit on the current maps' coordinates: shown where the era draws that map in the same place.
     // An older client draws its maps in other projections: there only maps with the current picture keep the points.
     const retailArt = !first || first.product === "wow";
@@ -331,7 +332,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     if (!base) return;
     const params = new URLSearchParams();
     // Still where "show this map whole" left it (panels may have changed size since): no view in the URL.
-    const view = engine.atHome(pathMap.id) ? null : viewToQuery(info.camera, pathMap.frame, base.scale, base);
+    const view = engine.atHome(focusMap.id) && (focusMap.id === pathMap.id || focusMap.id === entrance.current?.map) ? null : viewToQuery(info.camera, pathMap.frame, base.scale, base);
     if (view) {
       params.set("x", view.x.toFixed(4));
       params.set("y", view.y.toFixed(4));
@@ -490,16 +491,8 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     const engine = engineRef.current;
     let set = setFor(artNow);
     if (!engine || !set) return;
-    // Forever Hyjal is drawn differently. Use its guide image as one tile,
-    // leaving the normal timeline and its cached maps intact.
-    const hyjal = entrance.current?.map === 198 && era?.id === "cataclysm" && set.maps.get(198);
-    if (hyjal) {
-      const maps = new Map(set.maps);
-      maps.set(198, { ...hyjal, mask: undefined, noTerrain: true, art: {
-        url: "/images/wow/forever/raids/map-mount-hyjal.webp", width: 1002, height: 668, tileSize: 1002, maxZoom: 0,
-      } });
-      set = { ...set, key: set.key + "-forever", maps };
-    }
+    const target = entrance.current;
+    if (target && target.era === era?.id) set = foreverEntranceSet(set, target.map, lang);
     // The first picture comes at once, kept on the page's map (the link's view in that era's hierarchy).
     const first = firstSet.current;
     engine.setMapSet(set, { animate: !first, anchor: first ? mapId ?? homeId : engine.focus?.id ?? null });
@@ -509,7 +502,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       const gate = entrance.current;
       const zone = gate && engine.maps.get(gate.map);
       if (gate && zone) {
-        engine.jumpToPoint(zone.id, gate.x, gate.y, zone.depth === 1 ? 4 : 1.65);
+        engine.jumpToPoint(zone.id, gate.x, gate.y);
       } else engine.jumpToMap(start);
     }
     if (first) {
@@ -526,7 +519,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
         engine.flyToPoint(event.map, event.x, event.y, map && (map.type === "continent" || map.type === "world") ? 1.6 : 1.2);
       }
     }
-  }, [artNow, era?.id, setFor, bundle, mapId, homeId, handle]);
+  }, [artNow, era?.id, setFor, bundle, mapId, homeId, handle, lang]);
   // The era of a link could not load: show today's maps rather than nothing.
   useEffect(() => {
     if (!bundle || started) return;

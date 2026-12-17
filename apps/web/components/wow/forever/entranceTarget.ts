@@ -1,6 +1,5 @@
 import approaches from "./dungeonApproaches.json";
 import entries from "./dungeonEntry.json";
-import continents from "./dungeonWorld.json";
 import { foreverRaids, newDungeons, returningDungeonDetails } from "./instanceData";
 import { approach } from "./raids/raidInfo";
 
@@ -19,10 +18,7 @@ export function entranceTarget(slug: string | null) {
   const key = dungeon.slug as keyof typeof entries;
   const { id } = approaches[key];
   const gate = entries[key];
-  // Riverglades has no zone layer. Use the uncropped continent coordinates.
-  const [continent, x, y] = continents[key];
-  const river = id === "river";
-  return { slug: key, name: dungeon.name, era: "vanilla", approximate: river,
-    map: river ? continent : id === "classic-1416" ? 9000000 : Number(id),
-    x: (river ? x : Number(gate.x)) / 100, y: (river ? y : Number(gate.y)) / 100 };
+  return { slug: key, name: dungeon.name, era: "vanilla", approximate: false,
+    map: id === "river" ? 2548 : id === "classic-1416" ? 9000000 : Number(id),
+    x: Number(gate.x) / 100, y: Number(gate.y) / 100 };
 }
