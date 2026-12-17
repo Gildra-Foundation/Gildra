@@ -12,6 +12,18 @@ SOURCE=pathlib.Path(os.environ.get('FOREVER_SOURCE','/tmp/forever-platform-20261
 class SnapshotTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.rows,cls.evidence=module.normalize(SOURCE)
+    def test_missing_goals_require_exact_identity_and_do_not_replace_native_text(self):
+        row = {"name": {"en": "Original"}}
+        goals = {"1": dict(en="Other", goal="New", text="Цель")}
+        module.add_goals({("quest", 1): row}, goals)
+        self.assertNotIn("description", row)
+        goals["1"]["en"] = "Original"
+        row["description"] = {"en": "Native"}
+        module.add_goals({("quest", 1): row}, goals)
+        self.assertEqual(row["description"], {"en": "Native"})
+        self.assertIn("60", self.rows["quest", 7813]["description"]["ru"])
+        self.assertIn("Dead Drop", self.rows["quest", 78307]["description"]["en"])
+
     def test_dictionary_guards(self):
         row = dict(name={"en": "Original"}, description={"en": "New"})
         rows = {("quest", 1): row}
@@ -33,7 +45,8 @@ class SnapshotTests(unittest.TestCase):
                 continue
             self.assertTrue(row["name"]["ru"])
             self.assertNotRegex(row["name"]["en"], r"^(Creature|Npc|Quest) #[0-9]+$")
-            if kind == "quest" and row.get("description", {}).get("en"):
+            if kind == "quest":
+                self.assertTrue(row["description"]["en"] and row["description"]["ru"])
                 self.assertNotIn("|4", row["description"]["ru"])
 
     def test_name_coverage_and_provenance(self):
