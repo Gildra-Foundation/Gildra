@@ -24,6 +24,15 @@ class SnapshotTests(unittest.TestCase):
         self.assertIn("60", self.rows["quest", 7813]["description"]["ru"])
         self.assertIn("Dead Drop", self.rows["quest", 78307]["description"]["en"])
 
+    def test_pinned_spell_descriptions(self):
+        for (kind, _), row in self.rows.items():
+            if kind == "spell" and row.get("description", {}).get("en"):
+                self.assertTrue(row["description"]["ru"].strip(), row["id"])
+        # The newer tooltip says 1%, the published snapshot says 6%.
+        self.assertIn("6%", self.rows["spell", 16256]["description"]["ru"])
+        self.assertIn("0,5%", self.rows["spell", 1323967]["description"]["ru"])
+        self.assertIn("отсутствует", self.rows["spell", 457021]["description"]["ru"])
+
     def test_dictionary_guards(self):
         row = dict(name={"en": "Original"}, description={"en": "New"})
         rows = {("quest", 1): row}

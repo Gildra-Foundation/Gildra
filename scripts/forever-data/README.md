@@ -74,3 +74,11 @@ instead of the completion greeting. For dialogue steps check the existing NPC
 relations and QuestieDB Forever, including 5658 and 5672. For 78307 both locales
 only say “Log”. The [Forever XP record](https://forever-xp.com/quests/78307/)
 identifies the Dead Drop. The guide gives that location and states the limitation.
+
+The separate spells-ru.json.gz dictionary fills missing Russian spell descriptions.
+Use the same identity and source-text guard as for quest text. The English snapshot
+is authoritative for rank, timing and damage. Use Forever tooltip wording when
+it agrees with the snapshot and editorial translations for other entries.
+Never treat unresolved effect variables as numbers. Five Destroy records have
+only two dots and spell 457021 only question marks. Their Russian text explains
+the omission. No spell mechanics are inferred for these placeholders.
