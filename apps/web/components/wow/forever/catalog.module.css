@@ -171,3 +171,22 @@
   background: linear-gradient(110deg, color-mix(in srgb, var(--gate-light) 7%, transparent), transparent), var(--atlas-surface-sunken);
 }
 .filters .drawer select:is(:hover, :focus-visible) { border-color: var(--gate-light); }
+
+/* hall */
+.filters.filters {
+  border-radius: 16px;
+  border-color: transparent;
+  background:
+    radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--gate-light) 14%, transparent), transparent 58%) padding-box,
+    linear-gradient(120deg, var(--gate-stone), var(--atlas-dungeon-entrance-base)) padding-box,
+    var(--hall-rim) border-box;
+  box-shadow: var(--hall-edge), var(--atlas-glass-depth);
+}
+.filters .toolsRow {
+  background: var(--hall-rule) center top / 100% 1px no-repeat;
+  padding-top: var(--atlas-space-4);
+}
+.filters .control { flex: 1 1 200px; }
+.filters .control[aria-expanded=true] {
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--gate-light) 28%, var(--atlas-bg)), var(--atlas-bg));
+}

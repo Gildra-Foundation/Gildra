@@ -169,3 +169,21 @@
 }
 @keyframes revealRaid { from { opacity: 0; transform: translateY(4px); } }
 .gateLinks { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--atlas-space-2); width: 100%; }
+
+/* hall */
+.tools .finder {
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top, var(--atlas-accent-wash-strong), transparent 72%) padding-box,
+    linear-gradient(120deg, var(--hall-depth), var(--atlas-bg)) padding-box,
+    var(--hall-rim) border-box;
+  box-shadow: var(--hall-edge), var(--atlas-glass-depth);
+}
+.tools .filters summary { width: 100%; }
+.catalog .harbor {
+  border-radius: 16px;
+  border-color: color-mix(in srgb, var(--hall-glint) 48%, transparent);
+  box-shadow: var(--hall-edge), var(--atlas-glass-depth);
+}
