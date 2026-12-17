@@ -47,8 +47,35 @@
     transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast);
   }
 }
-.filters summary { color: var(--atlas-accent-strong); cursor: pointer; font-size: var(--atlas-text-small); font-weight: 600; padding-block: var(--atlas-space-2); }
-.filters summary:hover { color: var(--atlas-text-strong); }
+.finder .filters { margin-top: var(--atlas-space-2); }
+.filters summary {
+  display: flex;
+  align-items: center;
+  gap: var(--atlas-space-2);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: var(--atlas-space-2) var(--atlas-space-3);
+  border: 1px solid var(--atlas-glass-edge);
+  border-radius: var(--atlas-radius-control);
+  background: linear-gradient(110deg, var(--atlas-accent-wash), transparent), var(--atlas-surface-sunken);
+  color: var(--atlas-text-strong);
+  font-size: var(--atlas-text-small);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.filters summary::-webkit-details-marker { display: none; }
+.filters summary svg { color: var(--atlas-accent-strong); flex: none; }
+.filters summary svg:last-child { margin-inline-start: auto; }
+.filters[open] summary svg:last-child { transform: rotate(180deg); }
+.filters[open] summary, .filters summary:is(:hover, :focus-visible) { border-color: var(--atlas-accent); }
+.filters[open] > div { margin-top: var(--atlas-space-3); }
+.filters select { min-height: 44px; border-radius: var(--atlas-radius-control); }
+@media (max-width: 550px) { .filters summary { width: 100%; } }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .filters summary svg:last-child { transition: transform var(--atlas-duration-fast) var(--atlas-ease); }
+}
 .compare { margin-bottom: var(--atlas-space-4); }
 .compare > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: var(--atlas-space-3); }
 .compare section { display: grid; justify-items: start; grid-template-rows: auto auto auto 1fr auto; padding: var(--atlas-space-3); background: var(--atlas-accent-wash); border-top: 1px solid var(--atlas-line); }
