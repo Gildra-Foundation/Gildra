@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ClassLinkButton } from '@/components/wow/shared/ClassLinkButton';
 import { ArrowRight, GitCompareArrows, Network } from 'lucide-react';
 import { AtlasSection } from '@/components/atlas';
-import { MaterialLinkButton } from '@/components/wow/shared/materialAtlas';
+import plate from '../shared/catalogPlate.module.css';
 import { pageGlyphs, realmGlyphs } from '@/components/platform/navigation/SiteGlyphs';
 import { foreverRealms } from '@/components/platform/navigation/navigationMap';
 import { classColors } from '@/lib/atlas/dataPalette';
@@ -14,7 +14,7 @@ import { foreverCalculatorPath } from '@/lib/forever/talents/links';
 import { classIcon } from '@/lib/games/wow/assets';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { ForeverFrame } from '../ForeverFrame';
-import { FOREVER_KIT, ForeverArtCard, ForeverArtGrid, ForeverChips, ForeverCrest, ForeverCrests, ForeverHero, ForeverIcon, ForeverPanel, ForeverRow, ForeverRows, ForeverStack, foreverPanelStyles } from '../shared';
+import { ForeverArtCard, ForeverArtGrid, ForeverChips, ForeverCrest, ForeverCrests, ForeverHero, ForeverIcon, ForeverPanel, ForeverRow, ForeverRows, ForeverStack, foreverPanelStyles } from '../shared';
 import { ClassChanges } from './ClassChanges';
 import { ClassRoleFilter } from './ClassRoleFilter';
 import { ComparisonCredit, RoleBadges, rolesOf, treesOf } from './classParts';
@@ -80,13 +80,13 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
 export function ForeverClassPage({ lang, c, query }: { lang: Lang; c: ForeverClass; query: ChangeQuery }) {
   const t = classesCopy[lang];
   const page = p(lang, `/wow/forever/classes/${c.slug}`);
-  return <ForeverFrame lang={lang} page="classes">
+  return <ForeverFrame lang={lang} className={hall.guide} page="classes">
     <div style={classTone(c)}>
-      <ForeverHero lang={lang} className={styles.classHero} trail={[{ label: t.classes, href: p(lang, '/wow/forever/classes') }, { label: c.name[lang] }]}
+      <ForeverHero lang={lang} className={styles.classHero} banner={treesOf(c.slug, lang)[0].art} trail={[{ label: t.classes, href: p(lang, '/wow/forever/classes') }, { label: c.name[lang] }]}
         eyebrow={rolesOf(c.slug).map(role => t.roles[role]).join(' · ')}
         crest={<Image src={classIcon(c.icon)!} alt="" width={64} height={64} priority />}
         title={c.name[lang]} lede={c.description[lang]}
-        actions={<MaterialLinkButton kit={FOREVER_KIT} fit="stack" href={foreverCalculatorPath(lang, c.slug)}>{t.calculator}</MaterialLinkButton>} />
+        actions={<ClassLinkButton className={plate.action} icon={<Network aria-hidden />} prefetch={false} href={foreverCalculatorPath(lang, c.slug)}>{t.calculator}</ClassLinkButton>} />
     </div>
     <AtlasSection id="talents" title={t.talents}>
       <ForeverArtGrid className={styles.treeGrid} label={t.treesOf(c.name[lang])} min={260} fit>
@@ -97,7 +97,7 @@ export function ForeverClassPage({ lang, c, query }: { lang: Lang; c: ForeverCla
     </AtlasSection>
     <AtlasSection id="combat" title={t.highlights}>
       <ForeverPanel>
-        <ul className={styles.highlights}>{classHighlights[c.slug].map(h => {
+        <ul className={styles.highlights} data-forever-cascade="">{classHighlights[c.slug].map(h => {
           const change = rows.find(row => row.classSlug === c.slug && row.kind === 'talent' && row.name.en === h.talent);
           const icon = classChangeIconUrl(change?.icon);
           return <li key={h.talent} data-icon={icon ? '' : undefined}>
@@ -128,8 +128,8 @@ export function ForeverClassPage({ lang, c, query }: { lang: Lang; c: ForeverCla
 export function ForeverChangesPage({ lang, c, query }: { lang: Lang; c: ForeverClass; query: ChangeQuery }) {
   const t = classesCopy[lang];
   const base = p(lang, '/wow/forever/changes');
-  return <ForeverFrame lang={lang} page="changes">
-    <ForeverHero lang={lang} trail={[{ label: t.changes }]} title={t.changes} lede={t.lede} />
+  return <ForeverFrame lang={lang} className={hall.guide} page="changes">
+    <ForeverHero lang={lang} banner={treesOf(c.slug, lang)[0].art} trail={[{ label: t.changes }]} title={t.changes} lede={t.lede} />
     <AtlasSection id="changes">
       <ForeverStack>
         <div className={styles.picker}>
