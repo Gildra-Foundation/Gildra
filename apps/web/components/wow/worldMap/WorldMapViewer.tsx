@@ -156,7 +156,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     const set = hidden.size ? { ...all, maps: new Map([...all.maps].filter(([id]) => !hidden.has(id))) } : all;
     const first = artNow[0] ? eraData[artNow[0].id] : undefined;
     // That era's own points (its client's portals and flight paths); a point leading to a map of another time is left out.
-    const pois = (first?.pois ?? bundle.pois).filter((poi) => set.maps.has(poi.map) && (poi.target === undefined || set.maps.has(poi.target)));
+    const pois = (first?.pois ?? bundle.pois).filter((poi) => !(set.key.endsWith("-forever") && poi.map === 198) && set.maps.has(poi.map) && (poi.target === undefined || set.maps.has(poi.target)));
     // Events sit on the current maps' coordinates: shown where the era draws that map in the same place.
     // An older client draws its maps in other projections: there only maps with the current picture keep the points.
     const retailArt = !first || first.product === "wow";
@@ -482,8 +482,18 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   // The map follows the timeline: the moment's maps cross-fade in (at once on the first draw).
   useEffect(() => {
     const engine = engineRef.current;
-    const set = setFor(artNow);
+    let set = setFor(artNow);
     if (!engine || !set) return;
+    // Forever Hyjal is drawn differently. Use its guide image as one tile,
+    // leaving the normal timeline and its cached maps intact.
+    const hyjal = entrance.current?.map === 198 && era?.id === "cataclysm" && set.maps.get(198);
+    if (hyjal) {
+      const maps = new Map(set.maps);
+      maps.set(198, { ...hyjal, mask: undefined, noTerrain: true, art: {
+        url: "/images/wow/forever/raids/map-mount-hyjal.webp", width: 1002, height: 668, tileSize: 1002, maxZoom: 0,
+      } });
+      set = { ...set, key: set.key + "-forever", maps };
+    }
     // The first picture comes at once, kept on the page's map (the link's view in that era's hierarchy).
     const first = firstSet.current;
     engine.setMapSet(set, { animate: !first, anchor: first ? mapId ?? homeId : engine.focus?.id ?? null });
@@ -512,7 +522,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
         engine.flyToPoint(event.map, event.x, event.y, map && (map.type === "continent" || map.type === "world") ? 1.6 : 1.2);
       }
     }
-  }, [artNow, setFor, bundle, mapId, homeId, handle]);
+  }, [artNow, era?.id, setFor, bundle, mapId, homeId, handle]);
   // The era of a link could not load: show today's maps rather than nothing.
   useEffect(() => {
     if (!bundle || started) return;
