@@ -34,3 +34,11 @@ test("relation filters retain the exact edge and never widen missing sources",as
   assert.equal((await foreverSearch({type:"item",related:"recipe:999999999",edge:"reagent"})).total,0);
   assert.equal((await foreverSearch({type:"item",related:"recipe:1245250",edge:"missing"})).total,0);
 });
+test("Forever Russian names retain English lookup and matching quest objectives",async()=>{
+  for (const [type,id,ru,en] of [["npc",3,"Плотояд","Flesh Eater"],["quest",2,"Коготь гиппогрифа Острокогтя","Sharptalon's Claw"]] as const){
+    const row=await foreverRecord(type,id);
+    assert.equal(row?.name.ru,ru);
+    if(type==="quest") assert.match(row?.description?.ru ?? "",/Сенани/);
+    for(const q of [ru,en])assert.ok((await foreverSearch({type,q})).records.some(x=>x.id===id));
+  }
+});

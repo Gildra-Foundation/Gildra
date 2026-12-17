@@ -20,6 +20,21 @@ def obsolete_name(name):
     return bool(re.search(r'\b(?:DNT|DND|UNUSED|OBSOLETE|NYI)\b|\((?:TEST|OLD)\)|\[(?:TEST|OLD)\]',name,re.I)
                 or re.match(r'^OLD(?=[A-Z])',name))
 
+NAMES = pathlib.Path(__file__).with_name("names-ru.json.gz")
+
+
+def localize(rows):
+    # Never carry a translation across an identity or objective change.
+    for kind, entries in json.loads(gzip.decompress(NAMES.read_bytes())).items():
+        for ident, entry in entries.items():
+            row = rows.get((kind, int(ident)))
+            if not row or row["name"]["en"] != entry["en"]:
+                continue
+            row["name"].setdefault("ru", entry["ru"])
+            if entry.get("objective") and row.get("description", {}).get("en") == entry["objective"]:
+                row["description"].setdefault("ru", entry["text"])
+
+
 def normalize(root):
     meta = read(root, 'datamine.json')
     if not re.fullmatch(r'1\.60\.\d+\.\d+', meta['version']):
@@ -184,6 +199,7 @@ def normalize(root):
             if e['kind'].startswith('reverse:'): continue
             rel(rows[(e['type'],e['id'])],r['type'],r['id'],'reverse:'+e['kind'],e.get('quantity'),e.get('quantityRange'))
     totals['recipe']=len(recipe_ids)
+    localize(rows)
     inventory={k:dict(sourceTotal=totals[k],imported=sum(r['type']==k for r in rows.values()),excluded=totals[k]-sum(r['type']==k for r in rows.values()),ruNames=sum(r['type']==k and 'ru' in r['name'] for r in rows.values()),ruDescriptions=sum(r['type']==k and 'ru' in r.get('description',{}) for r in rows.values()),withRelations=sum(r['type']==k and bool(r['relations']) for r in rows.values()),relations=sum(len(r['relations']) for r in rows.values() if r['type']==k)) for k in ['item','spell','npc','quest','recipe']}
     return rows, dict(edition='forever',build=build,baseline=meta['compare'],inventory=inventory,unresolvedRelations=dict(unresolved))
 
@@ -203,6 +219,7 @@ def write_snapshot(root, output):
         for shard in range(64):put(f'{kind}/{shard}.json.gz',{str(r['id']):r for r in selected if r['id']%64==shard})
     evidence['files']=hashes
     evidence['sourceHashes']={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(root.glob('*.json'))}
+    evidence['sourceHashes'][NAMES.name] = hashlib.sha256(NAMES.read_bytes()).hexdigest()
     (output/'manifest.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n')
     return evidence
 

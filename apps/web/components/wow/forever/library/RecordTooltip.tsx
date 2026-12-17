@@ -32,7 +32,7 @@ function tooltipLines(record: ForeverRecord, lang: ForeverLocale): ReactNode[] {
   const text = (key: string) => (facts[key] !== undefined && facts[key] !== "" ? String(facts[key]) : undefined);
   const lines: ReactNode[] = [];
   const add = (key: string, node: ReactNode, className?: string) => lines.push(<div key={key} className={className}>{node}</div>);
-  const description = record.description?.[lang] || record.description?.en;
+  const description = record.description?.[lang] || (lang === "ru" && record.description?.en ? <span lang="en">EN · {record.description.en}</span> : undefined);
 
   if (record.type === "item") {
     if (record.level) add("level", `${copy.itemLevel} ${record.level}`, "db-tooltip-level");
