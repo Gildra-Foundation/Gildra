@@ -1,4 +1,5 @@
 "use client";
+import { EntranceLink } from "../EntranceLink";
 import { useRef } from "react";
 import { Expand, X, MapPin, Bird } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -38,6 +39,7 @@ export function RaidMap({ slug, lang }: { slug: RaidId; lang: Lang }) {
       <div ref={viewport} className={s.viewport}>{image}</div>
     </dialog>
     <div className={s.legend}>{points.map(({at, Icon, label}) => <span key={label}><Icon />{label} · {at.join(", ")}</span>)}</div>
+    <EntranceLink slug={slug} lang={lang} />
     <div className={s.history}>
       <h3>{lore.title}</h3>
       <p>{lore.story}</p>
