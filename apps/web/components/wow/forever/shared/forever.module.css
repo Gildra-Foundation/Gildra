@@ -568,3 +568,10 @@
   }
 }
 @keyframes settleArt { from { opacity: .28; scale: 1.045; } }
+
+/* Account for the native select arrow even when localized labels are short. */
+@media (max-width: 480px) {
+  .guide .filterFields > .selectField, .guide .filterFields > :has(+ .selectField),
+  .guide .filterFields > .selectField + :last-child { grid-column: 1 / -1; }
+  .guide .filterAction button[type=submit] { width: 100%; }
+}
