@@ -72,3 +72,20 @@
   border-color: var(--forever-tone);
   box-shadow: inset 0 0 16px var(--atlas-accent-wash);
 }
+
+/* hall */
+.types .type {
+  justify-items: center;
+  text-align: center;
+  align-content: start;
+  padding-inline: var(--atlas-space-3);
+}
+.types .typeCount {
+  width: 100%;
+  padding-top: var(--atlas-space-3);
+  background: var(--hall-rule) center top / 90% 1px no-repeat;
+  color: var(--hall-glint);
+  font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display);
+}
+.types .typeName { margin-top: var(--atlas-space-3); }
+.searchPanel form button[type="submit"] { font-family: var(--atlas-font-display); }
