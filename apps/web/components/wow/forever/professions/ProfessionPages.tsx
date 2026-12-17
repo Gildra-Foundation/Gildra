@@ -1,3 +1,6 @@
+import { ArrowRight } from 'lucide-react';
+import { CatalogEmblem } from '../shared/CatalogEmblem';
+import plate from '../shared/catalogPlate.module.css';
 import hall from "../shared/forever.module.css";
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
@@ -37,6 +40,13 @@ function itemLook(profession: Profession, id: number) {
 }
 
 /** /wow/forever/professions: the twelve professions by kind, each with its sign, what it makes and how much of it is new. */
+const scenes: Record<string, string> = {
+  alchemy: 'wailing-caverns', blacksmithing: 'blackrock-depths', enchanting: 'city-of-dalaran',
+  engineering: 'gnomeregan', leatherworking: 'razorfen-kraul', tailoring: 'scarlet-monastery',
+  herbalism: 'hyjal-summit', mining: 'the-deadmines', skinning: 'zul-farrak',
+  cooking: 'hall-of-thanes', fishing: 'the-drowned-city', 'first-aid': 'shapers-terrace',
+};
+
 export function ProfessionsHome({ lang }: { lang: Lang }) {
   const c = copy[lang];
   return <ForeverFrame lang={lang} className={hall.catalog} page="professions">
@@ -46,14 +56,15 @@ export function ProfessionsHome({ lang }: { lang: Lang }) {
         {professions.filter(pr => pr.kind === kind).map(pr => {
           const fresh = pr.recipes.filter(recipe => recipe.new).length;
           return <li key={pr.slug}>
-            <ForeverPanel as="article" className={styles.card}>
-              <ForeverIcon src={professionIcon(pr.icon)} size={64} />
+            <article className={`${plate.plate} ${styles.card}`}>
               <div className={styles.cardHead}>
-                <h3 className={styles.cardName}><Link href={path(lang, pr.slug)} prefetch={false}>{pr.name[lang]}</Link></h3>
-                <p className={styles.cardFacts}><span>{c.recipeCount(pr.recipes.length)}</span>{fresh ? <span>{c.freshCount(fresh)}</span> : null}</p>
+                <CatalogEmblem icon={professionIcon(pr.icon)} art={`/assets/wow/ui/forever/instances/${scenes[pr.slug] ?? 'hall-of-thanes'}.webp`} />
+                <h3 className={plate.title}><Link href={path(lang, pr.slug)} prefetch={false}>{pr.name[lang]}</Link></h3>
+                <ArrowRight className={plate.arrow} size={18} aria-hidden />
               </div>
               <p className={styles.cardText}>{summaries[pr.slug][lang]}</p>
-            </ForeverPanel>
+              <p className={styles.cardFacts}><span>{c.recipeCount(pr.recipes.length)}</span>{fresh ? <span>{c.freshCount(fresh)}</span> : null}</p>
+            </article>
           </li>;
         })}
       </ul>
