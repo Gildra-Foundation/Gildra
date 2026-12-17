@@ -1,4 +1,5 @@
 "use client";
+import { EntranceLink } from "../EntranceLink";
 import { instanceName } from "../instanceLocalization";
 import { RaidComposition } from "./RaidComposition";
 import { RaidAccess } from "./RaidAccess";
@@ -62,9 +63,12 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
             {markers.map(({ id, title, gate, i }) => <button key={id} type="button" aria-label={title} aria-pressed={i === index}
               style={{ left: gate[0] + "%", top: gate[1] + "%" }} onClick={() => visit(i)}>{i + 1}</button>)}
           </div>
-          {markers.map(({ id, title, i }) => <AtlasButton size="sm" key={id} aria-pressed={i === index} onClick={() => visit(i)}>
+          {markers.map(({ id, title, i }) => <span key={id} className={s.gateLinks}>
+            <AtlasButton size="sm" aria-pressed={i === index} onClick={() => visit(i)}>
             {i + 1} · {title}
-          </AtlasButton>)}
+            </AtlasButton>
+            <EntranceLink slug={id} lang={lang} />
+          </span>)}
           {markers[0].id !== "onyxias-lair" && <small>{raidCopy[lang].approximate}</small>}
         </figure>;
       })}</div>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, ChevronsLeftRight, Hourglass } from "lucide-react";
+import { ArrowUpRight, ChevronsLeftRight, Hourglass, MapPin } from "lucide-react";
 import { lessMotion, subscribeSiteMotion } from "@gildra/atlas-ui/motionPreference";
 import type { ArtEra, AtlasBundle, AtlasEra, AtlasEvent, AtlasMap, AtlasPoi, Lang } from "@/lib/wow/worldMap/bundle";
 import { mapPagePath } from "@/lib/wow/worldMap/bundle";
@@ -22,6 +22,8 @@ import { placeFacts } from "./ui/placeFacts";
 import type { StageCrumb, StageHandle } from "./WorldMapStage";
 import { worldMapCopy } from "./worldMapCopy";
 import { artErasAt, artKey, eraAt, hiddenAt, eraFromParam, eventComparison, eventMoment, mapIdOfPath, mapLine, orderedEras, patchPosition, positionToPatch, pushesHistory, queryToView, restOf, viewToQuery } from "./worldMapModel";
+import { entranceTarget } from "../forever/entranceTarget";
+import { instanceName } from "../forever/instanceLocalization";
 import styles from "./worldMapViewer.module.css";
 
 type Selected = { type: "poi"; poi: AtlasPoi } | { type: "event"; event: AtlasEvent } | null;
@@ -46,7 +48,7 @@ function readQuery() {
   const at = params.get("at");
   const patch = (v: string | null) => (v && /^\d+(\.\d+){0,2}$/.test(v) ? patchPosition(v) : null);
   // cmp=1: compare with what changed here; cmp=<patch>: that moment on the left. at=<patch>: the exact moment (a phase inside an era).
-  return { era: params.get("era"), event: params.get("event"), x: num("x"), y: num("y"), z: num("z"), compare: cmp !== null && cmp !== "0", compareAt: patch(cmp === "1" ? null : cmp), at: patch(at) };
+  return { entrance: entranceTarget(params.get("entrance")), era: params.get("era"), event: params.get("event"), x: num("x"), y: num("y"), z: num("z"), compare: cmp !== null && cmp !== "0", compareAt: patch(cmp === "1" ? null : cmp), at: patch(at) };
 }
 
 export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bundleUrl }: {
@@ -104,6 +106,9 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   const entry = useRef<{ mapId: number; depth: number } | null>(null);
   const restoring = useRef(false);
   // The first picture of the link (its era), then the link's own requests: an event to fly to, a comparison.
+  const entrance = useRef<ReturnType<typeof entranceTarget>>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const pinLabel = useRef<HTMLSpanElement>(null);
   const firstSet = useRef(true);
   const startedRef = useRef(false);
   const startEvent = useRef<AtlasEvent | null>(null);
@@ -220,6 +225,21 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     // The hovered flight master's routes: the dotted line runs towards its destinations.
     const poi = hoverPoiRef.current;
     if (poi?.routes && !reducedRef.current) for (const path of routeEls.current) path?.style.setProperty("stroke-dashoffset", String((-info.time * 22) % 1000));
+    const gate = entrance.current;
+    const zone = gate && engine.maps.get(gate.map);
+    if (pin.current && pinLabel.current) {
+      const visible = gate && zone && state.current.metaEra?.id === gate.era;
+      pin.current.hidden = !visible;
+      if (visible && gate && zone && (!still || pin.current.dataset.slug !== gate.slug)) {
+        const [x, y] = engine.project(...engine.mapPoint(zone, gate.x, gate.y));
+        pin.current.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-100%)`;
+        if (pin.current.dataset.slug !== gate.slug) {
+          pin.current.dataset.slug = gate.slug;
+          const prefix = gate.approximate ? (lang === "ru" ? "Вход примерно" : "Approx. entrance") : (lang === "ru" ? "Вход" : "Entrance");
+          pinLabel.current.textContent = prefix + " · " + instanceName(gate.name, lang);
+        }
+      }
+    }
     if (still) return;
     for (const marker of markerList.current) {
       const el = markerEls.current.get(marker.key);
@@ -311,6 +331,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       params.set("y", view.y.toFixed(4));
       params.set("z", view.z.toFixed(2));
     }
+    if (entrance.current) params.set("entrance", entrance.current.slug);
     if (s.eraParam) params.set("era", s.eraParam);
     if (s.atParam) params.set("at", s.atParam);
     if (s.selected?.type === "event") params.set("event", s.selected.event.id);
@@ -371,6 +392,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       (window as Window & { __worldMap?: WorldMapEngine }).__worldMap = engine;
     }
     const q = readQuery();
+    entrance.current = q.entrance;
     const ordered = orderedEras(bundle.eras);
     const startEra = eraFromParam(q.era, ordered, bundle.art);
     if (q.at !== null) setPosition(Math.max(0, Math.min(restOf(ordered, ordered[ordered.length - 1]), q.at)));
@@ -467,7 +489,15 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     engine.setMapSet(set, { animate: !first, anchor: first ? mapId ?? homeId : engine.focus?.id ?? null });
     firstSet.current = false;
     const start = mapId ?? homeId;
-    if (first && startWhole.current && start !== null) engine.jumpToMap(start);
+    if (first && startWhole.current && start !== null) {
+      const gate = entrance.current;
+      const zone = gate && engine.maps.get(gate.map);
+      if (gate && zone) {
+        const [x, y] = engine.mapPoint(zone, gate.x, gate.y);
+        const fit = engine.fitMap(zone.id) ?? engine.fit(zone.frame);
+        engine.jumpTo({ x, y, scale: fit.scale * (zone.depth === 1 ? 4 : 1.65) });
+      } else engine.jumpToMap(start);
+    }
     if (first) {
       setActiveSet(set);
       startedRef.current = true;
@@ -505,6 +535,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       const engine = engineRef.current;
       if (!engine) return;
       const q = readQuery();
+      entrance.current = q.entrance;
       const ordered = orderedEras(bundle.eras);
       const target = eraFromParam(q.era, ordered, bundle.art);
       setPosition(q.at !== null ? q.at : target ? restOf(ordered, target) : null);
@@ -516,6 +547,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       restoring.current = true;
       entry.current = { mapId: map.id, depth: map.depth };
       if (view) engine.flyTo(view);
+      else if (q.entrance && engine.maps.has(q.entrance.map)) engine.flyToPoint(q.entrance.map, q.entrance.x, q.entrance.y);
       else engine.flyToMap(map.id);
     };
     window.addEventListener("popstate", pop);
@@ -755,6 +787,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
           </svg>
         ) : null}
         <div className={styles.markers}>
+          <div ref={pin} hidden className={styles.entrancePin}><span ref={pinLabel} /><MapPin aria-hidden /></div>
           {markers.map((marker) => {
             const ref = (el: HTMLElement | null) => {
               if (!el) { markerEls.current.delete(marker.key); return; }

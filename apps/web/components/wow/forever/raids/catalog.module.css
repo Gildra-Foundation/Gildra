@@ -141,3 +141,4 @@
   }
 }
 @keyframes revealRaid { from { opacity: 0; transform: translateY(4px); } }
+.gateLinks { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--atlas-space-2); width: 100%; }

@@ -367,3 +367,26 @@
   box-shadow: none;
   color: var(--atlas-text-strong);
 }
+
+.page .entranceLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--atlas-space-2);
+  min-height: 42px;
+  max-width: 100%;
+  padding: var(--atlas-space-2) var(--atlas-space-3);
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--atlas-radius-control);
+  background: linear-gradient(120deg, var(--atlas-accent-wash), transparent), var(--atlas-surface-sunken);
+  color: var(--gate-light, var(--atlas-accent-strong));
+  box-shadow: var(--atlas-glass-inset);
+  font-size: var(--atlas-text-small);
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.page .entranceLink:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  box-shadow: inset 0 0 18px var(--atlas-accent-wash), 0 0 12px var(--atlas-accent-wash);
+}
