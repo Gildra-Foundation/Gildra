@@ -69,3 +69,5 @@
 @media (forced-colors: active) {
   .cardName a { color: LinkText; }
 }
+.catalog .card:is(:hover, :focus-within) .cardName a { color: var(--forever-tone); }
+.catalog .cardText { border-color: var(--material-line); }

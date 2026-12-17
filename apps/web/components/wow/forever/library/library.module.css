@@ -57,3 +57,5 @@
 @media (forced-colors: active) {
   .typeName a { color: LinkText; }
 }
+.types .type:is(:hover, :focus-within) .typeName a { color: var(--forever-tone); }
+.types .type { align-content: center; }

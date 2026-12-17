@@ -57,3 +57,5 @@
   .entries { padding: var(--atlas-space-2); }
   .entry { padding-inline-start: var(--atlas-space-2); }
 }
+.board .tierRow { border-radius: var(--atlas-radius-control); overflow: clip; }
+.board { gap: var(--atlas-space-3); }
