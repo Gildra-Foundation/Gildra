@@ -25,7 +25,7 @@ export function RecipeMaterials({ reagents, lang }: { reagents: RecipeReagent[];
           return <ForeverListRow key={reagent.id} href={reagent.href}
             icon={<span className={styles.itemIcon} style={colour ? { '--material-icon-edge': colour.frame } as CSSProperties : undefined}><ForeverIcon src={reagent.icon} size={44} /></span>}
             title={<b className={styles.itemName} style={colour ? { color: colour.text } : undefined}>{reagent.name}</b>}
-            values={<span className={styles.amount}>× {reagent.quantity * crafts}</span>} />;
+            values={<span key={crafts} className={styles.amount}>× {reagent.quantity * crafts}</span>} />;
         })}
       </ForeverList>
     </div>
