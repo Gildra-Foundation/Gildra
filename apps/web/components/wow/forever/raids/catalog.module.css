@@ -4,7 +4,7 @@
   translate: 0 -12%;
   mask-image: linear-gradient(var(--atlas-bg) 74%, transparent 100%);
 }
-.tools { display: grid; width: min(100%, 450px); min-width: 0; gap: var(--atlas-space-6); }
+.tools { display: grid; width: min(100%, 540px); grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--atlas-space-6); }
 .finder { min-width: 0; }
 .finder input { background: color-mix(in srgb, var(--atlas-bg) 82%, transparent); }
 .results { margin-top: var(--atlas-space-2); padding: var(--atlas-space-3); background: var(--atlas-bg); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); }
