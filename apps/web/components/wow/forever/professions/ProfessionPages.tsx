@@ -1,3 +1,4 @@
+import hall from "../shared/forever.module.css";
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -38,7 +39,7 @@ function itemLook(profession: Profession, id: number) {
 /** /wow/forever/professions: the twelve professions by kind, each with its sign, what it makes and how much of it is new. */
 export function ProfessionsHome({ lang }: { lang: Lang }) {
   const c = copy[lang];
-  return <ForeverFrame lang={lang} page="professions">
+  return <ForeverFrame lang={lang} className={hall.catalog} page="professions">
     <ForeverHero lang={lang} trail={[{ label: c.crumb }]} title={c.title} lede={c.lede} />
     {(['crafting', 'gathering', 'secondary'] as const).map(kind => <AtlasSection key={kind} id={kind} title={c.kinds[kind]}>
       <ul className={styles.catalog} data-forever-cascade="">

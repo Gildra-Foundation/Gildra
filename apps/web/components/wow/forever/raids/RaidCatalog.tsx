@@ -1,3 +1,4 @@
+import hall from "../shared/forever.module.css";
 import previews from "./spellPreview.json";
 import { accessCopy } from "./accessCopy";
 import { previewCopy } from "./previewCopy";
@@ -93,7 +94,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       return { name: result.name[lang], href: result.href, icon: result.icon };
     }),
   }));
-  return <ForeverFrame lang={lang} page="raids" className={s.catalog}>
+  return <ForeverFrame lang={lang} page="raids" className={`${s.catalog} ${hall.catalog}`}>
     <ForeverHero lang={lang} trail={[{ label: t.raids }]} title={t.raids}
       actions={<div className={s.tools}>
         <AtlasStats items={[{ value: groups.length, label: t.raids }, { value: bosses.length, label: t.bosses }, { value: 60, label: t.level }]} />

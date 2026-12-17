@@ -189,3 +189,43 @@
   .classLinks li { flex-basis: 110px; }
   .classLinks li a { padding-inline: var(--atlas-space-1); }
 }
+
+/* hall */
+.classCard .classHead {
+  margin: -10px -10px 0;
+  padding: var(--atlas-space-3);
+  min-height: 92px;
+  border-radius: var(--atlas-radius-control);
+  background:
+    linear-gradient(90deg, var(--atlas-bg), color-mix(in srgb, var(--atlas-bg) 58%, transparent) 55%, transparent),
+    linear-gradient(0deg, var(--atlas-bg), transparent 62%),
+    var(--class-art) center 38% / cover;
+  text-shadow: 0 1px 5px var(--atlas-bg);
+}
+.classCard .className { font-size: var(--atlas-text-h2); }
+.classCard .treeRows { gap: 0; }
+.classCard .treeRow {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--material-line);
+  background: transparent;
+}
+.classCard .treeRow:is(:hover, :focus-visible) {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--class-color) 20%, transparent), transparent);
+}
+.classCard .classLinks a {
+  background: linear-gradient(175deg, color-mix(in srgb, var(--class-color) 22%, var(--atlas-bg)), var(--atlas-bg)) padding-box,
+    linear-gradient(115deg, var(--class-color), var(--atlas-line), var(--class-color)) border-box;
+  border-color: transparent;
+  box-shadow: var(--hall-edge);
+}
+.roleFilter.roleFilter {
+  background: linear-gradient(var(--hall-depth), var(--atlas-bg)) padding-box, var(--hall-rim) border-box;
+  border: 1px solid transparent;
+  box-shadow: var(--hall-edge);
+}
+@media (max-width: 520px) {
+  .classCard .className { font-size: var(--atlas-text-h3); }
+  .roleFilter.roleFilter { width: 100%; }
+  .roleFilter.roleFilter :global(.ui-segmented-control__item) { flex: 1; }
+}
