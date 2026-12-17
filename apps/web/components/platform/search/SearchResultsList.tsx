@@ -13,7 +13,7 @@ import type { Lang } from "@/lib/i18n-paths";
 import materialStyles from "@/components/wow/shared/material/material.module.css";
 import rowStyles from "@/components/database/catalogRecordRow.module.css";
 import paint from "@/components/library/libraryMaterial.module.css";
-import { searchListParams, type SearchListQuery, type SearchRow } from "./searchList";
+import { creatureNamesakes, searchListParams, type SearchListQuery, type SearchRow } from "./searchList";
 import styles from "./searchPage.module.css";
 
 type Props = {
@@ -62,6 +62,7 @@ function writeStored(key: string, value: Stored) {
 export function SearchResultsList({ lang, rows: initialRows, next: initialNext, query, nextHref, rowFrame, buttonStyle }: Props) {
   const copy = libraryCardCopy[lang];
   const [rows, setRows] = useState(initialRows);
+  const namesakes = creatureNamesakes(rows);
   const [next, setNext] = useState(initialNext);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const restoreY = useRef<number | null>(null);
@@ -141,7 +142,7 @@ export function SearchResultsList({ lang, rows: initialRows, next: initialNext, 
               </span>
               <div className={rowStyles.body}>
                 <p className={rowStyles.type}>{row.typeLabel}</p>
-                <h3 className={rowStyles.name}><Link href={row.href} prefetch={false} className={rowStyles.link}>{row.name}</Link></h3>
+                <h3 className={rowStyles.name}><Link href={row.href} prefetch={false} className={rowStyles.link}>{row.name}{row.creatureId && namesakes.has(row.name) ? ` · #${row.creatureId}` : ""}</Link></h3>
                 {row.description ? <p className={rowStyles.description}>{row.description}</p> : null}
                 {/* A no-break space keeps each "·" on the line of the fact before it, so a wrapped line never starts with a dot. */}
                 {row.meta.length ? <p className={rowStyles.meta}>{row.meta.map((fact, index) => <span key={index}>{index ? "\u00a0· " : null}{fact}</span>)}</p> : null}

@@ -105,6 +105,7 @@ function wowItemRows(page: CatalogPage, locale: ApiLocale): PlatformCatalogItem[
     if (item.itemLevel !== undefined) attributes["Item Level"] = item.itemLevel;
     if (item.quality !== undefined) attributes.Quality = item.quality;
     if (item.buildId !== undefined) attributes["Build ID"] = item.buildId;
+    if (item.type === "creature") attributes["Creature ID"] = String(item.externalId);
     for (const highlight of item.highlights ?? []) attributes[highlight.key] = highlight.value;
     return {
       id: `wow:${item.id}`, gameId: "wow", kind: "items", entityType: item.type,
