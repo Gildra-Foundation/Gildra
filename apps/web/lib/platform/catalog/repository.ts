@@ -105,7 +105,6 @@ function wowItemRows(page: CatalogPage, locale: ApiLocale): PlatformCatalogItem[
     if (item.itemLevel !== undefined) attributes["Item Level"] = item.itemLevel;
     if (item.quality !== undefined) attributes.Quality = item.quality;
     if (item.buildId !== undefined) attributes["Build ID"] = item.buildId;
-    if (item.type === "creature") attributes["Creature ID"] = String(item.externalId);
     for (const highlight of item.highlights ?? []) attributes[highlight.key] = highlight.value;
     return {
       id: `wow:${item.id}`, gameId: "wow", kind: "items", entityType: item.type,
@@ -226,6 +225,7 @@ async function searchOneGame(gameId: CatalogGameId, kind: SearchKind, query: str
         meta: ["World of Warcraft"],
         attributes: {
           ...(item.quality !== undefined ? { Quality: item.quality } : {}), ...(item.itemLevel ? { "Item Level": item.itemLevel } : {}),
+          ...(item.type === "creature" ? { "Creature ID": String(item.externalId) } : {}),
           // The facts the summary carries (slot, required level, spell school, cast time), under the catalog's own keys like the item rows above.
           ...Object.fromEntries((item.highlights ?? []).map((highlight) => [highlight.key, highlight.value])),
         },
