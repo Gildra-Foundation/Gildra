@@ -438,3 +438,8 @@
     padding: var(--atlas-space-2);
   }
 }
+
+.page:is([data-forever="library"], [data-forever="professions"]) article.surface:has(h2 a, h3 a):is(:hover, :focus-within)::before {
+  border-color: var(--material-light);
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--material-light) 10%, transparent), var(--atlas-glass-depth);
+}

@@ -48,7 +48,7 @@ async function LibraryLanding({ lang }: { lang: ForeverLocale }) {
   return <ForeverFrame lang={lang} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb }]} title={t.title} actions={
       <ForeverPanel as="section" className={styles.searchPanel} aria-label={t.title}>
-        <ForeverFilters lang={lang} action={base(lang)} search={<ForeverSearch name="q" label={t.search} placeholder={t.hints.all} />} />
+        <ForeverFilters compactSubmit lang={lang} action={base(lang)} search={<ForeverSearch name="q" label={t.search} placeholder={t.hints.all} />} />
       </ForeverPanel>} />
     <nav aria-label={t.type}>
       <ul className={styles.types} data-forever-cascade="">
