@@ -54,3 +54,17 @@ test("Forever tooltip translations resolve placeholders and keep both names sear
   }
   assert.match((await foreverRecord("quest", 96898))?.description?.ru ?? "", /12 осколков/);
 });
+
+test("site translations preserve the pinned effect, English search and recipe identity", async () => {
+  const item = await foreverRecord("item", 18304);
+  assert.deepEqual(item?.name, { en: "Greenroot Mail", ru: "Кольчуга Зеленого Корня", editorial: true });
+  for (const q of ["Greenroot Mail", "Кольчуга Зеленого Корня"]) {
+    assert.ok((await foreverSearch({ type: "item", q })).records.some(x => x.id === 18304));
+  }
+  const effect = await foreverRecord("spell", 1301249);
+  assert.match(effect?.name.en ?? "", /Berserk$/);
+  assert.match(effect?.name.ru ?? "", /Берсерк$/);
+  assert.equal(effect?.name.editorial, true);
+  assert.deepEqual((await foreverRecord("recipe", 1248668))?.name, (await foreverRecord("spell", 1248668))?.name);
+  assert.equal((await foreverRecord("spell", 11968))?.name.editorial, undefined);
+});

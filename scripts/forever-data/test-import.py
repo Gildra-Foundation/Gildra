@@ -36,6 +36,15 @@ class SnapshotTests(unittest.TestCase):
             if kind == "quest" and row.get("description", {}).get("en"):
                 self.assertNotIn("|4", row["description"]["ru"])
 
+    def test_name_coverage_and_provenance(self):
+        for row in self.rows.values():
+            name = row["name"]
+            self.assertTrue(name["ru"].strip(), (row["type"], row["id"]))
+            self.assertNotRegex(name["ru"], r"^\[.*\]$")
+            if name.get("editorial"):
+                self.assertNotEqual(name["ru"], name["en"])
+                self.assertRegex(name["ru"], "[А-Яа-яЁё]")
+
     def test_measured_client_totals(self):
         self.assertEqual(self.evidence['inventory']['item']['sourceTotal'],23339)
         self.assertEqual(self.evidence['inventory']['spell']['sourceTotal'],32110)
