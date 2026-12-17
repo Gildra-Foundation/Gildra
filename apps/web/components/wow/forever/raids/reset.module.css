@@ -10,7 +10,7 @@
   max-width: 100%;
   gap: var(--atlas-space-3);
   padding: var(--atlas-space-2) var(--atlas-space-3);
-  border-radius: var(--atlas-radius);
+  border-radius: var(--atlas-radius-control);
   background: linear-gradient(110deg, var(--atlas-accent-wash), transparent), var(--atlas-glass-raised);
   box-shadow: var(--atlas-glass-inset);
 }
@@ -20,7 +20,7 @@
   cursor: pointer;
   font-weight: 700;
   color: var(--atlas-accent-strong);
-  border: 1px solid var(--atlas-accent-2);
+  border: 1px solid color-mix(in srgb, var(--atlas-accent-strong) 58%, transparent);
   border-radius: var(--atlas-radius-control);
   background: linear-gradient(var(--atlas-accent-wash), transparent), var(--atlas-surface-sunken);
   box-shadow: var(--atlas-glass-inset);
