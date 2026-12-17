@@ -1,3 +1,6 @@
+import { ArrowRight } from 'lucide-react';
+import { CatalogEmblem } from '../shared/CatalogEmblem';
+import plate from '../shared/catalogPlate.module.css';
 import hall from "../shared/forever.module.css";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
@@ -42,24 +45,30 @@ function recordLine(record: ForeverSummary, lang: ForeverLocale) {
 }
 
 /** /wow/forever/library without a query: the search of the whole library and the way into its five record types. */
+const scenes: Record<ForeverType, string> = {
+  item: 'blackrock-depths', spell: 'city-of-dalaran', npc: 'shadowfang-keep', quest: 'dire-maul', recipe: 'gnomeregan',
+};
+
 async function LibraryLanding({ lang }: { lang: ForeverLocale }) {
   const t = libraryCopy[lang];
   const count = new Intl.NumberFormat(libraryCardCopy[lang].numberLocale);
   const totals = await foreverTotals();
   return <ForeverFrame lang={lang} className={hall.catalog} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb }]} title={t.title} actions={
-      <ForeverPanel as="section" className={styles.searchPanel} aria-label={t.title}>
+      <section className={`${plate.plate} ${styles.searchPanel}`} aria-label={t.title}>
         <ForeverFilters compactSubmit lang={lang} action={base(lang)} search={<ForeverSearch name="q" label={t.search} placeholder={t.hints.all} />} />
-      </ForeverPanel>} />
+      </section>} />
     <nav aria-label={t.type}>
       <ul className={styles.types} data-forever-cascade="">
         {FOREVER_TYPES.map(type => <li key={type}>
-          <ForeverPanel as="article" className={styles.type}>
-            <ForeverIcon src={FOREVER_UI_TEXTURES.types[type]} size={64} />
-            <h2 className={styles.typeName}><Link href={typeUrl(lang, type)} prefetch={false}>{t.types[type]}</Link></h2>
+          <article className={`${plate.plate} ${styles.type}`}>
+            <div className={styles.sign}>
+              <CatalogEmblem icon={FOREVER_UI_TEXTURES.types[type]} art={`/assets/wow/ui/forever/instances/${scenes[type]}.webp`} size={54} />
+            </div>
+            <h2 className={plate.title}><Link href={typeUrl(lang, type)} prefetch={false}>{t.types[type]}</Link></h2>
             <p className={styles.typeNote}>{t.typeNotes[type]}</p>
-            <p className={styles.typeCount}>{count.format(totals[type])}</p>
-          </ForeverPanel>
+            <p className={styles.typeCount}>{count.format(totals[type])}<ArrowRight className={plate.arrow} size={16} aria-hidden /></p>
+          </article>
         </li>)}
       </ul>
     </nav>
