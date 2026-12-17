@@ -30,3 +30,13 @@
   border-color: var(--atlas-accent-strong);
   box-shadow: 0 0 12px var(--atlas-accent-wash);
 }
+@media (max-width: 550px) {
+  .reset {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    padding: var(--atlas-space-3);
+  }
+  .reset strong { white-space: nowrap; }
+  .reset time { white-space: nowrap; }
+}
