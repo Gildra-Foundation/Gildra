@@ -235,7 +235,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
         pin.current.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-100%)`;
         if (pin.current.dataset.slug !== gate.slug) {
           pin.current.dataset.slug = gate.slug;
-          const prefix = gate.approximate ? (lang === "ru" ? "Вход примерно" : "Approx. entrance") : (lang === "ru" ? "Вход" : "Entrance");
+          const prefix = gate.approximate ? (lang === "ru" ? "Примерный вход" : "Approx. entrance") : (lang === "ru" ? "Вход" : "Entrance");
           pinLabel.current.textContent = prefix + " · " + instanceName(gate.name, lang);
         }
       }
@@ -503,9 +503,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       const gate = entrance.current;
       const zone = gate && engine.maps.get(gate.map);
       if (gate && zone) {
-        const [x, y] = engine.mapPoint(zone, gate.x, gate.y);
-        const fit = engine.fitMap(zone.id) ?? engine.fit(zone.frame);
-        engine.jumpTo({ x, y, scale: fit.scale * (zone.depth === 1 ? 4 : 1.65) });
+        engine.jumpToPoint(zone.id, gate.x, gate.y, zone.depth === 1 ? 4 : 1.65);
       } else engine.jumpToMap(start);
     }
     if (first) {
@@ -557,7 +555,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       restoring.current = true;
       entry.current = { mapId: map.id, depth: map.depth };
       if (view) engine.flyTo(view);
-      else if (q.entrance && engine.maps.has(q.entrance.map)) engine.flyToPoint(q.entrance.map, q.entrance.x, q.entrance.y);
+      else if (q.entrance && engine.maps.has(q.entrance.map)) engine.jumpToPoint(q.entrance.map, q.entrance.x, q.entrance.y);
       else engine.flyToMap(map.id);
     };
     window.addEventListener("popstate", pop);
