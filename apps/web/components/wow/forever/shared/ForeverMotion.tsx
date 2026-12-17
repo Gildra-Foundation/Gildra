@@ -26,6 +26,7 @@ export function ForeverMotion() {
     const style = getComputedStyle(root);
     const easing = style.getPropertyValue("--atlas-ease").trim() || "ease-out";
     const duration = milliseconds(style.getPropertyValue("--atlas-duration-enter"), 620);
+    const reveal = milliseconds(style.getPropertyValue("--atlas-duration-slow"), 350);
     const stagger = milliseconds(style.getPropertyValue("--atlas-stagger"), 60);
     const shift = Number.parseFloat(style.getPropertyValue("--atlas-reveal-shift")) || 14;
     const running = new Set<Animation>();
@@ -37,15 +38,15 @@ export function ForeverMotion() {
       // What comes into view together rises left to right, top to bottom.
       const arriving = entries.filter(entry => entry.isIntersecting && !seen.has(entry.target))
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
-      const step = arriving.length > 6 ? stagger / 2 : stagger;
+      const step = stagger / 2;
       arriving.forEach((entry, index) => {
         seen.add(entry.target);
         observer.unobserve(entry.target);
         if (reduced() || document.hidden || entry.target.contains(document.activeElement)) return;
         // What a jump (Back, a restored scroll position, an anchor) has already put on screen stays as it is.
-        if (entry.boundingClientRect.top < window.innerHeight - 48) return;
+        if (entry.boundingClientRect.top < window.innerHeight || !root.hasAttribute("data-forever-landed")) return;
         try {
-          const animation = entry.target.animate([{ opacity: 0, translate: `0 ${shift + 6}px` }, { opacity: 1, translate: "0 0px" }], { duration, delay: Math.min(index * step, 360), easing, fill: "backwards" });
+          const animation = entry.target.animate([{ opacity: 0.6, translate: `0 ${shift / 2}px` }, { opacity: 1, translate: "0 0px" }], { duration: reveal, delay: Math.min(index * step, 90), easing, fill: "backwards" });
           running.add(animation);
           const done = () => running.delete(animation);
           animation.onfinish = done;
@@ -55,13 +56,9 @@ export function ForeverMotion() {
         }
       });
       // The margin starts an arrival just under the fold, before its first line is in view.
-    }, { rootMargin: "0px 0px 24px 0px" });
-    for (const group of root.querySelectorAll<HTMLElement>("[data-forever-cascade]")) {
-      for (const child of group.children) {
-        // In view when the page lands: it is part of the first screen and stays put.
-        if (child.getBoundingClientRect().top >= window.innerHeight) observer.observe(child);
-      }
-    }
+    }, { rootMargin: "0px 0px 120px 0px" });
+    // IntersectionObserver supplies the initial geometry without a layout read per card.
+    for (const child of root.querySelectorAll("[data-forever-cascade] > *")) observer.observe(child);
     // The first-screen cascade is CSS and runs once: what a filter puts into a grid later appears at once.
     const landed = window.setTimeout(() => { root.dataset.foreverLanded = ""; }, duration + stagger * 12);
 
