@@ -46,7 +46,7 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
             return <li key={c.slug} className={styles.classCard} style={classTone(c)} aria-labelledby={`${c.slug}-name`}>
               <Link className={styles.classHead} href={page} prefetch={false}>
                 <span aria-hidden="true" className={styles.panorama}>
-                  {trees.map(tree => <Image key={tree.id} src={tree.art} alt="" fill unoptimized />)}
+                  {trees.map(tree => <Image key={tree.id} data-roles={tree.roles.join(" ")} src={tree.art} alt="" fill unoptimized />)}
                 </span>
                 <span className={styles.seal}><Image src={classIcon(c.icon)!} width={56} height={56} alt="" unoptimized /></span>
                 <h2 id={`${c.slug}-name`} className={styles.className}>{c.name[lang]}</h2>

@@ -298,3 +298,47 @@
   .classLinks { gap: 5px; }
   .roster .classLinks li a { font-size: var(--atlas-text-meta); }
 }
+
+/* The first tree matching the role sets the backdrop until a row gets attention. */
+.roster[data-role-filter="tank"] .panorama img:nth-child(1 of [data-roles~="tank"]),
+.roster[data-role-filter="healer"] .panorama img:nth-child(1 of [data-roles~="healer"]),
+.roster[data-role-filter="damage"] .panorama img:nth-child(1 of [data-roles~="damage"]) { opacity: 1; }
+.classCard:has(.treeRow:is(:hover, :focus-visible, :active)) .panorama img:not(:first-child) { opacity: 0; }
+.classCard:has(.treeRows li:nth-child(2) .treeRow:is(:hover, :focus-visible, :active)) .panorama img:nth-child(2),
+.classCard:has(.treeRows li:nth-child(3) .treeRow:is(:hover, :focus-visible, :active)) .panorama img:nth-child(3) { opacity: 1; }
+.roster .classCard .treeRow:is(:hover, :focus-visible, :active) {
+  color: var(--light);
+  border-color: color-mix(in srgb, var(--class-color) 66%, transparent);
+}
+.treeRow:is(:hover, :focus-visible, :active)::before { scale: 1; }
+.roster .classLinks li a:is(:hover, :focus-visible) {
+  border-color: var(--gilt);
+  color: var(--atlas-text-strong);
+  box-shadow: inset 0 0 16px color-mix(in srgb, var(--gilt) 20%, transparent), 0 2px 8px var(--atlas-bg);
+}
+.roster .classLinks li:first-child a:is(:hover, :focus-visible) {
+  color: var(--atlas-bg);
+  box-shadow: inset 0 0 18px var(--gilt), 0 0 12px color-mix(in srgb, var(--atlas-caution) 30%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .roster {
+    & .panorama img {
+      transition: opacity var(--atlas-duration-slow) var(--atlas-ease), scale var(--atlas-duration-art) var(--atlas-ease);
+    }
+    & .classHead::after, & .seal, & .treeRow img, & .treeRow strong, & .classArrow {
+      transition: scale var(--atlas-duration) var(--atlas-ease), translate var(--atlas-duration) var(--atlas-ease);
+    }
+    & .treeRow::before { transition: scale var(--atlas-duration-slow) var(--atlas-ease); }
+    & .classCard:has(.treeRow:is(:hover, :focus-visible, :active)) .panorama img,
+    & .classHead:is(:hover, :focus-visible) .panorama img { scale: 1.07; }
+    & .classHead:is(:hover, :focus-visible) .classArrow { translate: 4px 0; }
+    & .classHead:is(:hover, :focus-visible) .seal { scale: 1.08; }
+    & .classCard:is(:hover, :focus-within) .classHead::after { scale: 1.25; }
+    & .treeRow:is(:hover, :focus-visible) img { scale: 1.1; }
+    & .treeRow:is(:hover, :focus-visible) strong { translate: 3px 0; }
+    & .classLinks li a:is(:hover, :focus-visible) { translate: 0 -2px; }
+    & .classLinks li a:is(:hover, :focus-visible) svg { rotate: -10deg; }
+    & .classLinks li a:active, & .treeRow:active { scale: .97; translate: 0 1px; }
+    & .classHead:active .seal { scale: .92; }
+  }
+}
