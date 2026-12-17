@@ -47,3 +47,14 @@ The existing `LibraryRecordCard` and Material/Atlas controls are reused. `Librar
 Before integration, retain the previously accepted **full web release**, its immutable image digest and runtime manifest. This DATA branch is not a production rollback source: concurrent shell/footer releases must remain intact. Snapshot backup is the previous versioned directory plus SHA manifest (or the full previous web image). Verify its hashes and perform a candidate read/search test before publishing. Roll back by restoring the previous **full web image** via the normal coordinator release path; no PostgreSQL rollback or destructive migration exists.
 
 Run candidate smoke checks for list/search, each record type, RU fallback, pagination, wrong edition/build, missing records, error boundaries, image fallback and standalone file presence. Full production build and design-lock after shared kit/frame integration remain coordinator gates.
+
+The second frozen dictionary, `supplement-ru.json.gz`, pairs Forever tooltips from
+`https://nether.wowhead.com/forever/tooltip/{kind}/{id}?locale={locale}` (0 and 7,
+2026-12-17). Recipes use spell IDs. Each key is scoped to the record type and ID.
+Keep the original snapshot name in `en`. Only numbered NPC and quest placeholders
+can receive a `resolved` English name. Never copy a changed objective across imports.
+Reviewed spelling variants on quests 92597 and 96138 and the player token on 544
+were matched against the frozen English objectives. Russian plural choices are
+expanded for the displayed number. XT:4 and XT:9 are identical in both locales.
+An `editorial` flag identifies site translations (including Happy Camper) and
+keeps the original name visible on Russian detail pages.
