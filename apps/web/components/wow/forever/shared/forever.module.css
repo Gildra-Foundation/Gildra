@@ -411,6 +411,7 @@
   .hero h1 { text-shadow: 0 2px 6px var(--atlas-bg), 0 0 28px color-mix(in srgb, var(--forever-tone) 22%, transparent); }
   .tabs { gap: var(--atlas-space-2); border: 0; }
   .tabs a {
+    margin-bottom: 0;
     border: 1px solid var(--atlas-glass-edge);
     border-radius: var(--atlas-radius-control);
     color: var(--atlas-text);
@@ -420,5 +421,20 @@
     border-color: var(--forever-tone);
     color: var(--atlas-text-strong);
     background: linear-gradient(110deg, color-mix(in srgb, var(--forever-tone) 20%, transparent), transparent), var(--atlas-bg);
+  }
+}
+
+@media (max-width: 520px) {
+  .page[data-forever="tierLists"] .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .page[data-forever="tierLists"] .tabs a {
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+    padding: var(--atlas-space-2);
   }
 }
