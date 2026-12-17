@@ -112,6 +112,8 @@ test("boss search accepts log aliases, encounter IDs and NPCs without partial nu
     assert.ok(find(r.name.en).includes(r.encounter));
   }
   assert.deepEqual(find("Sonya Darkhollow"), [3490]);
+  assert.deepEqual(find("Umbrinoth"), [3490]);
+  assert.deepEqual(find("Умбринот"), [3490]);
   assert.deepEqual(find("Deepscar Matriarch"), [3491]);
   assert.deepEqual(find("summit guardian"), [3337]);
   assert.deepEqual(find("Elder Minderei"), [3342]);
