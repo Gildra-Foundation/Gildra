@@ -1,10 +1,11 @@
+import hall from "../shared/forever.module.css";
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ClassLinkButton } from '@/components/wow/shared/ClassLinkButton';
 import { ArrowRight, GitCompareArrows, Network } from 'lucide-react';
 import { AtlasSection } from '@/components/atlas';
-import { MaterialLinkButton } from '@/components/wow/shared/materialAtlas';
+import plate from '../shared/catalogPlate.module.css';
 import { pageGlyphs, realmGlyphs } from '@/components/platform/navigation/SiteGlyphs';
 import { foreverRealms } from '@/components/platform/navigation/navigationMap';
 import { classColors } from '@/lib/atlas/dataPalette';
@@ -13,7 +14,7 @@ import { foreverCalculatorPath } from '@/lib/forever/talents/links';
 import { classIcon } from '@/lib/games/wow/assets';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { ForeverFrame } from '../ForeverFrame';
-import { FOREVER_KIT, ForeverArtCard, ForeverArtGrid, ForeverChips, ForeverCrest, ForeverCrests, ForeverHero, ForeverIcon, ForeverPanel, ForeverRow, ForeverRows, ForeverStack, foreverPanelStyles } from '../shared';
+import { ForeverArtCard, ForeverArtGrid, ForeverChips, ForeverCrest, ForeverCrests, ForeverHero, ForeverIcon, ForeverPanel, ForeverRow, ForeverRows, ForeverStack, foreverPanelStyles } from '../shared';
 import { ClassChanges } from './ClassChanges';
 import { ClassRoleFilter } from './ClassRoleFilter';
 import { ComparisonCredit, RoleBadges, rolesOf, treesOf } from './classParts';
@@ -33,7 +34,7 @@ const tools = [
 /** /wow/forever/classes: every class on a plaque of its own — its trees with their roles, the ways to its page, talents and changes. */
 export function ForeverClassesPage({ lang }: { lang: Lang }) {
   const t = classesCopy[lang];
-  return <ForeverFrame lang={lang} page="classes">
+  return <ForeverFrame lang={lang} className={hall.catalog} page="classes">
     <ForeverHero lang={lang} trail={[{ label: t.classes }]} title={t.classes} lede={t.classLede}
       actions={<ClassRoleFilter target="forever-roster" label={t.roleFilter} labels={t.filters} />} />
     <AtlasSection id="classes">
@@ -41,14 +42,18 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
         <ul className={styles.roster} id="forever-roster" data-role-filter="all" data-forever-cascade="">
           {foreverClasses.map(c => {
             const page = p(lang, `/wow/forever/classes/${c.slug}`);
-            return <ForeverPanel as="li" key={c.slug} className={styles.classCard} style={classTone(c)} aria-labelledby={`${c.slug}-name`}>
+            const trees = treesOf(c.slug, lang);
+            return <li key={c.slug} className={styles.classCard} style={classTone(c)} aria-labelledby={`${c.slug}-name`}>
               <Link className={styles.classHead} href={page} prefetch={false}>
-                <ForeverIcon src={classIcon(c.icon)!} size={56} />
+                <span aria-hidden="true" className={styles.panorama}>
+                  {trees.map(tree => <Image key={tree.id} data-roles={tree.roles.join(" ")} src={tree.art} alt="" fill unoptimized />)}
+                </span>
+                <span className={styles.seal}><Image src={classIcon(c.icon)!} width={56} height={56} alt="" unoptimized /></span>
                 <h2 id={`${c.slug}-name`} className={styles.className}>{c.name[lang]}</h2>
                 <ArrowRight className={styles.classArrow} aria-hidden="true" />
               </Link>
               <ul className={styles.treeRows} aria-label={t.treesOf(c.name[lang])}>
-                {treesOf(c.slug, lang).map(tree => <li key={tree.id} data-roles={tree.roles.join(' ')}>
+                {trees.map(tree => <li key={tree.id} data-roles={tree.roles.join(' ')}>
                   <Link className={styles.treeRow} href={tree.href} prefetch={false}>
                     <Image src={tree.icon} alt="" width={36} height={36} unoptimized />
                     <strong>{tree.name}</strong>
@@ -60,7 +65,7 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
                 <li><ClassLinkButton size="sm" icon={<Network aria-hidden="true" />} href={foreverCalculatorPath(lang, c.slug)} prefetch={false}>{t.talents}</ClassLinkButton></li>
                 <li><ClassLinkButton size="sm" icon={<GitCompareArrows aria-hidden="true" />} href={`${page}#changes`} prefetch={false}>{t.classChanges}</ClassLinkButton></li>
               </ul>
-            </ForeverPanel>;
+            </li>;
           })}
         </ul>
         <ForeverRows label={t.tools}>
@@ -75,13 +80,13 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
 export function ForeverClassPage({ lang, c, query }: { lang: Lang; c: ForeverClass; query: ChangeQuery }) {
   const t = classesCopy[lang];
   const page = p(lang, `/wow/forever/classes/${c.slug}`);
-  return <ForeverFrame lang={lang} page="classes">
+  return <ForeverFrame lang={lang} className={hall.guide} page="classes">
     <div style={classTone(c)}>
-      <ForeverHero lang={lang} className={styles.classHero} trail={[{ label: t.classes, href: p(lang, '/wow/forever/classes') }, { label: c.name[lang] }]}
+      <ForeverHero lang={lang} className={styles.classHero} banner={treesOf(c.slug, lang)[0].art} trail={[{ label: t.classes, href: p(lang, '/wow/forever/classes') }, { label: c.name[lang] }]}
         eyebrow={rolesOf(c.slug).map(role => t.roles[role]).join(' · ')}
         crest={<Image src={classIcon(c.icon)!} alt="" width={64} height={64} priority />}
         title={c.name[lang]} lede={c.description[lang]}
-        actions={<MaterialLinkButton kit={FOREVER_KIT} fit="stack" href={foreverCalculatorPath(lang, c.slug)}>{t.calculator}</MaterialLinkButton>} />
+        actions={<ClassLinkButton className={plate.action} icon={<Network aria-hidden />} prefetch={false} href={foreverCalculatorPath(lang, c.slug)}>{t.calculator}</ClassLinkButton>} />
     </div>
     <AtlasSection id="talents" title={t.talents}>
       <ForeverArtGrid className={styles.treeGrid} label={t.treesOf(c.name[lang])} min={260} fit>
@@ -92,7 +97,7 @@ export function ForeverClassPage({ lang, c, query }: { lang: Lang; c: ForeverCla
     </AtlasSection>
     <AtlasSection id="combat" title={t.highlights}>
       <ForeverPanel>
-        <ul className={styles.highlights}>{classHighlights[c.slug].map(h => {
+        <ul className={styles.highlights} data-forever-cascade="">{classHighlights[c.slug].map(h => {
           const change = rows.find(row => row.classSlug === c.slug && row.kind === 'talent' && row.name.en === h.talent);
           const icon = classChangeIconUrl(change?.icon);
           return <li key={h.talent} data-icon={icon ? '' : undefined}>
@@ -123,8 +128,8 @@ export function ForeverClassPage({ lang, c, query }: { lang: Lang; c: ForeverCla
 export function ForeverChangesPage({ lang, c, query }: { lang: Lang; c: ForeverClass; query: ChangeQuery }) {
   const t = classesCopy[lang];
   const base = p(lang, '/wow/forever/changes');
-  return <ForeverFrame lang={lang} page="changes">
-    <ForeverHero lang={lang} trail={[{ label: t.changes }]} title={t.changes} lede={t.lede} />
+  return <ForeverFrame lang={lang} className={hall.guide} page="changes">
+    <ForeverHero lang={lang} banner={treesOf(c.slug, lang)[0].art} trail={[{ label: t.changes }]} title={t.changes} lede={t.lede} />
     <AtlasSection id="changes">
       <ForeverStack>
         <div className={styles.picker}>

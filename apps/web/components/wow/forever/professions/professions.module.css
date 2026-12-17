@@ -5,16 +5,36 @@
 /* ---------- Catalog: one plate per profession ---------- */
 .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-4); margin: 0; padding: 0; list-style: none; }
 .catalog > li { display: grid; min-width: 0; }
-.catalog .card { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; gap: var(--atlas-space-3) var(--atlas-space-4); padding: 28px 32px 30px; }
-.cardHead { display: grid; gap: var(--atlas-space-1); min-width: 0; }
-.cardName { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); text-shadow: 0 1px 3px var(--atlas-bg); }
-.cardName a { color: var(--atlas-text-strong); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-/* The name link covers the plate. */
-.cardName a::after { content: ""; position: absolute; inset: 0; }
-.cardName a:focus-visible { outline: none; }
-.cardName a:focus-visible::after { outline: 2px solid var(--material-light, var(--atlas-accent-strong)); outline-offset: -6px; }
-.cardFacts { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-3); margin: 0; color: var(--material-light, var(--atlas-accent)); font-size: var(--atlas-text-small); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
-.cardText { grid-column: 1 / -1; align-self: start; margin: 0; padding-top: var(--atlas-space-3); border-top: 1px solid var(--material-line, var(--atlas-line-soft)); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); text-shadow: 0 1px 3px var(--atlas-bg); }
+.card { display: grid; grid-template-rows: auto 1fr auto; container-type: inline-size; }
+.cardHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--atlas-space-3);
+  padding: var(--atlas-space-4);
+  min-height: 100px;
+  border-bottom: 1px solid var(--metal);
+}
+.cardHead > span:first-child { bottom: auto; height: 100px; border-radius: 5px 5px 0 0; }
+.cardText { margin: 0; padding: var(--atlas-space-4); color: var(--atlas-text); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); text-wrap: pretty; }
+.cardFacts {
+  margin: 0 var(--atlas-space-4);
+  padding-block: var(--atlas-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--atlas-space-2);
+  border-top: 1px solid var(--metal);
+  font-weight: 600;
+  font-size: var(--atlas-text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--gilt);
+}
+.cardFacts span + span { color: var(--forever-tone); }
+@container (max-width: 380px) {
+  .cardHead { padding-inline: var(--atlas-space-3); gap: var(--atlas-space-2); }
+  .card .cardHead h3 { font-size: clamp(17px, 5.6cqi, 21px); }
+}
 
 /* ---------- Profession: recipes, ranks, trainers ---------- */
 .check { display: flex; align-items: center; min-height: var(--atlas-control-height); }
@@ -41,31 +61,43 @@
 .itemName { font-weight: inherit; }
 .amount { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; }
 
-/* Answer to the pointer; motion is switched on only where the reader has not asked for less of it. */
-@media (hover: hover) and (pointer: fine) {
-  .cardName a { transition: text-decoration-color var(--atlas-duration-fast) var(--atlas-ease); }
-  .card:hover .cardName a { text-decoration-color: currentColor; }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .catalog .card { transition: translate var(--atlas-duration-fast) var(--atlas-ease); }
-  :global(html:not([data-motion="reduced"])) .catalog .card:hover { translate: 0 -3px; }
-  :global(html:not([data-motion="reduced"])) .card :global(img) { transition: scale var(--atlas-duration) var(--atlas-ease); }
-  :global(html:not([data-motion="reduced"])) .card:hover :global(img) { scale: 1.08; }
-}
-
 @media (max-width: 1100px) {
   .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .recipe { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   .catalog { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-2); }
-  .catalog .card { padding: 22px 20px 24px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trainers { grid-template-columns: minmax(0, 1fr); }
   .trainers > li:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--material-line, var(--atlas-line-soft)); }
   .skill { min-width: 0; text-align: left; }
   .check { min-height: 44px; }
 }
-@media (forced-colors: active) {
-  .cardName a { color: LinkText; }
+
+.facts:not([data-quiet]) > div, .trainers > li {
+  border-radius: 4px;
+  padding: var(--atlas-space-3);
+  border-left: 2px solid var(--guide-edge);
+  background: linear-gradient(110deg, var(--guide-ink), var(--atlas-bg));
+  overflow-wrap: anywhere;
+}
+.facts:not([data-quiet]) dd { color: var(--guide-gold); font-variant-numeric: tabular-nums; }
+.recipe :is(h2,h3) { color: var(--guide-gold); overflow-wrap: anywhere; }
+.recipe .amount {
+  display: inline-block;
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  padding: 4px 8px;
+  border: 1px solid var(--guide-edge);
+  border-radius: 4px;
+  color: var(--guide-gold);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .crafts + div .amount { animation: recount var(--atlas-duration-slow) var(--atlas-ease); }
+}
+@keyframes recount {
+  from { translate: 0 3px; background-color: var(--guide-edge); }
+  to { translate: 0 0; background-color: transparent; }
 }

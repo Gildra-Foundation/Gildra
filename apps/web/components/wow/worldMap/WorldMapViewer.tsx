@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, ChevronsLeftRight, Hourglass } from "lucide-react";
+import { ArrowUpRight, ChevronsLeftRight, Hourglass, MapPin } from "lucide-react";
 import { lessMotion, subscribeSiteMotion } from "@gildra/atlas-ui/motionPreference";
 import type { ArtEra, AtlasBundle, AtlasEra, AtlasEvent, AtlasMap, AtlasPoi, Lang } from "@/lib/wow/worldMap/bundle";
 import { mapPagePath } from "@/lib/wow/worldMap/bundle";
@@ -22,6 +22,9 @@ import { placeFacts } from "./ui/placeFacts";
 import type { StageCrumb, StageHandle } from "./WorldMapStage";
 import { worldMapCopy } from "./worldMapCopy";
 import { artErasAt, artKey, eraAt, hiddenAt, eraFromParam, eventComparison, eventMoment, mapIdOfPath, mapLine, orderedEras, patchPosition, positionToPatch, pushesHistory, queryToView, restOf, viewToQuery } from "./worldMapModel";
+import { foreverEntranceSet } from "./foreverEntranceSet";
+import { entranceTarget } from "../forever/entranceTarget";
+import { instanceName } from "../forever/instanceLocalization";
 import styles from "./worldMapViewer.module.css";
 
 type Selected = { type: "poi"; poi: AtlasPoi } | { type: "event"; event: AtlasEvent } | null;
@@ -30,6 +33,15 @@ type Placed = Marker & { sx: number; sy: number };
 /** Markers are centred on their point; a capital's name hangs under its glowing seal; a name may step clear of painted words. */
 const anchor = (marker: Marker) => (marker.type === "map" && marker.capital ? "translate(-50%, -15px)" : marker.type === "map" && marker.shift ? `translate(-50%, calc(-50% + ${marker.shift}px))` : "translate(-50%, -50%)");
 
+// Position the label from projected coordinates, without measuring text during camera motion.
+function placeMarker(el: HTMLElement, marker: Marker, x: number, y: number, width: number) {
+  el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) ${anchor(marker)}`;
+  if (marker.type === "event") {
+    el.style.setProperty("--event-x", `${x}px`);
+    el.style.setProperty("--map-width", `${width}px`);
+  }
+}
+
 function readQuery() {
   const params = new URLSearchParams(window.location.search);
   const num = (key: string) => { const v = params.get(key); const n = v === null ? NaN : Number(v); return Number.isFinite(n) ? n : null; };
@@ -37,7 +49,7 @@ function readQuery() {
   const at = params.get("at");
   const patch = (v: string | null) => (v && /^\d+(\.\d+){0,2}$/.test(v) ? patchPosition(v) : null);
   // cmp=1: compare with what changed here; cmp=<patch>: that moment on the left. at=<patch>: the exact moment (a phase inside an era).
-  return { era: params.get("era"), event: params.get("event"), x: num("x"), y: num("y"), z: num("z"), compare: cmp !== null && cmp !== "0", compareAt: patch(cmp === "1" ? null : cmp), at: patch(at) };
+  return { entrance: entranceTarget(params.get("entrance")), era: params.get("era"), event: params.get("event"), x: num("x"), y: num("y"), z: num("z"), compare: cmp !== null && cmp !== "0", compareAt: patch(cmp === "1" ? null : cmp), at: patch(at) };
 }
 
 export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bundleUrl }: {
@@ -95,6 +107,9 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   const entry = useRef<{ mapId: number; depth: number } | null>(null);
   const restoring = useRef(false);
   // The first picture of the link (its era), then the link's own requests: an event to fly to, a comparison.
+  const entrance = useRef<ReturnType<typeof entranceTarget>>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const pinLabel = useRef<HTMLSpanElement>(null);
   const firstSet = useRef(true);
   const startedRef = useRef(false);
   const startEvent = useRef<AtlasEvent | null>(null);
@@ -142,7 +157,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     const set = hidden.size ? { ...all, maps: new Map([...all.maps].filter(([id]) => !hidden.has(id))) } : all;
     const first = artNow[0] ? eraData[artNow[0].id] : undefined;
     // That era's own points (its client's portals and flight paths); a point leading to a map of another time is left out.
-    const pois = (first?.pois ?? bundle.pois).filter((poi) => set.maps.has(poi.map) && (poi.target === undefined || set.maps.has(poi.target)));
+    const pois = (first?.pois ?? bundle.pois).filter((poi) => !(set.key.endsWith("-forever-hyjal") && poi.map === 198) && set.maps.has(poi.map) && (poi.target === undefined || set.maps.has(poi.target)));
     // Events sit on the current maps' coordinates: shown where the era draws that map in the same place.
     // An older client draws its maps in other projections: there only maps with the current picture keep the points.
     const retailArt = !first || first.product === "wow";
@@ -211,12 +226,33 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     // The hovered flight master's routes: the dotted line runs towards its destinations.
     const poi = hoverPoiRef.current;
     if (poi?.routes && !reducedRef.current) for (const path of routeEls.current) path?.style.setProperty("stroke-dashoffset", String((-info.time * 22) % 1000));
+    const gate = entrance.current;
+    const zone = gate && engine.maps.get(gate.map);
+    if (pin.current && pinLabel.current) {
+      const visible = gate && zone && state.current.metaEra?.id === gate.era;
+      pin.current.hidden = !visible;
+      if (visible && gate && zone && (!still || pin.current.dataset.slug !== gate.slug)) {
+        const [x, y] = engine.project(...engine.mapPoint(zone, gate.x, gate.y));
+        // Keep the tip on the entrance. Only the caption shifts away from the controls.
+        const { left, right, top } = engine.viewInsets;
+        const margin = Math.min(123, (info.width - left - right) / 2);
+        const captionX = Math.max(left + margin, Math.min(info.width - right - margin, x));
+        pinLabel.current.style.translate = `${captionX - x}px ${y < top + 96 ? "calc(100% + 40px)" : "0px"}`;
+        pinLabel.current.style.visibility = x < left || x > info.width - right || y < top || y > info.height ? "hidden" : "visible";
+        pin.current.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-100%)`;
+        if (pin.current.dataset.slug !== gate.slug) {
+          pin.current.dataset.slug = gate.slug;
+          const prefix = gate.approximate ? (lang === "ru" ? "Примерный вход" : "Approx. entrance") : (lang === "ru" ? "Вход" : "Entrance");
+          pinLabel.current.textContent = prefix + " · " + instanceName(gate.name, lang);
+        }
+      }
+    }
     if (still) return;
     for (const marker of markerList.current) {
       const el = markerEls.current.get(marker.key);
       if (!el) continue;
       const [sx, sy] = engine.project(marker.ax, marker.ay);
-      el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) ${anchor(marker)}`;
+      placeMarker(el, marker, sx, sy, info.width);
     }
     // The overview inset's frame and the tooltip of the hovered point follow the camera (no React render).
     const follow = locatorFollow.current;
@@ -296,12 +332,13 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     if (!base) return;
     const params = new URLSearchParams();
     // Still where "show this map whole" left it (panels may have changed size since): no view in the URL.
-    const view = engine.atHome(pathMap.id) ? null : viewToQuery(info.camera, pathMap.frame, base.scale, base);
+    const view = engine.atHome(focusMap.id) && (focusMap.id === pathMap.id || focusMap.id === entrance.current?.map) ? null : viewToQuery(info.camera, pathMap.frame, base.scale, base);
     if (view) {
       params.set("x", view.x.toFixed(4));
       params.set("y", view.y.toFixed(4));
       params.set("z", view.z.toFixed(2));
     }
+    if (entrance.current) params.set("entrance", entrance.current.slug);
     if (s.eraParam) params.set("era", s.eraParam);
     if (s.atParam) params.set("at", s.atParam);
     if (s.selected?.type === "event") params.set("event", s.selected.event.id);
@@ -362,6 +399,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       (window as Window & { __worldMap?: WorldMapEngine }).__worldMap = engine;
     }
     const q = readQuery();
+    entrance.current = q.entrance;
     const ordered = orderedEras(bundle.eras);
     const startEra = eraFromParam(q.era, ordered, bundle.art);
     if (q.at !== null) setPosition(Math.max(0, Math.min(restOf(ordered, ordered[ordered.length - 1]), q.at)));
@@ -451,14 +489,22 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   // The map follows the timeline: the moment's maps cross-fade in (at once on the first draw).
   useEffect(() => {
     const engine = engineRef.current;
-    const set = setFor(artNow);
+    let set = setFor(artNow);
     if (!engine || !set) return;
+    const target = entrance.current;
+    if (target && target.era === era?.id) set = foreverEntranceSet(set, target.map, lang);
     // The first picture comes at once, kept on the page's map (the link's view in that era's hierarchy).
     const first = firstSet.current;
     engine.setMapSet(set, { animate: !first, anchor: first ? mapId ?? homeId : engine.focus?.id ?? null });
     firstSet.current = false;
     const start = mapId ?? homeId;
-    if (first && startWhole.current && start !== null) engine.jumpToMap(start);
+    if (first && startWhole.current && start !== null) {
+      const gate = entrance.current;
+      const zone = gate && engine.maps.get(gate.map);
+      if (gate && zone) {
+        engine.jumpToPoint(zone.id, gate.x, gate.y);
+      } else engine.jumpToMap(start);
+    }
     if (first) {
       setActiveSet(set);
       startedRef.current = true;
@@ -473,7 +519,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
         engine.flyToPoint(event.map, event.x, event.y, map && (map.type === "continent" || map.type === "world") ? 1.6 : 1.2);
       }
     }
-  }, [artNow, setFor, bundle, mapId, homeId, handle]);
+  }, [artNow, era?.id, setFor, bundle, mapId, homeId, handle, lang]);
   // The era of a link could not load: show today's maps rather than nothing.
   useEffect(() => {
     if (!bundle || started) return;
@@ -496,6 +542,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       const engine = engineRef.current;
       if (!engine) return;
       const q = readQuery();
+      entrance.current = q.entrance;
       const ordered = orderedEras(bundle.eras);
       const target = eraFromParam(q.era, ordered, bundle.art);
       setPosition(q.at !== null ? q.at : target ? restOf(ordered, target) : null);
@@ -507,6 +554,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       restoring.current = true;
       entry.current = { mapId: map.id, depth: map.depth };
       if (view) engine.flyTo(view);
+      else if (q.entrance && engine.maps.has(q.entrance.map)) engine.jumpToPoint(q.entrance.map, q.entrance.x, q.entrance.y);
       else engine.flyToMap(map.id);
     };
     window.addEventListener("popstate", pop);
@@ -746,8 +794,14 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
           </svg>
         ) : null}
         <div className={styles.markers}>
+          <div ref={pin} hidden className={styles.entrancePin}><span ref={pinLabel} /><MapPin aria-hidden /></div>
           {markers.map((marker) => {
-            const ref = (el: HTMLElement | null) => { if (el) { markerEls.current.set(marker.key, el); el.style.transform = `translate3d(${marker.sx}px, ${marker.sy}px, 0) ${anchor(marker)}`; } else markerEls.current.delete(marker.key); };
+            const ref = (el: HTMLElement | null) => {
+              if (!el) { markerEls.current.delete(marker.key); return; }
+              markerEls.current.set(marker.key, el);
+              const [x, y] = engineRef.current?.project(marker.ax, marker.ay) ?? [marker.sx, marker.sy];
+              placeMarker(el, marker, x, y, lastView.current.w);
+            };
             if (marker.type === "map") {
               return (
                 <button key={marker.key} ref={ref} type="button" data-map-ui className={styles.mapLabel} data-size={marker.size} data-capital={marker.capital ? "" : undefined} data-quiet={marker.quiet ? "" : undefined}

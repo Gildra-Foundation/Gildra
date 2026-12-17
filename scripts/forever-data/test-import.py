@@ -12,6 +12,61 @@ SOURCE=pathlib.Path(os.environ.get('FOREVER_SOURCE','/tmp/forever-platform-20261
 class SnapshotTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.rows,cls.evidence=module.normalize(SOURCE)
+    def test_missing_goals_require_exact_identity_and_do_not_replace_native_text(self):
+        row = {"name": {"en": "Original"}}
+        goals = {"1": dict(en="Other", goal="New", text="Цель")}
+        module.add_goals({("quest", 1): row}, goals)
+        self.assertNotIn("description", row)
+        goals["1"]["en"] = "Original"
+        row["description"] = {"en": "Native"}
+        module.add_goals({("quest", 1): row}, goals)
+        self.assertEqual(row["description"], {"en": "Native"})
+        self.assertIn("60", self.rows["quest", 7813]["description"]["ru"])
+        self.assertIn("Dead Drop", self.rows["quest", 78307]["description"]["en"])
+
+    def test_pinned_spell_descriptions(self):
+        for (kind, _), row in self.rows.items():
+            if kind == "spell" and row.get("description", {}).get("en"):
+                self.assertTrue(row["description"]["ru"].strip(), row["id"])
+        # The newer tooltip says 1%, the published snapshot says 6%.
+        self.assertIn("6%", self.rows["spell", 16256]["description"]["ru"])
+        self.assertIn("0,5%", self.rows["spell", 1323967]["description"]["ru"])
+        self.assertIn("отсутствует", self.rows["spell", 457021]["description"]["ru"])
+
+    def test_dictionary_guards(self):
+        row = dict(name={"en": "Original"}, description={"en": "New"})
+        rows = {("quest", 1): row}
+        entry = dict(en="Changed", ru="Название", objective="Old", text="Цель")
+        source = {"quest": {"1": entry}}
+        module.apply_dictionary(rows, source)
+        self.assertNotIn("ru", row["name"])
+        entry.update(en="Original", resolved="Other")
+        with self.assertRaises(ValueError):
+            module.apply_dictionary(rows, source)
+        del entry["resolved"]
+        module.apply_dictionary(rows, source)
+        self.assertEqual(row["name"]["ru"], "Название")
+        self.assertNotIn("ru", row["description"])
+
+    def test_npc_and_quest_localization(self):
+        for (kind, _), row in self.rows.items():
+            if kind not in ("npc", "quest"):
+                continue
+            self.assertTrue(row["name"]["ru"])
+            self.assertNotRegex(row["name"]["en"], r"^(Creature|Npc|Quest) #[0-9]+$")
+            if kind == "quest":
+                self.assertTrue(row["description"]["en"] and row["description"]["ru"])
+                self.assertNotIn("|4", row["description"]["ru"])
+
+    def test_name_coverage_and_provenance(self):
+        for row in self.rows.values():
+            name = row["name"]
+            self.assertTrue(name["ru"].strip(), (row["type"], row["id"]))
+            self.assertNotRegex(name["ru"], r"^\[.*\]$")
+            if name.get("editorial"):
+                self.assertNotEqual(name["ru"], name["en"])
+                self.assertRegex(name["ru"], "[А-Яа-яЁё]")
+
     def test_measured_client_totals(self):
         self.assertEqual(self.evidence['inventory']['item']['sourceTotal'],23339)
         self.assertEqual(self.evidence['inventory']['spell']['sourceTotal'],32110)

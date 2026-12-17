@@ -8,7 +8,8 @@
 }
 .filters.filters::before { content: none; }
 .filters label { color: var(--gate-light); }
-.favorite.favorite { min-height: var(--atlas-control-height); }
+.filters .favorite.favorite { min-height: 46px; border-radius: var(--atlas-radius-control); border-color: var(--material-line); }
+.filters .favorite.favorite:is(:hover, [aria-pressed=true]) { color: var(--gate-light); border-color: currentColor; }
 .filters .toolsRow {
   display: flex;
   flex-wrap: wrap;
@@ -47,7 +48,7 @@
   .control { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .drawer { transition: grid-template-rows var(--atlas-duration-slow) ease, opacity var(--atlas-duration-fast) ease; }
+  :global(html:not([data-motion="reduced"])) .drawer { transition: grid-template-rows var(--atlas-duration-slow) var(--atlas-ease), opacity var(--atlas-duration) ease; }
   .control, .control svg, .star { transition: transform var(--atlas-duration-fast) ease, box-shadow var(--atlas-duration-fast) ease, color var(--atlas-duration-fast) ease, border-color var(--atlas-duration-fast) ease; }
   .control:active, .star:active { transform: scale(.97); }
 }
@@ -162,4 +163,30 @@
   .filters .favorite.favorite { padding-inline: 5px; font-size: var(--atlas-text-meta); gap: 4px; white-space: nowrap; }
   .filters .control { font-size: var(--atlas-text-meta); padding-inline: 10px; gap: 6px; }
   .filters input[type=search]::placeholder { font-size: var(--atlas-text-meta); }
+}
+
+.filters .drawer select {
+  min-height: 44px;
+  border-radius: var(--atlas-radius-control);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--gate-light) 7%, transparent), transparent), var(--atlas-surface-sunken);
+}
+.filters .drawer select:is(:hover, :focus-visible) { border-color: var(--gate-light); }
+
+/* hall */
+.filters.filters {
+  border-radius: 16px;
+  border-color: transparent;
+  background:
+    radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--gate-light) 14%, transparent), transparent 58%) padding-box,
+    linear-gradient(120deg, var(--gate-stone), var(--atlas-dungeon-entrance-base)) padding-box,
+    var(--hall-rim) border-box;
+  box-shadow: var(--hall-edge), var(--atlas-glass-depth);
+}
+.filters .toolsRow {
+  background: var(--hall-rule) center top / 100% 1px no-repeat;
+  padding-top: var(--atlas-space-4);
+}
+.filters .control { flex: 1 1 200px; }
+.filters .control[aria-expanded=true] {
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--gate-light) 28%, var(--atlas-bg)), var(--atlas-bg));
 }

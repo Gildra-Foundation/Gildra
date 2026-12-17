@@ -1,3 +1,7 @@
+import { ArrowRight } from 'lucide-react';
+import { CatalogEmblem } from '../shared/CatalogEmblem';
+import plate from '../shared/catalogPlate.module.css';
+import hall from "../shared/forever.module.css";
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -36,23 +40,33 @@ function itemLook(profession: Profession, id: number) {
 }
 
 /** /wow/forever/professions: the twelve professions by kind, each with its sign, what it makes and how much of it is new. */
+const scenes: Record<string, string> = {
+  alchemy: 'wailing-caverns', blacksmithing: 'blackrock-depths', enchanting: 'city-of-dalaran',
+  engineering: 'gnomeregan', leatherworking: 'razorfen-kraul', tailoring: 'scarlet-monastery',
+  herbalism: 'hyjal-summit', mining: 'the-deadmines', skinning: 'zul-farrak',
+  cooking: 'hall-of-thanes', fishing: 'the-drowned-city', 'first-aid': 'shapers-terrace',
+};
+
+const professionScene = (slug: string) => `/assets/wow/ui/forever/instances/${scenes[slug] ?? 'hall-of-thanes'}.webp`;
+
 export function ProfessionsHome({ lang }: { lang: Lang }) {
   const c = copy[lang];
-  return <ForeverFrame lang={lang} page="professions">
+  return <ForeverFrame lang={lang} className={hall.catalog} page="professions">
     <ForeverHero lang={lang} trail={[{ label: c.crumb }]} title={c.title} lede={c.lede} />
     {(['crafting', 'gathering', 'secondary'] as const).map(kind => <AtlasSection key={kind} id={kind} title={c.kinds[kind]}>
       <ul className={styles.catalog} data-forever-cascade="">
         {professions.filter(pr => pr.kind === kind).map(pr => {
           const fresh = pr.recipes.filter(recipe => recipe.new).length;
           return <li key={pr.slug}>
-            <ForeverPanel as="article" className={styles.card}>
-              <ForeverIcon src={professionIcon(pr.icon)} size={64} />
+            <article className={`${plate.plate} ${styles.card}`}>
               <div className={styles.cardHead}>
-                <h3 className={styles.cardName}><Link href={path(lang, pr.slug)} prefetch={false}>{pr.name[lang]}</Link></h3>
-                <p className={styles.cardFacts}><span>{c.recipeCount(pr.recipes.length)}</span>{fresh ? <span>{c.freshCount(fresh)}</span> : null}</p>
+                <CatalogEmblem icon={professionIcon(pr.icon)} art={professionScene(pr.slug)} />
+                <h3 className={plate.title}><Link href={path(lang, pr.slug)} prefetch={false}>{pr.name[lang]}</Link></h3>
+                <ArrowRight className={plate.arrow} size={18} aria-hidden />
               </div>
               <p className={styles.cardText}>{summaries[pr.slug][lang]}</p>
-            </ForeverPanel>
+              <p className={styles.cardFacts}><span>{c.recipeCount(pr.recipes.length)}</span>{fresh ? <span>{c.freshCount(fresh)}</span> : null}</p>
+            </article>
           </li>;
         })}
       </ul>
@@ -83,14 +97,14 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
   };
   const filtered = Boolean(filters.q || filters.skill || filters.fresh || (filters.source && filters.source !== 'all') || (filters.camp && filters.camp !== 'all'));
   const fresh = prof.recipes.filter(recipe => recipe.new).length;
-  return <ForeverFrame lang={lang} page="professions">
-    <ForeverHero lang={lang} trail={[{ label: c.crumb, href: path(lang) }, { label: prof.name[lang] }]} eyebrow={c.kinds[prof.kind]}
+  return <ForeverFrame lang={lang} className={hall.guide} page="professions">
+    <ForeverHero lang={lang} banner={professionScene(slug)} trail={[{ label: c.crumb, href: path(lang) }, { label: prof.name[lang] }]} eyebrow={c.kinds[prof.kind]}
       crest={<Image src={professionIcon(prof.icon)} alt="" width={64} height={64} unoptimized priority />}
       title={prof.name[lang]} lede={summaries[slug][lang]}
       stats={[{ value: prof.recipes.length, label: c.recipes }, ...(fresh ? [{ value: fresh, label: c.fresh }] : [])]} />
     <AtlasSection id="recipes" title={c.recipes}>
       <ForeverPanel>
-        <ForeverFilters lang={lang} action={list} submit={c.find} reset={filtered ? list : undefined}
+        <ForeverFilters compactSubmit lang={lang} action={list} submit={c.find} reset={filtered ? list : undefined}
           search={<ForeverSearch name="q" label={c.search} placeholder={c.hint} defaultValue={filters.q ?? ''} />}>
           <ForeverLevel name="skill" label={c.skill} max={prof.maxSkill} defaultValue={filters.skill ?? ''} />
           <ForeverSelect name="source" label={c.source} defaultValue={filters.source ?? 'all'}
@@ -112,7 +126,7 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
     <AtlasSection id="ranks" title={c.ranks}>
       <ForeverStack>
         <ForeverPanel>
-          <dl className={styles.facts}>{prof.ranks.map((rank, index) => <div key={rank.name}><dt>{c.rankNames[rank.name as keyof typeof c.rankNames]}</dt><dd>{index ? prof.ranks[index - 1].maxSkill : 1}–{rank.maxSkill}</dd></div>)}</dl>
+          <dl className={styles.facts} data-forever-cascade="">{prof.ranks.map((rank, index) => <div key={rank.name}><dt>{c.rankNames[rank.name as keyof typeof c.rankNames]}</dt><dd>{index ? prof.ranks[index - 1].maxSkill : 1}–{rank.maxSkill}</dd></div>)}</dl>
         </ForeverPanel>
         {specializations[slug] ? <ForeverPanel title={c.specializations}><p className={foreverPanelStyles.text}>{specializations[slug][lang]}</p></ForeverPanel> : null}
       </ForeverStack>
@@ -138,8 +152,8 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
   const stats = [{ value: recipe.requiredSkill, label: c.required }, { value: recipe.yellow, label: c.yellow }, { value: recipe.grey, label: c.grey }]
     .filter((stat): stat is { value: number; label: string } => stat.value !== null);
   const learned = recipe.auto || recipe.trainers.length > 0 || recipe.sourceItems.length > 0;
-  return <ForeverFrame lang={lang} page="professions">
-    <ForeverHero lang={lang} trail={[{ label: c.crumb, href: path(lang) }, { label: prof.name[lang], href: path(lang, slug) }, { label: recipe.name[lang] }]}
+  return <ForeverFrame lang={lang} className={hall.guide} page="professions">
+    <ForeverHero lang={lang} banner={professionScene(slug)} trail={[{ label: c.crumb, href: path(lang) }, { label: prof.name[lang], href: path(lang, slug) }, { label: recipe.name[lang] }]}
       eyebrow={recipe.new ? `${prof.name[lang]} · ${c.fresh}` : prof.name[lang]}
       crest={<Image src={professionIcon(recipe.icon)} alt="" width={64} height={64} unoptimized priority />}
       title={recipe.name[lang]} stats={stats.length ? stats : undefined} />

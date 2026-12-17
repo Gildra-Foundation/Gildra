@@ -20,7 +20,7 @@ export const libraryCopy = {
     professions: { alchemy:"Алхимия", blacksmithing:"Кузнечное дело", enchanting:"Наложение чар", engineering:"Инженерное дело", leatherworking:"Кожевничество", tailoring:"Портняжное дело", herbalism:"Травничество", mining:"Горное дело", skinning:"Снятие шкур", cooking:"Кулинария", "first-aid":"Первая помощь", fishing:"Рыбная ловля" },
     types: { item: "Предметы", spell: "Заклинания", npc: "Персонажи", quest: "Задания", recipe: "Рецепты" },
     typeNotes: { item: "Оружие, доспехи, зелья и материалы", spell: "Способности классов, таланты и эффекты предметов", npc: "Торговцы, персонажи заданий и противники", quest: "Где начинается задание и что за него дают", recipe: "Реагенты и навык для каждого изделия" },
-    hints: { all: "Меч, Огненный шар, задание…", item: "Меч, зелье, руда…", spell: "Огненный шар, Рывок, Омоложение…", npc: "Торговец, учитель, противник…", quest: "The Defias Brotherhood…", recipe: "Эликсир, бинты, доспех…" },
+    hints: { all: "Меч, зелье, задание…", item: "Меч, зелье, руда…", spell: "Огненный шар, Рывок, Омоложение…", npc: "Торговец, учитель, противник…", quest: "The Defias Brotherhood…", recipe: "Эликсир, бинты, доспех…" },
     qualities: ["Низкое", "Обычное", "Необычное", "Редкое", "Эпическое", "Легендарное", "Артефакт", "Наследуемое"],
     level: (level: number | string) => `Уровень ${level}`,
     requiresSkill: (profession: string, skill: number | string) => `Требуется: ${profession} (${skill})`,
