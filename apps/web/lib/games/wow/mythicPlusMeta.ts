@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { connection } from "next/server";
-import { internalApiJson } from "@/lib/api/internal";
+import { internalApiFetch, readApiJson } from "@/lib/api/internal";
 import { runtimeFlags } from "@/lib/flags";
 import type { MythicPlusMetaPayload } from "./mythicPlusMetaView";
 
@@ -38,11 +38,17 @@ export async function loadMythicPlusMeta(): Promise<MythicPlusMetaResult> {
     return { state: "ready", meta: { game: "wow", status: "live", fetchedAt: data.fetched_at, checkedAt: data.fetched_at, data } };
   }
   try {
-    const meta = await internalApiJson<MythicPlusMetaResponse>("/v1/meta/wow/mythic-plus/meta", {
-      label: "Mythic+ meta",
-      timeoutMs,
-      next: { revalidate: 900, tags: ["mythic-plus-meta"] },
-    });
+    const path = "/v1/meta/wow/mythic-plus/meta";
+    const next = { revalidate: 900, tags: ["mythic-plus-meta"] };
+    let response = await internalApiFetch(path, { timeoutMs, next });
+    // The staging catalog gateway has no meta route (plain 404). A real
+    // snapshot_not_found response is JSON and should retain its empty state.
+    if (runtimeFlags().staging && response.status === 404 && response.headers.get("content-type")?.startsWith("text/plain")) {
+      response = await fetch(`https://wowarcana.com/api${path}`, {
+        next, signal: AbortSignal.timeout(timeoutMs), credentials: "omit", redirect: "error",
+      });
+    }
+    const meta = await readApiJson<MythicPlusMetaResponse>(response, "Mythic+ meta");
     return meta.data?.seasons?.length ? { state: "ready", meta } : { state: "empty" };
   } catch (error) {
     if (error instanceof Error && error.message.includes("(404)")) return { state: "empty" };
