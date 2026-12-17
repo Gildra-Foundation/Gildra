@@ -164,3 +164,10 @@
   .filters .control { font-size: var(--atlas-text-meta); padding-inline: 10px; gap: 6px; }
   .filters input[type=search]::placeholder { font-size: var(--atlas-text-meta); }
 }
+
+.filters .drawer select {
+  min-height: 44px;
+  border-radius: var(--atlas-radius-control);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--gate-light) 7%, transparent), transparent), var(--atlas-surface-sunken);
+}
+.filters .drawer select:is(:hover, :focus-visible) { border-color: var(--gate-light); }

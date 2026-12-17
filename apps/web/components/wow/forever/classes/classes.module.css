@@ -174,3 +174,18 @@
 @media (max-width: 520px) {
   .roleFilter.roleFilter :global(.ui-segmented-control__item) { flex-direction: column; min-width: 54px; gap: 4px; padding: 7px var(--atlas-space-2); }
 }
+
+.classLinks li a {
+  min-height: 44px;
+  border-radius: var(--atlas-radius-control);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--class-color) 12%, transparent), transparent), var(--atlas-surface-sunken);
+}
+.classLinks li a svg { color: var(--class-color); }
+.classLinks li a:is(:hover, :focus-visible) {
+  border-color: var(--class-color);
+  box-shadow: inset 0 0 16px color-mix(in srgb, var(--class-color) 14%, transparent);
+}
+@media (max-width: 520px) {
+  .classLinks li { flex-basis: 110px; }
+  .classLinks li a { padding-inline: var(--atlas-space-1); }
+}
