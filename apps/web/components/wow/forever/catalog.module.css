@@ -48,7 +48,7 @@
   .control { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .drawer { transition: grid-template-rows var(--atlas-duration-slow) ease, opacity var(--atlas-duration-fast) ease; }
+  :global(html:not([data-motion="reduced"])) .drawer { transition: grid-template-rows var(--atlas-duration-slow) var(--atlas-ease), opacity var(--atlas-duration) ease; }
   .control, .control svg, .star { transition: transform var(--atlas-duration-fast) ease, box-shadow var(--atlas-duration-fast) ease, color var(--atlas-duration-fast) ease, border-color var(--atlas-duration-fast) ease; }
   .control:active, .star:active { transform: scale(.97); }
 }
