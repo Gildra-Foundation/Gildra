@@ -144,3 +144,33 @@
   .side { padding: var(--atlas-space-3); }
 }
 @media (pointer: coarse) { .credit a { display: inline-flex; align-items: center; min-height: 44px; } }
+
+.roleFilter.roleFilter {
+  max-width: 100%;
+  border-radius: var(--atlas-radius-control);
+  border: 1px solid color-mix(in srgb, var(--atlas-caution) 40%, transparent);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--atlas-caution) 8%, transparent), transparent), var(--atlas-surface-sunken);
+  box-shadow: var(--atlas-glass-depth);
+}
+.roleFilter.roleFilter :global(.ui-segmented-control__item) {
+  min-height: 42px;
+  padding-inline: var(--atlas-space-3);
+  border-radius: var(--atlas-radius-control);
+  color: var(--atlas-text);
+}
+.roleFilter.roleFilter :global(.ui-segmented-control__thumb) {
+  border-radius: var(--atlas-radius-control);
+  background: linear-gradient(color-mix(in srgb, var(--atlas-caution) 25%, var(--atlas-bg)), var(--atlas-bg));
+  border: 1px solid var(--atlas-caution);
+}
+.roleFilter.roleFilter [aria-checked=true] { color: var(--atlas-text-strong); }
+.roleFilter [aria-checked=true] svg { color: var(--atlas-caution); }
+.classCard .treeRow {
+  border-radius: var(--atlas-radius-control);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--class-color) 12%, transparent), transparent 68%), var(--atlas-surface-sunken);
+}
+.classCard .treeRow:is(:hover, :focus-visible) { border-color: var(--class-color); }
+@media (max-width: 520px) {
+  .roleFilter.roleFilter :global(.ui-segmented-control__item) { padding-inline: var(--atlas-space-2); }
+  .roleFilter :global(.ui-segmented-control__icon) { display: none; }
+}
