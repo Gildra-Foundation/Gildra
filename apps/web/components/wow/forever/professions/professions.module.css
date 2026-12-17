@@ -71,3 +71,25 @@
 }
 .catalog .card:is(:hover, :focus-within) .cardName a { color: var(--forever-tone); }
 .catalog .cardText { border-color: var(--material-line); }
+
+/* hall */
+.catalog .cardFacts {
+  gap: var(--atlas-space-1) var(--atlas-space-3);
+  color: var(--hall-glint);
+}
+.catalog .cardName { color: var(--hall-glint); }
+.catalog .cardText {
+  border: 0;
+  background: linear-gradient(90deg, var(--hall-metal), transparent) left top / 100% 1px no-repeat;
+  color: var(--atlas-text);
+}
+.catalog .cardName a::before {
+  content: "";
+  float: right;
+  width: 8px;
+  height: 8px;
+  margin: var(--atlas-space-2);
+  border-top: 2px solid var(--hall-metal);
+  border-right: 2px solid var(--hall-metal);
+  transform: rotate(45deg);
+}

@@ -67,3 +67,28 @@
 }
 .entry .talents svg { color: var(--class-color); }
 .entry .talents:is(:hover, :focus-visible) { border-color: var(--class-color); }
+
+/* hall */
+.board .tierBadge {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tier-accent) 32%, var(--atlas-bg)), var(--atlas-bg));
+  color: var(--atlas-text-strong);
+}
+.board .tierLetter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--tier-accent);
+  border: 1px solid currentColor;
+  background: radial-gradient(circle, var(--atlas-bg) 55%, color-mix(in srgb, currentColor 32%, var(--atlas-bg)));
+  box-shadow: var(--hall-edge);
+}
+.board .entry {
+  border-inline-start: 0;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--class-color) 14%, var(--atlas-bg)), var(--atlas-bg));
+}
+@media (max-width: 700px) {
+  .board .tierLetter { width: 36px; height: 36px; }
+}
