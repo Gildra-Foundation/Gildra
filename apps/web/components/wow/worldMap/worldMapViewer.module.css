@@ -186,7 +186,17 @@
 }
 .eventMarker:focus-visible { outline: none; }
 .eventMarker:focus-visible .eventRune { outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px; }
-.eventMarker .markerName { top: calc(100% + 4px); font-family: var(--atlas-font-display); font-size: 0.9375rem; }
+.eventMarker .markerName {
+  top: calc(100% + 4px);
+  width: max-content;
+  max-width: calc(var(--map-width) - 16px);
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transform: translateX(clamp(calc(8px - var(--event-x)), -50%, calc(var(--map-width) - var(--event-x) - 100% - 8px)));
+  font-family: var(--atlas-font-display);
+  font-size: 0.9375rem;
+}
 
 /* A point's name on the free side of its icon. */
 .poi[data-side="above"] .markerName { top: auto; bottom: calc(100% + 1px); }
