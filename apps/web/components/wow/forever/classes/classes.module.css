@@ -342,3 +342,26 @@
     & .classHead:active .seal { scale: .92; }
   }
 }
+
+.treeGrid > li a { border: 1px solid var(--guide-edge); border-radius: 6px; }
+.treeGrid > li a:is(:hover,:focus-visible) { border-color: var(--guide-gold); }
+.highlights > li {
+  border-left: 2px solid var(--guide-edge);
+  padding: var(--atlas-space-3);
+  background: linear-gradient(100deg, var(--guide-ink), transparent);
+}
+.highlights h3 a:is(:hover,:focus-visible) { color: var(--guide-gold); }
+.change[open] .changeBody { padding-top: var(--atlas-space-3); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .change::details-content {
+    interpolate-size: allow-keywords;
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size var(--atlas-duration-slow) var(--atlas-ease), opacity var(--atlas-duration) var(--atlas-ease),
+      content-visibility var(--atlas-duration-slow) allow-discrete;
+  }
+  :global(html:not([data-motion="reduced"])) .change[open]::details-content { block-size: auto; opacity: 1; }
+  :global(html:not([data-motion="reduced"])) .highlights li { transition: border-color var(--atlas-duration) var(--atlas-ease); }
+  .highlights li:is(:hover,:focus-within) { border-color: var(--guide-gold); }
+}

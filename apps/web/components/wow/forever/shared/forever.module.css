@@ -469,3 +469,102 @@
   border-color: var(--hall-metal);
   background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--hall-metal) 30%, var(--atlas-bg)), var(--atlas-bg));
 }
+
+/* Interior guides inherit the catalog's fields and keyboard/touch responses. */
+.guide {
+  composes: catalog from "./catalogTheme.module.css";
+  --guide-gold: color-mix(in srgb, var(--atlas-caution) 62%, var(--atlas-text-strong));
+  --guide-edge: color-mix(in srgb, var(--atlas-caution) 55%, var(--atlas-line));
+  --guide-ink: color-mix(in srgb, var(--forever-tone) 5%, var(--atlas-bg));
+}
+.guide .banner {
+  min-width: 0;
+  padding: clamp(14px, 2.4vw, 36px);
+  text-shadow: 0 2px 6px var(--atlas-bg);
+}
+.banner::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--atlas-bg);
+  background: linear-gradient(135deg, var(--gilt), var(--metal));
+  rotate: 45deg;
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.scenery img { object-fit: cover; object-position: 70% 38%; opacity: .76; }
+.scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--ink) 4%, color-mix(in srgb, var(--ink) 85%, transparent) 40%, transparent 92%),
+    linear-gradient(0deg, var(--ink), transparent 82%);
+}
+.banner .hero { min-width: 0; overflow-wrap: anywhere; }
+.banner .hero h1 { font-size: clamp(28px, 4vw, 56px); }
+.banner .hero [aria-hidden=true] > span > img { border-radius: 50%; }
+.banner .hero a:global(.ui-button) { text-shadow: none; white-space: normal; max-width: 100%; }
+.guide.page[data-forever] .surface::before, .guide :is(.rows > li, .crest) {
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: linear-gradient(155deg, var(--guide-ink), var(--atlas-bg) 85%) padding-box,
+    linear-gradient(145deg, var(--guide-gold), var(--guide-edge) 9%, var(--atlas-line) 50%, var(--guide-edge)) border-box;
+  box-shadow: inset 0 0 0 2px var(--atlas-bg), var(--atlas-glass-depth);
+}
+.guide .surface { --material-light: var(--guide-gold); }
+.guide.page[data-forever] form button[type=submit]:global(.ui-button) {
+  min-height: 48px;
+  padding-inline: var(--atlas-space-5);
+  color: var(--atlas-bg);
+  font-family: var(--atlas-font-display);
+  border-radius: 4px;
+  background: linear-gradient(var(--guide-gold), var(--atlas-caution));
+  border: 1px solid var(--guide-gold);
+  box-shadow: inset 0 0 0 2px var(--guide-edge);
+}
+.guide.page[data-forever] form button[type=submit]:global(.ui-button):is(:hover,:focus-visible) {
+  box-shadow: inset 0 0 18px var(--guide-gold), 0 0 12px var(--guide-edge);
+}
+.guide .list { gap: var(--atlas-space-1); }
+.guide .list > li { border: 0; }
+.guide a.listRow, .guide .list summary {
+  border-radius: 4px;
+  padding-inline: var(--atlas-space-3);
+  border: 1px solid var(--atlas-line-soft);
+  border-left: 2px solid var(--guide-edge);
+  background: color-mix(in srgb, var(--atlas-bg) 74%, transparent);
+}
+.guide.page[data-forever] :is(a.listRow, .list summary, .row, .crest, .chip):is(:hover,:focus-visible,[aria-current]),
+.guide.page[data-forever] .list details[open] > summary {
+  border-color: var(--guide-gold);
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--guide-edge) 20%, transparent);
+}
+.guide .crest img, .guide .artIcon, .guide .chip img {
+  border-radius: 50%;
+  outline: 1px solid var(--guide-gold);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--atlas-bg);
+}
+@media (max-width: 700px) {
+  .scenery::after { background: linear-gradient(100deg, var(--ink), color-mix(in srgb, var(--ink) 58%, transparent)); }
+  .guide.page .surface { padding: var(--atlas-space-3); }
+  .guide.page .list :is(summary,a.listRow) { padding-inline: var(--atlas-space-2); }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .guide {
+    & .scenery img { animation: settleArt var(--atlas-duration-art) var(--atlas-ease) backwards; }
+    & :is(.listRow, .row, .chip, .crest) img { transition: scale var(--atlas-duration) var(--atlas-ease); }
+    & :is(a.listRow, .row, .chip, .crest):is(:hover,:focus-visible) img { scale: 1.07; }
+    & :is(.row, .listRow, .chip, .crest, .artCard, .banner a):active { scale: .98; }
+  }
+}
+@keyframes settleArt { from { opacity: .28; scale: 1.045; } }
