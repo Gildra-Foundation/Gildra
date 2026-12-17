@@ -146,6 +146,7 @@
 @media (pointer: coarse) { .credit a { display: inline-flex; align-items: center; min-height: 44px; } }
 
 .roleFilter.roleFilter {
+  height: auto;
   max-width: 100%;
   border-radius: var(--atlas-radius-control);
   border: 1px solid color-mix(in srgb, var(--atlas-caution) 40%, transparent);
@@ -171,6 +172,5 @@
 }
 .classCard .treeRow:is(:hover, :focus-visible) { border-color: var(--class-color); }
 @media (max-width: 520px) {
-  .roleFilter.roleFilter :global(.ui-segmented-control__item) { padding-inline: var(--atlas-space-2); }
-  .roleFilter.roleFilter :global(.ui-segmented-control__item) { flex-direction: column; min-width: 54px; gap: 3px; padding-block: 6px; }
+  .roleFilter.roleFilter :global(.ui-segmented-control__item) { flex-direction: column; min-width: 54px; gap: 4px; padding: 7px var(--atlas-space-2); }
 }
