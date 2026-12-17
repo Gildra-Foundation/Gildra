@@ -73,3 +73,31 @@
   .skill { min-width: 0; text-align: left; }
   .check { min-height: 44px; }
 }
+
+.facts:not([data-quiet]) > div, .trainers > li {
+  border-radius: 4px;
+  padding: var(--atlas-space-3);
+  border-left: 2px solid var(--guide-edge);
+  background: linear-gradient(110deg, var(--guide-ink), var(--atlas-bg));
+  overflow-wrap: anywhere;
+}
+.facts:not([data-quiet]) dd { color: var(--guide-gold); font-variant-numeric: tabular-nums; }
+.recipe :is(h2,h3) { color: var(--guide-gold); overflow-wrap: anywhere; }
+.recipe .amount {
+  display: inline-block;
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  padding: 4px 8px;
+  border: 1px solid var(--guide-edge);
+  border-radius: 4px;
+  color: var(--guide-gold);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .crafts + div .amount { animation: recount var(--atlas-duration-slow) var(--atlas-ease); }
+}
+@keyframes recount {
+  from { translate: 0 3px; background-color: var(--guide-edge); }
+  to { translate: 0 0; background-color: transparent; }
+}
