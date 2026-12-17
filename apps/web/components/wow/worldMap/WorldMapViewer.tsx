@@ -30,6 +30,15 @@ type Placed = Marker & { sx: number; sy: number };
 /** Markers are centred on their point; a capital's name hangs under its glowing seal; a name may step clear of painted words. */
 const anchor = (marker: Marker) => (marker.type === "map" && marker.capital ? "translate(-50%, -15px)" : marker.type === "map" && marker.shift ? `translate(-50%, calc(-50% + ${marker.shift}px))` : "translate(-50%, -50%)");
 
+// Position the label from projected coordinates, without measuring text during camera motion.
+function placeMarker(el: HTMLElement, marker: Marker, x: number, y: number, width: number) {
+  el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) ${anchor(marker)}`;
+  if (marker.type === "event") {
+    el.style.setProperty("--event-x", `${x}px`);
+    el.style.setProperty("--map-width", `${width}px`);
+  }
+}
+
 function readQuery() {
   const params = new URLSearchParams(window.location.search);
   const num = (key: string) => { const v = params.get(key); const n = v === null ? NaN : Number(v); return Number.isFinite(n) ? n : null; };
@@ -216,7 +225,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       const el = markerEls.current.get(marker.key);
       if (!el) continue;
       const [sx, sy] = engine.project(marker.ax, marker.ay);
-      el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) ${anchor(marker)}`;
+      placeMarker(el, marker, sx, sy, info.width);
     }
     // The overview inset's frame and the tooltip of the hovered point follow the camera (no React render).
     const follow = locatorFollow.current;
@@ -747,7 +756,12 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
         ) : null}
         <div className={styles.markers}>
           {markers.map((marker) => {
-            const ref = (el: HTMLElement | null) => { if (el) { markerEls.current.set(marker.key, el); el.style.transform = `translate3d(${marker.sx}px, ${marker.sy}px, 0) ${anchor(marker)}`; } else markerEls.current.delete(marker.key); };
+            const ref = (el: HTMLElement | null) => {
+              if (!el) { markerEls.current.delete(marker.key); return; }
+              markerEls.current.set(marker.key, el);
+              const [x, y] = engineRef.current?.project(marker.ax, marker.ay) ?? [marker.sx, marker.sy];
+              placeMarker(el, marker, x, y, lastView.current.w);
+            };
             if (marker.type === "map") {
               return (
                 <button key={marker.key} ref={ref} type="button" data-map-ui className={styles.mapLabel} data-size={marker.size} data-capital={marker.capital ? "" : undefined} data-quiet={marker.quiet ? "" : undefined}
