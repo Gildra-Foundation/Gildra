@@ -58,3 +58,11 @@ were matched against the frozen English objectives. Russian plural choices are
 expanded for the displayed number. XT:4 and XT:9 are identical in both locales.
 An `editorial` flag identifies site translations (including Happy Camper) and
 keeps the original name visible on Russian detail pages.
+
+For items, spells and recipes the same supplement uses native strings only
+where both tooltip locales are available and the English name matches exactly.
+Names still in English (including bracketed ones), or whose newer tooltip
+describes a different effect, use site translations of the pinned name.
+Keep literal identifiers such as NG-5 intact. This is name coverage only.
+A translated name is not evidence that a spell description, bonus or stat has
+changed. The supplement has no authority over gameplay data.
