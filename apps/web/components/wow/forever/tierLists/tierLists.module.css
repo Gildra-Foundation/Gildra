@@ -59,3 +59,11 @@
 }
 .board .tierRow { border-radius: var(--atlas-radius-control); overflow: clip; }
 .board { gap: var(--atlas-space-3); }
+
+.entry, .entry .talents { border-radius: var(--atlas-radius-control); }
+.entry .talents {
+  min-height: 44px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--class-color) 12%, transparent), transparent), var(--atlas-surface-sunken);
+}
+.entry .talents svg { color: var(--class-color); }
+.entry .talents:is(:hover, :focus-visible) { border-color: var(--class-color); }
