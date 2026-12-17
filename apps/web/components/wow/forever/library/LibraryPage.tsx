@@ -171,6 +171,7 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
   const text = (key: string) => (record.facts[key] ? String(record.facts[key]) : undefined);
   // The label line: quality in its colour and the slot of an item, rank and school of a spell, the level, the profession.
   const label: ReactNode[] = [
+    lang === "ru" && record.name.editorial ? <span key="translation">Перевод WowArcana · <span lang="en">{record.name.en}</span></span> : null,
     colour && record.quality !== undefined ? <span key="quality" className={detail.qualityValue} style={{ "--record-quality-text": colour.text } as CSSProperties}>{t.qualities[record.quality]}</span> : null,
     record.type === "item" && record.slotId ? slotNames[lang][record.slotId] : null,
     record.type === "spell" ? text("rank") : null,

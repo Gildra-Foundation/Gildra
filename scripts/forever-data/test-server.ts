@@ -42,3 +42,15 @@ test("Forever Russian names retain English lookup and matching quest objectives"
     for(const q of [ru,en])assert.ok((await foreverSearch({type,q})).records.some(x=>x.id===id));
   }
 });
+
+test("Forever tooltip translations resolve placeholders and keep both names searchable", async () => {
+  for (const [type, id, ru, en] of [
+    ["npc", 252802, "Голодный бандит", "Hungry Bandit"],
+    ["quest", 97921, "Основы походной жизни: травничество", "Camping 101: Herbalism"],
+  ] as const) {
+    const row = await foreverRecord(type, id);
+    assert.deepEqual(row?.name, { en, ru });
+    for (const q of [ru, en]) assert.ok((await foreverSearch({ type, q })).records.some(x => x.id === id));
+  }
+  assert.match((await foreverRecord("quest", 96898))?.description?.ru ?? "", /12 осколков/);
+});
