@@ -148,10 +148,10 @@
 .state.state.state[data-size] { padding: var(--atlas-space-3) 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 
 /* ---------- Arrival: on the first load of a visit grids and rows land as a cascade (CSS, from the first paint);
-   groups below the fold rise again when they are scrolled to (ForeverMotion). Nothing waits hidden. ---------- */
-@keyframes foreverRise { from { opacity: 0; translate: 0 calc(var(--atlas-reveal-shift) + 6px); } }
+   later rows enter ahead of the viewport (ForeverMotion). Nothing waits hidden. ---------- */
+@keyframes foreverRise { from { opacity: .55; translate: 0 calc(var(--atlas-reveal-shift) / 2); } }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .page:not([data-atlas-arrival="skip"], [data-forever-landed]) [data-forever-cascade] > * { animation: foreverRise var(--atlas-duration-enter) var(--atlas-ease) calc(var(--atlas-stagger) * (3 + var(--forever-i, 6) * .6)) backwards; }
+  .page:not([data-atlas-arrival="skip"], [data-forever-landed]) [data-forever-cascade] > :nth-child(-n+6) { animation: foreverRise var(--atlas-duration-slow) var(--atlas-ease) calc(var(--atlas-stagger) * var(--forever-i, 0) * .4) backwards; }
   [data-forever-cascade] > :nth-child(1) { --forever-i: 0; }
   [data-forever-cascade] > :nth-child(2) { --forever-i: 1; }
   [data-forever-cascade] > :nth-child(3) { --forever-i: 2; }
