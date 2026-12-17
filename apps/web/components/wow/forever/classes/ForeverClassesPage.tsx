@@ -43,9 +43,12 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
           {foreverClasses.map(c => {
             const page = p(lang, `/wow/forever/classes/${c.slug}`);
             const trees = treesOf(c.slug, lang);
-            return <ForeverPanel as="li" key={c.slug} className={styles.classCard} style={classTone(c)} aria-labelledby={`${c.slug}-name`}>
-              <Link className={styles.classHead} style={{ "--class-art": `url("${trees[0].art}")` } as CSSProperties} href={page} prefetch={false}>
-                <ForeverIcon src={classIcon(c.icon)!} size={56} />
+            return <li key={c.slug} className={styles.classCard} style={classTone(c)} aria-labelledby={`${c.slug}-name`}>
+              <Link className={styles.classHead} href={page} prefetch={false}>
+                <span aria-hidden="true" className={styles.panorama}>
+                  {trees.map(tree => <Image key={tree.id} src={tree.art} alt="" fill unoptimized />)}
+                </span>
+                <span className={styles.seal}><Image src={classIcon(c.icon)!} width={56} height={56} alt="" unoptimized /></span>
                 <h2 id={`${c.slug}-name`} className={styles.className}>{c.name[lang]}</h2>
                 <ArrowRight className={styles.classArrow} aria-hidden="true" />
               </Link>
@@ -62,7 +65,7 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
                 <li><ClassLinkButton size="sm" icon={<Network aria-hidden="true" />} href={foreverCalculatorPath(lang, c.slug)} prefetch={false}>{t.talents}</ClassLinkButton></li>
                 <li><ClassLinkButton size="sm" icon={<GitCompareArrows aria-hidden="true" />} href={`${page}#changes`} prefetch={false}>{t.classChanges}</ClassLinkButton></li>
               </ul>
-            </ForeverPanel>;
+            </li>;
           })}
         </ul>
         <ForeverRows label={t.tools}>
