@@ -84,3 +84,49 @@
   color: var(--atlas-bg);
 }
 .catalog[data-forever] header [role="listitem"] { text-shadow: 0 2px 6px var(--atlas-bg); }
+
+/* One response for keyboard, mouse and touch throughout the six catalogs. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :global(html:not([data-motion="reduced"])) .catalog[data-forever] {
+    & header h1::after {
+      transform-origin: left center;
+      animation: traceRule var(--atlas-duration-art) var(--atlas-ease) backwards;
+    }
+    & :is(button:enabled, summary, select, a[href]):not([role="radio"]) {
+      transition: color var(--atlas-duration) var(--atlas-ease),
+        border-color var(--atlas-duration) var(--atlas-ease),
+        background-color var(--atlas-duration) var(--atlas-ease),
+        box-shadow var(--atlas-duration) var(--atlas-ease),
+        translate var(--atlas-duration) var(--atlas-ease),
+        scale var(--atlas-duration-fast) var(--atlas-ease);
+    }
+    & :is(button:enabled, summary):not([role="radio"]):active { scale: .98; }
+    & :is([aria-controls^="catalog-"], [aria-controls^="raid-"], summary, a[href]) svg {
+      transition: transform var(--atlas-duration) var(--atlas-ease), rotate var(--atlas-duration) var(--atlas-ease),
+        translate var(--atlas-duration) var(--atlas-ease), color var(--atlas-duration) var(--atlas-ease);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      & :is([aria-controls^="catalog-"], [aria-controls^="raid-"], summary:has(svg), button[type="submit"], select):hover {
+        filter: none;
+        box-shadow: var(--hall-edge), inset 0 0 18px color-mix(in srgb, var(--hall-light) 14%, transparent);
+      }
+      & :is([aria-controls^="catalog-"], [aria-controls^="raid-"], button[type="submit"]):hover:not(:active) {
+        translate: 0 -1px;
+      }
+    }
+  }
+}
+@keyframes traceRule {
+  from { opacity: .35; scale: .65 1; }
+  to { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog[data-forever] :is(button, summary, select, a, svg, [data-forever-cascade] > *) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+:global(html[data-motion="reduced"]) .catalog[data-forever] :is(button, summary, select, a, svg, [data-forever-cascade] > *) {
+  transition: none !important;
+  animation: none !important;
+}
