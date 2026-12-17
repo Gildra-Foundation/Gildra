@@ -246,6 +246,7 @@ export class WorldMapEngine {
   get view() { return this.camera; }
   get size() { return { width: this.width, height: this.height }; }
   get focus() { return this.maps.get(this.focusId) ?? null; }
+  get viewInsets(): Readonly<Insets> { return this.options.insets; }
 
   setOptions(next: Partial<EngineOptions>) {
     const home = this.stillHome();

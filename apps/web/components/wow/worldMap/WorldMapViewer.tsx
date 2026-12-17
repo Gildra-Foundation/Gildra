@@ -232,6 +232,12 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       pin.current.hidden = !visible;
       if (visible && gate && zone && (!still || pin.current.dataset.slug !== gate.slug)) {
         const [x, y] = engine.project(...engine.mapPoint(zone, gate.x, gate.y));
+        // Keep the tip on the entrance. Only the caption shifts away from the controls.
+        const { left, right, top } = engine.viewInsets;
+        const margin = Math.min(123, (info.width - left - right) / 2);
+        const captionX = Math.max(left + margin, Math.min(info.width - right - margin, x));
+        pinLabel.current.style.translate = `${captionX - x}px ${y < top + 96 ? "calc(100% + 40px)" : "0px"}`;
+        pinLabel.current.style.visibility = x < left || x > info.width - right || y < top || y > info.height ? "hidden" : "visible";
         pin.current.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-100%)`;
         if (pin.current.dataset.slug !== gate.slug) {
           pin.current.dataset.slug = gate.slug;
