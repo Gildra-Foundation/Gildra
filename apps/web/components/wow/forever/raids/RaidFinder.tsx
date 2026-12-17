@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { LockKeyhole } from "lucide-react";
+import { ChevronDown, Gem, LockKeyhole } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverSearch } from "../shared/ForeverFilters";
@@ -34,7 +34,7 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
   return <div className={s.finder}>
     <ForeverSearch id="raid-search" label={c.search} placeholder={c.hint} value={query} onChange={e => search(e.target.value)} />
     <details className={s.filters} open={gear.player ? true : undefined}>
-      <summary>{g.filter}</summary>
+      <summary><Gem size={16} aria-hidden />{g.filter}<ChevronDown size={16} aria-hidden /></summary>
       <RaidGearFields lang={lang} value={gear} change={value => { updateGuide(value); show(6); }} />
     </details>
     {active && <div className={s.results}>

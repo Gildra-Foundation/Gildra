@@ -57,8 +57,10 @@ test("later raid hotfixes retain the December 10 notes and mark changed Anara ti
     for (const name of ["Anara Chillwind", "Well of Sorrow", "hyjal-summit"]) {
       assert.ok(notes[name][lang]);
       assert.ok(latestChanges[name].note[lang]);
-      assert.ok(latestChanges[name].date[lang].includes(name === "Anara Chillwind" ? "11" : "14"));
+      assert.ok(latestChanges[name].date[lang].includes("16"));
     }
-    assert.match(anaraTiming[lang], lang === "en" ? /five players/ : /пять игроков/);
+    assert.match(latestChanges.Amethrax.note[lang], /15/);
+    assert.match(latestChanges["Nythus the Dreambound"].note[lang], /25/);
+    assert.match(anaraTiming[lang], lang === "en" ? /three players/ : /трёх игроков/);
   }
 });

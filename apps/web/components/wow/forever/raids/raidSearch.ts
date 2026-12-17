@@ -13,7 +13,7 @@ export type RaidSearchFields = {
 // Alternative encounter names in the sources linked in encounterSources.md.
 const aliases: Readonly<Record<number, string>> = {
   3491: "Deepscar Matriarch",
-  3490: "Sonya Darkhollow",
+  3490: "Sonya Darkhollow Umbrinoth Умбринот",
   3337: "Bandalar, Summit Guardian",
   3342: "Elder Minderei",
   3348: "Nythus the Dreadbound",

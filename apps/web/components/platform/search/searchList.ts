@@ -10,6 +10,7 @@ export type SearchRow = {
   href: string;
   name: string;
   typeLabel: string;
+  creatureId?: string;
   iconUrl?: string;
   /** Sprite symbol of the record type, shown while the catalog icon is missing. */
   iconSymbol?: string;
@@ -42,4 +43,16 @@ const CURSOR = /^[A-Za-z0-9_=-]{1,128}$/;
 /** A catalog cursor from the address bar, or nothing when it is not one. */
 export function searchCursor(value: string | string[] | null | undefined) {
   return typeof value === "string" && CURSOR.test(value) ? value : "";
+}
+
+/** Count after pagination so a newly loaded namesake also disambiguates earlier rows. */
+export function creatureNamesakes(rows: SearchRow[]) {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const row of rows) {
+    if (!row.creatureId) continue;
+    if (seen.has(row.name)) repeated.add(row.name);
+    seen.add(row.name);
+  }
+  return repeated;
 }

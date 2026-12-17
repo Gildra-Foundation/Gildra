@@ -166,3 +166,5 @@ to different adds. The approximate first arrival is not a spell timer.
 (1297517), guard Blast Nova (1298428), Bellowing Roar and Lava Eruption
 (1297431). [Onyxia kill observations](https://zephras.com/forever/enUS/npc/10184/)
 identify Roar as 22686. No event ID for flight, landing or whelp arrival.
+
+December 17, 2026 — optional Umbrinoth after Sonya. [POLAR kill footage](https://www.youtube.com/watch?v=pJ5U-Vzq1nY), [kill coverage](https://www.warcrafttavern.com/forever/news/polar-claims-world-first-barrow-deeps-in-wow-forever/), [unlock method](https://wow.gg/guides/wow-forever-barrow-deeps-final-bosses). The eight main encounters retain their numbering. No inferred loot or map coordinates.

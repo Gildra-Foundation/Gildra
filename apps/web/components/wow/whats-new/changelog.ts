@@ -4,9 +4,17 @@
  * Newest first. Each change: kind + text in both languages.
  */
 export type ChangeKind = "new" | "better" | "fixed";
-export type Release = { date: string; changes: Array<{ kind: ChangeKind; en: string; ru: string }> };
+export type Release = { date: string; changes: Array<{ kind: ChangeKind; en: string; ru: string; href?: string }> };
 
 export const changelog: Release[] = [
+  {
+    date: "2026-12-17",
+    changes: [
+      { kind: "new", href: "/wow/forever/raids", en: "Plan your first Forever raid with entrance maps, role assignments and boss loot.", ru: "В рейдах Forever появились карты входов, задачи по ролям и добыча с боссов." },
+      { kind: "better", href: "/wow/forever/dungeons", en: "Pick a pull on a Forever dungeon map to see enemy abilities and open 3D models.", ru: "Выберите пул на карте подземелья Forever, чтобы посмотреть умения и 3D-модели противников." },
+      { kind: "better", href: "/wow/mythic-plus", en: "Explore the routes and inspect enemies in 3D in all eight Mythic+ guides.", ru: "Во всех восьми гайдах Mythic+ можно изучить маршрут и рассмотреть противников в 3D." },
+    ],
+  },
   {
     date: "2026-11-05",
     changes: [

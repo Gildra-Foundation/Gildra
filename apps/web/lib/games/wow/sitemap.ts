@@ -1,7 +1,7 @@
 import { foreverTalents } from "@/lib/forever/talents/data";
 import { professions as foreverProfessions } from "@/lib/forever/guides/professions";
 import { foreverClasses } from "@/lib/data/wow/foreverClasses";
-import { newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
+import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
 import { routeSections, type SectionId } from "@/lib/routes/registry";
 import { dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { midnightClasses, midnightLairEncounters, midnightSpecializations } from "@/lib/data/wow";
@@ -37,6 +37,7 @@ export const staticPaths = ({ catalogPublic = false }: { catalogPublic?: boolean
   ...foreverTalents.classes.map(({ slug }) => `/wow/forever/talent-calc/${slug}`),
   ...foreverProfessions.map(({ slug }) => `/wow/forever/professions/${slug}`),
   ...foreverClasses.map(({ slug }) => `/wow/forever/classes/${slug}`),
+  ...foreverRaids.map(({ id }) => `/wow/forever/raids/${id}`),
   ...[...newDungeons, ...returningDungeonDetails].map(({ slug }) => `/wow/forever/dungeons/${slug}`),
   "/wow/mists", "/wow/mists/talents",
   ...mistsClasses.classes.map(({ slug }) => `/wow/mists/talents/${slug}`),

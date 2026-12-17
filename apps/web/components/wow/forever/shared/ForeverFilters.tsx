@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type ComponentProps, type ReactNode } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { AtlasField, AtlasInput, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { MaterialButton } from "@/components/wow/shared/materialAtlas";
 import type { Lang } from "@/lib/i18n-paths";
 import { FOREVER_KIT } from "../foreverKit";
@@ -22,6 +23,7 @@ type FormProps = Common & {
   action: string;
   /** Label of the action button (default «Search» with a search field, «Apply» without). */
   submit?: string;
+  compactSubmit?: boolean;
   /** Address without the filters; shown as «Reset» only while a filter is applied. */
   reset?: string;
   /** Values the form keeps as they are (the open tab, a relation). */
@@ -55,12 +57,15 @@ export function ForeverFilters(props: FormProps | LiveProps) {
       {props.onReset ? <button type="button" className={styles.filterReset} onClick={props.onReset}>{t.reset}</button> : null}
     </div>;
   }
+  const submitLabel = props.submit ?? (search ? t.search : t.apply);
   return <form {...marks} method="get" action={props.action} role="search">
     {Object.entries(props.hidden ?? {}).map(([name, value]) => value ? <input key={name} type="hidden" name={name} value={value} /> : null)}
     {lead}
     {fields}
     <div className={styles.filterAction}>
-      <MaterialButton kit={FOREVER_KIT} type="submit" fit="stack" iconAfter={<ArrowRight aria-hidden="true" />}>{props.submit ?? (search ? t.search : t.apply)}</MaterialButton>
+      {props.compactSubmit
+        ? <AtlasButton type="submit" iconAfter={<ArrowRight aria-hidden />}>{submitLabel}</AtlasButton>
+        : <MaterialButton kit={FOREVER_KIT} type="submit" fit="stack" iconAfter={<ArrowRight aria-hidden />}>{submitLabel}</MaterialButton>}
     </div>
     {props.reset ? <a className={styles.filterReset} href={props.reset}>{t.reset}</a> : null}
   </form>;

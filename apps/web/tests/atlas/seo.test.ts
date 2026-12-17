@@ -259,3 +259,10 @@ describe("seo: 2026-11-12 audit", async () => {
     for (const line of seen) assert.ok(line.length >= 70 && line.length <= 160, `${line.length} ${line}`);
   });
 });
+
+it("every Forever raid guide appears once in static sitemap paths", () => {
+  const paths = staticPaths();
+  for (const id of ["barrow-deeps", "hyjal-summit", "onyxias-lair"]) {
+    assert.equal(paths.filter(path => path === `/wow/forever/raids/${id}`).length, 1);
+  }
+});

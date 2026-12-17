@@ -1,4 +1,5 @@
 "use client";
+import { EntranceLink } from "../EntranceLink";
 import { instanceName } from "../instanceLocalization";
 import { RaidComposition } from "./RaidComposition";
 import { RaidAccess } from "./RaidAccess";
@@ -9,6 +10,8 @@ import { accessCopy } from "./accessCopy";
 import { foreverRaids } from "../instanceData";
 import { playerCount, bossCount } from "../instanceCopy";
 import Link from "next/link";
+import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { useSwapMotion } from "@gildra/atlas-ui/swapMotion";
 import { useState } from "react";
 import { instanceArt } from "../instanceArt";
 import { ChevronDown, Columns2, LockKeyhole, Map, Route, ShieldCheck, Skull } from "lucide-react";
@@ -28,11 +31,12 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
   const [tool, setTool] = useState<"overview" | "compare" | null>(null);
   const params = useGuideQuery();
   const index = Math.max(0, guides.findIndex(g => g.id === params.get("raid")));
+  const preparation = useSwapMotion<HTMLDivElement>(index);
   const select = (i: number) => updateGuide({ raid: guides[i].id });
   const regions = [...new Set(guides.map(g => approach[g.id].map))];
   function visit(i: number) {
     select(i);
-    document.getElementById("raid-selection")?.scrollIntoView({ block: "center" });
+    document.getElementById("raid-selection")?.scrollIntoView({ block: "center", behavior: lessMotion() ? "instant" : "smooth" });
   }
   const a = accessCopy[lang];
   const { id, encounters } = guides[index];
@@ -51,8 +55,8 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
         </AtlasButton>
       )}
     </div>
-    <div id="raid-overview" hidden={tool !== "overview"} className={s.compare}>
-      <div>{regions.map(map => {
+    <div id="raid-overview" inert={tool !== "overview"} className={s.compare}>
+      <div><div className={s.comparisonGrid}>{regions.map(map => {
         const markers = guides.map((guide, i) => ({ ...guide, ...approach[guide.id], i })).filter(g => g.map === map);
         return <figure className={s.region} key={map}>
           <figcaption>{instanceName(markers[0].zone, lang)}</figcaption>
@@ -62,15 +66,18 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
             {markers.map(({ id, title, gate, i }) => <button key={id} type="button" aria-label={title} aria-pressed={i === index}
               style={{ left: gate[0] + "%", top: gate[1] + "%" }} onClick={() => visit(i)}>{i + 1}</button>)}
           </div>
-          {markers.map(({ id, title, i }) => <AtlasButton size="sm" key={id} aria-pressed={i === index} onClick={() => visit(i)}>
-            {i + 1} · {title}
-          </AtlasButton>)}
+          {markers.map(({ id, title, i }) => <span key={id} className={s.gateLinks}>
+            <AtlasButton size="sm" aria-pressed={i === index} onClick={() => visit(i)}>
+              {i + 1} · {title}
+            </AtlasButton>
+            <EntranceLink slug={id} lang={lang} />
+          </span>)}
           {markers[0].id !== "onyxias-lair" && <small>{raidCopy[lang].approximate}</small>}
         </figure>;
-      })}</div>
+      })}</div></div>
     </div>
-    <div id="raid-compare" hidden={tool !== "compare"} className={s.compare}>
-      <div>{guides.map((guide, i) => {
+    <div id="raid-compare" inert={tool !== "compare"} className={s.compare}>
+      <div><div className={s.comparisonGrid}>{guides.map((guide, i) => {
         const raid = foreverRaids.find(row => row.id === guide.id)!;
         return <section key={guide.id}>
           <h3>{guide.title}</h3>
@@ -79,7 +86,7 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
           <p>{a[guide.id].gate}</p>
           <AtlasButton size="sm" onClick={() => visit(i)}>{a.selected}</AtlasButton>
         </section>;
-      })}</div>
+      })}</div></div>
     </div>
     <div id="raid-selection" role="group" aria-label={c.choose} className={s.destinations}>
       {guides.map((guide, i) => {
@@ -90,9 +97,9 @@ export function RaidPreparation({ guides, lang }: { guides: Guide[]; lang: Lang 
         </AtlasButton>;
       })}
     </div>
-    <div key={id} className={s.prepare}>
-      <RaidMap slug={id} lang={lang} />
-      <div>
+    <div ref={preparation} className={s.prepare}>
+      <RaidMap key={id} slug={id} lang={lang} />
+      <div key={"guide-" + id}>
         <h3><Route aria-hidden />{raidCopy[lang].entrance}</h3>
         <p>{where}</p>
         <h3><ShieldCheck aria-hidden />{raidCopy[lang].prepare}</h3>

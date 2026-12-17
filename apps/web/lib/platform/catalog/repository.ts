@@ -225,6 +225,7 @@ async function searchOneGame(gameId: CatalogGameId, kind: SearchKind, query: str
         meta: ["World of Warcraft"],
         attributes: {
           ...(item.quality !== undefined ? { Quality: item.quality } : {}), ...(item.itemLevel ? { "Item Level": item.itemLevel } : {}),
+          ...(item.type === "creature" ? { "Creature ID": String(item.externalId) } : {}),
           // The facts the summary carries (slot, required level, spell school, cast time), under the catalog's own keys like the item rows above.
           ...Object.fromEntries((item.highlights ?? []).map((highlight) => [highlight.key, highlight.value])),
         },

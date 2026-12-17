@@ -246,6 +246,7 @@ export class WorldMapEngine {
   get view() { return this.camera; }
   get size() { return { width: this.width, height: this.height }; }
   get focus() { return this.maps.get(this.focusId) ?? null; }
+  get viewInsets(): Readonly<Insets> { return this.options.insets; }
 
   setOptions(next: Partial<EngineOptions>) {
     const home = this.stillHome();
@@ -270,6 +271,10 @@ export class WorldMapEngine {
 
   /** The panels or the window changed size while a map was shown whole: show it whole again. */
   private refitHome(id: number) {
+    if (this.home?.id === id && this.home.point) {
+      this.jumpToPoint(id, ...this.home.point);
+      return;
+    }
     const camera = this.fitMap(id);
     if (!camera) return;
     this.camera = this.limit(camera, undefined, null);
@@ -516,12 +521,24 @@ export class WorldMapEngine {
    * The last "show this map whole" view: the camera is still there (the reader
    * did not move since), even if the panels around changed size afterwards.
    */
-  private home: { id: number; camera: Camera } | null = null;
+  private home: { id: number; camera: Camera; point?: [number, number, number] } | null = null;
   atHome(id: number) {
     const h = this.home;
     if (!h || h.id !== id) return false;
     const c = this.camera;
     return Math.abs(c.scale / h.camera.scale - 1) < 0.01 && Math.abs(c.x - h.camera.x) * c.scale < 2 && Math.abs(c.y - h.camera.y) * c.scale < 2;
+  }
+
+  /** Keep the intended zone in front of overlapping neighbours until the reader moves. */
+  jumpToPoint(id: number, x: number, y: number, zoom = 1.65) {
+    const map = this.maps.get(id);
+    if (!map) return;
+    const [ax, ay] = this.mapPoint(map, x, y);
+    const scale = this.fit(this.shown.get(id) ?? map.frame).scale * zoom;
+    const { top, right, bottom, left } = this.options.insets;
+    this.boundsId = id;
+    this.jumpTo({ x: ax - (left - right) / 2 / scale, y: ay - (top - bottom) / 2 / scale, scale });
+    this.home = { id, camera: this.camera, point: [x, y, zoom] };
   }
 
   /** Centre a point of a map with the map shown at least whole. */

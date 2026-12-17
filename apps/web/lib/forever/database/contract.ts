@@ -18,7 +18,7 @@ export interface ForeverRelation { type: ForeverType; id: number; kind: string; 
 export interface ForeverRecord {
   localIcon?: string;
   edition: typeof FOREVER_EDITION; build: string; type: ForeverType; id: number;
-  name: { en: string; ru?: string }; icon?: number;
+  name: { en: string; ru?: string; editorial?: boolean }; icon?: number;
   level?: number; requiredLevel?: number; quality?: number; category?: string; categories?: string[];
   description?: { en: string; ru?: string };
   attributes?: { name: { en: string; ru?: string }; value: number }[];

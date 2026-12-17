@@ -109,6 +109,7 @@ export function RaidJournal({ slug, lang, items }: { slug: RaidId; lang: Lang; i
                 <>
                   {slug === "barrow-deeps" && <p><strong>{accessCopy[lang].gated}</strong> · {accessCopy[lang].locked}</p>}
                   <p>{c.unknown}</p>
+                  <RaidChanges subject={boss} lang={lang} />
                   <RaidPreview boss={boss} lang={lang} name={ru ? name : boss} />
                 </>}
               {items.some(row => row.boss === boss) && <AtlasButton size="sm" onClick={() => {
