@@ -24,7 +24,7 @@ import styles from "./library.module.css";
 
 const base = (lang: ForeverLocale) => p(lang, "/wow/forever/library");
 const typeUrl = (lang: ForeverLocale, type: ForeverType) => `${base(lang)}?type=${type}`;
-const shownName = (record: Pick<ForeverSummary, "name">, lang: ForeverLocale) => record.name[lang] || record.name.en;
+const shownName = (record: Pick<ForeverSummary, "name">, lang: ForeverLocale) => record.name[lang] || (lang === "ru" ? record.name.en + " · EN" : record.name.en);
 const qualityColour = (quality?: number) => (quality !== undefined ? itemQualityColors[quality as keyof typeof itemQualityColors] : undefined);
 /** The highest level a level filter of the type can ask for. */
 const LEVEL_CAP: Record<ForeverType, number> = { item: 100, spell: 100, npc: 63, quest: 60, recipe: 60 };
