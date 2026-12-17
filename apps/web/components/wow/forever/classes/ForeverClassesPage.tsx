@@ -1,3 +1,4 @@
+import hall from "../shared/forever.module.css";
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -33,7 +34,7 @@ const tools = [
 /** /wow/forever/classes: every class on a plaque of its own — its trees with their roles, the ways to its page, talents and changes. */
 export function ForeverClassesPage({ lang }: { lang: Lang }) {
   const t = classesCopy[lang];
-  return <ForeverFrame lang={lang} page="classes">
+  return <ForeverFrame lang={lang} className={hall.catalog} page="classes">
     <ForeverHero lang={lang} trail={[{ label: t.classes }]} title={t.classes} lede={t.classLede}
       actions={<ClassRoleFilter target="forever-roster" label={t.roleFilter} labels={t.filters} />} />
     <AtlasSection id="classes">
@@ -41,14 +42,15 @@ export function ForeverClassesPage({ lang }: { lang: Lang }) {
         <ul className={styles.roster} id="forever-roster" data-role-filter="all" data-forever-cascade="">
           {foreverClasses.map(c => {
             const page = p(lang, `/wow/forever/classes/${c.slug}`);
+            const trees = treesOf(c.slug, lang);
             return <ForeverPanel as="li" key={c.slug} className={styles.classCard} style={classTone(c)} aria-labelledby={`${c.slug}-name`}>
-              <Link className={styles.classHead} href={page} prefetch={false}>
+              <Link className={styles.classHead} style={{ "--class-art": `url("${trees[0].art}")` } as CSSProperties} href={page} prefetch={false}>
                 <ForeverIcon src={classIcon(c.icon)!} size={56} />
                 <h2 id={`${c.slug}-name`} className={styles.className}>{c.name[lang]}</h2>
                 <ArrowRight className={styles.classArrow} aria-hidden="true" />
               </Link>
               <ul className={styles.treeRows} aria-label={t.treesOf(c.name[lang])}>
-                {treesOf(c.slug, lang).map(tree => <li key={tree.id} data-roles={tree.roles.join(' ')}>
+                {trees.map(tree => <li key={tree.id} data-roles={tree.roles.join(' ')}>
                   <Link className={styles.treeRow} href={tree.href} prefetch={false}>
                     <Image src={tree.icon} alt="" width={36} height={36} unoptimized />
                     <strong>{tree.name}</strong>

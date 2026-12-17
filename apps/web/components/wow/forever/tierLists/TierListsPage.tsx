@@ -1,3 +1,4 @@
+import hall from "../shared/forever.module.css";
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ export function TierListsPage({ lang, mode, classSlug }: { lang: Lang; mode?: st
   const selected = classSlug && names[classSlug] ? classSlug : '';
   const entries = board.entries.filter(e => !selected || e.classSlug === selected);
   const base = p(lang, '/wow/forever/tier-lists');
-  return <ForeverFrame lang={lang} page="tierLists">
+  return <ForeverFrame lang={lang} className={hall.catalog} page="tierLists">
     <ForeverHero lang={lang} trail={[{ label: c.crumb }]} title={c.title} lede={c.lede} />
     <AtlasSection id="ranking">
       {/* A tab keeps the chosen class only where the other board ranks it. */}

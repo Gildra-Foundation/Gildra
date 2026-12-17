@@ -1,3 +1,4 @@
+import hall from "../shared/forever.module.css";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -45,7 +46,7 @@ async function LibraryLanding({ lang }: { lang: ForeverLocale }) {
   const t = libraryCopy[lang];
   const count = new Intl.NumberFormat(libraryCardCopy[lang].numberLocale);
   const totals = await foreverTotals();
-  return <ForeverFrame lang={lang} page="library">
+  return <ForeverFrame lang={lang} className={hall.catalog} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb }]} title={t.title} actions={
       <ForeverPanel as="section" className={styles.searchPanel} aria-label={t.title}>
         <ForeverFilters compactSubmit lang={lang} action={base(lang)} search={<ForeverSearch name="q" label={t.search} placeholder={t.hints.all} />} />
