@@ -66,3 +66,11 @@ describes a different effect, use site translations of the pinned name.
 Keep literal identifiers such as NG-5 intact. This is name coverage only.
 A translated name is not evidence that a spell description, bonus or stat has
 changed. The supplement has no authority over gameplay data.
+
+The frozen goals.json.gz adds missing quest objectives only after name resolution.
+Match both quest ID and exact EN title against Forever tooltips (same endpoint
+and locales as above). For hand-ins use the requirements, including quantities,
+instead of the completion greeting. For dialogue steps check the existing NPC
+relations and QuestieDB Forever, including 5658 and 5672. For 78307 both locales
+only say “Log”. The [Forever XP record](https://forever-xp.com/quests/78307/)
+identifies the Dead Drop. The guide gives that location and states the limitation.
