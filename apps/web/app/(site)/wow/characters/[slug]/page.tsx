@@ -9,7 +9,7 @@ import { BattleNetCharacterDataError, characterSlug, getBattleNetCharacterDetail
 import { BattleNetProfileError, getBattleNetCharacters, isBattleNetRegion } from "@/lib/wow/battleNetCharacters";
 import { toCharacterAuditSnapshot } from "@/lib/wow/battleNetAuditSnapshot";
 import { getMidnightTalentData } from "@/lib/talentCalculatorData";
-import { getRotationPreset } from "@/lib/platform/rotation/repository";
+import { getCharacterRotationPreset } from "@/lib/platform/rotation/repository";
 import { characterProfileFingerprint } from "@/lib/wow/characterProfileFingerprint";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export default async function CharacterPage({ params }: PageProps) {
   const snapshot = toCharacterAuditSnapshot(details, "en");
   const [talentData, rotationPreset] = await Promise.all([
     getMidnightTalentData(snapshot.specialization.slug, snapshot.activeHeroTalentTreeId, "en").catch(() => null),
-    getRotationPreset(snapshot.specialization.slug, "en").catch(() => null),
+    getCharacterRotationPreset(snapshot.specialization.slug, "en").catch(() => null),
   ]);
   return <CharacterProfileFrame locale="en"><CharacterAuditPage upgradesEnabled={runtimeFlags().characterUpgrades} initialSnapshot={snapshot} initialFingerprint={characterProfileFingerprint(snapshot)} localePrefix="" dataMode="battle-net" talentData={talentData} rotationPreset={rotationPreset} /></CharacterProfileFrame>;
 }

@@ -53,7 +53,7 @@ type RefreshState = { status: "idle" | "success" | "error"; code?: string; messa
  * class and specialization, level, race and realm, item level and Mythic+ rating, refresh), the equipment, then
  * the character's tools in tabs. Tools mount the first time their tab opens.
  */
-export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFingerprint, localePrefix, talentData = null, rotationPreset = null }: { upgradesEnabled: boolean; initialSnapshot: CharacterAuditSnapshot; initialFingerprint?: string; localePrefix: "" | "/ru"; dataMode: "battle-net"; talentData?: TalentCalculatorData | null; rotationPreset?: RotationPreset | null }) {
+export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFingerprint, localePrefix, talentData = null, rotationPreset = null }: { upgradesEnabled: boolean; initialSnapshot: CharacterAuditSnapshot; initialFingerprint?: string; localePrefix: "" | "/ru"; dataMode: "battle-net"; talentData?: TalentCalculatorData | null; rotationPreset?: Pick<RotationPreset, "patch" | "abilities"> | null }) {
   const lang: Lang = localePrefix === "/ru" ? "ru" : "en";
   const locale = lang === "ru" ? "ru-RU" : "en-US";
   const copy = characterPageCopy(lang);
