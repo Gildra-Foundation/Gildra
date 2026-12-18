@@ -3,7 +3,7 @@ import { usePanelArt } from "../shared/usePanelArt";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import r from "../shared/dungeons/run.module.css";
-import { useDeferredValue, useState, type ReactNode } from "react";
+import { startTransition, useState, type ReactNode } from "react";
 import { AtlasGrid } from "@gildra/atlas-ui/AtlasGrid";
 import gates from "@/lib/data/wow/mythicEntrances";
 import { useRun, useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
@@ -34,6 +34,25 @@ export function CardProgress({ entry, locale }: { entry: Entry; locale: Language
     </>
   );
 }
+// Keep the controlled text edit independent from map and card updates.
+function SeasonSearch({ locale, onTerm }: { locale: Language; onTerm: (term: string) => void }) {
+  const [text, setText] = useState("");
+  const t = translate(locale);
+  return (
+    <input
+      type="search"
+      aria-label={t("Search dungeons", "Поиск подземелий")}
+      placeholder={t("Dungeon or zone", "Подземелье или зона")}
+      value={text}
+      onChange={event => {
+        const value = event.target.value;
+        setText(value);
+        startTransition(() => onTerm(value.trim().toLowerCase()));
+      }}
+    />
+  );
+}
+
 export function SeasonCatalog({
   entries,
   children,
@@ -43,7 +62,7 @@ export function SeasonCatalog({
   children: ReactNode[];
   locale: Language;
 }) {
-  const [query, search] = useState(""),
+  const [term, search] = useState(""),
     [mode, filter] = useState(""),
     [area, choose] = useState("");
   const t = translate(locale),
@@ -55,7 +74,6 @@ export function SeasonCatalog({
     remaining.filter((x) => x.run?.started).sort((a, b) => (b.run.started ?? 0) - (a.run.started ?? 0))[0] ??
     remaining.find((x) => stars.includes(x.slug)) ??
     remaining[0];
-  const term = useDeferredValue(query.trim().toLowerCase());
   const shown = rows.filter(
     (x) =>
       (!area || area === x.gate.region.en) &&
@@ -84,13 +102,7 @@ export function SeasonCatalog({
     <>
       <div className={s.section}>
         <div className={s.bar}>
-          <input
-            type="search"
-            aria-label={t("Search dungeons", "Поиск подземелий")}
-            placeholder={t("Dungeon or zone", "Подземелье или зона")}
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
+          <SeasonSearch locale={locale} onTerm={search} />
           <select aria-label={t("Region", "Регион")} value={area} onChange={(e) => choose(e.target.value)}>
             <option value="">{t("All regions", "Все регионы")}</option>
             {Array.from(new Map(rows.map((x) => [x.gate.region.en, x.gate.region[locale]])), ([id, v]) => (
