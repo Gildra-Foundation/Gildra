@@ -27,7 +27,7 @@ jobs:
           cache: npm
       - name: Test and save the common probe
         run: |
-          node --test apps/web/scripts/dev-perf-report.test.mjs
+          node --test --test-concurrency=1 apps/web/scripts/dev-perf-{report,guard}.test.mjs
           cp apps/web/scripts/dev-perf-* "$RUNNER_TEMP/"
       - name: Measure new Dev revision
         run: bash "$RUNNER_TEMP/dev-perf-build.sh" after
@@ -45,6 +45,11 @@ jobs:
       - name: Check budgets and publish comparison
         working-directory: ${{ runner.temp }}
         run: node dev-perf-report.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Check repeated LCP, INP and first character cards
+        if: always() && !cancelled()
+        working-directory: ${{ runner.temp }}
+        run: node dev-perf-guard.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
       - name: Render interactive Dev comparison
         if: always() && !cancelled()
