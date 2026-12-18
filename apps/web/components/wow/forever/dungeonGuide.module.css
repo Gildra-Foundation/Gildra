@@ -258,3 +258,14 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   align-self: flex-end;
   margin-block-end: auto;
 }
+
+/* The Scholomance guide has several screens of route and loot content.
+   Keep the real sections in the document for anchors, search and keyboard use. */
+@media screen and (max-width: 640px) {
+  .scholomance :global(:is(#map, #loot, #next)) {
+    content-visibility: auto;
+  }
+  .scholomance :global(#map) { contain-intrinsic-block-size: auto 2458px; }
+  .scholomance :global(#loot) { contain-intrinsic-block-size: auto 2235px; }
+  .scholomance :global(#next) { contain-intrinsic-block-size: auto 688px; }
+}

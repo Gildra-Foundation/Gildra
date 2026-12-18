@@ -68,7 +68,7 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
   });
   const option = routeChoices[slug];
   const target = bosses.findIndex(b => b.name === option?.boss);
-  return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
+  return <ForeverFrame lang={lang} page="dungeons" className={slug === "scholomance" ? styles.scholomance : undefined} dungeon={slug} art={painting?.src} artPosition={painting?.position}>
     <Roster value={Object.fromEntries([...new Set([
       ...bosses.map(b => b.name), ...(guide.trash ?? []).map(e => e.name),
       ...route.stops.flatMap(s => s.units.map(u => u.name)),
