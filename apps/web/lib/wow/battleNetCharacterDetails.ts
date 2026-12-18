@@ -98,15 +98,16 @@ export { characterSlug } from "./characterSlug.ts";
 async function api<T>(url: string, token: string, signal?: AbortSignal): Promise<T | null> {
   signal?.throwIfAborted();
   try {
-    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : undefined });
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000) });
     return response.ok ? await response.json() as T : null;
   } catch { signal?.throwIfAborted(); return null; }
 }
 
 async function requiredApi<T>(url: string, token: string, endpoint: string): Promise<T> {
+  const deadline = AbortSignal.timeout(15_000);
   let response: Response;
   try {
-    response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: deadline });
   } catch {
     throw new BattleNetCharacterDataError("unavailable", 503, endpoint);
   }
@@ -116,6 +117,7 @@ async function requiredApi<T>(url: string, token: string, endpoint: string): Pro
   try {
     return await response.json() as T;
   } catch {
+    if (deadline.aborted) throw new BattleNetCharacterDataError("unavailable", 503, endpoint);
     throw new BattleNetCharacterDataError("incomplete", 422, endpoint);
   }
 }
