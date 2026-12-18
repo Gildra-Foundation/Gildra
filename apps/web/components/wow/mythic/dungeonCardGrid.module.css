@@ -166,6 +166,14 @@
   .body::before { border-width: var(--mythic-panel-width-mobile); }
   .facts { gap: var(--atlas-space-2) var(--atlas-space-3); }
 }
+/* Reserve a typical phone card until its first layout, then reuse its measured height. */
+@media screen and (max-width: 640px) {
+  .hubGrid .hubCard {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 656px;
+    overflow-clip-margin: 32px;
+  }
+}
 @media (max-width: 360px) { .body { padding-inline: 20px; } }
 @media (prefers-reduced-motion: reduce) {
   .sceneImage, .hubCard .openRoute:global(.ui-button), .openRoute::after { animation: none !important; transition: none !important; transform: none !important; }
