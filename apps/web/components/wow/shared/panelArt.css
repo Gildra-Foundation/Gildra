@@ -1,0 +1,8 @@
+/* Without scripting, keep the server-rendered artwork. Override only the
+   inline image URLs, leaving the border widths and fallback fills intact. */
+@media screen and (scripting: enabled) {
+  [data-defer-panel]:not([data-panel-ready]) {
+    --mythic-panel-image: none !important;
+    --raid-panel-image: none !important;
+  }
+}

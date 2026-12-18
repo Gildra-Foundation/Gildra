@@ -1,4 +1,5 @@
 "use client";
+import { usePanelArt } from "../shared/usePanelArt";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import r from "../shared/dungeons/run.module.css";
@@ -77,6 +78,7 @@ export function SeasonCatalog({
               ? x.run?.started && !x.run.finished
               : !x.run?.started)),
   );
+  usePanelArt("season", shown.map((row) => row.slug).join(","));
   return (
     <>
       <div className={s.section}>
