@@ -62,6 +62,10 @@ const ROSTER_TTL_MS = 60_000;
 const ROSTER_CACHE_LIMIT = 500;
 const rosterCache = new Map<string, { expires: number; characters: BattleNetCharacter[] }>();
 
+// Only requests without a caller-owned signal share a lookup. Cancelling one
+// page must never cause another page to lose its account data.
+const pendingRosters = new Map<string, Promise<BattleNetCharacter[]>>();
+
 function rosterKey(accessToken: string, locale: string, onlyRegion?: BattleNetRegion) {
   return `${createHash("sha256").update(accessToken).digest("base64url")}:${locale}:${onlyRegion ?? "*"}`;
 }
@@ -73,7 +77,19 @@ export async function getBattleNetCharacters(accessToken: string, locale: "en" |
   const key = rosterKey(accessToken, locale, onlyRegion);
   const cached = rosterCache.get(key);
   if (cached && cached.expires > Date.now()) return [...cached.characters];
-  const characters = await fetchBattleNetCharacters(accessToken, locale, onlyRegion, signal);
+  if (!signal) {
+    const pending = pendingRosters.get(key);
+    if (pending) return [...await pending];
+  }
+  const lookup = fetchBattleNetCharacters(accessToken, locale, onlyRegion, signal);
+  const share = !signal && pendingRosters.size < ROSTER_CACHE_LIMIT;
+  if (share) pendingRosters.set(key, lookup);
+  let characters: BattleNetCharacter[];
+  try {
+    characters = await lookup;
+  } finally {
+    if (share) pendingRosters.delete(key);
+  }
   if (rosterCache.size >= ROSTER_CACHE_LIMIT) {
     const now = Date.now();
     for (const [entry, value] of rosterCache) if (value.expires <= now) rosterCache.delete(entry);
@@ -97,7 +113,7 @@ async function fetchBattleNetCharacters(accessToken: string, locale: "en" | "ru"
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${accessToken}` },
         cache: "no-store",
-        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : undefined,
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
       });
       if (!response.ok) return { region, status: response.status, profile: null };
       return { region, status: response.status, profile: await response.json() as ProfileResponse };
