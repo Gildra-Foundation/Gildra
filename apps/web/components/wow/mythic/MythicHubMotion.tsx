@@ -1,4 +1,5 @@
 "use client";
+import { usePanelArt } from "../shared/usePanelArt";
 
 import { useEffect } from "react";
 import { lessMotion, routeTurnActive, subscribeSiteMotion } from "@gildra/atlas-ui/motionPreference";
@@ -15,6 +16,7 @@ function milliseconds(value: string, fallback: number) {
 /** One quiet arrival over readable server content. The route frame and each
  * card's hover transform remain independent; scrolling never renders React. */
 export function MythicHubMotion() {
+  usePanelArt("mythic");
   useEffect(() => {
     const root = document.querySelector<HTMLElement>("[data-mythic-hub]");
     if (!root) return;

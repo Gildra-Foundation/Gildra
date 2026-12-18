@@ -40,6 +40,7 @@ export function RaidHubCards({ locale, section }: { locale: RaidHubLocale; secti
           "--raid-scene-offset": raid.slug === "march-on-queldanas" ? ".35%" : "0%",
         } as CSSProperties}
         data-hub-raid-card={raid.slug}
+        data-defer-panel={featured ? undefined : "raid"}
         data-raid-card-theme={theme.atmosphere}
         data-testid={raid.slug === "sporefall" ? "sporefall-identity-card" : undefined}
       >

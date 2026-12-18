@@ -129,7 +129,7 @@ function RoleSection({ role, view, copy, locale, boards }: Ctx & { role: MetaRol
   const fold = role === "dps" && cards.length > 9;
   return (
     <AtlasSection id={role} className={styles.section} title={copy.roles[role]}>
-      <div className={styles.rolePlaque} style={kitStyle(roleKits[role])}>
+      <div data-defer-panel={role === "tank" ? undefined : "mythic"} className={styles.rolePlaque} style={kitStyle(roleKits[role])}>
         <div className={styles.roleLegend}><Icon aria-hidden="true" /><span>{copy.presence}</span><span>{copy.change}</span><span>{copy.trend}</span></div>
         <ol className={styles.specGrid}>{fold ? cards.slice(0, 6) : cards}</ol>
         {fold ? <details className={styles.moreSpecs}><summary>{copy.moreSpecs}</summary><ol start={7} className={styles.specGrid}>{cards.slice(6)}</ol></details> : null}
