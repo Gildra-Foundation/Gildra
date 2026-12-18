@@ -26,13 +26,14 @@ const CharacterUpgrades = dynamic(() => import("./CharacterUpgrades").then((modu
 const CharacterLogAnalysis = dynamic(() => import("./CharacterLogAnalysis").then((module) => module.CharacterLogAnalysis));
 const CharacterHistory = dynamic(() => import("./CharacterHistory").then((module) => module.CharacterHistory));
 
-/** The modules of the tools above: warmed in idle time, a tab opens without waiting for the network. */
-const preloadTools = (upgradesEnabled: boolean) => Promise.all([
-  import("./CharacterTalentSimulator"),
-  upgradesEnabled && import("./CharacterUpgrades"),
-  import("./CharacterLogAnalysis"),
-  import("./CharacterHistory"),
-]).catch(() => undefined);
+// A tab can be opened by a hash, keyboard, mouse or touch. Only warm the
+// requested tool; the visible talent panel is already mounted by default.
+function warmTool(target: EventTarget | null) {
+  const id = target instanceof Element ? target.closest<HTMLElement>('[role="tab"]')?.dataset.tab : undefined;
+  if (id === "upgrades") void import("./CharacterUpgrades").catch(() => undefined);
+  if (id === "logs") void import("./CharacterLogAnalysis").catch(() => undefined);
+  if (id === "history") void import("./CharacterHistory").catch(() => undefined);
+}
 
 const tabIds = ["talents", "upgrades", "logs", "history"] as const;
 type TabId = typeof tabIds[number];
@@ -252,16 +253,7 @@ function CharacterTools({ upgradesEnabled, label, labels, panels }: { upgradesEn
     return () => window.removeEventListener("hashchange", fromHash);
   }, [openTab, visibleTabs]);
 
-  useEffect(() => {
-    const warm = () => void preloadTools(upgradesEnabled);
-    const idle = typeof window.requestIdleCallback === "function";
-    const handle = idle ? window.requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 2500);
-    return () => {
-      if (idle) window.cancelIdleCallback(handle as number);
-      else clearTimeout(handle);
-      releaseHold.current?.();
-    };
-  }, [upgradesEnabled]);
+  useEffect(() => () => releaseHold.current?.(), []);
 
   const selectTab = (id: string) => {
     if (!(visibleTabs as readonly string[]).includes(id)) return;
@@ -270,7 +262,7 @@ function CharacterTools({ upgradesEnabled, label, labels, panels }: { upgradesEn
   };
 
   return (
-    <section ref={sectionRef} id="character-tools" className={styles.tools} aria-label={label} onPointerEnter={() => void preloadTools(upgradesEnabled)} onFocus={() => void preloadTools(upgradesEnabled)}>
+    <section ref={sectionRef} id="character-tools" className={styles.tools} aria-label={label} onPointerOver={event => warmTool(event.target)} onFocus={event => warmTool(event.target)}>
       <AtlasTabs
         label={label}
         value={tab}
