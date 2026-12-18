@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, HeartPulse, Shield, Swords } from "lucide-react";
 import {
@@ -27,6 +28,23 @@ const roleKits: Record<MetaRole, DungeonSlug> = { tank: "den-of-nalorakk", heale
 const roleIcons = { tank: Shield, healer: HeartPulse, dps: Swords } satisfies Record<MetaRole, unknown>;
 const kitStyle = (slug: DungeonSlug) => ({ ...mythicHubControlLayout(slug), "--meta-kit-accent": dungeonArtDirections[slug].accent } as CSSProperties);
 const number = (value: number, locale: Locale, digits = 0) => value.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+
+type TopHeroes = Record<string, SpecBoard["heroes"][number]>;
+
+// The weekly page only needs the first hero per spec. Share the public
+// summary across languages without caching the page or individual players.
+const topHeroes = unstable_cache(async (slugs: string[]): Promise<TopHeroes> => {
+  const wanted = new Set(slugs);
+  const boards = await loadSpecBoards(talentSpecThemes.filter(theme => wanted.has(theme.slug)));
+  const heroes: TopHeroes = {};
+  for (const [slug, board] of Object.entries(boards)) {
+    if (board.heroes.length) heroes[slug] = board.heroes[0];
+  }
+  return heroes;
+}, ["mythic-meta-top-heroes-v1"], {
+  revalidate: 60,
+  tags: ["mythic-plus-leaderboard", "mythic-plus-meta"],
+});
 
 /** Weekly key presence, grouped by role. Hero choices are a separate leaderboard sample. */
 export async function MythicMetaPage({ locale }: { locale: Locale }) {
@@ -61,7 +79,7 @@ export async function MythicMetaPage({ locale }: { locale: Locale }) {
     ] : []),
   ];
   const themes = metaRoles.flatMap((role) => view.roles[role]).flatMap((spec) => { const theme = themeFor(spec); return theme ? [theme] : []; });
-  const boards = await loadSpecBoards(themes);
+  const heroes = await topHeroes(themes.map(theme => theme.slug).sort());
   const ctx = { view, copy, locale };
 
   return (
@@ -89,19 +107,19 @@ export async function MythicMetaPage({ locale }: { locale: Locale }) {
           ) : null}
         </div>
       </div>
-      {metaRoles.map((role) => <div key={role} data-hub-reveal><RoleSection role={role} boards={boards} {...ctx} /></div>)}
+      {metaRoles.map((role) => <div key={role} data-hub-reveal><RoleSection role={role} heroes={heroes} {...ctx} /></div>)}
     </AtlasFrame>
   );
 }
 
 type Ctx = { view: MythicPlusMetaView; copy: MythicMetaCopy; locale: Locale };
 
-function RoleSection({ role, view, copy, locale, boards }: Ctx & { role: MetaRole; boards: Record<string, SpecBoard> }) {
+function RoleSection({ role, view, copy, locale, heroes }: Ctx & { role: MetaRole; heroes: TopHeroes }) {
   const Icon = roleIcons[role];
   const prefix = locale === "ru" ? "/ru" : "";
   const cards = view.roles[role].map((spec) => {
     const theme = themeFor(spec);
-    const hero = theme ? boards[theme.slug]?.heroes[0] : undefined;
+    const hero = theme ? heroes[theme.slug] : undefined;
     const heroLabel = theme?.heroPaths.find((path) => path.id === hero?.id);
     return (
       <li key={spec.key} className={styles.specCard} data-leader={spec.rank === 1 || undefined} style={{ "--class-color": spec.color } as CSSProperties}>
