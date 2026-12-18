@@ -2,7 +2,7 @@
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { dungeonAccess } from "./dungeonAccess";
 import world from "./dungeonWorld.json";
-import { useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { matchesGear, selectedGear } from "./raids/gearFilter";
 import type { GuideIndex } from "./dungeonIndex";
@@ -31,7 +31,9 @@ import styles from "./foreverInstances.module.css";
 const searchCatalogue = createDungeonSearch();
 const DungeonWorld = dynamic(() => import("./DungeonWorld").then((module) => module.DungeonWorld));
 
-export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons: readonly (DungeonCardFacts & GuideIndex & { total: number })[] }) {
+type Dungeon = DungeonCardFacts & GuideIndex & { total: number };
+
+export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons: readonly Dungeon[] }) {
   const t = instanceCopy[lang];
   const params = useGuideQuery();
   const query = params.get("q") ?? "";
@@ -43,7 +45,13 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   const slot = params.get("lootSlot") ?? "";
   const gearOnly = !!(gear.player || slot);
   const slotName = (id: number) => loot.slots[id] || loot.other;
-  const slots = new Map(dungeons.flatMap(d => d.items.map(item => [slotName(item[5]), String(item[5])] as const)));
+  const slots = useMemo(() => {
+    const labels = new Map<string, string>();
+    for (const dungeon of dungeons) for (const item of dungeon.items) {
+      labels.set(loot.slots[item[5]] || loot.other, String(item[5]));
+    }
+    return Array.from(labels, ([label, value]) => ({label, value})).sort((a,b) => a.label.localeCompare(b.label, lang));
+  }, [dungeons, lang, loot]);
   const [limit, setLimit] = useState(8);
   const origin = params.get("origin") ?? "";
   const region = params.get("region") ?? "";
@@ -67,13 +75,13 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   const book = useRunBook(dungeons);
   const [stars, toggleStar] = useDungeonStars();
   const favorites = params.get("favorites") === "1";
-  const pages = dungeons.map(d => {
+  const pages = useMemo(() => dungeons.map(d => {
     const run = book[d.slug] ?? { done: [] };
     const history = historyOf(run);
     const cleared = new Set(run.done.filter(i => i >= 0 && i < d.total)).size;
     const best = history.length ? bestTime(history) : undefined;
     return { ...d, run, history, cleared, record: best ? best[1] - best[0] : Infinity };
-  });
+  }), [book, dungeons]);
   const itemId = lootQueryId(query);
   const match = searchCatalogue(query);
   const results: { name: string; detail: string; href: string }[] = [];
@@ -142,7 +150,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
             <RaidGearFields lang={lang} value={gear} change={value => { setLimit(8); updateGuide(value); }} />
             <ForeverSelect id="finder-slot" label={loot.slot} value={slot}
               onChange={e => { setLimit(8); updateGuide({ lootSlot: e.target.value }); }}
-              options={[{ value: "", label: loot.allSlots }, ...Array.from(slots, ([label, value]) => ({label, value})).sort((a,b) => a.label.localeCompare(b.label, lang))]} />
+              options={[{ value: "", label: loot.allSlots }, ...slots]} />
         </div></div>
       </div>
       <div id="catalog-world" className={css.drawer} inert={expanded !== "world"}>
@@ -161,24 +169,38 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
       </div>}
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
     </ForeverPanel>
-    {!!rows.length && <InstanceCardGrid>{rows.map(d => <li className={css.tile} key={d.slug}>
-      <div className={css.cover}>
-      <button type="button" className={css.star} aria-pressed={stars.includes(d.slug)} onClick={() => toggleStar(d.slug)}
-        aria-label={(dungeonText(ru).favorite) + d.name}><Star size={18} fill={stars.includes(d.slug) ? "currentColor" : "none"} /></button>
-      <InstanceCard compact art={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)} title={d.name} alias={d.alias} location={d.location}
-        tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(dungeonAccess(d.slug, lang)?.slice(0, 1) ?? []), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
-      </div>
-      <nav className={css.jumps} aria-label={d.name}>
-        {([["map", c.map, MapPinned], ["route", dungeonGuideCopy[lang].route, Route], ["loot", loot.loot, Gem]] as const).map(([id,label,Icon]) =>
-          <Link key={id} href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#" + id} prefetch={false}><Icon size={16} aria-hidden />{label}</Link>)}
-      </nav>
-      <details className={css.preview}>
-        <summary><span>{c.preview} · {d.total}{d.time && " · ≈ " + d.time + " " + dungeonText(ru).minutesSuffix}</span><ChevronDown size={16} aria-hidden /></summary>
-        <ol>{d.route.map(([name, pull], i) => <li key={name}>
-          <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#encounter-" + (i + 1)} prefetch={false}>{name}</Link>
-          {!!pull && <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#pull-" + pull} prefetch={false}>{dungeonText(ru).pull} {pull}</Link>}
-        </li>)}</ol>
-      </details>
-    </li>)}</InstanceCardGrid>}
+    {!!rows.length && <InstanceCardGrid>{rows.map(d => <DungeonTile key={d.slug} d={d} lang={lang}
+      starred={stars.includes(d.slug)} toggleStar={toggleStar} />)}</InstanceCardGrid>}
   </div>;
 }
+
+// Filtering changes the set of cards, but the route links on retained cards stay the same.
+const DungeonTile = memo(function DungeonTile({ d, lang, starred, toggleStar }: {
+  d: Dungeon & { history: ReturnType<typeof historyOf>; cleared: number };
+  lang: Lang;
+  starred: boolean;
+  toggleStar: (slug: string) => void;
+}) {
+  const t = instanceCopy[lang];
+  const c = finderCopy[lang];
+  const ru = lang === "ru";
+  return <li className={css.tile}>
+    <div className={css.cover}>
+      <button type="button" className={css.star} aria-pressed={starred} onClick={() => toggleStar(d.slug)}
+        aria-label={(dungeonText(ru).favorite) + d.name}><Star size={18} fill={starred ? "currentColor" : "none"} /></button>
+      <InstanceCard compact art={d.slug} href={p(lang, `/wow/forever/dungeons/${d.slug}`)} title={d.name} alias={d.alias} location={d.location}
+        tag={d.fresh ? t.fresh : undefined} facts={[`${t.level} ${d.min}–${d.max}`, bossCount(d.bosses, lang), ...(dungeonAccess(d.slug, lang)?.slice(0, 1) ?? []), ...(d.history.length ? ["✓ " + duration(bestTime(d.history))] : d.cleared ? [d.cleared + " / " + d.total] : [])]} />
+    </div>
+    <nav className={css.jumps} aria-label={d.name}>
+      {([["map", c.map, MapPinned], ["route", dungeonGuideCopy[lang].route, Route], ["loot", instanceDetailCopy[lang].loot, Gem]] as const).map(([id,label,Icon]) =>
+        <Link key={id} href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#" + id} prefetch={false}><Icon size={16} aria-hidden />{label}</Link>)}
+    </nav>
+    <details className={css.preview}>
+      <summary><span>{c.preview} · {d.total}{d.time && " · ≈ " + d.time + " " + dungeonText(ru).minutesSuffix}</span><ChevronDown size={16} aria-hidden /></summary>
+      <ol>{d.route.map(([name, pull], i) => <li key={name}>
+        <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#encounter-" + (i + 1)} prefetch={false}>{name}</Link>
+        {!!pull && <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#pull-" + pull} prefetch={false}>{dungeonText(ru).pull} {pull}</Link>}
+      </li>)}</ol>
+    </details>
+  </li>;
+});

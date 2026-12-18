@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { Run } from "./dungeonHistory";
 const fresh: Run = { done: [] };
@@ -29,12 +29,12 @@ function useSaved<T>(key: string, initial: T) {
     window.addEventListener("storage", sync);
     return () => { window.removeEventListener(change, refresh); window.removeEventListener("storage", sync); };
   }, [key, initial]);
-  function save(value: T) {
+  const save = useCallback((value: T) => {
     const raw = JSON.stringify(value);
     memory.set(key, raw);
     try { localStorage.setItem(key, raw); } catch { /* Keep this tab usable in private browsing. */ }
     window.dispatchEvent(new Event(change));
-  }
+  }, [key]);
   return [values, save] as const;
 }
 
@@ -80,5 +80,8 @@ export function useRunBook(dungeons: readonly { slug: string }[]) {
 const noStars: string[] = [];
 export function useDungeonStars(scope = "forever") {
   const [values, save] = useSaved(`${scope}:starred-dungeons:v1`, noStars);
-  return [values, (slug: string) => save(values.includes(slug) ? values.filter(s => s !== slug) : [...values, slug])] as const;
+  const toggle = useCallback((slug: string) => {
+    save(values.includes(slug) ? values.filter(s => s !== slug) : [...values, slug]);
+  }, [save, values]);
+  return [values, toggle] as const;
 }
