@@ -1,0 +1,8 @@
+port,i,path,width,auth,art,dom,cls,lcp,ttfb,fcp,load,tbt,bytes,js,css,requests,count,roster
+3285,0,/ru/wow/forever/dungeons/scholomance,390,True,2612.5,1697,0.015,2856,2481.8,2856,3026.4,138,1334347,418411,96145,81,0,0
+3285,1,/ru/wow/forever/dungeons/scholomance,390,True,236.5,1699,0.015,448,105.1,448,663.4,149,1337475,418411,96145,86,0,0
+3285,2,/ru/wow/forever/dungeons/scholomance,390,True,117.7,1713,0.015,636,40,636,908.2,299,1348285,418411,97051,102,0,0
+3285,3,/ru/wow/forever/dungeons/scholomance,390,True,101.6,1713,0.015,288,15.4,288,488.2,84,1352871,418411,97051,109,0,0
+3285,4,/ru/wow/forever/dungeons/scholomance,390,True,134.9,1721,0.015,368,25.7,368,623.4,218,1356724,421722,97051,111,0,0
+3285,5,/ru/wow/forever/dungeons/scholomance,390,True,125,1721,0.015,344,14.4,344,555.4,171,1356724,421722,97051,111,0,0
+3285,6,/ru/wow/forever/dungeons/scholomance,390,True,106,1721,0.015,316,14.7,316,505.7,129,1356724,421722,97051,111,0,0
