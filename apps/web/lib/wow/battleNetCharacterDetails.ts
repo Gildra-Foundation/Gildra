@@ -266,35 +266,12 @@ function recommendations(items: CharacterGearItem[], average: number, locale: "e
   return result;
 }
 
-export async function getBattleNetCharacterDetails(token: string, character: BattleNetCharacter, locale: "en" | "ru"): Promise<BattleNetCharacterDetails> {
-  const region = character.region;
-  const root = `https://${region}.api.blizzard.com/profile/wow/character/${character.realm.slug}/${encodeURIComponent(character.name.toLowerCase())}`;
-  // Raw Blizzard profile JSON (profile, statistics, Mythic+) is read field by field below.
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  const [profile, equipmentResponse, appearance, specializations, statistics, media, mythic] = await Promise.all([
-    requiredApi<any>(withLocale(root, region, locale), token, "profile"),
-    requiredApi<{ equipped_items?: RawItem[] }>(withLocale(`${root}/equipment`, region, locale), token, "equipment"),
-    api<RawAppearance>(withLocale(`${root}/appearance`, region, locale), token),
-    requiredApi<RawSpecializations>(withLocale(`${root}/specializations`, region, locale), token, "specializations"),
-    requiredApi<Record<string, any>>(withLocale(`${root}/statistics`, region, locale), token, "statistics"),
-    api<{ assets?: Array<{ key?: string; value?: string }> }>(withLocale(`${root}/character-media`, region, locale), token),
-    api<any>(withLocale(`${root}/mythic-keystone-profile`, region, locale), token),
-  ]);
-  /* eslint-enable @typescript-eslint/no-explicit-any */
-  const rawItems = equipmentResponse?.equipped_items ?? [];
-  if (!profile?.id || !profile?.active_spec?.name || !rawItems.length || !specializations.active_specialization?.id) {
-    throw new BattleNetCharacterDataError("incomplete", 422, !rawItems.length ? "equipment" : "profile");
-  }
-  const customizations = (appearance?.customizations ?? []).flatMap((customization) => {
-    const optionId = customization.option?.id;
-    const choiceId = customization.choice?.id;
-    return optionId && choiceId ? [{ optionId, choiceId }] : [];
-  });
-  const activeSpecId = specializations?.active_specialization?.id;
-  const activeTalentLoadout = specializations?.specializations
-    ?.find((entry) => entry.specialization?.id === activeSpecId)
-    ?.loadouts?.find((loadout) => loadout.is_active)?.talent_loadout_code;
-  const equipmentPromise = Promise.all(rawItems.map(async (item): Promise<CharacterGearItem> => {
+// Start the icon fan-out as soon as equipment arrives, in parallel with
+// statistics, specializations and other independent character reads.
+async function readEquipment(url: string, token: string, region: string, locale: "en" | "ru") {
+  const data = await requiredApi<{ equipped_items?: RawItem[] }>(url, token, "equipment");
+  const rawItems = data?.equipped_items ?? [];
+  return Promise.all(rawItems.map(async (item): Promise<CharacterGearItem> => {
     return {
       id: item.item?.id ?? 0, slot: item.slot?.name ?? item.slot?.type ?? "—", slotType: item.slot?.type ?? "UNKNOWN",
       name: item.name ?? `${locale === "ru" ? "Предмет" : "Item"} #${item.item?.id ?? ""}`, quality: item.quality?.type || item.quality?.name || "", itemLevel: item.level?.value ?? 0,
@@ -310,7 +287,35 @@ export async function getBattleNetCharacterDetails(token: string, character: Bat
       },
     };
   }));
-  const equipment = await equipmentPromise;
+}
+
+export async function getBattleNetCharacterDetails(token: string, character: BattleNetCharacter, locale: "en" | "ru"): Promise<BattleNetCharacterDetails> {
+  const region = character.region;
+  const root = `https://${region}.api.blizzard.com/profile/wow/character/${character.realm.slug}/${encodeURIComponent(character.name.toLowerCase())}`;
+  // Raw Blizzard profile JSON (profile, statistics, Mythic+) is read field by field below.
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const [profile, equipment, appearance, specializations, statistics, media, mythic] = await Promise.all([
+    requiredApi<any>(withLocale(root, region, locale), token, "profile"),
+    readEquipment(withLocale(`${root}/equipment`, region, locale), token, region, locale),
+    api<RawAppearance>(withLocale(`${root}/appearance`, region, locale), token),
+    requiredApi<RawSpecializations>(withLocale(`${root}/specializations`, region, locale), token, "specializations"),
+    requiredApi<Record<string, any>>(withLocale(`${root}/statistics`, region, locale), token, "statistics"),
+    api<{ assets?: Array<{ key?: string; value?: string }> }>(withLocale(`${root}/character-media`, region, locale), token),
+    api<any>(withLocale(`${root}/mythic-keystone-profile`, region, locale), token),
+  ]);
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+  if (!profile?.id || !profile?.active_spec?.name || !equipment.length || !specializations.active_specialization?.id) {
+    throw new BattleNetCharacterDataError("incomplete", 422, !equipment.length ? "equipment" : "profile");
+  }
+  const customizations = (appearance?.customizations ?? []).flatMap((customization) => {
+    const optionId = customization.option?.id;
+    const choiceId = customization.choice?.id;
+    return optionId && choiceId ? [{ optionId, choiceId }] : [];
+  });
+  const activeSpecId = specializations?.active_specialization?.id;
+  const activeTalentLoadout = specializations?.specializations
+    ?.find((entry) => entry.specialization?.id === activeSpecId)
+    ?.loadouts?.find((loadout) => loadout.is_active)?.talent_loadout_code;
   const stat = (key: string) => statistics?.[key];
   const number = (key: string) => typeof stat(key) === "number" ? stat(key) : stat(key)?.effective ?? stat(key)?.value ?? 0;
   const percent = (key: string) => stat(key)?.value ?? stat(key)?.rating_bonus ?? number(key);
