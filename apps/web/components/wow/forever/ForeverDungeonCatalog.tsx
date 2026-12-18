@@ -2,7 +2,7 @@
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { dungeonAccess } from "./dungeonAccess";
 import world from "./dungeonWorld.json";
-import { memo, useMemo, useState } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { matchesGear, selectedGear } from "./raids/gearFilter";
 import type { GuideIndex } from "./dungeonIndex";
@@ -33,10 +33,32 @@ const DungeonWorld = dynamic(() => import("./DungeonWorld").then((module) => mod
 
 type Dungeon = DungeonCardFacts & GuideIndex & { total: number };
 
-export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons: readonly Dungeon[] }) {
-  const t = instanceCopy[lang];
+type CatalogProps = { lang: Lang; dungeons: readonly Dungeon[] };
+
+export function ForeverDungeonCatalog(props: CatalogProps) {
   const params = useGuideQuery();
-  const query = params.get("q") ?? "";
+  const query = useDeferredValue(params.get("q") ?? "");
+  params.delete("q");
+  return <CatalogResults {...props} filtersKey={params.toString()} query={query} />;
+}
+
+// The URL and the field reflect the latest edit immediately. Only the list
+// follows the deferred query, so another keystroke can interrupt filtering.
+function DungeonSearch({ lang, resetLimit }: { lang: Lang; resetLimit: () => void }) {
+  const value = useGuideQuery().get("q") ?? "";
+  return <ForeverSearch id="dungeon-search" label={instanceCopy[lang].search} placeholder={finderCopy[lang].hint}
+    value={value} onChange={event => {
+      resetLimit();
+      updateGuide({ q: event.target.value });
+    }} />;
+}
+
+const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey, query }: CatalogProps & {
+  filtersKey: string;
+  query: string;
+}) {
+  const t = instanceCopy[lang];
+  const params = new URLSearchParams(filtersKey);
   const level = params.get("level") ?? "";
   const ru = lang === "ru";
   const c = finderCopy[lang];
@@ -84,6 +106,8 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
   }), [book, dungeons]);
   const itemId = lootQueryId(query);
   const match = searchCatalogue(query);
+  // Count every hit for the summary, but only build links for the visible page.
+  let totalHits = 0;
   const results: { name: string; detail: string; href: string }[] = [];
   const ordered = sort === "short" ? [...pages].sort((a,b) => a.total - b.total)
     : sort === "record" ? [...pages].sort((a,b) => a.record - b.record) : pages;
@@ -96,12 +120,14 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     if (progress === "active" && (!d.run.started || d.run.finished)) return false;
     const direct = !itemId && match.direct(d);
     if (!gearOnly && direct) return true;
-    const before = results.length;
+    const before = totalHits;
     const path = p(lang, "/wow/forever/dungeons/" + d.slug);
     if (!gearOnly && !itemId) {
       for (const hit of d.hits) {
         const [name, , anchor] = hit;
-        if (match.hit(d, hit)) results.push({ name, detail: d.name, href: path + "#" + anchor });
+        if (!match.hit(d, hit)) continue;
+        totalHits++;
+        if (totalHits <= limit) results.push({ name, detail: d.name, href: path + "#" + anchor });
       }
     }
     for (const item of d.items) {
@@ -111,20 +137,22 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
       if (itemId) {
         if (String(id) !== itemId) continue;
       } else if (!direct && !match.item(d, item)) continue;
+      totalHits++;
+      if (totalHits > limit) continue;
       const link = new URLSearchParams({ lootSearch: String(id) });
       if (source) link.set("lootFrom", source);
       if (gear.player) link.set("player", gear.player);
       if (gear.spec) link.set("spec", gear.spec);
       results.push({ name, detail: [d.name, label, slotName(type)].filter(Boolean).join(" · "), href: path + "?" + link + "#loot" });
     }
-    return results.length > before;
+    return totalHits > before;
   });
   const upcoming = level && !query && !gearOnly && !favorites && !origin && !region && !progress
     ? pages.filter(d => d.min > Number(level)).slice(0, 3) : [];
   return <div className={styles.catalog}>
     <ForeverPanel className={css.filters}>
       <ForeverFilters lang={lang} live inline onReset={query || level || favorites || gearOnly || filtered ? () => updateGuide({ q: "", level: "", favorites: "", region: "", progress: "", origin: "", order: "", player: "", spec: "", lootSlot: "" }) : undefined}
-        search={<ForeverSearch id="dungeon-search" label={t.search} placeholder={c.hint} value={query} onChange={e => { setLimit(8); updateGuide({ q: e.target.value }); }} />}>
+        search={<DungeonSearch lang={lang} resetLimit={() => setLimit(8)} />}>
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
         <AtlasButton className={css.favorite} aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
       </ForeverFilters>
@@ -157,11 +185,11 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
         <div>{mapLoaded && <DungeonWorld rows={rows} lang={lang} open={expanded === "world"} />}</div>
       </div>
       {!!results.length && <div className={css.results}>
-        <strong aria-live="polite">{c.found} · {results.length}</strong>
-        <div>{results.slice(0, limit).map((hit, i) => <Link href={hit.href} key={hit.href + i} prefetch={false}>
+        <strong aria-live="polite">{c.found} · {totalHits}</strong>
+        <div>{results.map((hit, i) => <Link href={hit.href} key={hit.href + i} prefetch={false}>
           {hit.name}<small>{hit.detail}</small>
         </Link>)}</div>
-        {limit < results.length && <AtlasButton size="sm" onClick={() => setLimit(limit + 12)}>{c.more}</AtlasButton>}
+        {limit < totalHits && <AtlasButton size="sm" onClick={() => setLimit(limit + 12)}>{c.more}</AtlasButton>}
       </div>}
       {!!upcoming.length && <div className={css.tools}>
         <strong>{c.next}</strong>
@@ -172,7 +200,7 @@ export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons
     {!!rows.length && <InstanceCardGrid>{rows.map(d => <DungeonTile key={d.slug} d={d} lang={lang}
       starred={stars.includes(d.slug)} toggleStar={toggleStar} />)}</InstanceCardGrid>}
   </div>;
-}
+});
 
 // Filtering changes the set of cards, but the route links on retained cards stay the same.
 const DungeonTile = memo(function DungeonTile({ d, lang, starred, toggleStar }: {
