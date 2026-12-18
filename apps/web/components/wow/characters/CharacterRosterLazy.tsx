@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import type { BattleNetCharacter, BattleNetRegion } from "@/lib/wow/battleNetCharacters";
 import type { RosterError } from "./CharacterRoster";
+import { rosterUrl } from "./rosterUrl";
 import type { RosterCopy } from "./characterCopy";
 
 type RegionResult = { region: BattleNetRegion; characters: BattleNetCharacter[]; status: number };
@@ -20,7 +21,7 @@ export function CharacterRosterLazy({ locale, copy, pendingRegions }: {
   useEffect(() => {
     if (!pendingRegions.length) return;
     const controller = new AbortController();
-    fetch(`/api/wow/characters/roster?regions=${pendingRegions.join(",")}&locale=${locale}`, { cache: "no-store", signal: controller.signal })
+    fetch(rosterUrl(pendingRegions, locale), { cache: "no-store", signal: controller.signal })
       .then(async (response): Promise<RegionResult[]> => {
         const payload = await response.json() as { regions?: RegionResult[] };
         if (!response.ok) return [{ region: pendingRegions[0], characters: [], status: response.status }];
