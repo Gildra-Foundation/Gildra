@@ -3,7 +3,7 @@ import { usePanelArt } from "../shared/usePanelArt";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import r from "../shared/dungeons/run.module.css";
-import { useState, type ReactNode } from "react";
+import { useDeferredValue, useState, type ReactNode } from "react";
 import { AtlasGrid } from "@gildra/atlas-ui/AtlasGrid";
 import gates from "@/lib/data/wow/mythicEntrances";
 import { useRun, useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
@@ -55,6 +55,7 @@ export function SeasonCatalog({
     remaining.filter((x) => x.run?.started).sort((a, b) => (b.run.started ?? 0) - (a.run.started ?? 0))[0] ??
     remaining.find((x) => stars.includes(x.slug)) ??
     remaining[0];
+  const term = useDeferredValue(query.trim().toLowerCase());
   const shown = rows.filter(
     (x) =>
       (!area || area === x.gate.region.en) &&
@@ -68,7 +69,7 @@ export function SeasonCatalog({
       ]
         .join(" ")
         .toLowerCase()
-        .includes(query.trim().toLowerCase()) &&
+        .includes(term) &&
       (!mode ||
         (mode === "stars"
           ? stars.includes(x.slug)
@@ -129,7 +130,12 @@ export function SeasonCatalog({
         {!shown.length && <p role="status">{t("No matches", "Ничего не найдено")}</p>}
       </div>
       <AtlasGrid min={290} fit className={cardStyles.hubGrid}>
-        {shown.map((x) => x.card)}
+        {/* Preserve decoded scenes, controls and motion observers across searches. */}
+        {rows.map(row => (
+          <div key={row.slug} hidden={!shown.includes(row)} className={cardStyles.slot}>
+            {row.card}
+          </div>
+        ))}
       </AtlasGrid>
     </>
   );
