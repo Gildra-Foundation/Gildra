@@ -81,3 +81,17 @@
   .promise { font-size: .82em; }
   .banners { margin-top: var(--atlas-space-2); }
 }
+
+/* Below the mobile banners, retain approximate chapter heights for anchor
+   navigation until the browser has measured each chapter. Leave room for
+   the 24px glow and focus outlines outside the chapter. */
+@media screen and (max-width: 640px) {
+  .chapter:is([id="classes"], [id="raids"], [id="crafts"], [id="library"]) {
+    content-visibility: auto;
+    overflow-clip-margin: 24px;
+  }
+  .chapter[id="classes"] { contain-intrinsic-block-size: auto 540px; }
+  .chapter[id="raids"] { contain-intrinsic-block-size: auto 230px; }
+  .chapter[id="crafts"] { contain-intrinsic-block-size: auto 570px; }
+  .chapter[id="library"] { contain-intrinsic-block-size: auto 390px; }
+}
