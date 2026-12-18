@@ -1,4 +1,5 @@
 /* atlas:strict — original dungeon paintings above real, individually painted material tablets. */
+.slot:not([hidden]) { display: contents; }
 .hubGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
