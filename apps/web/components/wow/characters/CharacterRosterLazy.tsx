@@ -18,16 +18,19 @@ export function CharacterRosterLazy({ locale, copy, pendingRegions }: {
   pendingRegions: BattleNetRegion[];
 }) {
   const [result, setResult] = useState<{ characters: BattleNetCharacter[]; error?: RosterError }>();
+  // Server refreshes can pass an equivalent array with a new identity.
+  const region = pendingRegions[0];
+  const url = rosterUrl(pendingRegions, locale);
   useEffect(() => {
-    if (!pendingRegions.length) return;
+    if (!region) return;
     const controller = new AbortController();
-    fetch(rosterUrl(pendingRegions, locale), { cache: "no-store", signal: controller.signal })
+    fetch(url, { cache: "no-store", signal: controller.signal })
       .then(async (response): Promise<RegionResult[]> => {
         const payload = await response.json() as { regions?: RegionResult[] };
-        if (!response.ok) return [{ region: pendingRegions[0], characters: [], status: response.status }];
+        if (!response.ok) return [{ region, characters: [], status: response.status }];
         return Array.isArray(payload.regions) ? payload.regions : [];
       })
-      .catch((): RegionResult[] => [{ region: pendingRegions[0], characters: [], status: 503 }])
+      .catch((): RegionResult[] => [{ region, characters: [], status: 503 }])
       .then((results) => {
         if (controller.signal.aborted) return;
         const received = results.flatMap((result) => result.characters);
@@ -43,7 +46,7 @@ export function CharacterRosterLazy({ locale, copy, pendingRegions }: {
         setResult({ characters, error });
       });
     return () => controller.abort();
-  }, [locale, pendingRegions]);
+  }, [url, region]);
 
   return <Roster locale={locale} copy={copy} characters={result?.characters ?? []} error={result?.error} loading={!result && pendingRegions.length > 0} />;
 }

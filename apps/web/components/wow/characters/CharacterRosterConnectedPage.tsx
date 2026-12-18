@@ -18,7 +18,7 @@ export function CharacterRosterConnectedPage({ locale, accountName, pendingRegio
   return (
     <AtlasFrame lang={locale} still foot={false} className={styles.page} dataAttributes={{ "data-character-atlas": true, "data-roster-view": "roster", "data-frost-login": true, "data-frost-roster": true }}>
       {/* Match the same-origin fetch so the signed-in request starts before hydration. */}
-      <link rel="preload" as="fetch" crossOrigin="anonymous" href={rosterUrl(pendingRegions, locale)} />
+      <link rel="preload" as="fetch" fetchPriority="high" crossOrigin="anonymous" href={rosterUrl(pendingRegions, locale)} />
       <CharacterAtlasBackdrop />
       <div className={styles.material} style={characterAtlasMaterial}>
         <div className={`${styles.hero} ${styles.heroCompact}`}>
