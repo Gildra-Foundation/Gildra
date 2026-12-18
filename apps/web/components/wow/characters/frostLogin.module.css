@@ -19,6 +19,13 @@
   display: none;
 }
 
+@media screen and (max-width: 767px) {
+  :global([data-roster-view="loading"]) .atmosphere,
+  :global([data-roster-view="profile"]) .atmosphere:not([data-weather-ready]) {
+    display: none;
+  }
+}
+
 /* Mist and the far wind: still light on one masked layer, painted once. Nothing that moves sits
    under the mask, so the browser never re-blends it; the near wind and the snow move unmasked. */
 .haze {
