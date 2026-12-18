@@ -1,0 +1,2 @@
+path,width,n_before,n_after,lcp_before,lcp_after,fcp_before,fcp_after,ttfb_before,ttfb_after,hero_before,hero_after,css_before,css_after,blocking_before,blocking_after,load_before,load_after,bytes_before,bytes_after
+/ru/wow/raids,390,16,16,478,460,478,460,13,12,72,80,71,72,62,58,597,608,1629264,1300074
