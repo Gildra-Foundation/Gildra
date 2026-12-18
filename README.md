@@ -1,52 +1,50 @@
 <div align="center">
-  <img src="public/brand/helmet.png" alt="Gildra helmet mark" width="88" />
   <h1>Gildra</h1>
-  <p><strong>Gaming intelligence for World of Warcraft — rankings, verified catalog data, and source-aware tooltips.</strong></p>
-  <p>English and Russian · Next.js · Go · PostgreSQL · ClickHouse · Redis</p>
+  <p>Gildra powers <strong>WowArcana</strong>, a World of Warcraft guide and toolkit for planning dungeon runs, comparing specializations and finding gear.</p>
+  <p>
+    <a href="https://wowarcana.com/">Midnight</a> ·
+    <a href="https://wowarcana.com/wow/forever">Forever</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#run-locally">Local setup</a>
+  </p>
 </div>
 
-Gildra is a production-oriented portfolio project built as a modular monolith.
-It combines a bilingual gaming interface with a versioned data catalog, source
-provenance, relationship graphs, automated ingestion, analytics, and a
-hardened container delivery pipeline.
+[![WowArcana Midnight homepage with weekly picks by role and shortcuts to dungeons, characters, raids and the auction house](docs/portfolio/home.jpg)](https://wowarcana.com/)
 
-The repository is intentionally broader than a UI demo: it contains the public
-website, API and background workers, data importers, database migrations,
-scrapers, operational configuration, and tests in one reviewable codebase.
+## Plan your next run
 
-## Product preview
+Heading to [Scholomance in Forever](https://wowarcana.com/wow/forever/dungeons/scholomance)?
+Check who has the Skeleton Key before your party sets out. Open the entrance
+on the world map, pick your role for preparation tips, then follow the route
+and check which bosses drop the items you need.
 
-| Meta overview | Interactive tier lists |
+[![Scholomance guide showing the key requirement, entrance coordinates, role filters and tabs for the map, route and loot](docs/portfolio/scholomance.jpg)](https://wowarcana.com/wow/forever/dungeons/scholomance)
+
+## Explore the tools
+
+| [Mythic+ meta](https://wowarcana.com/wow/mythic-plus/meta) | [Gear finder](https://wowarcana.com/wow/forever/auction) |
 | --- | --- |
-| ![Gildra meta overview](docs/portfolio/home.png) | ![Gildra tier list workspace](docs/portfolio/tier-lists.png) |
+| ![Tank specializations with weekly presence, changes and trend lines](docs/portfolio/meta.jpg) | ![Forever gear search with a sample Fury warrior, gold budget and equipment slots](docs/portfolio/auction.jpg) |
+| Compare tanks, healers or damage dealers across the week's top 2,000 keys. The percentages show how often each specialization appears in its role. | Import a WoWSims character or try a sample build. Choose the slots you want to improve, then search dungeon and raid drops or set a gold budget for the auction house. |
 
-### Verified quest rewards and tooltip relationships
+### Explore Azeroth across expansions
 
-![Localized quest page with normalized rewards and relationship graph](docs/portfolio/quest-rewards.png)
+Open [Kalimdor](https://wowarcana.com/wow/map/12-kalimdor), search for a place
+or event, and use the expansion timeline to compare versions of the map.
+The site supports English and Russian, including localized names for places,
+items and quests.
 
-## Highlights
+[![Kalimdor with a searchable zone list, map markers and the expansion timeline](docs/portfolio/12-kalimdor.jpg)](https://wowarcana.com/wow/map/12-kalimdor)
 
-- Responsive Next.js 16 interface with a static Russian mirror and shared
-  localization rules.
-- Searchable catalog for quests, items, spells, talents, professions,
-  creatures, instances, classes, and specializations.
-- Canonical tooltips backed by versioned source documents instead of invented
-  display data.
-- Normalized relationship graph for quest rewards, talent dependencies,
-  spell effects, item acquisition, and cross-entity navigation.
-- Source provenance, build history, completeness scoring, publication gates,
-  and last-known-good read models.
-- Go API generated from OpenAPI plus GraphQL, River background jobs, health
-  endpoints, Sentry hooks, and IndexNow delivery.
-- PostgreSQL for catalog and application state, ClickHouse for product
-  analytics, and Redis for short-lived caches.
-- Reproducible scraper image with explicit provider budgets, preflight checks,
-  regression bounds, and snapshot safety tests.
-- Docker Compose deployment with health checks, immutable production images,
-  read-only containers, and least-privilege runtime settings.
-- GitHub Actions with SHA-pinned actions, scoped token permissions, SBOM and
-  provenance generation, digest-based deployment, rollback manifests, and
-  post-deploy smoke tests.
+## How the catalog works
+
+A quest reward connects two records. The quest page can show the item's
+tooltip, and the item page can point back to the quest as a source.
+The same relationship model links talents to prerequisites and spells to effects.
+
+Importers retain source documents and build history. Publication checks
+keep the last verified data available when a new import fails validation.
+See the [data model](docs/catalog-data-model.md) and [import pipeline](docs/catalog-import.md).
 
 ## Architecture
 
@@ -70,8 +68,7 @@ flowchart LR
     Registry --> Proxy
 ```
 
-The application is deployed as one modular monolith: one repository and one
-release, with isolated processes and data ownership boundaries. OpenAPI is the
+The web app, Go API and background workers run in separate processes. OpenAPI is the
 shared contract between generated Go server types and the TypeScript client.
 See [the architecture notes](docs/architecture.md) for storage and runtime
 details.
@@ -88,8 +85,8 @@ details.
 | `.github/workflows/` | Continuous integration and controlled deployment |
 | `docs/` | Architecture, catalog model, imports, sources, and deployment |
 
-The root `package.json` is the npm workspace root: `npm ci` installs everything,
-and every web script runs from the root (`npm run build` → `npm run build -w @gildra/web`).
+Run `npm ci` from the repository root to install all npm workspaces.
+Web scripts also run from the root (`npm run build` → `npm run build -w @gildra/web`).
 Services (`backend/`, `scraper/`) keep their own build contexts.
 
 ## Run locally
@@ -104,7 +101,7 @@ Services (`backend/`, `scraper/`) keep their own build contexts.
 ### Full stack with Docker
 
 Copy the environment template and replace every `change-me-*` value before
-starting the stack:
+starting the stack.
 
 ```powershell
 Copy-Item .env.example .env
@@ -116,7 +113,7 @@ The local nginx gateway is available at <http://localhost:8088>. PostgreSQL,
 Redis, and application services remain on the internal Compose network;
 ClickHouse is exposed only on loopback by `compose.local.yml` for diagnostics.
 
-Stop the stack without deleting its named volumes:
+Stop the stack without deleting its named volumes.
 
 ```powershell
 docker compose -f compose.yml -f compose.local.yml down
@@ -124,7 +121,7 @@ docker compose -f compose.yml -f compose.local.yml down
 
 ### Frontend-only preview
 
-The marketing and tier-list UI can be developed without the full stack.
+Use the frontend alone to work on the homepage and tier lists.
 Catalog routes still require the Go API.
 
 ```powershell
@@ -135,7 +132,7 @@ npm run dev
 
 ## Verification
 
-The main checks mirror the CI workflow:
+Run these checks from the repository root in PowerShell.
 
 ```powershell
 # Web
@@ -156,7 +153,7 @@ go test -race ./...
 go test -tags=integration -count=1 -timeout=10m ./integration
 ```
 
-Scraper verification uses the same container that runs in production:
+Scraper verification uses the same container that runs in production.
 
 ```powershell
 Set-Location ..
@@ -170,7 +167,7 @@ docker run --rm --entrypoint python -v "${PWD}:/workspace:ro" -w /workspace gild
 - [Catalog API](docs/catalog-api.md)
 - [Data model and relationship graph](docs/catalog-data-model.md)
 - [Import and verification pipeline](docs/catalog-import.md)
-- [Source policy: All The Things](docs/catalog-source-all-the-things.md)
+- [All The Things source policy](docs/catalog-source-all-the-things.md)
 - [OVHcloud deployment](docs/deploy-ovh.md)
 
 ## Data and trademark notice
@@ -181,7 +178,7 @@ credentials and reviewed source access.
 
 World of Warcraft, Warcraft, Battle.net, Blizzard Entertainment, and related
 marks and game assets are property of their respective owners. Gildra is an
-independent portfolio and fan project and is not affiliated with or endorsed by
+independent fan project and is not affiliated with or endorsed by
 Blizzard Entertainment. See [NOTICE](NOTICE) for the asset and trademark
 boundary.
 
