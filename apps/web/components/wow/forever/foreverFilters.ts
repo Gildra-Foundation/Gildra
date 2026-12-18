@@ -1,3 +1,5 @@
+import type { GuideHit, ItemHit } from "./dungeonIndex";
+
 /** Normalize apostrophes and accents for RU names and English aliases alike. */
 export function searchText(value: string) {
   return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/ё/g, "е").replace(/[’‘']/g, "").trim();
@@ -19,4 +21,43 @@ export function matchesLoot(query: string, item: { id: number; name: { en: strin
   const id = lootQueryId(query);
   if (id) return id === String(item.id);
   return matchesSearch(query, [item.name.en, item.name.ru, String(item.id)]);
+}
+
+// Rows belong to an immutable catalogue. Keep normalized names only for rows
+// actually searched, and release them when React replaces the catalogue.
+export function indexedSearch<T extends object>(fields: (row: T) => string[]) {
+  const names = new WeakMap<T, string>();
+  return (row: T, terms: string[]) => {
+    if (!terms.length) return true;
+    let name = names.get(row);
+    if (name === undefined) {
+      name = searchText(fields(row).join(" "));
+      names.set(row, name);
+    }
+    return terms.every(term => name.includes(term));
+  };
+}
+
+export function createDungeonSearch() {
+  const direct = indexedSearch<string[]>(values => values);
+  const hit = indexedSearch<GuideHit>(([name, alias]) => [name, alias]);
+  const item = indexedSearch<ItemHit>(([id, name, alias, source, label]) => [name, alias, String(id), label, source]);
+  return (query: string) => {
+    const terms = searchText(query).split(/\s+/).filter(Boolean);
+    const remaining = new WeakMap<string[], string[]>();
+    // A term may match the dungeon itself or the particular boss or drop.
+    function missing({ search }: { search: string[] }) {
+      let words = remaining.get(search);
+      if (!words) {
+        words = terms.filter(word => !direct(search, [word]));
+        remaining.set(search, words);
+      }
+      return words;
+    }
+    return {
+      direct: (d: { search: string[] }) => !missing(d).length,
+      hit: (d: { search: string[] }, row: GuideHit) => hit(row, missing(d)),
+      item: (d: { search: string[] }, row: ItemHit) => item(row, missing(d)),
+    };
+  };
 }

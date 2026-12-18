@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { matchesSearch, matchesLevel, matchesLoot } from "../../components/wow/forever/foreverFilters.ts";
+import { createDungeonSearch, matchesSearch, matchesLevel, matchesLoot } from "../../components/wow/forever/foreverFilters.ts";
 import { bossLootQuery } from "../../components/wow/forever/lootSource.ts";
 import { instanceName } from "../../components/wow/forever/instanceLocalization.ts";
 import { newDungeons, returningDungeonDetails } from "../../components/wow/forever/instanceData.ts";
@@ -54,4 +54,16 @@ test("Boss loot navigation clears the previous item, slot and level but keeps ge
       lootFrom: source, lootSlot: "", lootSearch: "", raidItem: "", lootLevel: "", showDrops: "", player: "mage", spec: "fire",
     });
   }
+});
+
+test("combines cached dungeon names with hit and loot terms across searches", () => {
+  const match = createDungeonSearch();
+  const dungeon = { search: ["Чёрная гора", "Blackrock"] };
+  const hit: [string, string, string] = ["Тень", "Shadow", "pull-1"];
+  assert.ok(match("черная shadow").hit(dungeon, hit));
+  assert.ok(match("тень blackrock").hit(dungeon, hit));
+  assert.ok(!match("тень blackrock").direct(dungeon));
+  assert.ok(!match("тень пустота").hit(dungeon, hit));
+  assert.ok(match("blackrock 123 меч").item(dungeon, [123, "Меч", "Sword", "Boss", "Босс", 1, 60]));
+  assert.ok(match("").direct(dungeon));
 });
