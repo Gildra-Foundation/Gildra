@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { BattleNetCharacter } from "./battleNetCharacters";
 
 import { auctionItemIcon } from "./auctionItemDetails";
@@ -220,11 +221,27 @@ export async function getBattleNetCharacterModelItems(token: string, character: 
 /** An item's icon never changes: remembered per item id, so a repeat profile read skips the per-item media calls. */
 const ITEM_ICON_LIMIT = 5000;
 const itemIcons = new Map<number, string>();
+// Do not share a failed, rate-limited or unauthorized request across accounts.
+const pendingIcons = new Map<string, Promise<string | undefined>>();
 async function itemIcon(item: RawItem, region: string, token: string) {
   const id = item.media?.id ?? item.item?.id;
   if (!id || !Number.isSafeInteger(id) || id <= 0) return undefined;
   const known = itemIcons.get(id);
   if (known) return known;
+  const key = region + ":" + id + ":" + createHash("sha256").update(token).digest("base64url");
+  const pending = pendingIcons.get(key);
+  if (pending) return pending;
+  if (pendingIcons.size >= ITEM_ICON_LIMIT) return requestIcon(id, region, token);
+  const lookup = requestIcon(id, region, token);
+  pendingIcons.set(key, lookup);
+  try {
+    return await lookup;
+  } finally {
+    pendingIcons.delete(key);
+  }
+}
+
+async function requestIcon(id: number, region: string, token: string) {
   // Equipment may omit the media link or point to a retired patch namespace.
   const url = `https://${region}.api.blizzard.com/data/wow/media/item/${id}?namespace=static-${region}`;
   const media = await api(url, token, AbortSignal.timeout(5000)).catch(() => null);
