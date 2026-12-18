@@ -4,7 +4,12 @@ import type { MetaSpec } from "@/lib/games/wow/mythicPlusMetaView";
 import type { MythicMetaCopy } from "./mythicMetaCopy";
 import styles from "./mythicMeta.module.css";
 
-const percent = (value: number, locale: "en" | "ru") => `${value.toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
+// All trend points on the page share these two formatters.
+const percentages = {
+  en: new Intl.NumberFormat("en", { maximumFractionDigits: 1 }),
+  ru: new Intl.NumberFormat("ru", { maximumFractionDigits: 1 }),
+};
+const percent = (value: number, locale: "en" | "ru") => `${percentages[locale].format(value)}%`;
 export const formatPresence = percent;
 
 /** Octagon spec icon + English spec name, class name in its class colour. */
@@ -27,7 +32,7 @@ export function SpecIdentity({ spec, size = "md", showClass = true }: { spec: Me
 export function Delta({ value, copy, locale }: { value: number | null; copy: MythicMetaCopy; locale: "en" | "ru" }) {
   if (value === null) return <span className={styles.delta} data-trend="new">{copy.newEntry}</span>;
   if (Math.abs(value) < 0.05) return <span className={styles.delta} data-trend="flat" title={copy.noChange}>±0</span>;
-  const shown = Math.abs(value).toLocaleString(locale, { maximumFractionDigits: 1 });
+  const shown = percentages[locale].format(Math.abs(value));
   const up = value > 0;
   return (
     <span className={styles.delta} data-trend={up ? "up" : "down"}>

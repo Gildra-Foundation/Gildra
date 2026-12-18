@@ -21,7 +21,10 @@ import styles from "./mythicMeta.module.css";
 
 type Locale = "en" | "ru";
 
-const themeFor = (spec: MetaSpec) => talentSpecThemes.find((theme) => theme.slug === spec.key.split(":").reverse().join("-"));
+const themeFor = (spec: MetaSpec) => {
+  const slug = spec.key.split(":").reverse().join("-");
+  return talentSpecThemes.find(theme => theme.slug === slug);
+};
 /** Painted materials of the Mythic+ kit: one dungeon set per role plaque, Voidscar for the page itself (as on the hub's meta link). */
 const pageKit: DungeonSlug = "voidscar-arena";
 const roleKits: Record<MetaRole, DungeonSlug> = { tank: "den-of-nalorakk", healer: "the-blinding-vale", dps: "ruby-life-pools" };
