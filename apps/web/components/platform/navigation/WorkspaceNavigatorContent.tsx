@@ -605,18 +605,14 @@ function MenuSheet({ sheet, sheetRef, path, lang, picks }: { sheet: Sheet; sheet
  */
 function useScrolledFlag(bar: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const desktop = window.matchMedia(WIDE);
     let frame = 0;
     const read = () => {
       frame = 0;
       const header = bar.current;
       if (!header) return;
-      // Only the two-row bar can collapse. Finish geometry reads before
-      // toggling the shadow, which invalidates styles at the threshold.
-      const scrolled = window.scrollY > 8;
-      const compact = desktop.matches && header.getBoundingClientRect().top < -54;
-      header.toggleAttribute("data-scrolled", scrolled);
-      header.toggleAttribute("data-compact", compact);
+      header.toggleAttribute("data-scrolled", window.scrollY > 8);
+      // The bar sticks with its 56 px brand row scrolled off (wide screens; below, it sticks at 0).
+      header.toggleAttribute("data-compact", header.getBoundingClientRect().top < -54);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(read); };
     read();
