@@ -1,7 +1,7 @@
 "use client";
 import {guideSlot} from "@/lib/wow/guideSlot";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowUpRight, RefreshCw, Search } from "lucide-react";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
@@ -58,20 +58,18 @@ function FactionCrest({ faction }: { faction: BattleNetCharacter["faction"] }) {
  * Filter the signed-in account’s characters locally after the regional requests settle.
  * Light cards (portrait ring in the class colour, name, level, class) grouped by realm; the whole card opens the profile.
  */
-export function CharacterRoster({ locale, copy, characters, error, loading }: {
+export function CharacterRoster({ locale, copy, characters, error, loading, search }: {
   locale: "en" | "ru";
   copy: RosterCopy;
   characters: BattleNetCharacter[];
   error?: RosterError;
   loading: boolean;
+  search?: string;
 }) {
   const prefix = locale === "ru" ? "/ru" : "";
   const localeCode = locale === "ru" ? "ru-RU" : "en-US";
-  const [guide, setGuide] = useState("");
-  useEffect(() => {
-    const slot = guideSlot(window.location.search);
-    if (slot) setGuide(`?lootSlot=${slot}#upgrades`);
-  }, []);
+  const slot = search ? guideSlot(search) : undefined;
+  const guide = slot ? `?lootSlot=${slot}#upgrades` : "";
   const [query, setQuery] = useState("");
   const [classId, setClassId] = useState(0);
   const [sort, setSort] = useState<SortKey>("level");
@@ -85,7 +83,8 @@ export function CharacterRoster({ locale, copy, characters, error, loading }: {
 
   /** Realm groups (one realm → one quiet heading), each sorted by the chosen key; the busiest, highest realm first. */
   const groups = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase(localeCode);
+    // English and Russian both use the default Unicode lowercase mapping.
+    const needle = query.trim().toLowerCase();
     const compare = new Intl.Collator(localeCode).compare;
     const byName = (a: BattleNetCharacter, b: BattleNetCharacter) => compare(a.name, b.name);
     const order = sort === "level" ? (a: BattleNetCharacter, b: BattleNetCharacter) => b.level - a.level || byName(a, b) : byName;
@@ -99,7 +98,7 @@ export function CharacterRoster({ locale, copy, characters, error, loading }: {
       if (classId && character.playableClass.id !== classId) continue;
       if (needle) {
         const haystack = `${character.name} ${character.realm.name} ${character.playableClass.name} ${character.playableRace.name}`;
-        if (!haystack.toLocaleLowerCase(localeCode).includes(needle)) continue;
+        if (!haystack.toLowerCase().includes(needle)) continue;
       }
       group.list.push(character);
     }

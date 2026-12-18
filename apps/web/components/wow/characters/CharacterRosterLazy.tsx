@@ -17,7 +17,7 @@ export function CharacterRosterLazy({ locale, copy, pendingRegions }: {
   copy: RosterCopy;
   pendingRegions: BattleNetRegion[];
 }) {
-  const [result, setResult] = useState<{ characters: BattleNetCharacter[]; error?: RosterError }>();
+  const [result, setResult] = useState<{ characters: BattleNetCharacter[]; error?: RosterError; search?: string }>();
   // Server refreshes can pass an equivalent array with a new identity.
   const region = pendingRegions[0];
   const url = rosterUrl(pendingRegions, locale);
@@ -39,7 +39,7 @@ export function CharacterRosterLazy({ locale, copy, pendingRegions }: {
         )).values());
         const statuses = results.map(result => result.status);
         if (characters.length || statuses.every(status => status === 200)) {
-          setResult({ characters });
+          setResult({ characters, search: window.location.search });
           return;
         }
         const error = statuses.includes(429) ? "rate-limited" : statuses.includes(403) ? "forbidden" : statuses.includes(401) ? "expired" : "unavailable";
@@ -48,5 +48,5 @@ export function CharacterRosterLazy({ locale, copy, pendingRegions }: {
     return () => controller.abort();
   }, [url, region]);
 
-  return <Roster locale={locale} copy={copy} characters={result?.characters ?? []} error={result?.error} loading={!result && pendingRegions.length > 0} />;
+  return <Roster locale={locale} copy={copy} search={result?.search} characters={result?.characters ?? []} error={result?.error} loading={!result && pendingRegions.length > 0} />;
 }
