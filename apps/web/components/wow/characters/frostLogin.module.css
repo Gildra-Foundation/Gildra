@@ -13,6 +13,12 @@
 }
 @media (max-width: 767px) { .atmosphere { height: 1600px; } }
 
+/* Keep the painting visible while the connected roster is busy. Composite
+   the weather once the cards, empty state or error replaces the skeleton. */
+:global([data-frost-roster]):has(:global([data-roster-state="loading"])) .atmosphere {
+  display: none;
+}
+
 /* Mist and the far wind: still light on one masked layer, painted once. Nothing that moves sits
    under the mask, so the browser never re-blends it; the near wind and the snow move unmasked. */
 .haze {
