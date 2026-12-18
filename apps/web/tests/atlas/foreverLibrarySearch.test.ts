@@ -13,7 +13,7 @@ for (const type of FOREVER_TYPES) {
     const index: ForeverSummary[] = JSON.parse(gunzipSync(bytes).toString());
     const names = index.map(row => normalize(`${row.name.en} ${row.name.ru ?? ""}`));
     const last = index[index.length - 1];
-    for (const q of ["", "a", "МЕЧ", "огн", "a  e", "a a", last.name.en, "zzzz-no-match"]) {
+    for (const q of ["", "a", "МЕЧ", "огн", "a  e", "a a", "of shadow", "shadow of", "и клинок", last.name.en, "zzzz-no-match"]) {
       const terms = normalize(q.trim().slice(0, 120)).split(/\s+/).filter(Boolean);
       const matches = index.filter((_, i) => terms.every(term => names[i].includes(term)));
       for (const page of [1, 2, 9999999, 1]) {

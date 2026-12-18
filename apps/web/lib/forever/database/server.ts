@@ -89,6 +89,9 @@ function rememberOffsets(key: string, offsets: Uint32Array) {
 export async function foreverSearch(query: ForeverQuery) {
   const type = isForeverType(query.type) ? query.type : "item";
   const terms = normalizeSearch((query.q ?? "").trim().slice(0, 120)).split(/\s+/).filter(Boolean);
+  // All words are required, so let the longest word narrow the scan before
+  // checking short, frequent words on each candidate. Keep index order.
+  if (terms.length > 1) terms.sort((a, b) => b.length - a.length);
   const quality = /^\d$/.test(query.quality ?? "") ? Number(query.quality) : undefined;
   const min = /^\d{1,3}$/.test(query.minLevel ?? "") ? Number(query.minLevel) : undefined;
   const max = /^\d{1,3}$/.test(query.maxLevel ?? "") ? Number(query.maxLevel) : undefined;
