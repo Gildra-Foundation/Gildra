@@ -41,7 +41,7 @@ function render(){
  const k=metric.value, q=Number(rank.value)/100, groups=new Map();
  for(const r of rows){
   if(group.value&&group.value!==r.group||game.value&&r.game!==game.value||width.value&&String(r.width)!==width.value)continue;
-  const val=k==='api'?r[rank.value]:r[k];
+  const val=k==='api'?r['p'+rank.value]:r[k];
   if(!Number.isFinite(val))continue;
   const key=[r.group,r.width,r.path].join(' ');
   if(!groups.has(key))groups.set(key,{...r,before:[],after:[]});
