@@ -46,3 +46,15 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: node dev-perf-report.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
+      - name: Render interactive Dev comparison
+        if: always() && !cancelled()
+        working-directory: ${{ runner.temp }}
+        run: |
+          if test -s after.json; then node dev-perf-dashboard.mjs --ci; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && !cancelled()
+        with:
+          name: dev-performance
+          path: ${{ runner.temp }}/performance.html
+          if-no-files-found: ignore
+          retention-days: 30
