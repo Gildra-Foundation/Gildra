@@ -1,13 +1,11 @@
 "use client";
 import { useEffect } from "react";
-import { deferWeather } from "../shared/deferWeather";
 import styles from "./dungeonWeather.module.css";
 
 export function DungeonMedia() {
   useEffect(() => {
     const root = document.querySelector<HTMLElement>('[data-forever="dungeons"]');
     if (!root) return;
-    const cancelWeather = root.dataset.foreverDungeon === "scholomance" ? deferWeather(root) : undefined;
     const visibility = () => { root.dataset.weatherPaused = String(document.hidden); };
     visibility();
     root.dataset.lightEffects = String(navigator.hardwareConcurrency <= 4);
@@ -32,7 +30,6 @@ export function DungeonMedia() {
       if (image.complete && !image.naturalWidth) fallback(image);
     }
     return () => {
-      cancelWeather?.();
       root.removeEventListener("error", handle, true);
       document.removeEventListener("visibilitychange", visibility);
       delete root.dataset.weatherPaused;

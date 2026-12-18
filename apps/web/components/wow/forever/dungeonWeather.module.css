@@ -38,7 +38,3 @@ img.missing { object-fit: contain; }
 [data-light-effects="true"] .weather i { filter: none; box-shadow: none; }
 [data-light-effects="true"] .weather::before { animation: none; }
 [data-weather-paused="true"] .weather :is(i), [data-weather-paused="true"] .weather::before { animation-play-state: paused; }
-
-@media screen and (min-width: 1024px) {
-  [data-forever-dungeon="scholomance"]:not([data-weather-ready]) .weather { display: none; }
-}
