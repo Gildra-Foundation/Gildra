@@ -1,8 +1,5 @@
 import hall from "./shared/forever.module.css";
-import { dungeonIndex } from "./dungeonIndex";
-import { dungeonGuides } from "./dungeonGuides";
-import { hallBosses, hallTrash } from "./hallOfThanes";
-import { pullModel } from "./map/pullModel";
+import { dungeonCatalogue } from "./dungeonCatalogue.server";
 import { RaidCatalog } from "./raids/RaidCatalog";
 import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
@@ -12,18 +9,14 @@ import { instanceCopy, playerCount } from "./instanceCopy";
 import { foreverRaids, newDungeons } from "./instanceData";
 import { ForeverDungeonCatalog } from "./ForeverDungeonCatalog";
 import { instanceArt, instanceDoorPosition } from "./instanceArt";
-import { allDungeons, dungeonFacts } from "./instanceFacts";
+import { dungeonFacts } from "./instanceFacts";
 import { instanceName } from "./instanceLocalization";
 import styles from "./foreverInstances.module.css";
 
 export function ForeverInstances({ lang, kind }: { lang: Lang; kind: "raids" | "dungeons" }) {
   const t = instanceCopy[lang];
   if (kind === "raids") return <RaidCatalog lang={lang} />;
-  const dungeons = allDungeons.map(dungeon => {
-    const guide = dungeon.slug === "hall-of-thanes" ? { bosses: hallBosses, trash: hallTrash } : dungeonGuides[dungeon.slug];
-    const { stops } = pullModel(dungeon.slug, guide, lang);
-    return { ...dungeonFacts(dungeon, lang), ...dungeonIndex(dungeon.slug, lang, guide, stops), total: stops.length };
-  });
+  const dungeons = dungeonCatalogue(lang);
   return <ForeverFrame lang={lang} className={hall.catalog} page={kind}>
     <ForeverHero lang={lang} className={styles.gateHero} trail={[{ label: t[kind] }]} title={t[kind]} lede={t.dungeonLede}
       stats={[{ value: dungeons.length, label: t.dungeons }, { value: dungeons.reduce((sum, dungeon) => sum + dungeon.bosses, 0), label: t.bosses }, { value: `${dungeons[0].min}–60`, label: t.level }]} />
