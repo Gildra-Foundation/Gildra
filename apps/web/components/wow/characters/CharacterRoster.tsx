@@ -86,7 +86,8 @@ export function CharacterRoster({ locale, copy, characters, error, loading }: {
   /** Realm groups (one realm → one quiet heading), each sorted by the chosen key; the busiest, highest realm first. */
   const groups = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase(localeCode);
-    const byName = (a: BattleNetCharacter, b: BattleNetCharacter) => a.name.localeCompare(b.name, localeCode);
+    const compare = new Intl.Collator(localeCode).compare;
+    const byName = (a: BattleNetCharacter, b: BattleNetCharacter) => compare(a.name, b.name);
     const order = sort === "level" ? (a: BattleNetCharacter, b: BattleNetCharacter) => b.level - a.level || byName(a, b) : byName;
     const realms = new Map<string, { key: string; realm: string; region: string; all: number; top: number; list: BattleNetCharacter[] }>();
     for (const character of characters) {
@@ -94,12 +95,16 @@ export function CharacterRoster({ locale, copy, characters, error, loading }: {
       const group = realms.get(key) ?? { key, realm: character.realm.name, region: character.region.toUpperCase(), all: 0, top: 0, list: [] };
       group.all += 1;
       group.top = Math.max(group.top, character.level);
-      const haystack = `${character.name} ${character.realm.name} ${character.playableClass.name} ${character.playableRace.name}`.toLocaleLowerCase(localeCode);
-      if ((classId === 0 || character.playableClass.id === classId) && (!needle || haystack.includes(needle))) group.list.push(character);
       realms.set(key, group);
+      if (classId && character.playableClass.id !== classId) continue;
+      if (needle) {
+        const haystack = `${character.name} ${character.realm.name} ${character.playableClass.name} ${character.playableRace.name}`;
+        if (!haystack.toLocaleLowerCase(localeCode).includes(needle)) continue;
+      }
+      group.list.push(character);
     }
     return Array.from(realms.values())
-      .sort((a, b) => b.top - a.top || b.all - a.all || a.realm.localeCompare(b.realm, localeCode))
+      .sort((a, b) => b.top - a.top || b.all - a.all || compare(a.realm, b.realm))
       .map((group) => ({ ...group, list: group.list.sort(order) }));
   }, [characters, classId, localeCode, query, sort]);
 
@@ -153,11 +158,11 @@ export function CharacterRoster({ locale, copy, characters, error, loading }: {
           ))}
         </ul>
       ) : shown ? (
-        groups.filter((group) => group.list.length).map((group) => (
+        groups.filter((group) => group.list.length).map((group, realmIndex) => (
           <div key={group.key} className={styles.realm}>
             <h2 className={styles.realmTitle}>{group.realm}<span className={styles.realmRegion}>{group.region}</span></h2>
             <ul className={styles.list}>
-              {group.list.map((character) => {
+              {group.list.map((character, cardIndex) => {
                 const icon = classIcon(classIcons[character.playableClass.id] ?? "");
                 const colorKey = classColorKeys[character.playableClass.id];
                 const href = `${prefix}/wow/characters/${characterSlug(character)}${guide}`;
@@ -165,7 +170,9 @@ export function CharacterRoster({ locale, copy, characters, error, loading }: {
                 return (
                   <li key={`${character.region}:${character.accountId}:${character.id}`} className={styles.card} style={style} data-character-card>
                     <span className={styles.portrait} aria-hidden="true">
-                      {icon ? <Image src={icon} alt="" width={56} height={56} sizes="56px" unoptimized loading="lazy" /> : null}
+                      {/* Local fixed class portraits are shared across cards and need no per-card image loader. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {icon ? <img src={icon} alt="" width={56} height={56} decoding="async" loading={realmIndex === 0 && cardIndex < 3 ? "eager" : "lazy"} /> : null}
                     </span>
                     <div className={styles.cardCopy}>
                       <h3 className={styles.cardTitle}><a className={styles.cardLink} href={href}>{character.name}</a></h3>
