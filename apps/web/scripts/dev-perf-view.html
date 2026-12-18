@@ -21,7 +21,7 @@ th{color:#edce9b}td:first-child,th:first-child{text-align:left}td:first-child{ma
 <p>Лабораторные прогоны, без данных реальных аккаунтов. Значения рассчитаны отдельно для каждой строки. При малом числе наблюдений высокие перцентили близки к максимуму. Прочерк означает отсутствие данных.</p>
 <script>
 const {rows, labels}=/*DATA*/;
-const metrics={lcp:'LCP · мс',fcp:'FCP · мс',inp:'INP · мс',cls:'CLS',ttfb:'TTFB · мс',headers:'HTTP до заголовков · мс',html:'HTML · символов',load:'Загрузка · мс',tbt:'Блокировка · мс',nav:'Переход · мс',cards:'Карточки · мс',heap:'JS heap · МиБ',bytes:'Всего · КиБ',js:'JS · КиБ',css:'CSS · КиБ',images:'Графика · КиБ',requests:'Запросы',api:'API · мс',rps:'Запр./с',cpu:'CPU · мс',gc:'GC · мс',rss:'RSS · МиБ'};
+const metrics={lcp:'LCP · мс',fcp:'FCP · мс',inp:'INP · мс',cls:'CLS',ttfb:'TTFB · мс',headers:'HTTP до заголовков · мс',html:'HTML · символов',load:'Загрузка · мс',tbt:'Блокировка · мс',nav:'Переход · мс',cards:'Карточки · мс',heap:'JS heap · МиБ',bytes:'Всего · КиБ',js:'JS · КиБ',css:'CSS · КиБ',images:'Графика · КиБ',requests:'Запросы',api:'API · мс',rps:'Запр./с',cpu:'CPU · мс',gc:'GC · мс',rss:'RSS · МиБ',fps:'Прокрутка · FPS',frame95:'Кадр p95 · мс',slow:'Кадры > 50 мс',key:'Ввод до 2-го кадра · мс'};
 const el=id=>document.getElementById(id);
 function append(parent,tag,value=''){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
 function select(label,values){
@@ -58,11 +58,11 @@ function render(){
  }
  const list=Array.from(groups.values(),r=>{
    const a=percentile(r.before),b=percentile(r.after);
-   return {...r,a,b,d:(b-a)*(k==='rps'?-1:1)};
+   return {...r,a,b,d:(b-a)*(['rps','fps'].includes(k)?-1:1)};
  }).sort((a,b)=>b.d-a.d);
  const max=Math.max(1,...list.map(r=>r.b||0));
  el('results').replaceChildren();el('cards').replaceChildren();
- for(const [name,n] of [['Сценариев',list.length],['Быстрее / меньше затрат',list.filter(r=>r.d<0).length],['Ухудшений',list.filter(r=>r.d>0).length],['Без изменений',list.filter(r=>r.d===0).length]])append(append(el('cards'),'article',name),'strong',n);
+ for(const [name,n] of [['Сценариев',list.length],['Улучшений',list.filter(r=>r.d<0).length],['Ухудшений',list.filter(r=>r.d>0).length],['Без изменений',list.filter(r=>r.d===0).length]])append(append(el('cards'),'article',name),'strong',n);
  for(const r of list){
   const tr=append(el('results'),'tr');
   append(append(tr,'td',r.path),'small',r.group+' · n = '+r.before.length+' / '+r.after.length);
