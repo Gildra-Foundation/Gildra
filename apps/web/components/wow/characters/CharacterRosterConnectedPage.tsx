@@ -31,7 +31,7 @@ export function CharacterRosterConnectedPage({ locale, accountName, pendingRegio
             </div>}
           />
         </div>
-        <CharacterRoster locale={locale} copy={copy.rosterList} pendingRegions={pendingRegions} />
+        <CharacterRoster key={JSON.stringify([locale, accountName, pendingRegions])} locale={locale} copy={copy.rosterList} pendingRegions={pendingRegions} />
       </div>
     </AtlasFrame>
   );
