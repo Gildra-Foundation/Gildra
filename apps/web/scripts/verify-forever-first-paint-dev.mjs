@@ -21,6 +21,17 @@ try {
       const art = frame.locator('img[fetchpriority="high"][decoding="sync"]').first();
       await art.evaluate(image => image.decode());
       assert.ok(await frame.locator("h1").first().isVisible(), path);
+      if (suffix.endsWith("/scholomance")) {
+        const map = frame.locator('#map img[src*="/routes/scholomance-"]').first();
+        assert.equal(await map.getAttribute("loading"), "lazy");
+        assert.equal(await map.getAttribute("fetchpriority"), "low");
+        await frame.locator('a[href="#map"]').first().click();
+        await map.scrollIntoViewIfNeeded();
+        await map.evaluate(image => image.decode());
+        assert.ok(await map.isVisible());
+        await frame.locator("#loot").scrollIntoViewIfNeeded();
+        assert.ok(await frame.locator("#loot").isVisible());
+      }
       if (suffix === "/dungeons") {
         const last = frame.locator("li:has(> details)").last();
         await last.scrollIntoViewIfNeeded();
