@@ -266,6 +266,13 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
     content-visibility: auto;
   }
   .scholomance :global(#map) { contain-intrinsic-block-size: auto 2458px; }
+  /* The map can approach the viewport while its long encounter list is still
+     several screens away. Reserve the list separately until it is needed. */
+  .scholomance .routePanel {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 1393px;
+    overflow-clip-margin: 12px;
+  }
   .scholomance :global(#loot) { contain-intrinsic-block-size: auto 2235px; }
   .scholomance :global(#next) { contain-intrinsic-block-size: auto 688px; }
 }
