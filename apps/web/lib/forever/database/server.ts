@@ -68,18 +68,43 @@ export async function foreverRecord(type: ForeverType, id: number): Promise<Fore
 }
 export interface ForeverQuery { type?: string; q?: string; page?: string; quality?: string; category?: string; minLevel?: string; maxLevel?: string; related?: string; edge?: string }
 const normalizeSearch = (value: string) => value.normalize("NFKC").toLocaleLowerCase().replace(/ё/g,"е").replace(/[’`]/g,"'");
+// This snapshot is immutable for a build. Share results across page numbers
+// and between the five-type totals and the selected list on a library search.
+// Store offsets only. A broad filter can match the entire item index.
+const filteredOffsets = new Map<string, Uint32Array>();
+const OFFSET_BYTES = 1024 * 1024;
+let offsetBytes = 0;
+
+function rememberOffsets(key: string, offsets: Uint32Array) {
+  if (key.length > 512 || offsets.byteLength > OFFSET_BYTES) return;
+  while (filteredOffsets.size >= 128 || offsetBytes + offsets.byteLength > OFFSET_BYTES) {
+    const oldest = filteredOffsets.keys().next().value!;
+    offsetBytes -= filteredOffsets.get(oldest)!.byteLength;
+    filteredOffsets.delete(oldest);
+  }
+  filteredOffsets.set(key, offsets);
+  offsetBytes += offsets.byteLength;
+}
+
 export async function foreverSearch(query: ForeverQuery) {
   const type = isForeverType(query.type) ? query.type : "item";
   const terms = normalizeSearch((query.q ?? "").trim().slice(0, 120)).split(/\s+/).filter(Boolean);
   const quality = /^\d$/.test(query.quality ?? "") ? Number(query.quality) : undefined;
   const min = /^\d{1,3}$/.test(query.minLevel ?? "") ? Number(query.minLevel) : undefined;
   const max = /^\d{1,3}$/.test(query.maxLevel ?? "") ? Number(query.maxLevel) : undefined;
-  const { index, names, categories } = await read(`${type}/index.json.gz`, value => {
+  const { index, names, starts, categories } = await read(`${type}/index.json.gz`, value => {
     const index = value as ForeverSummary[];
     if(index.some(record=>record.edition!=="forever" || record.build!==FOREVER_BUILD)) throw new Error("Forever snapshot identity mismatch");
-    const names = index.map(x => normalizeSearch(`${x.name.en} ${x.name.ru ?? ""}`));
+    // Terms are split on whitespace, so a match can never span a newline.
+    // Search one contiguous string rather than invoking includes for each row.
+    const starts = new Uint32Array(index.length + 1);
+    const names = index.map((row, i) => {
+      const name = normalizeSearch(`${row.name.en} ${row.name.ru ?? ""}`);
+      starts[i + 1] = starts[i] + name.length + 1;
+      return name;
+    }).join("\n");
     const categories = [...new Set(index.map(x => x.category).filter((x): x is string => Boolean(x)))].sort();
-    return { index, names, categories };
+    return { index, names, starts, categories };
   }, true);
   let related: Set<number> | undefined;
   if (query.related) {
@@ -87,14 +112,45 @@ export async function foreverSearch(query: ForeverQuery) {
     const source = isForeverType(kind) && /^[1-9]\d{0,9}$/.test(id ?? "") ? await foreverRecord(kind, Number(id)) : null;
     related = new Set(source?.relations.filter(x => x.type === type && (!query.edge || x.kind === query.edge)).map(x => x.id) ?? []);
   }
-  const matches = index.filter((x, i) => terms.every(term => names[i].includes(term))
-    && (!related || related.has(x.id))
-    && (quality === undefined || x.quality === quality)
-    && (!query.category || x.category === query.category || x.categories?.includes(query.category))
-    && (min === undefined || (x.level ?? x.requiredLevel ?? -1) >= min)
-    && (max === undefined || (x.level ?? x.requiredLevel ?? Infinity) <= max));
-  const pages = Math.max(1, Math.ceil(matches.length / 48));
+  let offsets: Uint32Array | undefined;
+  const category = query.category;
+  if (terms.length || related || quality !== undefined || category || min !== undefined || max !== undefined) {
+    const key = JSON.stringify([type, terms, query.related, query.edge, quality, category, min, max]);
+    offsets = filteredOffsets.get(key);
+    if (offsets) {
+      filteredOffsets.delete(key);
+      filteredOffsets.set(key, offsets);
+    } else {
+      const hits: number[] = [];
+      scan: for (let i = 0; i < index.length; i++) {
+        if (terms.length) {
+          const match = names.indexOf(terms[0], starts[i]);
+          if (match < 0) break;
+          while (starts[i + 1] <= match) i++;
+        }
+        const row = index[i];
+        if (related && !related.has(row.id)) continue;
+        if (quality !== undefined && row.quality !== quality) continue;
+        if (category && row.category !== category && !row.categories?.includes(category)) continue;
+        if (min !== undefined && (row.level ?? row.requiredLevel ?? -1) < min) continue;
+        if (max !== undefined && (row.level ?? row.requiredLevel ?? Infinity) > max) continue;
+        if (terms.length > 1) {
+          const name = names.slice(starts[i], starts[i + 1] - 1);
+          for (let j = 1; j < terms.length; j++) {
+            if (!name.includes(terms[j])) continue scan;
+          }
+        }
+        hits.push(i);
+      }
+      offsets = Uint32Array.from(hits);
+      rememberOffsets(key, offsets);
+    }
+  }
+  const total = offsets?.length ?? index.length;
+  const pages = Math.max(1, Math.ceil(total / 48));
   const requested = /^\d{1,7}$/.test(query.page ?? "") ? Number(query.page) : 1;
   const page = Math.min(pages, Math.max(1, requested));
-  return { edition: "forever" as const, type, page, pages, total: matches.length, categories, records: matches.slice((page - 1) * 48, page * 48) };
+  const start = (page - 1) * 48;
+  const records = offsets ? Array.from(offsets.subarray(start, start + 48), i => index[i]) : index.slice(start, start + 48);
+  return { edition: "forever" as const, type, page, pages, total, categories, records };
 }
