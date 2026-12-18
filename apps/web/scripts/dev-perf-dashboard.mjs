@@ -15,7 +15,7 @@ const rows = ci ? ["before", "after"].flatMap((phase, index) => {
 
 if (!rows.length || labels.length !== 2) throw Error("Expected --ci or samples.json BEFORE AFTER");
 for (const row of rows) {
-  if (!/^\/[a-z0-9/-]+$/.test(row.path) || !["before", "after"].includes(row.phase)) throw Error("Expected anonymous route and phase");
+  if (!/^\/[a-z0-9/-]*(?:\?region=us)?$/.test(row.path) || !["before", "after"].includes(row.phase)) throw Error("Expected anonymous route and phase");
 }
 const json = JSON.stringify({rows,labels}).replaceAll("<", "\\u003c");
 
