@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { deferWeather } from "../shared/deferWeather";
 import styles from "./frostLogin.module.css";
 
 // Position and timing only; size, brightness and drift come from the stylesheet (nth-child),
@@ -26,7 +25,18 @@ export function FrostLoginAtmosphere() {
     const element = root.current;
     const frame = element?.closest("[data-frost-login]");
     if (!element || !frame) return;
-    const cancelWeather = frame.matches('[data-roster-view="profile"]') ? deferWeather(element) : undefined;
+    // Let the mobile profile paint before compositing the weather. A client
+    // navigation can mount this frame after the document has already loaded.
+    let paint = 0;
+    const reveal = () => {
+      paint = requestAnimationFrame(() => {
+        paint = requestAnimationFrame(() => element.setAttribute("data-weather-ready", ""));
+      });
+    };
+    if (frame.matches('[data-roster-view="profile"]')) {
+      if (document.readyState === "complete") reveal();
+      else window.addEventListener("load", reveal, { once: true });
+    }
     let visible = true;
     const queries = [
       matchMedia("(prefers-reduced-motion: reduce)"),
@@ -47,7 +57,8 @@ export function FrostLoginAtmosphere() {
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => {
-      cancelWeather?.();
+      window.removeEventListener("load", reveal);
+      cancelAnimationFrame(paint);
       observer.disconnect();
       preferences.disconnect();
       queries.forEach(query => query.removeEventListener("change", sync));
