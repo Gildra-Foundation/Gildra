@@ -9,7 +9,7 @@ import type { GuideIndex } from "./dungeonIndex";
 import { finderCopy } from "./finderCopy";
 import { instanceDetailCopy } from "./instanceDetailCopy";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
-import { DungeonWorld } from "./DungeonWorld";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ChevronDown, Gem, Map as WorldMap, MapPinned, Route, SlidersHorizontal, Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -28,6 +28,8 @@ import { lootQueryId, matchesSearch, matchesLevel } from "./foreverFilters";
 import styles from "./foreverInstances.module.css";
 
 /** Every dungeon as a card with its painting; search by name or place, filter by the player's level. */
+const DungeonWorld = dynamic(() => import("./DungeonWorld").then((module) => module.DungeonWorld));
+
 export function ForeverDungeonCatalog({ lang, dungeons }: { lang: Lang; dungeons: readonly (DungeonCardFacts & GuideIndex & { total: number })[] }) {
   const t = instanceCopy[lang];
   const params = useGuideQuery();
