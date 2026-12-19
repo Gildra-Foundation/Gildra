@@ -74,13 +74,13 @@ function rosterKey(accessToken: string, locale: string, onlyRegion?: BattleNetRe
   return `${createHash("sha256").update(accessToken).digest("base64url")}:${locale}:${onlyRegion ?? "*"}`;
 }
 
-export async function getBattleNetCharacters(accessToken: string, locale: "en" | "ru", onlyRegion?: BattleNetRegion, signal?: AbortSignal, options?: { cache?: "default" | "no-store" }): Promise<BattleNetCharacter[]> {
+export async function getBattleNetCharacters(accessToken: string, locale: "en" | "ru", onlyRegion?: BattleNetRegion, signal?: AbortSignal, options?: { cache?: "default" | "no-store" | "reload" }): Promise<BattleNetCharacter[]> {
   signal?.throwIfAborted();
   // Authorization checks must use a fresh roster without changing the UI cache.
   if (options?.cache === "no-store") return fetchBattleNetCharacters(accessToken, locale, onlyRegion, signal);
   const key = rosterKey(accessToken, locale, onlyRegion);
   const cached = rosterCache.get(key);
-  if (cached && cached.expires > Date.now()) return [...cached.characters];
+  if (options?.cache !== "reload" && cached && cached.expires > Date.now()) return [...cached.characters];
   if (!signal) {
     const pending = pendingRosters.get(key);
     if (pending) return [...await pending];

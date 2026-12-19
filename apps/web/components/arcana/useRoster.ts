@@ -41,7 +41,7 @@ export function useRoster(edition:Edition,ru:boolean) {
   useEffect(()=>{
     if (forever) return;
     const controller = new AbortController();
-    fetch("/api/wow/characters/roster?regions=eu,us,kr,tw&locale="+(ru?"ru":"en"),{cache:"no-store",signal:controller.signal})
+    fetch("/api/wow/characters/roster?regions=eu,us,kr,tw&locale="+(ru?"ru":"en")+(attempt?"&refresh=1":""),{cache:"no-store",signal:controller.signal})
       .then(async r=>{
         if (!r.ok) throw Error();
         const {regions}:{regions:Region[]} = await r.json();
