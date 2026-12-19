@@ -172,3 +172,24 @@
   .rank { box-shadow: 0 0 0 1px ButtonText; color: ButtonText; }
   .edge { color: CanvasText; }
 }
+
+[data-arcana-editor] .actions { margin-inline-start: 0; }
+@media (max-width: 700px) {
+  [data-arcana-editor] .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-arcana-editor] .actions > :last-child { grid-column: auto; }
+}
+
+[data-arcana-editor] .detail { padding: clamp(.65rem, 1.2vw, 1rem); }
+[data-arcana-editor] .saveForm {
+  display:flex; flex-wrap:wrap; gap:.65rem; align-items:end;
+  margin-top:1rem; padding:1rem; border-radius:1rem; background:var(--atlas-glass-fill);
+}
+.saveForm label { flex:1 1 14rem; min-width:0; display:grid; gap:.4rem; }
+.saveForm input { width:100%; min-height:44px; padding-inline:.8rem; border:1px solid var(--material-line); font:inherit; }
+@media (max-width: 700px) {
+  [data-arcana-editor] .detail { bottom:.25rem; gap:.55rem; }
+  [data-arcana-editor] .detailActions { gap:.25rem; }
+  [data-arcana-editor] .treeSwitch :global(.ui-segmented-control__label) {
+    overflow-wrap:anywhere; font-size:.75rem; min-width:0; line-height:1.1;
+  }
+}

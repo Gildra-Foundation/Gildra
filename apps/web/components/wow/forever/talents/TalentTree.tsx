@@ -66,7 +66,9 @@ export function TalentTree({ classSlug, tree, build, lang, open, canSpend, shown
               onPointerEnter={event => { if (event.pointerType === "mouse") onShow(node); }}
               onClick={event => {
                 onShow(node);
-                if (!(touch && event.detail > 0)) onEdit(node, event.shiftKey ? -1 : 1);
+                const pointer = (event.nativeEvent as PointerEvent).pointerType;
+                if (pointer === "touch" || (!pointer && touch && event.detail > 0)) return;
+                onEdit(node, event.shiftKey ? -1 : 1);
               }}
               onContextMenu={event => { event.preventDefault(); onShow(node); onEdit(node, -1); }}
               onKeyDown={event => onKey(event, node)}>
