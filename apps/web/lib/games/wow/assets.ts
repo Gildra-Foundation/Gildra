@@ -247,3 +247,8 @@ export function withCatalogIcon<T extends CatalogIconSource>(record: T, product?
   const iconUrl = catalogIconUrl(record, product);
   return iconUrl && iconUrl !== record.iconUrl ? { ...record, iconUrl } : record;
 }
+
+/** Classic playable races use ChrModel pairs 1–16, male then female. */
+export function foreverRacePortrait(modelId: number) {
+  return `/assets/wow/ui/forever/characters/${modelId}.webp`;
+}

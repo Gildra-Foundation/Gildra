@@ -97,3 +97,12 @@ button.item:is(:hover,:focus-visible,[aria-expanded="true"]) { border-color:var(
   .switcher { top:.6rem; left:0; }
   .switcher button { width:2.6rem; }
 }
+.badge {
+  position:absolute; inset:0 0 2rem; display:grid; place-content:center;
+  justify-items:center; gap:1rem; pointer-events:none; color:var(--atlas-accent-2);
+  font:400 1.5rem var(--atlas-font-display);
+}
+.badge img {
+  border-radius:50%; border:2px solid var(--atlas-accent-2);
+  box-shadow:0 0 0 5px var(--atlas-glass-fill),0 0 0 6px var(--fire),0 0 48px var(--fire);
+}
