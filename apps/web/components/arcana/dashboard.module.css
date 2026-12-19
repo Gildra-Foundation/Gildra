@@ -179,3 +179,5 @@ a.entry:is(:hover,:focus-visible) { border-color:var(--atlas-accent-2); box-shad
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 .heroTip { display:grid; gap:.3rem; text-align:start; }
 .heroTip strong { font-family: var(--atlas-font-display); }
+.wrap .identity .heroName { color:inherit; font:inherit; }
+.wrap .identity .heroName:hover { color:var(--atlas-accent-2); text-decoration:none; }

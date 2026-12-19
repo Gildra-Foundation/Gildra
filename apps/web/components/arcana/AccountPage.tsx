@@ -6,7 +6,7 @@ import { tactics } from "@/components/wow/forever/raids/tactics";
 import { instanceName } from "@/components/wow/forever/instanceLocalization";
 import { Dashboard } from "./Dashboard";
 
-export function AccountPage({lang,edition}:{lang:"en"|"ru";edition?:Edition}) {
+export function AccountPage({lang,edition,characterId}:{lang:"en"|"ru";edition?:Edition;characterId?:string}) {
   const raids = {
     retail: raidHubEntries.filter(r=>r.section==="current").map(r=>({
       slug:r.slug, name:r.names[lang],
@@ -18,6 +18,6 @@ export function AccountPage({lang,edition}:{lang:"en"|"ru";edition?:Edition}) {
     }))
   };
   return <AtlasFrame lang={lang} scene={edition==="forever"?"forever":"wow"}>
-    <Dashboard lang={lang} version={edition} raids={raids}/>
+    <Dashboard characterId={characterId} lang={lang} version={edition} raids={raids}/>
   </AtlasFrame>;
 }
