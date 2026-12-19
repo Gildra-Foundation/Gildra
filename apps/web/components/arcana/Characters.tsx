@@ -6,6 +6,7 @@ import { characterSlug } from "@/lib/wow/characterSlug";
 import type { BattleNetCharacter } from "@/lib/wow/battleNetCharacters";
 import { importHero, type Edition, type Hero } from "@/lib/arcana/model";
 import { useArcana, updateAccount } from "@/lib/arcana/store";
+import { HeroPortrait } from "./HeroPortrait";
 import styles from "./dashboard.module.css";
 
 type Region = { characters: BattleNetCharacter[]; status: number };
@@ -58,7 +59,7 @@ export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
     <div className={styles.grid}>{heroes?.map(h=>{
       const active = account[edition]?.id===h.id;
       return <div key={h.id} className={styles.entry} data-active={active||undefined}>
-        <h3>{h.name}</h3><small>{h.realm}</small><span>{h.className} {h.level}</span>
+        <div className={styles.row}><HeroPortrait hero={h} ru={ru}/><h3>{h.name}</h3></div><small>{h.realm}</small><span>{h.className} {h.level}</span>
         <AtlasButton disabled={status!=="ready"||active} onClick={()=>void updateAccount(a=>({...a,[edition]:h}))}>
           {active?t("Main character","Основной персонаж"):t("Set as main","Выбрать основным")}
         </AtlasButton>
