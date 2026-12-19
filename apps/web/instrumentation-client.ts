@@ -1,3 +1,5 @@
+import { afterInputIdle } from "@/lib/client/afterInputIdle";
+
 type SentryClient = typeof import("@/lib/observability/sentryClient");
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
@@ -10,6 +12,8 @@ let sentryInitialization: Promise<void> | undefined;
 const earlyErrors: unknown[] = [];
 const rememberError = (event: ErrorEvent | PromiseRejectionEvent) => {
   if (earlyErrors.length < 10) earlyErrors.push("reason" in event ? event.reason : event.error ?? event.message);
+  // An actual error takes precedence over waiting for a quiet input window.
+  if (document.readyState === "complete") void initializeSentry();
 };
 
 function loadSentry() {
@@ -37,12 +41,8 @@ if (typeof window !== "undefined" && dsn) {
   window.addEventListener("error", rememberError);
   window.addEventListener("unhandledrejection", rememberError);
   const scheduleSentry = () => {
-    const requestIdle = window.requestIdleCallback;
-    if (requestIdle) {
-      requestIdle.call(window, () => void initializeSentry(), { timeout: 2000 });
-    } else {
-      globalThis.setTimeout(() => void initializeSentry(), 1200);
-    }
+    if (earlyErrors.length) void initializeSentry();
+    else afterInputIdle(() => void initializeSentry(), 2000);
   };
 
   if (document.readyState === "complete") scheduleSentry();
