@@ -12,7 +12,12 @@ async function run(){
   let document, ilvl=123;
   const docs=new Map();
   try {
-    await page.route("**/api/auth/status",r=>r.fulfill({json:{connected:true,owner:"fixture",accountName:"Test"}}));
+    let releaseAuth;
+    const pendingAuth=new Promise(resolve=>{releaseAuth=resolve;});
+    await page.route("**/api/auth/status",async r=>{
+      await pendingAuth;
+      await r.fulfill({json:{connected:true,owner:"fixture",accountName:"Test"}});
+    });
     await page.route("**/api/wow/workspace**",r=>{
       const req=r.request();
       const key=new URL(req.url()).searchParams.get("character");
@@ -41,6 +46,8 @@ async function run(){
       await page.getByText(/^(Decline|Отклонить)$/).first().click({timeout:5000}).catch(()=>{});
     };
     await visit("/account/retail#characters");
+    await page.locator('[data-layout="page"][aria-busy=true]').first().waitFor();
+    releaseAuth();
     await page.getByRole("button",{name:"Set as main"}).first().click();
     await visible("Main character");
     await page.locator('a[href="#gear"]').first().click();
@@ -139,7 +146,9 @@ async function run(){
     await visible("1 / 5");
     await visible("Занято слотов");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-    await visit("/ru/account/retail#gear");
+    await tab("gear");
+    await page.locator('nav a[href="/ru/account/retail#gear"]').click();
+    await page.waitForURL("**/ru/account/retail#gear");
     await visible("Test helmet");
     assert.deepEqual(errors,[]);
     console.log("Retail and Forever account, alts, weekly marks, history, gear, builds and favorites OK");
