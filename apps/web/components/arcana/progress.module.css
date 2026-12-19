@@ -1,0 +1,15 @@
+.summary { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1.3rem; padding:.7rem 0; text-decoration:none; }
+.summary span { color:var(--atlas-text-strong); }
+.summary span:last-child { margin-inline-start:auto; color:var(--atlas-text-muted); }
+.raid { border-top:1px solid var(--atlas-line); padding:1.4rem 0; }
+.raid progress { display:block; margin:.9rem 0; width:100%; }
+.bosses { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.45rem; }
+.bosses button { color:var(--atlas-text-strong); font:inherit; border:1px solid transparent; background:var(--atlas-surface); border-radius:var(--atlas-radius-control); display:flex; align-items:center; gap:.65rem; padding:.7rem; text-align:left; min-height:44px; cursor:pointer; }
+.bosses button:hover, .bosses button:focus-visible { border-color:var(--atlas-accent-2); background:var(--atlas-surface-raised); }
+.bosses button span { border:1px solid var(--atlas-text-muted); border-radius:50%; flex:none; width:1.2rem; height:1.2rem; display:grid; place-items:center; }
+.bosses [aria-pressed=true], .bosses [aria-pressed=true] span { color:var(--atlas-accent-2); border-color:currentColor; }
+@media(prefers-reduced-motion:no-preference) {
+ .bosses button { transition:background .18s,border-color .18s; }
+ .bosses svg { animation:check .2s ease-out; }
+ @keyframes check { from {opacity:0; transform:scale(.5)} }
+}
