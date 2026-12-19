@@ -12,7 +12,6 @@ type NavigationItem = { href: string; ru: string; en: string; detailRu: string; 
 // Same destinations, labels and grouping as the former WorkspaceNavigator.
 const primaryItems: NavigationItem[] = [
   { href: "/", ru: "Обзор World of Warcraft", en: "World of Warcraft overview", detailRu: "Все разделы о мире Warcraft в одном месте", detailEn: "Explore every chapter of the Warcraft world" },
-  { href: "/account/retail#characters", ru: "Персонажи", en: "Characters", detailRu: "Герои, экипировка и прогресс", detailEn: "Heroes, equipment and progress" },
   { href: "/tier-lists", ru: "Тир-листы", en: "Tier lists", detailRu: "Рейтинги специализаций для Mythic+ и рейдов", detailEn: "Specialization rankings for Mythic+ and raids" },
   { href: "/wow/mythic-plus", ru: "Mythic+", en: "Mythic+", detailRu: "Подземелья и ключи", detailEn: "Dungeons and keystones" },
   { href: "/wow/raids", ru: "Рейдовый журнал", en: "Raid journal", detailRu: "Рейды и их обитатели", detailEn: "Raids and their inhabitants" },
