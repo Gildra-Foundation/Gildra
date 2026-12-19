@@ -32,3 +32,7 @@
   .body,.art { grid-template-columns:1fr; gap:1.2rem; }
   .shell[data-layout=gear] .body { grid-template-columns:3.25rem 1fr 3.25rem; }
 }
+.filters { display:grid; grid-template-columns:2fr 1fr 1fr; gap:1rem; margin-bottom:2rem; }
+.filters i { height:3rem; }
+.shell[data-layout=roster] .body { grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr)); gap:1rem; }
+.shell[data-layout=roster] .body > div { padding:1rem; border:1px solid var(--atlas-line); border-radius:var(--atlas-radius-control); }

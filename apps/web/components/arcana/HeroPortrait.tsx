@@ -15,7 +15,7 @@ const otherClasses: Record<number, { icon: string; slug: keyof typeof classColor
   12:{icon:"dh",slug:"demon-hunter"}, 13:{icon:"evoker",slug:"evoker"}
 };
 
-export function HeroPortrait({hero,ru,size=48}:{hero:Hero;ru:boolean;size?:number}) {
+export function HeroPortrait({hero,ru,size=48,linked}:{hero:Hero;ru:boolean;size?:number;linked?:boolean}) {
   const cls = foreverClasses.find(c => c.id===hero.classId || c.slug===hero.className);
   const info = cls ?? otherClasses[hero.classId ?? 0];
   const src = info && classIcon(info.icon);
@@ -23,7 +23,7 @@ export function HeroPortrait({hero,ru,size=48}:{hero:Hero;ru:boolean;size?:numbe
   const name = cls?.name[ru?"ru":"en"] ?? hero.className;
   const level = hero.level ? (visualCopy[ru?"ru":"en"].level) + hero.level : "";
   const details = [name,level,hero.realm].filter(Boolean).join(" · ");
-  return <AtlasTooltip focusable content={<span className={styles.heroTip}>
+  return <AtlasTooltip focusable={!linked} content={<span className={styles.heroTip}>
     <strong>{hero.name}</strong><span>{details}</span>
   </span>}>
     <span role="img" aria-label={hero.name+" · "+details} className={styles.portrait}
