@@ -4,6 +4,7 @@ export type Hero = {
   name: string;
   realm: string;
   className: string;
+  classId?: number;
   level?: number;
   profile?: Record<string, unknown>;
 };
