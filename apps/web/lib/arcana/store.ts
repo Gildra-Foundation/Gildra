@@ -72,3 +72,6 @@ export async function updateAccount(change: (a: Account) => Account) {
     return false;
   }
 }
+
+// An opaque account guard for additional workspace documents, never an access token.
+export function currentOwner() { return owner; }
