@@ -1,0 +1,71 @@
+export type Edition = "retail" | "forever";
+export type Hero = {
+  id: string;
+  name: string;
+  realm: string;
+  className: string;
+  level?: number;
+  profile?: Record<string, unknown>;
+};
+export type Bookmark = { href: string; title: string; hero: string };
+export type Account = {
+  edition: Edition;
+  retail?: Hero;
+  forever?: Hero;
+  imports: Hero[];
+  favorites: Bookmark[];
+  builds: Bookmark[];
+};
+
+export const emptyAccount: Account = { edition: "retail", imports: [], favorites: [], builds: [] };
+
+export function editionFor(path: string, preferred: Edition): Edition {
+  const route = path.replace(/^\/ru(?=\/|$)/, "");
+  if (/^\/wow\/forever(?:\/|$)/.test(route)) return "forever";
+  if (!route || route === "/" || route.startsWith("/wow/")) return "retail";
+  return preferred;
+}
+
+export function safePage(path: string) {
+  return /^\/(?:ru\/)?wow\/[\w%/-]+(?:\?build=[\w.%-]+)?(?:#[\w-]+)?$/.test(path)
+    && !/(?:^|\/)\.\.|%2e/i.test(path);
+}
+
+function validHero(h: Hero) {
+  return h && typeof h.name === "string" && typeof h.className === "string" &&
+    typeof h.realm === "string" && typeof h.id === "string" && /^[\p{L}\p{M}\d%_-]+$/u.test(h.id) &&
+    (h.level === undefined || Number.isInteger(h.level));
+}
+
+export function readAccount(value: unknown): Account {
+  const a = value as Account;
+  const links = (items: Bookmark[]) => Array.isArray(items) && items.every(i =>
+    i && typeof i.title === "string" && typeof i.hero === "string" && typeof i.href === "string" && safePage(i.href));
+  if (!a || !["retail","forever"].includes(a.edition) || !Array.isArray(a.imports) ||
+      !a.imports.every(h => validHero(h) && h.profile && typeof h.profile === "object") ||
+      (a.retail !== undefined && !validHero(a.retail)) || !links(a.favorites) || !links(a.builds)) throw Error("invalid");
+  const forever = a.imports.find(h => h.id === a.forever?.id);
+  return { ...a, forever };
+}
+
+// Keep a single copy of each export within the versioned workspace document.
+export function serializeAccount(a: Account) {
+  const payload = { ...a, forever: a.forever && { id: a.forever.id } };
+  readAccount(payload);
+  if (new TextEncoder().encode(JSON.stringify(payload)).length > 256 * 1024) throw Error("size");
+  return payload;
+}
+
+export function importHero(profile: Record<string, unknown>, realm: string): Hero {
+  const p = profile as { raid?: { parties?: { players?: unknown[] }[] }; player?: unknown };
+  const player = (p.raid ? p.raid.parties?.[0]?.players?.[0] : p.player) as {
+    name?: string; class?: string; level?: number; equipment?: { items?: unknown[] };
+  };
+  const name = typeof player?.name === "string" ? player.name.trim() : "";
+  const className = String(player?.class).replace(/^Class/, "").toLowerCase();
+  if (!name || name.length > 48 || !realm.trim() || !Array.isArray(player?.equipment?.items) ||
+      !/^(druid|hunter|mage|paladin|priest|rogue|shaman|warlock|warrior)$/.test(className)) throw Error("import");
+  const id = "forever-" + Array.from(new TextEncoder().encode([realm.trim(),name].join(":").toLowerCase()))
+    .map(byte => byte.toString(16).padStart(2,"0")).join("");
+  return { id, name, realm: realm.trim(), className, profile, level: Number.isInteger(player.level) ? player.level : undefined };
+}
