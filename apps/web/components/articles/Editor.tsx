@@ -2,7 +2,23 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
-import { AtlasPanel } from "@gildra/atlas-ui/AtlasPanel";
+import {
+  Bold,
+  Italic,
+  Quote,
+  ListOrdered,
+  List,
+  Link2,
+  Image,
+  Eye,
+  Columns2,
+  Save,
+  Plus,
+  ExternalLink,
+  Pencil,
+  Settings2,
+} from "lucide-react";
+import ui from "./editor.module.css";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { permission, updateArticle } from "@/lib/articles/actions";
 import type { Candidate } from "@/lib/articles/access";
@@ -50,6 +66,7 @@ export function Editor({
   const [status, say] = useState("");
   const body = useRef<HTMLTextAreaElement>(null);
   const dirty = f !== current.fields;
+  const [focus, concentrate] = useState(false);
   const [split, side] = useState(false);
   const [cached, cache] = useState(false);
   const key = "articles:" + scope + ":" + lang;
@@ -150,6 +167,8 @@ export function Editor({
       return;
     forget();
     when("");
+    side(false);
+    concentrate(false);
     setCurrent(next);
     set(next.fields);
     say("");
@@ -215,6 +234,11 @@ export function Editor({
       return;
     }
     if ((action === "publish" || action === "schedule") && missing.length) {
+      if (!f.author.trim()) {
+        side(false);
+        concentrate(false);
+      }
+      if (!f.body.trim()) show(false);
       say(
         (ru ? "Заполните поля — " : "Complete these fields — ") +
           missing.join(", "),
@@ -297,38 +321,27 @@ export function Editor({
       working(false);
     }
   }
+  const rendered =
+    preview || split ? (
+      <div className={s.view + " " + ui.preview}>
+        <h2>{f.title || (ru ? "Предпросмотр" : "Preview")}</h2>
+        <p>{f.summary}</p>
+        {!f.body && !f.cover ? (
+          <p>
+            {ru
+              ? "Здесь появится текст статьи."
+              : "Your article will appear here."}
+          </p>
+        ) : (
+          <Body lang={lang} text={f.body} cover={f.cover} />
+        )}
+      </div>
+    ) : null;
   return (
-    <div className={s.editor}>
-      {pending && (
-        <AtlasPanel>
-          <form className={s.row} action={permission}>
-            <span>
-              {pending.character
-                .split("--")
-                .pop()
-                ?.replace(/^./, (c) => c.toUpperCase())}{" "}
-              · {pending.tag}
-            </span>
-            <input type="hidden" name="tag" value={pending.tag} />
-            <AtlasButton
-              type="submit"
-              name="allow"
-              value={pending.approved ? "no" : "yes"}
-            >
-              {pending.approved
-                ? ru
-                  ? "Отозвать доступ"
-                  : "Revoke access"
-                : ru
-                  ? "Дать доступ к редактору"
-                  : "Grant editor access"}
-            </AtlasButton>
-          </form>
-        </AtlasPanel>
-      )}
-      <AtlasPanel>
-        <fieldset disabled={busy} className={s.stack}>
-          <div className={s.row}>
+    <div className={s.editor + " " + ui.studio}>
+      <fieldset disabled={busy} className={s.stack}>
+        <div className={ui.command}>
+          <div className={ui.pick}>
             <select
               aria-label={ru ? "Выбрать статью" : "Choose article"}
               value={current.id}
@@ -354,29 +367,111 @@ export function Editor({
                 </option>
               ))}
             </select>
-            <AtlasButton onClick={() => select(empty)}>
-              {ru ? "+ Создать" : "+ New"}
+            <AtlasButton
+              icon={<Plus size={16} aria-hidden />}
+              onClick={() => select(empty)}
+            >
+              {ru ? "Создать" : "New"}
             </AtlasButton>
             {current.live && (
-              <AtlasLinkButton href={root + "/" + current.live.slug}>
+              <AtlasLinkButton
+                icon={<ExternalLink size={16} aria-hidden />}
+                href={root + "/" + current.live.slug}
+              >
                 {ru ? "Открыть статью" : "View article"}
               </AtlasLinkButton>
             )}
           </div>
-          <div className={split ? s.columns + " " + s.split : s.columns}>
-            <div className={s.stack}>
-              {field("title", ru ? "Заголовок" : "Headline")}
-              <label>
-                {ru ? "Анонс" : "Summary"}
-                <textarea
-                  name="summary"
-                  rows={2}
-                  maxLength={limits.summary}
-                  value={f.summary}
-                  onChange={(e) => change("summary", e.target.value)}
-                />
-              </label>
-              <div className={s.row}>
+          <div className={ui.save}>
+            <AtlasButton
+              icon={<Save size={17} aria-hidden />}
+              title="Ctrl / ⌘ + S"
+              onClick={() => submit("save")}
+            >
+              {ru ? "Сохранить черновик" : "Save draft"}
+            </AtlasButton>
+            <AtlasButton
+              variant="primary"
+              className={ui.publish}
+              onClick={() => submit("publish")}
+            >
+              <span className={ui.ink}>
+                {current.live
+                  ? ru
+                    ? "Обновить публикацию"
+                    : "Update post"
+                  : ru
+                    ? "Опубликовать"
+                    : "Publish"}
+              </span>
+            </AtlasButton>
+          </div>{" "}
+          <span role="status">
+            {busy
+              ? ru
+                ? "Сохранение…"
+                : "Saving…"
+              : status ||
+                (dirty
+                  ? cached
+                    ? ru
+                      ? "Копия сохранена во вкладке"
+                      : "Backed up in this tab"
+                    : ru
+                      ? "Есть несохранённые правки"
+                      : "Unsaved changes"
+                  : "")}
+          </span>
+        </div>
+        <div
+          className={ui.columns}
+          data-mode={split ? "split" : focus ? "focus" : "normal"}
+        >
+          <div className={ui.panel}>
+            <div className={ui.section}>
+              <h2>{ru ? "Материал" : "Article"}</h2>
+              <AtlasButton
+                size="sm"
+                icon={<Settings2 size={16} aria-hidden />}
+                aria-pressed={!focus && !split}
+                onClick={() => {
+                  if (split) {
+                    side(false);
+                    concentrate(false);
+                  } else concentrate(!focus);
+                }}
+              >
+                {focus || split
+                  ? ru
+                    ? "Показать настройки"
+                    : "Show settings"
+                  : ru
+                    ? "Скрыть настройки"
+                    : "Hide settings"}
+              </AtlasButton>
+            </div>
+            {field(
+              "title",
+              ru ? "Заголовок" : "Headline",
+              ru ? "Название статьи" : "Article title",
+            )}
+            <label>
+              {ru ? "Анонс" : "Summary"}
+              <textarea
+                name="summary"
+                placeholder={
+                  ru
+                    ? "Коротко расскажите, о чём статья"
+                    : "Briefly introduce your article"
+                }
+                rows={2}
+                maxLength={limits.summary}
+                value={f.summary}
+                onChange={(e) => change("summary", e.target.value)}
+              />
+            </label>
+            <div className={ui.section}>
+              {!preview && (
                 <Templates
                   lang={lang}
                   apply={(value) => {
@@ -393,89 +488,114 @@ export function Editor({
                     }
                   }}
                 />
-                <span>
-                  {ru ? "Слов" : "Words"} · {words} · {minutes(words)}{" "}
-                  {ru ? "мин чтения" : "min read"}
-                </span>
-              </div>
-              <div className={s.row}>
-                <AtlasButton
-                  size="sm"
-                  onClick={() => {
-                    side(false);
-                    show(!preview);
-                  }}
+              )}
+              <span>
+                {ru ? "Слов" : "Words"} · {words} · {minutes(words)}{" "}
+                {ru ? "мин чтения" : "min read"}
+              </span>
+            </div>
+            <div className={ui.modes}>
+              <AtlasButton
+                aria-pressed={preview}
+                icon={
+                  preview ? (
+                    <Pencil size={16} aria-hidden />
+                  ) : (
+                    <Eye size={16} aria-hidden />
+                  )
+                }
+                size="sm"
+                onClick={() => {
+                  side(false);
+                  show(!preview);
+                }}
+              >
+                {preview
+                  ? ru
+                    ? "К тексту"
+                    : "Edit"
+                  : ru
+                    ? "Предпросмотр"
+                    : "Preview"}
+              </AtlasButton>
+              <AtlasButton
+                size="sm"
+                className={ui.splitToggle}
+                icon={<Columns2 size={16} aria-hidden />}
+                aria-pressed={split}
+                onClick={() => {
+                  show(false);
+                  side(!split);
+                }}
+              >
+                {split
+                  ? ru
+                    ? "Скрыть просмотр"
+                    : "Hide preview"
+                  : ru
+                    ? "Рядом"
+                    : "Side by side"}
+              </AtlasButton>
+            </div>
+            {!preview && (
+              <div className={ui.tools}>
+                <div
+                  className={ui.format}
+                  role="group"
+                  aria-label={ru ? "Форматирование" : "Formatting"}
                 >
-                  {preview
-                    ? ru
-                      ? "К тексту"
-                      : "Edit"
-                    : ru
-                      ? "Предпросмотр"
-                      : "Preview"}
-                </AtlasButton>
-                <AtlasButton
-                  size="sm"
-                  className={s.splitToggle}
-                  aria-pressed={split}
-                  onClick={() => {
-                    show(false);
-                    side(!split);
-                  }}
-                >
-                  {split
-                    ? ru
-                      ? "Скрыть просмотр"
-                      : "Hide preview"
-                    : ru
-                      ? "Рядом"
-                      : "Side by side"}
-                </AtlasButton>
-                {!preview && (
-                  <>
-                    <AtlasButton size="sm" onClick={() => insert("\n## ")}>
-                      H2
-                    </AtlasButton>
-                    <AtlasButton size="sm" onClick={() => insert("\n### ")}>
-                      H3
-                    </AtlasButton>
-                    <AtlasButton size="sm" onClick={() => insert("**", "**")}>
-                      <b>{ru ? "Жирный" : "Bold"}</b>
-                    </AtlasButton>
-                    <AtlasButton size="sm" onClick={() => insert("*", "*")}>
-                      <i>{ru ? "Курсив" : "Italic"}</i>
-                    </AtlasButton>
-                    <AtlasButton size="sm" onClick={() => insert("\n> ")}>
-                      {ru ? "Цитата" : "Quote"}
-                    </AtlasButton>
-                    <AtlasButton size="sm" onClick={() => insert("\n1. ")}>
-                      1.
-                    </AtlasButton>
-                    <AtlasButton size="sm" onClick={() => insert("\n- ")}>
-                      {ru ? "Список" : "List"}
-                    </AtlasButton>
+                  <AtlasButton size="sm" onClick={() => insert("\n## ")}>
+                    H2
+                  </AtlasButton>
+                  <AtlasButton size="sm" onClick={() => insert("\n### ")}>
+                    H3
+                  </AtlasButton>
+                  {(
+                    [
+                      [Bold, "Жирный", "Bold", "**", "**", "B"],
+                      [Italic, "Курсив", "Italic", "*", "*", "I"],
+                      [Quote, "Цитата", "Quote", "\n> ", "", ""],
+                      [
+                        ListOrdered,
+                        "Нумерованный список",
+                        "Numbered list",
+                        "\n1. ",
+                        "",
+                        "",
+                      ],
+                      [List, "Список", "List", "\n- ", "", ""],
+                      [Link2, "Ссылка", "Link", "[", "](https://)", "K"],
+                      [
+                        Image,
+                        "Картинка по ссылке",
+                        "Image URL",
+                        "\n![",
+                        "](https://)",
+                        "",
+                      ],
+                    ] as const
+                  ).map(([Icon, r, e, start, end, key]) => (
                     <AtlasButton
+                      key={e}
                       size="sm"
-                      onClick={() => insert("[", "](https://)")}
-                    >
-                      {ru ? "Ссылка" : "Link"}
-                    </AtlasButton>
-                    <AtlasButton
-                      size="sm"
+                      aria-label={ru ? r : e}
+                      title={(ru ? r : e) + (key ? " · Ctrl / ⌘ + " + key : "")}
                       onClick={() =>
                         insert(
-                          "\n![",
-                          "](https://)",
-                          ru ? "Описание" : "Alt text",
+                          start,
+                          end,
+                          Icon === Image
+                            ? ru
+                              ? "Описание"
+                              : "Alt text"
+                            : undefined,
                         )
                       }
                     >
-                      {ru ? "Картинка" : "Image"}
+                      <Icon aria-hidden size={18} />
                     </AtlasButton>
-                  </>
-                )}
-              </div>
-              {!preview && (
+                  ))}
+                </div>
                 <Insert
                   key={current.id}
                   lang={lang}
@@ -483,35 +603,37 @@ export function Editor({
                   cover={(url) => change("cover", url)}
                   working={working}
                 />
-              )}
-              {preview ? (
-                <div className={s.view}>
-                  <h2>{f.title}</h2>
-                  <p>{f.summary}</p>
-                  <Body lang={lang} text={f.body} cover={f.cover} />
-                </div>
-              ) : (
-                <textarea
-                  ref={body}
-                  aria-label={ru ? "Текст статьи" : "Article text"}
-                  rows={20}
-                  maxLength={limits.body}
-                  placeholder={
-                    ru ? "Текст статьи в Markdown" : "Article text in Markdown"
-                  }
-                  value={f.body}
-                  onChange={(e) => change("body", e.target.value)}
-                />
-              )}
-            </div>
-            {split && (
-              <div className={s.view}>
-                <h2>{f.title}</h2>
-                <p>{f.summary}</p>
-                <Body lang={lang} text={f.body} cover={f.cover} />
               </div>
             )}
-            <div className={s.stack} hidden={split}>
+            {preview && rendered}
+            <textarea
+              hidden={preview}
+              className={ui.body}
+              ref={body}
+              onKeyDown={(e) => {
+                if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+                const mark = (
+                  { KeyB: "**", KeyI: "*", KeyK: "[" } as Record<string, string>
+                )[e.code];
+                if (mark) {
+                  e.preventDefault();
+                  insert(mark, mark === "[" ? "](https://)" : mark);
+                }
+              }}
+              aria-label={ru ? "Текст статьи" : "Article text"}
+              rows={20}
+              maxLength={limits.body}
+              placeholder={
+                ru ? "Текст статьи в Markdown" : "Article text in Markdown"
+              }
+              value={f.body}
+              onChange={(e) => change("body", e.target.value)}
+            />
+          </div>
+          {split && rendered}
+          <aside className={ui.settings} hidden={split || focus}>
+            <div className={ui.panel}>
+              <h2>{ru ? "Параметры статьи" : "Article settings"}</h2>
               {field(
                 "category",
                 ru ? "Рубрика" : "Category",
@@ -532,30 +654,91 @@ export function Editor({
                   referrerPolicy="no-referrer"
                 />
               )}
-              {field(
-                "slug",
-                ru ? "Адрес статьи" : "URL slug",
-                slugFor(f.title),
-              )}
-              {field("seo", ru ? "Заголовок для поиска" : "SEO title", f.title)}
-              {field(
-                "description",
-                ru ? "Описание для поиска" : "Meta description",
-                f.summary,
-              )}
-              <div className={s.snippet}>
-                <span>
-                  {ru ? "В поиске" : "Search preview"} ·{" "}
-                  {(f.seo || f.title).length + 12} /{" "}
-                  {(f.description || f.summary).length}{" "}
-                  {ru ? "знаков" : "characters"}
-                </span>
-                <small>
-                  dev.wowarcana.com{root}/{f.slug || slugFor(f.title)}
-                </small>
-                <strong>{f.seo || f.title} — WowArcana</strong>
-                {f.description || f.summary}
+            </div>
+            <details className={ui.panel} open>
+              <summary>{ru ? "Поиск и SEO" : "Search and SEO"}</summary>
+              <div className={s.stack}>
+                {field(
+                  "slug",
+                  ru ? "Адрес статьи" : "URL slug",
+                  slugFor(f.title),
+                )}
+                {field(
+                  "seo",
+                  ru ? "Заголовок для поиска" : "SEO title",
+                  f.title,
+                )}
+                <label>
+                  {ru ? "Описание для поиска" : "Meta description"}
+                  <textarea
+                    name="description"
+                    rows={3}
+                    value={f.description}
+                    maxLength={limits.description}
+                    placeholder={f.summary}
+                    onChange={(e) => change("description", e.target.value)}
+                  />
+                </label>
+                <div className={s.snippet}>
+                  <span>
+                    {ru ? "В поиске" : "Search preview"} ·{" "}
+                    {(f.seo || f.title).length + 12} /{" "}
+                    {(f.description || f.summary).length}{" "}
+                    {ru ? "знаков" : "characters"}
+                  </span>
+                  <small>
+                    dev.wowarcana.com{root}/{f.slug || slugFor(f.title)}
+                  </small>
+                  <strong>{f.seo || f.title} — WowArcana</strong>
+                  {f.description || f.summary}
+                </div>
               </div>
+            </details>
+            <div className={ui.panel}>
+              <h2>{ru ? "Публикация" : "Publishing"}</h2>
+              <details className={s.stack} key={current.id + "-schedule"}>
+                <summary>
+                  {ru ? "Публикация по расписанию" : "Schedule publication"}
+                  {current.scheduled && zone
+                    ? " · " +
+                      new Date(current.scheduled).toLocaleString(lang) +
+                      " " +
+                      zone
+                    : ""}
+                </summary>
+                <div className={s.row}>
+                  <label>
+                    {ru ? "Дата и время" : "Date and time"} · {zone}
+                    <input
+                      type="datetime-local"
+                      value={date}
+                      onChange={(e) => when(e.target.value)}
+                    />
+                  </label>
+                  <AtlasButton
+                    disabled={!date}
+                    onClick={() => submit("schedule")}
+                  >
+                    {current.scheduled
+                      ? ru
+                        ? "Обновить расписание"
+                        : "Reschedule"
+                      : ru
+                        ? "Запланировать"
+                        : "Schedule"}
+                  </AtlasButton>
+                  {current.scheduled && (
+                    <AtlasButton onClick={() => submit("cancel")}>
+                      {ru ? "Отменить расписание" : "Cancel schedule"}
+                    </AtlasButton>
+                  )}
+                </div>
+                <small>
+                  {ru
+                    ? "Выйдет версия на момент планирования. Чтобы включить новые правки, обновите расписание. Публикация вручную отменит таймер."
+                    : "The scheduled snapshot is fixed. Reschedule to include edits. Publishing manually cancels the schedule."}
+                </small>
+              </details>
               {current.id && (
                 <Versions
                   key={current.id + current.revision}
@@ -579,85 +762,43 @@ export function Editor({
                     : "Restore published version"}
                 </AtlasButton>
               )}
-            </div>
-          </div>
-          <details className={s.stack} key={current.id + "-schedule"}>
-            <summary>
-              {ru ? "Публикация по расписанию" : "Schedule publication"}
-              {current.scheduled && zone
-                ? " · " +
-                  new Date(current.scheduled).toLocaleString(lang) +
-                  " " +
-                  zone
-                : ""}
-            </summary>
-            <div className={s.row}>
-              <label>
-                {ru ? "Дата и время" : "Date and time"} · {zone}
-                <input
-                  type="datetime-local"
-                  value={date}
-                  onChange={(e) => when(e.target.value)}
-                />
-              </label>
-              <AtlasButton disabled={!date} onClick={() => submit("schedule")}>
-                {current.scheduled
-                  ? ru
-                    ? "Обновить расписание"
-                    : "Reschedule"
-                  : ru
-                    ? "Запланировать"
-                    : "Schedule"}
-              </AtlasButton>
-              {current.scheduled && (
-                <AtlasButton onClick={() => submit("cancel")}>
-                  {ru ? "Отменить расписание" : "Cancel schedule"}
+              {current.live && (
+                <AtlasButton onClick={() => submit("withdraw")}>
+                  {ru ? "Снять с публикации" : "Withdraw"}
                 </AtlasButton>
               )}
             </div>
-            <small>
-              {ru
-                ? "Выйдет версия на момент планирования. Чтобы включить новые правки, обновите расписание. Публикация вручную отменит таймер."
-                : "The scheduled snapshot is fixed. Reschedule to include edits. Publishing manually cancels the schedule."}
-            </small>
-          </details>
-          <div className={s.row + " " + s.saveBar}>
-            <AtlasButton title="Ctrl / ⌘ + S" onClick={() => submit("save")}>
-              {ru ? "Сохранить черновик" : "Save draft"}
-            </AtlasButton>
-            <AtlasButton variant="primary" onClick={() => submit("publish")}>
-              {current.live
-                ? ru
-                  ? "Обновить публикацию"
-                  : "Update post"
-                : ru
-                  ? "Опубликовать"
-                  : "Publish"}
-            </AtlasButton>
-            {current.live && (
-              <AtlasButton onClick={() => submit("withdraw")}>
-                {ru ? "Снять с публикации" : "Withdraw"}
-              </AtlasButton>
-            )}
-            <span role="status">
-              {busy
-                ? ru
-                  ? "Сохранение…"
-                  : "Saving…"
-                : status ||
-                  (dirty
-                    ? cached
-                      ? ru
-                        ? "Копия сохранена во вкладке"
-                        : "Backed up in this tab"
-                      : ru
-                        ? "Есть несохранённые правки"
-                        : "Unsaved changes"
-                    : "")}
+          </aside>
+        </div>
+      </fieldset>
+      {pending && (
+        <details className={ui.panel}>
+          <summary>{ru ? "Доступ к редактору" : "Editor access"}</summary>
+          <form className={s.row} action={permission}>
+            <span>
+              {pending.character
+                .split("--")
+                .pop()
+                ?.replace(/^./, (c) => c.toUpperCase())}{" "}
+              · {pending.tag}
             </span>
-          </div>
-        </fieldset>
-      </AtlasPanel>
+            <input type="hidden" name="tag" value={pending.tag} />
+            <AtlasButton
+              type="submit"
+              name="allow"
+              value={pending.approved ? "no" : "yes"}
+            >
+              {pending.approved
+                ? ru
+                  ? "Отозвать доступ"
+                  : "Revoke access"
+                : ru
+                  ? "Дать доступ к редактору"
+                  : "Grant editor access"}
+            </AtlasButton>
+          </form>
+        </details>
+      )}
     </div>
   );
 }

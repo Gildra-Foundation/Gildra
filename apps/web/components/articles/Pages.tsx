@@ -120,7 +120,7 @@ export async function Page({
       artLayer={<span className={s.light} data-still={editor} />}
     >
       <AtlasHero
-        className={editor ? undefined : s.headline}
+        className={s.headline}
         title={title}
         breadcrumbs={crumbs}
         lede={editor ? undefined : a?.summary || t.intro}
