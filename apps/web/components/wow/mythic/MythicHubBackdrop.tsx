@@ -60,18 +60,6 @@ export function MythicHubBackdrop() {
     });
     observer?.observe(element);
     if (scene) observer?.observe(scene);
-    // A mobile filter can remove several screens of cards at once. Keep
-    // the existing crop behind the clipped backdrop until the editor blurs.
-    const hub = element.closest("[data-mythic-hub]");
-    const continuation = element.querySelector<HTMLElement>("[data-mythic-hub-continuation]");
-    const edit = (event: Event) => {
-      if (!(event.target instanceof Element) || !event.target.matches("[data-season-search]") || !continuation) return;
-      const active = event.type === "focusin" && window.matchMedia("(max-width: 640px)").matches;
-      continuation.style.minHeight = active ? continuation.offsetHeight + "px" : "";
-      element.toggleAttribute("data-editing", active);
-    };
-    hub?.addEventListener("focusin", edit);
-    hub?.addEventListener("focusout", edit);
     const attributes = new MutationObserver(syncAtmosphere);
     attributes.observe(document.documentElement, {
       attributes: true, subtree: true,
@@ -84,10 +72,6 @@ export function MythicHubBackdrop() {
       disposed = true;
       observer?.disconnect();
       attributes.disconnect();
-      hub?.removeEventListener("focusin", edit);
-      hub?.removeEventListener("focusout", edit);
-      if (continuation) continuation.style.minHeight = "";
-      element.removeAttribute("data-editing");
       for (const query of preferences) query.removeEventListener("change", syncAtmosphere);
       document.removeEventListener("visibilitychange", syncAtmosphere);
       element.removeAttribute("data-atmosphere-active");

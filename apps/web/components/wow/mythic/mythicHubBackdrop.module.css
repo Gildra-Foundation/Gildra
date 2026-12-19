@@ -133,9 +133,6 @@
 .backdrop[data-atmosphere-active] :is(.motes i, .atmosphere i, .rain i) { animation-play-state: running; }
 .backdrop[data-bloom-active] :is(.portalLight, .warmLight) { animation-play-state: running; }
 .backdrop[data-atmosphere-active] .rain { opacity: 1; }
-.backdrop[data-editing] :is(.portalLight, .warmLight, .motes i, .atmosphere i, .rain i) { animation-play-state: paused; }
-.backdrop[data-editing] .continuation,
-.backdrop[data-editing] .continuation img { transform: translateZ(0); }
 
 .motes,
 .atmosphere {
