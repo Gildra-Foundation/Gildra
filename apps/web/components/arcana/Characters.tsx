@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "./Skeleton";
 import { useEffect, useState, type FormEvent } from "react";
 import { AtlasField, AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -59,7 +60,7 @@ export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
   }
 
   return <>
-    {!heroes && <p role="status">{t("Loading Battle.net characters…","Загружаем героев Battle.net…")}</p>}
+    {!heroes && <Skeleton ru={ru} variant="list"/>}
     {warning && <AtlasButton onClick={()=>retry()}>{t("Some regions are unavailable. Retry","Часть регионов недоступна. Повторить")}</AtlasButton>}
     {!forever && !warning && !heroes?.length && heroes && <p>{t("No characters found.","Персонажей нет.")}</p>}
     <div className={styles.grid}>{heroes?.map(h=>{
