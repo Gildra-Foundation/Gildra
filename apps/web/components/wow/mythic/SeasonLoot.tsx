@@ -1,3 +1,4 @@
+import { useArcana } from "@/lib/arcana/store";
 import { followGuideLink } from "./guideLink";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { useEffect, useState } from "react";
@@ -80,8 +81,10 @@ export function SeasonLoot({
   const [query, search] = useState(""),
     [boss, source] = useState(0),
     [slot, equip] = useState(""),
-    [cls, pick] = useState(0),
+    [manualClass, pick] = useState<number>(),
     [spec, select] = useState(0);
+  const {account:{retail}} = useArcana();
+  const cls = manualClass ?? retail?.classId ?? 0;
   useEffect(() => {
     function sync() {
       if (location.hash === "#loot") source(0);
@@ -245,7 +248,7 @@ export function SeasonLoot({
                     {b?.name[locale]}
                   </a>
                 </small>
-                <a href={prefix + "/wow/characters?lootSlot=" + slots[r.slot]}>{gear}</a>
+                <a href={prefix + "/wow/characters" + (retail ? "/"+retail.id : "") + "?lootSlot=" + slots[r.slot] + (retail ? "#upgrades" : "")}>{gear}</a>
               </div>
             </div>
           );

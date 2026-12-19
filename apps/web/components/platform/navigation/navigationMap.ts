@@ -37,18 +37,12 @@ export type NavigationRealm = {
   groups: readonly NavigationGroup[];
 };
 
+const articleTabs: NavigationRealm[] = process.env.NEXT_PUBLIC_ARTICLES === "1" ? [{
+  id: "articles", hub: "/articles", label: { en: "Articles", ru: "Статьи" },
+  groups: [{ links: [{ href: "/articles", icon: "stories", label: { en: "Articles", ru: "Статьи" } }] }],
+}] : [];
+
 export const navigationRealms: readonly NavigationRealm[] = [
-  {
-    id: "heroes",
-    label: { en: "Characters", ru: "Персонажи" },
-    hub: "/wow/characters",
-    also: ["/wow/shared"],
-    groups: [{
-      links: [
-        { href: "/wow/characters", icon: "characters", label: { en: "My characters", ru: "Мои персонажи" }, note: { en: "Gear and talents", ru: "Экипировка и таланты" } },
-      ],
-    }],
-  },
   {
     // Classes, specs and everything per spec (talent trees, rotation) are one
     // area: a talent page lights «Classes», not the reader's own characters.
@@ -143,6 +137,7 @@ export const navigationRealms: readonly NavigationRealm[] = [
       ],
     }],
   },
+  ...articleTabs,
   {
     id: "chronicle",
     label: { en: "What's new", ru: "Что нового" },
@@ -187,8 +182,9 @@ export const foreverRealms: readonly NavigationRealm[] = [
     groups: [{ links: [{ href: "/wow/forever/professions", icon: "professions", label: { en: "Professions", ru: "Профессии" }, note: { en: "Recipes, reagents and trainers", ru: "Рецепты, реагенты и учителя" } }] }] },
   { id: "forever-library", label: { en: "Library", ru: "Библиотека" }, hub: "/wow/forever/library",
     groups: [{ links: [{ href: "/wow/forever/library", icon: "library", label: { en: "Library", ru: "Библиотека" }, note: { en: "Items, spells, NPCs and quests", ru: "Предметы, заклинания, NPC и задания" } }] }] },
+  ...articleTabs,
 ];
-export const realmsFor = (_lang: Lang, path = "/") => within(barePathOf(path), "/wow/forever") ? foreverRealms : navigationRealms;
+export const realmsFor = (_lang: Lang, path = "/") => (within(barePathOf(path), "/wow/forever") || within(barePathOf(path), "/account/forever")) ? foreverRealms : navigationRealms;
 
 /** Locale prefix and trailing slash removed: the page identity the bar compares. */
 export const barePathOf = (path: string) => path.replace(/^\/ru(?=\/|$)/, "").replace(/\/$/, "") || "/";

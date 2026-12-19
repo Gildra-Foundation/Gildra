@@ -257,7 +257,7 @@ export const modeGlyphs = { raid, arena, duel, shuffle, blitz };
 
 /** Tabs of the bar by realm id: a tab wears the sign of its subject. */
 export const realmGlyphs: Record<string, SiteGlyph> = {
-  heroes: characters, classes, mythic, raids: raid, meta, library, chronicle: whatsNewGlyph, tools,
+  heroes: characters, classes, mythic, raids: raid, meta, library, articles: stories, chronicle: whatsNewGlyph, tools,
   "forever-library": library, "forever-talent-calc": talents, "forever-classes": classes, "forever-professions": professions,
   "forever-tier-lists": meta, "forever-dungeons": dungeon, "forever-raids": raid,
 };

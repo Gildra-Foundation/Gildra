@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { accountPath, editionFor } from "@/lib/arcana/model";
+import { connectAccount, reloadAccount, useArcana } from "@/lib/arcana/store";
+import { AccountMenu } from "@/components/arcana/AccountMenu";
 import Link from "next/link";
 import { p, type Lang } from "@/lib/i18n-paths";
 
@@ -26,9 +30,10 @@ function requestStatus(): Promise<Ready> {
     .then(async (response) => {
       if (!response.ok) throw new Error("Account status unavailable");
       const value: unknown = await response.json();
-      const body = (value && typeof value === "object" ? value : {}) as { connected?: unknown; accountName?: unknown };
+      const body = (value && typeof value === "object" ? value : {}) as { connected?: unknown; accountName?: unknown; owner?: unknown };
       const connected = body.connected === true;
       const accountName = typeof body.accountName === "string" ? body.accountName.trim() : "";
+      void connectAccount(connected && typeof body.owner === "string" ? body.owner : "");
       lastReady = { state: "ready", connected, name: connected && accountName ? accountName : null };
       return lastReady;
     })
@@ -43,7 +48,7 @@ function requestStatus(): Promise<Ready> {
  *    `.user-name` in components/layout/chrome.css; the hidden "Sign in" inside
  *    lets a header size it to that word instead), so the header does not shift;
  *  - signed out (or the status call failed): a "Sign in" link to /login;
- *  - Battle.net connected: the account name, linking to the character roster.
+ *  - Battle.net connected: the active hero and private account menu.
  *
  * Styling hooks default to the TopNav chip (`.user` / `.avatar` / `.user-name`);
  * other headers pass their own classes.
@@ -72,16 +77,36 @@ export function AccountChip({
   reuse?: boolean;
 }) {
   const w = words[lang];
+  const menuId = useId();
+  const path = usePathname();
+  const { account } = useArcana();
+  const hero = account[editionFor(path, account.edition)];
   const [status, setStatus] = useState<Status>({ state: "loading" });
 
   useEffect(() => {
     let live = true;
     if (lastReady) setStatus(lastReady);
     if (reuse && lastReady) return;
-    requestStatus()
-      .then((ready) => { if (live) setStatus(ready); })
-      .catch(() => { if (live) setStatus({ state: "ready", connected: false, name: null }); });
-    return () => { live = false; };
+    const refresh = () => {
+      requestStatus().then(ready => { if (live) setStatus(ready); })
+        .catch(() => {
+          void connectAccount("");
+          lastReady = null;
+          if (live) setStatus({ state: "ready", connected: false, name: null });
+        });
+    };
+    refresh();
+    const changes = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("arcana") : null;
+    const session = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("next-auth") : null;
+    if (changes) changes.onmessage = reloadAccount;
+    if (session) session.onmessage = refresh;
+    window.addEventListener("focus", refresh);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", refresh);
+      session?.close();
+      changes?.close();
+    };
   }, [reuse]);
 
   const avatar = <span className={avatarClassName} aria-hidden="true">{avatarContent}</span>;
@@ -99,7 +124,7 @@ export function AccountChip({
 
   if (!status.connected) {
     return (
-      <Link className={className} href={p(lang, "/login")} prefetch={false} aria-label={w.signInWith}>
+      <Link className={className} href={p(lang, accountPath(editionFor(path, account.edition)))} prefetch={false} aria-label={w.signInWith}>
         {avatar}
         <span className={labelClassName}>{w.signIn}</span>
         {trailing}
@@ -107,20 +132,15 @@ export function AccountChip({
     );
   }
 
-  const label = status.name ?? w.characters;
-  const letter = initial && status.name ? Array.from(status.name)[0]?.toLocaleUpperCase(lang) : null;
-  return (
-    <Link
-      className={className}
-      data-signed-in=""
-      href={p(lang, "/wow/characters")}
-      prefetch={false}
-      aria-label={status.name ? `${w.account}: ${status.name}` : label}
-      title={status.name ?? undefined}
-    >
+  const label = hero?.name ?? status.name ?? w.account;
+  const letter = initial ? Array.from(label)[0]?.toLocaleUpperCase(lang) : null;
+  return <>
+    <button type="button" className={className} data-signed-in="" popoverTarget={menuId}
+      aria-label={w.account + " · " + label} title={label}>
       {letter ? <span className={avatarClassName} aria-hidden="true">{letter}</span> : avatar}
       <span className={labelClassName}>{label}</span>
       {trailing}
-    </Link>
-  );
+    </button>
+    <AccountMenu lang={lang} id={menuId} />
+  </>;
 }

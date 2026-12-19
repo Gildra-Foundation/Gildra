@@ -1,8 +1,9 @@
-/* Connected character page (CharacterAuditPage) inside the Characters frame (CharacterProfileFrame):
-   reference hero → equipment (characterEquipment.module.css) → the character's tools in tabs, each on the
-   section's Frost plaque (MaterialPlaque, kit "characters"). */
-
 .page {
+  --section-gap: clamp(1.75rem, 3.2vw, 3.5rem);
+  --tool-gap: clamp(1rem, 1.8vw, 1.75rem);
+  --fire: color-mix(in srgb, var(--atlas-accent-2) 22%, transparent);
+  position: relative;
+  isolation: isolate;
   /* Palette still read by the older tool skins (talent calculator, gear, logs, history). */
   --font-heading: var(--atlas-font-display);
   --font-ui: var(--atlas-font-ui);
@@ -18,7 +19,7 @@
 .page button:disabled { cursor: default; }
 
 /* ---------- Hero ---------- */
-.heroBlock { padding-bottom: var(--atlas-space-4); }
+
 .hero { max-width: 58%; }
 .hero h1 { max-width: 15ch; overflow-wrap: anywhere; }
 .avatar { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
@@ -45,43 +46,124 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- Tools ---------- */
-.tools { min-width: 0; margin-top: var(--atlas-space-6); padding-bottom: var(--atlas-space-6); scroll-margin-top: calc(var(--atlas-header-height, 108px) + 16px); }
-/* A compact strip: the labels on a hairline that fades out, the active one on the accent marker,
-   which slides between tabs (AtlasTabs FLIP: translate/scale only). */
-.tabs { gap: var(--atlas-space-4); }
-.tabs.tabs > [role="tablist"] {
-  gap: var(--atlas-space-1);
-  border-bottom: 0;
-  background: linear-gradient(90deg, var(--atlas-line), var(--atlas-line-soft) 45%, transparent) left bottom / 100% 1px no-repeat;
-}
-.tabs > [role="tablist"] > [role="tab"] { min-height: 44px; padding-inline: var(--atlas-space-3); font-size: 15px; }
-.tabs > [role="tablist"] > [role="tab"] > [data-flip-id] { background: var(--atlas-accent-strong); box-shadow: 0 0 8px var(--atlas-accent-glow); }
-.tabs > [role="tabpanel"]:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 4px; }
-/* A panel rises in whenever its tab shows (the animation restarts when `hidden` lifts): opacity and
-   transform only, no fill, so nothing stays on its own layer afterwards. */
-.panel { display: grid; gap: 32px; min-width: 0; animation: tool-in var(--atlas-duration) var(--atlas-ease); }
+.tools { min-width: 0; margin-top: var(--section-gap); padding-bottom: var(--section-gap); scroll-margin-top: calc(var(--atlas-header-height, 108px) + 16px); }
 @keyframes tool-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
-.pending { min-height: 220px; }
-.tool { min-width: 0; }
-/* The tools' own boxes lie flat on the plaque. */
-.tool > :is(section, article, div) {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.tool > :is(section, article) { margin: 0; padding: 0; }
-
 @media (max-width: 1023px) { .hero { max-width: 78%; } }
 @media (max-width: 760px) {
   .hero { max-width: 100%; }
   .hero :global(.ui-button) { width: 100%; }
   .facts { margin-top: var(--atlas-space-4); }
   .tools { scroll-margin-top: calc(var(--atlas-header-height-mobile, 57px) + 12px); }
-  .tabs.tabs > [role="tablist"] { flex-wrap: nowrap; gap: 0; overflow-x: auto; scrollbar-width: none; }
-  .tabs > [role="tablist"] > [role="tab"] { flex: 1 0 auto; justify-content: center; padding-inline: 6px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .spin, .panel { animation: none; } }
 :global(html[data-motion="reduced"]) :is(.spin, .panel), :global([data-ui-motion="reduce"]) .panel { animation: none; }
+.page .heroBlock { min-height:0; padding-bottom:var(--section-gap); }
+.heroBlock header { padding-bottom:.5rem; gap:1.75rem; }
+.heroBlock .facts { max-width:55rem; }
+@media(prefers-reduced-motion:no-preference) {
+  :global(html:not([data-motion="reduced"])) :is(.heroBlock, .panel) { animation: tool-in .3s var(--atlas-ease); }
+}
+/* Keep the same landscape behind equipment, short tabs and long calculations. */
+.page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(110deg, color-mix(in srgb, var(--atlas-bg) 86%, transparent), transparent 80%),
+    linear-gradient(color-mix(in srgb, var(--atlas-bg) 24%, transparent), color-mix(in srgb, var(--atlas-bg) 78%, transparent) 80%),
+    var(--profile-scene, url("/assets/wow/loading/wow-azeroth-vista-20261106.webp")) 70% 40% / cover;
+}
+@media (max-width: 760px) {
+  .page::before { --profile-scene: url("/assets/wow/loading/wow-azeroth-vista-20261106-portrait.webp"); }
+}
+.page .tabs { gap: var(--tool-gap); }
+.tabs.tabs > [role="tablist"] {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: .35rem; padding: .4rem; border: 1px solid var(--atlas-glass-edge); border-radius: 1.2rem;
+  background: var(--atlas-glass-fill); box-shadow: var(--atlas-glass-inset);
+}
+.page .tabs [role="tab"] {
+  position: relative; justify-content: center; min-width: 0; min-height: 48px; padding: .5rem;
+  border-radius: .85rem; white-space: normal; font-size: 1rem; font-weight: 600;
+}
+.tabs [role="tab"]:hover { background-color: var(--atlas-surface-raised); }
+.page .tabs [role="tab"][aria-selected="true"] { color: var(--atlas-accent-2); }
+.page .tabs [role="tab"] > [data-flip-id] {
+  position: absolute; inset: 0; width: auto; height: auto; border-radius: inherit;
+  background: linear-gradient(var(--fire), transparent), var(--atlas-surface-selected);
+  box-shadow: inset 0 0 0 1px var(--fire), var(--atlas-glass-inset);
+}
+.tabs [role="tab"] > span:last-child { position: relative; }
+.tabLabel { display: flex; align-items: center; justify-content: center; gap: .65rem; line-height: 1.25; }
+.tabLabel svg { width: 19px; height: 19px; flex: none; color: var(--atlas-accent); }
+[aria-selected="true"] .tabLabel svg { color: inherit; }
+.tabs > [role="tabpanel"]:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 4px; }
+.panel { min-width: 0; }
+.tool {
+  min-width: 0;
+  padding: var(--tool-gap);
+  border: 1px solid var(--atlas-glass-edge);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--atlas-bg) 85%, transparent);
+  box-shadow: var(--atlas-glass-inset);
+}
+@container auditPage (max-width: 560px) {
+  .tool { padding: .75rem; border-radius: 1rem; }
+}
+.tool h3:first-child { padding-top: .3rem; }
+.tool :is(input:not([type=checkbox],[type=radio],[type=range]), textarea) {
+  border-radius: .75rem; border-color: var(--atlas-glass-edge); background-color: var(--atlas-surface-sunken);
+}
+@container auditPage (max-width: 760px) {
+  .tabs.tabs > [role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs > [role="tablist"] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .page .tabs [role="tab"] { padding: .4rem; font-size: .875rem; }
+  .tabLabel { gap: .35rem; overflow-wrap: anywhere; }
+}
+
+/* Secondary actions share the account surface. Keep painted primary actions. */
+.page .tool :global(.ui-button[data-variant="secondary"]) {
+  min-height: 44px; min-width: 0; padding: .65rem 1.2rem;
+  border: 1px solid var(--atlas-line); border-radius: .85rem;
+  color: var(--atlas-text-strong); box-shadow: var(--atlas-glass-inset);
+  background: linear-gradient(var(--atlas-accent-glow), transparent), var(--atlas-surface);
+}
+.page .tool :global(.ui-button[data-variant="secondary"])::before,
+.page .tool :global(.ui-button[data-variant="secondary"])::after { content: none; }
+.page .tool :global(.ui-button[data-variant="secondary"]):hover { border-color: var(--atlas-accent); }
+.page .tool :global(.ui-button[data-variant="secondary"]):focus-visible {
+  outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px;
+}
+.tool :global(.ui-segmented-control), .tool [role="tablist"] {
+  border-radius: 1rem; border: 1px solid var(--atlas-glass-edge); padding: .25rem;
+  background: var(--atlas-glass-fill); box-shadow: var(--atlas-glass-inset);
+}
+.tool :global(.ui-segmented-control__item), .tool :global(.ui-segmented-control__thumb),
+.tool :global(.ui-select), .tool :global(.ui-select__native) { border-radius: .75rem; }
+.tool :global(.ui-segmented-control__item[data-active]) { color: var(--atlas-accent-2); }
+.tool :global(.ui-segmented-control__thumb) {
+  background: linear-gradient(var(--fire), transparent), var(--atlas-surface-selected);
+}
+.tool [role="tablist"] [role="tab"][aria-selected="true"] { box-shadow: none; }
+
+/* Atlas owns the sliding marker. Move the label/icon independently of it. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .page {
+    :is(button:not([data-talent-node]), a:global(.ui-button)) {
+      transition: color .2s, border-color .2s, background-color .24s, box-shadow .24s,
+        filter .24s, scale .2s var(--atlas-ease), translate .24s var(--atlas-ease);
+    }
+    .tabLabel svg { transition: color .2s, scale .24s var(--atlas-ease); }
+    [aria-selected=true] .tabLabel svg { scale: 1.1; }
+    @media (hover: hover) {
+      :is(button:enabled:not([role=tab],[data-talent-node],[aria-pressed],[role=radio]), a:global(.ui-button)):hover {
+        translate: 0 -2px;
+        filter: brightness(1.12);
+      }
+      [role=tab]:hover .tabLabel svg { scale: 1.15; }
+    }
+    :is(button:enabled:not([data-talent-node]), a:global(.ui-button)):active { translate: none; scale: .97; }
+  }
+}

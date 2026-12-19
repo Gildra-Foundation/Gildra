@@ -99,8 +99,16 @@ services:
         target: /var/lib/gildra/auction-state
         bind:
           create_host_path: false
+      - type: bind
+        source: ${ARTICLE_HOST_PATH:-/var/lib/gildra/articles}
+        target: /var/lib/gildra/articles
+        bind:
+          create_host_path: false
     # First-party Plausible tracker.
     environment:
+      ARTICLE_DIR: /var/lib/gildra/articles
+      ARTICLE_OWNER_HASH: ${ARTICLE_OWNER_HASH:-}
+      ARTICLE_CANDIDATE: ${ARTICLE_CANDIDATE:-}
       SITE_PUBLIC_ORIGIN: https://wowarcana.com
       AUTH_REDIRECT_PROXY_URL: https://gildra.net/api/auth
       WARCRAFT_LOGS_REDIRECT_URI: https://gildra.net/api/wow/logs/callback

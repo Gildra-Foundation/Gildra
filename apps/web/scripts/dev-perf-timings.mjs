@@ -21,6 +21,9 @@ async function sample(path, width) {
     const roster = path.endsWith("/characters");
     const filter = path.endsWith("/dungeons") || path.endsWith("/mythic-plus");
     if (roster) {
+      // The isolated benchmark has no workspace backend. Keep the roster
+      // request, authentication and the 36 character cards real on both builds.
+      await page.route(origin + "/api/wow/workspace**", route => route.fulfill({ json: { documents: [] } }));
       const salt = "authjs.session-token";
       const token = { name: "Sample", farmAccount: "fixture", battleNetAccessToken: randomUUID(), battleNetExpiresAt: Date.now()/1000 + 300 };
       const value = await encode({ token, secret: process.env.AUTH_SECRET, salt });
@@ -43,7 +46,8 @@ async function sample(path, width) {
       }).observe(document, { subtree: true, childList: true });
     }, roster);
     const response = await page.goto(origin + path);
-    if (!response.ok() || page.url() !== origin + path) throw Error("Unexpected response for " + path);
+    const moved = roster && page.url() === origin + "/ru/account/retail#characters";
+    if (!response.ok() || (!moved && page.url() !== origin + path)) throw Error("Unexpected response for " + path);
     if (roster) await page.waitForFunction(() => document.querySelectorAll("[data-character-card]").length === 36);
     await page.waitForTimeout(600);
     if (filter) {

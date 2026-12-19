@@ -1,5 +1,6 @@
 "use client";
 
+import { useArcana } from "@/lib/arcana/store";
 import { useSyncExternalStore } from "react";
 import { parsePlayerProfile, playerProfileKey, type PlayerProfile } from "./playerTools";
 
@@ -26,6 +27,18 @@ function setProfile(profile: PlayerProfile) {
   window.dispatchEvent(new Event(changeEvent));
 }
 const serverSnapshot = () => "";
+// Manual guide choices stay with that hero and never overwrite a guest's profile.
+const overrides = new WeakMap<object, PlayerProfile>();
 export function usePlayerProfile() {
-  return [parsePlayerProfile(useSyncExternalStore(subscribe, snapshot, serverSnapshot)), setProfile] as const;
+  const {account:{retail}} = useArcana();
+  const override = useSyncExternalStore(subscribe, () => retail && overrides.get(retail), () => undefined);
+  const local = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  if (retail?.classId) {
+    const choose = (next:PlayerProfile) => {
+      overrides.set(retail, parsePlayerProfile(next));
+      window.dispatchEvent(new Event(changeEvent));
+    };
+    return [override ?? parsePlayerProfile({classId:retail.classId}), choose] as const;
+  }
+  return [parsePlayerProfile(local), setProfile] as const;
 }

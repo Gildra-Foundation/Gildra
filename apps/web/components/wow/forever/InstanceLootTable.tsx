@@ -14,7 +14,7 @@ import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { RecordTooltip } from "./library/RecordTooltip";
 import type { ForeverRecord } from "@/lib/forever/database/contract";
-import { updateGuide, useGuideQuery } from "./guideQuery";
+import { updateGuide, useLootQuery } from "./guideQuery";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
@@ -42,7 +42,7 @@ const specs = [
 const FIRST_ROWS = 12;
 const iconFrame = foreverIconFrame(40);
 export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = "" }: { initialQuery?: string; raidBoss?: string; slug: string; items: LootItem[]; lang: Lang }) {
-  const params = useGuideQuery();
+  const params = useLootQuery();
   const query = params.get("lootSearch") ?? initialQuery;
   const raid = raidBoss !== undefined;
   const level = raid ? "" : params.get("lootLevel") ?? "";

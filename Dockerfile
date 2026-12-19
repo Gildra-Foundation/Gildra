@@ -49,6 +49,9 @@ ARG PLAUSIBLE_SITE_DOMAIN=gildra.net
 ARG NEXT_PUBLIC_SENTRY_DSN=http://dc8456a7f08348689f504db20d5fc692@glitchtip:8000/1
 # Prerender workers (next.config.ts); each peaks around 0.4 GB.
 ARG GILDRA_BUILD_CPUS=4
+# Keep the existing dev build argument for compatibility.
+ARG GILDRA_DEV_ARTICLES=1
+ENV NEXT_PUBLIC_ARTICLES=$GILDRA_DEV_ARTICLES
 # Opt in only on dev, where new dungeon paintings can precede their live release.
 ARG GILDRA_DEV_DUNGEON_PREVIEWS=0
 # The typecheck stage checks types; next build skips its own pass (next.config.ts).
