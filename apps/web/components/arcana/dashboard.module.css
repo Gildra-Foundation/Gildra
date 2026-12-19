@@ -1,0 +1,24 @@
+.wrap { width: min(1120px, 100%); margin: 0 auto; padding: clamp(2rem,6vw,6rem) 0 5rem; color: var(--atlas-text-strong); overflow-wrap: anywhere; }
+.wrap h1, .wrap h2, .wrap h3 { font-family: var(--atlas-font-display); line-height: 1.15; margin: 0; }
+.wrap h1 { font-size: clamp(2.4rem,6vw,5rem); margin-block: 1rem; text-shadow: 0 2px 12px var(--atlas-bg); }
+.wrap h2 { font-size: var(--atlas-text-h2); margin-bottom: 1.3rem; }
+.wrap h3 { font-size: var(--atlas-text-h3); }
+.wrap p { line-height: 1.55; margin: .6rem 0 1rem; color: var(--atlas-text-muted); }
+.wrap a { color: var(--atlas-accent-2); }
+.row, .nav, .identity { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.identity { margin-block: 1.5rem; gap: 1.25rem; }
+.identity img { border-radius: 50%; border: 2px solid currentColor; }
+.nav { margin: 2rem 0 1rem; gap: .35rem; }
+.nav a, .versions a { padding: .8rem 1rem; border-radius: var(--atlas-radius-control); text-decoration: none; font-weight: 600; color: var(--atlas-text-strong); background: var(--atlas-surface); }
+.nav [aria-current], .versions [aria-current], .nav a:hover, .versions a:hover { background: var(--atlas-surface-raised); color: var(--atlas-accent-2); box-shadow: inset 0 -2px currentColor; }
+.panel { padding: clamp(1.25rem,4vw,3rem); min-height: 13rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .9rem; margin-block: 1rem; }
+.entry { display: grid; align-content: start; gap: .65rem; padding: 1.1rem; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); min-width: 0; text-decoration: none; }
+.entry:is(a):hover, .entry[data-active] { border-color: var(--atlas-accent-2); }
+.entry small { color: var(--atlas-text-muted); font: inherit; }
+.entry input, .wrap input { max-width: 100%; }
+.wrap form { display: grid; gap: 1rem; max-width: 32rem; margin-top: 1rem; }
+@media(max-width:600px) {
+  .nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .nav a { padding: .8rem .5rem; text-align: center; }
+}

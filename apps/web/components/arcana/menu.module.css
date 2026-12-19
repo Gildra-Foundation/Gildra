@@ -1,0 +1,12 @@
+.menu {
+  position: fixed; inset: 4.5rem 1rem auto auto; margin: 0;
+  width: min(19rem, 92vw); max-height: 76dvh; overflow: auto;
+  padding: 1rem; color: var(--atlas-text-strong, #f8f5ed);
+  background: #101725; border: 1px solid var(--atlas-line, #495566);
+  border-radius: var(--atlas-radius-control, 8px); font: 500 1rem/1.35 var(--atlas-font-ui, sans-serif);
+}
+.menu:popover-open { display: grid; }
+.menu > * { padding: .8rem; text-align: left; overflow-wrap: anywhere; }
+.menu a, .menu button { color: inherit; background: none; border: none; font: inherit; cursor: pointer; text-decoration: none; }
+.menu :is(a, button):hover { background: var(--atlas-surface-raised, #26354d); }
+.menu strong { color: var(--atlas-accent-2, #edce93); }

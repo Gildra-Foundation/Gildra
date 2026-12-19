@@ -1,0 +1,80 @@
+"use client";
+import { useEffect, useState } from "react";
+import { signIn, signOut } from "next-auth/react";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { MaterialPlaque } from "@/components/wow/shared/material/MaterialPlaque";
+import { accountPath, type Edition } from "@/lib/arcana/model";
+import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
+import styles from "./dashboard.module.css";
+
+const sections = {
+  overview:["Overview","Обзор"], characters:["Characters","Персонажи"],
+  favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
+};
+export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition}) {
+  const { account, status, error } = useArcana();
+  const edition = version ?? account.edition;
+  const hero = account[edition];
+  const ru = lang === "ru";
+  const prefix = ru ? "/ru" : "";
+  const t = (en:string, russian:string) => ru ? russian : en;
+  const [tab,setTab] = useState("overview");
+  useEffect(()=>{
+    function read() {
+      const hash = location.hash.slice(1);
+      setTab(Object.hasOwn(sections,hash)?hash:"overview");
+    }
+    read();
+    window.addEventListener("hashchange",read);
+    return ()=>window.removeEventListener("hashchange",read);
+  },[]);
+  const ready = status === "ready" || status === "saving";
+  const links = account.favorites.filter(item=>item.hero===hero?.id);
+  return <main className={styles.wrap}>
+    <div className={styles.row+" "+styles.versions}>
+      {(["retail","forever"] as const).map(v=><a key={v} href={prefix+accountPath(v)} aria-current={v===edition?"page":undefined}>{v==="retail"?"Retail":"Forever"}</a>)}
+    </div>
+    <h1>My Arcana</h1>
+    {hero && <div className={styles.identity}>
+      <h3>{hero.name} · {hero.realm}</h3>
+      <span>{hero.className} {hero.level}</span>
+      <a href="#characters">{t("Switch character","Сменить персонажа")}</a>
+    </div>}
+    {ready && <nav className={styles.nav} aria-label="My Arcana">{Object.entries(sections).map(([key,title])=>
+      <a href={"#"+key} key={key} aria-current={tab===key?"page":undefined}>{title[ru?1:0]}</a>)}</nav>}
+    <MaterialPlaque className={styles.panel} kit={edition==="forever"?"forever":"characters"}>
+      {status==="guest" ? <>
+        <h2>{t("Connect Battle.net","Подключите Battle.net")}</h2>
+        <p>{t("Choose your Retail hero or import a Forever character. Keep builds and favorites with your account.","Выберите героя Retail или импортируйте персонажа Forever. Билды и избранное сохранятся в аккаунте.")}</p>
+        <AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>
+      </> : !ready && status!=="error" && <p role="status">{t("Loading account…","Загружаем аккаунт…")}</p>}
+      {(status==="error" || error) && <div role="alert">
+        <p>{error==="size"?t("Storage full. Remove an export or use a smaller file.","Недостаточно места. Удалите импорт или выберите файл поменьше."):error==="conflict"?t("Another tab saved changes. Reload before trying again.","В другой вкладке есть изменения. Обновите данные."):t("Account sync failed.","Не удалось синхронизировать аккаунт.")}</p>
+        <AtlasButton onClick={reloadAccount}>{t("Reload","Обновить")}</AtlasButton>
+      </div>}
+      {ready && <>
+        <h2>{sections[tab as keyof typeof sections][ru?1:0]}</h2>
+        {tab==="overview" && <>
+          {!hero && <p>{t("Choose a main character to get started.","Сначала выберите основного персонажа.")}</p>}
+          <div className={styles.grid}>{Object.entries(sections).slice(1).map(([key,title])=>
+            <a key={key} href={"#"+key} className={styles.entry}><h3>{title[ru?1:0]} →</h3></a>)}</div>
+        </>}
+        {tab==="characters" && <a href={prefix+"/wow/characters"}>Battle.net</a>}
+        {tab==="favorites" && <>
+          {!links.length && <p>{t("Open the account menu on a guide or item page to save it here.","Добавьте гайд или предмет через меню аккаунта на его странице.")}</p>}
+          {links.map(item=><div key={item.href} className={styles.row}><a href={item.href}>{item.title}</a>
+            <AtlasButton disabled={status==="saving"} onClick={()=>void updateAccount(a=>({...a,favorites:a.favorites.filter(f=>f!==item)}))}>{t("Remove","Удалить")}</AtlasButton></div>)}
+        </>}
+        {tab==="settings" && <>
+          <p>{t("Default edition","Версия по умолчанию")} · {account.edition==="forever"?"Forever":"Retail"}</p>
+          <div className={styles.row}>
+            {edition!==account.edition && <AtlasButton disabled={status==="saving"} onClick={()=>void updateAccount(a=>({...a,edition}))}>{t("Set as default","Использовать по умолчанию")}</AtlasButton>}
+            {hero && <AtlasButton disabled={status==="saving"} onClick={()=>void updateAccount(a=>({...a,[edition]:undefined}))}>{t("Clear main character","Сбросить выбор героя")}</AtlasButton>}
+            <a href={(ru?"":"/ru")+accountPath(edition)+"#settings"}>{ru?"English":"Русский"}</a>
+            <AtlasButton onClick={()=>void signOut({redirectTo:prefix+"/account"})}>{t("Sign out","Выйти")}</AtlasButton>
+          </div>
+        </>}
+      </>}
+    </MaterialPlaque>
+  </main>;
+}
