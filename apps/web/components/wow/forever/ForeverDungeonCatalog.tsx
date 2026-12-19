@@ -53,50 +53,40 @@ function DungeonSearch({ lang, resetLimit }: { lang: Lang; resetLimit: () => voi
     }} />;
 }
 
+function catalogFilters(filtersKey: string) {
+  const params = new URLSearchParams(filtersKey);
+  const gear = selectedGear(params);
+  const slot = params.get("lootSlot") ?? "";
+  const origin = params.get("origin") ?? "";
+  const region = params.get("region") ?? "";
+  const progress = params.get("progress") ?? "";
+  const sort = params.get("order") ?? "";
+  return {
+    gear, slot, origin, region, progress, sort,
+    gearOnly: !!(gear.player || slot),
+    filtered: !!(origin || region || progress || sort),
+    level: params.get("level") ?? "",
+    favorites: params.get("favorites") === "1",
+  };
+}
+
 const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey, query }: CatalogProps & {
   filtersKey: string;
   query: string;
 }) {
   const t = instanceCopy[lang];
-  const params = new URLSearchParams(filtersKey);
-  const level = params.get("level") ?? "";
   const ru = lang === "ru";
   const c = finderCopy[lang];
   const loot = instanceDetailCopy[lang];
-  const gear = selectedGear(params);
-  const slot = params.get("lootSlot") ?? "";
-  const gearOnly = !!(gear.player || slot);
   const slotName = (id: number) => loot.slots[id] || loot.other;
-  const slots = useMemo(() => {
-    const labels = new Map<string, string>();
-    for (const dungeon of dungeons) for (const item of dungeon.items) {
-      labels.set(loot.slots[item[5]] || loot.other, String(item[5]));
-    }
-    return Array.from(labels, ([label, value]) => ({label, value})).sort((a,b) => a.label.localeCompare(b.label, lang));
-  }, [dungeons, lang, loot]);
+  const options = useMemo(() => catalogFilters(filtersKey), [filtersKey]);
+  const { gear, slot, origin, region, progress, sort, gearOnly, filtered, level, favorites } = options;
   const [limit, setLimit] = useState(8);
-  const origin = params.get("origin") ?? "";
-  const region = params.get("region") ?? "";
-  const progress = params.get("progress") ?? "";
-  const sort = params.get("order") ?? "";
-  const filters = [
-    ["origin", c.type, origin, [["", c.any], ["new", t.newDungeons], ["classic", c.returning]]],
-    ["region", c.region, region, [["", c.allRegions], ["12", dungeonText(ru).kalimdor], ["13", dungeonText(ru).easternKingdoms]]],
-    ["progress", c.progress, progress, [["", c.any], ["new", c.untouched], ["active", c.started], ["done", c.cleared]]],
-    ["order", c.sort, sort, [["", c.level], ["short", c.short], ["record", c.record]]],
-  ] as const;
-  const filtered = filters.some(f => f[2]);
   const [tool, setTool] = useState<string | null>(null);
   const [mapLoaded, loadMap] = useState(false);
   const expanded = tool ?? (gearOnly ? "loot" : filtered ? "filters" : "");
-  const tools = [
-    ["filters", c.filters, SlidersHorizontal, filtered],
-    ["loot", c.gear, Gem, gearOnly],
-    ["world", dungeonText(ru).worldMap, WorldMap, false],
-  ] as const;
   const book = useRunBook(dungeons);
   const [stars, toggleStar] = useDungeonStars();
-  const favorites = params.get("favorites") === "1";
   const pages = useMemo(() => dungeons.map(d => {
     const run = book[d.slug] ?? { done: [] };
     const history = historyOf(run);
@@ -156,9 +146,70 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
         <AtlasButton className={css.favorite} aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
       </ForeverFilters>
+      <CatalogTools lang={lang} dungeons={dungeons} options={options}
+        hasRows={rows.length > 0} expanded={expanded} setTool={setTool} loadMap={loadMap} setLimit={setLimit} />
+      <div id="catalog-world" className={css.drawer} inert={expanded !== "world"}>
+        <div>{mapLoaded && <DungeonWorld rows={rows} lang={lang} open={expanded === "world"} />}</div>
+      </div>
+      {!!results.length && <div className={css.results}>
+        <strong aria-live="polite">{c.found} · {totalHits}</strong>
+        <div>{results.map((hit, i) => <Link href={hit.href} key={hit.href + i} prefetch={false}>
+          {hit.name}<small>{hit.detail}</small>
+        </Link>)}</div>
+        {limit < totalHits && <AtlasButton size="sm" onClick={() => setLimit(limit + 12)}>{c.more}</AtlasButton>}
+      </div>}
+      {!!upcoming.length && <div className={css.tools}>
+        <strong>{c.next}</strong>
+        {upcoming.map(d => <Link key={d.slug} href={p(lang, "/wow/forever/dungeons/" + d.slug)} prefetch={false}>{d.name} · {d.min}–{d.max}</Link>)}
+      </div>}
+      {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
+    </ForeverPanel>
+    {!!rows.length && <InstanceCardGrid>{rows.map(d => <DungeonTile key={d.slug} d={d} lang={lang}
+      starred={stars.includes(d.slug)} toggleStar={toggleStar} />)}</InstanceCardGrid>}
+  </div>;
+});
+
+// Opening a drawer and changing its filters affect these controls. Text edits
+// only need to change the map button if the result list becomes empty.
+const CatalogTools = memo(function CatalogTools({
+  lang, dungeons, options, hasRows, expanded, setTool, loadMap, setLimit,
+}: CatalogProps & {
+  options: ReturnType<typeof catalogFilters>;
+  hasRows: boolean;
+  expanded: string;
+  setTool: (tool: string) => void;
+  loadMap: (loaded: boolean) => void;
+  setLimit: (limit: number) => void;
+}) {
+  const t = instanceCopy[lang];
+  const ru = lang === "ru";
+  const c = finderCopy[lang];
+  const loot = instanceDetailCopy[lang];
+  const slotName = (id: number) => loot.slots[id] || loot.other;
+  const { gear, slot, origin, region, progress, sort, gearOnly, filtered } = options;
+  const slots = useMemo(() => {
+    const labels = new Map<string, string>();
+    for (const dungeon of dungeons) for (const item of dungeon.items) {
+      labels.set(loot.slots[item[5]] || loot.other, String(item[5]));
+    }
+    return Array.from(labels, ([label, value]) => ({label, value})).sort((a,b) => a.label.localeCompare(b.label, lang));
+  }, [dungeons, lang, loot]);
+  const filters = [
+    ["origin", c.type, origin, [["", c.any], ["new", t.newDungeons], ["classic", c.returning]]],
+    ["region", c.region, region, [["", c.allRegions], ["12", dungeonText(ru).kalimdor], ["13", dungeonText(ru).easternKingdoms]]],
+    ["progress", c.progress, progress, [["", c.any], ["new", c.untouched], ["active", c.started], ["done", c.cleared]]],
+    ["order", c.sort, sort, [["", c.level], ["short", c.short], ["record", c.record]]],
+  ] as const;
+  const tools = [
+    ["filters", c.filters, SlidersHorizontal, filtered],
+    ["loot", c.gear, Gem, gearOnly],
+    ["world", dungeonText(ru).worldMap, WorldMap, false],
+  ] as const;
+  return (
+    <>
       <div className={css.toolsRow}>
         {tools.map(([id, label, Icon, active]) =>
-          (id !== "world" || rows.length > 0) && <button type="button" key={id}
+          (id !== "world" || hasRows) && <button type="button" key={id}
             className={css.control} aria-expanded={expanded === id} aria-controls={"catalog-" + id}
             data-active={active || undefined} onClick={() => {
               if (id === "world") loadMap(true);
@@ -181,25 +232,8 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
               options={[{ value: "", label: loot.allSlots }, ...slots]} />
         </div></div>
       </div>
-      <div id="catalog-world" className={css.drawer} inert={expanded !== "world"}>
-        <div>{mapLoaded && <DungeonWorld rows={rows} lang={lang} open={expanded === "world"} />}</div>
-      </div>
-      {!!results.length && <div className={css.results}>
-        <strong aria-live="polite">{c.found} · {totalHits}</strong>
-        <div>{results.map((hit, i) => <Link href={hit.href} key={hit.href + i} prefetch={false}>
-          {hit.name}<small>{hit.detail}</small>
-        </Link>)}</div>
-        {limit < totalHits && <AtlasButton size="sm" onClick={() => setLimit(limit + 12)}>{c.more}</AtlasButton>}
-      </div>}
-      {!!upcoming.length && <div className={css.tools}>
-        <strong>{c.next}</strong>
-        {upcoming.map(d => <Link key={d.slug} href={p(lang, "/wow/forever/dungeons/" + d.slug)} prefetch={false}>{d.name} · {d.min}–{d.max}</Link>)}
-      </div>}
-      {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
-    </ForeverPanel>
-    {!!rows.length && <InstanceCardGrid>{rows.map(d => <DungeonTile key={d.slug} d={d} lang={lang}
-      starred={stars.includes(d.slug)} toggleStar={toggleStar} />)}</InstanceCardGrid>}
-  </div>;
+    </>
+  );
 });
 
 // Filtering changes the set of cards, but the route links on retained cards stay the same.
