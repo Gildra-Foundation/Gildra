@@ -1,0 +1,118 @@
+/* atlas:strict — article layout */
+.feed,
+.editor,
+.stack {
+  display: grid;
+  gap: 1.15rem;
+  min-width: 0;
+  align-content: start;
+}
+.stack {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: 1.6rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.editor label,
+.snippet {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+  color: var(--atlas-text-muted);
+  font-size: 0.95rem;
+}
+.editor :is(input, textarea, select) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--atlas-text-strong);
+  background: var(--atlas-surface-sunken);
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
+}
+.editor select {
+  width: min(100%, 26rem);
+}
+.editor textarea {
+  resize: vertical;
+  line-height: 1.65;
+}
+.editor :focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 3px;
+}
+.snippet,
+.prose,
+.reader,
+.editor {
+  overflow-wrap: anywhere;
+}
+.snippet strong,
+.prose a {
+  color: var(--atlas-accent);
+}
+.snippet strong {
+  font-size: 1.2rem;
+}
+.reader {
+  max-width: 54rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+.byline {
+  color: var(--atlas-text-muted);
+  margin-bottom: 1.5rem;
+}
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--atlas-text);
+}
+.prose :is(p, ul, ol, blockquote, pre, img) {
+  margin-block: 1.2em;
+}
+.prose :is(ul, ol) {
+  padding-inline-start: 1.5em;
+  list-style: revert;
+}
+.prose :is(h2, h3) {
+  font-family: var(--atlas-font-display);
+  color: var(--atlas-text-strong);
+  line-height: 1.2;
+  margin-top: 1.4em;
+  font-size: var(--atlas-text-h3);
+}
+.prose h2 {
+  font-size: var(--atlas-text-h2);
+}
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--atlas-radius-control);
+}
+.prose a {
+  text-decoration: underline;
+}
+.prose pre {
+  overflow: auto;
+}
+@media (max-width: 800px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
