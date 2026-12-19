@@ -63,7 +63,7 @@ export function WowHome({ lang, raids }: { lang: Lang; raids: HomeRaid[]; news?:
     <HomeMotion />
     <AtlasHero align="start" className={styles.hero}
       title={<span className={styles.heroPromise}>{t.title}</span>} lede={t.lede}
-      actions={process.env.GILDRA_DEV_ARTICLES === "1" ? <AtlasLinkButton href={href("/articles")}>{locale === "ru" ? "Статьи" : "Articles"}</AtlasLinkButton> : undefined}
+      actions={process.env.NEXT_PUBLIC_ARTICLES === "1" ? <AtlasLinkButton href={href("/articles")}>{locale === "ru" ? "Статьи" : "Articles"}</AtlasLinkButton> : undefined}
       aside={<HomeWeeklyMeta locale={locale} />}
     />
     <div className={styles.flourish} aria-hidden="true"><Image src={WOW_UI_TEXTURES.flourish} alt="" width={209} height={18} unoptimized /></div>

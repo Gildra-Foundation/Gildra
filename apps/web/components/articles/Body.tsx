@@ -72,7 +72,7 @@ export function RecordLink({
 }
 export function embedded(href: string, lang: Lang) {
   if (!/^\/(ru\/)?(talents|wow\/map)\//.test(href)) return null;
-  const url = new URL(href, "https://dev.wowarcana.com");
+  const url = new URL(href, "https://wowarcana.com");
   const code = url.searchParams.get("import") || url.searchParams.get("build");
   if (code && url.pathname.includes("/talents/"))
     return <Build key={code} lang={lang} code={code} />;

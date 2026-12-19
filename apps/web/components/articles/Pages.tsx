@@ -45,7 +45,7 @@ const read = cache((lang: Lang, slug?: string) => {
     db.close();
   }
 });
-const robots = { index: false, follow: false };
+const robots = origin === "https://wowarcana.com" ? { index: true, follow: true } : { index: false, follow: false };
 export function meta(lang: Lang, slug?: string): Metadata {
   const a = slug ? read(lang, slug)[0] : undefined;
   if (slug && !a) notFound();
@@ -207,6 +207,7 @@ async function Writer({ lang, owner }: { lang: Lang; owner: boolean }) {
     return (
       <Editor
         scope={key}
+        host={new URL(origin).host}
         pending={owner ? candidate() : undefined}
         lang={lang}
         entries={drafts(db, lang)}
