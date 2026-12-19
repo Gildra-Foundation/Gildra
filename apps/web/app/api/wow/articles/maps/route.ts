@@ -1,8 +1,8 @@
-import { requireDev } from "@/lib/articles/access";
+import { requireArticles } from "@/lib/articles/access";
 import { worldMapBundle } from "@/lib/wow/worldMap/data.server";
 export const dynamic = "force-dynamic";
 export function GET(req: Request) {
-  requireDev();
+  requireArticles();
   const params = new URL(req.url).searchParams;
   const lang = params.get("lang") === "ru" ? "ru" : "en";
   const id = Number(params.get("id"));

@@ -85,7 +85,7 @@ export const covers = [
   ["forever-crafthall-20261111-768", "Ремёсла", "Crafting"],
   ["transmog-wardrobe-20261106", "Трансмогрификация", "Transmog"],
 ].map(([file, ru, en]) => ({
-  url: "https://dev.wowarcana.com/assets/wow/loading/" + file + ".webp",
+  url: "/assets/wow/loading/" + file + ".webp",
   ru,
   en,
 }));

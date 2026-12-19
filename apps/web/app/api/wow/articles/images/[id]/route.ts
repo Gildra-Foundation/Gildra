@@ -1,4 +1,4 @@
-import { articles, role, requireDev } from "@/lib/articles/access";
+import { articles, role, requireArticles } from "@/lib/articles/access";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 export const dynamic = "force-dynamic";
@@ -6,7 +6,7 @@ export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  requireDev();
+  requireArticles();
   const { id } = await params;
   if (!/^[a-f0-9-]{36}\.webp$/.test(id))
     return new Response(null, { status: 404 });

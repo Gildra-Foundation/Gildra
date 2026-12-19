@@ -37,7 +37,7 @@ export type NavigationRealm = {
   groups: readonly NavigationGroup[];
 };
 
-const articleTabs: NavigationRealm[] = process.env.NEXT_PUBLIC_DEV_ARTICLES === "1" ? [{
+const articleTabs: NavigationRealm[] = process.env.NEXT_PUBLIC_ARTICLES === "1" ? [{
   id: "articles", hub: "/articles", label: { en: "Articles", ru: "Статьи" },
   groups: [{ links: [{ href: "/articles", icon: "stories", label: { en: "Articles", ru: "Статьи" } }] }],
 }] : [];

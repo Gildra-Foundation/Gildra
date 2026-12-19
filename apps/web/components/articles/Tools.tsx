@@ -27,9 +27,9 @@ export function Covers({
         {covers.map((cover) => (
           <button
             type="button"
-            aria-pressed={cover.url === value}
+            aria-pressed={value.endsWith(cover.url)}
             key={cover.url}
-            onClick={() => pick(cover.url)}
+            onClick={() => pick(new URL(cover.url, location.origin).href)}
           >
             <img alt={cover[lang]} loading="lazy" src={cover.url} />
           </button>

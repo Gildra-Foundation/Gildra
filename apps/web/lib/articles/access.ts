@@ -5,17 +5,18 @@ import { auth, isBattleNetAuthConfigured } from "@/auth";
 import { notFound } from "next/navigation";
 import { openArticles } from "./storage";
 
-export const origin = "https://dev.wowarcana.com";
-export function requireDev() {
+export const origin = process.env.GILDRA_STAGING === "1"
+  ? "https://dev.wowarcana.com"
+  : "https://wowarcana.com";
+export function requireArticles() {
   if (
-    process.env.GILDRA_STAGING !== "1" ||
     process.env.SITE_PUBLIC_ORIGIN !== origin ||
     !process.env.ARTICLE_DIR
   )
     notFound();
 }
 export function articles() {
-  requireDev();
+  requireArticles();
   return openArticles(process.env.ARTICLE_DIR!);
 }
 export type Candidate = { tag: string; approved: number; character: string };
@@ -33,7 +34,7 @@ export function candidate() {
   }
 }
 export async function role(discover = false) {
-  requireDev();
+  requireArticles();
   if (!isBattleNetAuthConfigured) return null;
   const session = await auth();
   if (!session?.battleNetAccessToken || !session.farmAccount) return null;

@@ -34,11 +34,13 @@ export function Editor({
   lang,
   entries,
   scope,
+  host,
   pending,
 }: {
   lang: Lang;
   entries: Draft[];
   scope: string;
+  host: string;
   pending?: Candidate;
 }) {
   const ru = lang === "ru";
@@ -567,7 +569,7 @@ export function Editor({
                     {ru ? "знаков" : "characters"}
                   </span>
                   <small>
-                    dev.wowarcana.com{root}/{f.slug || slugFor(f.title)}
+                    {host}{root}/{f.slug || slugFor(f.title)}
                   </small>
                   <strong>{f.seo || f.title} — WowArcana</strong>
                   {f.description || f.summary}
