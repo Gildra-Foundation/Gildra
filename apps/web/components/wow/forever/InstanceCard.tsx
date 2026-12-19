@@ -53,6 +53,6 @@ export function InstanceCard({ art, title, alias, href, location, facts, tag, co
  * The grid the cards stand in: three in a row, two on tablets, one on phones. Its first cards land with the page;
  * the rest rise card by card as the long list is scrolled (the section's cascade, shared/ForeverMotion).
  */
-export function InstanceCardGrid({ children }: { children: ReactNode }) {
-  return <ul className={styles.grid} data-forever-cascade="">{children}</ul>;
+export function InstanceCardGrid({ children, hidden }: { children: ReactNode; hidden?: boolean }) {
+  return <ul hidden={hidden} className={styles.grid} data-forever-cascade="">{children}</ul>;
 }
