@@ -123,3 +123,23 @@ func (h *Handler) datasetRecords(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{"rows": raw})
 }
+
+func (h *Handler) siteTraffic(w http.ResponseWriter, r *http.Request) {
+	if _, ok := h.authorize(w, r); !ok {
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	defer cancel()
+	raw, err := h.redis.Get(ctx, "api-console:traffic:wowarcana:24h").Bytes()
+	var data struct {
+		Events    uint64 `json:"events"`
+		Visitors  uint64 `json:"visitors"`
+		Pageviews uint64 `json:"pageviews"`
+		Checked   int64  `json:"checked"`
+	}
+	if err != nil || json.Unmarshal(raw, &data) != nil || data.Checked < time.Now().Add(-20*time.Minute).Unix() {
+		writeError(w, 503, "unavailable", "Site traffic unavailable")
+		return
+	}
+	writeJSON(w, 200, data)
+}

@@ -293,6 +293,7 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/admin/catalog-health", h.catalogHealthAPI)
 	mux.HandleFunc("GET /v1/admin/catalog-readiness", h.catalogReadiness)
 	mux.HandleFunc("GET /v1/admin/analytics-overview", h.analyticsOverview)
+	mux.HandleFunc("GET /v1/admin/site-traffic", h.siteTraffic)
 	mux.HandleFunc("GET /v1/admin/endpoints", h.endpoints)
 	mux.HandleFunc("GET /v1/admin/datasets", h.datasets)
 	mux.HandleFunc("GET /v1/admin/datasets/{slug}", h.datasetDetail)
