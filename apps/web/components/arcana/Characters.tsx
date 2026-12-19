@@ -1,43 +1,15 @@
 "use client";
 import { Skeleton } from "./Skeleton";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { AtlasField, AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
-import { characterSlug } from "@/lib/wow/characterSlug";
-import type { BattleNetCharacter } from "@/lib/wow/battleNetCharacters";
-import { importHero, type Edition, type Hero } from "@/lib/arcana/model";
+import { importHero, type Edition } from "@/lib/arcana/model";
 import { useArcana, updateAccount } from "@/lib/arcana/store";
 import { HeroPortrait } from "./HeroPortrait";
 import styles from "./dashboard.module.css";
 
-type Region = { characters: BattleNetCharacter[]; status: number };
-
-export function useRoster(edition:Edition,ru:boolean) {
-  const {account} = useArcana();
-  const [roster,setRoster] = useState<Hero[]>();
-  const [warning,setWarning] = useState(false);
-  const [attempt,retry] = useState(0);
-  const forever = edition==="forever";
-  useEffect(()=>{
-    if (forever) return;
-    const controller = new AbortController();
-    fetch("/api/wow/characters/roster?regions=eu,us,kr,tw&locale="+(ru?"ru":"en"),{cache:"no-store",signal:controller.signal})
-      .then(async r=>{
-        if (!r.ok) throw Error();
-        const {regions}:{regions:Region[]} = await r.json();
-        if (controller.signal.aborted) return;
-        const heroes = regions.flatMap(r=>r.characters).map(c=>({
-          id:characterSlug(c), name:c.name, realm:c.realm.name+" · "+c.region.toUpperCase(),
-          className:c.playableClass.name, level:c.level, classId:c.playableClass.id
-        }));
-        setRoster(Array.from(new Map(heroes.map(h=>[h.id,h])).values()).sort((a,b)=>b.level-a.level));
-        setWarning(regions.some(r=>r.status!==200 && r.status!==404));
-      }).catch(()=>{ if (!controller.signal.aborted) {setWarning(true);setRoster([]);} });
-    return ()=>controller.abort();
-  },[forever,ru,attempt]);
-  return {heroes:forever?account.imports:roster,warning,retry:()=>{setWarning(false);setRoster(undefined);retry(n=>n+1);}};
-}
+import { useRoster, selection } from "./useRoster";
 
 export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
   const {account,status} = useArcana();
@@ -67,7 +39,7 @@ export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
       const active = account[edition]?.id===h.id;
       return <div key={h.id} className={styles.entry} data-active={active||undefined}>
         <div className={styles.row}><HeroPortrait hero={h} ru={ru}/><h3>{h.name}</h3></div><small>{h.realm}</small><span>{foreverClasses.find(c=>c.slug===h.className)?.name[ru?"ru":"en"]??h.className} {h.level}</span>
-        <AtlasButton disabled={status!=="ready"||active} onClick={()=>void updateAccount(a=>({...a,[edition]:h}))}>
+        <AtlasButton disabled={status!=="ready"||active} onClick={()=>void updateAccount(a=>({...a,[edition]:selection(h)}))}>
           {active?t("Main character","Основной персонаж"):t("Set as main","Выбрать основным")}
         </AtlasButton>
         {forever && <AtlasButton variant="ghost" disabled={status!=="ready"} onClick={()=>{
