@@ -57,6 +57,8 @@ export function useCatalogSearch(commit: (value: string) => void, externalValue 
   };
   const onKeyUp = (event: KeyboardEvent<HTMLInputElement>) => {
     if (down.current !== event.key) return;
+    // Time spent holding the previous key is not a pause between edits.
+    if (pending.current) lastEdit.current = event.timeStamp;
     down.current = null;
     pending.current?.release();
   };
