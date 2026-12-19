@@ -12,23 +12,42 @@ export function openArticles(directory: string) {
  CREATE TABLE IF NOT EXISTS posts(
  id TEXT PRIMARY KEY,lang TEXT NOT NULL,slug TEXT NOT NULL,
  revision INTEGER NOT NULL,draft TEXT NOT NULL,live TEXT,firstPublished TEXT,
- UNIQUE(lang,slug));`);
+ UNIQUE(lang,slug));
+ CREATE TABLE IF NOT EXISTS scheduled(post TEXT PRIMARY KEY,due TEXT NOT NULL,snapshot TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS scheduled_due ON scheduled(due);`);
+  activate(db);
   return db;
 }
 type DB = ReturnType<typeof openArticles>;
+// Commit due snapshots before every public or editor read, including the first after a restart.
+export function activate(db: DatabaseSync, now = new Date().toISOString()) {
+  if (!db.prepare("SELECT 1 FROM scheduled WHERE due<=? LIMIT 1").get(now))
+    return;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare(
+      `UPDATE posts SET live=s.snapshot,firstPublished=coalesce(posts.firstPublished,s.due),revision=posts.revision+1 FROM scheduled AS s WHERE posts.id=s.post AND s.due<=?`,
+    ).run(now);
+    db.prepare("DELETE FROM scheduled WHERE due<=?").run(now);
+    db.exec("COMMIT");
+  } finally {
+    if (db.isTransaction) db.exec("ROLLBACK");
+  }
+}
 function unpack(row: Record<string, unknown>): Draft {
   return {
     id: String(row.id),
     revision: Number(row.revision),
     fields: { category: "", ...JSON.parse(String(row.draft)) },
     live: JSON.parse(String(row.live)),
-    locked: Boolean(row.firstPublished),
+    locked: Boolean(row.firstPublished || row.due),
+    scheduled: row.due ? String(row.due) : undefined,
   };
 }
 export function drafts(db: DB, lang: Lang) {
   return db
     .prepare(
-      "SELECT id,revision,draft,live,firstPublished FROM posts WHERE lang=? ORDER BY rowid DESC",
+      "SELECT id,revision,draft,live,firstPublished,due FROM posts LEFT JOIN scheduled ON post=id WHERE lang=? ORDER BY posts.rowid DESC",
     )
     .all(lang)
     .map(unpack);
@@ -54,27 +73,36 @@ export function write(
   revision: number,
   fields: Fields,
   action: string,
+  due?: string,
 ): Result {
   if (
-    !["save", "publish", "withdraw"].includes(action) ||
-    (action === "publish" &&
+    !["save", "publish", "withdraw", "schedule", "cancel"].includes(action) ||
+    (action === "schedule" &&
+      (!due ||
+        !Number.isFinite(Date.parse(due)) ||
+        Date.parse(due) <= Date.now() ||
+        new Date(due).toISOString() !== due)) ||
+    ((action === "publish" || action === "schedule") &&
       (!fields.author || !fields.body || !fields.summary))
   )
     return { error: "invalid" };
   db.exec("BEGIN IMMEDIATE");
   try {
     const old = db
-      .prepare("SELECT * FROM posts WHERE id=? AND lang=?")
+      .prepare(
+        "SELECT posts.*,scheduled.due FROM posts LEFT JOIN scheduled ON post=id WHERE id=? AND lang=?",
+      )
       .get(id, lang);
     if (
       (id && !old) ||
       (old?.revision ?? 0) !== revision ||
-      (old?.firstPublished && fields.slug !== old.slug) ||
+      ((old?.firstPublished || old?.due) && fields.slug !== old.slug) ||
       db
         .prepare("SELECT 1 FROM posts WHERE lang=? AND slug=? AND id<>?")
         .get(lang, fields.slug, id)
     )
       return { error: "conflict" };
+    if (action === "cancel" && !old?.due) return { error: "invalid" };
     if (action === "withdraw" && !old?.live) return { error: "invalid" };
     const now = new Date().toISOString();
     const first = old?.firstPublished ?? (action === "publish" ? now : null);
@@ -97,6 +125,27 @@ export function write(
       live,
       first,
     );
+    const scheduled =
+      action === "schedule"
+        ? due
+        : action === "save" && old?.due
+          ? String(old.due)
+          : undefined;
+    if (action === "schedule") {
+      db.prepare(
+        "INSERT OR REPLACE INTO scheduled(post,due,snapshot) VALUES(?,?,?)",
+      ).run(
+        key,
+        due!,
+        JSON.stringify({
+          ...fields,
+          lang,
+          published: first ?? due,
+          modified: due,
+        }),
+      );
+    } else if (action !== "save")
+      db.prepare("DELETE FROM scheduled WHERE post=?").run(key);
     if (old) {
       db.prepare(
         "INSERT INTO revisions(post,revision,draft,saved) VALUES(?,?,?,?)",
@@ -113,7 +162,8 @@ export function write(
         revision: revision + 1,
         fields,
         live: live ? JSON.parse(String(live)) : null,
-        locked: Boolean(first),
+        locked: Boolean(first || scheduled),
+        scheduled,
       },
     };
   } finally {

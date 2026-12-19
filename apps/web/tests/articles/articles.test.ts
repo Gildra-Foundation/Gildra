@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fieldsFrom, initial, slugFor } from "../../lib/articles/model.ts";
 import {
   openArticles,
+  activate,
   history,
   published,
   write,
@@ -100,4 +101,35 @@ test("history keeps the last 15 versions and ignores stale writes", () => {
     db.close();
     rmSync(dir, { recursive: true });
   }
+});
+test("schedule publishes a snapshot once, keeps later edits private and supports cancellation",()=>{
+const dir=mkdtempSync(join(tmpdir(),"articles-schedule-"));
+let db=openArticles(dir);
+try{
+ const original={...initial,title:"Guide",slug:"guide",summary:"Description",author:"Editor",body:"Scheduled"};
+ const due=new Date(Date.now()+3600000).toISOString();
+ assert.equal(write(db,"ru","",0,original,"schedule","invalid").error,"invalid");
+ assert.equal(write(db,"ru","",0,original,"schedule","2020-01-01T10:00:00.000Z").error,"invalid");
+ const {id}=write(db,"ru","",0,original,"schedule",due).draft!;
+ assert.equal(drafts(db,"ru")[0].scheduled,due);
+ assert.deepEqual(published(db,"ru"),[]);
+ const edited={...original,body:"Private"};
+ assert.equal(write(db,"ru",id,1,edited,"save").draft?.scheduled,due);
+ db.close();db=openArticles(dir);
+ activate(db,due);activate(db,due);
+ assert.equal(published(db,"ru")[0].body,"Scheduled");
+ assert.equal(published(db,"ru")[0].published,due);
+ assert.equal(drafts(db,"ru")[0].fields.body,"Private");
+ assert.equal(drafts(db,"ru")[0].revision,3);
+ const later=new Date(Date.parse(due)+86400000).toISOString();
+ assert.equal(write(db,"ru",id,3,edited,"schedule",later).draft?.scheduled,later);
+ assert.equal(write(db,"ru",id,4,edited,"cancel").draft?.scheduled,undefined);
+ activate(db,later);
+ assert.equal(published(db,"ru")[0].body,"Scheduled");
+ assert.equal(write(db,"ru",id,5,edited,"schedule",later).draft?.scheduled,later);
+ activate(db,later);
+ assert.equal(published(db,"ru")[0].body,"Private");
+ assert.equal(published(db,"ru")[0].published,due);
+ assert.equal(published(db,"ru")[0].modified,later);
+}finally{db.close();rmSync(dir,{recursive:true})}
 });

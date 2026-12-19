@@ -15,6 +15,7 @@ import {
 } from "@/lib/articles/model";
 import { Templates, Covers, Versions } from "./Tools";
 import { wordCount, minutes } from "@/lib/articles/model";
+import { Insert } from "./Insert";
 import { Body } from "./Body";
 import s from "./articles.module.css";
 
@@ -38,6 +39,12 @@ export function Editor({
     entries.find((d) => d.fields.slug === slug) || empty,
   );
   const [f, set] = useState(current.fields);
+  const [date, when] = useState("");
+  const [zone, setZone] = useState("");
+  useEffect(
+    () => setZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
+    [],
+  );
   const [busy, working] = useState(false);
   const [preview, show] = useState(false);
   const [status, say] = useState("");
@@ -142,6 +149,7 @@ export function Editor({
     )
       return;
     forget();
+    when("");
     setCurrent(next);
     set(next.fields);
     say("");
@@ -185,9 +193,28 @@ export function Editor({
       );
     });
   }
+  function embed(markup: string) {
+    const el = body.current;
+    if (!el) return;
+    const start = el.selectionStart,
+      end = el.selectionEnd;
+    set((old) => ({
+      ...old,
+      body: old.body.slice(0, start) + markup + old.body.slice(end),
+    }));
+    say("");
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + markup.length, start + markup.length);
+    });
+  }
   async function submit(action: string) {
     if (busy) return;
-    if (action === "publish" && missing.length) {
+    if (action === "schedule" && !(+new Date(date) > Date.now())) {
+      say(ru ? "Выберите время в будущем" : "Choose a future time");
+      return;
+    }
+    if ((action === "publish" || action === "schedule") && missing.length) {
       say(
         (ru ? "Заполните поля — " : "Complete these fields — ") +
           missing.join(", "),
@@ -211,6 +238,7 @@ export function Editor({
     data.set("id", current.id);
     data.set("revision", String(current.revision));
     data.set("action", action);
+    if (action === "schedule") data.set("due", new Date(date).toISOString());
     try {
       const { draft, error } = await updateArticle(lang, data);
       if (!draft) {
@@ -234,21 +262,30 @@ export function Editor({
         return;
       }
       forget();
+      when("");
       setCurrent(draft);
       set(draft.fields);
       setAll([draft, ...all.filter((d) => d.id !== draft.id)]);
       say(
-        action === "publish"
+        action === "schedule"
           ? ru
-            ? "Опубликовано"
-            : "Published"
-          : action === "withdraw"
+            ? "Запланировано"
+            : "Scheduled"
+          : action === "cancel"
             ? ru
-              ? "Снято с публикации"
-              : "Withdrawn"
-            : ru
-              ? "Черновик сохранён"
-              : "Draft saved",
+              ? "Публикация отменена"
+              : "Schedule canceled"
+            : action === "publish"
+              ? ru
+                ? "Опубликовано"
+                : "Published"
+              : action === "withdraw"
+                ? ru
+                  ? "Снято с публикации"
+                  : "Withdrawn"
+                : ru
+                  ? "Черновик сохранён"
+                  : "Draft saved",
       );
     } catch {
       say(
@@ -302,13 +339,17 @@ export function Editor({
               <option value="">{ru ? "Новая статья" : "New article"}</option>
               {all.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.live
+                  {d.scheduled
                     ? ru
-                      ? "Опубликовано"
-                      : "Published"
-                    : ru
-                      ? "Черновик"
-                      : "Draft"}{" "}
+                      ? "По расписанию"
+                      : "Scheduled"
+                    : d.live
+                      ? ru
+                        ? "Опубликовано"
+                        : "Published"
+                      : ru
+                        ? "Черновик"
+                        : "Draft"}{" "}
                   · {d.fields.title}
                 </option>
               ))}
@@ -434,11 +475,20 @@ export function Editor({
                   </>
                 )}
               </div>
+              {!preview && (
+                <Insert
+                  key={current.id}
+                  lang={lang}
+                  insert={embed}
+                  cover={(url) => change("cover", url)}
+                  working={working}
+                />
+              )}
               {preview ? (
                 <div className={s.view}>
                   <h2>{f.title}</h2>
                   <p>{f.summary}</p>
-                  <Body text={f.body} cover={f.cover} />
+                  <Body lang={lang} text={f.body} cover={f.cover} />
                 </div>
               ) : (
                 <textarea
@@ -458,7 +508,7 @@ export function Editor({
               <div className={s.view}>
                 <h2>{f.title}</h2>
                 <p>{f.summary}</p>
-                <Body text={f.body} cover={f.cover} />
+                <Body lang={lang} text={f.body} cover={f.cover} />
               </div>
             )}
             <div className={s.stack} hidden={split}>
@@ -531,6 +581,46 @@ export function Editor({
               )}
             </div>
           </div>
+          <details className={s.stack} key={current.id + "-schedule"}>
+            <summary>
+              {ru ? "Публикация по расписанию" : "Schedule publication"}
+              {current.scheduled && zone
+                ? " · " +
+                  new Date(current.scheduled).toLocaleString(lang) +
+                  " " +
+                  zone
+                : ""}
+            </summary>
+            <div className={s.row}>
+              <label>
+                {ru ? "Дата и время" : "Date and time"} · {zone}
+                <input
+                  type="datetime-local"
+                  value={date}
+                  onChange={(e) => when(e.target.value)}
+                />
+              </label>
+              <AtlasButton disabled={!date} onClick={() => submit("schedule")}>
+                {current.scheduled
+                  ? ru
+                    ? "Обновить расписание"
+                    : "Reschedule"
+                  : ru
+                    ? "Запланировать"
+                    : "Schedule"}
+              </AtlasButton>
+              {current.scheduled && (
+                <AtlasButton onClick={() => submit("cancel")}>
+                  {ru ? "Отменить расписание" : "Cancel schedule"}
+                </AtlasButton>
+              )}
+            </div>
+            <small>
+              {ru
+                ? "Выйдет версия на момент планирования. Чтобы включить новые правки, обновите расписание. Публикация вручную отменит таймер."
+                : "The scheduled snapshot is fixed. Reschedule to include edits. Publishing manually cancels the schedule."}
+            </small>
+          </details>
           <div className={s.row + " " + s.saveBar}>
             <AtlasButton title="Ctrl / ⌘ + S" onClick={() => submit("save")}>
               {ru ? "Сохранить черновик" : "Save draft"}
