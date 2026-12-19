@@ -1,0 +1,10 @@
+{"port":3285,"i":0,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":1332,"LCP":1716,"TTFB":770.1999998092651}
+{"port":3286,"i":0,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":864,"LCP":1180,"TTFB":201.80000019073486}
+{"port":3286,"i":1,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":632,"LCP":932,"TTFB":26.699999809265137}
+{"port":3285,"i":1,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":648,"LCP":1136,"TTFB":37}
+{"port":3285,"i":2,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":624,"LCP":1048,"TTFB":26}
+{"port":3286,"i":2,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":684,"LCP":684,"TTFB":19.299999237060547}
+{"port":3286,"i":3,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":620,"LCP":948,"TTFB":20}
+{"port":3285,"i":3,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":616,"LCP":1004,"TTFB":17.09999942779541}
+{"port":3285,"i":4,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":648,"LCP":1044,"TTFB":23.899999618530273}
+{"port":3286,"i":4,"path":"/wow/forever/dungeons","width":390,"cpu":6,"status":200,"CLS":0,"FCP":640,"LCP":1028,"TTFB":23.800000190734863}
