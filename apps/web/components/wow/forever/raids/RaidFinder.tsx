@@ -8,7 +8,7 @@ import { ForeverSearch } from "../shared/ForeverFilters";
 import { ForeverIcon } from "../shared/ForeverPanel";
 import { raidSearch, type RaidSearchFields } from "./raidSearch";
 import { RaidGearFields } from "./RaidGearFields";
-import { updateGuide, useGuideQuery } from "../guideQuery";
+import { updateGuide, useLootQuery } from "../guideQuery";
 import { selectedGear, matchesGear } from "./gearFilter";
 import { gearCopy } from "./gearCopy";
 import { catalogCopy } from "./catalogCopy";
@@ -17,7 +17,7 @@ import s from "./catalog.module.css";
 export type RaidResult = RaidSearchFields & { href: string; icon?: string };
 
 export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[] }) {
-  const params = useGuideQuery();
+  const params = useLootQuery();
   const query = params.get("q") ?? "";
   const [limit, show] = useState(6);
   const c = catalogCopy[lang];

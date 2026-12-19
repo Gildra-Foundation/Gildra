@@ -62,10 +62,11 @@ export function serializeAccount(a: Account) {
 export function importHero(profile: Record<string, unknown>, realm: string): Hero {
   const p = profile as { raid?: { parties?: { players?: unknown[] }[] }; player?: unknown };
   const player = (p.raid ? p.raid.parties?.[0]?.players?.[0] : p.player) as {
-    name?: string; class?: string; level?: number; equipment?: { items?: unknown[] };
+    name?: string; class?: string | number; level?: number; equipment?: { items?: unknown[] };
   };
   const name = typeof player?.name === "string" ? player.name.trim() : "";
-  const className = String(player?.class).replace(/^Class/, "").toLowerCase();
+  const classes: Record<number,string> = {1:"warrior",2:"paladin",3:"hunter",4:"rogue",5:"priest",7:"shaman",8:"mage",9:"warlock",11:"druid"};
+  const className = classes[Number(player?.class)] ?? String(player?.class).replace(/^Class/, "").toLowerCase();
   if (!name || name.length > 48 || !realm.trim() || !Array.isArray(player?.equipment?.items) ||
       !/^(druid|hunter|mage|paladin|priest|rogue|shaman|warlock|warrior)$/.test(className)) throw Error("import");
   const id = "forever-" + Array.from(new TextEncoder().encode([realm.trim(),name].join(":").toLowerCase()))
