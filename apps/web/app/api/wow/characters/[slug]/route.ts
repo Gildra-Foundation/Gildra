@@ -68,7 +68,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       const display = await equipmentDisplays("retail");
       snapshot.gear.forEach((item,i)=>{
         const source = details.equipment[i];
-        if (source && source.id===item.itemId) item.displayId=display(source.id,source.appearanceId);
+        if (source && source.id===item.itemId) Object.assign(item,display(source.id,source.appearanceId));
       });
     }
     const fingerprint = characterProfileFingerprint(snapshot);

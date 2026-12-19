@@ -8,9 +8,9 @@ export async function GET(request: Request) {
   const display = await equipmentDisplays("forever");
   const names = await Promise.all([...new Set(ids)].map(async id => {
     const record = await foreverRecord("item",id);
-    if (!record) return [id,display(id)?{displayId:display(id)}:null];
+    if (!record) return [id,display(id)??null];
     const {name,icon,localIcon,quality,level,attributes,requiredLevel} = record;
-    return [id,{...name,displayId:display(id),icon,localIcon,quality,level,attributes,requiredLevel}];
+    return [id,{...name,...display(id),icon,localIcon,quality,level,attributes,requiredLevel}];
   }));
   return Response.json(Object.fromEntries(names),{headers:{"Cache-Control":"private, no-store"}});
 }

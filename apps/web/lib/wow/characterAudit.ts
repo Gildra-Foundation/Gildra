@@ -1,5 +1,6 @@
 export type AuditGearItem = {
   displayId?: number;
+  robe?: boolean;
   itemId?: number;
   slotType?: string;
   /** Locale-independent modification identity from Blizzard. */
