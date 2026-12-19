@@ -101,6 +101,7 @@ export function LeagueConsolePanel() {
 
 export function CatalogHealthPanel({ catalog, readiness }: { catalog: CatalogHealth & { warnings?: string[] }; readiness: CatalogReadiness }) {
   const ct = useConsoleText();
+  const pending = readiness.checks.some(c => c.key === "readiness_pending");
   const actionableChecks = readiness.checks.filter((check) => check.status !== "pass");
   const percent = (value: number) => catalog.entityCount ? `${(value / catalog.entityCount * 100).toFixed(1)}%` : "—";
   const activeImport = catalog.imports.find((item) => item.status === "RUNNING");
@@ -122,7 +123,7 @@ export function CatalogHealthPanel({ catalog, readiness }: { catalog: CatalogHea
     <div className="mt-4 border border-[#292f3c] bg-[#0d1118] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><div className="text-[10px] uppercase tracking-[.14em] text-[#687286]">Production readiness · {readiness.buildVersion}</div><div className="mt-1 text-sm font-semibold text-[#dce1eb]">{ct("Автоматические проверки фундамента WoW")}</div></div>
-        <div className="flex gap-2 text-[10px] uppercase tracking-[.1em]"><span className={cn("border px-2 py-1", readiness.dataReady ? "border-[#355b42] text-[#7fc493]" : "border-[#673b3f] text-[#e58b8f]")}>{ct("Данные: ")}{readiness.dataReady ? ct("готовы") : ct("блок")}</span><span className={cn("border px-2 py-1", readiness.productionReady ? "border-[#355b42] text-[#7fc493]" : "border-[#6a5730] text-[#d9ad57]")}>Production: {readiness.productionReady ? ct("готов") : ct("блок")}</span></div>
+        <div className="flex gap-2 text-[10px] uppercase tracking-[.1em]"><span className={cn("border px-2 py-1", readiness.dataReady ? "border-[#355b42] text-[#7fc493]" : "border-[#673b3f] text-[#e58b8f]")}>{ct("Данные: ")}{pending ? ct("не проверена") : readiness.dataReady ? ct("готовы") : ct("блок")}</span><span className={cn("border px-2 py-1", readiness.productionReady ? "border-[#355b42] text-[#7fc493]" : "border-[#6a5730] text-[#d9ad57]")}>Production: {pending ? ct("не проверена") : readiness.productionReady ? ct("готов") : ct("блок")}</span></div>
       </div>
       {actionableChecks.length ? <div className="mt-3 grid gap-2 lg:grid-cols-2">{actionableChecks.map((check) => <div key={check.key} className={cn("border px-3 py-2 text-[10px]", check.status === "fail" ? "border-[#5f3539] bg-[#1b1013]" : "border-[#51452b] bg-[#17140d]")}><div className="flex items-center justify-between gap-3"><span className={check.status === "fail" ? "text-[#e58b8f]" : "text-[#d9ad57]"}>{check.status === "fail" ? ct("Блокирует") : ct("Предупреждение")} · {check.scope}</span><span className="font-mono text-[#a9b1c0]">{check.count.toLocaleString("en-US")}</span></div><div className="mt-1 text-[#858fa2]">{check.message}</div></div>)}</div> : <div className="mt-3 text-xs text-[#7fc493]">{ct("Все проверки пройдены.")}</div>}
     </div>
