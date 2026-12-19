@@ -13,7 +13,7 @@ export const homeGroups = [
     feature("/wow/midnight/season-2"), feature("/wow/mythic-plus/meta"), feature("/wow/mythic-plus/comps"), feature("/wow/mythic-plus/stats"), feature("/wow/mythic-plus/leaderboard"), feature("/wow/mythic-plus/routes"),
   ] },
   { id: "hero", call: { en: "Build your hero", ru: "Соберите своего героя" }, title: { en: "Classes and talents", ru: "Классы и таланты" }, short: { en: "Your hero", ru: "Ваш герой" }, lead: feature("/wow/classes"), tools: [
-    feature("/wow/characters"), feature("/tier-lists", { en: "Compare specialization strength", ru: "Сравните силу специализаций" }), feature("/wow/transmog"),
+    feature("/tier-lists", { en: "Compare specialization strength", ru: "Сравните силу специализаций" }), feature("/wow/transmog"),
   ] },
   { id: "raids", call: { en: "Prepare for the boss", ru: "Подготовьтесь к боссу" }, title: { en: "Raids and bosses", ru: "Рейды и боссы" }, short: { en: "Raids", ru: "Рейды" }, lead: feature("/wow/raids"), tools: [feature("/wow/lairs"), feature("/wow/raids/composition")] },
   { id: "economy", call: { en: "Trade and craft", ru: "Торгуйте и создавайте" }, title: { en: "Auction House and professions", ru: "Аукцион и профессии" }, short: { en: "Economy", ru: "Экономика" }, lead: feature("/wow/auction"), tools: [feature("/wow/professions")] },

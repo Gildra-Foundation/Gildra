@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useArcana } from "@/lib/arcana/store";
+import { useJournal } from "@/lib/arcana/useJournal";
 import { CalendarClock } from "lucide-react";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import type { Lang } from "@/lib/i18n-paths";
@@ -12,7 +14,10 @@ const choices = Object.keys(regions) as Region[];
 
 export function RaidReset({ lang }: { lang: Lang }) {
   const c = resetCopy[lang];
-  const [region, choose] = useState<Region>("EU");
+  const [guestRegion, choose] = useState<Region>("EU");
+  const {account:{forever:hero}} = useArcana();
+  const journal = useJournal("forever",!!hero);
+  const region = hero ? journal.data[hero.id]?.region??"EU" : guestRegion;
   const [now, tick] = useState<number>();
   useEffect(() => {
     const refresh = () => tick(Date.now());
@@ -47,8 +52,9 @@ export function RaidReset({ lang }: { lang: Lang }) {
         {local}
       </time> : "—"}</small>
     </div>
-    <AtlasSelect aria-label={c.region} value={region} onChange={event => {
+    <AtlasSelect disabled={!!hero && journal.status!=="ready"} aria-label={c.region} value={region} onChange={event => {
       const id = event.target.value as Region;
+      if (hero) { void journal.save(hero.id,b=>({...b,region:id})); return; }
       choose(id);
       try { localStorage.setItem(key, id); } catch { /* Keep this selection for the current page. */ }
       window.dispatchEvent(new Event("forever-raid-change"));

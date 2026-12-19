@@ -183,3 +183,120 @@
   .details > img { width: 40px; height: 40px; }
   .detailActions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* One continuous scene for all three trees. Keep the calculator's game grid intact. */
+.shell[data-talent-editor="character"] {
+  --gold: var(--atlas-accent-2);
+  --rim: color-mix(in srgb, var(--gold) 42%, transparent);
+  --glint: color-mix(in srgb, var(--gold) 48%, var(--atlas-text-strong));
+  --shade: color-mix(in srgb, var(--atlas-bg) 76%, transparent);
+  gap: var(--tool-gap, 1.25rem);
+
+  .forest {
+    background:
+      linear-gradient(var(--shade), color-mix(in srgb, var(--atlas-bg) 58%, transparent) 55%, var(--shade)),
+      var(--talent-scene, url("/assets/wow/loading/talents-wow.webp")) center / cover;
+    border: 1px solid var(--rim);
+    border-radius: 1rem;
+    box-shadow: inset 0 0 3rem var(--atlas-bg), var(--atlas-glass-inset);
+    padding-block: .5rem;
+  }
+  .tree {
+    border: none;
+    background: transparent;
+    padding: clamp(.5rem, 1.2cqi, 1.25rem);
+  }
+  .treeHead {
+    position: relative;
+    margin-bottom: 1rem;
+    padding: 0 .4rem .8rem;
+    border: 0;
+    background: linear-gradient(90deg, transparent, var(--rim), transparent) bottom / 100% 1px no-repeat;
+  }
+  .treeHead::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    rotate: 45deg;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+  }
+  .treeHead h3 {
+    color: var(--glint);
+    font-size: clamp(1.05rem, 1.5cqi, 1.4rem);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-shadow: var(--atlas-text-shadow-art);
+  }
+  .points { color: var(--atlas-text); font-size: .95rem; }
+  .points b { color: var(--gold); }
+  .tree[data-tree="hero"] .emblem {
+    box-shadow: 0 0 0 1px var(--atlas-bg), 0 0 0 3px var(--gold), 0 0 1rem rgba(var(--accent-rgb), .6);
+  }
+  .lines line { stroke: var(--atlas-text-subtle); opacity: .48; }
+  .lines line[data-state="lit"] { stroke: var(--gold); stroke-width: 2; opacity: .95; }
+  .node .art {
+    background: linear-gradient(var(--atlas-text-muted), var(--atlas-bg), var(--atlas-text-subtle));
+    box-shadow: 0 0 0 2px var(--atlas-bg);
+  }
+  .node[data-state="selected"] .art {
+    background: linear-gradient(150deg, var(--glint), var(--gold) 42%, var(--atlas-bg) 70%, var(--gold));
+    box-shadow: 0 0 0 1px var(--atlas-bg), 0 0 .6rem var(--rim);
+  }
+  .node[data-state="partial"] .art { background: var(--atlas-positive); }
+  .node:is([data-focused], :focus-visible) .art {
+    box-shadow: 0 0 0 2px var(--atlas-bg), 0 0 0 4px var(--glint), 0 0 1rem var(--gold);
+  }
+  .pips i[data-on] { background: var(--gold); }
+  .trees {
+    position: relative; isolation: isolate; gap: 0; padding: .3rem;
+    border-radius: 1rem; background: var(--atlas-glass-fill);
+  }
+  .trees::before {
+    content: "";
+    position: absolute;
+    inset: .3rem auto .3rem .3rem;
+    z-index: -1;
+    width: calc((100% - .6rem) / 3);
+    border-radius: .8rem;
+    box-shadow: inset 0 0 0 1px var(--fire);
+    background: linear-gradient(var(--fire), transparent), var(--atlas-surface-selected);
+  }
+  .trees:has(button:nth-child(2)[aria-pressed=true])::before { translate: 100% 0; }
+  .trees:has(button:nth-child(3)[aria-pressed=true])::before { translate: 200% 0; }
+  .trees button { border-radius: .8rem; }
+  .trees button[aria-pressed=true] {
+    color: var(--gold); box-shadow: none; background: transparent;
+  }
+  .trees button[aria-pressed=true] b { color: var(--glint); }
+  .extras { border-color: var(--rim); padding-top: var(--tool-gap); }
+  @container talents (min-width: 980px) {
+    .tree[data-tree="hero"] { align-self: center; }
+  }
+  @container talents (max-width: 760px) {
+    .forest { --talent-scene: url("/assets/wow/loading/talents-wow-portrait.webp"); }
+    .toolbar > .scenario { flex-basis: 100%; }
+    .toolbarActions { margin: 0; justify-content: center; width: 100%; }
+    .trees { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .trees button span { white-space: normal; overflow-wrap: anywhere; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .shell[data-talent-editor="character"] {
+    .trees::before { transition: translate .3s var(--atlas-ease); }
+    .art { transition: filter .2s, box-shadow .22s; }
+    .lines line { transition: stroke .25s, opacity .25s; }
+    .node:active { scale: .94; }
+    @media (hover: hover) {
+      .node:hover .art { filter: brightness(1.25) drop-shadow(0 0 4px var(--gold)); }
+    }
+    @container talents (max-width: 979px) {
+      .tree[data-active] { animation: treeIn .24s var(--atlas-ease); }
+    }
+  }
+}
+@keyframes treeIn { from { opacity: 0; translate: 0 5px; } }
+:global(html[data-motion="reduced"]) .shell[data-talent-editor="character"] .node { transition: none; }

@@ -3,7 +3,7 @@ import { midnightSpecializations } from "@/lib/data/wow/specializations";
 import { HomeArtwork } from "./HomeArtwork";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
+import { AtlasFrame, AtlasHero, AtlasLinkButton, AtlasSection } from "@/components/atlas";
 import { HomePlaque } from "./HomeMaterials";
 import { HomeWeeklyMeta } from "./HomeWeeklyMeta";
 import { homeStructuredData } from "./homeStructuredData";
@@ -63,6 +63,7 @@ export function WowHome({ lang, raids }: { lang: Lang; raids: HomeRaid[]; news?:
     <HomeMotion />
     <AtlasHero align="start" className={styles.hero}
       title={<span className={styles.heroPromise}>{t.title}</span>} lede={t.lede}
+      actions={process.env.NEXT_PUBLIC_ARTICLES === "1" ? <AtlasLinkButton href={href("/articles")}>{locale === "ru" ? "Статьи" : "Articles"}</AtlasLinkButton> : undefined}
       aside={<HomeWeeklyMeta locale={locale} />}
     />
     <div className={styles.flourish} aria-hidden="true"><Image src={WOW_UI_TEXTURES.flourish} alt="" width={209} height={18} unoptimized /></div>

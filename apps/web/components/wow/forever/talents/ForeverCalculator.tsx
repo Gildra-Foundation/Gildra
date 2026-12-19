@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { updateAccount, useArcana } from "@/lib/arcana/store";
 import { Copy, RotateCcw, Undo2 } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { ForeverFilters, ForeverSelect } from "@/components/wow/forever/shared/ForeverFilters";
 import { changeRank, decodeBuild, emptyBuild, encodeBuild, gatePoints, pointBudget, requiredLevel, spentPoints, treePoints, validateBuild } from "@/lib/forever/talents/engine";
-import { foreverTalentIcon } from "@/lib/forever/talents/links";
+import type { Hero } from "@/lib/arcana/model";
+import { foreverCalculatorPath, foreverTalentIcon } from "@/lib/forever/talents/links";
 import type { BuildError, TalentBuild, TalentClass, TalentNode, TalentTree as Tree } from "@/lib/forever/talents/types";
 import { notifyForeverNavigation } from "@/lib/forever/navigation";
 import { TalentDetail } from "./TalentDetail";
@@ -15,7 +17,7 @@ import { treeKey } from "./talentArt";
 import { talentCopy } from "./talentCopy";
 import styles from "./talents.module.css";
 
-type Props = { cls: TalentClass; snapshot: string; lang: "en" | "ru"; initial: TalentBuild; initialError: BuildError | null };
+type Props = { character?: Hero; cls: TalentClass; snapshot: string; lang: "en" | "ru"; initial: TalentBuild; initialError: BuildError | null };
 const touchQuery = "(pointer: coarse)";
 function subscribeTouch(callback: () => void) {
   const media = window.matchMedia(touchQuery);
@@ -32,9 +34,12 @@ const legacyRanks = [0, 1, 2, 3, 4, 5].map(rank => ({ value: rank, label: `${ran
  * Wide screens show the trees side by side; narrower ones show one tree under a switch (the same markup,
  * the split is CSS), and on a phone the talent panel docks to the bottom of the screen under the tree.
  */
-export function ForeverCalculator({ cls, snapshot, lang, initial, initialError }: Props) {
+export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, character }: Props) {
   const t = talentCopy[lang];
+  const arcana = useArcana();
+  const hero = character ?? arcana.account.forever;
   const touch = useSyncExternalStore(subscribeTouch, touchSnapshot, serverTouch);
+  const [draftName, setDraftName] = useState<string | null>(null);
   const [build, setBuild] = useState(initial);
   const [error, setError] = useState(initialError);
   const [history, setHistory] = useState<TalentBuild[]>([]);
@@ -49,7 +54,11 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError }
   const budget = Math.min(cls.maxPoints, pointBudget(build.level, build.talented));
   const beat = (id: number | null) => setPulse(current => ({ id, n: (current?.n ?? 0) + 1 }));
 
+  function publicPath() {
+    return foreverCalculatorPath(lang,cls.slug)+"?build="+encodeBuild(cls,snapshot,build);
+  }
   function sync(next: TalentBuild) {
+    if (character) return;
     const url = new URL(window.location.href);
     url.searchParams.set("build", encodeBuild(cls, snapshot, next));
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
@@ -77,13 +86,24 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError }
     const previous = history[history.length - 1];
     setHistory(items => items.slice(0, -1)); setBuild(previous); setMessage(""); sync(previous); beat(null);
   }
+  async function save(title: string) {
+    if (!hero || !title.trim() || error) return;
+    const href = publicPath();
+    const ok = await updateAccount(a => ({
+      ...a, builds: [{href, title:title.trim().slice(0,80), hero:hero.id},
+        ...a.builds.filter(b=>b.hero!==hero.id || b.href!==href)],
+    }));
+    if (ok) setDraftName(null);
+    setMessage(ok ? (lang==="ru"?"Билд сохранён":"Build saved") : (lang==="ru"?"Ошибка сохранения":"Save failed"));
+  }
   async function share() {
     sync(build);
-    try { await navigator.clipboard.writeText(window.location.href); setMessage(t.copied); }
+    try { await navigator.clipboard.writeText(character ? location.origin + publicPath() : window.location.href); setMessage(t.copied); }
     catch { setMessage(t.copyFailed); }
   }
 
   useEffect(() => {
+    if (character) return;
     const selectHash = () => {
       const tree = cls.trees.find(item => `#tree-${treeKey(item)}` === window.location.hash);
       if (tree) { setActiveTree(String(tree.id)); setShown({ tree, node: tree.nodes[0] }); }
@@ -96,7 +116,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError }
     selectHash();
     window.addEventListener("popstate", restore); window.addEventListener("hashchange", selectHash);
     return () => { window.removeEventListener("popstate", restore); window.removeEventListener("hashchange", selectHash); };
-  }, [cls, snapshot]);
+  }, [cls, snapshot, character]);
 
   function requirementText(tree: Tree, node: TalentNode) {
     const lines: string[] = [];
@@ -156,9 +176,22 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError }
       <div className={styles.actions}>
         <AtlasButton icon={<Undo2 aria-hidden size={16} />} disabled={!history.length} onClick={undo}>{t.undo}</AtlasButton>
         <AtlasButton icon={<RotateCcw aria-hidden size={16} />} disabled={!spent} onClick={() => commit({ ...build, ranks: {} })}>{t.reset}</AtlasButton>
+        {hero?.className===cls.slug && <AtlasButton disabled={!!error || arcana.status!=="ready"} onClick={()=>{
+          const name = hero.name+" · "+spent;
+          if (character) setDraftName(name);
+          else void save(window.prompt(lang==="ru"?"Название билда":"Build name",name) ?? "");
+        }}>{lang==="ru"?"Сохранить":"Save build"}</AtlasButton>}
         <AtlasButton icon={<Copy aria-hidden size={16} />} onClick={share}>{t.share}</AtlasButton>
       </div>
     </div>
+    {draftName !== null && <form className={styles.saveForm} onSubmit={e=>{ e.preventDefault(); void save(draftName); }}>
+      <label>{lang==="ru"?"Название билда":"Build name"}
+        <input autoFocus required maxLength={80} value={draftName} onChange={e=>setDraftName(e.target.value)}
+          onKeyDown={e=>{ if (e.key==="Escape") setDraftName(null); }} />
+      </label>
+      <AtlasButton type="submit" variant="primary" disabled={!draftName.trim() || arcana.status!=="ready"}>{lang==="ru"?"Сохранить билд":"Save"}</AtlasButton>
+      <AtlasButton type="button" onClick={()=>setDraftName(null)}>{lang==="ru"?"Отмена":"Cancel"}</AtlasButton>
+    </form>}
     <p className={styles.message} role="status"><span data-quiet={status.quiet ? "" : undefined}>{status.text}</span></p>
     <noscript><p>{t.noScript}</p></noscript>
     <AtlasSegmented aria-label={t.trees} className={styles.treeSwitch} fullWidth value={activeTree} onValueChange={openTree}

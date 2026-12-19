@@ -89,29 +89,29 @@ export async function SpecLeaderboardPage({ locale, spec, searchParams }: { loca
               </MaterialPlaque>
             </AtlasSection>
           </div>
-          <div data-hub-reveal>
-            <AtlasSection id="specs" className={styles.section} title={copy.siblings}>
-              <ul className={styles.siblings}>
-                {siblings.filter((item) => item.theme.specId !== spec.theme.specId).map((item) => (
-                  <li key={item.theme.specId}>
-                    <a className={styles.sibling} href={`${board}/${item.theme.slug}${leaderboardSearch({ region: query.region })}`} style={{ "--class-color": item.color } as CSSProperties}>
-                      <SpecIcon spec={item} size={36} /><span>{specName(item, locale)}</span>
-                    </a>
-                  </li>
-                ))}
-                <li>
-                  <a className={styles.backLink} href={`${board}${leaderboardSearch({ region: query.region })}`}><ArrowLeft aria-hidden="true" />{copy.backToBoard}</a>
-                </li>
-              </ul>
-              <RelatedLinks label={relatedCopy[locale].label} links={specLinkTargets(locale, { slug: spec.theme.slug, classSlug: spec.classSlug }, ["leaderboard"]).map((link) => ({ ...link, icon: relatedIcons[link.key as keyof typeof relatedIcons] }))} />
-              <details className={styles.allSpecs}>
-                <summary>{copy.specsTitle}</summary>
-                <SpecDirectory region={query.region} locale={locale} copy={copy} prefix={prefix} current={spec.theme.specId} />
-              </details>
-            </AtlasSection>
-          </div>
         </>
       )}
+      <div data-hub-reveal>
+        <AtlasSection id="specs" className={styles.section} title={copy.siblings}>
+          <ul className={styles.siblings}>
+            {siblings.filter((item) => item.theme.specId !== spec.theme.specId).map((item) => (
+              <li key={item.theme.specId}>
+                <a className={styles.sibling} href={`${board}/${item.theme.slug}${leaderboardSearch({ region: query.region })}`} style={{ "--class-color": item.color } as CSSProperties}>
+                  <SpecIcon spec={item} size={36} /><span>{specName(item, locale)}</span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a className={styles.backLink} href={`${board}${leaderboardSearch({ region: query.region })}`}><ArrowLeft aria-hidden="true" />{copy.backToBoard}</a>
+            </li>
+          </ul>
+          <RelatedLinks label={relatedCopy[locale].label} links={specLinkTargets(locale, { slug: spec.theme.slug, classSlug: spec.classSlug }, ["leaderboard"]).map((link) => ({ ...link, icon: relatedIcons[link.key as keyof typeof relatedIcons] }))} />
+          <details className={styles.allSpecs}>
+            <summary>{copy.specsTitle}</summary>
+            <SpecDirectory region={query.region} locale={locale} copy={copy} prefix={prefix} current={spec.theme.specId} />
+          </details>
+        </AtlasSection>
+      </div>
     </AtlasFrame>
   );
 }

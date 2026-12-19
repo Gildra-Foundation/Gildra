@@ -30,7 +30,7 @@ export function CharacterProfileLoadError({ locale, code, retryHref }: { locale:
               {reconnect
                 ? <CharacterSignInButton locale={locale} reconnect />
                 : <FrostLinkButton fit="stack" variant="primary" href={retryHref} prefetch={false} icon={<RefreshCw aria-hidden="true" />}>{copy.profile.retry}</FrostLinkButton>}
-              <FrostLinkButton fit="stack" href={`${prefix}/wow/characters`} icon={<ArrowLeft aria-hidden="true" />}>{copy.profile.backToRoster}</FrostLinkButton>
+              <FrostLinkButton fit="stack" href={`${prefix}/account/retail#characters`} icon={<ArrowLeft aria-hidden="true" />}>{copy.profile.backToRoster}</FrostLinkButton>
             </div>}
           />
         </div>

@@ -1,3 +1,4 @@
+import { accountKey } from "@/lib/arcana/owner";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { apiInternalUrl } from "@/lib/env";
@@ -25,6 +26,8 @@ async function proxy(request: Request, context: { params: Promise<{ path?: strin
   if (request.method !== "GET" && !sameOrigin(request)) return reply({ code: "cross_site_blocked" }, 403);
   const session = await auth();
   if (!session?.battleNetAccessToken) return reply({ code: "session_expired" }, 401);
+  const owner = request.headers.get("X-Arcana-Owner");
+  if (owner && owner !== accountKey(session.farmAccount)) return reply({ code: "account_changed" }, 401);
   const { path = [] } = await context.params;
   const documentPath = path.length === 1 && allowedKinds.has(path[0]);
   const migrationPath = path.length === 1 && path[0] === "migrate";
