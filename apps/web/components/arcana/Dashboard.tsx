@@ -8,9 +8,8 @@ import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
 import { Characters } from "./Characters";
 import { RetailGear, ForeverGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
-import { classIcon } from "@/lib/games/wow/assets";
+import { HeroPortrait, SectionIcon } from "./HeroPortrait";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
-import { classColors } from "@/lib/atlas/dataPalette";
 import { accountLink } from "./accountLink";
 import styles from "./dashboard.module.css";
 
@@ -40,7 +39,6 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
   const ready = status === "ready" || status === "saving";
   const links = account.favorites.filter(item=>item.hero===hero?.id);
   const cls = foreverClasses.find(c=>edition==="forever"?c.slug===hero?.className:c.id===hero?.classId);
-  const icon = classIcon(cls?.icon ?? (({6:"dk",10:"monk",12:"dh",13:"evoker"} as Record<number,string>)[hero?.classId??0] ?? ""));
   const retailPath = "/wow/characters/"+hero?.id;
   const actions = edition==="forever" ? [
     ["/wow/forever/auction",t("Find upgrades","Подобрать экипировку"),hero?.name],
@@ -57,15 +55,14 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
     </div>
     <h1>My Arcana</h1>
     {hero && <div className={styles.identity}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- local class portrait */}
-      {icon && <img width={60} height={60} alt="" src={icon} style={{color:cls && classColors[cls.slug]}}/>}
+      <HeroPortrait hero={hero} ru={ru} size={64}/>
       <h3>{hero.name} · {hero.realm}</h3>
       <span>{cls?.name[lang]??hero.className} {hero.level}</span>
       <a href="#characters">{t("Switch character","Сменить персонажа")}</a>
     </div>}
     {ready && <nav className={styles.nav} aria-label="My Arcana">{Object.entries(sections).map(([key,title])=>
-      <a href={"#"+key} key={key} aria-current={tab===key?"page":undefined}>{title[ru?1:0]}</a>)}</nav>}
-    <MaterialPlaque className={styles.panel} kit={edition==="forever"?"forever":"characters"}>
+      <a href={"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</nav>}
+    <MaterialPlaque key={tab} className={styles.panel} kit={edition==="forever"?"forever":"characters"}>
       {status==="guest" ? <>
         <h2>{t("Connect Battle.net","Подключите Battle.net")}</h2>
         <p>{t("Choose your Retail hero or import a Forever character. Keep builds and favorites with your account.","Выберите героя Retail или импортируйте персонажа Forever. Билды и избранное сохранятся в аккаунте.")}</p>
