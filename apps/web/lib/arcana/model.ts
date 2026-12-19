@@ -22,7 +22,7 @@ export const emptyAccount: Account = { edition: "retail", imports: [], favorites
 
 export function editionFor(path: string, preferred: Edition): Edition {
   const route = path.replace(/^\/ru(?=\/|$)/, "");
-  if (route === "/account/forever") return "forever";
+  if (route === "/account/forever" || route.startsWith("/account/forever/characters/")) return "forever";
   if (route === "/account/retail") return "retail";
   if (/^\/wow\/forever(?:\/|$)/.test(route)) return "forever";
   if (!route || route === "/" || route.startsWith("/wow/")) return "retail";

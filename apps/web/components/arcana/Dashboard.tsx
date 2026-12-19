@@ -25,10 +25,10 @@ const sections = {
   overview:["Overview","Обзор"], characters:["Characters","Персонажи"],
   alts:["Alts","Альты"], weekly:["Weekly progress","Неделя"], history:["History","История"], gear:["Gear","Экипировка"], builds:["Builds","Билды"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
 };
-export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidList>;lang:"en"|"ru"; version?:Edition}) {
+export function Dashboard({ lang, version, raids, characterId }: {raids:Record<Edition,RaidList>;lang:"en"|"ru"; version?:Edition;characterId?:string}) {
   const { account, status, error } = useArcana();
   const edition = version ?? account.edition;
-  const hero = account[edition];
+  const hero = characterId ? account.imports.find(h=>h.id===characterId) : account[edition];
   const ru = lang === "ru";
   const prefix = ru ? "/ru" : "";
   const t = (en:string, russian:string) => ru ? russian : en;
@@ -43,6 +43,8 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
     window.addEventListener("popstate",read);
     return ()=>{ window.removeEventListener("hashchange",read); window.removeEventListener("popstate",read); };
   },[]);
+  const rosterPath=prefix+accountPath(edition)+"#characters";
+  const detailPath=hero && prefix+(edition==="forever"?"/account/forever/characters/":"/wow/characters/")+hero.id;
   const snapshot = useSnapshot(edition==="retail"?hero:undefined,ru);
   const ready = status === "ready" || status === "saving";
   const journal = useJournal(edition,ready);
@@ -64,6 +66,10 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
   const gear=hero && (edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear key={hero.id} hero={hero} ru={ru}/>);
   const profile=hero && [cls?.name[lang]??hero.className,hero.level,edition==="retail" && snapshot?.specialization.specName,hero.realm].filter(Boolean).join(" · ");
   if (!guest && !ready && status!=="error") return <Skeleton ru={ru}/>;
+  if (characterId && ready && !hero) return <div className={styles.wrap}>
+    <h1>{t("Character unavailable","Персонаж недоступен")}</h1>
+    <a href={rosterPath}>← {sections.characters[ru?1:0]}</a>
+  </div>;
   return <div className={styles.wrap} style={materialButtonStyle(edition==="forever"?"forever":"characters")} onClick={accountLink}>
     <header className={styles.hero}>
       <div className={styles.top}>
@@ -77,9 +83,10 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
       <div className={styles.identity}>
         {hero && <HeroPortrait hero={hero} ru={ru} size={96}/>}
         <div>
-          <h1>{hero?.name??"My Arcana"}</h1>
+          <h1>{detailPath && !characterId?<a className={styles.heroName} href={detailPath}>{hero?.name}</a>:hero?.name??"My Arcana"}</h1>
           {hero && <div className={styles.row}><span>{profile}</span>
-            <a href="#characters">{t("Switch character","Сменить персонажа")} →</a>
+            <a href={characterId?rosterPath:"#characters"}>{t("Switch character","Сменить персонажа")} →</a>
+            {characterId && hero.id!==account.forever?.id && <AtlasButton disabled={status!=="ready"} onClick={()=>void updateAccount(a=>({...a,forever:hero}))}>{t("Set as main","Выбрать основным")}</AtlasButton>}
           </div>}
         </div>
       </div>
@@ -91,7 +98,7 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
       </div>}
     </header>
     {ready && <Navigation active={tab}>{Object.entries(sections).map(([key,title])=>
-      <a href={"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</Navigation>}
+      <a href={(characterId && ["characters","alts","settings"].includes(key)?prefix+accountPath(edition):"")+"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</Navigation>}
     <div key={edition+tab} className={styles.panel}>
       {(guest || firstVisit) && <div className={styles.featured}>
         {(["weekly","alts","history"] as const).map((id,i)=><section key={id} className={styles.entry}>
