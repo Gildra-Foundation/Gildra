@@ -105,45 +105,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.35rem;
-}
-.cards > * {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.cards .lead {
-  grid-column: 1/-1;
-}
-.cards .lead[data-layout="overlay"] {
-  min-height: clamp(20rem, 28vw, 26rem);
-  aspect-ratio: auto;
-}
-.feed input[type="search"] {
-  font: inherit;
-  background: var(--atlas-surface-sunken);
-  color: var(--atlas-text);
-  border: 1px solid var(--atlas-line);
-  border-radius: var(--atlas-radius-control);
-  padding: 0.7rem 1rem;
-  width: min(100%, 21rem);
-}
-.feed :focus-visible {
-  outline: 2px solid var(--atlas-accent);
-  outline-offset: 3px;
-}
-@media (max-width: 980px) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 620px) {
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .stack[hidden] {
   display: none;
 }
@@ -221,20 +182,6 @@
   .editor .splitToggle[aria-pressed="false"] {
     display: none;
   }
-}
-.cards .lead[data-layout="overlay"] :global(.ui-article-card__media) {
-  aspect-ratio: auto;
-  min-width: 0;
-  min-height: 0;
-  align-self: stretch;
-}
-.cards .lead[data-layout="overlay"] :global(.ui-article-card__media) img {
-  position: absolute;
-  inset: 0;
-}
-.cards .lead[data-layout="overlay"] :global(.ui-article-card__body) {
-  padding-inline: clamp(1rem, 2.4vw, 2.5rem);
-  padding-bottom: clamp(1rem, 2vw, 2rem);
 }
 @media (min-width: 851px) {
   .saveBar {
@@ -555,5 +502,213 @@
   }
   .reading .prose {
     font-size: 1.05rem;
+  }
+}
+
+.archive .feed {
+  --card-gap: clamp(1.25rem, 1.8vw, 2rem);
+  gap: var(--card-gap);
+  margin-top: clamp(1.5rem, 2vw, 2rem);
+}
+.bar,
+.filters,
+.search,
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.bar,
+.filters,
+.empty {
+  flex-wrap: wrap;
+}
+.bar {
+  justify-content: space-between;
+  gap: 1rem;
+}
+.filters button {
+  min-height: 2.75rem;
+  padding-inline: 1.15rem;
+  border-radius: var(--atlas-radius-control);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.filters button[aria-pressed="true"] {
+  color: var(--atlas-accent-ink);
+}
+.search {
+  box-sizing: border-box;
+  width: min(100%, 23rem);
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  background: var(--atlas-surface-sunken);
+  color: var(--atlas-text-muted);
+  border: 1px solid var(--atlas-line-strong);
+  border-radius: var(--atlas-radius-control);
+}
+.search input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--atlas-text-strong);
+  border: none;
+  outline: none;
+}
+.search input::placeholder {
+  color: var(--atlas-text-muted);
+}
+.search:focus-within,
+.filters button:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 3px;
+}
+.empty {
+  justify-content: center;
+  padding: 3rem 1rem;
+  color: var(--atlas-text-strong);
+  background: var(--atlas-surface);
+  border-radius: 1rem;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--card-gap);
+}
+.cards .standard,
+.cards .lead {
+  --ui-radius-card: 1rem;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--atlas-line-strong);
+  border-radius: 1rem;
+  background: linear-gradient(
+    150deg,
+    var(--atlas-surface-raised),
+    var(--atlas-bg)
+  );
+  box-shadow: var(--atlas-shadow-card);
+}
+.cards .standard :global(.ui-article-card__media) {
+  border-radius: 0;
+  aspect-ratio: 2.05;
+}
+.cards .standard :global(.ui-article-card__body) {
+  flex: 1;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 1.55vw, 1.75rem);
+}
+.cards .standard :global(.ui-article-card__title) {
+  font-size: clamp(1.45rem, 1.5vw, 1.75rem);
+  line-height: 1.2;
+}
+.cards :is(.standard, .lead) :global(.ui-article-card__kicker) {
+  color: var(--atlas-accent-strong);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cards .standard :global(.ui-article-card__excerpt) {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--atlas-text);
+  margin-bottom: 0.55rem;
+}
+.cards .standard :global(.ui-article-card__meta) {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--atlas-line);
+}
+.cards :is(.standard, .lead) :global(.ui-article-card__meta) {
+  font-size: 0.9rem;
+  row-gap: 0.25rem;
+  color: var(--atlas-text-muted);
+}
+.cards .lead {
+  grid-column: 1/-1;
+  min-height: clamp(22rem, 26vw, 28rem);
+}
+.cards .lead[data-layout="overlay"] :global(.ui-article-card__media) {
+  aspect-ratio: auto;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+}
+.cards .lead :global(.ui-article-card__media) img {
+  position: absolute;
+  inset: 0;
+}
+.cards .lead :global(.ui-article-card__body) {
+  padding: clamp(2rem, 3vw, 3.5rem);
+  align-self: stretch;
+  justify-content: end;
+  gap: 1rem;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--atlas-bg) 85%, transparent),
+      transparent 80%
+    ),
+    linear-gradient(0deg, var(--atlas-bg), transparent 82%);
+}
+.cards .lead :global(.ui-article-card__title) {
+  max-width: 30ch;
+  font-size: clamp(2rem, 3vw, 3.35rem);
+  line-height: 1.1;
+}
+.cards .lead :global(.ui-article-card__excerpt) {
+  font-size: clamp(1rem, 1.12vw, 1.18rem);
+  max-width: 60ch;
+  color: var(--atlas-text-strong);
+}
+.cards .lead :global(.ui-article-card__meta) {
+  color: var(--atlas-text);
+}
+.cards :is(.standard, .lead):is(:hover, :focus-within) {
+  border-color: var(--atlas-accent);
+  box-shadow:
+    var(--atlas-shadow-card),
+    0 0 1.5rem var(--atlas-accent-glow);
+}
+.cards :is(.standard, .lead) :global(.ui-article-card__link):hover {
+  color: var(--atlas-accent-strong);
+  text-decoration: none;
+}
+@media (max-width: 1020px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .search {
+    width: 100%;
+    order: -1;
+  }
+}
+@media (max-width: 680px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters {
+    gap: 0.5rem;
+  }
+  .filters button {
+    padding-inline: 0.8rem;
+    font-size: 0.9rem;
+  }
+  .cards .lead :global(.ui-article-card__body) {
+    padding: 7rem 1.25rem 1.25rem;
+    gap: 0.75rem;
+    background: linear-gradient(
+      0deg,
+      var(--atlas-bg) 3%,
+      color-mix(in srgb, var(--atlas-bg) 81%, transparent) 50%,
+      transparent
+    );
+  }
+  .cards .lead :global(.ui-article-card__title) {
+    font-size: 1.85rem;
   }
 }
