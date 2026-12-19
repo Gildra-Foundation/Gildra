@@ -116,75 +116,91 @@ export function Body({
   });
   return (
     <>
-      <div id={root} className={s.prose}>
+      <div id={root}>
         {cover && /^https:\/\//i.test(cover) && (
-          <img src={cover} referrerPolicy="no-referrer" alt="" />
+          <img
+            className={s.coverArt}
+            src={cover}
+            referrerPolicy="no-referrer"
+            alt=""
+          />
         )}
-        {sections.length > 1 && (
-          <nav className={b.toc} aria-label={ru ? "Содержание" : "Contents"}>
-            <strong>{ru ? "Содержание" : "Contents"}</strong>
-            {sections.map((h) => (
-              <a key={h.id} href={"#" + h.id} data-sub={h.level === 3}>
-                {h.title}
-              </a>
-            ))}
-          </nav>
-        )}
-        <Markdown
-          skipHtml
-          components={{
-            h1: ({ children, node }) => (
-              <h2 id={"section-" + node?.position?.start.line}>{children}</h2>
-            ),
-            h2: ({ children, node }) => (
-              <h2 id={"section-" + node?.position?.start.line}>{children}</h2>
-            ),
-            h3: ({ children, node }) => (
-              <h3 id={"section-" + node?.position?.start.line}>{children}</h3>
-            ),
-            p: ({ node, children }) => {
-              const el = node?.children.length === 1 ? node.children[0] : null;
-              if (
-                el?.type === "element" &&
-                el.tagName === "a" &&
-                typeof el.properties.href === "string"
-              ) {
-                const widget = embedded(el.properties.href, lang);
-                if (widget) return widget;
-              }
-              return <p>{children}</p>;
-            },
-            a: ({ href, children }) => {
-              const match = href?.match(
-                /^\/(?:ru\/)?library\/(items|spells)\/([a-f0-9-]{36})\//,
-              );
-              return match && href ? (
-                <RecordLink
-                  key={match[2]}
-                  id={match[2]}
-                  type={match[1] === "items" ? "item" : "spell"}
-                  href={href}
-                  lang={lang}
-                >
-                  {children}
-                </RecordLink>
-              ) : (
-                <a href={href}>{children}</a>
-              );
-            },
-            img: ({ src, alt }) =>
-              typeof src === "string" && /^https:\/\//i.test(src) ? (
-                <img
-                  src={src}
-                  alt={alt || ""}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                />
-              ) : null,
-          }}
-        >
-          {text}
-        </Markdown>
+        <div className={s.reading} data-index={sections.length > 1}>
+          {sections.length > 1 && (
+            <nav className={b.toc} aria-label={ru ? "Содержание" : "Contents"}>
+              <strong>{ru ? "Содержание" : "Contents"}</strong>
+              {sections.map((h) => (
+                <a key={h.id} href={"#" + h.id} data-sub={h.level === 3}>
+                  {h.title}
+                </a>
+              ))}
+            </nav>
+          )}
+          <div className={s.prose}>
+            <Markdown
+              skipHtml
+              components={{
+                h1: ({ children, node }) => (
+                  <h2 id={"section-" + node?.position?.start.line}>
+                    {children}
+                  </h2>
+                ),
+                h2: ({ children, node }) => (
+                  <h2 id={"section-" + node?.position?.start.line}>
+                    {children}
+                  </h2>
+                ),
+                h3: ({ children, node }) => (
+                  <h3 id={"section-" + node?.position?.start.line}>
+                    {children}
+                  </h3>
+                ),
+                p: ({ node, children }) => {
+                  const el =
+                    node?.children.length === 1 ? node.children[0] : null;
+                  if (
+                    el?.type === "element" &&
+                    el.tagName === "a" &&
+                    typeof el.properties.href === "string"
+                  ) {
+                    const widget = embedded(el.properties.href, lang);
+                    if (widget) return widget;
+                  }
+                  return <p>{children}</p>;
+                },
+                a: ({ href, children }) => {
+                  const match = href?.match(
+                    /^\/(?:ru\/)?library\/(items|spells)\/([a-f0-9-]{36})\//,
+                  );
+                  return match && href ? (
+                    <RecordLink
+                      key={match[2]}
+                      id={match[2]}
+                      type={match[1] === "items" ? "item" : "spell"}
+                      href={href}
+                      lang={lang}
+                    >
+                      {children}
+                    </RecordLink>
+                  ) : (
+                    <a href={href}>{children}</a>
+                  );
+                },
+                img: ({ src, alt }) =>
+                  typeof src === "string" && /^https:\/\//i.test(src) ? (
+                    <img
+                      src={src}
+                      alt={alt || ""}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                    />
+                  ) : null,
+              }}
+            >
+              {text}
+            </Markdown>
+          </div>
+        </div>
       </div>
       <LibraryHoverPreview
         rootId={root}

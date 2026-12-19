@@ -100,6 +100,17 @@ export async function Page({
     ...(editor || a ? [{ label: t.name, href: root }] : []),
     { label: title },
   ];
+  const edit =
+    editorAllowed && !editor ? (
+      <AtlasLinkButton
+        variant="primary"
+        className={s.editAction}
+        prefetch={false}
+        href={root + "/editor" + (a ? "?post=" + a.slug : "")}
+      >
+        <span className={s.editLabel}>{a ? t.edit : t.editor}</span>
+      </AtlasLinkButton>
+    ) : undefined;
   return (
     <AtlasFrame
       lang={lang}
@@ -109,57 +120,54 @@ export async function Page({
       artLayer={<span className={s.light} data-still={editor} />}
     >
       <AtlasHero
+        className={a ? s.headline : undefined}
         title={title}
         breadcrumbs={crumbs}
         lede={editor ? undefined : a?.summary || t.intro}
-        actions={
-          editorAllowed && !editor ? (
-            <AtlasLinkButton
-              variant="primary"
-              className={s.editAction}
-              prefetch={false}
-              href={root + "/editor" + (a ? "?post=" + a.slug : "")}
-            >
-              <span className={s.editLabel}>{a ? t.edit : t.editor}</span>
-            </AtlasLinkButton>
-          ) : undefined
-        }
+        actions={a ? undefined : edit}
       />
       {editor ? (
         <Writer lang={lang} owner={editorAllowed === "owner"} />
       ) : a ? (
-        <AtlasPanel as="article" className={s.reader}>
-          <JsonLd
-            data={{
-              "@context": "https://schema.org",
-              "@type": "Article",
-              headline: a.title,
-              description: a.description || a.summary,
-              author: { "@type": "Person", name: a.author },
-              datePublished: a.published,
-              dateModified: a.modified,
-              inLanguage: lang,
-              image: a.cover ? [a.cover] : undefined,
-              mainEntityOfPage: origin + root + "/" + a.slug,
-              publisher: { "@type": "Organization", name: "WowArcana" },
-            }}
-          />
-          <p className={s.byline}>
-            {a.category && <>{a.category} · </>}
-            {a.author} · {minutes(wordCount(a.body))}{" "}
-            {lang === "ru" ? "мин" : "min"} ·{" "}
-            <time dateTime={a.published}>{date(a.published)}</time>
-            {a.modified !== a.published && (
-              <>
-                {" "}
-                · {t.updated}{" "}
-                <time dateTime={a.modified}>{date(a.modified)}</time>
-              </>
-            )}
-          </p>
-          <Body lang={lang} text={a.body} cover={a.cover} />
-          <Related lang={lang} slug={a.slug} category={a.category} />
-        </AtlasPanel>
+        <article className={s.reader}>
+          <div className={s.info}>
+            <div className={s.byline}>
+              {a.category && <strong>{a.category}</strong>}
+              <span>{a.author}</span>
+              <time dateTime={a.published}>{date(a.published)}</time>
+              {date(a.modified) !== date(a.published) && (
+                <span>
+                  {t.updated}{" "}
+                  <time dateTime={a.modified}>{date(a.modified)}</time>
+                </span>
+              )}
+              <span>
+                {minutes(wordCount(a.body))}{" "}
+                {lang === "ru" ? "мин чтения" : "min read"}
+              </span>
+            </div>
+            {edit}
+          </div>
+          <div className={s.sheet}>
+            <JsonLd
+              data={{
+                "@context": "https://schema.org",
+                "@type": "Article",
+                headline: a.title,
+                description: a.description || a.summary,
+                author: { "@type": "Person", name: a.author },
+                datePublished: a.published,
+                dateModified: a.modified,
+                inLanguage: lang,
+                image: a.cover ? [a.cover] : undefined,
+                mainEntityOfPage: origin + root + "/" + a.slug,
+                publisher: { "@type": "Organization", name: "WowArcana" },
+              }}
+            />
+            <Body lang={lang} text={a.body} cover={a.cover} />
+            <Related lang={lang} slug={a.slug} category={a.category} />
+          </div>
+        </article>
       ) : list.length ? (
         <Feed
           lang={lang}
@@ -233,7 +241,15 @@ function Related({
       <h2>{title}</h2>
       {items.map((post) => (
         <a href={p(lang, "/articles/" + post.slug)} key={post.slug}>
-          {post.title}
+          {post.cover && (
+            <img
+              src={post.cover}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
+          )}
+          <span>{post.title}</span>
         </a>
       ))}
     </nav>
