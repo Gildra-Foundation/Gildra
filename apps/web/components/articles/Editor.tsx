@@ -1,15 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import {
-  Bold,
-  Italic,
-  Quote,
-  ListOrdered,
-  List,
-  Link2,
-  Image,
   Eye,
   Columns2,
   Save,
@@ -31,10 +24,11 @@ import {
 } from "@/lib/articles/model";
 import { Templates, Covers, Versions } from "./Tools";
 import { wordCount, minutes } from "@/lib/articles/model";
-import { Insert } from "./Insert";
+import dynamic from "next/dynamic";
 import { Body } from "./Body";
 import s from "./articles.module.css";
 
+const Visual = dynamic(() => import("./Visual"), { ssr: false });
 const empty: Draft = { id: "", revision: 0, fields: initial, live: null };
 export function Editor({
   lang,
@@ -64,7 +58,7 @@ export function Editor({
   const [busy, working] = useState(false);
   const [preview, show] = useState(false);
   const [status, say] = useState("");
-  const body = useRef<HTMLTextAreaElement>(null);
+
   const dirty = f !== current.fields;
   const [focus, concentrate] = useState(false);
   const [split, side] = useState(false);
@@ -192,40 +186,6 @@ export function Editor({
         />
       </label>
     );
-  }
-  function insert(before: string, after = "", sample = ru ? "Текст" : "Text") {
-    const el = body.current!;
-    const start = el.selectionStart,
-      end = el.selectionEnd;
-    const selection = f.body.slice(start, end) || sample;
-    const prefix =
-      before.startsWith("\n") && start === 0 ? before.slice(1) : before;
-    change(
-      "body",
-      f.body.slice(0, start) + prefix + selection + after + f.body.slice(end),
-    );
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(
-        start + prefix.length,
-        start + prefix.length + selection.length,
-      );
-    });
-  }
-  function embed(markup: string) {
-    const el = body.current;
-    if (!el) return;
-    const start = el.selectionStart,
-      end = el.selectionEnd;
-    set((old) => ({
-      ...old,
-      body: old.body.slice(0, start) + markup + old.body.slice(end),
-    }));
-    say("");
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(start + markup.length, start + markup.length);
-    });
   }
   async function submit(action: string) {
     if (busy) return;
@@ -537,98 +497,18 @@ export function Editor({
                     : "Side by side"}
               </AtlasButton>
             </div>
-            {!preview && (
-              <div className={ui.tools}>
-                <div
-                  className={ui.format}
-                  role="group"
-                  aria-label={ru ? "Форматирование" : "Formatting"}
-                >
-                  <AtlasButton size="sm" onClick={() => insert("\n## ")}>
-                    H2
-                  </AtlasButton>
-                  <AtlasButton size="sm" onClick={() => insert("\n### ")}>
-                    H3
-                  </AtlasButton>
-                  {(
-                    [
-                      [Bold, "Жирный", "Bold", "**", "**", "B"],
-                      [Italic, "Курсив", "Italic", "*", "*", "I"],
-                      [Quote, "Цитата", "Quote", "\n> ", "", ""],
-                      [
-                        ListOrdered,
-                        "Нумерованный список",
-                        "Numbered list",
-                        "\n1. ",
-                        "",
-                        "",
-                      ],
-                      [List, "Список", "List", "\n- ", "", ""],
-                      [Link2, "Ссылка", "Link", "[", "](https://)", "K"],
-                      [
-                        Image,
-                        "Картинка по ссылке",
-                        "Image URL",
-                        "\n![",
-                        "](https://)",
-                        "",
-                      ],
-                    ] as const
-                  ).map(([Icon, r, e, start, end, key]) => (
-                    <AtlasButton
-                      key={e}
-                      size="sm"
-                      aria-label={ru ? r : e}
-                      title={(ru ? r : e) + (key ? " · Ctrl / ⌘ + " + key : "")}
-                      onClick={() =>
-                        insert(
-                          start,
-                          end,
-                          Icon === Image
-                            ? ru
-                              ? "Описание"
-                              : "Alt text"
-                            : undefined,
-                        )
-                      }
-                    >
-                      <Icon aria-hidden size={18} />
-                    </AtlasButton>
-                  ))}
-                </div>
-                <Insert
-                  key={current.id}
-                  lang={lang}
-                  insert={embed}
-                  cover={(url) => change("cover", url)}
-                  working={working}
-                />
-              </div>
-            )}
             {preview && rendered}
-            <textarea
-              hidden={preview}
-              className={ui.body}
-              ref={body}
-              onKeyDown={(e) => {
-                if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
-                const mark = (
-                  { KeyB: "**", KeyI: "*", KeyK: "[" } as Record<string, string>
-                )[e.code];
-                if (mark) {
-                  e.preventDefault();
-                  insert(mark, mark === "[" ? "](https://)" : mark);
-                }
-              }}
-              aria-label={ru ? "Текст статьи" : "Article text"}
-              rows={20}
-              maxLength={limits.body}
-              placeholder={
-                ru ? "Текст статьи в Markdown" : "Article text in Markdown"
-              }
-              value={f.body}
-              onChange={(e) => change("body", e.target.value)}
-            />
+            <div className={ui.writing} hidden={preview}>
+              <Visual
+                key={current.id}
+                lang={lang}
+                text={f.body}
+                busy={busy}
+                change={(value) => change("body", value)}
+                cover={(url) => change("cover", url)}
+                working={working}
+              />
+            </div>
           </div>
           {split && rendered}
           <aside className={ui.settings} hidden={split || focus}>

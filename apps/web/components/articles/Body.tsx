@@ -9,7 +9,7 @@ import { Pins, readPins } from "./Pins";
 import s from "./articles.module.css";
 import b from "./blocks.module.css";
 
-function RecordLink({
+export function RecordLink({
   id,
   type,
   href,
@@ -70,7 +70,7 @@ function RecordLink({
     </span>
   );
 }
-function embedded(href: string, lang: Lang) {
+export function embedded(href: string, lang: Lang) {
   if (!/^\/(ru\/)?(talents|wow\/map)\//.test(href)) return null;
   const url = new URL(href, "https://dev.wowarcana.com");
   const code = url.searchParams.get("import") || url.searchParams.get("build");
