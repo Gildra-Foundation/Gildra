@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasSkeleton } from "@gildra/atlas-ui/AtlasState";
 import { X } from "lucide-react";
@@ -27,7 +27,7 @@ export function BuyCost({ ladder, quantity, lang }: { ladder: readonly AuctionLa
   </dl>;
 }
 
-function Ladder({ ladder, lang }: { ladder: readonly AuctionLadderStep[]; lang: "ru" | "en" }) {
+const Ladder = memo(function Ladder({ ladder, lang }: { ladder: readonly AuctionLadderStep[]; lang: "ru" | "en" }) {
   const c = auctionCopy[lang];
   const rows = ladder.slice(0, 12).map(([price, qty], index, all) => ({ price, qty, total: all.slice(0, index + 1).reduce((sum, [, n]) => sum + n, 0) }));
   return <table className={styles.ladder}>
@@ -35,7 +35,7 @@ function Ladder({ ladder, lang }: { ladder: readonly AuctionLadderStep[]; lang: 
     <thead><tr><th scope="col" data-numeric>{c.unit}</th><th scope="col" data-numeric>{c.quantity}</th><th scope="col" data-numeric>{c.cumulative}</th></tr></thead>
     <tbody>{rows.map(({ price, qty, total }) => <tr key={price}><td data-numeric><AuctionMoney value={price} lang={lang} /></td><td data-numeric>{qty.toLocaleString(lang)}</td><td data-numeric>{total.toLocaleString(lang)}</td></tr>)}</tbody>
   </table>;
-}
+});
 
 function RealmLots({ itemId, region, realm, lang }: { itemId: number; region: AuctionRegion; realm: string; lang: "ru" | "en" }) {
   const c = auctionCopy[lang], [page, setPage] = useState(1);

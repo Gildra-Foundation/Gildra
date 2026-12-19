@@ -25,6 +25,24 @@ export function FrostLoginAtmosphere() {
     const element = root.current;
     const frame = element?.closest("[data-frost-login]");
     if (!element || !frame) return;
+    // Let the profile paint before compositing the weather. A client
+    // navigation can mount this frame after the document has already loaded.
+    let paint = 0;
+    let idle: number | undefined;
+    const show = () => element.setAttribute("data-weather-ready", "");
+    const reveal = () => {
+      paint = requestAnimationFrame(() => {
+        paint = requestAnimationFrame(() => {
+          if (typeof window.requestIdleCallback === "function" && matchMedia("(min-width: 768px)").matches) {
+            idle = window.requestIdleCallback(show, { timeout: 1000 });
+          } else show();
+        });
+      });
+    };
+    if (frame.matches('[data-roster-view="profile"]')) {
+      if (document.readyState === "complete") reveal();
+      else window.addEventListener("load", reveal, { once: true });
+    }
     let visible = true;
     const queries = [
       matchMedia("(prefers-reduced-motion: reduce)"),
@@ -45,6 +63,9 @@ export function FrostLoginAtmosphere() {
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => {
+      window.removeEventListener("load", reveal);
+      cancelAnimationFrame(paint);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
       observer.disconnect();
       preferences.disconnect();
       queries.forEach(query => query.removeEventListener("change", sync));

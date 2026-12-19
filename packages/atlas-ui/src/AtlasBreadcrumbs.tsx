@@ -20,7 +20,7 @@ export function AtlasBreadcrumbs({ items, label, className, structuredData = tru
             <li key={`${item.label}-${index}`}>
               {/* The divider leads its crumb: a crumb that leaves the line takes it along. */}
               {index > 0 ? <ChevronRight aria-hidden="true" /> : null}
-              {item.href && !last ? <Link href={item.href}>{item.label}</Link> : <span aria-current={last ? "page" : undefined}>{item.label}</span>}
+              {item.href && !last ? <Link href={item.href} prefetch={false}>{item.label}</Link> : <span aria-current={last ? "page" : undefined}>{item.label}</span>}
             </li>
           );
         })}

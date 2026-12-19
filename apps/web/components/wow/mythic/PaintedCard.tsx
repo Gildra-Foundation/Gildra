@@ -37,7 +37,7 @@ export function PaintedCard({ kit, id, href, external = false, scene, priority =
   source?: { href: string; label: string };
   cardData?: Record<string, string>;
 }) {
-  const linkProps = external ? { target: "_blank", rel: "noreferrer" } : {};
+  const linkProps = external ? { target: "_blank", rel: "noreferrer" } : { prefetch: false };
   const TitleLink = external ? "a" : Link;
   return <Card
     padding="none"

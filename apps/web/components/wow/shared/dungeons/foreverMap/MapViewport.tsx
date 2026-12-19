@@ -135,7 +135,7 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
               <image key={attempt} onLoad={() => setState("ready")} onError={() => setState("error")} href={src} width={width} height={height} filter={`url(#${relief})`} />
             </svg> : viewBox ? <svg viewBox={viewBox} role="img" aria-label={label}><image key={attempt} href={src} width="2048" height="2048" onLoad={() => setState("ready")} onError={() => setState("error")} /></svg> :
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img decoding="async" key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}
+              <img loading="lazy" fetchPriority="low" decoding="async" key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}
             {state === "ready" && children}
           </div>
         </div>

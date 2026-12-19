@@ -1,14 +1,14 @@
 "use client";
 import {guideSlot} from "@/lib/wow/guideSlot";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowUpRight, RefreshCw, Search } from "lucide-react";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { MaterialPlaque, materialStyles } from "@/components/wow/shared/materialAtlas";
 import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
-import type { BattleNetCharacter, BattleNetRegion } from "@/lib/wow/battleNetCharacters";
+import type { BattleNetCharacter } from "@/lib/wow/battleNetCharacters";
 import { characterSlug } from "@/lib/wow/characterSlug";
 import { classColors } from "@/lib/atlas/dataPalette";
 import { classIcon } from "@/lib/games/wow/assets";
@@ -18,8 +18,7 @@ import { CharacterClassPicker } from "./CharacterClassPicker";
 import type { RosterCopy } from "./characterCopy";
 import styles from "./characterAtlas.module.css";
 
-type RosterError = "expired" | "forbidden" | "rate-limited" | "unavailable";
-type RegionResult = { region: BattleNetRegion; characters: BattleNetCharacter[]; status: number };
+export type RosterError = "expired" | "forbidden" | "rate-limited" | "unavailable";
 type SortKey = "level" | "name";
 
 const classIcons: Record<number, string> = {
@@ -38,7 +37,6 @@ const SKELETON_CARDS = 8;
 /** Search, class and sort appear only when the account has more heroes than fit at a glance. */
 const TOOLS_FROM = 7;
 
-const characterKey = (character: BattleNetCharacter) => `${character.region}:${character.accountId}:${character.id}`;
 const realmKey = (character: BattleNetCharacter) => `${character.region}:${character.realm.slug}`;
 
 /** Faction as a small crest in the faction colour; the name stays for screen readers. */
@@ -57,53 +55,24 @@ function FactionCrest({ faction }: { faction: BattleNetCharacter["faction"] }) {
 }
 
 /**
- * Body of the signed-in roster: loads every Battle.net region once, then filters locally.
+ * Filter the signed-in account’s characters locally after the regional requests settle.
  * Light cards (portrait ring in the class colour, name, level, class) grouped by realm; the whole card opens the profile.
  */
-export function CharacterRoster({ locale, copy, pendingRegions }: {
+export function CharacterRoster({ locale, copy, characters, error, loading, search }: {
   locale: "en" | "ru";
   copy: RosterCopy;
-  pendingRegions: BattleNetRegion[];
+  characters: BattleNetCharacter[];
+  error?: RosterError;
+  loading: boolean;
+  search?: string;
 }) {
   const prefix = locale === "ru" ? "/ru" : "";
   const localeCode = locale === "ru" ? "ru-RU" : "en-US";
-  const [characters, setCharacters] = useState<BattleNetCharacter[]>([]);
-  const [guide, setGuide] = useState("");
-  useEffect(() => {
-    const slot = guideSlot(window.location.search);
-    if (slot) setGuide(`?lootSlot=${slot}#upgrades`);
-  }, []);
-  const [error, setError] = useState<RosterError>();
-  const [loading, setLoading] = useState(pendingRegions.length > 0);
+  const slot = search ? guideSlot(search) : undefined;
+  const guide = slot ? `?lootSlot=${slot}#upgrades` : "";
   const [query, setQuery] = useState("");
   const [classId, setClassId] = useState(0);
   const [sort, setSort] = useState<SortKey>("level");
-
-  useEffect(() => {
-    if (!pendingRegions.length) return;
-    const controller = new AbortController();
-    setLoading(true);
-    setError(undefined);
-    fetch(`/api/wow/characters/roster?regions=${pendingRegions.join(",")}&locale=${locale}`, { cache: "no-store", signal: controller.signal })
-      .then(async (response): Promise<RegionResult[]> => {
-        const payload = await response.json() as { regions?: RegionResult[] };
-        if (!response.ok) return [{ region: pendingRegions[0], characters: [], status: response.status }];
-        return Array.isArray(payload.regions) ? payload.regions : [];
-      })
-      .catch((): RegionResult[] => [{ region: pendingRegions[0], characters: [], status: 503 }])
-      .then((results) => {
-        if (controller.signal.aborted) return;
-        const received = results.flatMap((result) => result.characters);
-        if (received.length) {
-          setCharacters(Array.from(new Map(received.map((character) => [characterKey(character), character])).values()));
-        } else if (results.some((result) => result.status !== 200)) {
-          const statuses = results.map((result) => result.status);
-          setError(statuses.includes(429) ? "rate-limited" : statuses.includes(403) ? "forbidden" : statuses.includes(401) ? "expired" : "unavailable");
-        }
-      })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, [locale, pendingRegions]);
 
   const classChoices = useMemo(
     () => Array.from(new Map(characters.map((character) => [character.playableClass.id, character.playableClass.name])).entries())
@@ -114,8 +83,10 @@ export function CharacterRoster({ locale, copy, pendingRegions }: {
 
   /** Realm groups (one realm → one quiet heading), each sorted by the chosen key; the busiest, highest realm first. */
   const groups = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase(localeCode);
-    const byName = (a: BattleNetCharacter, b: BattleNetCharacter) => a.name.localeCompare(b.name, localeCode);
+    // English and Russian both use the default Unicode lowercase mapping.
+    const needle = query.trim().toLowerCase();
+    const compare = new Intl.Collator(localeCode).compare;
+    const byName = (a: BattleNetCharacter, b: BattleNetCharacter) => compare(a.name, b.name);
     const order = sort === "level" ? (a: BattleNetCharacter, b: BattleNetCharacter) => b.level - a.level || byName(a, b) : byName;
     const realms = new Map<string, { key: string; realm: string; region: string; all: number; top: number; list: BattleNetCharacter[] }>();
     for (const character of characters) {
@@ -123,12 +94,16 @@ export function CharacterRoster({ locale, copy, pendingRegions }: {
       const group = realms.get(key) ?? { key, realm: character.realm.name, region: character.region.toUpperCase(), all: 0, top: 0, list: [] };
       group.all += 1;
       group.top = Math.max(group.top, character.level);
-      const haystack = `${character.name} ${character.realm.name} ${character.playableClass.name} ${character.playableRace.name}`.toLocaleLowerCase(localeCode);
-      if ((classId === 0 || character.playableClass.id === classId) && (!needle || haystack.includes(needle))) group.list.push(character);
       realms.set(key, group);
+      if (classId && character.playableClass.id !== classId) continue;
+      if (needle) {
+        const haystack = `${character.name} ${character.realm.name} ${character.playableClass.name} ${character.playableRace.name}`;
+        if (!haystack.toLowerCase().includes(needle)) continue;
+      }
+      group.list.push(character);
     }
     return Array.from(realms.values())
-      .sort((a, b) => b.top - a.top || b.all - a.all || a.realm.localeCompare(b.realm, localeCode))
+      .sort((a, b) => b.top - a.top || b.all - a.all || compare(a.realm, b.realm))
       .map((group) => ({ ...group, list: group.list.sort(order) }));
   }, [characters, classId, localeCode, query, sort]);
 
@@ -182,19 +157,21 @@ export function CharacterRoster({ locale, copy, pendingRegions }: {
           ))}
         </ul>
       ) : shown ? (
-        groups.filter((group) => group.list.length).map((group) => (
+        groups.filter((group) => group.list.length).map((group, realmIndex) => (
           <div key={group.key} className={styles.realm}>
             <h2 className={styles.realmTitle}>{group.realm}<span className={styles.realmRegion}>{group.region}</span></h2>
             <ul className={styles.list}>
-              {group.list.map((character) => {
+              {group.list.map((character, cardIndex) => {
                 const icon = classIcon(classIcons[character.playableClass.id] ?? "");
                 const colorKey = classColorKeys[character.playableClass.id];
                 const href = `${prefix}/wow/characters/${characterSlug(character)}${guide}`;
                 const style = { "--class-color": colorKey ? classColors[colorKey] : "var(--atlas-accent)" } as CSSProperties;
                 return (
-                  <li key={characterKey(character)} className={styles.card} style={style} data-character-card>
+                  <li key={`${character.region}:${character.accountId}:${character.id}`} className={styles.card} style={style} data-character-card>
                     <span className={styles.portrait} aria-hidden="true">
-                      {icon ? <Image src={icon} alt="" width={56} height={56} sizes="56px" unoptimized loading="lazy" /> : null}
+                      {/* Local fixed class portraits are shared across cards and need no per-card image loader. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {icon ? <img src={icon} alt="" width={56} height={56} decoding="async" loading={realmIndex === 0 && cardIndex < 3 ? "eager" : "lazy"} /> : null}
                     </span>
                     <div className={styles.cardCopy}>
                       <h3 className={styles.cardTitle}><a className={styles.cardLink} href={href}>{character.name}</a></h3>

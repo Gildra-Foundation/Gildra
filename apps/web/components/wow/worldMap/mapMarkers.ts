@@ -56,11 +56,20 @@ export type MarkerIndex = {
 
 export function indexMarkers(bundle: Pick<AtlasBundle, "maps" | "pois" | "events">): MarkerIndex {
   const poisByMap = new Map<number, AtlasPoi[]>();
-  for (const poi of bundle.pois) poisByMap.set(poi.map, [...(poisByMap.get(poi.map) ?? []), poi]);
   const eventsByMap = new Map<number, AtlasEvent[]>();
-  for (const event of bundle.events) if (event.map !== null) eventsByMap.set(event.map, [...(eventsByMap.get(event.map) ?? []), event]);
   const capitals = new Map<string, AtlasPoi>();
-  for (const poi of bundle.pois) if (poi.kind === "capital" || poi.kind === "city") capitals.set(poi.name, poi);
+  for (const poi of bundle.pois) {
+    const group = poisByMap.get(poi.map);
+    if (group) group.push(poi);
+    else poisByMap.set(poi.map, [poi]);
+    if (poi.kind === "capital" || poi.kind === "city") capitals.set(poi.name, poi);
+  }
+  for (const event of bundle.events) {
+    if (event.map === null) continue;
+    const group = eventsByMap.get(event.map);
+    if (group) group.push(event);
+    else eventsByMap.set(event.map, [event]);
+  }
   return { poisByMap, eventsByMap, capitals, byId: new Map(bundle.maps.map((map) => [map.id, map])) };
 }
 

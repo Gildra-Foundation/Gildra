@@ -66,7 +66,7 @@ export function DungeonCardGrid({
             description={mythicHubThemes[slug].description[locale]}
             action={copy.open}
             actionLabel={name}
-            cardData={{ "data-hub-dungeon-card": slug }}
+            cardData={{ "data-hub-dungeon-card": slug, ...(index >= 2 ? { "data-defer-panel": "season" } : {}) }}
           />
         );
       })}

@@ -8,7 +8,7 @@ import { getTestCharacter } from "@/lib/wow/testCharacters";
 import { zulutFixture } from "@/lib/wow/devFixtures/zulut";
 import { FURY_REFERENCE_LOADOUT } from "@/lib/wowTalentLoadout";
 import { getMidnightTalentData } from "@/lib/talentCalculatorData";
-import { getRotationPreset } from "@/lib/platform/rotation/repository";
+import { getCharacterRotationPreset } from "@/lib/platform/rotation/repository";
 import { characterProfileFingerprint } from "@/lib/wow/characterProfileFingerprint";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export default async function CharacterPreviewPage({ params }: { params: Promise
   const snapshot = preview && !fixture.activeTalentLoadout ? { ...fixture, activeTalentLoadout: preview.code, activeHeroTalentTreeId: preview.heroTreeId } : fixture;
   const [talentData, rotationPreset] = await Promise.all([
     getMidnightTalentData(snapshot.specialization.slug, snapshot.activeHeroTalentTreeId, "ru").catch(() => null),
-    getRotationPreset(snapshot.specialization.slug, "ru").catch(() => null),
+    getCharacterRotationPreset(snapshot.specialization.slug, "ru").catch(() => null),
   ]);
   return <CharacterProfileFrame locale="ru"><CharacterAuditPage upgradesEnabled={runtimeFlags().characterUpgrades} initialSnapshot={snapshot} initialFingerprint={characterProfileFingerprint(snapshot)} localePrefix={"/ru"} dataMode="battle-net" talentData={talentData} rotationPreset={rotationPreset} /></CharacterProfileFrame>;
 }

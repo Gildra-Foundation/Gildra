@@ -1,0 +1,11 @@
+path,width,n_before,n_after,lcp_before,lcp_after,load_before,load_after,bytes_before,bytes_after,cards_before,cards_after
+/wow/characters,1440,3,3,724,1060,988,1621,577696,544085,1226,2224
+/wow/characters/eu--qa--qawarrior,1440,3,3,1104,1160,882,1184,689742,655615,,
+/wow/mythic-plus/midnight-season-2/ruby-life-pools,1440,3,3,1240,496,1214,606,2014211,1910943,,
+/wow/forever/dungeons/scholomance,1440,3,3,788,1088,1297,2032,1455219,1294884,,
+/wow/forever/auction,1440,3,3,692,1536,1270,1041,767112,769727,,
+/ru/wow/characters,390,3,3,636,464,792,657,589356,554102,982,948
+/ru/wow/characters/eu--qa--qawarrior,390,3,3,948,520,835,538,832458,674544,,
+/ru/wow/mythic-plus/midnight-season-2/ruby-life-pools,390,3,3,368,288,496,515,1821631,1704094,,
+/ru/wow/forever/dungeons/scholomance,390,3,3,600,436,967,758,1519374,1356459,,
+/ru/wow/forever/auction,390,3,3,564,532,485,453,694563,697163,,
