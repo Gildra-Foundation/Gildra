@@ -1,0 +1,37 @@
+--- a/backend/internal/catalogrelease/manager.go
++++ b/backend/internal/catalogrelease/manager.go
+@@ -162,0 +163,34 @@
++		}
++		if releaseID.String() != "887375eb-a05b-4346-8bf9-6a429ad5ccb5" {
++			return errors.New("unexpected release for reviewed recovery")
++		}
++		kept, err := tx.Exec(ctx, `-- Keep complete published versions for three reviewed, incomplete candidates.
++-- Never attach old facts to new versions or overwrite their provenance.
++WITH reviewed(item, candidate, published, missing) AS (VALUES
++ ('268552','2121919c-368e-41b2-bdc9-f9082eeef696'::uuid,'4ad8efdc-3ecf-4838-b9e5-8fd144b81895'::uuid,'effect'),
++ ('268650','6e682098-b839-475f-abe8-0aea4dd4cce9'::uuid,'2bd118fc-3ac4-4c8c-933d-a36c3850d00a'::uuid,'effect'),
++ ('187914','fdfb80a1-6c9f-4b39-bc30-51f3fc1e5c70'::uuid,'d1132419-6f23-45d9-8785-feca7d95199d'::uuid,'stat')
++)
++UPDATE game_entities e SET latest_version_id=e.published_version_id,
++ last_seen_build_id=previous.build_id,updated_at=now()
++FROM reviewed q JOIN game_entity_versions previous ON previous.id=q.published
++ JOIN game_entity_versions incoming ON incoming.id=q.candidate AND incoming.entity_id=previous.entity_id
++ JOIN catalog_snapshots s ON s.id=incoming.snapshot_id
++WHERE e.id=previous.entity_id AND e.product_id=1 AND e.entity_type='item'
++ AND e.external_id=q.item::bigint AND e.deleted_at IS NULL
++ AND s.release_id='887375eb-a05b-4346-8bf9-6a429ad5ccb5' AND s.status='validated'
++ AND e.latest_version_id=q.candidate AND e.published_version_id=q.published
++ AND ((q.missing='effect' AND EXISTS(SELECT 1 FROM catalog_item_effects WHERE version_id=q.published)
++   AND NOT EXISTS(SELECT 1 FROM catalog_item_effects WHERE version_id=q.candidate))
++ OR (q.missing='stat' AND EXISTS(SELECT 1 FROM catalog_item_stats WHERE version_id=q.published)
++   AND NOT EXISTS(SELECT 1 FROM catalog_item_stats WHERE version_id=q.candidate)))
++`)
++		if err != nil {
++			return fmt.Errorf("retain published items: %w", err)
++		}
++		if kept.RowsAffected() != 3 {
++			return fmt.Errorf("review required: expected 3 incomplete item versions, got %d", kept.RowsAffected())
++		}
++		_, err = tx.Exec(ctx, `UPDATE catalog_pipeline_runs SET counters=counters || '{"retained_published_items":[187914,268552,268650]}'::jsonb WHERE id=$1`, pipelineRunID)
++		if err != nil {
++			return err
