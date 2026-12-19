@@ -8,6 +8,9 @@ import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
 import { Characters } from "./Characters";
 import { RetailGear, ForeverGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
+import { classIcon } from "@/lib/games/wow/assets";
+import { foreverClasses } from "@/lib/data/wow/foreverRoster";
+import { classColors } from "@/lib/atlas/dataPalette";
 import { accountLink } from "./accountLink";
 import styles from "./dashboard.module.css";
 
@@ -36,14 +39,28 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
   const snapshot = useSnapshot(edition==="retail"?hero:undefined,ru);
   const ready = status === "ready" || status === "saving";
   const links = account.favorites.filter(item=>item.hero===hero?.id);
-  return <main className={styles.wrap} onClick={accountLink}>
+  const cls = foreverClasses.find(c=>edition==="forever"?c.slug===hero?.className:c.id===hero?.classId);
+  const icon = classIcon(cls?.icon ?? (({6:"dk",10:"monk",12:"dh",13:"evoker"} as Record<number,string>)[hero?.classId??0] ?? ""));
+  const retailPath = "/wow/characters/"+hero?.id;
+  const actions = edition==="forever" ? [
+    ["/wow/forever/auction",t("Find upgrades","Подобрать экипировку"),hero?.name],
+    ["/wow/forever/talent-calc/"+cls?.slug,t("Talent calculator","Калькулятор талантов"),cls?.name[lang]],
+    ["/wow/forever/dungeons",t("Dungeon loot","Добыча в подземельях"),t("Browse dungeons","Все подземелья")],
+  ] : [
+    [retailPath+"#upgrades",t("Find upgrades","Подобрать экипировку"),hero?.name],
+    [retailPath+"#talents",t("Compare builds","Сравнить билды"),snapshot?.specialization.specName],
+    ["/wow/mythic-plus",t("Plan a run","Спланировать поход"),"Mythic+"],
+  ];
+  return <div className={styles.wrap} onClick={accountLink}>
     <div className={styles.row+" "+styles.versions}>
       {(["retail","forever"] as const).map(v=><a key={v} href={prefix+accountPath(v)} aria-current={v===edition?"page":undefined}>{v==="retail"?"Retail":"Forever"}</a>)}
     </div>
     <h1>My Arcana</h1>
     {hero && <div className={styles.identity}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- local class portrait */}
+      {icon && <img width={60} height={60} alt="" src={icon} style={{color:cls && classColors[cls.slug]}}/>}
       <h3>{hero.name} · {hero.realm}</h3>
-      <span>{hero.className} {hero.level}</span>
+      <span>{cls?.name[lang]??hero.className} {hero.level}</span>
       <a href="#characters">{t("Switch character","Сменить персонажа")}</a>
     </div>}
     {ready && <nav className={styles.nav} aria-label="My Arcana">{Object.entries(sections).map(([key,title])=>
@@ -65,13 +82,14 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
             snapshot.character.mythicRating && "Mythic+ "+snapshot.character.mythicRating].filter(Boolean).join(" · ")
           : snapshot===null?t("Battle.net profile unavailable.","Профиль Battle.net недоступен."):t("Loading profile…","Загружаем профиль…")}</p>}
         {tab==="builds" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
-          :edition==="retail"?<RetailBuilds hero={hero} snapshot={snapshot} ru={ru}/>:<ForeverBuilds hero={hero} ru={ru}/>)}
+          :edition==="retail"?<RetailBuilds key={hero.id} hero={hero} snapshot={snapshot} ru={ru}/>:<ForeverBuilds hero={hero} ru={ru}/>)}
         {tab==="gear" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
-          :edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear hero={hero} ru={ru}/>)}
+          :edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear key={hero.id} hero={hero} ru={ru}/>)}
         {tab==="overview" && <>
-          {!hero && <p>{t("Choose a main character to get started.","Сначала выберите основного персонажа.")}</p>}
-          <div className={styles.grid}>{Object.entries(sections).slice(1).map(([key,title])=>
-            <a key={key} href={"#"+key} className={styles.entry}><h3>{title[ru?1:0]} →</h3></a>)}</div>
+          {!hero ? <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")} →</a>
+            : <div className={styles.grid}>{actions.map(([path,title,detail])=>
+                <a key={path} href={prefix+path} className={styles.entry}><small>{detail}</small><h3>{title} →</h3></a>)}</div>}
+          {links.length>0 && <div className={styles.row}>{links.slice(-3).map(item=><a key={item.href} href={item.href}>{item.title}</a>)}</div>}
         </>}
         {tab==="characters" && <Characters key={edition} edition={edition} ru={ru}/>}
         {tab==="favorites" && <>
@@ -90,5 +108,5 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
         </>}
       </>}
     </MaterialPlaque>
-  </main>;
+  </div>;
 }

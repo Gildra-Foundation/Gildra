@@ -15,7 +15,7 @@ export function AccountMenu({ id, lang }: {id:string;lang:"en"|"ru"}) {
   const saved = account.favorites.some(f => f.href === path && f.hero === hero?.id);
   return <div onClick={accountLink} id={id} popover="auto" className={styles.menu}>
     <strong>{hero ? hero.name + " · " + hero.realm : edition === "forever" ? "Forever" : "Retail"}</strong>
-    <a href={base}>My Arcana</a>
+    <a href={base}>My Arcana · {edition==="forever"?"Forever":"Retail"}</a>
     <a href={base+"#characters"}>{ru?"Сменить персонажа":"Switch character"}</a>
     {hero && <>
       <a href={base+"#gear"}>{ru?"Экипировка":"Gear"}</a>
