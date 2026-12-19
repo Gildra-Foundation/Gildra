@@ -23,6 +23,7 @@ export type Draft = {
   fields: Fields;
   live: Article | null;
   locked?: boolean;
+  scheduled?: string;
 };
 export type Result = {
   error?: "invalid" | "conflict" | "failed" | "denied";

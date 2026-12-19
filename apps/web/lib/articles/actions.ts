@@ -22,6 +22,7 @@ export async function updateArticle(
         Number(data.get("revision")),
         fields,
         String(data.get("action")),
+        String(data.get("due") || ""),
       );
       if (result.draft) revalidatePath(p(lang, "/articles"), "layout");
       return result;

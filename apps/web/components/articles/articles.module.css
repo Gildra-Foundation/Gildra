@@ -255,3 +255,17 @@
     scroll-margin-bottom: 7rem;
   }
 }
+.prose :is(h2, h3)[id] {
+  scroll-margin-top: 9rem;
+}
+.related {
+  display: grid;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--atlas-line);
+}
+.related a {
+  color: var(--atlas-accent);
+  text-decoration: underline;
+}

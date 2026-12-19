@@ -150,7 +150,8 @@ export async function Page({
               </>
             )}
           </p>
-          <Body text={a.body} cover={a.cover} />
+          <Body lang={lang} text={a.body} cover={a.cover} />
+          <Related lang={lang} slug={a.slug} category={a.category} />
         </AtlasPanel>
       ) : list.length ? (
         <Feed
@@ -199,4 +200,35 @@ async function Writer({ lang, owner }: { lang: Lang; owner: boolean }) {
   } finally {
     db.close();
   }
+}
+
+function Related({
+  lang,
+  slug,
+  category,
+}: {
+  lang: Lang;
+  slug: string;
+  category?: string;
+}) {
+  const items = read(lang)
+    .filter((post) => post.slug !== slug)
+    .sort(
+      (a, b) =>
+        Number(!!category && b.category === category) -
+        Number(!!category && a.category === category),
+    )
+    .slice(0, 3);
+  if (!items.length) return null;
+  const title = lang === "ru" ? "Читайте также" : "Read next";
+  return (
+    <nav className={s.related} aria-label={title}>
+      <h2>{title}</h2>
+      {items.map((post) => (
+        <a href={p(lang, "/articles/" + post.slug)} key={post.slug}>
+          {post.title}
+        </a>
+      ))}
+    </nav>
+  );
 }

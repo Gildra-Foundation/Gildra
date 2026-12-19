@@ -1,0 +1,166 @@
+/* atlas:strict — embedded game references */
+.block,
+.toc,
+.controls {
+  display: grid;
+  min-width: 0;
+  gap: 0.8rem;
+  margin-block: 1.5rem;
+  padding: clamp(0.65rem, 2vw, 1.25rem);
+  background: var(--atlas-surface-sunken);
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
+  color: var(--atlas-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.controls {
+  margin: 0;
+}
+.toc a[data-sub="true"] {
+  padding-inline-start: 1.25rem;
+}
+.block summary,
+.controls summary {
+  color: var(--atlas-accent);
+  cursor: pointer;
+}
+.block code {
+  user-select: all;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.row,
+.nodes {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.row > a:first-child {
+  margin-inline-end: auto;
+}
+.block img.icon,
+.record img.icon,
+.controls img.icon {
+  width: 1.65rem;
+  height: 1.65rem;
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: var(--atlas-radius-control);
+  margin: 0 0.4rem 0 0;
+}
+.record a {
+  font-weight: 600;
+}
+.eye {
+  margin-inline: 0.25rem;
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--atlas-accent);
+  padding: 0.25rem;
+  cursor: pointer;
+}
+.eye svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.block button[aria-pressed="true"],
+.controls button[aria-pressed="true"] {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 1px;
+}
+.nodes button {
+  width: 2.55rem;
+  height: 2.55rem;
+  background: var(--atlas-surface);
+  cursor: pointer;
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
+  overflow: hidden;
+}
+.block .nodes img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+}
+.viewport {
+  width: 100%;
+  overflow: auto;
+  max-height: 34rem;
+  overscroll-behavior: contain;
+}
+.plane {
+  position: relative;
+  isolation: isolate;
+}
+.plane[data-edit] {
+  cursor: crosshair;
+}
+.viewport .plane img {
+  position: absolute;
+  display: block;
+  margin: 0;
+  max-width: none;
+  pointer-events: none;
+  border-radius: 0;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--atlas-surface-sunken);
+  border: 2px solid var(--atlas-accent);
+  color: var(--atlas-text-strong);
+  font-size: 1rem;
+  font-weight: bold;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pin[aria-pressed="true"] {
+  background: var(--atlas-accent);
+  color: var(--atlas-accent-ink);
+  z-index: 1;
+}
+.controls .results {
+  display: grid;
+  gap: 0.35rem;
+  max-height: 17rem;
+  overflow: auto;
+}
+.controls .results button {
+  padding: 0.5rem;
+  text-align: left;
+  background: var(--atlas-surface);
+  cursor: pointer;
+  color: var(--atlas-text);
+}
+.controls .results button:hover {
+  color: var(--atlas-accent);
+}
+.controls .row input {
+  flex: 1;
+  min-width: 6rem;
+  width: 6rem;
+}
+.controls[open] > * {
+  margin-top: 0.8rem;
+}
+.drop {
+  padding: 1rem;
+  border: 1px dashed var(--atlas-line-strong);
+  border-radius: var(--atlas-radius-control);
+}
+.drop[data-active="true"] {
+  background: var(--atlas-surface-selected);
+}
+.controls :focus-visible,
+.block :focus-visible,
+.eye:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 2px;
+}
