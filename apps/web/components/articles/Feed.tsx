@@ -1,4 +1,5 @@
 "use client";
+import { Search } from "lucide-react";
 import { useState } from "react";
 import { AtlasArticleCard } from "@gildra/atlas-ui/AtlasArticleCard";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -24,30 +25,40 @@ export function Feed({ items, lang }: { items: Card[]; lang: Lang }) {
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
   );
+  const featured = !category && !q.trim();
   return (
     <div className={s.feed}>
-      <div className={s.row}>
-        <input
-          type="search"
-          value={q}
-          aria-label={ru ? "Поиск по статьям" : "Search articles"}
-          placeholder={ru ? "Поиск по статьям" : "Search articles"}
-          onChange={(e) => query(e.target.value)}
-        />
-        {["", ...cats].map((c) => (
-          <AtlasButton
-            key={c}
-            size="sm"
-            aria-pressed={category === c}
-            variant={category === c ? "primary" : "secondary"}
-            onClick={() => choose(c)}
-          >
-            {c || (ru ? "Все" : "All")}
-          </AtlasButton>
-        ))}
+      <div className={s.bar}>
+        <div
+          className={s.filters}
+          role="group"
+          aria-label={ru ? "Рубрики" : "Categories"}
+        >
+          {["", ...cats].map((c) => (
+            <AtlasButton
+              key={c}
+              size="sm"
+              aria-pressed={category === c}
+              variant={category === c ? "primary" : "secondary"}
+              onClick={() => choose(c)}
+            >
+              {c || (ru ? "Все" : "All")}
+            </AtlasButton>
+          ))}
+        </div>
+        <label className={s.search}>
+          <Search size={19} aria-hidden="true" />
+          <input
+            type="search"
+            value={q}
+            aria-label={ru ? "Поиск по статьям" : "Search articles"}
+            placeholder={ru ? "Поиск по статьям" : "Search articles"}
+            onChange={(e) => query(e.target.value)}
+          />
+        </label>
       </div>
       {shown.length === 0 && (
-        <p role="status">
+        <p className={s.empty} role="status">
           {ru ? "По этому запросу статей нет." : "No matching articles."}{" "}
           <AtlasButton
             size="sm"
@@ -66,20 +77,15 @@ export function Feed({ items, lang }: { items: Card[]; lang: Lang }) {
             locale={lang}
             key={post.slug}
             headingLevel={2}
-            className={i === 0 ? s.lead : undefined}
-            layout={
-              i === 0 && post.cover
-                ? "overlay"
-                : post.cover
-                  ? "vertical"
-                  : "horizontal"
-            }
+            className={featured && i === 0 ? s.lead : s.standard}
+            layout={featured && i === 0 ? "overlay" : "vertical"}
             priority={i === 0}
-            imageSrc={post.cover || undefined}
+            imageSrc={post.cover || "/assets/wow/loading/archive.webp"}
             href={p(lang, "/articles/" + post.slug)}
             title={post.title}
             excerpt={post.summary}
-            kicker={[post.category, post.author].filter(Boolean).join(" · ")}
+            kicker={post.category || undefined}
+            authors={[{ name: post.author }]}
             published={post.published}
             readingMinutes={minutes(post.count)}
           />
