@@ -51,7 +51,7 @@ export function useHistory(edition:Edition,hero:Hero|undefined,audit:CharacterAu
   },[hero,edition,audit,data,status,save]);
 }
 
-export function History({hero,edition,ru,journal}:{hero:Hero;edition:Edition;ru:boolean;journal:JournalView}) {
+export function History({hero,edition,ru,journal,compact}:{compact?:boolean;hero:Hero;edition:Edition;ru:boolean;journal:JournalView}) {
   const [selected,select]=useState("");
   const t=(en:string,russian:string)=>ru?russian:en;
   const history=journal.data[hero.id]?.history??[];
@@ -74,6 +74,11 @@ export function History({hero,edition,ru,journal}:{hero:Hero;edition:Edition;ru:
     });
     return lines.filter(Boolean).join(" · ") || t("No changes","Без изменений");
   }
+  if (compact && latest) return <>
+    <dl className={styles.stats}>{metrics(latest).map((value,i)=>value!==null &&
+      <div key={i}><dt>{labels[i]}</dt><dd>{value}</dd></div>)}</dl>
+    <p>{format.format(latest.at)} · {changes(latest,older[0])}</p>
+  </>;
   return <>
     <SyncNotice journal={journal} ru={ru}/>
     <p>{edition==="retail"?t("Changes are recorded when you open this character in My Arcana.","Изменения записываются при открытии героя в кабинете."):

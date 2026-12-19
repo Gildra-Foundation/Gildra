@@ -66,15 +66,17 @@ export function Weekly({hero,edition,journal,ru,raids,compact}:Props) {
   function adjust(delta:number) {
     void journal.save(hero.id,b=>editWeek(b,week,{runs:week.runs+delta}));
   }
-  if (compact) return <a className={s.summary} href="#weekly">
-    <CalendarClock size={20} aria-hidden/>{t("This week","Эта неделя")}
-    {["ready","saving"].includes(journal.status) && <>
-      <span>{label} · {week.runs}/{target}</span>
-      <span>{t("Raid bosses","Боссы рейдов")} · {count}/{raids.reduce((n,r)=>n+r.bosses.length,0)}</span>
-      <span>{date} →</span>
-    </>}
-  </a>;
   if (busy && journal.status!=="saving") return <SyncNotice journal={journal} ru={ru}/>;
+  if (compact) {
+    const total=raids.reduce((n,r)=>n+r.bosses.length,0);
+    return <a className={s.summary} href="#weekly">
+      <span>{label}<b>{week.runs} / {target}</b></span>
+      <progress aria-label={label} max={target} value={Math.min(target,week.runs)}/>
+      <span>{t("Raid bosses","Боссы рейдов")}<b>{count} / {total}</b></span>
+      <progress aria-label={t("Raid bosses","Боссы рейдов")} max={total||1} value={count}/>
+      <small><CalendarClock size={17} aria-hidden/> {t("Reset","Сброс")} · {date}</small>
+    </a>;
+  }
   const previous = book.weeks?.filter(w=>w.reset<=now)??[];
   return <>
     <div className={styles.row}>

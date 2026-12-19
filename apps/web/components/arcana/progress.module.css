@@ -1,6 +1,7 @@
-.summary { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1.3rem; padding:.7rem 0; text-decoration:none; }
-.summary span { color:var(--atlas-text-strong); }
-.summary span:last-child { margin-inline-start:auto; color:var(--atlas-text-muted); }
+.summary { display:grid; gap:.6rem; text-decoration:none; }
+.summary span { display:flex; justify-content:space-between; color:var(--atlas-text-strong); }
+.summary b { color:var(--atlas-accent-2); }
+.summary small { display:flex; gap:.5rem; align-items:center; color:var(--atlas-text-muted); margin-top:.4rem; }
 .raid { border-top:1px solid var(--atlas-line); padding:1.4rem 0; }
 .raid progress { display:block; margin:.9rem 0; width:100%; }
 .bosses { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.45rem; }
