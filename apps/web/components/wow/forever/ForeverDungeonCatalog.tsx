@@ -137,6 +137,7 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
     }
     return totalHits > before;
   });
+  const visible = new Set(rows);
   const upcoming = level && !query && !gearOnly && !favorites && !origin && !region && !progress
     ? pages.filter(d => d.min > Number(level)).slice(0, 3) : [];
   return <div className={styles.catalog}>
@@ -164,8 +165,14 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
       </div>}
       {!rows.length && <ForeverEmpty lang={lang} title={t.noResults} />}
     </ForeverPanel>
-    {!!rows.length && <InstanceCardGrid>{rows.map(d => <DungeonTile key={d.slug} d={d} lang={lang}
-      starred={stars.includes(d.slug)} toggleStar={toggleStar} />)}</InstanceCardGrid>}
+    {/* Filtering keeps the existing cards, decoded artwork and route previews. */}
+    <InstanceCardGrid hidden={!rows.length}>
+      {ordered.map(d => (
+        <li key={d.slug} className={css.tile} hidden={!visible.has(d)}>
+          <DungeonTile d={d} lang={lang} starred={stars.includes(d.slug)} toggleStar={toggleStar} />
+        </li>
+      ))}
+    </InstanceCardGrid>
   </div>;
 });
 
@@ -245,7 +252,7 @@ const DungeonTile = memo(function DungeonTile({ d, lang, starred, toggleStar }: 
   const t = instanceCopy[lang];
   const c = finderCopy[lang];
   const ru = lang === "ru";
-  return <li className={css.tile}>
+  return <>
     <div className={css.cover}>
       <button type="button" className={css.star} aria-pressed={starred} onClick={() => toggleStar(d.slug)}
         aria-label={(dungeonText(ru).favorite) + d.name}><Star size={18} fill={starred ? "currentColor" : "none"} /></button>
@@ -263,5 +270,5 @@ const DungeonTile = memo(function DungeonTile({ d, lang, starred, toggleStar }: 
         {!!pull && <Link href={p(lang, "/wow/forever/dungeons/" + d.slug) + "#pull-" + pull} prefetch={false}>{dungeonText(ru).pull} {pull}</Link>}
       </li>)}</ol>
     </details>
-  </li>;
+  </>;
 });
