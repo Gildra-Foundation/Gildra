@@ -59,22 +59,22 @@ function MapArt({ base, lang }: { base: string; lang: Lang }) {
 }
 
 /** The menu's lead: one of the realm's pages as a picture card. */
-function FeatureCard({ link, realm, lang, barePath, art, onNavigate }: { link: NavigationLink; realm: NavigationRealm; lang: Lang; barePath: string; art: boolean; onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void }) {
+function FeatureCard({ link, realm, lang, barePath, onNavigate }: { link: NavigationLink; realm: NavigationRealm; lang: Lang; barePath: string; onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const Icon = pageIcons[link.icon];
   return <Link href={p(lang, link.href)} prefetch={false} className={toolbarStyles.feature} onClick={onNavigate}
     aria-current={barePath === link.href ? "page" : undefined}>
     <span className={toolbarStyles.featureArt} aria-hidden="true">
-      {art && realm.art ? (realm.art.startsWith("/maps/tiles/")
+      {realm.art ? (realm.art.startsWith("/maps/tiles/")
         ? <MapArt base={realm.art} lang={lang} />
         : realm.id === "forever-dungeons" ? <Image src={realm.art} alt="" fill unoptimized />
         : <Image src={realm.art} alt="" fill sizes="(min-width: 1180px) 264px, 72px" quality={50} />) : null}
-      {art && <span className={toolbarStyles.featureIcon}><Icon size={18} /></span>}
+      <span className={toolbarStyles.featureIcon}><Icon size={18} /></span>
     </span>
     <span className={toolbarStyles.featureText}>
       <strong>{word(lang, link.label)}</strong>
       {link.note && <small>{word(lang, link.note)}</small>}
     </span>
-    {art && <ArrowRight className={toolbarStyles.featureArrow} size={16} aria-hidden="true" />}
+    <ArrowRight className={toolbarStyles.featureArrow} size={16} aria-hidden="true" />
   </Link>;
 }
 
@@ -96,11 +96,21 @@ const RealmMenu = memo(function RealmMenu({ realm, picks, lang, barePath, onNavi
   const group = picks[realm.id];
   const items = group?.order ? group.order[lang].map((index) => group.picks[index]) : group?.picks;
   const groups = groupsFor(realm, lang);
+  // Keep the link destinations in the server HTML, but avoid parsing the
+  // hidden card layout and hydrating dozens of Next links ahead of the hero.
+  // Opening, focusing or hovering the menu warms the interactive version.
+  if (!art) {
+    return <>
+      {groups.map(pages => pages.links.map(link =>
+        <a key={link.href} href={p(lang, link.href)}>{word(lang, link.label)}</a>))}
+      {items?.map(pick => <a key={pick.href} href={p(lang, pick.href)}>{word(lang, pick.label)}</a>)}
+    </>;
+  }
   const featureHref = realm.feature ?? realm.hub;
   const feature = groups.flatMap(pages => pages.links).find(link => link.href === featureHref);
   const rest = groups.map(pages => ({ ...pages, links: pages.links.filter(link => link !== feature) })).filter(pages => pages.links.length > 0);
   return <div className={toolbarStyles.menu}>
-    {feature && <FeatureCard link={feature} realm={realm} lang={lang} barePath={barePath} art={art} onNavigate={onNavigate} />}
+    {feature && <FeatureCard link={feature} realm={realm} lang={lang} barePath={barePath} onNavigate={onNavigate} />}
     <div className={toolbarStyles.columns}>
       {rest.map((pages, index) => <div key={index} className={toolbarStyles.group}>
         {pages.title && <p className={toolbarStyles.caption}>{word(lang, pages.title)}</p>}
@@ -110,7 +120,7 @@ const RealmMenu = memo(function RealmMenu({ realm, picks, lang, barePath, onNavi
             return <li key={link.href}>
               <Link href={p(lang, link.href)} prefetch={false} className={toolbarStyles.page} onClick={onNavigate}
                 aria-current={barePath === link.href ? "page" : undefined}>
-                <span className={toolbarStyles.pageIcon}>{art && <Icon size={18} />}</span>
+                <span className={toolbarStyles.pageIcon}><Icon size={18} /></span>
                 <span className={toolbarStyles.pageText}>
                   <strong>{word(lang, link.label)}</strong>
                   {link.note && <small>{word(lang, link.note)}</small>}
@@ -131,7 +141,7 @@ const RealmMenu = memo(function RealmMenu({ realm, picks, lang, barePath, onNavi
                 style={pick.tint ? { "--pick-tint": pick.tint } as CSSProperties : undefined}
                 aria-current={barePath === pick.href ? "page" : undefined}>
                 <span className={toolbarStyles.pickArt}>
-                  {!art ? null : Glyph ? <Glyph size={20} />
+                  {Glyph ? <Glyph size={20} />
                     : pick.image ? <Image src={pick.image} alt="" fill sizes={group.kind === "art" ? "56px" : "28px"} quality={50} unoptimized={pick.remote} /> : null}
                 </span>
                 <span className={toolbarStyles.pickLabel}>{word(lang, pick.label)}</span>
@@ -405,7 +415,7 @@ const RealmNav = memo(function RealmNav({ path, lang, picks, rows, sheetState, o
             data-swap-out={(isLeaving && leaving?.swap) || undefined}
             data-state={isOpen ? "open" : "closed"} data-enter={(isOpen && openMenu?.fresh) || undefined}
             inert={(!isOpen && isLeaving) || undefined}>
-            <RealmMenu realm={realm} picks={picks} lang={lang} barePath={barePath} art={warmed.has(realm.id)} onNavigate={navigate} />
+            <RealmMenu realm={realm} picks={picks} lang={lang} barePath={barePath} art={isOpen || warmed.has(realm.id)} onNavigate={navigate} />
           </div>
         </li>;
       })}

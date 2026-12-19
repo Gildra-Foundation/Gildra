@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, ViewTransition as ReactViewTransition, type ReactNode } from "react";
+import { afterInputIdle } from "@/lib/client/afterInputIdle";
 import { preconnect } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { lessMotion, subscribeSiteMotion } from "@gildra/atlas-ui/motionPreference";
@@ -111,10 +112,17 @@ function routeInAnimation() {
 const subscribeRenderTier = (callback: () => void) => {
   // No probe where the answer cannot change anything: no API, a weak device, or a tier already known.
   if (renderTier() || !viewTransitionsSupported() || !routeTurnDeviceAllowed(navigator as Navigator & RouteTurnDevice)) return () => {};
-  return onRenderTier((tier) => {
-    try { sessionStorage.setItem(RENDER_TIER_KEY, tier); } catch { /* blocked storage: probe again next load */ }
-    callback();
-  });
+  let unsubscribe: (() => void) | undefined;
+  const cancel = afterInputIdle(() => {
+    unsubscribe = onRenderTier((tier) => {
+      try { sessionStorage.setItem(RENDER_TIER_KEY, tier); } catch { /* blocked storage: probe again next load */ }
+      callback();
+    });
+  }, 1500);
+  return () => {
+    cancel();
+    unsubscribe?.();
+  };
 };
 /** View Transitions on a capable device with motion allowed: false on the server and during hydration. */
 function useRouteTurnMotion() {
