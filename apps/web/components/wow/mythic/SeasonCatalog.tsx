@@ -41,6 +41,7 @@ function SeasonSearch({ locale, onTerm }: { locale: Language; onTerm: (term: str
   return (
     <input
       type="search"
+      data-season-search=""
       aria-label={t("Search dungeons", "Поиск подземелий")}
       placeholder={t("Dungeon or zone", "Подземелье или зона")}
       value={text}
