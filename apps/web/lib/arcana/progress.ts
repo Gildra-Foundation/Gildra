@@ -9,6 +9,7 @@ export type Week = {
 };
 export type RecordBook = {
   pinned?: boolean;
+  history?: Snapshot[];
   region?: Region;
   target?: number;
   weeks?: Week[];
@@ -37,6 +38,7 @@ export function parseJournal(raw:unknown):Journal {
   const count = (n:number)=>Number.isInteger(n) && n>=0 && n<=999;
   for (const [id,b] of Object.entries(journal)) {
     if (!/^(?:forever-|(?:eu|us|kr|tw)--)/.test(id) || !b || typeof b!=="object" ||
+        (b.history!==undefined && (!Array.isArray(b.history)||b.history.length>24||!b.history.every(validSnapshot))) ||
         (b.pinned!==undefined && typeof b.pinned!=="boolean") ||
         (b.region!==undefined && !Object.hasOwn(regions,b.region)) ||
         (b.target!==undefined && (!count(b.target)||!b.target)) ||
@@ -45,4 +47,27 @@ export function parseJournal(raw:unknown):Journal {
           typeof w.vault!=="boolean"||!Array.isArray(w.kills)||w.kills.some(k=>typeof k!=="string"))))) throw Error("invalid");
   }
   return journal;
+}
+
+export type Stats = {
+  level:number;
+  ilvl:number;
+  rating:number;
+  gear:number[];
+  build:number;
+};
+export type Snapshot = Stats & {at:number};
+
+export function validSnapshot(s:Snapshot) {
+  return s && Number.isSafeInteger(s.at) && s.at>0 && s.at<=8640000000000000 &&
+    [s.level,s.ilvl,s.rating,s.build].every(Number.isFinite) &&
+    Array.isArray(s.gear) && s.gear.length<=17 && s.gear.every(Number.isSafeInteger);
+}
+
+export function recordChange(history:Snapshot[], stats:Stats, at:number) {
+  const last = history[0];
+  if (last && last.level===stats.level && last.ilvl===stats.ilvl &&
+      last.rating===stats.rating && last.build===stats.build &&
+      last.gear.length===stats.gear.length && last.gear.every((id,i)=>stats.gear[i]===id)) return history;
+  return [{...stats,at},...history].slice(0,24);
 }
