@@ -34,12 +34,14 @@ export function WowVersionStrip({ variant = "bar" }: { variant?: "bar" | "sheet"
       const next = { x: link.offsetLeft, width: link.offsetWidth };
       setRule((previous) => (previous && previous.x === next.x && previous.width === next.width ? previous : next));
     };
-    measure();
+    // A closed sheet has no visible indicator. The observer supplies the
+    // first measurement when the strip becomes visible without a layout flush.
+    if (variant !== "sheet" || typeof ResizeObserver === "undefined") measure();
     if (!host || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(host);
     return () => observer.disconnect();
-  }, [shown, lang]);
+  }, [shown, lang, variant]);
 
   const choose = (event: MouseEvent<HTMLAnchorElement>, id: WowPortalId) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || id === shown) return;
