@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { barePathOf, currentRealm } from "../../components/platform/navigation/navigationMap.ts";
+import { barePathOf, currentRealm, realmsFor } from "../../components/platform/navigation/navigationMap.ts";
 
 /** Every top route of the site and the tab of the bar it lights (null: none). */
 const expected: Record<string, string | null> = {
@@ -12,9 +12,11 @@ const expected: Record<string, string | null> = {
   "/wow/forever/dungeons/wailing-caverns": "forever-dungeons",
   "/wow/forever/raids": "forever-raids",
   "/privacy": null,
-  "/wow/characters": "heroes",
-  "/wow/characters/eu-tarren-mill-andymuerte": "heroes",
-  "/wow/shared/abc": "heroes",
+  "/wow/characters": null,
+  "/account/retail": null,
+  "/account/forever": null,
+  "/wow/characters/eu-tarren-mill-andymuerte": null,
+  "/wow/shared/abc": null,
   "/wow/classes": "classes",
   "/talents/holy-priest": "classes",
   "/specs/holy-priest": "classes",
@@ -86,4 +88,19 @@ describe("navigation: the menus' lead cards", () => {
       for (const link of linksFor(realm, "ru")) assert.ok(link.note, `${link.href} has no note`);
     }
   });
+});
+
+it("the shared desktop and mobile menus leave characters to the account menu", () => {
+  for (const locale of ["en", "ru"] as const) {
+    for (const path of ["/", "/account/retail", "/wow/forever", "/account/forever"]) {
+      const realms = realmsFor(locale, path);
+      assert.ok(realms.length);
+      for (const realm of realms) {
+        assert.notEqual(realm.id, "heroes");
+        for (const href of [realm.hub, ...realm.groups.flatMap(group => group.links.map(link => link.href))]) {
+          assert.doesNotMatch(href, /^\/(?:wow\/characters|account\/(?:retail|forever)#characters)/);
+        }
+      }
+    }
+  }
 });

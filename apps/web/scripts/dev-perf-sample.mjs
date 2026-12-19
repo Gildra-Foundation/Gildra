@@ -29,7 +29,9 @@ try {
           }).observe({ type: "largest-contentful-paint", buffered: true });
         });
         const response = await page.goto(origin + route);
-        if (response.status() !== 200 || page.url() !== origin + route) {
+        // The previous revision still renders the legacy roster in place.
+        const moved = path === "/wow/characters" && page.url() === origin + prefix + "/account/retail#characters";
+        if (response.status() !== 200 || (!moved && page.url() !== origin + route)) {
           throw Error(route + ": unexpected response " + response.status() + " at " + page.url());
         }
         await page.waitForTimeout(1500);

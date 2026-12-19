@@ -1,4 +1,5 @@
 "use client";
+import { useArcana } from "@/lib/arcana/store";
 import {guideSlot} from "@/lib/wow/guideSlot";
 
 import { useMemo, useState, type CSSProperties } from "react";
@@ -66,6 +67,7 @@ export function CharacterRoster({ locale, copy, characters, error, loading, sear
   loading: boolean;
   search?: string;
 }) {
+  const {account:{retail}} = useArcana();
   const prefix = locale === "ru" ? "/ru" : "";
   const localeCode = locale === "ru" ? "ru-RU" : "en-US";
   const slot = search ? guideSlot(search) : undefined;
@@ -174,7 +176,7 @@ export function CharacterRoster({ locale, copy, characters, error, loading, sear
                       {icon ? <img src={icon} alt="" width={56} height={56} decoding="async" loading={realmIndex === 0 && cardIndex < 3 ? "eager" : "lazy"} /> : null}
                     </span>
                     <div className={styles.cardCopy}>
-                      <h3 className={styles.cardTitle}><a className={styles.cardLink} href={href}>{character.name}</a></h3>
+                      <h3 className={styles.cardTitle}><a className={styles.cardLink} href={href}>{character.name}{retail?.id===characterSlug(character) && <span aria-label={locale==="ru"?"Основной":"Main"}> ★</span>}</a></h3>
                       <p className={styles.cardMeta}>
                         <FactionCrest faction={character.faction} />
                         <span className={styles.className}>{character.playableClass.name}</span>

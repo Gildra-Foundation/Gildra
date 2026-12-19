@@ -1,5 +1,6 @@
-import { CharacterProfileLoading } from "@/components/wow/characters/CharacterProfileLoading";
+import { AtlasFrame } from "@/components/atlas";
+import { Skeleton } from "@/components/arcana/Skeleton";
 
 export default function Loading() {
-  return <CharacterProfileLoading locale="ru" />;
+  return <AtlasFrame lang="ru" scene="wow"><Skeleton ru={true}/></AtlasFrame>;
 }

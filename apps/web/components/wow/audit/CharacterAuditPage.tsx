@@ -1,13 +1,20 @@
 "use client";
 import {guideSlot} from "@/lib/wow/guideSlot";
 
-import { type CSSProperties, type ReactNode, Suspense, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, Suspense, createElement, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AlertTriangle, Check, RefreshCw, Search } from "lucide-react";
-import { AtlasHero } from "@gildra/atlas-ui/AtlasHero";
+import { AlertTriangle, ChartNoAxesCombined, Check, History, Network, Swords, RefreshCw, Search } from "lucide-react";
+import { materialButtonStyle } from "@/components/wow/shared/material/materialKit";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
+import { useArcana, updateAccount } from "@/lib/arcana/store";
+import { useJournal, useWeekClock } from "@/lib/arcana/useJournal";
+import { weekOf } from "@/lib/arcana/progress";
+import { useHistory } from "@/components/arcana/History";
+import arc from "@/components/arcana/dashboard.module.css";
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
-import { MaterialButton, MaterialLinkButton, MaterialPlaque } from "@/components/wow/shared/materialAtlas";
+import { MaterialButton, MaterialLinkButton } from "@/components/wow/shared/materialAtlas";
 import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import type { CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
 import { defaultTalentSpecTheme, getTalentSpecTheme } from "@/lib/talentSpecThemes";
@@ -21,10 +28,11 @@ import { CharacterUpgradesSkeleton } from "./CharacterUpgradesSkeleton";
 import { characterPageCopy } from "./characterPageCopy";
 import styles from "./characterProfile.module.css";
 
-const CharacterTalentSimulator = dynamic(() => import("./CharacterTalentSimulator").then((module) => module.CharacterTalentSimulator));
+const loading = () => <CharacterUpgradesSkeleton />;
+const CharacterTalentSimulator = dynamic(() => import("./CharacterTalentSimulator").then((module) => module.CharacterTalentSimulator), { loading });
 const CharacterUpgrades = dynamic(() => import("./CharacterUpgrades").then((module) => module.CharacterUpgrades), { loading: () => <CharacterUpgradesSkeleton plaqueClassName={styles.tool} /> });
-const CharacterLogAnalysis = dynamic(() => import("./CharacterLogAnalysis").then((module) => module.CharacterLogAnalysis));
-const CharacterHistory = dynamic(() => import("./CharacterHistory").then((module) => module.CharacterHistory));
+const CharacterLogAnalysis = dynamic(() => import("./CharacterLogAnalysis").then((module) => module.CharacterLogAnalysis), { loading });
+const CharacterHistory = dynamic(() => import("./CharacterHistory").then((module) => module.CharacterHistory), { loading });
 
 // A tab can be opened by a hash, keyboard, mouse or touch. Only warm the
 // requested tool; the visible talent panel is already mounted by default.
@@ -35,6 +43,7 @@ function warmTool(target: EventTarget | null) {
   if (id === "history") void import("./CharacterHistory").catch(() => undefined);
 }
 
+const icons = { talents: Network, upgrades: Swords, logs: ChartNoAxesCombined, history: History };
 const tabIds = ["talents", "upgrades", "logs", "history"] as const;
 type TabId = typeof tabIds[number];
 const tabsWithoutUpgrades = tabIds.filter((id) => id !== "upgrades");
@@ -42,7 +51,7 @@ const tabsWithoutUpgrades = tabIds.filter((id) => id !== "upgrades");
 const legacyAnchors: Record<string, TabId> = { "chapter-talents": "talents", "chapter-logs": "logs", "chapter-history": "history" };
 const tabFromHash = (hash: string, visibleTabs: readonly TabId[]): TabId | null => {
   const id = hash.replace(/^#/, "");
-  return visibleTabs.find((tab) => tab === id) ?? legacyAnchors[id] ?? null;
+  return visibleTabs.find((tab) => tab === id) ?? (Object.hasOwn(legacyAnchors, id) ? legacyAnchors[id] : null);
 };
 
 type RefreshPayload = { error?: string; reason?: string; snapshot?: CharacterAuditSnapshot; fingerprint?: string };
@@ -53,7 +62,7 @@ type RefreshState = { status: "idle" | "success" | "error"; code?: string; messa
  * class and specialization, level, race and realm, item level and Mythic+ rating, refresh), the equipment, then
  * the character's tools in tabs. Tools mount the first time their tab opens.
  */
-export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFingerprint, localePrefix, talentData = null, rotationPreset = null }: { upgradesEnabled: boolean; initialSnapshot: CharacterAuditSnapshot; initialFingerprint?: string; localePrefix: "" | "/ru"; dataMode: "battle-net"; talentData?: TalentCalculatorData | null; rotationPreset?: Pick<RotationPreset, "patch" | "abilities"> | null }) {
+export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, initialFingerprint, localePrefix, talentData = null, rotationPreset = null }: { classId?:number; upgradesEnabled: boolean; initialSnapshot: CharacterAuditSnapshot; initialFingerprint?: string; localePrefix: "" | "/ru"; dataMode: "battle-net"; talentData?: TalentCalculatorData | null; rotationPreset?: Pick<RotationPreset, "patch" | "abilities"> | null }) {
   const lang: Lang = localePrefix === "/ru" ? "ru" : "en";
   const locale = lang === "ru" ? "ru-RU" : "en-US";
   const copy = characterPageCopy(lang);
@@ -70,6 +79,17 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
 
   const theme = getTalentSpecTheme(snapshot.specialization.slug) ?? defaultTalentSpecTheme;
   const { character } = snapshot;
+  const {account,status,error}=useArcana();
+  const ready=!!classId && (status==="ready"||status==="saving");
+  const journal=useJournal("retail",ready);
+  const now=useWeekClock();
+  const hero={id:snapshot.slug,name:character.name,level:character.level,classId,className:snapshot.specialization.className,
+    realm:[character.realm,snapshot.slug.includes("--") && snapshot.slug.split("--")[0].toUpperCase()].filter(Boolean).join(" · ")};
+  useHistory("retail",ready?hero:undefined,snapshot,journal);
+  const book=journal.data[hero.id]??{};
+  const week=weekOf(hero,book,now);
+  const main=hero.id===account.retail?.id;
+  const ru=lang==="ru";
 
   const [request, setRequest] = useState<(GearSourceRequest & { profile: string }) | null>(null);
   useEffect(() => {
@@ -125,10 +145,10 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
   const reconnect = refresh.code === "session_expired" || refresh.code === "access_forbidden";
 
   const tools: Record<TabId, () => ReactNode> = {
-    talents: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterTalentSimulator data={talentData} characterSlug={snapshot.slug} specSlug={snapshot.specialization.slug} loadout={snapshot.activeTalentLoadout} baseStats={snapshot.combatStats} scenario={talentScenario} onScenarioChange={setTalentScenario} dataMode="battle-net" localePrefix={localePrefix} snapshotKey={snapshotKey} /></MaterialPlaque>,
+    talents: () => <div className={styles.tool}><CharacterTalentSimulator data={talentData} characterSlug={snapshot.slug} specSlug={snapshot.specialization.slug} loadout={snapshot.activeTalentLoadout} baseStats={snapshot.combatStats} scenario={talentScenario} onScenarioChange={setTalentScenario} dataMode="battle-net" localePrefix={localePrefix} snapshotKey={snapshotKey} /></div>,
     upgrades: () => <CharacterUpgrades request={request?.profile === snapshotKey ? request : undefined} key={snapshotKey} snapshot={snapshot} snapshotKey={snapshotKey} localePrefix={localePrefix} plaqueClassName={styles.tool} />,
-    logs: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterLogAnalysis characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} localePrefix={localePrefix} simulation={null} abilities={logAbilities} /></MaterialPlaque>,
-    history: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterHistory characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} fingerprint={snapshotKey} localePrefix={localePrefix} /></MaterialPlaque>,
+    logs: () => <div className={styles.tool}><CharacterLogAnalysis characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} localePrefix={localePrefix} simulation={null} abilities={logAbilities} /></div>,
+    history: () => <div className={styles.tool}><CharacterHistory characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} fingerprint={snapshotKey} localePrefix={localePrefix} /></div>,
   };
   const tabLabels: Record<TabId, string> = { talents: copy.talents, upgrades: copy.upgrades, logs: copy.logs, history: copy.history };
 
@@ -153,28 +173,38 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
         "--tc-ambient-rgb": theme.ambientRgb,
       } as CSSProperties}
     >
-      <div className={styles.heroBlock} data-character-identity>
-        <AtlasHero
-          align="start"
-          className={styles.hero}
-          breadcrumbs={[{ label: "World of Warcraft", href: localePrefix || "/" }, { label: copy.characters, href: `${localePrefix}/wow/characters` }, { label: character.name }]}
-          breadcrumbsLabel={copy.breadcrumbs}
-          emblem={<img className={styles.avatar} src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt="" decoding="async" />}
-          eyebrow={character.className}
-          title={character.name}
-          lede={[`${copy.level} ${character.level}`, character.race, character.realm ?? character.faction].filter(Boolean).join(" · ")}
-          actions={<>
-            {upgradesEnabled ? <MaterialButton kit={CHARACTERS_KIT} fit="stack" variant="primary" aria-controls="character-tools" icon={<Search aria-hidden="true" />}
-              onClick={showGearFinder}>
-              {copy.findGear}
-            </MaterialButton> : null}
-            <MaterialButton kit={CHARACTERS_KIT} fit="stack" onClick={() => void refreshCharacter()} disabled={running} aria-busy={running} icon={<RefreshCw aria-hidden="true" className={running ? styles.spin : undefined} />}>
-              {running ? copy.refreshing : copy.refresh}
-            </MaterialButton>
-          </>}
-        />
+      <div className={arc.wrap+" "+styles.heroBlock} style={materialButtonStyle("characters")} data-character-identity>
+        <header className={arc.hero}>
+          <div className={arc.top}>
+            <strong>My Arcana</strong>
+            <a href={localePrefix+"/account/retail#characters"}>← {copy.characters}</a>
+          </div>
+          <div className={arc.identity}>
+            <AtlasTooltip focusable content={[character.race,character.faction,hero.realm].filter(Boolean).join(" · ")}>
+              <span className={arc.portrait} style={{width:96,height:96,color:theme.accent}}>
+                <img src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt={character.name} width={96} height={96} decoding="async" />
+              </span>
+            </AtlasTooltip>
+            <div>
+              <h1>{character.name}</h1>
+              <div className={arc.row}>{[snapshot.specialization.className,character.level,snapshot.specialization.specName,character.race,character.faction,hero.realm].filter(Boolean).join(" · ")}</div>
+            </div>
+          </div>
+          <div className={arc.row}>
+            {upgradesEnabled && <AtlasButton variant="primary" aria-controls="character-tools" icon={<Search size={16}/>} onClick={showGearFinder}>{copy.findGear}</AtlasButton>}
+            <AtlasButton onClick={()=>void refreshCharacter()} disabled={running} aria-busy={running} icon={<RefreshCw size={16} className={running?styles.spin:undefined}/>}>{running?copy.refreshing:copy.refresh}</AtlasButton>
+            {ready && <AtlasButton disabled={main || status!=="ready"} onClick={()=>void updateAccount(a=>({...a,retail:hero}))}>
+              {main?(ru?"Основной персонаж":"Main character"):(ru?"Выбрать основным":"Set as main")}
+            </AtlasButton>}
+            {error && <span role="alert">{ru?"Не удалось сохранить выбор":"Could not save your selection"}</span>}
+          </div>
+        </header>
         <AtlasStats className={styles.facts} label={copy.summary} items={[
           { value: character.itemLevel.toLocaleString(locale), label: copy.itemLevel },
+          ...ready && (journal.status==="ready"||journal.status==="saving") ? [
+            {value:week.runs+" / "+(book.target??8),label:ru?"Походы за неделю":"Weekly runs"},
+            {value:String(week.kills.length),label:ru?"Боссы за неделю":"Weekly bosses"}
+          ] : [],
           ...character.mythicRating > 0 ? [{ value: character.mythicRating.toLocaleString(locale, { maximumFractionDigits: 0 }), label: copy.mythicRating }] : [],
         ]} />
         {refresh.status !== "idle" ? <div className={styles.notice} data-status={refresh.status} role={refresh.status === "error" ? "alert" : "status"}>
@@ -182,13 +212,13 @@ export function CharacterAuditPage({ upgradesEnabled, initialSnapshot, initialFi
           <p>{refresh.message}</p>
           {refresh.status === "error"
             ? reconnect || refresh.code === "character_not_found"
-              ? <MaterialLinkButton kit={CHARACTERS_KIT} href={`${localePrefix}/wow/characters`}>{reconnect ? copy.reconnect : copy.backToRoster}</MaterialLinkButton>
+              ? <MaterialLinkButton kit={CHARACTERS_KIT} href={`${localePrefix}/account/retail#characters`}>{reconnect ? copy.reconnect : copy.backToRoster}</MaterialLinkButton>
               : <MaterialButton kit={CHARACTERS_KIT} onClick={() => void refreshCharacter()} disabled={running}>{copy.retry}</MaterialButton>
             : null}
         </div> : null}
       </div>
 
-      <CharacterEquipment key={snapshotKey} snapshot={snapshot} lang={lang} onPick={upgradesEnabled ? choice => {
+      <CharacterEquipment arcana key={snapshotKey} snapshot={snapshot} lang={lang} onPick={upgradesEnabled ? choice => {
         setRequest({ ...choice, profile: snapshotKey });
         showGearFinder();
       } : undefined} />
@@ -270,9 +300,9 @@ function CharacterTools({ upgradesEnabled, label, labels, panels }: { upgradesEn
         className={styles.tabs}
         tabs={visibleTabs.map((id) => ({
           id,
-          label: labels[id],
+          label: <span className={styles.tabLabel}>{createElement(icons[id], { "aria-hidden": true })}{labels[id]}</span>,
           content: <div className={styles.panel} data-tool-panel={id}>
-            {opened.has(id) ? <Suspense fallback={<div className={styles.pending} />}>{panels[id]}</Suspense> : <div className={styles.pending} />}
+            {opened.has(id) ? <Suspense fallback={<CharacterUpgradesSkeleton plaqueClassName={styles.tool} />}>{panels[id]}</Suspense> : <CharacterUpgradesSkeleton plaqueClassName={styles.tool} />}
           </div>,
         }))}
       />

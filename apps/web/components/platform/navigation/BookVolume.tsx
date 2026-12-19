@@ -12,7 +12,6 @@ type NavigationItem = { href: string; ru: string; en: string; detailRu: string; 
 // Same destinations, labels and grouping as the former WorkspaceNavigator.
 const primaryItems: NavigationItem[] = [
   { href: "/", ru: "Обзор World of Warcraft", en: "World of Warcraft overview", detailRu: "Все разделы о мире Warcraft в одном месте", detailEn: "Explore every chapter of the Warcraft world" },
-  { href: "/wow/characters", ru: "Персонажи", en: "Characters", detailRu: "Герои, экипировка и прогресс", detailEn: "Heroes, equipment and progress" },
   { href: "/tier-lists", ru: "Тир-листы", en: "Tier lists", detailRu: "Рейтинги специализаций для Mythic+ и рейдов", detailEn: "Specialization rankings for Mythic+ and raids" },
   { href: "/wow/mythic-plus", ru: "Mythic+", en: "Mythic+", detailRu: "Подземелья и ключи", detailEn: "Dungeons and keystones" },
   { href: "/wow/raids", ru: "Рейдовый журнал", en: "Raid journal", detailRu: "Рейды и их обитатели", detailEn: "Raids and their inhabitants" },
@@ -46,7 +45,7 @@ export function BookVolume({ lang, active, titleId, onNavigate, closeButton, lay
   const battleNetConnected = account.connected;
   // A connected account always goes to its real character roster; there is no
   // other profile page (the sample /profile/arcanist is hidden, lib/mvp.ts).
-  const accountHref = prefix + (battleNetConnected ? "/wow/characters" : "/login");
+  const accountHref = prefix + (battleNetConnected ? "/account/retail#characters" : "/login");
   useEffect(() => {
     if (!active) return;
     const controller = new AbortController();

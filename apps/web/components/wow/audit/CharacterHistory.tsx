@@ -98,8 +98,9 @@ export function CharacterHistory({ characterSlug, specializationSlug, fingerprin
       const response = await fetch(`/api/wow/workspace/history/${run.id}/share?${query}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
       const payload = await response.json() as { id?: string; token?: string };
       if (!response.ok || !payload.id || !payload.token) throw new Error("share_unavailable");
-      await copyText(`${window.location.origin}${localePrefix}/wow/shared/${payload.token}`);
+      // A server link exists even if the browser denies clipboard access.
       setRuns((items) => items.map((item) => item.id === run.id ? { ...item, activeShareId: payload.id } : item));
+      await copyText(`${window.location.origin}${localePrefix}/wow/shared/${payload.token}`);
       flash({ id: run.id, tone: "done", text: t("Ссылка скопирована") });
     } catch {
       flash({ id: run.id, tone: "error", text: t("Не удалось скопировать") });
@@ -160,9 +161,9 @@ export function CharacterHistory({ characterSlug, specializationSlug, fingerprin
         {note
           ? <span className={styles.feedback} data-tone={note.tone} role="status">{note.tone === "done" ? <Check aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}{note.text}</span>
           : run.activeShareId
-            ? <AtlasButton variant="ghost" size="sm" className={styles.share} data-shared onClick={() => void revoke(run)} disabled={busy === run.id} aria-busy={busy === run.id}
+            ? <AtlasButton variant="ghost" size="sm" className={styles.share} data-shared onClick={() => void revoke(run)} disabled={Boolean(busy)} aria-busy={busy === run.id}
               icon={busy === run.id ? <LoaderCircle className={styles.spin} aria-hidden="true" /> : <Unlink aria-hidden="true" />}>{t("Отозвать ссылку")}</AtlasButton>
-            : <AtlasButton variant="ghost" size="sm" className={styles.share} onClick={() => void share(run)} disabled={busy === run.id} aria-busy={busy === run.id}
+            : <AtlasButton variant="ghost" size="sm" className={styles.share} onClick={() => void share(run)} disabled={Boolean(busy)} aria-busy={busy === run.id}
               icon={busy === run.id ? <LoaderCircle className={styles.spin} aria-hidden="true" /> : <Link2 aria-hidden="true" />}>{t("Поделиться")}</AtlasButton>}
       </div>
     </li>;

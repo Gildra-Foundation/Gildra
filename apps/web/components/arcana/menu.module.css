@@ -1,0 +1,26 @@
+.menu {
+  position:fixed; inset:4rem 1rem auto auto; margin:0;
+  width:min(19rem,92vw); max-height:calc(100dvh - 5rem); overflow:auto;
+  padding:.6rem; color:var(--atlas-text-strong);
+  background:var(--atlas-glass-sheen),var(--atlas-surface);
+  border:1px solid var(--atlas-glass-edge); box-shadow:var(--atlas-shadow-panel);
+  border-radius:var(--atlas-radius-control); font:500 1rem/1.35 var(--atlas-font-ui);
+}
+.menu:popover-open { display:grid; }
+.menu > * { padding:.65rem .8rem; text-align:start; overflow-wrap:anywhere; }
+.menu a, .menu button {
+  display:flex; align-items:center; gap:.75rem; min-height:44px;
+  color:inherit; background:none; border:none; font:inherit; cursor:pointer;
+  text-decoration:none; border-radius:var(--atlas-radius-control);
+}
+.menu button { color:var(--atlas-accent-2); }
+.menu svg { color:var(--atlas-accent); flex:none; }
+.menu :is(a,button):is(:hover,:focus-visible) { background:var(--atlas-surface-selected); }
+.menu strong {
+  font:400 var(--atlas-text-title)/1.2 var(--atlas-font-title); color:var(--atlas-accent-2);
+  border-bottom:1px solid var(--atlas-line); margin-bottom:.35rem;
+}
+@keyframes open { from { opacity:0; transform:translateY(-5px); } }
+@media (prefers-reduced-motion:no-preference) {
+  :global(html:not([data-motion="reduced"])) .menu:popover-open { animation:open var(--atlas-duration) var(--atlas-ease); }
+}
