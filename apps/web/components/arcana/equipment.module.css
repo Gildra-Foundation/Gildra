@@ -61,3 +61,39 @@ button.item:is(:hover,:focus-visible,[aria-expanded="true"]) { border-color:var(
   .preview { font-size:.875rem; gap:.45rem; text-align:center; }
   .art { width:40px; height:40px; }
 }
+
+.stage::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(ellipse 42% 5% at 50% 80%,var(--fire),transparent),
+    radial-gradient(ellipse 46% 52% at 50% 50%,var(--fire),transparent);
+}
+.switcher {
+  position:absolute; top:.6rem; left:.35rem; z-index:3; display:flex; padding:3px;
+  background:var(--atlas-glass-fill); border:1px solid var(--fire); border-radius:2rem;
+}
+.switcher::before {
+  content:""; position:absolute; inset:3px auto 3px 3px; width:calc(50% - 3px); border-radius:inherit;
+  background:linear-gradient(var(--fire),transparent),var(--atlas-surface-selected);
+  box-shadow:inset 0 0 0 1px var(--atlas-accent-2),0 0 14px var(--fire); transform:translateX(100%);
+}
+.switcher[data-flat=true]::before { transform:none; }
+.switcher button { position:relative; border:none; background:none; color:var(--atlas-text); padding:0; min-height:40px; width:3rem; font:inherit; font-weight:600; cursor:pointer; border-radius:inherit; }
+.switcher button[aria-pressed=true] { color:var(--atlas-accent-2); }
+.still,.waiting { position:absolute; inset:0 0 56px; overflow:hidden; pointer-events:none; container-type:size; }
+.still img { width:100%; height:100%; object-fit:contain; }
+.still[data-official=true] img {
+  --window:min(100cqw,69.444cqh);
+  position:absolute; top:calc(50cqh - var(--window) * 1.3); left:calc(50cqw - var(--window) * 1.54);
+  max-width:none; width:calc(var(--window) * 3.2); height:auto;
+}
+.waiting { inset:16% 12% 20%; background:radial-gradient(ellipse,var(--fire),transparent 70%); }
+.failed { position:absolute; bottom:3.3rem; width:100%; text-align:center; }
+@keyframes breathe { 50% {opacity:.35; transform:scale(.88);} }
+@media(prefers-reduced-motion:no-preference) {
+  :global(html:not([data-motion="reduced"])) .switcher::before { transition:transform .28s var(--atlas-ease); }
+  :global(html:not([data-motion="reduced"])) .waiting { animation:breathe 1.8s ease-in-out infinite; }
+}
+@media(max-width:400px) {
+  .switcher { top:.6rem; left:0; }
+  .switcher button { width:2.6rem; }
+}
