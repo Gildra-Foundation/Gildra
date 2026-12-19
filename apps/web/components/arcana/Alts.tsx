@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "./Skeleton";
 import { useState } from "react";
 import { Crown, Pin, Search } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -39,7 +40,7 @@ export function Alts({edition,ru,journal}:{edition:Edition;ru:boolean;journal:Jo
   return <>
     <SyncNotice journal={journal} ru={ru}/>
     {warning && <AtlasButton onClick={retry}>{t("Some regions are unavailable. Retry","Часть регионов недоступна. Повторить")}</AtlasButton>}
-    {!heroes && <p role="status">{t("Loading Battle.net roster…","Получаем список героев Battle.net…")}</p>}
+    {!heroes && <Skeleton ru={ru} variant="list"/>}
     {heroes?.length===0 && <a href="#characters">{t("Manage characters","Управление персонажами")} →</a>}
     {!!heroes?.length && ["ready","saving"].includes(journal.status) && <>
       <div className={styles.row}>
