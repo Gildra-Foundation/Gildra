@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { accountPath, editionFor, safePage } from "@/lib/arcana/model";
 import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
+import { accountLink } from "./accountLink";
 import styles from "./menu.module.css";
 
 export function AccountMenu({ id, lang }: {id:string;lang:"en"|"ru"}) {
@@ -12,7 +13,7 @@ export function AccountMenu({ id, lang }: {id:string;lang:"en"|"ru"}) {
   const base = (lang === "ru" ? "/ru" : "") + accountPath(edition);
   const ru = lang === "ru";
   const saved = account.favorites.some(f => f.href === path && f.hero === hero?.id);
-  return <div id={id} popover="auto" className={styles.menu}>
+  return <div onClick={accountLink} id={id} popover="auto" className={styles.menu}>
     <strong>{hero ? hero.name + " · " + hero.realm : edition === "forever" ? "Forever" : "Retail"}</strong>
     <a href={base}>My Arcana</a>
     <a href={base+"#characters"}>{ru?"Сменить персонажа":"Switch character"}</a>

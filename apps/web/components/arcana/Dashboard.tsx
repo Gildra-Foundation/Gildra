@@ -8,6 +8,7 @@ import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
 import { Characters } from "./Characters";
 import { RetailGear, ForeverGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
+import { accountLink } from "./accountLink";
 import styles from "./dashboard.module.css";
 
 const sections = {
@@ -29,12 +30,13 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
     }
     read();
     window.addEventListener("hashchange",read);
-    return ()=>window.removeEventListener("hashchange",read);
+    window.addEventListener("popstate",read);
+    return ()=>{ window.removeEventListener("hashchange",read); window.removeEventListener("popstate",read); };
   },[]);
   const snapshot = useSnapshot(edition==="retail"?hero:undefined,ru);
   const ready = status === "ready" || status === "saving";
   const links = account.favorites.filter(item=>item.hero===hero?.id);
-  return <main className={styles.wrap}>
+  return <main className={styles.wrap} onClick={accountLink}>
     <div className={styles.row+" "+styles.versions}>
       {(["retail","forever"] as const).map(v=><a key={v} href={prefix+accountPath(v)} aria-current={v===edition?"page":undefined}>{v==="retail"?"Retail":"Forever"}</a>)}
     </div>
