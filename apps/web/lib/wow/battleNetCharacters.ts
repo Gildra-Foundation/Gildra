@@ -14,6 +14,8 @@ export type BattleNetCharacter = {
   gender?: { type: string; name: string };
   region: BattleNetRegion;
   accountId: number;
+  specialization?: string;
+  itemLevel?: number;
   armoryUrl: string;
 };
 
@@ -22,6 +24,8 @@ type ApiCharacter = {
   name: string;
   level: number;
   realm: { id: number; name: string; slug: string };
+  active_spec?: { name: string };
+  equipped_item_level?: number;
   playable_class: { id: number; name: string };
   playable_race: { id: number; name: string };
   faction: { type: string; name: string };
@@ -137,6 +141,8 @@ async function fetchBattleNetCharacters(accessToken: string, locale: "en" | "ru"
       realm: character.realm,
       playableClass: character.playable_class,
       playableRace: character.playable_race,
+      specialization: character.active_spec?.name,
+      itemLevel: character.equipped_item_level,
       faction: character.faction,
       gender: character.gender,
       region,

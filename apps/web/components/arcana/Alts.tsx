@@ -10,7 +10,7 @@ import { weekOf } from "@/lib/arcana/progress";
 import { useArcana, updateAccount } from "@/lib/arcana/store";
 import { useWeekClock, type JournalView } from "@/lib/arcana/useJournal";
 import { HeroPortrait } from "./HeroPortrait";
-import { useRoster } from "./Characters";
+import { useRoster, selection } from "./useRoster";
 import { SyncNotice } from "./Weekly";
 import styles from "./dashboard.module.css";
 import s from "./progress.module.css";
@@ -77,7 +77,7 @@ export function Alts({edition,ru,journal}:{edition:Edition;ru:boolean;journal:Jo
               <Pin size={16} fill={pinned?"currentColor":"none"}/>
             </AtlasButton>
             <AtlasButton size="sm" disabled={busy} onClick={async ()=>{
-              if (main || await updateAccount(a=>({...a,[edition]:hero}))) location.hash="weekly";
+              if (main || await updateAccount(a=>({...a,[edition]:selection(hero)}))) location.hash="weekly";
             }}>{main?t("This week","Неделя"):t("Set as main","Выбрать основным")}</AtlasButton>
           </div>
         </article>
