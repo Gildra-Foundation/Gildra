@@ -31,6 +31,7 @@ const (
 )
 
 type Handler struct {
+	jobs           DatasetQueue
 	auth           *auth.Service
 	analytics      *analytics.Service
 	postgres       *pgxpool.Pool
@@ -297,6 +298,8 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/admin/datasets/{slug}", h.datasetDetail)
 	mux.HandleFunc("GET /v1/admin/datasets/{slug}/freshness", h.datasetFreshnessAPI)
 	mux.HandleFunc("GET /v1/admin/datasets/{slug}/runs", h.datasetRunsAPI)
+	mux.HandleFunc("GET /v1/admin/datasets/{slug}/records", h.datasetRecords)
+	mux.HandleFunc("POST /v1/admin/datasets/{slug}/schedule", h.scheduleDataset)
 	mux.HandleFunc("GET /v1/admin/tierlist-wowhead", h.tierlist)
 	mux.HandleFunc("GET /v1/admin/tierlist-archon", h.archonTierlist)
 	mux.HandleFunc("GET /v1/admin/tierlist-wowgg", h.wowGGTierlist)
