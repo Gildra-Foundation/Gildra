@@ -8,6 +8,7 @@ export type Week = {
   kills: string[];
 };
 export type RecordBook = {
+  pinned?: boolean;
   region?: Region;
   target?: number;
   weeks?: Week[];
@@ -36,6 +37,7 @@ export function parseJournal(raw:unknown):Journal {
   const count = (n:number)=>Number.isInteger(n) && n>=0 && n<=999;
   for (const [id,b] of Object.entries(journal)) {
     if (!/^(?:forever-|(?:eu|us|kr|tw)--)/.test(id) || !b || typeof b!=="object" ||
+        (b.pinned!==undefined && typeof b.pinned!=="boolean") ||
         (b.region!==undefined && !Object.hasOwn(regions,b.region)) ||
         (b.target!==undefined && (!count(b.target)||!b.target)) ||
         (b.weeks!==undefined && (!Array.isArray(b.weeks)||b.weeks.some(w=>!w ||

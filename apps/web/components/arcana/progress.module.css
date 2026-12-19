@@ -13,3 +13,10 @@
  .bosses svg { animation:check .2s ease-out; }
  @keyframes check { from {opacity:0; transform:scale(.5)} }
 }
+.list { display:grid; gap:.75rem; margin-top:1.2rem; }
+.alt { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:1.25rem; align-items:center; padding:1rem; border:1px solid var(--atlas-line); border-radius:var(--atlas-radius-control); background:var(--atlas-surface); }
+.alt[data-main] { border-color:var(--atlas-accent-2); }
+.alt small { color:var(--atlas-text-muted); }
+.alt progress { display:block; margin:.45rem 0; width:100%; }
+.alt h3 svg { color:var(--atlas-accent-2); }
+@media(max-width:900px) { .alt { grid-template-columns:1fr; gap:.8rem; } }
