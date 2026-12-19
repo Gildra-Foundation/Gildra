@@ -1,0 +1,24 @@
+.item {
+  display:flex; align-items:center; gap:.9rem; min-height:5rem; min-width:0;
+  padding:.85rem; text-align:start; font:inherit; color:var(--atlas-text);
+  background:var(--atlas-glass-sheen),var(--atlas-surface);
+  border:1px solid var(--atlas-line); border-radius:var(--atlas-radius-control);
+}
+button.item { cursor:pointer; }
+button.item:is(:hover,:focus-visible,[aria-expanded="true"]) { border-color:var(--atlas-accent); box-shadow:var(--atlas-glow); }
+.art {
+  display:grid; place-items:center; width:44px; height:44px; flex:none; overflow:hidden;
+  border-radius:var(--atlas-radius-control); border:1px solid var(--atlas-line); box-shadow:var(--atlas-glass-depth);
+}
+.art img { width:100%; height:100%; object-fit:cover; }
+.copy,.tip { display:grid; gap:.25rem; min-width:0; overflow-wrap:anywhere; }
+.item small { color:var(--atlas-text-muted); font-size:var(--atlas-text-small); }
+.item strong { font-size:var(--atlas-text-body); line-height:var(--atlas-leading-snug); }
+.tip { padding-inline-end:1.75rem; }
+.tip strong { font-size:var(--atlas-text-title); font-family:var(--atlas-font-display); }
+.tip b,.tip a { color:var(--atlas-accent-2); }
+.tip a { padding-block:.65rem; }
+@media (prefers-reduced-motion:no-preference) {
+  :global(html:not([data-motion="reduced"])) .art img { transition:transform var(--atlas-duration) var(--atlas-ease); }
+  button.item:hover img { transform:scale(1.09); }
+}
