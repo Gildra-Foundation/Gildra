@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AtlasField, AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { characterSlug } from "@/lib/wow/characterSlug";
 import type { BattleNetCharacter } from "@/lib/wow/battleNetCharacters";
 import { importHero, type Edition, type Hero } from "@/lib/arcana/model";
@@ -11,13 +12,11 @@ import styles from "./dashboard.module.css";
 
 type Region = { characters: BattleNetCharacter[]; status: number };
 
-export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
-  const {account,status} = useArcana();
-  const t = (en:string,russian:string)=>ru?russian:en;
+export function useRoster(edition:Edition,ru:boolean) {
+  const {account} = useArcana();
   const [roster,setRoster] = useState<Hero[]>();
   const [warning,setWarning] = useState(false);
   const [attempt,retry] = useState(0);
-  const [invalid,setInvalid] = useState(false);
   const forever = edition==="forever";
   useEffect(()=>{
     if (forever) return;
@@ -38,6 +37,15 @@ export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
       }).catch(()=>{ if (!controller.signal.aborted) {setWarning(true);setRoster([]);} });
     return ()=>controller.abort();
   },[forever,ru,attempt]);
+  return {heroes:forever?account.imports:roster,warning,retry:()=>retry(n=>n+1)};
+}
+
+export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
+  const {account,status} = useArcana();
+  const t = (en:string,russian:string)=>ru?russian:en;
+  const [invalid,setInvalid] = useState(false);
+  const forever = edition==="forever";
+  const {heroes,warning,retry} = useRoster(edition,ru);
   async function upload(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -51,15 +59,15 @@ export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
       if (await updateAccount(a=>({...a,forever:hero,imports:[hero,...a.imports.filter(h=>h.id!==hero.id)]}))) form.reset();
     } catch { setInvalid(true); }
   }
-  const heroes = forever ? account.imports : roster;
+
   return <>
     {!heroes && <p role="status">{t("Loading Battle.net characters…","Загружаем героев Battle.net…")}</p>}
-    {warning && <AtlasButton onClick={()=>retry(n=>n+1)}>{t("Some regions are unavailable. Retry","Часть регионов недоступна. Повторить")}</AtlasButton>}
+    {warning && <AtlasButton onClick={()=>retry()}>{t("Some regions are unavailable. Retry","Часть регионов недоступна. Повторить")}</AtlasButton>}
     {!forever && !warning && !heroes?.length && heroes && <p>{t("No characters found.","Персонажей нет.")}</p>}
     <div className={styles.grid}>{heroes?.map(h=>{
       const active = account[edition]?.id===h.id;
       return <div key={h.id} className={styles.entry} data-active={active||undefined}>
-        <div className={styles.row}><HeroPortrait hero={h} ru={ru}/><h3>{h.name}</h3></div><small>{h.realm}</small><span>{h.className} {h.level}</span>
+        <div className={styles.row}><HeroPortrait hero={h} ru={ru}/><h3>{h.name}</h3></div><small>{h.realm}</small><span>{foreverClasses.find(c=>c.slug===h.className)?.name[ru?"ru":"en"]??h.className} {h.level}</span>
         <AtlasButton disabled={status!=="ready"||active} onClick={()=>void updateAccount(a=>({...a,[edition]:h}))}>
           {active?t("Main character","Основной персонаж"):t("Set as main","Выбрать основным")}
         </AtlasButton>

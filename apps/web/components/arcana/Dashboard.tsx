@@ -5,6 +5,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { MaterialPlaque } from "@/components/wow/shared/material/MaterialPlaque";
 import { accountPath, type Edition } from "@/lib/arcana/model";
 import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
+import { Alts } from "./Alts";
 import { Characters } from "./Characters";
 import { RetailGear, ForeverGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
@@ -17,7 +18,7 @@ import styles from "./dashboard.module.css";
 
 const sections = {
   overview:["Overview","Обзор"], characters:["Characters","Персонажи"],
-  weekly:["Weekly progress","Неделя"], gear:["Gear","Экипировка"], builds:["Builds","Билды"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
+  alts:["Alts","Альты"], weekly:["Weekly progress","Неделя"], gear:["Gear","Экипировка"], builds:["Builds","Билды"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
 };
 export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidList>;lang:"en"|"ru"; version?:Edition}) {
   const { account, status, error } = useArcana();
@@ -81,6 +82,7 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
           ? [snapshot.specialization.specName,snapshot.character.itemLevel && t("Item level ","Уровень предметов ")+snapshot.character.itemLevel,
             snapshot.character.mythicRating && "Mythic+ "+snapshot.character.mythicRating].filter(Boolean).join(" · ")
           : snapshot===null?t("Battle.net profile unavailable.","Профиль Battle.net недоступен."):t("Loading profile…","Загружаем профиль…")}</p>}
+        {tab==="alts" && <Alts key={edition} edition={edition} ru={ru} journal={journal}/>}
         {tab==="weekly" && (hero?<Weekly hero={hero} ru={ru} edition={edition} journal={journal} raids={raids[edition]}/>
           :<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>)}
         {tab==="builds" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
