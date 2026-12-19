@@ -55,6 +55,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@gildra/game-data", "@gildra/atlas-ui"],
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   outputFileTracingIncludes: {
+    "/api/wow/characters/*": ["./data/wow/equipment-model/retail.bin.gz"],
+    "/api/wow/forever/equipped": ["./data/wow/equipment-model/forever.bin.gz"],
     "/sitemaps/forever/**/*": ["./data/wow/forever/database/*/index.json.gz"],
     "/wow/forever/library": ["./data/wow/forever/database/**/*"],
     "/wow/forever/library/**/*": ["./data/wow/forever/database/**/*"],

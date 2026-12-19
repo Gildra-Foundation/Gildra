@@ -1,3 +1,4 @@
+import { equipmentDisplays } from "@/lib/wow/equipmentDisplays";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { toCharacterAuditSnapshot } from "@/lib/wow/battleNetAuditSnapshot";
@@ -51,7 +52,7 @@ export async function POST(request: Request, { params }: RouteContext) {
   const session = await auth();
   if (!session?.battleNetAccessToken) return reply({ error: "session_expired" }, 401);
 
-  const body = await request.json().catch(() => ({})) as { locale?: string };
+  const body = await request.json().catch(() => ({})) as { locale?: string; inventory?: boolean };
   const locale: Locale = body.locale === "en" ? "en" : "ru";
   const requested = decodeURIComponent((await params).slug).toLowerCase();
   const requestedRegion = requested.split("--", 1)[0];
@@ -63,6 +64,13 @@ export async function POST(request: Request, { params }: RouteContext) {
 
     const details = await getBattleNetCharacterDetails(session.battleNetAccessToken, character, locale);
     const snapshot = toCharacterAuditSnapshot(details, locale);
+    if (body.inventory===true) {
+      const display = await equipmentDisplays("retail");
+      snapshot.gear.forEach((item,i)=>{
+        const source = details.equipment[i];
+        if (source && source.id===item.itemId) item.displayId=display(source.id,source.appearanceId);
+      });
+    }
     const fingerprint = characterProfileFingerprint(snapshot);
 
     if (!snapshot.activeTalentLoadout) {
