@@ -17,7 +17,7 @@ import { useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
 import { historyOf, duration, bestTime } from "../shared/dungeons/dungeonHistory";
 import css from "./catalog.module.css";
 import { useCatalogSearch } from "../shared/dungeons/useCatalogSearch";
-import { useGuideQuery, updateGuide } from "./guideQuery";
+import { useLootQuery, updateGuide } from "./guideQuery";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverFilters, ForeverLevel, ForeverSelect, ForeverSearch } from "./shared/ForeverFilters";
 import { ForeverPanel } from "./shared/ForeverPanel";
@@ -37,7 +37,7 @@ type Dungeon = DungeonCardFacts & GuideIndex & { total: number };
 type CatalogProps = { lang: Lang; dungeons: readonly Dungeon[] };
 
 export function ForeverDungeonCatalog(props: CatalogProps) {
-  const params = useGuideQuery();
+  const params = useLootQuery();
   const query = useDeferredValue(params.get("q") ?? "");
   params.delete("q");
   return <CatalogResults {...props} filtersKey={params.toString()} query={query} />;
@@ -45,7 +45,7 @@ export function ForeverDungeonCatalog(props: CatalogProps) {
 
 // Keep the URL and the visible results on the same committed query.
 function DungeonSearch({ lang, resetLimit }: { lang: Lang; resetLimit: () => void }) {
-  const value = useGuideQuery().get("q") ?? "";
+  const value = useLootQuery().get("q") ?? "";
   const search = useCatalogSearch(q => {
     resetLimit();
     updateGuide({ q });
