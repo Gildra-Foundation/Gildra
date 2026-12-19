@@ -1,4 +1,5 @@
 "use client";
+import { accountCopy } from "./accountCopy";
 import { useEffect, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Hero } from "@/lib/arcana/model";
@@ -25,13 +26,13 @@ export function RetailBuilds({hero,snapshot,ru}:{hero:Hero;snapshot?:CharacterAu
     return ()=>controller.abort();
   },[hero.id,spec]);
   return <>
-    <a href={(ru?"/ru":"")+"/wow/characters/"+hero.id+"#talents"}>{ru?"Редактировать таланты и сравнить билды":"Edit talents and compare builds"} →</a>
-    {snapshot===null || saved===null ? <p role="alert">{ru?"Билды недоступны":"Builds unavailable"}</p> :
-      !saved ? <p role="status">{ru?"Загружаем…":"Loading…"}</p> : <>
-        <div className={styles.grid}>{[...(snapshot?.activeTalentLoadout?[{name:ru?"Активный билд":"Active build",loadout:snapshot.activeTalentLoadout}]:[]),...saved].map((b,i)=>
+    <a href={(ru?"/ru":"")+"/wow/characters/"+hero.id+"#talents"}>{accountCopy[ru?"ru":"en"].editBuild} →</a>
+    {snapshot===null || saved===null ? <p role="alert">{accountCopy[ru?"ru":"en"].buildsUnavailable}</p> :
+      !saved ? <p role="status">{accountCopy[ru?"ru":"en"].loadingBuild}</p> : <>
+        <div className={styles.grid}>{[...(snapshot?.activeTalentLoadout?[{name:accountCopy[ru?"ru":"en"].activeBuild,loadout:snapshot.activeTalentLoadout}]:[]),...saved].map((b,i)=>
           <label key={i} className={styles.entry}>{b.name}<textarea readOnly rows={3} value={b.loadout} onFocus={e=>e.target.select()}/></label>
         )}</div>
-        {!saved.length && <p>{ru?"Нет сохранённых билдов для этой специализации.":"No saved builds for this specialization."}</p>}
+        {!saved.length && <p>{accountCopy[ru?"ru":"en"].noBuilds}</p>}
       </>}
   </>;
 }
@@ -40,11 +41,11 @@ export function ForeverBuilds({hero,ru}:{hero:Hero;ru:boolean}) {
   const {account,status}=useArcana();
   const builds = account.builds.filter(b=>b.hero===hero.id);
   return <>
-    <a href={foreverCalculatorPath(ru?"ru":"en",hero.className)}>{ru?"Калькулятор талантов":"Talent calculator"} →</a>
-    {!builds.length && <p>{ru?"Сохраните билд в калькуляторе талантов своего класса.":"Save a build in your class talent calculator."}</p>}
+    <a href={foreverCalculatorPath(ru?"ru":"en",hero.className)}>{accountCopy[ru?"ru":"en"].calculator} →</a>
+    {!builds.length && <p>{accountCopy[ru?"ru":"en"].saveHint}</p>}
     {builds.map(b=><div className={styles.row} key={b.href}>
       <a href={b.href}>{b.title}</a>
-      <AtlasButton disabled={status!=="ready"} onClick={()=>void updateAccount(a=>({...a,builds:a.builds.filter(x=>x!==b)}))}>{ru?"Удалить":"Remove"}</AtlasButton>
+      <AtlasButton disabled={status!=="ready"} onClick={()=>void updateAccount(a=>({...a,builds:a.builds.filter(x=>x!==b)}))}>{accountCopy[ru?"ru":"en"].remove}</AtlasButton>
     </div>)}
   </>;
 }

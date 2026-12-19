@@ -1,4 +1,5 @@
 "use client";
+import { accountCopy } from "./accountCopy";
 import { useEffect, useState } from "react";
 import { CalendarClock, Check, Minus, Plus } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -15,21 +16,21 @@ export type RaidList = {slug:string; name:string; bosses:{id:string;name:string}
 export function SyncNotice({journal,ru}:{journal:JournalView;ru:boolean}) {
   if (journal.status==="ready") return null;
   if (journal.status==="loading" || journal.status==="saving") return <small role="status">{journal.status==="loading"
-    ? ru?"Загрузка…":"Loading…" : ru?"Сохранение…":"Saving…"}</small>;
+    ? accountCopy[ru?"ru":"en"].loading : accountCopy[ru?"ru":"en"].saving}</small>;
   return <div role="alert" className={styles.row}>
-    {journal.status==="conflict" ? ru?"В другой вкладке есть изменения.":"Changes in another tab."
-      : journal.status==="full" ? ru?"Журнал заполнен.":"Journal full."
-      : ru?"Прогресс не синхронизирован.":"Progress could not be synced."}
-    <AtlasButton onClick={journal.reload}>{ru?"Обновить":"Reload"}</AtlasButton>
+    {journal.status==="conflict" ? accountCopy[ru?"ru":"en"].conflict
+      : journal.status==="full" ? accountCopy[ru?"ru":"en"].full
+      : accountCopy[ru?"ru":"en"].failed}
+    <AtlasButton onClick={journal.reload}>{accountCopy[ru?"ru":"en"].retry}</AtlasButton>
   </div>;
 }
 
-function VerifiedKills({id,ru,reset}:{id:string;ru:boolean;reset:number}) {
+function VerifiedKills({id,ru,reset,now}:{id:string;ru:boolean;reset:number;now:number}) {
   const [mode,setMode] = useState("normal");
   const [result,setResult] = useState<{count:number;reset:number}|null>();
   useEffect(()=>{
     const controller = new AbortController();
-    setResult(undefined);
+
     fetch("/api/wow/characters/"+id+"/weekly?difficulty="+mode,{cache:"no-store",signal:controller.signal})
       .then(async r=>{
         if (!r.ok) throw Error();
@@ -39,13 +40,13 @@ function VerifiedKills({id,ru,reset}:{id:string;ru:boolean;reset:number}) {
     return ()=>controller.abort();
   },[mode,id,reset]);
   return <div className={styles.row}>
-    <AtlasSelect aria-label={ru?"Сложность рейда":"Raid difficulty"} value={mode} onChange={e=>setMode(e.target.value)}>
-      <option value="raid-finder">LFR</option><option value="normal">{ru?"Обычный":"Normal"}</option>
-      <option value="heroic">{ru?"Героический":"Heroic"}</option><option value="mythic">{ru?"Эпохальный":"Mythic"}</option>
+    <AtlasSelect aria-label={accountCopy[ru?"ru":"en"].difficulty} value={mode} onChange={e=>{setResult(undefined);setMode(e.target.value);}}>
+      <option value="raid-finder">LFR</option><option value="normal">{accountCopy[ru?"ru":"en"].normal}</option>
+      <option value="heroic">{accountCopy[ru?"ru":"en"].heroic}</option><option value="mythic">{accountCopy[ru?"ru":"en"].mythic}</option>
     </AtlasSelect>
-    <small role="status">Battle.net · {result===undefined?"…":result && Number.isInteger(result.count) && result.reset>Date.now()
-      ? (ru?"Побед за неделю — ":"Bosses this week — ")+result.count
-      : ru?"Нет данных за неделю":"Weekly data unavailable"}</small>
+    <small role="status">Battle.net · {result===undefined?"…":result && Number.isInteger(result.count) && result.reset>now
+      ? (accountCopy[ru?"ru":"en"].kills)+result.count
+      : accountCopy[ru?"ru":"en"].unavailable}</small>
   </div>;
 }
 
@@ -112,7 +113,7 @@ export function Weekly({hero,edition,journal,ru,raids,compact}:Props) {
       return <section className={s.raid} key={raid.slug}>
         <div className={styles.row}>
           <h3><a href={(ru?"/ru":"")+(retail?"/wow/raids/":"/wow/forever/raids/")+raid.slug}>{raid.name}</a> · {done}/{raid.bosses.length}</h3>
-          {raid.slug==="venomous-abyss" && <VerifiedKills key={hero.id} id={hero.id} reset={week.reset} ru={ru}/>}
+          {raid.slug==="venomous-abyss" && <VerifiedKills now={now} key={hero.id+week.reset} id={hero.id} reset={week.reset} ru={ru}/>}
         </div>
         <progress aria-label={raid.name} max={raid.bosses.length} value={done}/>
         <div className={s.bosses}>{raid.bosses.map(boss=>{
