@@ -82,7 +82,7 @@ export function RaidProgress({ slug, lang, boss }: { slug: RaidId; lang: Lang; b
       <AtlasButton size="sm" disabled={!book||busy} icon={<Check />} aria-pressed={done} onClick={mark}>{done ? c.done : c.add}</AtlasButton>
       <AtlasButton size="sm" icon={<Star fill={favorite ? "currentColor" : "none"} />} aria-pressed={favorite} onClick={() => toggle(slug)}>{favorite ? c.saved : c.favorite}</AtlasButton>
     </div>
-    {hero && ["error","conflict","full"].includes(journal.status) && <AtlasButton onClick={journal.reload}>{lang==="ru"?"Ошибка сохранения · Обновить":"Sync failed · Reload"}</AtlasButton>}
+    {hero && ["error","conflict","full"].includes(journal.status) && <AtlasButton onClick={journal.reload}>{c.reload}</AtlasButton>}
     {!hero && temporary && <small role="status">{c.memory}</small>}
     <details>
       <summary>{c.history}</summary>

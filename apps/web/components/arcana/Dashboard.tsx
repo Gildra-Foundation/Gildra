@@ -110,7 +110,7 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
           <div className={styles.row}>
             {edition!==account.edition && <AtlasButton disabled={status==="saving"} onClick={()=>void updateAccount(a=>({...a,edition}))}>{t("Set as default","Использовать по умолчанию")}</AtlasButton>}
             {hero && <AtlasButton disabled={status==="saving"} onClick={()=>void updateAccount(a=>({...a,[edition]:undefined}))}>{t("Clear main character","Сбросить выбор героя")}</AtlasButton>}
-            <a href={(ru?"":"/ru")+accountPath(edition)+"#settings"}>{ru?"English":"Русский"}</a>
+            <a href={(ru?"":"/ru")+accountPath(edition)+"#settings"}>{t("Русский","English")}</a>
             <AtlasButton onClick={()=>void signOut({redirectTo:prefix+"/account"})}>{t("Sign out","Выйти")}</AtlasButton>
           </div>
         </>}
