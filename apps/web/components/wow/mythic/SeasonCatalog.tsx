@@ -35,7 +35,7 @@ export function CardProgress({ entry, locale }: { entry: Entry; locale: Language
     </>
   );
 }
-// Keep the controlled text edit independent from map and card updates.
+// Keep the native text edit independent from map and card updates.
 function SeasonSearch({ locale, onTerm }: { locale: Language; onTerm: (term: string) => void }) {
   const search = useCatalogSearch(value => startTransition(() => onTerm(value.trim().toLowerCase())));
   const t = translate(locale);
