@@ -1,4 +1,5 @@
 "use client";
+import { useCatalogSearch } from "../shared/dungeons/useCatalogSearch";
 import { usePanelArt } from "../shared/usePanelArt";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
@@ -36,19 +37,14 @@ export function CardProgress({ entry, locale }: { entry: Entry; locale: Language
 }
 // Keep the controlled text edit independent from map and card updates.
 function SeasonSearch({ locale, onTerm }: { locale: Language; onTerm: (term: string) => void }) {
-  const [text, setText] = useState("");
+  const search = useCatalogSearch(value => startTransition(() => onTerm(value.trim().toLowerCase())));
   const t = translate(locale);
   return (
     <input
       type="search"
       aria-label={t("Search dungeons", "Поиск подземелий")}
       placeholder={t("Dungeon or zone", "Подземелье или зона")}
-      value={text}
-      onChange={event => {
-        const value = event.target.value;
-        setText(value);
-        startTransition(() => onTerm(value.trim().toLowerCase()));
-      }}
+      {...search}
     />
   );
 }
