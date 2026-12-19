@@ -1,5 +1,6 @@
 export const inventoryCopy = {
   ru:{
+    view:"Вид персонажа", failed:"Не удалось сохранить 2D-портрет.",
     ranged:"Дальний бой",
     partial:"Часть обликов недоступна",
     body:"Модель для примерки", female:"Жен.", male:"Муж.",
@@ -7,6 +8,7 @@ export const inventoryCopy = {
     races:["Дворф","Гном","Человек","Ночной эльф","Орк","Таурен","Тролль","Нежить"]
   },
   en:{
+    view:"Character view", failed:"Could not capture a 2D portrait.",
     ranged:"Ranged weapon",
     partial:"Some appearances unavailable",
     body:"Preview model", female:"Female", male:"Male",

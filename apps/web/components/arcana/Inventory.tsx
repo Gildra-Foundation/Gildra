@@ -1,16 +1,17 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CharacterAppearanceProfile } from "@/lib/wow/characterAudit";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { currentOwner } from "@/lib/arcana/store";
 import { chrModelIdForRace } from "@/lib/wow/chrModels";
 import { inventoryCopy } from "./inventoryCopy";
 import s from "./equipment.module.css";
 
 const Model = dynamic(()=>import("@/components/wow/audit/CharacterModelViewer").then(m=>m.CharacterModelViewer),{ssr:false});
 type Appearance = Pick<CharacterAppearanceProfile,"modelId"|"modelItems"|"customizations"|"presetId">;
-type Props = {ru:boolean; name:string; id:string; classic?:boolean; appearance?:Appearance; slots:ReactNode[]; extra?:ReactNode[]; ranged?:{active:boolean;toggle:()=>void}; partial?:boolean};
+type Props = {render?:string;ru:boolean; name:string; id:string; classic?:boolean; appearance?:Appearance; slots:ReactNode[]; extra?:ReactNode[]; ranged?:{active:boolean;toggle:()=>void}; partial?:boolean};
 
 // WoWSims Race enum order differs from Blizzard's ChrRaces table.
 const races = ["Dwarf","Gnome","Human","NightElf","Orc","Tauren","Troll","Undead"];
@@ -21,7 +22,7 @@ export function importedModel(race:unknown,gender:unknown) {
   return chrModelIdForRace(raceIds[index]??1,female)??1;
 }
 
-export function Inventory({ru,name,id,classic,appearance,slots,extra,ranged,partial}:Props) {
+export function Inventory({ru,name,id,classic,appearance,slots,extra,ranged,partial,render}:Props) {
   const copy=inventoryCopy[ru?"ru":"en"];
   const stage=useRef<HTMLDivElement>(null);
   const [visible,show]=useState(false);
@@ -32,15 +33,16 @@ export function Inventory({ru,name,id,classic,appearance,slots,extra,ranged,part
     if (!node) return;
     const observer=new IntersectionObserver(entries=>{
       if (entries.some(e=>e.isIntersecting)) { show(true); observer.disconnect(); }
-    },{rootMargin:"180px"});
+    },{rootMargin:"680px"});
     observer.observe(node);
     return ()=>observer.disconnect();
   },[]);
   return <div className={s.inventory}>
     <div className={s.column}>{slots.slice(0,6)}{extra}</div>
     <div className={s.stage} ref={stage}>
-      {visible && appearance && modelId && <Model key={id+":"+modelId+":"+appearance.modelItems.join(";")} classic={classic} lang={ru?"ru":"en"}
-        appearance={{...appearance,modelId}} characterName={name} characterSlug={id}/>}
+      {appearance && modelId ? <Stage key={JSON.stringify([id,modelId,appearance.modelItems,appearance.customizations])}
+        name={name} id={id} ru={ru} visible={visible} render={render} classic={classic} appearance={{...appearance,modelId}}/> :
+        <div className={s.waiting} aria-hidden/>}
       <div className={s.caption}>
         <strong>{name}</strong>
         {partial && <small>{copy.partial}</small>}
@@ -60,4 +62,50 @@ export function Inventory({ru,name,id,classic,appearance,slots,extra,ranged,part
       <small>{copy.hint}</small>
     </div>}
   </div>;
+}
+
+type StageProps=Pick<Props,"id"|"name"|"ru"|"classic"|"render"> & {appearance:Appearance;visible:boolean};
+
+function Stage({classic,render,appearance,id,name,ru,visible}:StageProps) {
+  const copy=inventoryCopy[ru?"ru":"en"];
+  const key="arcana-view-"+(classic?"forever":"retail");
+  const identity=JSON.stringify([currentOwner(),id,appearance.modelId,appearance.modelItems,appearance.customizations]);
+  const [flat,mode]=useState(()=>{
+    try {return localStorage.getItem(key)==="2D";} catch {return false;}
+  });
+  const [portrait,setPortrait]=useState<string|undefined>(()=>{
+    if (render) return render;
+    try {
+      const stored=JSON.parse(sessionStorage.getItem(key+"-still")??"null");
+      if (stored?.identity===identity && stored.src?.startsWith("data:image/")) return stored.src;
+    } catch { /* Private browsing can disable storage. */ }
+  });
+  const [status,setStatus]=useState("loading");
+  const [failed,fail]=useState(false);
+  const saveStill=useCallback((src:string|null)=>{
+    if (!src) {fail(true);mode(false);return;}
+    setPortrait(src);
+    try {sessionStorage.setItem(key+"-still",JSON.stringify({identity,src}));} catch { /* Keep it in memory. */ }
+  },[key,identity]);
+  function select(next:boolean) {
+    if (next===flat) return;
+    if (!next && portrait) setStatus("loading");
+    mode(next);
+    fail(false);
+    try {localStorage.setItem(key,next?"2D":"3D");} catch { /* Memory only. */ }
+  }
+  const staticView=flat && !!portrait;
+  return <>
+    <div className={s.switcher} role="group" aria-label={copy.view} data-flat={flat}>
+      <button type="button" aria-pressed={flat} onClick={()=>select(true)}>2D</button>
+      <button type="button" aria-pressed={!flat} onClick={()=>select(false)}>3D</button>
+    </div>
+    {visible && !staticView && <Model classic={classic} lang={ru?"ru":"en"} appearance={appearance}
+      onStatus={setStatus} onStill={flat?saveStill:undefined} characterName={name} characterSlug={id}/>}
+    {portrait && (flat || status==="loading") ? <div className={s.still} data-official={portrait===render}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- Battle.net render or a local transparent frame */}
+      <img src={portrait} alt={name} loading="lazy" decoding="async" onError={()=>setPortrait(undefined)}/>
+    </div> : status==="loading" && <div className={s.waiting} aria-hidden/>}
+    {failed && <small className={s.failed} role="alert">{copy.failed}</small>}
+  </>;
 }
