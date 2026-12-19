@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-import { WOW_UI_TEXTURES } from "@/lib/games/wow/assets";
 import { AtlasFrame } from "@/components/atlas";
 import type { Edition } from "@/lib/arcana/model";
 import { raidHubEntries } from "@/components/wow/raid/raidHubData";
@@ -19,9 +17,7 @@ export function AccountPage({lang,edition}:{lang:"en"|"ru";edition?:Edition}) {
       bosses:raidEncounters[r.id].map(b=>({id:r.id+"/"+b,name:lang==="ru"?tactics[b]?.ru??b:b}))
     }))
   };
-  return <AtlasFrame lang={lang} still scene={edition==="forever"?"forever":"wow"}>
-    <div style={{"--arcana-flourish":`url("${WOW_UI_TEXTURES.flourish}")`} as CSSProperties}>
-      <Dashboard lang={lang} version={edition} raids={raids}/>
-    </div>
+  return <AtlasFrame lang={lang} scene={edition==="forever"?"forever":"wow"}>
+    <Dashboard lang={lang} version={edition} raids={raids}/>
   </AtlasFrame>;
 }
