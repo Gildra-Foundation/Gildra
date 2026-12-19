@@ -1,11 +1,9 @@
 "use client";
 import { accountCopy } from "./accountCopy";
-import { useEffect, useState } from "react";
-import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { Hero } from "@/lib/arcana/model";
 import type { CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
-import { foreverCalculatorPath } from "@/lib/forever/talents/links";
-import { useArcana, updateAccount } from "@/lib/arcana/store";
+import { Skeleton } from "./Skeleton";
 import styles from "./dashboard.module.css";
 
 type Build = { name:string; loadout:string };
@@ -37,15 +35,10 @@ export function RetailBuilds({hero,snapshot,ru}:{hero:Hero;snapshot?:CharacterAu
   </>;
 }
 
+const TalentEditor = lazy(() => import("./ForeverTalents"));
+
 export function ForeverBuilds({hero,ru}:{hero:Hero;ru:boolean}) {
-  const {account,status}=useArcana();
-  const builds = account.builds.filter(b=>b.hero===hero.id);
-  return <>
-    <a href={foreverCalculatorPath(ru?"ru":"en",hero.className)}>{accountCopy[ru?"ru":"en"].calculator} →</a>
-    {!builds.length && <p>{accountCopy[ru?"ru":"en"].saveHint}</p>}
-    {builds.map(b=><div className={styles.row} key={b.href}>
-      <a href={b.href}>{b.title}</a>
-      <AtlasButton disabled={status!=="ready"} onClick={()=>void updateAccount(a=>({...a,builds:a.builds.filter(x=>x!==b)}))}>{accountCopy[ru?"ru":"en"].remove}</AtlasButton>
-    </div>)}
-  </>;
+  return <Suspense fallback={<Skeleton variant="gear" ru={ru} />}>
+    <TalentEditor hero={hero} ru={ru} />
+  </Suspense>;
 }
