@@ -1,5 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { Navigation } from "./Navigation";
+import { Skeleton } from "./Skeleton";
 import { signIn, signOut } from "next-auth/react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { materialButtonStyle } from "@/components/wow/shared/material/materialKit";
@@ -59,13 +63,16 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
   const firstVisit=ready && !hero && tab==="overview";
   const gear=hero && (edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear key={hero.id} hero={hero} ru={ru}/>);
   const profile=hero && [cls?.name[lang]??hero.className,hero.level,edition==="retail" && snapshot?.specialization.specName,hero.realm].filter(Boolean).join(" · ");
+  if (!guest && !ready && status!=="error") return <Skeleton ru={ru}/>;
   return <div className={styles.wrap} style={materialButtonStyle(edition==="forever"?"forever":"characters")} onClick={accountLink}>
     <header className={styles.hero}>
       <div className={styles.top}>
         {hero && <strong>My Arcana</strong>}
-        <div className={styles.versions}>
-          {(["retail","forever"] as const).map(v=><a key={v} href={prefix+accountPath(v)} aria-current={v===edition?"page":undefined}>{v==="retail"?"Retail":"Forever"}</a>)}
-        </div>
+        <Navigation active={edition} label={t("Game version","Версия игры")}>
+          {(["retail","forever"] as const).map(v=><Link key={v} href={prefix+accountPath(v)+(tab==="overview"?"":"#"+tab)} aria-current={v===edition?"page":undefined}>
+            <Image src={"/assets/wow/versions/"+v+".png"} width={26} height={26} alt=""/>{v==="retail"?"Retail":"Forever"}
+          </Link>)}
+        </Navigation>
       </div>
       <div className={styles.identity}>
         {hero && <HeroPortrait hero={hero} ru={ru} size={96}/>}
@@ -83,10 +90,9 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
           <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")} →</a>}
       </div>}
     </header>
-    {ready && <nav className={styles.nav} aria-label="My Arcana">{Object.entries(sections).map(([key,title])=>
-      <a href={"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</nav>}
-    <div key={tab} className={styles.panel}>
-      {!guest && !ready && status!=="error" && <p role="status">{t("Loading account…","Загружаем аккаунт…")}</p>}
+    {ready && <Navigation active={tab}>{Object.entries(sections).map(([key,title])=>
+      <a href={"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</Navigation>}
+    <div key={edition+tab} className={styles.panel}>
       {(guest || firstVisit) && <div className={styles.featured}>
         {(["weekly","alts","history"] as const).map((id,i)=><section key={id} className={styles.entry}>
           <SectionIcon section={id}/><h2>{sections[id][ru?1:0]}</h2>
