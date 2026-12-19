@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { editionFor } from "@/lib/arcana/model";
+import { accountPath, editionFor } from "@/lib/arcana/model";
 import { connectAccount, reloadAccount, useArcana } from "@/lib/arcana/store";
 import { AccountMenu } from "@/components/arcana/AccountMenu";
 import Link from "next/link";
@@ -124,7 +124,7 @@ export function AccountChip({
 
   if (!status.connected) {
     return (
-      <Link className={className} href={p(lang, "/login")} prefetch={false} aria-label={w.signInWith}>
+      <Link className={className} href={p(lang, accountPath(editionFor(path, account.edition)))} prefetch={false} aria-label={w.signInWith}>
         {avatar}
         <span className={labelClassName}>{w.signIn}</span>
         {trailing}
