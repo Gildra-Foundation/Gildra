@@ -14,7 +14,8 @@ import styles from "./characterEquipment.module.css";
 export type ModelViewerStatus = "loading" | "ready" | "error";
 type ViewerProps = {
   lang?: Lang;
-  appearance: CharacterAppearanceProfile;
+  appearance: Pick<CharacterAppearanceProfile,"presetId"|"modelId"|"modelItems"|"customizations">;
+  classic?: boolean;
   characterName: string;
   characterSlug: string;
   /** Where the equipment display ids come from (a public profile has its own endpoint). */
@@ -54,7 +55,7 @@ function homeCamera(renderer: FramedRenderer, aspect: number): Camera {
 
 /** The character's 3D model in its current equipment. Mounted only when the reader asks for it (the viewer
  * downloads several megabytes and draws every frame) and destroyed when they close it. */
-export function CharacterModelViewer({ appearance, characterName, characterSlug, modelItemsUrl, lang = "ru", onStatus }: ViewerProps) {
+export function CharacterModelViewer({ classic=false, appearance, characterName, characterSlug, modelItemsUrl, lang = "ru", onStatus }: ViewerProps) {
   const copy = characterPageCopy(lang);
   const imported = appearance.presetId.startsWith("battlenet-");
   const hostRef = useRef<HTMLDivElement>(null);
@@ -84,7 +85,8 @@ export function CharacterModelViewer({ appearance, characterName, characterSlug,
         const payload = await response.json() as { modelItems?: Array<[number, number]> };
         modelItems = payload.modelItems ?? [];
       }
-      const customizationResponse = await fetch(`${ZAM_CONTENT_PATH}meta/charactercustomization/${appearance.modelId}.json`);
+      const contentPath = classic ? ZAM_CONTENT_PATH+"classic/" : ZAM_CONTENT_PATH;
+      const customizationResponse = await fetch(`${contentPath}meta/charactercustomization/${appearance.modelId}.json`);
       if (!customizationResponse.ok) throw new Error("character customization unavailable");
       const customization = await customizationResponse.json() as WowCustomization;
       const availableChoices = new Map(customization.Options.map((option) => [option.Id, new Set(option.Choices.map((choice) => choice.Id))]));
@@ -99,7 +101,8 @@ export function CharacterModelViewer({ appearance, characterName, characterSlug,
       const height = Math.max(1, host.clientHeight);
       const viewer = createZamViewer(host, {
         aspect: width / height,
-        hd: true,
+        contentPath,
+        hd: !classic,
         models: { id: appearance.modelId, type: ZAM_MODEL_TYPE.character },
         charCustomization: { options },
         items: modelItems.map((item) => [...item]),
@@ -131,13 +134,22 @@ export function CharacterModelViewer({ appearance, characterName, characterSlug,
       viewerRef.current = null;
       host.replaceChildren();
     };
-  }, [attempt, appearance.customizations, appearance.modelId, appearance.modelItems, characterSlug, imported, lang, modelItemsUrl]);
+  }, [attempt, classic, appearance.customizations, appearance.modelId, appearance.modelItems, characterSlug, imported, lang, modelItemsUrl]);
 
   // Keep the drawing buffer the size of the stage.
   useEffect(() => {
     const host = hostRef.current;
     if (!host || status !== "ready") return;
-    const observer = new ResizeObserver(() => resizeViewer(viewerRef.current, host.clientWidth, host.clientHeight));
+    const observer = new ResizeObserver(() => {
+      const renderer = viewerRef.current?.renderer;
+      const {clientWidth:width,clientHeight:height} = host;
+      if (renderer && width && height) {
+        const next = homeCamera(renderer,width/height);
+        renderer.distance *= next.distance/homeRef.current.distance;
+        homeRef.current = next;
+      }
+      resizeViewer(viewerRef.current,width,height);
+    });
     observer.observe(host);
     return () => observer.disconnect();
   }, [status]);
