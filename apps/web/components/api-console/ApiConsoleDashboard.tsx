@@ -101,6 +101,7 @@ function OverviewView({ refreshKey }: { refreshKey: number }) {
   const stale = sources.data?.data.filter(item => item.freshness !== "fresh" || item.lastErrorCode);
   const summary = useConsoleRequest<DatasetDetailResponse>("/v1/admin/datasets/tierlist-wowhead", { refreshKey, fallback: ct("Не удалось загрузить сводку датасета") });
   const runs = useConsoleRequest<{ data: DatasetRun[] }>("/v1/admin/datasets/tierlist-wowhead/runs", { refreshKey, fallback: ct("Не удалось загрузить историю обновлений") });
+  const traffic = useConsoleRequest<{events:number;visitors:number;pageviews:number;checked:number}>("/v1/admin/site-traffic",{refreshKey});
   const analytics = useConsoleRequest<AnalyticsOverviewResponse>("/v1/admin/analytics-overview?hours=24", { refreshKey, fallback: ct("Аналитика временно недоступна") });
   const [activity, setActivity] = useState("raid");
   const [role, setRole] = useState("dps");
@@ -112,6 +113,7 @@ function OverviewView({ refreshKey }: { refreshKey: number }) {
     {sources.error ? <p role="alert">{sources.error}</p> : stale?.length ? <Link className="text-sm text-amber-300" href="/api-console/datasets">{ct("Требуют проверки")} ({stale.length}/{sources.data?.data.length}) · {stale.map(item => item.name).join(", ")}</Link> : null}
     <Loadable state={health} title={ct("Полнота каталога")}>{(value) => <CatalogHealthPanel catalog={value.catalog} readiness={value.catalogReadiness} />}</Loadable>
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,.55fr)]"><Loadable state={analytics} title={ct("Активность API")}>{(value) => <ActivityChart analytics={value.analytics} />}</Loadable><Loadable state={runs} title={ct("История обновлений")}>{(value) => <RunHistory runs={value.data} compact />}</Loadable></div>
+    <Loadable state={traffic} title="WowArcana">{(stats) => <Panel title="wowarcana.com · Plausible" kicker={ct("Последние 24 часа")+" · "+new Date(stats.checked*1000).toLocaleTimeString()} icon={BarChart3}><div className="grid grid-cols-3 gap-px"><Metric label={ct("Посетители")} value={stats.visitors}/><Metric label={ct("Просмотры")} value={stats.pageviews}/><Metric label={ct("События")} value={stats.events}/></div></Panel>}</Loadable>
     <Loadable state={tierlist} title="Tierlist WoWHead">{() => <TierlistTable entries={entries} query={query} setQuery={setQuery} activity={activity} setActivity={setActivity} role={role} setRole={setRole} limit={12} />}</Loadable>
     <EndpointList />
   </div>;
