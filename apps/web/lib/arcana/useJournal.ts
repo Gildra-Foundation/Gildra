@@ -76,17 +76,17 @@ function createJournal(owner:string,edition:Edition) {
   }
   return {get:()=>state,subscribe,save,load};
 }
-const stores = new Map<Edition, ReturnType<typeof createJournal>>();
-let lastOwner = "";
+const stores = new Map<Edition, {owner:string;store:ReturnType<typeof createJournal>}>();
 export function useJournal(edition:Edition, enabled=true) {
   const {status} = useArcana();
   const owner = enabled && (status==="ready"||status==="saving") ? currentOwner() : "";
   const store = useMemo(()=>{
     if (!owner) return createJournal("",edition);
-    if (lastOwner!==owner) {stores.clear();lastOwner=owner;}
-    const current = stores.get(edition) ?? createJournal(owner,edition);
-    stores.set(edition,current);
-    return current;
+    const existing = stores.get(edition);
+    if (existing?.owner===owner) return existing.store;
+    const store = createJournal(owner,edition);
+    stores.set(edition,{owner,store});
+    return store;
   },[edition,owner]);
   const state = useSyncExternalStore(store.subscribe,store.get,()=>initial);
   return {...state,save:store.save,reload:store.load};

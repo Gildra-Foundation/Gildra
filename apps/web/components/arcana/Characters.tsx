@@ -21,8 +21,6 @@ export function useRoster(edition:Edition,ru:boolean) {
   useEffect(()=>{
     if (forever) return;
     const controller = new AbortController();
-    setWarning(false);
-    setRoster(undefined);
     fetch("/api/wow/characters/roster?regions=eu,us,kr,tw&locale="+(ru?"ru":"en"),{cache:"no-store",signal:controller.signal})
       .then(async r=>{
         if (!r.ok) throw Error();
@@ -37,7 +35,7 @@ export function useRoster(edition:Edition,ru:boolean) {
       }).catch(()=>{ if (!controller.signal.aborted) {setWarning(true);setRoster([]);} });
     return ()=>controller.abort();
   },[forever,ru,attempt]);
-  return {heroes:forever?account.imports:roster,warning,retry:()=>retry(n=>n+1)};
+  return {heroes:forever?account.imports:roster,warning,retry:()=>{setWarning(false);setRoster(undefined);retry(n=>n+1);}};
 }
 
 export function Characters({edition,ru}:{edition:Edition;ru:boolean}) {
