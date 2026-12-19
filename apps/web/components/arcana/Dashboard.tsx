@@ -6,11 +6,12 @@ import { MaterialPlaque } from "@/components/wow/shared/material/MaterialPlaque"
 import { accountPath, type Edition } from "@/lib/arcana/model";
 import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
 import { Characters } from "./Characters";
+import { RetailGear, ForeverGear, useSnapshot } from "./Gear";
 import styles from "./dashboard.module.css";
 
 const sections = {
   overview:["Overview","Обзор"], characters:["Characters","Персонажи"],
-  favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
+  gear:["Gear","Экипировка"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
 };
 export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition}) {
   const { account, status, error } = useArcana();
@@ -29,6 +30,7 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
     window.addEventListener("hashchange",read);
     return ()=>window.removeEventListener("hashchange",read);
   },[]);
+  const snapshot = useSnapshot(edition==="retail"?hero:undefined,ru);
   const ready = status === "ready" || status === "saving";
   const links = account.favorites.filter(item=>item.hero===hero?.id);
   return <main className={styles.wrap}>
@@ -55,6 +57,12 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
       </div>}
       {ready && <>
         <h2>{sections[tab as keyof typeof sections][ru?1:0]}</h2>
+        {hero && edition==="retail" && (tab==="overview" || tab==="gear") && <p role="status">{snapshot
+          ? [snapshot.specialization.specName,snapshot.character.itemLevel && t("Item level ","Уровень предметов ")+snapshot.character.itemLevel,
+            snapshot.character.mythicRating && "Mythic+ "+snapshot.character.mythicRating].filter(Boolean).join(" · ")
+          : snapshot===null?t("Battle.net profile unavailable.","Профиль Battle.net недоступен."):t("Loading profile…","Загружаем профиль…")}</p>}
+        {tab==="gear" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
+          :edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear hero={hero} ru={ru}/>)}
         {tab==="overview" && <>
           {!hero && <p>{t("Choose a main character to get started.","Сначала выберите основного персонажа.")}</p>}
           <div className={styles.grid}>{Object.entries(sections).slice(1).map(([key,title])=>
