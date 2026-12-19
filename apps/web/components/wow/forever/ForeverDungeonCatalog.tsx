@@ -16,6 +16,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
 import { historyOf, duration, bestTime } from "../shared/dungeons/dungeonHistory";
 import css from "./catalog.module.css";
+import { useCatalogSearch } from "../shared/dungeons/useCatalogSearch";
 import { useGuideQuery, updateGuide } from "./guideQuery";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverFilters, ForeverLevel, ForeverSelect, ForeverSearch } from "./shared/ForeverFilters";
@@ -42,15 +43,14 @@ export function ForeverDungeonCatalog(props: CatalogProps) {
   return <CatalogResults {...props} filtersKey={params.toString()} query={query} />;
 }
 
-// The URL and the field reflect the latest edit immediately. Only the list
-// follows the deferred query, so another keystroke can interrupt filtering.
+// Keep the URL and the visible results on the same committed query.
 function DungeonSearch({ lang, resetLimit }: { lang: Lang; resetLimit: () => void }) {
   const value = useGuideQuery().get("q") ?? "";
-  return <ForeverSearch id="dungeon-search" label={instanceCopy[lang].search} placeholder={finderCopy[lang].hint}
-    value={value} onChange={event => {
-      resetLimit();
-      updateGuide({ q: event.target.value });
-    }} />;
+  const search = useCatalogSearch(q => {
+    resetLimit();
+    updateGuide({ q });
+  }, value);
+  return <ForeverSearch id="dungeon-search" label={instanceCopy[lang].search} placeholder={finderCopy[lang].hint} {...search} />;
 }
 
 function catalogFilters(filtersKey: string) {
