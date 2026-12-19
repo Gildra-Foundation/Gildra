@@ -12,11 +12,6 @@
   margin: 0;
   border: none;
 }
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
-  gap: 1.6rem;
-}
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -100,11 +95,6 @@
 .prose pre {
   overflow: auto;
 }
-@media (max-width: 800px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 .stack[hidden] {
   display: none;
 }
@@ -143,9 +133,6 @@
   overflow: auto;
   white-space: pre-wrap;
 }
-.split {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .view {
   min-width: 0;
   line-height: 1.55;
@@ -158,38 +145,6 @@
 .prose blockquote {
   border-inline-start: 3px solid var(--atlas-accent);
   padding-inline-start: 1rem;
-}
-.saveBar {
-  position: sticky;
-  bottom: 0;
-  background: var(--atlas-surface);
-  padding: 0.75rem;
-  border-top: 1px solid var(--atlas-line);
-  z-index: 2;
-}
-.saveBar span,
-.editor .row > span {
-  font-size: 0.92rem;
-  color: var(--atlas-text-muted);
-}
-@media (max-width: 850px) {
-  .split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .saveBar {
-    position: static;
-  }
-  .editor .splitToggle[aria-pressed="false"] {
-    display: none;
-  }
-}
-@media (min-width: 851px) {
-  .saveBar {
-    padding-inline-start: 4.5rem;
-  }
-  .editor :is(input, textarea, select, summary) {
-    scroll-margin-bottom: 7rem;
-  }
 }
 .prose :is(h2, h3)[id] {
   scroll-margin-top: 9rem;
