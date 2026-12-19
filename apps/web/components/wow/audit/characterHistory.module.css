@@ -140,3 +140,10 @@
   .kind, .stale { border-color: CanvasText; }
   .delta[data-sign] { color: CanvasText; }
 }
+
+.history .state, .day ol {
+  padding: clamp(1rem, 2vw, 2rem); border: 1px solid var(--atlas-glass-edge);
+  border-radius: 1.2rem; background: var(--atlas-glass-fill); box-shadow: var(--atlas-glass-inset);
+}
+.history .day h3 { color: var(--atlas-accent-2); border: none; }
+.history .day { gap: .75rem; }
