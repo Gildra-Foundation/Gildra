@@ -101,7 +101,13 @@ export async function Page({
     { label: title },
   ];
   return (
-    <AtlasFrame lang={lang} scene="archive" still>
+    <AtlasFrame
+      lang={lang}
+      scene="archive"
+      still={editor}
+      className={s.archive}
+      artLayer={<span className={s.light} data-still={editor} />}
+    >
       <AtlasHero
         title={title}
         breadcrumbs={crumbs}
@@ -110,10 +116,11 @@ export async function Page({
           editorAllowed && !editor ? (
             <AtlasLinkButton
               variant="primary"
+              className={s.editAction}
               prefetch={false}
               href={root + "/editor" + (a ? "?post=" + a.slug : "")}
             >
-              {a ? t.edit : t.editor}
+              <span className={s.editLabel}>{a ? t.edit : t.editor}</span>
             </AtlasLinkButton>
           ) : undefined
         }

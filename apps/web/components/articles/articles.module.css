@@ -67,8 +67,8 @@
 .snippet strong {
   font-size: 1.2rem;
 }
-.reader {
-  max-width: 54rem;
+.archive .reader {
+  max-width: 75rem;
   width: 100%;
   box-sizing: border-box;
   margin-inline: auto;
@@ -268,4 +268,122 @@
 .related a {
   color: var(--atlas-accent);
   text-decoration: underline;
+}
+
+.reader .prose > :is(p, ul, ol, blockquote) {
+  max-width: 82ch;
+}
+.reader .prose > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.3;
+  object-fit: cover;
+}
+.archive .reader {
+  background-color: color-mix(
+    in srgb,
+    var(--atlas-surface-raised) 95%,
+    transparent
+  );
+  box-shadow: var(--atlas-shadow-card);
+}
+.archive .editAction:is(:link, :visited, :hover, :active, :focus-visible),
+.archive .editAction .editLabel {
+  color: var(--atlas-accent-ink);
+  text-shadow: none;
+}
+.archive .editAction .editLabel {
+  position: relative;
+  z-index: 1;
+}
+.archive .editAction:hover {
+  background: var(--atlas-accent-strong);
+}
+.archive .editAction:focus-visible {
+  outline: 2px solid var(--atlas-text-strong);
+  outline-offset: 4px;
+}
+
+/* Target only the Atlas atmosphere containing this route's art layer. */
+.archive > [aria-hidden="true"]:has(.light) {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  mask-image: none;
+}
+.archive > [aria-hidden="true"] > div:has(.light)::after {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--atlas-bg) 85%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--atlas-bg) 28%, transparent),
+      color-mix(in srgb, var(--atlas-bg) 56%, transparent)
+    );
+}
+.light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 87% 35%,
+    var(--atlas-accent-glow),
+    transparent 35%
+  );
+}
+.light::before,
+.light::after {
+  content: "";
+  position: absolute;
+  width: 20%;
+  height: 110%;
+  background:
+    radial-gradient(
+      circle at 23% 22%,
+      var(--atlas-accent-strong),
+      transparent 2px
+    ),
+    radial-gradient(circle at 73% 65%, var(--atlas-ember), transparent 2px),
+    radial-gradient(
+      circle at 32% 86%,
+      var(--atlas-ember-halo),
+      transparent 6px
+    ),
+    radial-gradient(circle at 32% 86%, var(--atlas-ember), transparent 2px);
+  background-size: 15rem 23rem;
+}
+.light::after {
+  right: 0;
+  background-position: 3rem 6rem;
+}
+@keyframes rise {
+  from {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: translateY(-9%);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+  :global(html:not([data-motion="reduced"], [data-ui-motion="reduce"]))
+    .light:not([data-still="true"])::before,
+  :global(html:not([data-motion="reduced"], [data-ui-motion="reduce"]))
+    .light:not([data-still="true"])::after {
+    animation: rise 12s ease-in-out infinite alternate;
+  }
+  .archive .light::after {
+    animation-delay: -7s;
+  }
+}
+@media (max-width: 800px) {
+  .reader .prose > img {
+    aspect-ratio: 16/9;
+  }
+  .archive > [aria-hidden="true"] > div:has(.light)::after {
+    background: color-mix(in srgb, var(--atlas-bg) 60%, transparent);
+  }
 }
