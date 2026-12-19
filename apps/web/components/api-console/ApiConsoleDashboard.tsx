@@ -16,7 +16,7 @@ import { useConsoleRequest } from "./client";
 import { CONSOLE_ENDPOINTS, EDITION_BASES } from "./endpoints";
 import type {
   AnalyticsOverview, AnalyticsOverviewResponse, CatalogHealthResponse,
-  DatasetDetailResponse, DatasetRun, PanelUser, SystemReport, TierlistEntry,
+  DatasetDetailResponse, DatasetListItem, DatasetRun, PanelUser, SystemReport, TierlistEntry,
 } from "./types";
 import { BrandMark, Loadable, StatusRail, Metric, Panel } from "./dashboard/primitives";
 import { DatasetsView, TierlistTable, RunHistory } from "./dashboard/datasets";
@@ -97,6 +97,8 @@ function OverviewView({ refreshKey }: { refreshKey: number }) {
   const ct = useConsoleText();
   const system = useConsoleRequest<SystemReport>("/v1/admin/system", { refreshKey, fallback: ct("Не удалось проверить состояние систем") });
   const health = useConsoleRequest<CatalogHealthResponse>("/v1/admin/catalog-health", { refreshKey, fallback: ct("Не удалось загрузить состояние каталога") });
+  const sources = useConsoleRequest<{ data: DatasetListItem[] }>("/v1/admin/datasets", { refreshKey, fallback: ct("Не удалось загрузить список датасетов") });
+  const stale = sources.data?.data.filter(item => item.freshness !== "fresh" || item.lastErrorCode);
   const summary = useConsoleRequest<DatasetDetailResponse>("/v1/admin/datasets/tierlist-wowhead", { refreshKey, fallback: ct("Не удалось загрузить сводку датасета") });
   const runs = useConsoleRequest<{ data: DatasetRun[] }>("/v1/admin/datasets/tierlist-wowhead/runs", { refreshKey, fallback: ct("Не удалось загрузить историю обновлений") });
   const analytics = useConsoleRequest<AnalyticsOverviewResponse>("/v1/admin/analytics-overview?hours=24", { refreshKey, fallback: ct("Аналитика временно недоступна") });
@@ -106,7 +108,8 @@ function OverviewView({ refreshKey }: { refreshKey: number }) {
   const tierlist = useConsoleRequest<{ data: TierlistEntry[] }>(`/v1/admin/tierlist-wowhead?activity=${activity}&role=${role}`, { refreshKey, fallback: ct("Не удалось загрузить тир-лист") });
   const entries = useMemo(() => (tierlist.data?.data ?? []).filter((entry) => `${entry.specName} ${entry.className}`.toLowerCase().includes(query.toLowerCase())), [tierlist.data, query]);
   return <div className="flex flex-col gap-5">
-    <StatusRail systems={system.data?.systems ?? null} dataset={summary.data?.dataset ?? null} error={ct(system.error || summary.error)} onRetry={() => { system.reload(); summary.reload(); }} />
+    <StatusRail degraded={!!stale?.length || !!health.error || !!sources.error || health.data?.catalog.pipelineStatus === "failed" || health.data?.catalog.publicationReady === false || !health.data?.catalogReadiness?.productionReady} systems={sources.loading || health.loading ? null : system.data?.systems ?? null} dataset={summary.data?.dataset ?? null} error={ct(system.error || summary.error)} onRetry={() => { system.reload(); summary.reload(); sources.reload(); health.reload(); }} />
+    {sources.error ? <p role="alert">{sources.error}</p> : stale?.length ? <Link className="text-sm text-amber-300" href="/api-console/datasets">{ct("Требуют проверки")} ({stale.length}/{sources.data?.data.length}) · {stale.map(item => item.name).join(", ")}</Link> : null}
     <Loadable state={health} title={ct("Полнота каталога")}>{(value) => <CatalogHealthPanel catalog={value.catalog} readiness={value.catalogReadiness} />}</Loadable>
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,.55fr)]"><Loadable state={analytics} title={ct("Активность API")}>{(value) => <ActivityChart analytics={value.analytics} />}</Loadable><Loadable state={runs} title={ct("История обновлений")}>{(value) => <RunHistory runs={value.data} compact />}</Loadable></div>
     <Loadable state={tierlist} title="Tierlist WoWHead">{() => <TierlistTable entries={entries} query={query} setQuery={setQuery} activity={activity} setActivity={setActivity} role={role} setRole={setRole} limit={12} />}</Loadable>
