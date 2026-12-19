@@ -39,17 +39,6 @@ export type NavigationRealm = {
 
 export const navigationRealms: readonly NavigationRealm[] = [
   {
-    id: "heroes",
-    label: { en: "Characters", ru: "Персонажи" },
-    hub: "/account/retail#characters",
-    also: ["/wow/shared", "/wow/characters", "/account/retail"],
-    groups: [{
-      links: [
-        { href: "/account/retail#characters", icon: "characters", label: { en: "My characters", ru: "Мои персонажи" }, note: { en: "Gear and talents", ru: "Экипировка и таланты" } },
-      ],
-    }],
-  },
-  {
     // Classes, specs and everything per spec (talent trees, rotation) are one
     // area: a talent page lights «Classes», not the reader's own characters.
     id: "classes",
