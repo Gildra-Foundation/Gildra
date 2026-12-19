@@ -136,17 +136,7 @@
 .settings select {
   max-width: 100%;
 }
-.studio .panel textarea.body {
-  padding: 1.15rem;
-  font-size: 1.06rem;
-  line-height: 1.75;
-  min-height: 21rem;
-  height: clamp(26rem, 58vh, 48rem);
-  width: 100%;
-}
-.studio .panel textarea.body[hidden] {
-  display: none;
-}
+
 .modes {
   border-top: 1px solid var(--atlas-line);
   padding-top: 1.25rem;
@@ -181,9 +171,7 @@
 .format button:hover {
   color: var(--atlas-accent-strong);
 }
-.tools + .body {
-  margin-top: -0.6rem;
-}
+
 .studio .tools select {
   max-width: 100%;
 }
@@ -207,9 +195,7 @@
 .columns[data-mode="focus"] {
   grid-template-columns: minmax(0, 1fr);
 }
-.columns[data-mode="focus"] .body {
-  height: 70vh;
-}
+
 @media (min-width: 951px) {
   .columns[data-mode="split"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -300,13 +286,6 @@
   .section h2 {
     font-size: 1.4rem;
   }
-  .tools + .body {
-    margin-top: 0;
-  }
-  .studio .panel textarea.body {
-    padding: 0.85rem;
-    font-size: 1rem;
-  }
 }
 .studio .settings [name="slug"]:read-only {
   color: var(--atlas-text-muted);
@@ -327,4 +306,10 @@
     background: var(--atlas-surface-sunken);
     border-radius: var(--atlas-radius-control);
   }
+}
+
+.writing {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
 }
