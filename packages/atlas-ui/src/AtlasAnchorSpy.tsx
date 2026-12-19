@@ -2,6 +2,29 @@
 
 import { useEffect, useRef } from "react";
 import { lessMotion } from "./motionPreference";
+import styles from "./AtlasAnchorNav.module.css";
+
+// Mark the outermost scope once per strip instead of asking the style engine
+// to search the entire page for a strip on every DOM change.
+const strips = new WeakMap<Element, number>();
+function trackStrip(nav: Element) {
+  let scope: Element | null = null;
+  for (let parent = nav.parentElement; parent; parent = parent.parentElement) {
+    if (parent.matches("[data-atlas-scope], .gildra-atlas")) scope = parent;
+  }
+  if (!scope) return;
+  const host = scope;
+  strips.set(host, (strips.get(host) ?? 0) + 1);
+  host.classList.add(styles.withStrip);
+  return () => {
+    const count = (strips.get(host) ?? 1) - 1;
+    if (count) strips.set(host, count);
+    else {
+      strips.delete(host);
+      host.classList.remove(styles.withStrip);
+    }
+  };
+}
 
 /**
  * Marks the chapter the reader is in: the link of the last section whose top
@@ -14,6 +37,7 @@ export function AtlasAnchorSpy() {
   useEffect(() => {
     const nav = marker.current?.closest("nav");
     if (!nav) return;
+    const release = trackStrip(nav);
     const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
     const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
     let frame = 0;
@@ -47,6 +71,7 @@ export function AtlasAnchorSpy() {
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
+      release?.();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
