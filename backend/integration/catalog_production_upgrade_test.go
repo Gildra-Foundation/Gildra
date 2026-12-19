@@ -488,6 +488,23 @@ func assertUIMapReadModelBuildGuard(t *testing.T, ctx context.Context, database 
 	if _, err := database.ExecContext(ctx, `SELECT assert_catalog_ui_map_read_model($1,$2)`, productID, buildID); err != nil {
 		t.Fatalf("validate filtered ui_map read model: %v", err)
 	}
+	// A map without a usability exclusion can still be hidden in just one locale.
+	if _, err := database.ExecContext(ctx, `
+		DELETE FROM catalog_entity_usability WHERE product_id=$1 AND build_id=$2
+		AND entity_type='ui_map' AND external_id=424244`, productID, buildID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.ExecContext(ctx, `
+		INSERT INTO game_entity_localizations(version_id,locale,name)
+		VALUES($1,'en_US','Hidden Valley'),($1,'ru_RU','Hidden Valley [DNT]')`, excludedVersionID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.ExecContext(ctx, `SELECT refresh_catalog_library_datasets($1)`, productID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.ExecContext(ctx, `SELECT assert_catalog_ui_map_read_model($1,$2)`, productID, buildID); err != nil {
+		t.Fatalf("validate locale-specific map visibility: %v", err)
+	}
 	if _, err := database.ExecContext(ctx, `SELECT assert_catalog_ui_map_read_model($1,$2)`, productID, buildID+1); err == nil {
 		t.Fatal("ui_map read model guard accepted a non-active build")
 	}
