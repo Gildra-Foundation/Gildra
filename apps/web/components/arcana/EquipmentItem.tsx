@@ -1,4 +1,5 @@
 "use client";
+import { visualCopy } from "./visualCopy";
 import { useState } from "react";
 import { Shield } from "lucide-react";
 import { WarcraftTooltip } from "@/components/wow/audit/WarcraftTooltip";
@@ -22,18 +23,18 @@ export function EquipmentItem({ru,slot,name,level,icon,href,quality,details,attr
   const art = <span className={styles.art} style={{borderColor:color?.frame}}>
     <ResilientImage alt="" width={42} height={42} src={icon} fallback={<Shield aria-hidden size={22}/>}/>
   </span>;
-  if (!name) return <span className={styles.item}>{art}<small>{slot} · {ru?"Пусто":"Empty"}</small></span>;
+  if (!name) return <span className={styles.item}>{art}<small>{slot} · {visualCopy[ru?"ru":"en"].empty}</small></span>;
   const info = <div className={styles.tip}>
     <strong style={{color:color?.text}}>{name}</strong>
     <span>{[slot,details?.category,details?.binding].filter(Boolean).join(" · ")}</span>
-    {!!level && <b>{ru?"Уровень предмета":"Item level"} {level}</b>}
-    {!!required && <span>{ru?"Требуется уровень":"Requires level"} {required}</span>}
+    {!!level && <b>{visualCopy[ru?"ru":"en"].itemLevel} {level}</b>}
+    {!!required && <span>{visualCopy[ru?"ru":"en"].requiresLevel} {required}</span>}
     {details?.weapon && <span>{details.weapon.damage} · {details.weapon.dps} DPS</span>}
     {[details?.armor,details?.primary,details?.stamina].map((line,i)=>line && <span key={i}>{line}</span>)}
     {details?.secondaries?.map((stat,i)=><span key={i}>{stat.value} {stat.label}</span>)}
     {details?.enchant?.active && <span>{details.enchant.name}</span>}
     {attributes?.map((stat,i)=><span key={i}>{stat.value} {ru ? stat.name.ru || stat.name.en : stat.name.en}</span>)}
-    {href && pinned && <a href={href}>{ru?"Открыть предмет":"Open item"} →</a>}
+    {href && pinned && <a href={href}>{visualCopy[ru?"ru":"en"].openItem} →</a>}
   </div>;
   return <WarcraftTooltip atlasScope block locale={ru?"ru":"en"} pinned={pinned} onPinnedClose={()=>pin(false)} content={info}>
     {tipId=><button type="button" className={styles.item} aria-haspopup="dialog" aria-expanded={pinned}

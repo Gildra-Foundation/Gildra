@@ -1,4 +1,5 @@
 "use client";
+import { visualCopy } from "./visualCopy";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { UserRound } from "lucide-react";
 import { classIcon } from "@/lib/games/wow/assets";
@@ -20,7 +21,7 @@ export function HeroPortrait({hero,ru,size=48}:{hero:Hero;ru:boolean;size?:numbe
   const src = info && classIcon(info.icon);
   const color = info && classColors[info.slug];
   const name = cls?.name[ru?"ru":"en"] ?? hero.className;
-  const level = hero.level ? (ru?"Уровень ":"Level ") + hero.level : "";
+  const level = hero.level ? (visualCopy[ru?"ru":"en"].level) + hero.level : "";
   const details = [name,level,hero.realm].filter(Boolean).join(" · ");
   return <AtlasTooltip focusable content={<span className={styles.heroTip}>
     <strong>{hero.name}</strong><span>{details}</span>
