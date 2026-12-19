@@ -48,9 +48,25 @@ async function check(browser,edition) {
     assert.equal(r.request().postDataJSON().inventory,true);
     return r.fulfill({json:{snapshot:retailFixture()}});
   });
+  const modelRequests = [];
+  if (classic) {
+    await page.addInitScript(()=>localStorage.setItem("arcana-view-forever","2D"));
+    page.on("request",r=>{if(r.url().includes("/api/wow-model/")) modelRequests.push(r.url());});
+  }
   await page.goto(base+(classic?"":"/ru")+"/account/"+edition+"#gear",{waitUntil:"domcontentloaded",timeout:90000});
   await page.getByText(/^(Decline|Отклонить)$/).first().click({timeout:5000}).catch(()=>{});
   const stage = page.locator("[data-model-state]").first();
+  if (classic) {
+    const badge = page.locator('img[alt="Arden"][src$="/characters/3.webp"]');
+    await badge.waitFor();
+    await badge.evaluate(img=>img.decode());
+    await badge.evaluate(img=>img.scrollIntoView({block:"center"}));
+    await page.getByRole("button",{name:"Ranged weapon"}).waitFor();
+    assert.equal(await stage.count(),0);
+    assert.deepEqual(modelRequests,[]);
+    if(process.env.ARCANA_SHOTS) await page.screenshot({path:join(process.env.ARCANA_SHOTS,"forever-cold.jpg")});
+    await page.getByRole("button",{name:"3D",exact:true}).click();
+  }
   await stage.scrollIntoViewIfNeeded({timeout:45000});
   await stage.evaluate(e=>e.scrollIntoView({block:"center"}));
   const ready = ()=>page.locator("[data-model-state=ready] canvas").first().waitFor({timeout:120000});
@@ -75,6 +91,7 @@ async function check(browser,edition) {
     await page.getByRole("button",{name:"Ranged weapon"}).click();
     await ready();
     assert.ok(assets.has(prefix+"item/31338.json"));
+    await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem("arcana-view-forever-still"))?.identity.includes("31338"));
   }
   await page.getByRole("button",{name:"2D",exact:true}).click();
   const still=page.locator('img[alt="Arden"][src^="data:image/"]');
