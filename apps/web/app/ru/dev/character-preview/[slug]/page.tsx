@@ -30,5 +30,5 @@ export default async function CharacterPreviewPage({ params }: { params: Promise
     getMidnightTalentData(snapshot.specialization.slug, snapshot.activeHeroTalentTreeId, "ru").catch(() => null),
     getCharacterRotationPreset(snapshot.specialization.slug, "ru").catch(() => null),
   ]);
-  return <CharacterProfileFrame locale="ru"><CharacterAuditPage upgradesEnabled={runtimeFlags().characterUpgrades} initialSnapshot={snapshot} initialFingerprint={characterProfileFingerprint(snapshot)} localePrefix={"/ru"} dataMode="battle-net" talentData={talentData} rotationPreset={rotationPreset} /></CharacterProfileFrame>;
+  return <CharacterProfileFrame arcana locale="ru"><CharacterAuditPage upgradesEnabled={runtimeFlags().characterUpgrades} initialSnapshot={snapshot} initialFingerprint={characterProfileFingerprint(snapshot)} localePrefix={"/ru"} dataMode="battle-net" talentData={talentData} rotationPreset={rotationPreset} /></CharacterProfileFrame>;
 }
