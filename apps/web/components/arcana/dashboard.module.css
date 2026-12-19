@@ -1,28 +1,107 @@
-.wrap { width: min(1120px, 100%); margin: 0 auto; padding: clamp(2rem,6vw,6rem) 0 5rem; color: var(--atlas-text-strong); overflow-wrap: anywhere; }
-.wrap h1, .wrap h2, .wrap h3 { font-family: var(--atlas-font-display); line-height: 1.15; margin: 0; }
-.wrap h1 { font-size: clamp(2.4rem,6vw,5rem); margin-block: 1rem; text-shadow: 0 2px 12px var(--atlas-bg); }
-.wrap h2 { font-size: var(--atlas-text-h2); margin-bottom: 1.3rem; }
-.wrap h3 { font-size: var(--atlas-text-h3); }
-.wrap p { line-height: 1.55; margin: .6rem 0 1rem; color: var(--atlas-text-muted); }
-.wrap a { color: var(--atlas-accent-2); }
-.row, .nav, .identity { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.identity { margin-block: 1.5rem; gap: 1.25rem; }
-.nav { margin: 2rem 0 1rem; gap: .35rem; }
-.nav a, .versions a { padding: .8rem 1rem; border-radius: var(--atlas-radius-control); text-decoration: none; font-weight: 600; color: var(--atlas-text-strong); background: var(--atlas-surface); }
-.nav [aria-current], .versions [aria-current], .nav a:hover, .versions a:hover { background: var(--atlas-surface-raised); color: var(--atlas-accent-2); box-shadow: inset 0 -2px currentColor; }
-.panel { padding: clamp(1.25rem,4vw,3rem); min-height: 13rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .9rem; margin-block: 1rem; }
-.entry { display: grid; align-content: start; gap: .65rem; padding: 1.1rem; background: var(--atlas-surface); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); min-width: 0; text-decoration: none; }
-.entry:is(a):hover, .entry[data-active] { border-color: var(--atlas-accent-2); }
-.entry small { color: var(--atlas-text-muted); font: inherit; }
-.entry input, .wrap input { max-width: 100%; }
-.wrap form { display: grid; gap: 1rem; max-width: 32rem; margin-top: 1rem; }
-@media(max-width:600px) {
-  .nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .nav a { padding: .8rem .5rem; text-align: center; }
+.wrap {
+  width: min(1180px,100%); margin: 0 auto; padding: clamp(1.5rem,4vw,4rem) 0 5rem;
+  color: var(--atlas-text-strong); overflow-wrap: anywhere;
 }
-.entry textarea { background: var(--atlas-surface-raised); color: var(--atlas-text-strong); min-width: 0; width: 100%; padding: .5rem; border: 1px solid var(--atlas-line); }
+.wrap :is(h1,h2,h3) { margin: 0; line-height: 1.14; text-wrap: balance; }
+.wrap :is(h1,h2) { font-family: var(--atlas-font-title); font-weight: 400; font-synthesis: none; letter-spacing: 0; text-shadow: var(--atlas-text-shadow-hero); }
+.wrap h1 { margin-top: 1.1rem; font-size: clamp(2.9rem,6vw,5rem); }
+.wrap h2 { font-size: var(--atlas-text-h2); margin-bottom: 1.25rem; }
+.wrap h3 { font-family: var(--atlas-font-display); font-size: var(--atlas-text-h3); }
+.wrap p { line-height: 1.55; margin: .6rem 0 1rem; color: var(--atlas-text-muted); }
+.wrap a { color: var(--atlas-accent-2); text-underline-offset: .2em; }
+.row, .identity { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.row + .row { margin-top:.75rem; }
+.identity { margin-block: 1.4rem; gap:1rem; text-shadow:var(--atlas-text-shadow-art); }
+.identity a { padding:.65rem .9rem; border:1px solid var(--atlas-line); background:var(--atlas-glass-fill); border-radius:var(--atlas-radius-control); text-decoration:none; }
+.identity a:hover { border-color:currentColor; }
+.nav, .versions {
+  display:flex; gap:.2rem; background:var(--atlas-glass-fill); padding:.3rem;
+  border:1px solid var(--atlas-line); box-shadow:var(--atlas-shadow-panel); border-radius:var(--atlas-radius-control);
+}
+.nav { flex-wrap:wrap; margin-block:1.75rem 1rem; }
+.versions { width:fit-content; }
+.nav a, .versions a {
+  display:flex; gap:.5rem; align-items:center; justify-content:center;
+  text-decoration:none; color:var(--atlas-text); font-size:var(--atlas-text-small);
+  min-height:44px; font-weight:600; padding:.5rem .75rem; border:1px solid transparent;
+  border-radius:calc(var(--atlas-radius-control) - 3px);
+}
+.nav a { flex:1 0 auto; }
+.versions a { padding-inline:1.25rem; }
+.nav svg { flex:none; color:var(--atlas-accent); }
+.wrap :is(.nav,.versions) a:is(:hover,:focus-visible) { background:var(--atlas-surface-raised); color:var(--atlas-text-strong); }
+.wrap :is(.nav,.versions) a[aria-current] {
+  background:linear-gradient(to top,var(--atlas-accent-glow),transparent),var(--atlas-surface-selected);
+  border-color:var(--atlas-glass-edge); color:var(--atlas-text-strong); box-shadow:var(--atlas-glass-inset),inset 0 -2px var(--atlas-accent-2);
+}
+.nav [aria-current] svg { color:var(--atlas-accent-2); }
+.wrap .panel { padding:clamp(1.4rem,3.5vw,3rem); min-height:13rem; }
+.panel::after { content:""; position:absolute; inset:-8px 0 auto; height:18px; background:var(--arcana-flourish) center / auto 18px no-repeat; pointer-events:none; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; margin-block:1rem; }
+.entry {
+  display:grid; align-content:start; gap:.7rem; padding:1.15rem; min-width:0;
+  background:var(--atlas-glass-sheen),var(--atlas-glass-fill); border:1px solid var(--atlas-line);
+  border-radius:var(--atlas-radius-control); box-shadow:var(--atlas-glass-inset); text-decoration:none;
+}
+.entry[data-active] { border-color:var(--atlas-accent-2); }
+.entry small { color:var(--atlas-text-muted); font:inherit; }
+.wrap a.entry {
+  position:relative; isolation:isolate; overflow:hidden; min-height:10rem;
+  align-content:end; text-shadow:var(--atlas-text-shadow-art); color:var(--atlas-text-strong);
+}
+a.entry::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(transparent,var(--atlas-bg)),var(--art) center / cover;
+}
+a.entry[href*="upgrades"], a.entry[href*="auction"] { --art:url("/assets/wow/loading/forever-crafthall-20261111-768.webp"); }
+a.entry[href*="talent"] { --art:url("/assets/wow/loading/talents-hall-20261106-768.webp"); }
+a.entry[href*="dungeons"], a.entry[href*="mythic-plus"] { --art:url("/assets/wow/loading/dungeon.webp"); }
+a.entry small { color:var(--atlas-accent-2); }
+a.entry:is(:hover,:focus-visible) { border-color:var(--atlas-accent-2); box-shadow:var(--atlas-shadow-lift); }
+.wrap input { max-width:100%; min-width:0; }
+.wrap form { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; max-width:32rem; margin-top:1rem; }
+.entry textarea { background:var(--atlas-surface-raised); color:var(--atlas-text-strong); min-width:0; width:100%; padding:.5rem; border:1px solid var(--atlas-line); }
+.wrap progress { width:100%; height:.6rem; accent-color:var(--atlas-accent); }
+.wrap :is(a,button,input,textarea):focus-visible { outline:2px solid var(--atlas-accent-strong); outline-offset:3px; }
 
+/* Use the current section's nine-slice artwork for principal actions. */
+.wrap .panel :global(.ui-button[data-variant="primary"]) {
+  position:relative; isolation:isolate; min-height:68px; min-width:min(100%,220px);
+  padding:var(--mythic-button-pad-top) var(--mythic-button-inset) var(--mythic-button-pad-bottom);
+  border:0; background:transparent; color:var(--atlas-text-strong); text-shadow:var(--atlas-text-shadow-art);
+}
+.wrap .panel :global(.ui-button[data-variant="primary"])::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  border:solid transparent; border-width:var(--mythic-button-width);
+  border-image:var(--mythic-button-image) var(--mythic-button-slice) fill;
+}
+.wrap .panel :global(.ui-button[data-variant="secondary"]) {
+  border:1px solid var(--material-line); color:var(--material-light); box-shadow:var(--atlas-glass-inset);
+  background:linear-gradient(var(--atlas-accent-glow),transparent),var(--atlas-surface);
+}
+.wrap .panel :global(.ui-button):enabled:hover { filter:brightness(1.18); border-color:var(--atlas-accent); }
+.wrap .panel :global(.ui-button):enabled:active { transform:translateY(1px); }
+@keyframes rise { from { opacity:0; transform:translateY(8px); } }
+@media (prefers-reduced-motion:no-preference) {
+  :global(html:not([data-motion="reduced"])) .wrap :is(h1,.panel,.entry) { animation:rise var(--atlas-duration-enter) var(--atlas-ease) backwards; }
+  :global(html:not([data-motion="reduced"])) .wrap .entry { animation-duration:.32s; }
+  :global(html:not([data-motion="reduced"])) .wrap :is(a,.portrait,button), :global(html:not([data-motion="reduced"])) .wrap a.entry::before {
+    transition:background-color var(--atlas-duration),border-color var(--atlas-duration),filter var(--atlas-duration),transform .35s var(--atlas-ease);
+  }
+  :global(html:not([data-motion="reduced"])) .wrap a.entry:is(:hover,:focus-visible)::before { transform:scale(1.055); }
+  :global(html:not([data-motion="reduced"])) .portrait:is(:hover,:focus-visible) { transform:scale(1.08); }
+}
+@media (max-width:920px) {
+  .nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .nav a { flex-direction:column; padding:.55rem .1rem; text-align:center; gap:.3rem; font-size:.8125rem; }
+}
+@media (max-width:560px) {
+  .identity { gap:.7rem; }
+  .identity h3 { width:calc(100% - 5rem); }
+  .wrap .panel { padding-inline:1.2rem; }
+  .wrap .entry { padding:.85rem; }
+  .nav { margin-top:1.25rem; }
+}
 .portrait {
   flex: none;
   align-items: center;
