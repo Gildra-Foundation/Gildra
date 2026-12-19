@@ -77,6 +77,10 @@ try {
       localStorage.setItem("gildra-home-music", JSON.stringify({ confirmed: true, enabled: false, volume: 0 }));
     });
     const page = await context.newPage(), errors = [];
+    let rosterRequests = 0;
+    page.on("request", request => {
+      if (new URL(request.url()).pathname === "/api/wow/characters/roster") rosterRequests++;
+    });
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     await page.goto(`${base}${shot.locale === "ru" ? "/ru" : ""}/wow/characters`, { waitUntil: "load" });
@@ -95,6 +99,8 @@ try {
         main: document.querySelector("main")?.innerText.replace(/\s+\n/g, "\n").slice(0, 1600),
       };
     });
+    assert.equal(rosterRequests, shot.realms ? 1 : 0, shot.name + " unexpected account request count");
+    if (shot.realms && !shot.loading) assert.equal(metrics.cards, people.length, shot.name);
     await page.screenshot({ path: path.join(output, `${shot.name}.png`), fullPage: true });
     if (shot.realms && !shot.loading) {
       const card = page.locator("[data-character-card]").nth(1);

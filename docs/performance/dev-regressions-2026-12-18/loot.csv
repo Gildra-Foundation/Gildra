@@ -1,0 +1,15 @@
+port,i,path,width,auth,art,lcp,ttfb,fcp,load,tbt,bytes,js,css,requests,count,roster
+0,0,/wow/forever/dungeons/scholomance,1440,False,113.5,684,17.4,684,861.2,242,1295149,421678,97051,95,0,0
+1,0,/wow/forever/dungeons/scholomance,1440,False,113.2,540,16.6,540,949.6,198,1265372,418367,96145,85,0,0
+1,1,/wow/forever/dungeons/scholomance,1440,False,104,388,11.8,388,606.4,231,1265372,418367,96145,85,0,0
+0,1,/wow/forever/dungeons/scholomance,1440,False,98.2,496,11.8,496,782.5,156,1295149,421678,97051,95,0,0
+0,2,/wow/forever/dungeons/scholomance,1440,False,84.7,576,12.4,576,775.6,184,1295149,421678,97051,95,0,0
+1,2,/wow/forever/dungeons/scholomance,1440,False,97.7,404,12.1,404,635.3,472,1265372,418367,96145,85,0,0
+1,3,/wow/forever/dungeons/scholomance,1440,False,135.1,588,15.7,588,821.4,469,1265372,418367,96145,85,0,0
+0,3,/wow/forever/dungeons/scholomance,1440,False,105.8,408,11.8,408,606.3,173,1295149,421678,97051,95,0,0
+0,4,/wow/forever/dungeons/scholomance,1440,False,93.3,480,16.4,480,763.1,230,1295149,421678,97051,95,0,0
+1,4,/wow/forever/dungeons/scholomance,1440,False,108.8,416,12.1,416,602.3,464,1265372,418367,96145,85,0,0
+1,5,/wow/forever/dungeons/scholomance,1440,False,97.9,460,12.5,460,716.8,300,1265372,418367,96145,85,0,0
+0,5,/wow/forever/dungeons/scholomance,1440,False,97.7,640,12.1,640,858.1,149,1295149,421678,97051,95,0,0
+0,6,/wow/forever/dungeons/scholomance,1440,False,100.7,492,17.6,492,740.7,146,1295149,421678,97051,95,0,0
+1,6,/wow/forever/dungeons/scholomance,1440,False,91.5,584,13,584,815.4,502,1265372,418367,96145,85,0,0

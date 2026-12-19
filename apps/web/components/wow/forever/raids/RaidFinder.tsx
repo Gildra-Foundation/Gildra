@@ -6,7 +6,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverSearch } from "../shared/ForeverFilters";
 import { ForeverIcon } from "../shared/ForeverPanel";
-import { matchesRaidSearch, type RaidSearchFields } from "./raidSearch";
+import { raidSearch, type RaidSearchFields } from "./raidSearch";
 import { RaidGearFields } from "./RaidGearFields";
 import { updateGuide, useGuideQuery } from "../guideQuery";
 import { selectedGear, matchesGear } from "./gearFilter";
@@ -25,8 +25,9 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
   const g = gearCopy[lang];
   const active = Boolean(query.trim() || gear.player);
   const id = /^#?(\d+)$/.exec(query.trim())?.[1];
+  const match = raidSearch(query);
   const matches = active ? entries.filter(row =>
-    (!gear.player || (row.item && matchesGear(row.item, gear))) && matchesRaidSearch(query, row)) : [];
+    (!gear.player || (row.item && matchesGear(row.item, gear))) && match(row)) : [];
   function search(text: string) {
     updateGuide({ q: text });
     show(6);

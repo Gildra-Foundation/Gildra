@@ -1,0 +1,121 @@
+[
+  {
+    "path": "/ru/wow/forever/dungeons/scholomance",
+    "costs": {
+      "ParseHTML": 36,
+      "EventDispatch": 3,
+      "UpdateLayoutTree": 212,
+      "PrePaint": 16,
+      "Paint": 44,
+      "Layout": 83,
+      "EvaluateScript": 141,
+      "FunctionCall": 309
+    },
+    "events": [],
+    "lcp": [
+      "image"
+    ]
+  },
+  {
+    "path": "/ru/wow/mythic-plus/meta",
+    "costs": {
+      "ParseHTML": 65,
+      "EventDispatch": 1,
+      "UpdateLayoutTree": 144,
+      "PrePaint": 13,
+      "Paint": 20,
+      "Layout": 138,
+      "EvaluateScript": 145,
+      "FunctionCall": 212
+    },
+    "events": [],
+    "lcp": [
+      "image"
+    ]
+  },
+  {
+    "path": "/wow/mythic-plus",
+    "costs": {
+      "UpdateLayoutTree": 516,
+      "PrePaint": 53,
+      "Paint": 68,
+      "EventDispatch": 116,
+      "FunctionCall": 106,
+      "Layout": 37
+    },
+    "events": [
+      [
+        "keypress",
+        17
+      ],
+      [
+        "textInput",
+        14
+      ],
+      [
+        "keydown",
+        10
+      ],
+      [
+        "keydown",
+        20
+      ]
+    ],
+    "lcp": []
+  },
+  {
+    "path": "/wow/forever/dungeons",
+    "costs": {
+      "PrePaint": 46,
+      "EventDispatch": 1727,
+      "FunctionCall": 274,
+      "Paint": 71,
+      "UpdateLayoutTree": 703,
+      "Layout": 67,
+      "EvaluateScript": 2
+    },
+    "events": [
+      [
+        "keypress",
+        213
+      ],
+      [
+        "textInput",
+        210
+      ],
+      [
+        "input",
+        203
+      ],
+      [
+        "keypress",
+        166
+      ],
+      [
+        "textInput",
+        165
+      ],
+      [
+        "input",
+        162
+      ],
+      [
+        "keydown",
+        173
+      ],
+      [
+        "input",
+        168
+      ],
+      [
+        "keydown",
+        127
+      ],
+      [
+        "input",
+        116
+      ]
+    ],
+    "lcp": []
+  }
+]

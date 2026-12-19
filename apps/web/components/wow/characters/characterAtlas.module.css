@@ -288,3 +288,10 @@
 /* Hero facts stay one row on phones; long captions wrap under their number instead. */
 .facts :global([role="list"]) { flex-wrap: nowrap; }
 .facts :global([role="listitem"]) { flex: 0 1 auto; }
+
+@media screen and (max-width: 640px) {
+  .list .card[data-character-card]:nth-child(n + 9) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 62px;
+  }
+}

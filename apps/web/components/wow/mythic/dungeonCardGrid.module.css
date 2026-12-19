@@ -1,4 +1,5 @@
 /* atlas:strict — original dungeon paintings above real, individually painted material tablets. */
+.slot:not([hidden]) { display: contents; }
 .hubGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -164,6 +165,14 @@
   .body { margin-inline: 0; padding: 28px 28px 32px; --mythic-panel-rail-inset: var(--mythic-panel-rail-inset-mobile); }
   .body::before { border-width: var(--mythic-panel-width-mobile); }
   .facts { gap: var(--atlas-space-2) var(--atlas-space-3); }
+}
+/* Reserve a typical phone card until its first layout, then reuse its measured height. */
+@media screen and (max-width: 640px) {
+  .hubGrid .hubCard {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 656px;
+    overflow-clip-margin: 32px;
+  }
 }
 @media (max-width: 360px) { .body { padding-inline: 20px; } }
 @media (prefers-reduced-motion: reduce) {

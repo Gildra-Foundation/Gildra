@@ -18,6 +18,13 @@ function isPreset(value: unknown): value is RotationPreset {
   return typeof preset.slug === "string" && Array.isArray(preset.abilities) && Array.isArray(preset.defaultRules);
 }
 
+// Only the log viewer and profile version need rotation data on a character
+// page. Keep the editor's rule sets and option catalogs out of the RSC payload.
+export async function getCharacterRotationPreset(slug: string, lang: Lang) {
+  const { patch, abilities } = await getRotationPreset(slug, lang);
+  return { patch, abilities };
+}
+
 export async function getRotationPreset(slug: string, lang: Lang): Promise<RotationPreset> {
   const locale = lang === "ru" ? "ru_RU" : "en_US";
   try {

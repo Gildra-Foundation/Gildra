@@ -1,0 +1,4 @@
+test,path,n_before,n_after,lcp_before,lcp_after,fcp_before,fcp_after,load_before,load_after,cards_before,cards_after,bytes_before,bytes_after
+cold-pair,/ru/wow/characters,8,8,302,306,,,416,415,622,639,589356,554102
+roster-pair,/ru/wow/characters,10,10,276,290,,,377,389,604,612,589355,554102
+schol-pair,/wow/forever/dungeons/scholomance,10,10,314,314,314,314,535,557,,,1497065,1336728

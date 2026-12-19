@@ -81,19 +81,6 @@ export function SiteSearch({ hotkeysOnly = false, lang: langProp }: { hotkeysOnl
     };
   }, []);
 
-  // ⌘K and the first tap must not wait for the dialog's chunk and the index: fetch both once
-  // the page is idle (not when the reader saves data).
-  useEffect(() => {
-    const idle = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (handle: number) => void };
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!idle.requestIdleCallback || connection?.saveData) return;
-    const handle = idle.requestIdleCallback(() => {
-      void loadDialog().then((component) => setDialog(() => component), () => undefined);
-      void loadIndex().catch(() => undefined);
-    }, { timeout: 6000 });
-    return () => idle.cancelIdleCallback?.(handle);
-  }, []);
-
   // Remember the page once its title has settled.
   useEffect(() => {
     const path = pathname.replace(/^\/ru(?=\/|$)/, "") || "/";

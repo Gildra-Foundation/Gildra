@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>WowArcana · Производительность Dev</title>
+<style>
+*{box-sizing:border-box}body{background:#0b141b;color:#e4ebee;font:15px/1.5 system-ui;margin:auto;max-width:1260px;padding:4vw 3vw}
+h1{font:500 clamp(28px,4vw,47px) Georgia;margin:12px 0}header{color:#e6bf7d;letter-spacing:3px;font-size:12px}
+p,label{color:#adbec6}form,section{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}
+label,article{flex:1 1 125px}input,select,article,button{background:#12232e;color:inherit;border:1px solid #354b55;border-radius:6px;padding:10px;font:inherit}
+select{display:block;width:100%;margin-top:5px;color:#f5ebd6}article{padding:18px}strong{display:block;color:#f5d399;font-size:25px}button{cursor:pointer;align-self:end}
+div{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:right;padding:13px;border-bottom:1px solid #30434d}
+th{color:#edce9b}td:first-child,th:first-child{text-align:left}td:first-child{max-width:45vw;white-space:normal;overflow-wrap:anywhere}
+.good{color:#83e3c2}.bad{color:#ffa494}td:last-child{min-width:120px}meter{width:100%;accent-color:#e6bf7d}small{display:block;color:#9eb3bd}
+</style>
+<header>WOWARCANA　 /　 DEV</header>
+<h1>Производительность</h1>
+<p id="versions"></p>
+<form id="filters"></form>
+<section id="cards" aria-live="polite"></section>
+<div tabindex="0" aria-label="Сравнение замеров"><table><thead><tr><th>Страница</th><th>Экран</th><th>До</th><th>После</th><th>Δ</th><th>После / макс.</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="note"></p>
+<p>Лабораторные прогоны, без данных реальных аккаунтов. Значения рассчитаны отдельно для каждой строки. При малом числе наблюдений высокие перцентили близки к максимуму. Прочерк означает отсутствие данных.</p>
+<script>
+const {rows, labels}=/*DATA*/;
+const metrics={lcp:'LCP · мс',fcp:'FCP · мс',inp:'INP · мс',cls:'CLS',ttfb:'TTFB · мс',headers:'HTTP до заголовков · мс',html:'HTML · символов',load:'Загрузка · мс',tbt:'Блокировка · мс',nav:'Переход · мс',cards:'Карточки · мс',heap:'JS heap · МиБ',bytes:'Всего · КиБ',js:'JS · КиБ',css:'CSS · КиБ',images:'Графика · КиБ',requests:'Запросы',api:'API · мс',rps:'Запр./с',cpu:'CPU · мс',gc:'GC · мс',rss:'RSS · МиБ',fps:'Прокрутка · FPS',frame95:'Кадр p95 · мс',slow:'Кадры > 50 мс',key:'Ввод до 2-го кадра · мс'};
+const el=id=>document.getElementById(id);
+function append(parent,tag,value=''){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
+function select(label,values){
+ const input=append(append(el('filters'),'label',label),'select');
+ for(const [key,text] of values) input.add(new Option(text,key));
+ return input
+}
+const all=key=>[['','Все'],...[...new Set(rows.map(r=>String(r[key])))].map(v=>[v,v])];
+for(const r of rows)r.game=r.path.includes('/wow/forever')?'Forever':r.path.includes('/wow')?'Retail':'Общие';
+el('versions').textContent=labels.join('   →   ');
+const group=select('Сценарий',all('group')),game=select('Версия',all('game')),width=select('Экран / нагрузка',all('width'));
+const metric=select('Метрика',Object.entries(metrics).filter(([k])=>rows.some(r=>Number.isFinite(r[k]))));
+const rank=select('Перцентиль',[50,75,95,99].map(n=>[n,'p'+n]));
+const search=append(append(el('filters'),'label','Адрес'),'input');
+search.type='search';search.placeholder='/wow/…';search.oninput=render;
+const reset=append(el('filters'),'button','Сбросить');reset.type='button';reset.onclick=()=>{el('filters').reset();render()};
+const fmt=n=>Number.isFinite(n)?Number(n.toFixed(3)).toLocaleString('ru-RU'):'—';
+function render(){
+ const k=metric.value, q=Number(rank.value)/100, groups=new Map();
+ for(const r of rows){
+  if(!r.path.includes(search.value.trim().toLowerCase()))continue;
+  if(group.value&&group.value!==r.group||game.value&&r.game!==game.value||width.value&&String(r.width)!==width.value)continue;
+  const val=k==='api'?r['p'+rank.value]:r[k];
+  if(!Number.isFinite(val))continue;
+  const key=[r.group,r.width,r.path].join(' ');
+  if(!groups.has(key))groups.set(key,{...r,before:[],after:[]});
+  groups.get(key)[r.phase].push(val);
+ }
+ function percentile(arr){
+  if(!arr.length)return NaN;
+  arr.sort((a,b)=>a-b);
+  if(q===.5&&arr.length%2===0)return (arr[arr.length/2-1]+arr[arr.length/2])/2;
+  return arr[Math.ceil(arr.length*q)-1];
+ }
+ const list=Array.from(groups.values(),r=>{
+   const a=percentile(r.before),b=percentile(r.after);
+   return {...r,a,b,d:(b-a)*(['rps','fps'].includes(k)?-1:1)};
+ }).sort((a,b)=>b.d-a.d);
+ const max=Math.max(1,...list.map(r=>r.b||0));
+ el('results').replaceChildren();el('cards').replaceChildren();
+ for(const [name,n] of [['Сценариев',list.length],['Улучшений',list.filter(r=>r.d<0).length],['Ухудшений',list.filter(r=>r.d>0).length],['Без изменений',list.filter(r=>r.d===0).length]])append(append(el('cards'),'article',name),'strong',n);
+ for(const r of list){
+  const tr=append(el('results'),'tr');
+  append(append(tr,'td',r.path),'small',r.group+' · n = '+r.before.length+' / '+r.after.length);
+  for(const val of [r.width,fmt(r.a),fmt(r.b)])append(tr,'td',val);
+  const delta=append(tr,'td',r.a&&Number.isFinite(r.d)?fmt((r.b/r.a-1)*100)+'%':fmt(r.b-r.a));
+  delta.className=r.d>0?'bad':r.d<0?'good':'';
+  const m=append(append(tr,'td'),'meter');m.max=max;m.value=r.b||0;m.setAttribute('aria-label',fmt(r.b));
+ }
+ el('note').textContent=!list.length?'Нет наблюдений для этой комбинации.':k==='headers'||k==='html'?'Один запрос на адрес с переходом по редиректам. Время до заголовков включает подключение.':k==='api'?'Каждая строка охватывает 100 запросов. Перцентиль рассчитан по их задержкам.':rows[0].group==='CI'?'CI измеряет декодированные размеры ресурсов.':'Объём передачи включает сжатие. CPU и GC сервера измерены за серию из 100 запросов.';
+}
+el('filters').onchange=render;render()
+</script></html>

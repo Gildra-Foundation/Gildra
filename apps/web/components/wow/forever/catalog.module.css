@@ -190,3 +190,15 @@
 .filters .control[aria-expanded=true] {
   background: radial-gradient(ellipse at top, color-mix(in srgb, var(--gate-light) 28%, var(--atlas-bg)), var(--atlas-bg));
 }
+
+/* Keep the first two rows ready. Let the browser skip layout and painting
+   distant cards until they approach the viewport, retaining measured heights. */
+@media screen {
+  .tile:nth-child(n + 7) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 493px;
+  }
+}
+@media screen and (max-width: 640px) {
+  .tile:nth-child(n + 7) { contain-intrinsic-block-size: auto 236px; }
+}

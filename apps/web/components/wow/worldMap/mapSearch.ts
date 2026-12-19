@@ -21,7 +21,11 @@ export function altNames(other: Pick<AtlasBundle, "maps" | "pois" | "events">): 
 }
 
 export function buildSearch(bundle: AtlasBundle, alt?: AltNames | null) {
-  const also = (name: string, other: string | undefined) => (other && normalize(other) !== normalize(name) ? `${normalize(name)} | ${normalize(other)}` : normalize(name));
+  const also = (name: string, other: string | undefined) => {
+    const local = normalize(name);
+    const alternate = other && normalize(other);
+    return alternate && alternate !== local ? `${local} | ${alternate}` : local;
+  };
   const byId = new Map(bundle.maps.map((map) => [map.id, map]));
   const parentName = (id: number | null) => (id === null ? "" : byId.get(id)?.name ?? "");
   const entries: Entry[] = [];
@@ -39,25 +43,31 @@ export function buildSearch(bundle: AtlasBundle, alt?: AltNames | null) {
     entries.push({ words: `${also(event.title, alt?.events.get(event.id))} ${event.patch}`, hit: { type: "event", key: `e${event.id}`, title: event.title, context: event.patch, event } as Omit<SearchHit, "score"> });
   }
   const byKey = new Map(entries.map((entry) => [entry.hit.key, entry.hit]));
+  // These keys are independent of what the reader types.
+  const searchable = entries.map(({ words, hit }) => ({
+    words, hit, own: words.indexOf(" | "),
+    dedupe: `${hit.type === "event" ? "e" : "x"}:${hit.title}:${hit.context}`,
+  }));
   const find = (query: string, limit = 8): SearchHit[] => {
     const q = normalize(query);
     if (!q) return [];
     const seen = new Set<string>();
-    const hits: SearchHit[] = [];
-    for (const entry of entries) {
+    const hits: Array<{ hit: Entry["hit"]; score: number }> = [];
+    for (const entry of searchable) {
       const at = entry.words.indexOf(q);
       if (at < 0) continue;
       // Whole-word starts first, then shorter names, then maps over points.
       const wordStart = at === 0 || entry.words[at - 1] === " ";
       // A match in the other language's name ranks just under one in the reader's own.
-      const own = entry.words.indexOf(" | ");
+      const { own, dedupe } = entry;
       const score = (own >= 0 && at > own ? 5 : 0) + (at === 0 || (own >= 0 && at === own + 3) ? 0 : wordStart ? 10 : 30) + (own >= 0 ? own : entry.words.length) * 0.1 + (entry.hit.type === "map" ? 0 : entry.hit.type === "event" ? 1 : 2);
-      const dedupe = `${entry.hit.type === "event" ? "e" : "x"}:${entry.hit.title}:${entry.hit.context}`;
       if (seen.has(dedupe)) continue;
       seen.add(dedupe);
-      hits.push({ ...entry.hit, score } as SearchHit);
+      hits.push({ hit: entry.hit, score });
     }
-    return hits.sort((a, b) => a.score - b.score).slice(0, limit);
+    // Only materialize the small visible window of results after ranking.
+    return hits.sort((a, b) => a.score - b.score).slice(0, limit)
+      .map(({ hit, score }) => ({ ...hit, score }) as SearchHit);
   };
   /** Hits by key (recent results kept between visits). */
   const byKeys = (keys: string[]) => keys.map((key) => byKey.get(key)).filter((hit): hit is Omit<SearchHit, "score"> => Boolean(hit)).map((hit) => ({ ...hit, score: 0 }) as SearchHit);

@@ -1,0 +1,65 @@
+name: Dev performance
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GILDRA_DEV_DUNGEON_PREVIEWS: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      API_INTERNAL_URL: http://127.0.0.1:8080
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22.23.2
+          cache: npm
+      - name: Test and save the common probe
+        run: |
+          node --test --test-concurrency=1 apps/web/scripts/dev-perf-{report,guard}.test.mjs
+          cp apps/web/scripts/dev-perf-* "$RUNNER_TEMP/"
+      - name: Measure new Dev revision
+        run: bash "$RUNNER_TEMP/dev-perf-build.sh" after
+      # Reuse the same hosted runner. A clean checkout removes the previous
+      # build and node_modules. A new branch has no baseline, so use caps only.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        if: github.event.before != '0000000000000000000000000000000000000000'
+        with:
+          ref: ${{ github.event.before }}
+          persist-credentials: false
+          clean: true
+      - name: Measure previous Dev revision
+        if: github.event.before != '0000000000000000000000000000000000000000'
+        run: bash "$RUNNER_TEMP/dev-perf-build.sh" before
+      - name: Check budgets and publish comparison
+        working-directory: ${{ runner.temp }}
+        run: node dev-perf-report.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Check repeated LCP, INP and first character cards
+        if: always() && !cancelled()
+        working-directory: ${{ runner.temp }}
+        run: node dev-perf-guard.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Render interactive Dev comparison
+        if: always() && !cancelled()
+        working-directory: ${{ runner.temp }}
+        run: |
+          if test -s after.json; then node dev-perf-dashboard.mjs --ci; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && !cancelled()
+        with:
+          name: dev-performance
+          path: ${{ runner.temp }}/performance.html
+          if-no-files-found: ignore
+          retention-days: 30

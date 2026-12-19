@@ -1,4 +1,4 @@
-import { matchesSearch } from "../foreverFilters";
+import { indexedSearch, searchText } from "../foreverFilters";
 
 export type RaidSearchFields = {
   name: { en: string; ru: string };
@@ -20,9 +20,24 @@ const aliases: Readonly<Record<number, string>> = {
   3340: "Sylvesteris Dusksong",
 };
 
+export function createRaidSearch() {
+  const match = indexedSearch<RaidSearchFields>(row => {
+    const alias = row.encounter ? aliases[row.encounter] : undefined;
+    return [row.name.en, row.name.ru, alias ?? "", row.item ? row.note : ""];
+  });
+  return (query: string) => {
+    const id = /^#?(\d+)$/.exec(query.trim());
+    if (id) {
+      const value = Number(id[1]);
+      return (row: RaidSearchFields) => [row.item, row.spell, row.aura, row.npc, row.encounter].includes(value);
+    }
+    const terms = searchText(query).split(/\s+/).filter(Boolean);
+    return (row: RaidSearchFields) => match(row, terms);
+  };
+}
+
+export const raidSearch = createRaidSearch();
+
 export function matchesRaidSearch(query: string, row: RaidSearchFields) {
-  const id = /^#?(\d+)$/.exec(query.trim());
-  if (id) return [row.item, row.spell, row.aura, row.npc, row.encounter].includes(Number(id[1]));
-  const alias = row.encounter ? aliases[row.encounter] : undefined;
-  return matchesSearch(query, [row.name.en, row.name.ru, alias ?? "", row.item ? row.note : ""]);
+  return raidSearch(query)(row);
 }

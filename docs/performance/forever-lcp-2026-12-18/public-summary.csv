@@ -1,0 +1,7 @@
+path,width,repeat,before_lcp,before_load,before_bytes,before_fcp,before_cards,before_start,after_lcp,after_load,after_bytes,after_fcp,after_cards,after_start
+/ru/wow/forever,390,0,512,524,876545,352,,,430,596,870366,430,,
+/ru/wow/forever,390,1,662,338,36227,338,,,406,407,32934,406,,
+/wow/forever/dungeons/scholomance,390,0,270,431,1640278,248,,,404,580,1510913,346,,
+/wow/forever/dungeons/scholomance,390,1,366,340,154126,344,,,336,223,140871,336,,
+/ru/wow/forever/dungeons,1440,0,1130,1127,3626623,416,,,576,1083,1799878,564,,
+/ru/wow/forever/dungeons,1440,1,728,408,112820,394,,,544,602,109748,544,,

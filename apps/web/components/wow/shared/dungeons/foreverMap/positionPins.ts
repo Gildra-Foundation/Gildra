@@ -1,5 +1,12 @@
 type Point = { x: number; y: number };
 
+// Every pin scans the same directions in the same order. Only the radius
+// of the search ring changes between iterations.
+const directions = Array.from({ length: 32 }, (_, i) => {
+  const angle = i * Math.PI / 16;
+  return { x: Math.cos(angle), y: Math.sin(angle) };
+});
+
 // The hanging count tab needs its own vertical clearance, especially on narrow maps.
 export function pinMetrics(width: number) {
   if (width > 550) return { radius: 22, badge: 13 };
@@ -10,20 +17,27 @@ export function pinMetrics(width: number) {
 export function positionPins(points: Point[], width: number, height: number, radius = 14, badge = 0) {
   if (!width || !height) return points.map(() => ({ x: 0, y: 0 }));
   const placed: Point[] = [];
+  const clearance = radius * 2 + 1;
+  const clearanceSquared = clearance * clearance;
   for (const point of points) {
     const x = point.x * width / 100;
     const y = point.y * height / 100;
     let spot: Point | undefined;
     search: for (let distance = 0; distance <= 340; distance += 3) {
-      for (let i = 0; i < 32; i++) {
-        const angle = i * Math.PI / 16;
-        const px = x + Math.cos(angle) * distance;
-        const py = y + Math.sin(angle) * distance;
+      // All directions coincide at the original location.
+      const count = distance === 0 ? 1 : directions.length;
+      candidate: for (let i = 0; i < count; i++) {
+        const px = x + directions[i].x * distance;
+        const py = y + directions[i].y * distance;
         if (px < radius || py < radius || px > width - radius || py > height - radius - badge) continue;
-        if (placed.every(p => Math.hypot(p.x - px, Math.max(0, Math.abs(p.y - py) - badge)) >= radius * 2 + 1)) {
-          spot = { x: px, y: py };
-          break search;
+        for (const p of placed) {
+          const dx = p.x - px;
+          if (Math.abs(dx) >= clearance) continue;
+          const dy = Math.max(0, Math.abs(p.y - py) - badge);
+          if (dx * dx + dy * dy < clearanceSquared) continue candidate;
         }
+        spot = { x: px, y: py };
+        break search;
       }
     }
     // A dense phone layout can run out of free spots even when a regular grid fits.
