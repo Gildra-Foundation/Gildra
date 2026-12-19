@@ -1,0 +1,185 @@
+import { AtlasArticleCard } from "@gildra/atlas-ui/AtlasArticleCard";
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import {
+  AtlasFrame,
+  AtlasHero,
+  AtlasPanel,
+  AtlasLinkButton,
+} from "@/components/atlas";
+import { p, type Lang } from "@/lib/i18n-paths";
+import { JsonLd } from "@/lib/seo/jsonld";
+import { articles, role, candidate, origin } from "@/lib/articles/access";
+import { drafts, published } from "@/lib/articles/storage";
+import { Editor } from "./Editor";
+import { Body } from "./Body";
+import s from "./articles.module.css";
+
+const words = {
+  ru: {
+    name: "Статьи",
+    editor: "Редактор статей",
+    intro: "Гайды, разборы обновлений и советы по World of Warcraft.",
+    empty: "Пока нет опубликованных статей на русском языке.",
+    updated: "Обновлено",
+    edit: "Редактировать",
+  },
+  en: {
+    name: "Articles",
+    editor: "Article editor",
+    intro: "World of Warcraft guides, patch analysis and tips.",
+    empty: "No articles have been published in English yet.",
+    updated: "Updated",
+    edit: "Edit",
+  },
+};
+const read = cache((lang: Lang, slug?: string) => {
+  const db = articles();
+  try {
+    return published(db, lang, slug);
+  } finally {
+    db.close();
+  }
+});
+const robots = { index: false, follow: false };
+export function meta(lang: Lang, slug?: string): Metadata {
+  const a = slug ? read(lang, slug)[0] : undefined;
+  if (slug && !a) notFound();
+  const title = (a?.seo || a?.title || words[lang].name) + " — WowArcana";
+  const description = a?.description || a?.summary || words[lang].intro;
+  const url = origin + p(lang, "/articles") + (slug ? "/" + slug : "");
+  return {
+    title,
+    description,
+    robots,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      ...(a
+        ? {
+            type: "article",
+            publishedTime: a.published,
+            modifiedTime: a.modified,
+            authors: [a.author],
+            images: a.cover ? [a.cover] : undefined,
+          }
+        : { type: "website" }),
+    },
+  };
+}
+export async function Page({
+  lang,
+  slug,
+  editor = false,
+}: {
+  lang: Lang;
+  slug?: string;
+  editor?: boolean;
+}) {
+  const t = words[lang],
+    root = p(lang, "/articles");
+  const editorAllowed = await role(!slug && !editor);
+  if (editor && !editorAllowed) notFound();
+  const list = editor ? [] : read(lang, slug);
+  const a = slug ? list[0] : undefined;
+  if (slug && !a) notFound();
+  const date = (v: string) =>
+    new Date(v).toLocaleDateString(lang === "ru" ? "ru-RU" : "en-GB", {
+      dateStyle: "long",
+      timeZone: "UTC",
+    });
+  const title = editor ? t.editor : a?.title || t.name;
+  const crumbs = [
+    { label: "WowArcana", href: p(lang, "/") },
+    ...(editor || a ? [{ label: t.name, href: root }] : []),
+    { label: title },
+  ];
+  return (
+    <AtlasFrame lang={lang} scene="archive" still>
+      <AtlasHero
+        title={title}
+        breadcrumbs={crumbs}
+        lede={editor ? undefined : a?.summary || t.intro}
+        actions={
+          editorAllowed && !editor ? (
+            <AtlasLinkButton
+              variant="primary"
+              prefetch={false}
+              href={root + "/editor" + (a ? "?post=" + a.slug : "")}
+            >
+              {a ? t.edit : t.editor}
+            </AtlasLinkButton>
+          ) : undefined
+        }
+      />
+      {editor ? (
+        <Writer lang={lang} owner={editorAllowed === "owner"} />
+      ) : a ? (
+        <AtlasPanel as="article" className={s.reader}>
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: a.title,
+              description: a.description || a.summary,
+              author: { "@type": "Person", name: a.author },
+              datePublished: a.published,
+              dateModified: a.modified,
+              inLanguage: lang,
+              image: a.cover ? [a.cover] : undefined,
+              mainEntityOfPage: origin + root + "/" + a.slug,
+              publisher: { "@type": "Organization", name: "WowArcana" },
+            }}
+          />
+          <p className={s.byline}>
+            {a.author} · <time dateTime={a.published}>{date(a.published)}</time>
+            {a.modified !== a.published && (
+              <>
+                {" "}
+                · {t.updated}{" "}
+                <time dateTime={a.modified}>{date(a.modified)}</time>
+              </>
+            )}
+          </p>
+          <Body text={a.body} cover={a.cover} />
+        </AtlasPanel>
+      ) : list.length ? (
+        <div className={s.feed}>
+          {list.map((post) => (
+            <AtlasArticleCard
+              locale={lang}
+              key={post.slug}
+              headingLevel={2}
+              layout="horizontal"
+              imageSrc={post.cover || undefined}
+              href={root + "/" + post.slug}
+              title={post.title}
+              excerpt={post.summary}
+              kicker={post.author}
+              published={post.published}
+            />
+          ))}
+        </div>
+      ) : (
+        <AtlasPanel>{t.empty}</AtlasPanel>
+      )}
+    </AtlasFrame>
+  );
+}
+function Writer({ lang, owner }: { lang: Lang; owner: boolean }) {
+  const db = articles();
+  try {
+    return (
+      <Editor
+        pending={owner ? candidate() : undefined}
+        lang={lang}
+        entries={drafts(db, lang)}
+      />
+    );
+  } finally {
+    db.close();
+  }
+}
