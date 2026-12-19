@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { updateAccount, useArcana } from "@/lib/arcana/store";
 import { Copy, RotateCcw, Undo2 } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
@@ -34,6 +35,8 @@ const legacyRanks = [0, 1, 2, 3, 4, 5].map(rank => ({ value: rank, label: `${ran
  */
 export function ForeverCalculator({ cls, snapshot, lang, initial, initialError }: Props) {
   const t = talentCopy[lang];
+  const arcana = useArcana();
+  const hero = arcana.account.forever;
   const touch = useSyncExternalStore(subscribeTouch, touchSnapshot, serverTouch);
   const [build, setBuild] = useState(initial);
   const [error, setError] = useState(initialError);
@@ -156,6 +159,14 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError }
       <div className={styles.actions}>
         <AtlasButton icon={<Undo2 aria-hidden size={16} />} disabled={!history.length} onClick={undo}>{t.undo}</AtlasButton>
         <AtlasButton icon={<RotateCcw aria-hidden size={16} />} disabled={!spent} onClick={() => commit({ ...build, ranks: {} })}>{t.reset}</AtlasButton>
+        {hero?.className===cls.slug && <AtlasButton disabled={!!error || arcana.status!=="ready"} onClick={async ()=>{
+          const title = window.prompt(lang==="ru"?"Название билда":"Build name",hero.name+" · "+spent)?.trim();
+          if (!title) return;
+          const href = location.pathname+"?build="+encodeBuild(cls,snapshot,build);
+          const ok = await updateAccount(a=>({...a,builds:[{href,title:title.slice(0,80),hero:hero.id},
+            ...a.builds.filter(b=>b.hero!==hero.id || b.href!==href)]}));
+          setMessage(ok?(lang==="ru"?"Билд сохранён":"Build saved"):(lang==="ru"?"Ошибка сохранения":"Save failed"),false);
+        }}>{lang==="ru"?"Сохранить":"Save build"}</AtlasButton>}
         <AtlasButton icon={<Copy aria-hidden size={16} />} onClick={share}>{t.share}</AtlasButton>
       </div>
     </div>

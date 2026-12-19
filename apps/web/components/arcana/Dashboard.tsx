@@ -7,11 +7,12 @@ import { accountPath, type Edition } from "@/lib/arcana/model";
 import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
 import { Characters } from "./Characters";
 import { RetailGear, ForeverGear, useSnapshot } from "./Gear";
+import { RetailBuilds, ForeverBuilds } from "./Builds";
 import styles from "./dashboard.module.css";
 
 const sections = {
   overview:["Overview","Обзор"], characters:["Characters","Персонажи"],
-  gear:["Gear","Экипировка"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
+  gear:["Gear","Экипировка"], builds:["Builds","Билды"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
 };
 export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition}) {
   const { account, status, error } = useArcana();
@@ -61,6 +62,8 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
           ? [snapshot.specialization.specName,snapshot.character.itemLevel && t("Item level ","Уровень предметов ")+snapshot.character.itemLevel,
             snapshot.character.mythicRating && "Mythic+ "+snapshot.character.mythicRating].filter(Boolean).join(" · ")
           : snapshot===null?t("Battle.net profile unavailable.","Профиль Battle.net недоступен."):t("Loading profile…","Загружаем профиль…")}</p>}
+        {tab==="builds" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
+          :edition==="retail"?<RetailBuilds hero={hero} snapshot={snapshot} ru={ru}/>:<ForeverBuilds hero={hero} ru={ru}/>)}
         {tab==="gear" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
           :edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear hero={hero} ru={ru}/>)}
         {tab==="overview" && <>
