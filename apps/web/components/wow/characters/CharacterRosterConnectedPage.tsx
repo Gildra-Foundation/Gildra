@@ -30,6 +30,7 @@ export function CharacterRosterConnectedPage({ locale, accountName, pendingRegio
             eyebrow={accountName}
             title={copy.roster.title}
             actions={<div className={styles.actions}>
+              <a href={(locale==="ru"?"/ru":"")+"/account/retail#characters"}>My Arcana</a>
               <CharacterSignOutButton locale={locale} />
             </div>}
           />
