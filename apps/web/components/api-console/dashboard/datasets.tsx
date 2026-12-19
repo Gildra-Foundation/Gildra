@@ -115,7 +115,7 @@ function DatasetSection(props: DatasetSectionProps) {
   if (dataset.slug === "tierlist-archon") return <ArchonDatasetDetail {...props} dataset={dataset} />;
   if (dataset.slug === "tierlist-wowgg") return <WowGGDatasetDetail {...props} dataset={dataset} />;
   if (dataset.slug === "tierlist-icyveins") return <IcyVeinsDatasetDetail {...props} dataset={dataset} />;
-  return <EmptyDataset />;
+  return <DatasetDetail {...props} />;
 }
 
 // RecordsNotice surfaces a failed or pending records request above a table
@@ -163,7 +163,8 @@ function DatasetDetail(props: DatasetSectionProps & { dataset: DatasetListItem }
     </div>
     <StatusRail systems={null} dataset={props.dataset} />
     <RecordsNotice state={props.recordsState} />
-    <TierlistTable {...props} />
+    {props.dataset.lastErrorSummary && <p role="alert" className="break-words text-sm text-amber-300">{props.dataset.lastErrorSummary}</p>}
+    {props.dataset.slug === "tierlist-wowhead" && <TierlistTable {...props} />}
     <DatasetRunHistory runs={props.datasetRuns} state={props.runsState} />
   </div>;
 }
