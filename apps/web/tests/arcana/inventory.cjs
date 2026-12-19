@@ -76,6 +76,14 @@ async function check(browser,edition) {
     await ready();
     assert.ok(assets.has(prefix+"item/31338.json"));
   }
+  await page.getByRole("button",{name:"2D",exact:true}).click();
+  const still=page.locator('img[alt="Arden"][src^="data:image/"]');
+  await still.waitFor({timeout:20000});
+  assert.equal(await stage.count(),0);
+  assert.ok(await still.evaluate(img=>img.complete && img.naturalWidth>100));
+  if(process.env.ARCANA_SHOTS) await page.screenshot({path:join(process.env.ARCANA_SHOTS,edition+"-still.jpg")});
+  await page.getByRole("button",{name:"3D",exact:true}).click();
+  await ready();
   assert.deepEqual(errors,[]);
   console.log(edition,"inventory OK");
   await page.close();
