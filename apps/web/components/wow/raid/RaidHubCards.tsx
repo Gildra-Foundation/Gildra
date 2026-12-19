@@ -40,12 +40,13 @@ export function RaidHubCards({ locale, section }: { locale: RaidHubLocale; secti
           "--raid-scene-offset": raid.slug === "march-on-queldanas" ? ".35%" : "0%",
         } as CSSProperties}
         data-hub-raid-card={raid.slug}
+        data-defer-panel={featured ? undefined : "raid"}
         data-raid-card-theme={theme.atmosphere}
         data-testid={raid.slug === "sporefall" ? "sporefall-identity-card" : undefined}
       >
         <span className={styles.atmosphere} aria-hidden="true" data-raid-card-atmosphere />
         <article className={styles.content} aria-labelledby={`raid-hub-${raid.slug}`}>
-          <Link className={styles.artLink} href={href} tabIndex={-1} aria-hidden="true">
+          <Link prefetch={false} className={styles.artLink} href={href} tabIndex={-1} aria-hidden="true">
             <div className={styles.frameCanvas}>
               <div className={styles.artWindow} data-hub-raid-art>
                 <div className={styles.sceneLayer} data-raid-card-scene>
@@ -68,14 +69,14 @@ export function RaidHubCards({ locale, section }: { locale: RaidHubLocale; secti
           </Link>
           <div className={styles.body} data-raid-material-panel={raid.slug}>
             {raid.location ? <p className={styles.location}><MapPin aria-hidden="true" />{raid.location[locale]}</p> : null}
-            <h3 className={styles.title} id={`raid-hub-${raid.slug}`}><Link href={href}>{name}</Link></h3>
+            <h3 className={styles.title} id={`raid-hub-${raid.slug}`}><Link prefetch={false} href={href}>{name}</Link></h3>
             <span className={styles.count}><Skull aria-hidden="true" />{copy.bossCount(raid.bosses.length)}</span>
             {description ? <p className={styles.description}>{description}</p> : null}
             <div className={styles.encounters}>
               <p className={styles.bossesLabel}>{copy.bossesLabel}</p>
               <ol className={styles.bosses} aria-label={copy.bossesLabel}>
                 {raid.bosses.map((boss, index) => <li key={boss.slug}>
-                  <Link href={boss.anchor ? `${href}#${boss.anchor}` : `${href}#boss=${boss.slug}`} data-hub-boss-link={`${raid.slug}/${boss.slug}`}>
+                  <Link prefetch={false} href={boss.anchor ? `${href}#${boss.anchor}` : `${href}#boss=${boss.slug}`} data-hub-boss-link={`${raid.slug}/${boss.slug}`}>
                     {boss.artwork
                       ? <Image src={boss.artwork} alt="" width={32} height={32} className={styles.portrait} />
                       : <span className={`${styles.portrait} ${styles.order}`} aria-hidden="true">{index + 1}</span>}
@@ -85,7 +86,7 @@ export function RaidHubCards({ locale, section }: { locale: RaidHubLocale; secti
               </ol>
             </div>
             <footer className={styles.footer}>
-              <AtlasLinkButton className={styles.openRaid} href={href}>
+              <AtlasLinkButton prefetch={false} className={styles.openRaid} href={href}>
                 {copy.openRaid}<span className={styles.srOnly}>: {name}</span>
               </AtlasLinkButton>
             </footer>

@@ -1,0 +1,137 @@
+[
+  {
+    "path": "/ru/wow/forever/dungeons/scholomance",
+    "costs": {
+      "ParseHTML": 36,
+      "EventDispatch": 3,
+      "UpdateLayoutTree": 251,
+      "PrePaint": 68,
+      "Paint": 47,
+      "Layout": 91,
+      "EvaluateScript": 142,
+      "FunctionCall": 333
+    },
+    "events": [],
+    "lcp": [
+      "image"
+    ]
+  },
+  {
+    "path": "/ru/wow/mythic-plus/meta",
+    "costs": {
+      "ParseHTML": 52,
+      "EventDispatch": 2,
+      "UpdateLayoutTree": 122,
+      "PrePaint": 11,
+      "Paint": 18,
+      "Layout": 82,
+      "EvaluateScript": 117,
+      "FunctionCall": 182
+    },
+    "events": [],
+    "lcp": [
+      "image"
+    ]
+  },
+  {
+    "path": "/wow/mythic-plus",
+    "costs": {
+      "PrePaint": 59,
+      "Paint": 63,
+      "EventDispatch": 510,
+      "UpdateLayoutTree": 624,
+      "FunctionCall": 166,
+      "Layout": 37
+    },
+    "events": [
+      [
+        "keypress",
+        14
+      ],
+      [
+        "textInput",
+        12
+      ],
+      [
+        "keypress",
+        90
+      ],
+      [
+        "textInput",
+        90
+      ],
+      [
+        "input",
+        15
+      ],
+      [
+        "keydown",
+        184
+      ],
+      [
+        "input",
+        62
+      ],
+      [
+        "keydown",
+        21
+      ]
+    ],
+    "lcp": []
+  },
+  {
+    "path": "/wow/forever/dungeons",
+    "costs": {
+      "Layout": 84,
+      "PrePaint": 42,
+      "EventDispatch": 2403,
+      "FunctionCall": 665,
+      "Paint": 83,
+      "UpdateLayoutTree": 767,
+      "EvaluateScript": 7
+    },
+    "events": [
+      [
+        "keypress",
+        243
+      ],
+      [
+        "textInput",
+        241
+      ],
+      [
+        "input",
+        235
+      ],
+      [
+        "keypress",
+        273
+      ],
+      [
+        "textInput",
+        272
+      ],
+      [
+        "input",
+        267
+      ],
+      [
+        "keydown",
+        235
+      ],
+      [
+        "input",
+        231
+      ],
+      [
+        "keydown",
+        198
+      ],
+      [
+        "input",
+        188
+      ]
+    ],
+    "lcp": []
+  }
+]

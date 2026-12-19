@@ -1,0 +1,10 @@
+/wow/mythic-plus
+/ru/wow/raids
+/wow/forever
+/ru/wow/forever/dungeons
+/ru/wow/mythic-plus/meta
+/wow/forever/library
+/wow/forever/dungeons/scholomance
+/ru/wow/forever/auction
+/wow/auction
+/ru/wow/classes

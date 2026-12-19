@@ -1,5 +1,5 @@
 "use client";
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import { memo, startTransition, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Menu, Search, UserRound, X } from "lucide-react";
@@ -236,17 +236,8 @@ const RealmNav = memo(function RealmNav({ path, lang, picks, rows, sheetState, o
   // first opening only shows a menu (rendering one at the press was a 60–130 ms task on a slow CPU).
   const realmIds = realms.map(realm => realm.id).join(" ");
   useEffect(() => {
-    const idle = window as SheetIdle;
-    if (!idle.requestIdleCallback) return;
-    const queue = realmIds.split(" ");
-    let handle = 0;
-    const next = () => {
-      const realm = queue.shift();
-      if (!realm) return;
-      handle = idle.requestIdleCallback!(() => { warm(realm); next(); }, { timeout: 6000 });
-    };
-    next();
-    return () => idle.cancelIdleCallback?.(handle);
+    if (!window.requestIdleCallback) return;
+    return warmWhenIdle(realmIds.split(" ").map(realm => () => warm(realm)), 6000);
   }, [realmIds]);
 
   // An open menu or sheet stands above the cookie notice: the bar's own flag (a :has() over
@@ -433,7 +424,32 @@ const placeSheet = (header: HTMLElement | null) => {
   header?.style.setProperty("--sheet-top", `${Math.max(0, Math.round(header.getBoundingClientRect().bottom))}px`);
 };
 
-type SheetIdle = Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (handle: number) => void };
+// Preparing hidden menus must yield to the active editor. Hover, focus
+// and tapping the menu still prepare the requested content immediately.
+function warmWhenIdle(queue: (() => void)[], timeout: number) {
+  let handle: number | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const schedule = () => {
+    if (!queue.length) return;
+    if (window.requestIdleCallback) handle = window.requestIdleCallback(run, { timeout });
+    else timer = setTimeout(run, 2000);
+  };
+  const run = () => {
+    if (document.activeElement?.matches("input, textarea, [contenteditable=true]")) {
+      document.addEventListener("focusout", schedule, { once: true });
+      return;
+    }
+    const task = queue.shift();
+    if (task) startTransition(task);
+    schedule();
+  };
+  schedule();
+  return () => {
+    document.removeEventListener("focusout", schedule);
+    if (handle !== undefined) window.cancelIdleCallback(handle);
+    clearTimeout(timer);
+  };
+}
 type CloseWatcherLike = { onclose: (() => void) | null; destroy: () => void };
 type CloseWatcherWindow = Window & { CloseWatcher?: new () => CloseWatcherLike };
 
@@ -485,13 +501,7 @@ function useMenuSheet(path: string, bar: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     if (built || wide()) return;
-    const idle = window as SheetIdle;
-    if (idle.requestIdleCallback) {
-      const handle = idle.requestIdleCallback(() => setBuilt(true), { timeout: 4000 });
-      return () => idle.cancelIdleCallback?.(handle);
-    }
-    const handle = setTimeout(() => setBuilt(true), 2000);
-    return () => clearTimeout(handle);
+    return warmWhenIdle([() => setBuilt(true)], 4000);
   }, [built]);
 
   useEffect(() => () => clearTimeout(exitTimer.current), []);
@@ -605,14 +615,18 @@ function MenuSheet({ sheet, sheetRef, path, lang, picks }: { sheet: Sheet; sheet
  */
 function useScrolledFlag(bar: RefObject<HTMLElement | null>) {
   useEffect(() => {
+    const desktop = window.matchMedia(WIDE);
     let frame = 0;
     const read = () => {
       frame = 0;
       const header = bar.current;
       if (!header) return;
-      header.toggleAttribute("data-scrolled", window.scrollY > 8);
-      // The bar sticks with its 56 px brand row scrolled off (wide screens; below, it sticks at 0).
-      header.toggleAttribute("data-compact", header.getBoundingClientRect().top < -54);
+      // Only the two-row bar can collapse. Finish geometry reads before
+      // toggling the shadow, which invalidates styles at the threshold.
+      const scrolled = window.scrollY > 8;
+      const compact = desktop.matches && header.getBoundingClientRect().top < -54;
+      header.toggleAttribute("data-scrolled", scrolled);
+      header.toggleAttribute("data-compact", compact);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(read); };
     read();

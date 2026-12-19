@@ -1,8 +1,10 @@
 "use client";
+import { useCatalogSearch } from "../shared/dungeons/useCatalogSearch";
+import { usePanelArt } from "../shared/usePanelArt";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import r from "../shared/dungeons/run.module.css";
-import { useState, type ReactNode } from "react";
+import { startTransition, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AtlasGrid } from "@gildra/atlas-ui/AtlasGrid";
 import gates from "@/lib/data/wow/mythicEntrances";
 import { useRun, useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
@@ -33,6 +35,49 @@ export function CardProgress({ entry, locale }: { entry: Entry; locale: Language
     </>
   );
 }
+// Keep the native text edit independent from map and card updates.
+function SeasonSearch({ locale, onTerm }: { locale: Language; onTerm: (term: string) => void }) {
+  const search = useCatalogSearch(value => startTransition(() => onTerm(value.trim().toLowerCase())));
+  const t = translate(locale);
+  return (
+    <input
+      type="search"
+      aria-label={t("Search dungeons", "Поиск подземелий")}
+      placeholder={t("Dungeon or zone", "Подземелье или зона")}
+      {...search}
+    />
+  );
+}
+
+// The blurred continuation normally follows the height of the whole page.
+// Keep its full-list crop behind the backdrop's clip while filtering on a
+// phone, without forcing a layout read on focus or changing the animation.
+function useSeasonBackdrop(filtered: boolean) {
+  const fullHeight = useRef(0);
+  useLayoutEffect(() => {
+    const continuation = document.querySelector<HTMLElement>("[data-mythic-hub-continuation]");
+    if (!continuation || typeof ResizeObserver === "undefined") return;
+    if (filtered) {
+      if (!fullHeight.current) return;
+      continuation.style.minHeight = fullHeight.current + "px";
+      const width = window.innerWidth;
+      const resize = () => {
+        if (window.innerWidth !== width) continuation.style.minHeight = "";
+      };
+      window.addEventListener("resize", resize);
+      return () => {
+        window.removeEventListener("resize", resize);
+        continuation.style.minHeight = "";
+      };
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      fullHeight.current = entry.contentRect.width <= 640 ? entry.contentRect.height : 0;
+    });
+    observer.observe(continuation);
+    return () => observer.disconnect();
+  }, [filtered]);
+}
+
 export function SeasonCatalog({
   entries,
   children,
@@ -42,7 +87,7 @@ export function SeasonCatalog({
   children: ReactNode[];
   locale: Language;
 }) {
-  const [query, search] = useState(""),
+  const [term, search] = useState(""),
     [mode, filter] = useState(""),
     [area, choose] = useState("");
   const t = translate(locale),
@@ -67,7 +112,7 @@ export function SeasonCatalog({
       ]
         .join(" ")
         .toLowerCase()
-        .includes(query.trim().toLowerCase()) &&
+        .includes(term) &&
       (!mode ||
         (mode === "stars"
           ? stars.includes(x.slug)
@@ -77,17 +122,15 @@ export function SeasonCatalog({
               ? x.run?.started && !x.run.finished
               : !x.run?.started)),
   );
+  // Filtering hides slots in place. The same observer can follow them
+  // through every search, including when a hidden card becomes visible.
+  usePanelArt("season");
+  useSeasonBackdrop(shown.length < rows.length);
   return (
     <>
       <div className={s.section}>
         <div className={s.bar}>
-          <input
-            type="search"
-            aria-label={t("Search dungeons", "Поиск подземелий")}
-            placeholder={t("Dungeon or zone", "Подземелье или зона")}
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
+          <SeasonSearch locale={locale} onTerm={search} />
           <select aria-label={t("Region", "Регион")} value={area} onChange={(e) => choose(e.target.value)}>
             <option value="">{t("All regions", "Все регионы")}</option>
             {Array.from(new Map(rows.map((x) => [x.gate.region.en, x.gate.region[locale]])), ([id, v]) => (
@@ -127,7 +170,12 @@ export function SeasonCatalog({
         {!shown.length && <p role="status">{t("No matches", "Ничего не найдено")}</p>}
       </div>
       <AtlasGrid min={290} fit className={cardStyles.hubGrid}>
-        {shown.map((x) => x.card)}
+        {/* Preserve decoded scenes, controls and motion observers across searches. */}
+        {rows.map(row => (
+          <div key={row.slug} hidden={!shown.includes(row)} className={cardStyles.slot}>
+            {row.card}
+          </div>
+        ))}
       </AtlasGrid>
     </>
   );
@@ -144,13 +192,15 @@ function SeasonMap({ entries, locale }: { entries: Entry[]; locale: Language }) 
   return (
     <details onToggle={(e) => show(e.currentTarget.open)}>
       <summary>{t("Dungeon entrances", "Карта входов")}</summary>
-      <div className={s.bar}>
-        {Array.from(regions, ([k, v]) => (
-          <AtlasButton key={k} size="sm" aria-pressed={area.map === k} onClick={() => choose(k)}>
-            {v.name[locale]}
-          </AtlasButton>
-        ))}
-      </div>
+      {open && (
+        <div className={s.bar}>
+          {Array.from(regions, ([k, v]) => (
+            <AtlasButton key={k} size="sm" aria-pressed={area.map === k} onClick={() => choose(k)}>
+              {v.name[locale]}
+            </AtlasButton>
+          ))}
+        </div>
+      )}
       {open && (
         <div className={s.grid}>
           <div

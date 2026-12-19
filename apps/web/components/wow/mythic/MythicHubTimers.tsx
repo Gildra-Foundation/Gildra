@@ -42,6 +42,7 @@ export function MythicHubTimers({ locale }: { locale: "ru" | "en" }) {
                     "--hub-timer-accent": direction.accent,
                   } as CSSProperties}
                   data-dungeon-timer={slug}
+                  data-defer-panel="mythic"
                   data-timer-theme={direction.motif}
                 >
                   <span className={styles.artifact} aria-hidden="true" data-timer-artifact>

@@ -49,7 +49,7 @@ export async function ClassCatalogPage({ locale }: { locale: Locale }) {
                     <Image src={first.classIconUrl} alt="" width={56} height={56} />
                   </span>
                   <span className={styles.classTitle}>
-                    <h2 id={`${first.classSlug}-name`} className={styles.className}><Link href={classHref(locale, first.classSlug)}>{name}</Link></h2>
+                    <h2 id={`${first.classSlug}-name`} className={styles.className}><Link prefetch={false} href={classHref(locale, first.classSlug)}>{name}</Link></h2>
                     <span className={styles.classMeta}>{armorWords[classArmor[first.classKey]][locale]}</span>
                   </span>
                 </div>
@@ -72,7 +72,7 @@ function SpecRow({ spec, tiers, board, locale, copy }: { spec: SpecEntry; tiers?
       <Image className={styles.specIcon} src={spec.iconUrl} alt="" width={40} height={40} />
       <span className={styles.specMain}>
         <span className={styles.specLine}>
-          <Link className={styles.specName} href={specHref(locale, spec)}>{specName(spec, locale)}</Link>
+          <Link prefetch={false} className={styles.specName} href={specHref(locale, spec)}>{specName(spec, locale)}</Link>
           <RoleBadge role={spec.role} copy={copy} />
         </span>
         <HeroShares board={board} spec={spec} locale={locale} copy={copy} />

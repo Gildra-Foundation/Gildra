@@ -65,10 +65,10 @@ function objectFocus(position: string | undefined): [number, number] {
  * phone loads at its display size. Server-rendered <picture>; the browser picks
  * one source, nothing is downloaded twice.
  */
-function FrameArt({ art, position, native }: { art: string; position?: string; native: boolean }) {
+function FrameArt({ art, position, native, forever }: { art: string; position?: string; native: boolean; forever: boolean }) {
   const common = { alt: "", fill: true, unoptimized: native, quality: 50 } as const;
-  // Decorative, but it is the largest paint of every route that has it: fetch it at high priority.
-  const { props: wide } = getImageProps({ ...common, src: art, sizes: "100vw", loading: "eager", fetchPriority: "high", ...artPlaceholder(art) });
+  // Present the Forever backdrop with the first text paint when it is already cached.
+  const { props: wide } = getImageProps({ ...common, src: art, sizes: "100vw", loading: "eager", decoding: forever ? "sync" : "async", fetchPriority: "high", ...artPlaceholder(art) });
   const portrait = artPortrait(art, position);
   // eslint-disable-next-line @next/next/no-img-element -- optimized: getImageProps (same srcset as <Image>)
   if (!portrait) return <img {...wide} alt="" className={styles.art} />;
@@ -99,7 +99,7 @@ function FrameArt({ art, position, native }: { art: string; position?: string; n
 export function AtlasFrameShell({ children, art, artPosition, artShade = "default", tint, ember, horizon, glow, still = false, artLayer, morphKey, as: Element = "main", className, sceneStyle, lang, id, dataAttributes, footer = false, foot = true }: AtlasFrameShellProps) {
   const locale = lang === "ru" ? "ru" : "en";
   const layer = artLayer ?? (glow ? <AtlasArtGlow imageSize={glow.size} focus={objectFocus(artPosition)} points={glow.points} /> : null);
-  const picture = art ? <FrameArt art={art} position={artPosition} native={Boolean(dataAttributes?.["data-forever-dungeon"])} /> : null;
+  const picture = art ? <FrameArt art={art} position={artPosition} forever={Boolean(dataAttributes?.["data-forever"])} native={Boolean(dataAttributes?.["data-forever-dungeon"])} /> : null;
   // Section sparks: the spark and its halo in the section's colour.
   const vars: Record<string, string | undefined> = { "--atlas-frame-tint": tint, "--atlas-frame-horizon": horizon, "--atlas-frame-art-position": artPosition };
   if (ember) Object.assign(vars, { "--atlas-ember": ember, "--atlas-ember-halo": `color-mix(in srgb, ${ember} 24%, transparent)` });

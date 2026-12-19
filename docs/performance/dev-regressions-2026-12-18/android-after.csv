@@ -1,0 +1,9 @@
+path,width,cpu,status,CLS,FCP,LCP,TTFB,INP,heap
+/wow/mythic-plus,390,4,200,0,804,804,17.7,688,10600000
+/wow/forever/dungeons,390,4,200,0,576,576,38.8,352,17100000
+/ru/wow/forever/dungeons/scholomance,390,4,200,0,556,556,19.2,,13400000
+/ru/wow/raids,390,4,200,0,332,824,13.6,96,10000000
+/wow/mythic-plus,390,6,200,0,516,832,13.3,944,10000000
+/wow/forever/dungeons,390,6,200,0,624,1012,15.4,504,19300000
+/ru/wow/forever/dungeons/scholomance,390,6,200,0,648,1012,22.8,,13400000
+/ru/wow/raids,390,6,200,0,808,808,16.5,208,10000000

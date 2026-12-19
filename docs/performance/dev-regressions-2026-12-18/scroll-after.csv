@@ -1,0 +1,13 @@
+port,i,path,width,status,fps,frame95,slow,length
+3279,0,/wow/mythic-plus,390,200,58.503,16.8,1,2500
+3278,0,/wow/mythic-plus,390,200,56.505,16.7,1,2500
+3279,0,/wow/raids,390,200,53.503,33.3,0,2500
+3278,0,/wow/raids,390,200,56.503,33.3,0,2500
+3279,0,/wow/forever/dungeons/scholomance,390,200,51.079,33.3,3,2500
+3278,0,/wow/forever/dungeons/scholomance,390,200,54.505,16.8,1,2500
+3278,1,/wow/mythic-plus,390,200,56.503,16.8,1,2500
+3279,1,/wow/mythic-plus,390,200,57.503,16.7,1,2500
+3278,1,/wow/raids,390,200,54.003,33.3,1,2500
+3279,1,/wow/raids,390,200,53.504,33.4,1,2500
+3278,1,/wow/forever/dungeons/scholomance,390,200,53.501,33.3,1,2500
+3279,1,/wow/forever/dungeons/scholomance,390,200,55.003,16.8,1,2500

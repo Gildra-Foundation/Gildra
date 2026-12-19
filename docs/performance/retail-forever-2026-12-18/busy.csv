@@ -1,0 +1,3 @@
+test,path,n_before,n_after,lcp_before,lcp_after,load_before,load_after,cards_before,cards_after,bytes_before,bytes_after
+cold-busy,/ru/wow/characters,8,8,808,894,1178,1110,1759,1832,589356,554102
+roster-busy,/ru/wow/characters,10,10,478,564,697,887,1045,1173,589356,554102
