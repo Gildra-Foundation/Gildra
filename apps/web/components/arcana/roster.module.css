@@ -28,8 +28,12 @@
   :global(html:not([data-motion="reduced"])) .head button svg { transition:transform .25s; }
   :global(html:not([data-motion="reduced"])) .head button[aria-pressed=true] svg { transform:rotate(-30deg); }
 }
+.link strong svg { display:inline; vertical-align:middle; }
 @media(max-width:760px) {
-  .tools { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.6rem; }
-  .tools > :first-child { grid-column:1/-1; }
   .card { padding:.95rem; }
+  .tools { gap:.6rem; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 3rem; }
+  .tools[data-forever] { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
+  .tools > :last-child { grid-column:3; grid-row:1; justify-self:end; }
+  .tools > :first-child { grid-column:1/3; }
+  .tools > :nth-child(3) { grid-column:2/4; }
 }

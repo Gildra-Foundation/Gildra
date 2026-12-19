@@ -16,7 +16,7 @@ function importDetails(hero:Hero,ru:boolean):RosterHero {
   const index=typeof player?.race==="number"?player.race-1:races.indexOf(String(player?.race).replace(/^Race/,""));
   const lang=ru?"ru":"en";
   const race=inventoryCopy[lang].races[index];
-  const faction=!race?undefined:index<4?(ru?"Альянс":"Alliance"):(ru?"Орда":"Horde");
+  const faction=!race?undefined:inventoryCopy[lang][index<4?"alliance":"horde"];
   const cls=foreverClasses.find(c=>c.slug===hero.className);
   const points=typeof player?.talentsString==="string" && /^\d*(-\d*){0,2}$/.test(player.talentsString)
     ?player.talentsString.split("-").map(tree=>[...tree].reduce((n,v)=>n+Number(v),0)):[];
