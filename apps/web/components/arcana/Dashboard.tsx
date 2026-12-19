@@ -5,6 +5,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { MaterialPlaque } from "@/components/wow/shared/material/MaterialPlaque";
 import { accountPath, type Edition } from "@/lib/arcana/model";
 import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
+import { Characters } from "./Characters";
 import styles from "./dashboard.module.css";
 
 const sections = {
@@ -59,7 +60,7 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
           <div className={styles.grid}>{Object.entries(sections).slice(1).map(([key,title])=>
             <a key={key} href={"#"+key} className={styles.entry}><h3>{title[ru?1:0]} →</h3></a>)}</div>
         </>}
-        {tab==="characters" && <a href={prefix+"/wow/characters"}>Battle.net</a>}
+        {tab==="characters" && <Characters key={edition} edition={edition} ru={ru}/>}
         {tab==="favorites" && <>
           {!links.length && <p>{t("Open the account menu on a guide or item page to save it here.","Добавьте гайд или предмет через меню аккаунта на его странице.")}</p>}
           {links.map(item=><div key={item.href} className={styles.row}><a href={item.href}>{item.title}</a>
