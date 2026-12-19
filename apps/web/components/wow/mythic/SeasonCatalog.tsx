@@ -3,7 +3,7 @@ import { usePanelArt } from "../shared/usePanelArt";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ZoneTiles } from "../shared/dungeons/ZoneTiles";
 import r from "../shared/dungeons/run.module.css";
-import { startTransition, useState, type ReactNode } from "react";
+import { startTransition, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AtlasGrid } from "@gildra/atlas-ui/AtlasGrid";
 import gates from "@/lib/data/wow/mythicEntrances";
 import { useRun, useDungeonStars, useRunBook } from "../shared/dungeons/useDungeonSave";
@@ -53,6 +53,35 @@ function SeasonSearch({ locale, onTerm }: { locale: Language; onTerm: (term: str
   );
 }
 
+// The blurred continuation normally follows the height of the whole page.
+// Keep its full-list crop behind the backdrop's clip while filtering on a
+// phone, without forcing a layout read on focus or changing the animation.
+function useSeasonBackdrop(filtered: boolean) {
+  const fullHeight = useRef(0);
+  useLayoutEffect(() => {
+    const continuation = document.querySelector<HTMLElement>("[data-mythic-hub-continuation]");
+    if (!continuation || typeof ResizeObserver === "undefined") return;
+    if (filtered) {
+      if (!fullHeight.current) return;
+      continuation.style.minHeight = fullHeight.current + "px";
+      const width = window.innerWidth;
+      const resize = () => {
+        if (window.innerWidth !== width) continuation.style.minHeight = "";
+      };
+      window.addEventListener("resize", resize);
+      return () => {
+        window.removeEventListener("resize", resize);
+        continuation.style.minHeight = "";
+      };
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      fullHeight.current = entry.contentRect.width <= 640 ? entry.contentRect.height : 0;
+    });
+    observer.observe(continuation);
+    return () => observer.disconnect();
+  }, [filtered]);
+}
+
 export function SeasonCatalog({
   entries,
   children,
@@ -100,6 +129,7 @@ export function SeasonCatalog({
   // Filtering hides slots in place. The same observer can follow them
   // through every search, including when a hidden card becomes visible.
   usePanelArt("season");
+  useSeasonBackdrop(shown.length < rows.length);
   return (
     <>
       <div className={s.section}>
