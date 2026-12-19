@@ -21,6 +21,8 @@ export const emptyAccount: Account = { edition: "retail", imports: [], favorites
 
 export function editionFor(path: string, preferred: Edition): Edition {
   const route = path.replace(/^\/ru(?=\/|$)/, "");
+  if (route === "/account/forever") return "forever";
+  if (route === "/account/retail") return "retail";
   if (/^\/wow\/forever(?:\/|$)/.test(route)) return "forever";
   if (!route || route === "/" || route.startsWith("/wow/")) return "retail";
   return preferred;
@@ -68,4 +70,8 @@ export function importHero(profile: Record<string, unknown>, realm: string): Her
   const id = "forever-" + Array.from(new TextEncoder().encode([realm.trim(),name].join(":").toLowerCase()))
     .map(byte => byte.toString(16).padStart(2,"0")).join("");
   return { id, name, realm: realm.trim(), className, profile, level: Number.isInteger(player.level) ? player.level : undefined };
+}
+
+export function accountPath(edition: Edition) {
+  return edition === "forever" ? "/account/forever" : "/account/retail";
 }
