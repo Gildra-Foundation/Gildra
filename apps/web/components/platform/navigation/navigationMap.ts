@@ -37,6 +37,11 @@ export type NavigationRealm = {
   groups: readonly NavigationGroup[];
 };
 
+const articleTabs: NavigationRealm[] = process.env.NEXT_PUBLIC_DEV_ARTICLES === "1" ? [{
+  id: "articles", hub: "/articles", label: { en: "Articles", ru: "Статьи" },
+  groups: [{ links: [{ href: "/articles", icon: "stories", label: { en: "Articles", ru: "Статьи" } }] }],
+}] : [];
+
 export const navigationRealms: readonly NavigationRealm[] = [
   {
     id: "heroes",
@@ -143,6 +148,7 @@ export const navigationRealms: readonly NavigationRealm[] = [
       ],
     }],
   },
+  ...articleTabs,
   {
     id: "chronicle",
     label: { en: "What's new", ru: "Что нового" },
@@ -187,6 +193,7 @@ export const foreverRealms: readonly NavigationRealm[] = [
     groups: [{ links: [{ href: "/wow/forever/professions", icon: "professions", label: { en: "Professions", ru: "Профессии" }, note: { en: "Recipes, reagents and trainers", ru: "Рецепты, реагенты и учителя" } }] }] },
   { id: "forever-library", label: { en: "Library", ru: "Библиотека" }, hub: "/wow/forever/library",
     groups: [{ links: [{ href: "/wow/forever/library", icon: "library", label: { en: "Library", ru: "Библиотека" }, note: { en: "Items, spells, NPCs and quests", ru: "Предметы, заклинания, NPC и задания" } }] }] },
+  ...articleTabs,
 ];
 export const realmsFor = (_lang: Lang, path = "/") => (within(barePathOf(path), "/wow/forever") || within(barePathOf(path), "/account/forever")) ? foreverRealms : navigationRealms;
 
