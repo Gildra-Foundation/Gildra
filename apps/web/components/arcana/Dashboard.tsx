@@ -12,7 +12,8 @@ import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
 import { Alts } from "./Alts";
 import { History, useHistory } from "./History";
 import { Characters } from "./Characters";
-import { RetailGear, ForeverGear, useSnapshot } from "./Gear";
+import { ForeverEquipment } from "./ForeverEquipment";
+import { RetailGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
 import { HeroPortrait, SectionIcon } from "./HeroPortrait";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
@@ -32,17 +33,19 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   const ru = lang === "ru";
   const prefix = ru ? "/ru" : "";
   const t = (en:string, russian:string) => ru ? russian : en;
-  const [tab,setTab] = useState("overview");
+  const [section,setTab] = useState("overview");
+  const finder = edition === "forever" && section === "upgrades";
+  const tab = finder ? "gear" : section;
   useEffect(()=>{
     function read() {
       const hash = location.hash.slice(1);
-      setTab(Object.hasOwn(sections,hash)?hash:"overview");
+      setTab(Object.hasOwn(sections,hash) || (edition==="forever" && hash==="upgrades") ? hash : "overview");
     }
     read();
     window.addEventListener("hashchange",read);
     window.addEventListener("popstate",read);
     return ()=>{ window.removeEventListener("hashchange",read); window.removeEventListener("popstate",read); };
-  },[]);
+  },[edition]);
   const rosterPath=prefix+accountPath(edition)+"#characters";
   const detailPath=hero && prefix+(edition==="forever"?"/account/forever/characters/":"/wow/characters/")+hero.id;
   const snapshot = useSnapshot(edition==="retail"?hero:undefined,ru);
@@ -53,7 +56,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   const cls = foreverClasses.find(c=>edition==="forever"?c.slug===hero?.className:c.id===hero?.classId);
   const retailPath = "/wow/characters/"+hero?.id;
   const actions = edition==="forever" ? [
-    ["/wow/forever/auction",t("Find upgrades","Подобрать экипировку"),hero?.name],
+    ["#upgrades",t("Find upgrades","Подобрать экипировку"),hero?.name],
     ["/wow/forever/talent-calc/"+cls?.slug,t("Talent calculator","Калькулятор талантов"),cls?.name[lang]],
     ["/wow/forever/dungeons",t("Dungeon loot","Добыча в подземельях"),t("Browse dungeons","Все подземелья")],
   ] : [
@@ -63,7 +66,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   ];
   const guest=status==="guest";
   const firstVisit=ready && !hero && tab==="overview";
-  const gear=hero && (edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear key={hero.id} hero={hero} ru={ru}/>);
+  const gear=hero && (edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverEquipment finder={finder} key={hero.id} hero={hero} ru={ru}/>);
   const profile=hero && [cls?.name[lang]??hero.className,hero.level,edition==="retail" && snapshot?.specialization.specName,hero.realm].filter(Boolean).join(" · ");
   const intro = (guest || firstVisit) && <div className={styles.intro}>
     <p>{edition==="retail"
@@ -140,7 +143,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
             </section>
           </div>
           <div className={styles.featured}>{actions.map(([path,title,detail])=>
-            <a key={path} href={prefix+path} className={styles.entry}><small>{detail}</small><h3>{title} →</h3></a>)}</div>
+            <a key={path} href={path?.startsWith("#") ? path : prefix+path} className={styles.entry}><small>{detail}</small><h3>{title} →</h3></a>)}</div>
           <h2><a href="#gear">{t("Gear","Экипировка")} →</a></h2>
           {gear}
           {links.length>0 && <><h2>{t("Favorites","Избранное")}</h2><div className={styles.row}>{links.slice(-3).map(item=><a key={item.href} href={item.href}>{item.title}</a>)}</div></>}
