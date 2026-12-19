@@ -1,4 +1,7 @@
-import { AtlasArticleCard } from "@gildra/atlas-ui/AtlasArticleCard";
+import { wordCount, minutes } from "@/lib/articles/model";
+import { Feed } from "./Feed";
+import { auth } from "@/auth";
+import { accountKey } from "@/lib/arcana/owner";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -135,7 +138,10 @@ export async function Page({
             }}
           />
           <p className={s.byline}>
-            {a.author} · <time dateTime={a.published}>{date(a.published)}</time>
+            {a.category && <>{a.category} · </>}
+            {a.author} · {minutes(wordCount(a.body))}{" "}
+            {lang === "ru" ? "мин" : "min"} ·{" "}
+            <time dateTime={a.published}>{date(a.published)}</time>
             {a.modified !== a.published && (
               <>
                 {" "}
@@ -147,33 +153,44 @@ export async function Page({
           <Body text={a.body} cover={a.cover} />
         </AtlasPanel>
       ) : list.length ? (
-        <div className={s.feed}>
-          {list.map((post) => (
-            <AtlasArticleCard
-              locale={lang}
-              key={post.slug}
-              headingLevel={2}
-              layout="horizontal"
-              imageSrc={post.cover || undefined}
-              href={root + "/" + post.slug}
-              title={post.title}
-              excerpt={post.summary}
-              kicker={post.author}
-              published={post.published}
-            />
-          ))}
-        </div>
+        <Feed
+          lang={lang}
+          items={list.map(
+            ({
+              title,
+              summary,
+              slug,
+              category,
+              author,
+              cover,
+              published,
+              body,
+            }) => ({
+              title,
+              summary,
+              slug,
+              category,
+              author,
+              cover,
+              published,
+              count: wordCount(body),
+            }),
+          )}
+        />
       ) : (
         <AtlasPanel>{t.empty}</AtlasPanel>
       )}
     </AtlasFrame>
   );
 }
-function Writer({ lang, owner }: { lang: Lang; owner: boolean }) {
+async function Writer({ lang, owner }: { lang: Lang; owner: boolean }) {
+  const key = accountKey((await auth())?.farmAccount);
+  if (!key) notFound();
   const db = articles();
   try {
     return (
       <Editor
+        scope={key}
         pending={owner ? candidate() : undefined}
         lang={lang}
         entries={drafts(db, lang)}

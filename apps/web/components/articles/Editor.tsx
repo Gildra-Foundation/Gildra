@@ -13,6 +13,8 @@ import {
   type Draft,
   type Fields,
 } from "@/lib/articles/model";
+import { Templates, Covers, Versions } from "./Tools";
+import { wordCount, minutes } from "@/lib/articles/model";
 import { Body } from "./Body";
 import s from "./articles.module.css";
 
@@ -20,10 +22,12 @@ const empty: Draft = { id: "", revision: 0, fields: initial, live: null };
 export function Editor({
   lang,
   entries,
+  scope,
   pending,
 }: {
   lang: Lang;
   entries: Draft[];
+  scope: string;
   pending?: Candidate;
 }) {
   const ru = lang === "ru";
@@ -39,6 +43,87 @@ export function Editor({
   const [status, say] = useState("");
   const body = useRef<HTMLTextAreaElement>(null);
   const dirty = f !== current.fields;
+  const [split, side] = useState(false);
+  const [cached, cache] = useState(false);
+  const key = "articles:" + scope + ":" + lang;
+  const words = wordCount(f.body);
+  const missing = [
+    !f.title.trim() && (ru ? "заголовок" : "title"),
+    !f.author.trim() && (ru ? "автор" : "author"),
+    !f.summary.trim() && (ru ? "анонс" : "summary"),
+    !f.body.trim() && (ru ? "текст" : "body"),
+  ].filter(Boolean);
+  function forget() {
+    try {
+      sessionStorage.removeItem(key);
+    } catch {}
+    cache(false);
+  }
+  useEffect(() => {
+    try {
+      const value = sessionStorage.getItem(key);
+      if (!value) return;
+      const saved = JSON.parse(value);
+      const target = saved.id ? entries.find((d) => d.id === saved.id) : empty;
+      if (
+        !target ||
+        !saved.fields ||
+        !Object.keys(initial).every((k) => typeof saved.fields[k] === "string")
+      )
+        return;
+      if (
+        confirm(
+          ru
+            ? "Вернуть несохранённый текст из этой вкладки?"
+            : "Restore unsaved changes from this tab?",
+        )
+      ) {
+        setCurrent({ ...target, revision: saved.revision });
+        set(saved.fields);
+        say(ru ? "Восстановлено из вкладки" : "Recovered from this tab");
+      } else sessionStorage.removeItem(key);
+    } catch {}
+  }, [key]);
+  useEffect(() => {
+    if (!dirty) return;
+    try {
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({
+          id: current.id,
+          revision: current.revision,
+          fields: f,
+        }),
+      );
+      cache(true);
+    } catch {
+      cache(false);
+    }
+  }, [dirty, f, key, current]);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        e.altKey ||
+        (e.key.toLowerCase() !== "s" && e.code !== "KeyS")
+      )
+        return;
+      e.preventDefault();
+      if (!busy) void submit("save");
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  });
+  function replace(fields: Fields) {
+    if (
+      dirty &&
+      !confirm(ru ? "Заменить текущие правки?" : "Replace unsaved changes?")
+    )
+      return;
+    set(fields);
+    say("");
+    show(false);
+  }
   useEffect(() => {
     if (!dirty) return;
     function guard(e: BeforeUnloadEvent) {
@@ -56,6 +141,7 @@ export function Editor({
       )
     )
       return;
+    forget();
     setCurrent(next);
     set(next.fields);
     say("");
@@ -100,6 +186,19 @@ export function Editor({
     });
   }
   async function submit(action: string) {
+    if (busy) return;
+    if (action === "publish" && missing.length) {
+      say(
+        (ru ? "Заполните поля — " : "Complete these fields — ") +
+          missing.join(", "),
+      );
+      return;
+    }
+    if (!f.title.trim()) {
+      say(ru ? "Введите заголовок" : "Enter a headline");
+      return;
+    }
+
     if (
       action === "withdraw" &&
       !confirm(ru ? "Снять статью с публикации?" : "Withdraw this article?")
@@ -134,6 +233,7 @@ export function Editor({
         );
         return;
       }
+      forget();
       setCurrent(draft);
       set(draft.fields);
       setAll([draft, ...all.filter((d) => d.id !== draft.id)]);
@@ -222,12 +322,49 @@ export function Editor({
               </AtlasLinkButton>
             )}
           </div>
-          <div className={s.columns}>
+          <div className={split ? s.columns + " " + s.split : s.columns}>
             <div className={s.stack}>
               {field("title", ru ? "Заголовок" : "Headline")}
-              {field("summary", ru ? "Анонс" : "Summary")}
+              <label>
+                {ru ? "Анонс" : "Summary"}
+                <textarea
+                  name="summary"
+                  rows={2}
+                  maxLength={limits.summary}
+                  value={f.summary}
+                  onChange={(e) => change("summary", e.target.value)}
+                />
+              </label>
               <div className={s.row}>
-                <AtlasButton size="sm" onClick={() => show(!preview)}>
+                <Templates
+                  lang={lang}
+                  apply={(value) => {
+                    if (
+                      !f.body.trim() ||
+                      confirm(
+                        ru
+                          ? "Заменить текст шаблоном?"
+                          : "Replace the body with this template?",
+                      )
+                    ) {
+                      change("body", value);
+                      show(false);
+                    }
+                  }}
+                />
+                <span>
+                  {ru ? "Слов" : "Words"} · {words} · {minutes(words)}{" "}
+                  {ru ? "мин чтения" : "min read"}
+                </span>
+              </div>
+              <div className={s.row}>
+                <AtlasButton
+                  size="sm"
+                  onClick={() => {
+                    side(false);
+                    show(!preview);
+                  }}
+                >
                   {preview
                     ? ru
                       ? "К тексту"
@@ -235,6 +372,23 @@ export function Editor({
                     : ru
                       ? "Предпросмотр"
                       : "Preview"}
+                </AtlasButton>
+                <AtlasButton
+                  size="sm"
+                  className={s.splitToggle}
+                  aria-pressed={split}
+                  onClick={() => {
+                    show(false);
+                    side(!split);
+                  }}
+                >
+                  {split
+                    ? ru
+                      ? "Скрыть просмотр"
+                      : "Hide preview"
+                    : ru
+                      ? "Рядом"
+                      : "Side by side"}
                 </AtlasButton>
                 {!preview && (
                   <>
@@ -246,6 +400,15 @@ export function Editor({
                     </AtlasButton>
                     <AtlasButton size="sm" onClick={() => insert("**", "**")}>
                       <b>{ru ? "Жирный" : "Bold"}</b>
+                    </AtlasButton>
+                    <AtlasButton size="sm" onClick={() => insert("*", "*")}>
+                      <i>{ru ? "Курсив" : "Italic"}</i>
+                    </AtlasButton>
+                    <AtlasButton size="sm" onClick={() => insert("\n> ")}>
+                      {ru ? "Цитата" : "Quote"}
+                    </AtlasButton>
+                    <AtlasButton size="sm" onClick={() => insert("\n1. ")}>
+                      1.
                     </AtlasButton>
                     <AtlasButton size="sm" onClick={() => insert("\n- ")}>
                       {ru ? "Список" : "List"}
@@ -272,7 +435,7 @@ export function Editor({
                 )}
               </div>
               {preview ? (
-                <div>
+                <div className={s.view}>
                   <h2>{f.title}</h2>
                   <p>{f.summary}</p>
                   <Body text={f.body} cover={f.cover} />
@@ -281,7 +444,7 @@ export function Editor({
                 <textarea
                   ref={body}
                   aria-label={ru ? "Текст статьи" : "Article text"}
-                  rows={15}
+                  rows={20}
                   maxLength={limits.body}
                   placeholder={
                     ru ? "Текст статьи в Markdown" : "Article text in Markdown"
@@ -291,9 +454,34 @@ export function Editor({
                 />
               )}
             </div>
-            <div className={s.stack}>
+            {split && (
+              <div className={s.view}>
+                <h2>{f.title}</h2>
+                <p>{f.summary}</p>
+                <Body text={f.body} cover={f.cover} />
+              </div>
+            )}
+            <div className={s.stack} hidden={split}>
+              {field(
+                "category",
+                ru ? "Рубрика" : "Category",
+                ru ? "Например, Гайды" : "e.g. Guides",
+              )}
               {field("author", ru ? "Подпись автора" : "Author")}
               {field("cover", ru ? "Обложка" : "Cover", "https://…")}
+              <Covers
+                lang={lang}
+                value={f.cover}
+                pick={(url) => change("cover", url)}
+              />
+              {f.cover.startsWith("https://") && (
+                <img
+                  className={s.thumb}
+                  src={f.cover}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                />
+              )}
               {field(
                 "slug",
                 ru ? "Адрес статьи" : "URL slug",
@@ -306,16 +494,45 @@ export function Editor({
                 f.summary,
               )}
               <div className={s.snippet}>
+                <span>
+                  {ru ? "В поиске" : "Search preview"} ·{" "}
+                  {(f.seo || f.title).length + 12} /{" "}
+                  {(f.description || f.summary).length}{" "}
+                  {ru ? "знаков" : "characters"}
+                </span>
                 <small>
                   dev.wowarcana.com{root}/{f.slug || slugFor(f.title)}
                 </small>
                 <strong>{f.seo || f.title} — WowArcana</strong>
                 {f.description || f.summary}
               </div>
+              {current.id && (
+                <Versions
+                  key={current.id + current.revision}
+                  lang={lang}
+                  draft={current}
+                  restore={replace}
+                />
+              )}
+              {current.live && (
+                <AtlasButton
+                  size="sm"
+                  onClick={() => {
+                    const fields = { ...initial };
+                    for (const key of Object.keys(initial) as (keyof Fields)[])
+                      fields[key] = current.live?.[key] ?? "";
+                    replace(fields);
+                  }}
+                >
+                  {ru
+                    ? "Вернуть опубликованный текст"
+                    : "Restore published version"}
+                </AtlasButton>
+              )}
             </div>
           </div>
-          <div className={s.row}>
-            <AtlasButton onClick={() => submit("save")}>
+          <div className={s.row + " " + s.saveBar}>
+            <AtlasButton title="Ctrl / ⌘ + S" onClick={() => submit("save")}>
               {ru ? "Сохранить черновик" : "Save draft"}
             </AtlasButton>
             <AtlasButton variant="primary" onClick={() => submit("publish")}>
@@ -339,9 +556,13 @@ export function Editor({
                   : "Saving…"
                 : status ||
                   (dirty
-                    ? ru
-                      ? "Есть несохранённые правки"
-                      : "Unsaved changes"
+                    ? cached
+                      ? ru
+                        ? "Копия сохранена во вкладке"
+                        : "Backed up in this tab"
+                      : ru
+                        ? "Есть несохранённые правки"
+                        : "Unsaved changes"
                     : "")}
             </span>
           </div>
