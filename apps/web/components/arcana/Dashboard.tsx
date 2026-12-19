@@ -11,13 +11,15 @@ import { RetailBuilds, ForeverBuilds } from "./Builds";
 import { HeroPortrait, SectionIcon } from "./HeroPortrait";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { accountLink } from "./accountLink";
+import { Weekly, type RaidList } from "./Weekly";
+import { useJournal } from "@/lib/arcana/useJournal";
 import styles from "./dashboard.module.css";
 
 const sections = {
   overview:["Overview","Обзор"], characters:["Characters","Персонажи"],
-  gear:["Gear","Экипировка"], builds:["Builds","Билды"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
+  weekly:["Weekly progress","Неделя"], gear:["Gear","Экипировка"], builds:["Builds","Билды"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
 };
-export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition}) {
+export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidList>;lang:"en"|"ru"; version?:Edition}) {
   const { account, status, error } = useArcana();
   const edition = version ?? account.edition;
   const hero = account[edition];
@@ -37,6 +39,7 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
   },[]);
   const snapshot = useSnapshot(edition==="retail"?hero:undefined,ru);
   const ready = status === "ready" || status === "saving";
+  const journal = useJournal(edition,ready);
   const links = account.favorites.filter(item=>item.hero===hero?.id);
   const cls = foreverClasses.find(c=>edition==="forever"?c.slug===hero?.className:c.id===hero?.classId);
   const retailPath = "/wow/characters/"+hero?.id;
@@ -78,11 +81,14 @@ export function Dashboard({ lang, version }: {lang:"en"|"ru"; version?:Edition})
           ? [snapshot.specialization.specName,snapshot.character.itemLevel && t("Item level ","Уровень предметов ")+snapshot.character.itemLevel,
             snapshot.character.mythicRating && "Mythic+ "+snapshot.character.mythicRating].filter(Boolean).join(" · ")
           : snapshot===null?t("Battle.net profile unavailable.","Профиль Battle.net недоступен."):t("Loading profile…","Загружаем профиль…")}</p>}
+        {tab==="weekly" && (hero?<Weekly hero={hero} ru={ru} edition={edition} journal={journal} raids={raids[edition]}/>
+          :<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>)}
         {tab==="builds" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
           :edition==="retail"?<RetailBuilds key={hero.id} hero={hero} snapshot={snapshot} ru={ru}/>:<ForeverBuilds hero={hero} ru={ru}/>)}
         {tab==="gear" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
           :edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear key={hero.id} hero={hero} ru={ru}/>)}
         {tab==="overview" && <>
+          {hero && <Weekly compact hero={hero} ru={ru} edition={edition} journal={journal} raids={raids[edition]}/>}
           {!hero ? <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")} →</a>
             : <div className={styles.grid}>{actions.map(([path,title,detail])=>
                 <a key={path} href={prefix+path} className={styles.entry}><small>{detail}</small><h3>{title} →</h3></a>)}</div>}
