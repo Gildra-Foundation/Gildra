@@ -97,7 +97,9 @@ export function SeasonCatalog({
               ? x.run?.started && !x.run.finished
               : !x.run?.started)),
   );
-  usePanelArt("season", shown.map((row) => row.slug).join(","));
+  // Filtering hides slots in place. The same observer can follow them
+  // through every search, including when a hidden card becomes visible.
+  usePanelArt("season");
   return (
     <>
       <div className={s.section}>
@@ -164,13 +166,15 @@ function SeasonMap({ entries, locale }: { entries: Entry[]; locale: Language }) 
   return (
     <details onToggle={(e) => show(e.currentTarget.open)}>
       <summary>{t("Dungeon entrances", "Карта входов")}</summary>
-      <div className={s.bar}>
-        {Array.from(regions, ([k, v]) => (
-          <AtlasButton key={k} size="sm" aria-pressed={area.map === k} onClick={() => choose(k)}>
-            {v.name[locale]}
-          </AtlasButton>
-        ))}
-      </div>
+      {open && (
+        <div className={s.bar}>
+          {Array.from(regions, ([k, v]) => (
+            <AtlasButton key={k} size="sm" aria-pressed={area.map === k} onClick={() => choose(k)}>
+              {v.name[locale]}
+            </AtlasButton>
+          ))}
+        </div>
+      )}
       {open && (
         <div className={s.grid}>
           <div
