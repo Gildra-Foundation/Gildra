@@ -39,10 +39,6 @@ function ApiConsoleScreen({ consolePath, returnTo }: { consolePath: string[]; re
   const isPublicGenshin = consolePath[0] === "genshin-impact";
 
   useEffect(() => {
-    if (isPublicGenshin) {
-      setChecking(false);
-      return;
-    }
     setChecking(true);
     // /api-console/session reaches Next.js on both hosts (see sessionRoute.ts); 401 = guest.
     requestJSON<{ user: PanelUser | null }>("/api-console/session", { retries: 0 })
@@ -54,7 +50,7 @@ function ApiConsoleScreen({ consolePath, returnTo }: { consolePath: string[]; re
   // The Genshin catalog is a read-only public encyclopedia. Keep the
   // operational/admin sections behind the panel session, while allowing the
   // catalog page to be opened directly from api.wowarcana.com.
-  if (isPublicGenshin) {
+  if (isPublicGenshin && !checking && !user) {
     return <PublicGenshinCatalog />;
   }
 
