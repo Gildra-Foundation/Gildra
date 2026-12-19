@@ -41,11 +41,11 @@ export const navigationRealms: readonly NavigationRealm[] = [
   {
     id: "heroes",
     label: { en: "Characters", ru: "Персонажи" },
-    hub: "/wow/characters",
-    also: ["/wow/shared"],
+    hub: "/account/retail#characters",
+    also: ["/wow/shared", "/wow/characters", "/account/retail"],
     groups: [{
       links: [
-        { href: "/wow/characters", icon: "characters", label: { en: "My characters", ru: "Мои персонажи" }, note: { en: "Gear and talents", ru: "Экипировка и таланты" } },
+        { href: "/account/retail#characters", icon: "characters", label: { en: "My characters", ru: "Мои персонажи" }, note: { en: "Gear and talents", ru: "Экипировка и таланты" } },
       ],
     }],
   },
@@ -188,7 +188,7 @@ export const foreverRealms: readonly NavigationRealm[] = [
   { id: "forever-library", label: { en: "Library", ru: "Библиотека" }, hub: "/wow/forever/library",
     groups: [{ links: [{ href: "/wow/forever/library", icon: "library", label: { en: "Library", ru: "Библиотека" }, note: { en: "Items, spells, NPCs and quests", ru: "Предметы, заклинания, NPC и задания" } }] }] },
 ];
-export const realmsFor = (_lang: Lang, path = "/") => within(barePathOf(path), "/wow/forever") ? foreverRealms : navigationRealms;
+export const realmsFor = (_lang: Lang, path = "/") => (within(barePathOf(path), "/wow/forever") || within(barePathOf(path), "/account/forever")) ? foreverRealms : navigationRealms;
 
 /** Locale prefix and trailing slash removed: the page identity the bar compares. */
 export const barePathOf = (path: string) => path.replace(/^\/ru(?=\/|$)/, "").replace(/\/$/, "") || "/";
