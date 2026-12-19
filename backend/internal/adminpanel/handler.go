@@ -559,11 +559,18 @@ func (h *Handler) datasetRunsAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slug := r.PathValue("slug")
-	if slug != "tierlist-wowhead" && slug != "tierlist-archon" && slug != "tierlist-wowgg" && slug != "tierlist-icyveins" {
+	ctx, cancel := context.WithTimeout(r.Context(), datasetQueryTimeout)
+	defer cancel()
+	var exists bool
+	if err := h.postgres.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM datasets WHERE slug = $1)", slug).Scan(&exists); err != nil {
+		writeError(w, http.StatusInternalServerError, "dataset_unavailable", "Не удалось проверить датасет")
+		return
+	}
+	if !exists {
 		writeError(w, http.StatusNotFound, "dataset_not_found", "Датасет не найден")
 		return
 	}
-	runs, err := h.datasetRuns(r.Context(), slug)
+	runs, err := h.datasetRuns(ctx, slug)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "dataset_unavailable", "Не удалось загрузить историю обновлений")
 		return
