@@ -7,7 +7,7 @@ import type { Lang } from "@/lib/i18n";
 import {
   createZamViewer, loadZamViewerScript, prepareZamViewer, waitForZamViewer, wakeViewerLoop, webglAvailable, ZAM_CONTENT_PATH, ZAM_MODEL_TYPE, type WowViewer,
 } from "@/lib/wow/zamModelViewer";
-import { pauseViewer, resizeViewer } from "@/lib/wow/transmog/viewer";
+import { captureViewer, pauseViewer, resizeViewer } from "@/lib/wow/transmog/viewer";
 import { characterPageCopy } from "./characterPageCopy";
 import styles from "./characterEquipment.module.css";
 
@@ -16,6 +16,7 @@ type ViewerProps = {
   lang?: Lang;
   appearance: Pick<CharacterAppearanceProfile,"presetId"|"modelId"|"modelItems"|"customizations">;
   classic?: boolean;
+  onStill?: (src:string|null)=>void;
   characterName: string;
   characterSlug: string;
   /** Where the equipment display ids come from (a public profile has its own endpoint). */
@@ -55,7 +56,7 @@ function homeCamera(renderer: FramedRenderer, aspect: number): Camera {
 
 /** The character's 3D model in its current equipment. Mounted only when the reader asks for it (the viewer
  * downloads several megabytes and draws every frame) and destroyed when they close it. */
-export function CharacterModelViewer({ classic=false, appearance, characterName, characterSlug, modelItemsUrl, lang = "ru", onStatus }: ViewerProps) {
+export function CharacterModelViewer({ classic=false, appearance, characterName, characterSlug, modelItemsUrl, lang = "ru", onStatus, onStill }: ViewerProps) {
   const copy = characterPageCopy(lang);
   const imported = appearance.presetId.startsWith("battlenet-");
   const hostRef = useRef<HTMLDivElement>(null);
@@ -78,15 +79,18 @@ export function CharacterModelViewer({ classic=false, appearance, characterName,
     const boot = async () => {
       if (!webglAvailable()) throw new Error("WebGL unavailable");
       await prepareZamViewer();
-      let modelItems = appearance.modelItems;
-      if (imported) {
+      const contentPath = classic ? ZAM_CONTENT_PATH+"classic/" : ZAM_CONTENT_PATH;
+      const equipment = async () => {
+        if (!imported) return appearance.modelItems;
         const response = await fetch(modelItemsUrl ?? `/api/wow/characters/${encodeURIComponent(characterSlug)}/model-items?locale=${lang}`, { cache: "no-store" });
         if (!response.ok) throw new Error("character model items unavailable");
         const payload = await response.json() as { modelItems?: Array<[number, number]> };
-        modelItems = payload.modelItems ?? [];
-      }
-      const contentPath = classic ? ZAM_CONTENT_PATH+"classic/" : ZAM_CONTENT_PATH;
-      const customizationResponse = await fetch(`${contentPath}meta/charactercustomization/${appearance.modelId}.json`);
+        return payload.modelItems ?? [];
+      };
+      // Fetch independent resources together while the viewer script initializes.
+      const [modelItems,customizationResponse] = await Promise.all([
+        equipment(), fetch(`${contentPath}meta/charactercustomization/${appearance.modelId}.json`), loadZamViewerScript(),
+      ]);
       if (!customizationResponse.ok) throw new Error("character customization unavailable");
       const customization = await customizationResponse.json() as WowCustomization;
       const availableChoices = new Map(customization.Options.map((option) => [option.Id, new Set(option.Choices.map((choice) => choice.Id))]));
@@ -95,7 +99,6 @@ export function CharacterModelViewer({ classic=false, appearance, characterName,
         ? importedOptions
         : customization.Options.filter((option) => option.Choices.length > 0).map((option) => ({ optionId: option.Id, choiceId: option.Choices[0].Id }));
 
-      await loadZamViewerScript();
       if (cancelled || !hostRef.current) return;
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
@@ -112,7 +115,7 @@ export function CharacterModelViewer({ classic=false, appearance, characterName,
       });
       viewerRef.current = viewer;
       if (process.env.NODE_ENV !== "production") (window as unknown as { __characterViewer?: WowViewer }).__characterViewer = viewer;
-      await waitForZamViewer(viewer, { isCancelled: () => cancelled });
+      await waitForZamViewer(viewer, { isCancelled: () => cancelled, quietMs: imported ? 1500 : 400 });
       if (cancelled) return;
       const renderer = viewer.renderer as FramedRenderer | null;
       if (renderer) {
@@ -135,6 +138,18 @@ export function CharacterModelViewer({ classic=false, appearance, characterName,
       host.replaceChildren();
     };
   }, [attempt, classic, appearance.customizations, appearance.modelId, appearance.modelItems, characterSlug, imported, lang, modelItemsUrl]);
+
+  // The account can release WebGL after making a static portrait for imports.
+  useEffect(()=>{
+    const host=hostRef.current;
+    if (!onStill || !host || status!=="ready") return;
+    let cancelled=false;
+    const scale=Math.min(2,960/Math.max(1,host.clientHeight));
+    captureViewer(viewerRef.current,host.clientWidth*scale,host.clientHeight*scale)
+      .then(image=>{if (!cancelled) onStill(image.src);})
+      .catch(()=>{if (!cancelled) onStill(null);});
+    return ()=>{cancelled=true;};
+  },[status,onStill]);
 
   // Keep the drawing buffer the size of the stage.
   useEffect(() => {
