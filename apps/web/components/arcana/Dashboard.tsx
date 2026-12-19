@@ -6,6 +6,7 @@ import { MaterialPlaque } from "@/components/wow/shared/material/MaterialPlaque"
 import { accountPath, type Edition } from "@/lib/arcana/model";
 import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
 import { Alts } from "./Alts";
+import { History, useHistory } from "./History";
 import { Characters } from "./Characters";
 import { RetailGear, ForeverGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
@@ -18,7 +19,7 @@ import styles from "./dashboard.module.css";
 
 const sections = {
   overview:["Overview","Обзор"], characters:["Characters","Персонажи"],
-  alts:["Alts","Альты"], weekly:["Weekly progress","Неделя"], gear:["Gear","Экипировка"], builds:["Builds","Билды"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
+  alts:["Alts","Альты"], weekly:["Weekly progress","Неделя"], history:["History","История"], gear:["Gear","Экипировка"], builds:["Builds","Билды"], favorites:["Favorites","Избранное"], settings:["Settings","Настройки"]
 };
 export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidList>;lang:"en"|"ru"; version?:Edition}) {
   const { account, status, error } = useArcana();
@@ -41,6 +42,7 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
   const snapshot = useSnapshot(edition==="retail"?hero:undefined,ru);
   const ready = status === "ready" || status === "saving";
   const journal = useJournal(edition,ready);
+  useHistory(edition,status==="ready"?hero:undefined,snapshot,journal);
   const links = account.favorites.filter(item=>item.hero===hero?.id);
   const cls = foreverClasses.find(c=>edition==="forever"?c.slug===hero?.className:c.id===hero?.classId);
   const retailPath = "/wow/characters/"+hero?.id;
@@ -83,6 +85,7 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
             snapshot.character.mythicRating && "Mythic+ "+snapshot.character.mythicRating].filter(Boolean).join(" · ")
           : snapshot===null?t("Battle.net profile unavailable.","Профиль Battle.net недоступен."):t("Loading profile…","Загружаем профиль…")}</p>}
         {tab==="alts" && <Alts key={edition} edition={edition} ru={ru} journal={journal}/>}
+        {tab==="history" && (hero?<History key={hero.id} hero={hero} edition={edition} ru={ru} journal={journal}/>:<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>)}
         {tab==="weekly" && (hero?<Weekly hero={hero} ru={ru} edition={edition} journal={journal} raids={raids[edition]}/>
           :<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>)}
         {tab==="builds" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>

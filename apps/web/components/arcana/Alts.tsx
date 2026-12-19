@@ -29,7 +29,7 @@ export function Alts({edition,ru,journal}:{edition:Edition;ru:boolean;journal:Jo
     const week=weekOf(hero,book,now);
     const cls=foreverClasses.find(c=>c.id===hero.classId||c.slug===hero.className);
     const name=cls?.name[ru?"ru":"en"]??hero.className;
-    return {hero,name,week,target:book.target??(retail?8:5),pinned:!!book.pinned,main:account[edition]?.id===hero.id};
+    return {hero,name,week,ilvl:book.history?.[0]?.ilvl,target:book.target??(retail?8:5),pinned:!!book.pinned,main:account[edition]?.id===hero.id};
   }).filter(({hero,name,week,target,pinned})=>
     [hero.name,name,hero.realm].join(" ").toLowerCase().includes(query.trim().toLowerCase()) &&
     (filter==="all" || (filter==="pinned"?pinned:week.runs<target))
@@ -58,12 +58,12 @@ export function Alts({edition,ru,journal}:{edition:Edition;ru:boolean;journal:Jo
         </AtlasSelect>
       </div>
       {!rows?.length && <p>{t("No matches","Нет совпадений")}</p>}
-      <div className={s.list}>{rows?.map(({hero,name,week,target,pinned,main})=>
+      <div className={s.list}>{rows?.map(({hero,name,week,ilvl,target,pinned,main})=>
         <article className={s.alt} key={hero.id} data-main={main||undefined}>
           <div className={styles.row}>
             <HeroPortrait hero={hero} ru={ru}/>
             <div><h3>{hero.name} {main && <Crown size={16} aria-hidden/>}</h3>
-            <small>{[name,hero.level,hero.realm].filter(Boolean).join(" · ")}</small></div>
+            <small>{[name,hero.level,hero.realm,ilvl?"iLvl "+ilvl:""].filter(Boolean).join(" · ")}</small></div>
           </div>
           <div>
             <b>{retail?"Mythic+":t("Runs","Походы")} · {week.runs}/{target}</b>
