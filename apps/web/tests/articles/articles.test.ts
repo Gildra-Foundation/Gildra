@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { fieldsFrom, initial, slugFor } from "../../lib/articles/model.ts";
 import {
   openArticles,
+  history,
   published,
   write,
   drafts,
@@ -58,6 +59,43 @@ test("draft isolation, conflicts, translations, unpublishing and persistence", (
     assert.equal(drafts(db, "ru")[0].fields.body, "Private");
     assert.equal(write(db, "ru", id, 3, f, "withdraw").draft?.live, null);
     assert.deepEqual(published(db, "ru"), []);
+  } finally {
+    db.close();
+    rmSync(dir, { recursive: true });
+  }
+});
+test("history keeps the last 15 versions and ignores stale writes", () => {
+  const dir = mkdtempSync(join(tmpdir(), "article-versions-"));
+  const db = openArticles(dir);
+  try {
+    const f = {
+      ...initial,
+      title: "Test",
+      slug: "test",
+      author: "Editor",
+      category: "Guides",
+      body: "Published",
+      summary: "Description",
+    };
+    const { id } = write(db, "en", "", 0, f, "publish").draft!;
+    for (let i = 1; i <= 16; i++)
+      assert.equal(
+        write(db, "en", id, i, { ...f, body: String(i) }, "save").draft
+          ?.revision,
+        i + 1,
+      );
+    assert.equal(write(db, "en", id, 10, f, "publish").error, "conflict");
+    assert.deepEqual(history(db, "ru", id), []);
+    const rows = history(db, "en", id);
+    assert.equal(rows.length, 15);
+    assert.equal(rows[0].fields.body, "15");
+    assert.equal(rows.at(-1)?.revision, 2);
+    assert.equal(published(db, "en")[0].body, "Published");
+    assert.equal(
+      write(db, "en", id, 17, rows[0].fields, "save").draft?.fields.body,
+      "15",
+    );
+    assert.equal(published(db, "en")[0].body, "Published");
   } finally {
     db.close();
     rmSync(dir, { recursive: true });

@@ -1,13 +1,14 @@
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import type { Article, Draft, Fields, Result } from "./model";
+import type { Article, Draft, Fields, Result, Snapshot } from "./model";
 import type { Lang } from "@/lib/i18n-paths";
 
 export function openArticles(directory: string) {
   const db = new DatabaseSync(join(directory, "articles.sqlite"));
   db.exec(`PRAGMA busy_timeout=3000;
  CREATE TABLE IF NOT EXISTS candidate(slot INTEGER PRIMARY KEY CHECK(slot=1),subject TEXT NOT NULL,tag TEXT NOT NULL,character TEXT NOT NULL,approved INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS revisions(post TEXT NOT NULL,revision INTEGER NOT NULL,draft TEXT NOT NULL,saved TEXT NOT NULL,PRIMARY KEY(post,revision));
  CREATE TABLE IF NOT EXISTS posts(
  id TEXT PRIMARY KEY,lang TEXT NOT NULL,slug TEXT NOT NULL,
  revision INTEGER NOT NULL,draft TEXT NOT NULL,live TEXT,firstPublished TEXT,
@@ -19,7 +20,7 @@ function unpack(row: Record<string, unknown>): Draft {
   return {
     id: String(row.id),
     revision: Number(row.revision),
-    fields: JSON.parse(String(row.draft)),
+    fields: { category: "", ...JSON.parse(String(row.draft)) },
     live: JSON.parse(String(row.live)),
     locked: Boolean(row.firstPublished),
   };
@@ -96,6 +97,15 @@ export function write(
       live,
       first,
     );
+    if (old) {
+      db.prepare(
+        "INSERT INTO revisions(post,revision,draft,saved) VALUES(?,?,?,?)",
+      ).run(key, revision, old.draft, now);
+      db.prepare("DELETE FROM revisions WHERE post=? AND revision<=?").run(
+        key,
+        revision - 15,
+      );
+    }
     db.exec("COMMIT");
     return {
       draft: {
@@ -109,4 +119,17 @@ export function write(
   } finally {
     if (db.isTransaction) db.exec("ROLLBACK");
   }
+}
+
+export function history(db: DB, lang: Lang, id: string): Snapshot[] {
+  return db
+    .prepare(
+      "SELECT r.revision,r.draft,r.saved FROM revisions r JOIN posts p ON p.id=r.post WHERE p.lang=? AND p.id=? ORDER BY r.revision DESC LIMIT 15",
+    )
+    .all(lang, id)
+    .map((row) => ({
+      revision: Number(row.revision),
+      saved: String(row.saved),
+      fields: { category: "", ...JSON.parse(String(row.draft)) },
+    }));
 }

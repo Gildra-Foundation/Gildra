@@ -1,7 +1,7 @@
 "use server";
 import { articles, role } from "./access";
 import { fieldsFrom, type Result } from "./model";
-import { write } from "./storage";
+import { write, history } from "./storage";
 import { revalidatePath } from "next/cache";
 import { p, type Lang } from "@/lib/i18n-paths";
 export async function updateArticle(
@@ -49,4 +49,14 @@ export async function permission(data: FormData) {
   }
   revalidatePath("/articles/editor");
   revalidatePath("/ru/articles/editor");
+}
+
+export async function previous(lang: Lang, id: string) {
+  if (!(await role())) return null;
+  const db = articles();
+  try {
+    return history(db, lang, id);
+  } finally {
+    db.close();
+  }
 }

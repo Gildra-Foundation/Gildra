@@ -1,6 +1,7 @@
 import type { Lang } from "@/lib/i18n-paths";
 
 export const limits = {
+  category: 48,
   title: 160,
   summary: 450,
   author: 90,
@@ -28,6 +29,7 @@ export type Result = {
   draft?: Draft;
 };
 export const initial: Fields = {
+  category: "",
   title: "",
   summary: "",
   author: "",
@@ -54,7 +56,7 @@ export function slugFor(title: string) {
 export function fieldsFrom(data: FormData): Fields | null {
   const fields = { ...initial };
   for (const key of Object.keys(limits) as (keyof Fields)[]) {
-    const value = data.get(key);
+    const value = data.get(key) ?? (key === "category" ? "" : null);
     if (typeof value !== "string" || value.length > limits[key]) return null;
     fields[key] = value.trim();
   }
@@ -69,3 +71,24 @@ export function fieldsFrom(data: FormData): Fields | null {
     return null;
   return fields;
 }
+
+export const covers = [
+  ["dungeon", "Подземелья", "Dungeons"],
+  ["raid-wow-optimized", "Рейды", "Raids"],
+  ["talents-hall-20261106-768", "Таланты", "Talents"],
+  ["prey-eversong-20261106", "Вечная Песня", "Eversong"],
+  ["forever-old-road-20261111-768", "Forever", "Forever"],
+  ["classes-heroes-20261106", "Классы", "Classes"],
+  ["tier-lists-war-room-20261106", "Тактика", "Strategy"],
+  ["archive", "Библиотека", "Library"],
+  ["forever-crafthall-20261111-768", "Ремёсла", "Crafting"],
+  ["transmog-wardrobe-20261106", "Трансмогрификация", "Transmog"],
+].map(([file, ru, en]) => ({
+  url: "https://dev.wowarcana.com/assets/wow/loading/" + file + ".webp",
+  ru,
+  en,
+}));
+export const wordCount = (text: string) =>
+  text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+export const minutes = (count: number) => Math.max(1, Math.ceil(count / 200));
+export type Snapshot = { revision: number; fields: Fields; saved: string };
