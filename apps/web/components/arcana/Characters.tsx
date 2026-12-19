@@ -61,7 +61,7 @@ export function Characters({edition,ru,journal}:{edition:Edition;ru:boolean;jour
   return <>
     {!heroes && <Skeleton ru={ru} variant="roster"/>}
     {warning && <AtlasButton onClick={retry}>{t("Some regions are unavailable. Retry","Часть регионов недоступна. Повторить")}</AtlasButton>}
-    {heroes && <div className={s.tools}>
+    {heroes && <div className={s.tools} data-forever={forever||undefined}>
       <AtlasInput type="search" icon={<Search size={18}/>} value={query} onChange={e=>search(e.target.value)}
         placeholder={t("Search by name or realm","Поиск по имени или серверу")} aria-label={t("Search characters","Поиск персонажей")}/>
       <AtlasSelect aria-label={t("Class","Класс")} value={filter} onChange={e=>choose(e.target.value)}>
@@ -72,7 +72,7 @@ export function Characters({edition,ru,journal}:{edition:Edition;ru:boolean;jour
         <option value="level">{t("Highest level","По уровню")}</option>
         <option value="name">{t("Name A–Z","По имени")}</option>
       </AtlasSelect>
-      {forever?<a href="#import" onClick={e=>{e.preventDefault();document.getElementById("realm")?.focus();}}>+ {t("Import","Импорт")}</a>:
+      {forever?<AtlasButton onClick={()=>document.getElementById("realm")?.focus()}>+ {t("Import","Импорт")}</AtlasButton>:
         <AtlasTooltip content={t("Refresh Battle.net roster","Обновить список Battle.net")}><AtlasButton aria-label={t("Refresh Battle.net","Обновить Battle.net")} onClick={()=>{choose("");retry();}}><RefreshCw size={17}/></AtlasButton></AtlasTooltip>}
     </div>}
     <SyncNotice journal={journal} ru={ru}/>
@@ -94,7 +94,7 @@ export function Characters({edition,ru,journal}:{edition:Edition;ru:boolean;jour
           <div className={s.head}>
             <a href={href} className={s.link} aria-label={h.name}>
               <HeroPortrait hero={h} ru={ru} linked/>
-              <span><strong>{h.name} {active && <Crown size={16}/>}</strong>
+              <span><strong>{h.name} {active && <Crown size={16} aria-hidden/>}</strong>
               <small>{[h.level,h.spec,className(h)].filter(Boolean).join(" · ")}</small></span>
             </a>
             <AtlasTooltip content={pin}><AtlasButton variant="ghost" size="sm" disabled={journal.status!=="ready"} aria-pressed={pinned(h)} aria-label={pin}

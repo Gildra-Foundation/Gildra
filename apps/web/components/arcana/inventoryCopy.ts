@@ -1,5 +1,6 @@
 export const inventoryCopy = {
   ru:{
+    alliance:"Альянс",horde:"Орда",
     view:"Вид персонажа", failed:"Не удалось сохранить 2D-портрет.",
     ranged:"Дальний бой",
     partial:"Часть обликов недоступна",
@@ -8,6 +9,7 @@ export const inventoryCopy = {
     races:["Дворф","Гном","Человек","Ночной эльф","Орк","Таурен","Тролль","Нежить"]
   },
   en:{
+    alliance:"Alliance",horde:"Horde",
     view:"Character view", failed:"Could not capture a 2D portrait.",
     ranged:"Ranged weapon",
     partial:"Some appearances unavailable",
