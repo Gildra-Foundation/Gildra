@@ -65,6 +65,14 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   const firstVisit=ready && !hero && tab==="overview";
   const gear=hero && (edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverGear key={hero.id} hero={hero} ru={ru}/>);
   const profile=hero && [cls?.name[lang]??hero.className,hero.level,edition==="retail" && snapshot?.specialization.specName,hero.realm].filter(Boolean).join(" · ");
+  const intro = (guest || firstVisit) && <div className={styles.intro}>
+    <p>{edition==="retail"
+      ? t("Choose your Battle.net character to track weekly goals, compare gear and follow your alts.","Выберите героя Battle.net, чтобы следить за прогрессом недели, сравнивать экипировку и управлять альтами.")
+      : t("Import a WoWSims character to track raid victories, gear and builds across your adventures.","Импортируйте героя WoWSims, чтобы отслеживать победы в рейдах, изменения экипировки и билдов.")}</p>
+    {guest
+      ? <AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>
+      : <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")} →</a>}
+  </div>;
   if (!guest && !ready && status!=="error") return <Skeleton ru={ru}/>;
   if (characterId && ready && !hero) return <div className={styles.wrap}>
     <h1>{t("Character unavailable","Персонаж недоступен")}</h1>
@@ -90,16 +98,12 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
           </div>}
         </div>
       </div>
-      {(guest || firstVisit) && <div className={styles.intro}>
-        <p>{edition==="retail"?t("Choose your Battle.net character to track weekly goals, compare gear and follow your alts.","Выберите героя Battle.net, чтобы следить за прогрессом недели, сравнивать экипировку и управлять альтами."):
-          t("Import a WoWSims character to track raid victories, gear and builds across your adventures.","Импортируйте героя WoWSims, чтобы отслеживать победы в рейдах, изменения экипировки и билдов.")}</p>
-        {guest?<AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>:
-          <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")} →</a>}
-      </div>}
+      {guest && intro}
     </header>
     {ready && <Navigation active={tab}>{Object.entries(sections).map(([key,title])=>
       <a href={(characterId && ["characters","alts","settings"].includes(key)?prefix+accountPath(edition):"")+"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</Navigation>}
     <div key={edition+tab} className={styles.panel}>
+      {firstVisit && intro}
       {(guest || firstVisit) && <div className={styles.featured}>
         {(["weekly","alts","history"] as const).map((id,i)=><section key={id} className={styles.entry}>
           <SectionIcon section={id}/><h2>{sections[id][ru?1:0]}</h2>

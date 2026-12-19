@@ -2,41 +2,42 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import s from "./dashboard.module.css";
 
-// Follow the actual link bounds so the highlight also travels vertically in the phone grid.
+// Only a committed section change should move the selection. Hover and focus
+// have separate styles, so a touch or keyboard preview cannot steal the marker.
+function placeMarker(nav: HTMLElement, animate: boolean) {
+  const link = nav.querySelector<HTMLElement>("a[aria-current]");
+  const marker = nav.querySelector<HTMLElement>("[data-marker]");
+  if (!link || !marker) return;
+
+  const box = link.getBoundingClientRect();
+  const origin = nav.getBoundingClientRect();
+  const x = box.left - origin.left - nav.clientLeft;
+  const y = box.top - origin.top - nav.clientTop;
+  marker.dataset.marker = animate && marker.style.transform ? "moving" : "rest";
+  marker.style.transform = `translate3d(${x}px,${y}px,0)`;
+  marker.style.width = box.width + "px";
+  marker.style.height = box.height + "px";
+}
+
 export function Navigation({children,active,label}:{children:ReactNode;active:string;label?:string}) {
-  const ref=useRef<HTMLElement>(null);
-  useLayoutEffect(()=>{
-    const nav=ref.current;
+  const ref = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    if (ref.current) placeMarker(ref.current, true);
+  }, [active]);
+
+  useLayoutEffect(() => {
+    const nav = ref.current;
     if (!nav) return;
-    const move=(link:HTMLElement|null)=>{
-      if (!link) return;
-      nav.style.setProperty("--x",link.offsetLeft+"px");
-      nav.style.setProperty("--y",link.offsetTop+"px");
-      nav.style.setProperty("--w",link.offsetWidth+"px");
-      nav.style.setProperty("--h",link.offsetHeight+"px");
-    };
-    const reset=()=>move(nav.querySelector("[aria-current]"));
-    const preview=(e:Event)=>{
-      if(e.target instanceof Element) move(e.target.closest("a"));
-    };
-    nav.addEventListener("pointerover",preview);
-    nav.addEventListener("focusin",preview);
-    nav.addEventListener("pointerleave",reset);
-    nav.addEventListener("focusout",reset);
-    const observer=new ResizeObserver(reset);
+    // Snap on font changes, rotation and breakpoints, never animate from the old layout.
+    const observer = new ResizeObserver(() => placeMarker(nav, false));
     observer.observe(nav);
-    nav.querySelectorAll("a").forEach(link=>observer.observe(link));
-    reset();
-    return ()=>{
-      observer.disconnect();
-      nav.removeEventListener("pointerover",preview);
-      nav.removeEventListener("focusin",preview);
-      nav.removeEventListener("pointerleave",reset);
-      nav.removeEventListener("focusout",reset);
-    };
-  },[active]);
+    nav.querySelectorAll("a").forEach(link => observer.observe(link));
+    return () => observer.disconnect();
+  }, []);
+
   return <nav ref={ref} aria-label={label??"My Arcana"} className={label?s.versions:s.nav}>
-    <span aria-hidden className={s.marker}/>
+    <span aria-hidden data-marker="rest" className={s.marker}/>
     {children}
   </nav>;
 }
