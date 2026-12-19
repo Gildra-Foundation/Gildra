@@ -7,7 +7,6 @@
 .wrap a { color: var(--atlas-accent-2); }
 .row, .nav, .identity { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .identity { margin-block: 1.5rem; gap: 1.25rem; }
-.identity img { border-radius: 50%; border: 2px solid currentColor; }
 .nav { margin: 2rem 0 1rem; gap: .35rem; }
 .nav a, .versions a { padding: .8rem 1rem; border-radius: var(--atlas-radius-control); text-decoration: none; font-weight: 600; color: var(--atlas-text-strong); background: var(--atlas-surface); }
 .nav [aria-current], .versions [aria-current], .nav a:hover, .versions a:hover { background: var(--atlas-surface-raised); color: var(--atlas-accent-2); box-shadow: inset 0 -2px currentColor; }
@@ -23,3 +22,17 @@
   .nav a { padding: .8rem .5rem; text-align: center; }
 }
 .entry textarea { background: var(--atlas-surface-raised); color: var(--atlas-text-strong); min-width: 0; width: 100%; padding: .5rem; border: 1px solid var(--atlas-line); }
+
+.portrait {
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--atlas-surface);
+  box-shadow: 0 0 0 3px var(--atlas-surface), 0 0 20px color-mix(in srgb, currentColor 32%, transparent);
+  overflow: hidden;
+}
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.heroTip { display:grid; gap:.3rem; text-align:start; }
+.heroTip strong { font-family: var(--atlas-font-display); }
