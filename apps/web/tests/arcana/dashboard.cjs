@@ -79,6 +79,21 @@ async function run(){
     await button("Set as main").click();
     await visible("Mythic+ · 1/8");
     await visible("Reward collected");
+    await tab("overview");
+    await visible("Test helmet");
+    await visible("1 / 8");
+    await visible("135");
+    for(const width of [1440,1024,390]){
+      await page.setViewportSize({width,height:900});
+      const layout=await page.evaluate(()=>{
+        const nav=document.querySelector('nav[aria-label="My Arcana"]');
+        return {width:nav.clientWidth, overflow:document.documentElement.scrollWidth>innerWidth ||
+          [...nav.children].some(el=>el.getBoundingClientRect().right>innerWidth)};
+      });
+      assert.ok(layout.width>=width*0.9);
+      assert.equal(layout.overflow,false);
+    }
+    await page.setViewportSize({width:1440,height:900});
     await visit("/account/forever#characters");
     await page.locator("#realm").fill("Test");
     const player={name:"Second",class:"ClassWarrior",equipment:{items:[{id:117}]}};
@@ -119,6 +134,10 @@ async function run(){
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await tab("weekly");
     await visible("Подземелья · 1/5");
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await tab("overview");
+    await visible("1 / 5");
+    await visible("Занято слотов");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await visit("/ru/account/retail#gear");
     await visible("Test helmet");
