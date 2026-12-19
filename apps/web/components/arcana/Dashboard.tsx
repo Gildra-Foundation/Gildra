@@ -134,7 +134,7 @@ export function Dashboard({ lang, version, raids }: {raids:Record<Edition,RaidLi
           {gear}
           {links.length>0 && <><h2>{t("Favorites","Избранное")}</h2><div className={styles.row}>{links.slice(-3).map(item=><a key={item.href} href={item.href}>{item.title}</a>)}</div></>}
         </>}
-        {tab==="characters" && <Characters key={edition} edition={edition} ru={ru}/>}
+        {tab==="characters" && <Characters journal={journal} key={edition} edition={edition} ru={ru}/>}
         {tab==="favorites" && <>
           {!links.length && <p>{t("Open the account menu on a guide or item page to save it here.","Добавьте гайд или предмет через меню аккаунта на его странице.")}</p>}
           {links.map(item=><div key={item.href} className={styles.row}><a href={item.href}>{item.title}</a>
