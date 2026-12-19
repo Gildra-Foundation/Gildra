@@ -218,8 +218,16 @@ func productFreshness(activeBuild, releaseStatus, releaseBuild, checkStatus, obs
 		}
 		return "empty", "опубликованной версии для этого издания пока нет"
 	}
-	if releaseBuild != activeBuild || checkStatus == "update_available" || (observedBuild != "" && observedBuild != releaseBuild) {
+	if releaseBuild != activeBuild {
 		return "stale", fmt.Sprintf("опубликована сборка %s, активна %s", releaseBuild, activeBuild)
+	}
+	// A check made before publication can still report update_available
+	// for the build that has since gone live.
+	if observedBuild != "" && observedBuild != releaseBuild {
+		return "stale", fmt.Sprintf("опубликована сборка %s, у источника %s", releaseBuild, observedBuild)
+	}
+	if observedBuild == "" && checkStatus == "update_available" {
+		return "stale", fmt.Sprintf("опубликована сборка %s, доступно обновление", releaseBuild)
 	}
 	return "fresh", fmt.Sprintf("опубликованная сборка %s совпадает с активной", releaseBuild)
 }
