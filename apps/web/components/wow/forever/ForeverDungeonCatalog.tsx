@@ -2,7 +2,7 @@
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import { dungeonAccess } from "./dungeonAccess";
 import world from "./dungeonWorld.json";
-import { memo, useDeferredValue, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { matchesGear, selectedGear } from "./raids/gearFilter";
 import type { GuideIndex } from "./dungeonIndex";
@@ -37,16 +37,20 @@ type CatalogProps = { lang: Lang; dungeons: readonly Dungeon[] };
 
 export function ForeverDungeonCatalog(props: CatalogProps) {
   const params = useGuideQuery();
-  const value = params.get("q") ?? "";
-  const query = useDeferredValue(value);
-  const field = useRef<HTMLInputElement>(null);
-  // Native edits already have the right text and caret. Only write the field
-  // on a deep link, reset or history change, independently of the slower list.
-  useLayoutEffect(() => {
-    if (field.current && field.current.value !== value) field.current.value = value;
-  }, [value]);
+  const query = useDeferredValue(params.get("q") ?? "");
   params.delete("q");
-  return <CatalogResults {...props} filtersKey={params.toString()} query={query} field={field} />;
+  return <CatalogResults {...props} filtersKey={params.toString()} query={query} />;
+}
+
+// The URL and the field reflect the latest edit immediately. Only the list
+// follows the deferred query, so another keystroke can interrupt filtering.
+function DungeonSearch({ lang, resetLimit }: { lang: Lang; resetLimit: () => void }) {
+  const value = useGuideQuery().get("q") ?? "";
+  return <ForeverSearch id="dungeon-search" label={instanceCopy[lang].search} placeholder={finderCopy[lang].hint}
+    value={value} onChange={event => {
+      resetLimit();
+      updateGuide({ q: event.target.value });
+    }} />;
 }
 
 function catalogFilters(filtersKey: string) {
@@ -66,12 +70,12 @@ function catalogFilters(filtersKey: string) {
   };
 }
 
-const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey, query, field }: CatalogProps & {
+const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey, query }: CatalogProps & {
   filtersKey: string;
   query: string;
-  field: RefObject<HTMLInputElement | null>;
 }) {
   const t = instanceCopy[lang];
+  const ru = lang === "ru";
   const c = finderCopy[lang];
   const loot = instanceDetailCopy[lang];
   const slotName = (id: number) => loot.slots[id] || loot.other;
@@ -137,7 +141,11 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
     ? pages.filter(d => d.min > Number(level)).slice(0, 3) : [];
   return <div className={styles.catalog}>
     <ForeverPanel className={css.filters}>
-      <CatalogBar lang={lang} field={field} options={options} searching={!!query} starCount={stars.length} setLimit={setLimit} />
+      <ForeverFilters lang={lang} live inline onReset={query || level || favorites || gearOnly || filtered ? () => updateGuide({ q: "", level: "", favorites: "", region: "", progress: "", origin: "", order: "", player: "", spec: "", lootSlot: "" }) : undefined}
+        search={<DungeonSearch lang={lang} resetLimit={() => setLimit(8)} />}>
+        <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
+        <AtlasButton className={css.favorite} aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(ru).favorites} · {stars.length}</AtlasButton>
+      </ForeverFilters>
       <CatalogTools lang={lang} dungeons={dungeons} options={options}
         hasRows={rows.length > 0} expanded={expanded} setTool={setTool} loadMap={loadMap} setLimit={setLimit} />
       <div id="catalog-world" className={css.drawer} inert={expanded !== "world"}>
@@ -159,29 +167,6 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
     {!!rows.length && <InstanceCardGrid>{rows.map(d => <DungeonTile key={d.slug} d={d} lang={lang}
       starred={stars.includes(d.slug)} toggleStar={toggleStar} />)}</InstanceCardGrid>}
   </div>;
-});
-
-const CatalogBar = memo(function CatalogBar({ lang, field, options, searching, starCount, setLimit }: {
-  lang: Lang;
-  field: RefObject<HTMLInputElement | null>;
-  options: ReturnType<typeof catalogFilters>;
-  searching: boolean;
-  starCount: number;
-  setLimit: (limit: number) => void;
-}) {
-  const t = instanceCopy[lang];
-  const { level, favorites, gearOnly, filtered } = options;
-  return (
-    <ForeverFilters lang={lang} live inline onReset={searching || level || favorites || gearOnly || filtered ? () => updateGuide({ q: "", level: "", favorites: "", region: "", progress: "", origin: "", order: "", player: "", spec: "", lootSlot: "" }) : undefined}
-      search={<ForeverSearch ref={field} id="dungeon-search" label={t.search} placeholder={finderCopy[lang].hint}
-        onChange={event => {
-          setLimit(8);
-          updateGuide({ q: event.target.value });
-        }} />}>
-      <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
-      <AtlasButton className={css.favorite} aria-pressed={favorites} onClick={() => updateGuide({ favorites: favorites ? "" : "1" })} icon={<Star fill={favorites ? "currentColor" : "none"} />}>{dungeonText(lang === "ru").favorites} · {starCount}</AtlasButton>
-    </ForeverFilters>
-  );
 });
 
 // Opening a drawer and changing its filters affect these controls. Text edits
