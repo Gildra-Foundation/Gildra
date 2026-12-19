@@ -96,3 +96,9 @@
 @media(prefers-reduced-motion:no-preference) {
   :global(html:not([data-motion="reduced"])) .heroBlock { animation:tool-in .3s var(--atlas-ease); }
 }
+.page .heroBlock { position:relative; isolation:isolate; }
+.heroBlock::before {
+  content:""; position:absolute; inset:50% -100vw -8rem; z-index:-1; pointer-events:none;
+  background:linear-gradient(transparent,var(--atlas-bg) 75%);
+}
+.page .heroBlock + * { position:relative; }

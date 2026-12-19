@@ -4,6 +4,7 @@ import {guideSlot} from "@/lib/wow/guideSlot";
 import { type CSSProperties, type ReactNode, Suspense, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AlertTriangle, Check, RefreshCw, Search } from "lucide-react";
+import { materialButtonStyle } from "@/components/wow/shared/material/materialKit";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { useArcana, updateAccount } from "@/lib/arcana/store";
@@ -81,7 +82,7 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
   const journal=useJournal("retail",ready);
   const now=useWeekClock();
   const hero={id:snapshot.slug,name:character.name,level:character.level,classId,className:snapshot.specialization.className,
-    realm:[character.realm,snapshot.slug.split("--")[0].toUpperCase()].filter(Boolean).join(" · ")};
+    realm:[character.realm,snapshot.slug.includes("--") && snapshot.slug.split("--")[0].toUpperCase()].filter(Boolean).join(" · ")};
   useHistory("retail",ready?hero:undefined,snapshot,journal);
   const book=journal.data[hero.id]??{};
   const week=weekOf(hero,book,now);
@@ -170,7 +171,7 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
         "--tc-ambient-rgb": theme.ambientRgb,
       } as CSSProperties}
     >
-      <div className={arc.wrap+" "+styles.heroBlock} data-character-identity>
+      <div className={arc.wrap+" "+styles.heroBlock} style={materialButtonStyle("characters")} data-character-identity>
         <header className={arc.hero}>
           <div className={arc.top}>
             <strong>My Arcana</strong>
@@ -188,8 +189,8 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
             </div>
           </div>
           <div className={arc.row}>
-            {upgradesEnabled && <AtlasButton variant="primary" aria-controls="character-tools" onClick={showGearFinder}><Search size={16}/>{copy.findGear}</AtlasButton>}
-            <AtlasButton onClick={()=>void refreshCharacter()} disabled={running} aria-busy={running}><RefreshCw size={16} className={running?styles.spin:undefined}/>{running?copy.refreshing:copy.refresh}</AtlasButton>
+            {upgradesEnabled && <AtlasButton variant="primary" aria-controls="character-tools" icon={<Search size={16}/>} onClick={showGearFinder}>{copy.findGear}</AtlasButton>}
+            <AtlasButton onClick={()=>void refreshCharacter()} disabled={running} aria-busy={running} icon={<RefreshCw size={16} className={running?styles.spin:undefined}/>}>{running?copy.refreshing:copy.refresh}</AtlasButton>
             {ready && <AtlasButton disabled={main || status!=="ready"} onClick={()=>void updateAccount(a=>({...a,retail:hero}))}>
               {main?(ru?"Основной персонаж":"Main character"):(ru?"Выбрать основным":"Set as main")}
             </AtlasButton>}
