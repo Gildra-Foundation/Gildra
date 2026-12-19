@@ -101,7 +101,7 @@ a.entry[href*="dungeons"], a.entry[href*="mythic-plus"] { --art:url("/assets/wow
 a.entry small { color:var(--atlas-accent-2); }
 a.entry:is(:hover,:focus-visible) { border-color:var(--atlas-accent-2); box-shadow:var(--atlas-shadow-lift); }
 .wrap input { max-width:100%; min-width:0; }
-.wrap form { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; max-width:32rem; margin-top:1rem; }
+.wrap form[id="import"] { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; max-width:32rem; margin-top:1rem; }
 .entry textarea { background:var(--atlas-surface-raised); color:var(--atlas-text-strong); min-width:0; width:100%; padding:.5rem; border:1px solid var(--atlas-line); }
 .wrap progress {
   appearance:none; width:100%; height:.6rem; overflow:hidden;
