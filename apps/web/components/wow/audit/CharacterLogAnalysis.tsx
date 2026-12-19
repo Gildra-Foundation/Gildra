@@ -7,6 +7,7 @@ import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import type { RotationAbility, RotationSimulationResult } from "@/lib/platform/rotation/types";
 import type { WarcraftLogsAnalysis } from "@/lib/wow/warcraftLogsAnalysis";
 import { characterLogsReturnTo } from "@/lib/wow/warcraftLogsRoutes";
+import { characterPageCopy } from "./characterPageCopy";
 import { characterWorkspaceCopy, workspaceLocale, workspaceNumber, workspaceVisibility, type WorkspaceLocale } from "./characterWorkspaceCopy";
 import styles from "./characterLogAnalysis.module.css";
 import tools from "./characterTools.module.css";
@@ -20,6 +21,7 @@ function number(value: number, locale: WorkspaceLocale) { return workspaceNumber
 
 export function CharacterLogAnalysis({ characterSlug, specializationSlug, localePrefix, simulation, abilities }: { characterSlug: string; specializationSlug: string; localePrefix: "" | "/ru"; simulation: RotationSimulationResult | null; abilities: RotationAbility[] }) {
   const locale = workspaceLocale(localePrefix), t = characterWorkspaceCopy(locale);
+  const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<Status | null>(null), [reportInput, setReportInput] = useState("");
   const [reports, setReports] = useState<ReportOption[]>([]);
   const [reportsState, setReportsState] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -34,14 +36,19 @@ export function CharacterLogAnalysis({ characterSlug, specializationSlug, locale
       setOauthResult(result);
       url.searchParams.delete("logs");
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-      window.requestAnimationFrame(() => document.getElementById("audit-logs")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      window.requestAnimationFrame(() => document.getElementById("audit-logs")?.scrollIntoView({ block: "start" }));
     }
     const controller = new AbortController();
-    fetch("/api/wow/logs/status", { cache: "no-store", signal: controller.signal }).then(async (response) => setStatus(await response.json() as Status)).catch(() => {
+    fetch("/api/wow/logs/status", { cache: "no-store", signal: controller.signal }).then(async (response) => {
+      if (!response.ok) throw new Error("logs_status");
+      const data = await response.json() as Status;
+      if (typeof data.configured !== "boolean" || typeof data.connected !== "boolean") throw new Error("logs_status");
+      if (!controller.signal.aborted) setStatus(data);
+    }).catch(() => {
       if (!controller.signal.aborted) setStatus({ configured: false, connected: false, error: "unavailable" });
     });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
   useEffect(() => {
     if (!status?.connected) return;
     setReportsState("loading");
@@ -98,6 +105,15 @@ export function CharacterLogAnalysis({ characterSlug, specializationSlug, locale
   }
 
   if (!status) return <section className={`${tools.tool} ${styles.logs}`} id="audit-logs" aria-busy="true"><p className={tools.status}><LoaderCircle className={tools.spin} aria-hidden="true" />{t("Проверяем Warcraft Logs…")}</p></section>;
+  if (status.error) return <section className={`${tools.tool} ${styles.logs}`} id="audit-logs">
+    <div className={tools.actions}>
+      <p role="alert" className={tools.alert}><AlertTriangle aria-hidden="true" />{t("Разбор боёв пока недоступен")}</p>
+      <button type="button" className={tools.quiet} onClick={() => {
+        setStatus(null);
+        setAttempt(value => value + 1);
+      }}>{characterPageCopy(locale).retry}</button>
+    </div>
+  </section>;
   if (!status.configured) return <section className={`${tools.tool} ${styles.logs}`} id="audit-logs"><p className={tools.status}><ShieldCheck aria-hidden="true" />{t("Разбор боёв пока недоступен")}</p></section>;
   if (!status.connected) {
     const returnTo = characterLogsReturnTo(localePrefix, characterSlug);

@@ -24,3 +24,10 @@
   .findings article { grid-template-columns: 24px minmax(0, 1fr); }
   .findings article > a { grid-column: 2; justify-self: start; }
 }
+
+.logs.logs {
+  padding: clamp(1rem, 2vw, 2rem); border: 1px solid var(--atlas-glass-edge);
+  border-radius: 1.2rem; background: var(--atlas-glass-fill); box-shadow: var(--atlas-glass-inset);
+}
+.logs .metrics > div { padding: .85rem; background: var(--atlas-surface-sunken); border-radius: .9rem; }
+.logs .metrics b { color: var(--atlas-accent-2); }
