@@ -86,3 +86,29 @@
   .surface form > div:is(:has([id=fa-budget]),:has([id=fa-market])) { grid-column: span 2; }
 }
 .surface [data-atlas-section]:first-child { margin-block: 0; padding-block: 0; }
+
+.saved, .saved > div { display: flex; align-items: stretch; min-width: 0; }
+.saved { flex-wrap: wrap; gap: .55rem; }
+.saved button {
+  min-height: 44px; padding: .5rem .85rem;
+  border: 1px solid var(--atlas-glass-edge); border-radius: .8rem;
+  background: var(--atlas-glass-fill); color: var(--atlas-text);
+  font: inherit; overflow-wrap: anywhere; cursor: pointer;
+}
+.saved > div button:first-child { border-radius: .8rem 0 0 .8rem; }
+.saved > div button:last-child { border-radius: 0 .8rem .8rem 0; font-size: 1.25rem; min-width: 44px; }
+.saved button:is(:hover,[aria-pressed=true]) {
+  color: var(--atlas-accent-2); background: var(--fire); border-color: var(--atlas-accent-2);
+}
+.surface[data-forever-calculator] :is(section[id^=tree-],aside) {
+  border-radius: 1rem; border: 1px solid var(--fire); box-shadow: var(--atlas-glass-inset);
+}
+.surface[data-forever-calculator] h2 {
+  font: 600 var(--atlas-text-title)/1.2 var(--atlas-font-display); margin: 0; color: var(--atlas-accent-2);
+}
+.surface[data-forever-calculator] aside h3 { font-size: var(--atlas-text-small); }
+.tools .surface[data-forever-calculator] :global(.ui-button) { padding: .45rem .65rem; }
+@media (max-width: 700px) {
+  .surface[data-forever-calculator] { padding-inline: .5rem; }
+  .surface[data-forever-calculator] :global(.ui-segmented-control__item) { min-width: 0; padding-inline: .1rem; }
+}

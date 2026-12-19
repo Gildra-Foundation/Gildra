@@ -57,7 +57,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   const retailPath = "/wow/characters/"+hero?.id;
   const actions = edition==="forever" ? [
     ["#upgrades",t("Find upgrades","Подобрать экипировку"),hero?.name],
-    ["/wow/forever/talent-calc/"+cls?.slug,t("Talent calculator","Калькулятор талантов"),cls?.name[lang]],
+    ["#builds",t("Talent calculator","Калькулятор талантов"),cls?.name[lang]],
     ["/wow/forever/dungeons",t("Dungeon loot","Добыча в подземельях"),t("Browse dungeons","Все подземелья")],
   ] : [
     [retailPath+"#upgrades",t("Find upgrades","Подобрать экипировку"),hero?.name],
@@ -128,7 +128,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
         {tab==="weekly" && (hero?<Weekly hero={hero} ru={ru} edition={edition} journal={journal} raids={raids[edition]}/>
           :<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>)}
         {tab==="builds" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
-          :edition==="retail"?<RetailBuilds key={hero.id} hero={hero} snapshot={snapshot} ru={ru}/>:<ForeverBuilds hero={hero} ru={ru}/>)}
+          :edition==="retail"?<RetailBuilds key={hero.id} hero={hero} snapshot={snapshot} ru={ru}/>:<ForeverBuilds key={hero.id} hero={hero} ru={ru}/>)}
         {tab==="gear" && (!hero?<a href="#characters">{t("Choose a character","Выбрать персонажа")}</a>
           :gear)}
         {tab==="overview" && hero && <>

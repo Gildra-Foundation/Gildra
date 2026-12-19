@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const origin = process.env.ARCANA_URL || "http://127.0.0.1:3627";
 
 async function check(browser, ru) {
-  const page = await browser.newPage({ viewport: { width: ru ? 320 : 1440, height: 940 } });
+  const page = await browser.newPage({ hasTouch: ru, isMobile: ru, viewport: { width: ru ? 320 : 1440, height: 940 } });
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem("gildra-consent", "declined"));
@@ -55,6 +55,35 @@ async function check(browser, ru) {
     assert.deepEqual(submissions.at(-1).profile,alt.profile);
     assert.deepEqual(submissions.at(-1).locations,index ? ["ragefire-chasm"] : []);
   }
+  await page.locator('nav[aria-label="My Arcana"] a[href="#builds"]').click();
+  const editor = page.locator('[data-forever-calculator="warrior"]');
+  await editor.locator("[data-node]").first().waitFor();
+  await fit();
+  if (process.env.ARCANA_SHOTS) await editor.screenshot({path:process.env.ARCANA_SHOTS+"/talents-"+ru+".jpg"});
+  const node = editor.locator("[data-node]").first();
+  assert.equal(await node.getAttribute("data-rank"), "1");
+  const spend = async () => {
+    if (!ru) return node.click();
+    const rank = await node.getAttribute("data-rank");
+    await node.tap();
+    assert.equal(await node.getAttribute("data-rank"), rank);
+    await editor.locator('aside button[data-variant="primary"]').tap();
+  };
+  await spend();
+  await editor.locator('[data-rank="2"][data-node]').first().waitFor();
+  assert.equal(new URL(page.url()).search, "");
+  await editor.getByRole("button",{name:ru?"Сохранить":"Save build",exact:true}).click();
+  await editor.locator("form input").fill("Kel build");
+  await editor.locator("form button[type=submit]").click();
+  const saved = page.getByRole("button",{name:"Kel build",exact:true});
+  await saved.waitFor();
+  assert.equal(doc.payload.builds[0].hero,alt.id);
+  assert.equal(doc.payload.forever.id,main.id);
+  assert.ok(doc.payload.builds[0].href.startsWith((ru?"/ru":"")+"/wow/forever/talent-calc/warrior?build="));
+  await spend();
+  await saved.click();
+  await editor.locator('[data-node][data-rank="2"]').first().waitFor();
+  await fit();
   assert.deepEqual(errors,[]);
   console.log(path, "OK");
   await page.close();
