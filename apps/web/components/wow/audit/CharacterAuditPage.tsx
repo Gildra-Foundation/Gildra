@@ -1,9 +1,9 @@
 "use client";
 import {guideSlot} from "@/lib/wow/guideSlot";
 
-import { type CSSProperties, type ReactNode, Suspense, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, Suspense, createElement, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AlertTriangle, Check, RefreshCw, Search } from "lucide-react";
+import { AlertTriangle, ChartNoAxesCombined, Check, History, Network, Swords, RefreshCw, Search } from "lucide-react";
 import { materialButtonStyle } from "@/components/wow/shared/material/materialKit";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
@@ -14,7 +14,7 @@ import { useHistory } from "@/components/arcana/History";
 import arc from "@/components/arcana/dashboard.module.css";
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
-import { MaterialButton, MaterialLinkButton, MaterialPlaque } from "@/components/wow/shared/materialAtlas";
+import { MaterialButton, MaterialLinkButton } from "@/components/wow/shared/materialAtlas";
 import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import type { CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
 import { defaultTalentSpecTheme, getTalentSpecTheme } from "@/lib/talentSpecThemes";
@@ -28,10 +28,11 @@ import { CharacterUpgradesSkeleton } from "./CharacterUpgradesSkeleton";
 import { characterPageCopy } from "./characterPageCopy";
 import styles from "./characterProfile.module.css";
 
-const CharacterTalentSimulator = dynamic(() => import("./CharacterTalentSimulator").then((module) => module.CharacterTalentSimulator));
+const loading = () => <CharacterUpgradesSkeleton />;
+const CharacterTalentSimulator = dynamic(() => import("./CharacterTalentSimulator").then((module) => module.CharacterTalentSimulator), { loading });
 const CharacterUpgrades = dynamic(() => import("./CharacterUpgrades").then((module) => module.CharacterUpgrades), { loading: () => <CharacterUpgradesSkeleton plaqueClassName={styles.tool} /> });
-const CharacterLogAnalysis = dynamic(() => import("./CharacterLogAnalysis").then((module) => module.CharacterLogAnalysis));
-const CharacterHistory = dynamic(() => import("./CharacterHistory").then((module) => module.CharacterHistory));
+const CharacterLogAnalysis = dynamic(() => import("./CharacterLogAnalysis").then((module) => module.CharacterLogAnalysis), { loading });
+const CharacterHistory = dynamic(() => import("./CharacterHistory").then((module) => module.CharacterHistory), { loading });
 
 // A tab can be opened by a hash, keyboard, mouse or touch. Only warm the
 // requested tool; the visible talent panel is already mounted by default.
@@ -42,6 +43,7 @@ function warmTool(target: EventTarget | null) {
   if (id === "history") void import("./CharacterHistory").catch(() => undefined);
 }
 
+const icons = { talents: Network, upgrades: Swords, logs: ChartNoAxesCombined, history: History };
 const tabIds = ["talents", "upgrades", "logs", "history"] as const;
 type TabId = typeof tabIds[number];
 const tabsWithoutUpgrades = tabIds.filter((id) => id !== "upgrades");
@@ -49,7 +51,7 @@ const tabsWithoutUpgrades = tabIds.filter((id) => id !== "upgrades");
 const legacyAnchors: Record<string, TabId> = { "chapter-talents": "talents", "chapter-logs": "logs", "chapter-history": "history" };
 const tabFromHash = (hash: string, visibleTabs: readonly TabId[]): TabId | null => {
   const id = hash.replace(/^#/, "");
-  return visibleTabs.find((tab) => tab === id) ?? legacyAnchors[id] ?? null;
+  return visibleTabs.find((tab) => tab === id) ?? (Object.hasOwn(legacyAnchors, id) ? legacyAnchors[id] : null);
 };
 
 type RefreshPayload = { error?: string; reason?: string; snapshot?: CharacterAuditSnapshot; fingerprint?: string };
@@ -143,10 +145,10 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
   const reconnect = refresh.code === "session_expired" || refresh.code === "access_forbidden";
 
   const tools: Record<TabId, () => ReactNode> = {
-    talents: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterTalentSimulator data={talentData} characterSlug={snapshot.slug} specSlug={snapshot.specialization.slug} loadout={snapshot.activeTalentLoadout} baseStats={snapshot.combatStats} scenario={talentScenario} onScenarioChange={setTalentScenario} dataMode="battle-net" localePrefix={localePrefix} snapshotKey={snapshotKey} /></MaterialPlaque>,
+    talents: () => <div className={styles.tool}><CharacterTalentSimulator data={talentData} characterSlug={snapshot.slug} specSlug={snapshot.specialization.slug} loadout={snapshot.activeTalentLoadout} baseStats={snapshot.combatStats} scenario={talentScenario} onScenarioChange={setTalentScenario} dataMode="battle-net" localePrefix={localePrefix} snapshotKey={snapshotKey} /></div>,
     upgrades: () => <CharacterUpgrades request={request?.profile === snapshotKey ? request : undefined} key={snapshotKey} snapshot={snapshot} snapshotKey={snapshotKey} localePrefix={localePrefix} plaqueClassName={styles.tool} />,
-    logs: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterLogAnalysis characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} localePrefix={localePrefix} simulation={null} abilities={logAbilities} /></MaterialPlaque>,
-    history: () => <MaterialPlaque kit={CHARACTERS_KIT} className={styles.tool}><CharacterHistory characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} fingerprint={snapshotKey} localePrefix={localePrefix} /></MaterialPlaque>,
+    logs: () => <div className={styles.tool}><CharacterLogAnalysis characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} localePrefix={localePrefix} simulation={null} abilities={logAbilities} /></div>,
+    history: () => <div className={styles.tool}><CharacterHistory characterSlug={snapshot.slug} specializationSlug={snapshot.specialization.slug} fingerprint={snapshotKey} localePrefix={localePrefix} /></div>,
   };
   const tabLabels: Record<TabId, string> = { talents: copy.talents, upgrades: copy.upgrades, logs: copy.logs, history: copy.history };
 
@@ -216,7 +218,7 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
         </div> : null}
       </div>
 
-      <CharacterEquipment key={snapshotKey} snapshot={snapshot} lang={lang} onPick={upgradesEnabled ? choice => {
+      <CharacterEquipment arcana key={snapshotKey} snapshot={snapshot} lang={lang} onPick={upgradesEnabled ? choice => {
         setRequest({ ...choice, profile: snapshotKey });
         showGearFinder();
       } : undefined} />
@@ -298,9 +300,9 @@ function CharacterTools({ upgradesEnabled, label, labels, panels }: { upgradesEn
         className={styles.tabs}
         tabs={visibleTabs.map((id) => ({
           id,
-          label: labels[id],
+          label: <span className={styles.tabLabel}>{createElement(icons[id], { "aria-hidden": true })}{labels[id]}</span>,
           content: <div className={styles.panel} data-tool-panel={id}>
-            {opened.has(id) ? <Suspense fallback={<div className={styles.pending} />}>{panels[id]}</Suspense> : <div className={styles.pending} />}
+            {opened.has(id) ? <Suspense fallback={<CharacterUpgradesSkeleton plaqueClassName={styles.tool} />}>{panels[id]}</Suspense> : <CharacterUpgradesSkeleton plaqueClassName={styles.tool} />}
           </div>,
         }))}
       />
