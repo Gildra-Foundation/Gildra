@@ -4,7 +4,7 @@ import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { useEffect, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ResilientImage } from "@/components/media/ResilientImage";
-import { equipmentCompatibility } from "@/lib/wow/gearCompatibility";
+import { equipmentCompatibility } from "./seasonLootCompatibility";
 import { matchesFarmSpec, vaultRank } from "@/lib/wow/gearFarm/drops";
 import { playerSpecs, playerClasses } from "./playerTools";
 import { translate, type Language } from "./guideCopy";
