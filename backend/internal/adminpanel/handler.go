@@ -31,6 +31,8 @@ const (
 )
 
 type Handler struct {
+	jobs           DatasetQueue
+	resolveRefresh manualRefresh
 	auth           *auth.Service
 	analytics      *analytics.Service
 	postgres       *pgxpool.Pool
@@ -292,11 +294,14 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/admin/catalog-health", h.catalogHealthAPI)
 	mux.HandleFunc("GET /v1/admin/catalog-readiness", h.catalogReadiness)
 	mux.HandleFunc("GET /v1/admin/analytics-overview", h.analyticsOverview)
+	mux.HandleFunc("GET /v1/admin/site-traffic", h.siteTraffic)
 	mux.HandleFunc("GET /v1/admin/endpoints", h.endpoints)
 	mux.HandleFunc("GET /v1/admin/datasets", h.datasets)
 	mux.HandleFunc("GET /v1/admin/datasets/{slug}", h.datasetDetail)
 	mux.HandleFunc("GET /v1/admin/datasets/{slug}/freshness", h.datasetFreshnessAPI)
 	mux.HandleFunc("GET /v1/admin/datasets/{slug}/runs", h.datasetRunsAPI)
+	mux.HandleFunc("GET /v1/admin/datasets/{slug}/records", h.datasetRecords)
+	mux.HandleFunc("POST /v1/admin/datasets/{slug}/schedule", h.scheduleDataset)
 	mux.HandleFunc("GET /v1/admin/tierlist-wowhead", h.tierlist)
 	mux.HandleFunc("GET /v1/admin/tierlist-archon", h.archonTierlist)
 	mux.HandleFunc("GET /v1/admin/tierlist-wowgg", h.wowGGTierlist)
@@ -559,11 +564,18 @@ func (h *Handler) datasetRunsAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slug := r.PathValue("slug")
-	if slug != "tierlist-wowhead" && slug != "tierlist-archon" && slug != "tierlist-wowgg" && slug != "tierlist-icyveins" {
+	ctx, cancel := context.WithTimeout(r.Context(), datasetQueryTimeout)
+	defer cancel()
+	var exists bool
+	if err := h.postgres.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM datasets WHERE slug = $1)", slug).Scan(&exists); err != nil {
+		writeError(w, http.StatusInternalServerError, "dataset_unavailable", "Не удалось проверить датасет")
+		return
+	}
+	if !exists {
 		writeError(w, http.StatusNotFound, "dataset_not_found", "Датасет не найден")
 		return
 	}
-	runs, err := h.datasetRuns(r.Context(), slug)
+	runs, err := h.datasetRuns(ctx, slug)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "dataset_unavailable", "Не удалось загрузить историю обновлений")
 		return

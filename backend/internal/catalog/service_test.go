@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -63,5 +64,18 @@ func TestLegacyPublishedDataIsAvailableWithoutAtomicRelease(t *testing.T) {
 		if state != "stale" || reason == "" {
 			t.Fatalf("legacy availability lost: %s %s", state, reason)
 		}
+	}
+}
+
+func TestProductFreshnessAfterPublication(t *testing.T) {
+	const current = "12.1.5.70783"
+	state, _ := productFreshness(current, "published", current, "update_available", current, "succeeded", false)
+	if state != "fresh" {
+		t.Fatalf("previous check should be satisfied by publication, got %s", state)
+	}
+	const remote = "12.1.7.71586"
+	state, reason := productFreshness(current, "published", current, "update_available", remote, "succeeded", false)
+	if state != "stale" || !strings.Contains(reason, remote) {
+		t.Fatalf("missing source build: %s %s", state, reason)
 	}
 }

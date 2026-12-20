@@ -76,10 +76,10 @@ export function FreshnessBadge({ dataset }: { dataset: DatasetListItem }) {
 
 export function DatasetMetric({ label, value }: { label: string; value: number }) { return <div className="bg-[#0c1017] p-3"><div className="text-[10px] uppercase tracking-[.12em] text-[#687286]">{label}</div><div className="mt-1 font-[family-name:var(--display)] text-lg font-semibold text-[#e1e5ed]">{value.toLocaleString("en-US")}</div></div>; }
 
-export function StatusRail({ systems, dataset, error, onRetry }: { systems: SystemStatus[] | null; dataset: DatasetListItem | DatasetSummary | null; error?: string; onRetry?: () => void }) {
+export function StatusRail({ systems, dataset, error, onRetry, degraded }: { degraded?: boolean; systems: SystemStatus[] | null; dataset: DatasetListItem | DatasetSummary | null; error?: string; onRetry?: () => void }) {
   const ct = useConsoleText();
   if (error && !systems && !dataset && onRetry) return <SectionError title={ct("Состояние систем")} message={error} onRetry={onRetry} />;
-  const success = systems ? systems.every((system) => system.status === "operational") : null;
+  const success = systems ? !degraded && !error && systems.length > 0 && systems.every((system) => system.status === "operational") : null;
   const cards = [
     { label: success == null ? ct("Проверка систем") : success ? ct("Все системы работают") : ct("Есть отклонения"), value: success == null ? (systems ? "—" : ct("Проверяем…")) : success ? ct("Работает") : ct("Проверить"), icon: Activity, ok: success === true },
     { label: ct("Страниц собрано"), value: dataset ? dataset.pageCount : "—", icon: FileJson2 },
