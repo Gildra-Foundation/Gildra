@@ -28,7 +28,7 @@ BASE_URL = f"https://{HOST}"
 PAGE = "/en"
 TOKEN_RE = re.compile(
     r'<span class="text-\[38px\][^"]*"[^>]*>(?P<tier>[SABCDF])</span>'
-    r'|<a title="(?P<title>[^"]+)"[^>]*href="/en/class/(?P<class>[a-z-]+)/(?P<spec>[a-z-]+)"'
+    r'|<a title="(?P<title>[^"]+)"[^>]*href="/en/(?:wow-retail/mythic-plus/)?class/(?P<class>[a-z-]+)/(?P<spec>[a-z-]+)"'
 )
 SHARE_RE = re.compile(r"·\s*([0-9]+(?:[.][0-9]+)?)%\s*$")
 
@@ -68,7 +68,7 @@ def parse_page(body: bytes) -> list[dict[str, Any]]:
 
 def collect_wythic(fetcher: PoliteFetcher | None = None) -> dict[str, Any]:
     fetcher = fetcher or PoliteFetcher(HOST)
-    body, fetch = fetcher.get(f"{BASE_URL}{PAGE}", html_contract("Spec Tiers", "/en/class/"))
+    body, fetch = fetcher.get(f"{BASE_URL}{PAGE}", html_contract("Spec Tiers", "/class/"))
     return build_payload("wythic", HOST, BASE_URL, parse_page(body), [fetch], datetime.now(UTC))
 
 

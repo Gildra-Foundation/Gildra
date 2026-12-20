@@ -1,5 +1,6 @@
 "use client";
 
+import { DatasetTools } from "./DatasetTools";
 import { useConsoleText } from "../consoleLocale";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -77,6 +78,7 @@ function DatasetDetailView({ slug, classSlug, refreshKey }: { slug: string; clas
   const dataset = detail.data ? { ...detail.data.dataset, ...(freshness.data ? { freshness: freshness.data.freshness, freshUntil: freshness.data.freshUntil } : {}) } : null;
   return <div className="flex flex-col gap-5">
     <Loadable state={detail} title={ct("Датасет")}>{() => dataset ? <DatasetSection dataset={dataset} classSlug={classSlug} entries={entries} archonEntries={archonEntries} wowGG={wowGGData} icyVeins={icyVeinsData} wowGGWeek={wowGGWeek} setWowGGWeek={setWowGGWeek} datasetRuns={runs.data?.data ?? []} runsState={runs} recordsState={records} query={query} setQuery={setQuery} activity={activity} setActivity={setActivity} role={role} setRole={setRole} difficulty={difficulty} setDifficulty={setDifficulty} metric={metric} setMetric={setMetric} /> : <EmptyDataset />}</Loadable>
+    {dataset && !classSlug && <DatasetTools key={slug} slug={slug} refreshKey={refreshKey} />}
     {freshness.error ? <SectionError title={ct("Свежесть датасета")} message={ct(freshness.error)} onRetry={freshness.reload} /> : null}
   </div>;
 }
@@ -115,7 +117,7 @@ function DatasetSection(props: DatasetSectionProps) {
   if (dataset.slug === "tierlist-archon") return <ArchonDatasetDetail {...props} dataset={dataset} />;
   if (dataset.slug === "tierlist-wowgg") return <WowGGDatasetDetail {...props} dataset={dataset} />;
   if (dataset.slug === "tierlist-icyveins") return <IcyVeinsDatasetDetail {...props} dataset={dataset} />;
-  return <EmptyDataset />;
+  return <DatasetDetail {...props} />;
 }
 
 // RecordsNotice surfaces a failed or pending records request above a table
@@ -145,7 +147,7 @@ function DatasetCatalog({ datasets }: { datasets: DatasetListItem[] }) {
             <ChevronRight className="mt-2 size-5 text-[#657087] transition-transform group-hover:translate-x-1 group-hover:text-[#d2ad57]" />
           </div>
           <div className="grid grid-cols-3 gap-px border border-[#292f3c] bg-[#292f3c]"><DatasetMetric label={ct("Страниц")} value={dataset.pageCount} /><DatasetMetric label={ct("Записей")} value={dataset.recordCount} /><DatasetMetric label={ct("Специализаций")} value={dataset.uniqueSpecCount} /></div>
-          <div className="flex flex-col gap-2 border-t border-[#292f3c] pt-4 text-[11px] text-[#7f899d] sm:flex-row sm:items-center sm:justify-between"><span>{ct("Обновлено: ")}<strong className="font-medium text-[#b4bdcc]">{formatDate(dataset.lastSuccessAt)}</strong></span><span>{freshnessHint(dataset)}</span></div>
+          <div className="flex flex-col gap-2 border-t border-[#292f3c] pt-4 text-[11px] text-[#7f899d] sm:flex-row sm:items-center sm:justify-between"><span>{ct("Обновлено: ")}<strong className="font-medium text-[#b4bdcc]">{formatDate(dataset.lastSuccessAt)}</strong></span><span>{freshnessHint(dataset, ct)}</span></div>
         </div>
       </a>)}
     </div>
@@ -163,7 +165,8 @@ function DatasetDetail(props: DatasetSectionProps & { dataset: DatasetListItem }
     </div>
     <StatusRail systems={null} dataset={props.dataset} />
     <RecordsNotice state={props.recordsState} />
-    <TierlistTable {...props} />
+    {props.dataset.lastErrorSummary && <p role="alert" className="break-words text-sm text-amber-300">{props.dataset.lastErrorSummary}</p>}
+    {props.dataset.slug === "tierlist-wowhead" && <TierlistTable {...props} />}
     <DatasetRunHistory runs={props.datasetRuns} state={props.runsState} />
   </div>;
 }

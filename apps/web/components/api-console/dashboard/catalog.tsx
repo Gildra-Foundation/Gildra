@@ -2,8 +2,8 @@
 
 import { useConsoleText } from "../consoleLocale";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { CircleAlert, Database, ExternalLink, RefreshCw } from "lucide-react";
+import { useConsoleRequest } from "../client";
+import { CircleAlert, Database, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,6 +37,9 @@ type LeaguePanelChampion = {
 export function LeagueConsolePanel() {
   const ct = useConsoleText();
   const [status, setStatus] = useState<LeaguePanelStatus | null>(null);
+  const [all, setAll] = useState(false);
+  const [selected, setSelected] = useState("");
+  const profile = useConsoleRequest<{name:string; blurb:string; abilities:{slot:string; name:string}[]}>(selected ? "/league-of-legends/v1/champions/" + encodeURIComponent(selected) : null, { refreshKey: 0, fallback: ct("Не удалось загрузить данные") });
   const [champions, setChampions] = useState<LeaguePanelChampion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -47,7 +50,19 @@ export function LeagueConsolePanel() {
     try {
       const [nextStatus, page] = await Promise.all([
         requestJSON<LeaguePanelStatus>("/league-of-legends/v1/status", { signal }),
-        requestJSON<{ data: LeaguePanelChampion[] }>("/league-of-legends/v1/champions?locale=en_US&limit=12", { signal }),
+        (async () => {
+          const data: LeaguePanelChampion[] = [];
+          const seen = new Set<string>();
+          let cursor = "";
+          do {
+            const page = await requestJSON<{data: LeaguePanelChampion[]; pagination:{hasMore:boolean;nextCursor?:string}}>("/league-of-legends/v1/champions?locale=en_US&limit=100" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""), {signal});
+            data.push(...page.data);
+            cursor = page.pagination.hasMore ? page.pagination.nextCursor ?? "" : "";
+            if (seen.has(cursor)) throw new Error("Repeated champion cursor");
+            seen.add(cursor);
+          } while (cursor);
+          return {data};
+        })(),
       ]);
       setStatus(nextStatus);
       setChampions(page.data);
@@ -74,14 +89,19 @@ export function LeagueConsolePanel() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{[
         [ct("Чемпионы"), status?.champions ?? 0], [ct("Умения"), status?.abilities ?? 0], [ct("Облики"), status?.skins ?? 0], [ct("Контент"), status?.contentEntries ?? 0], [ct("Медиа"), status?.mediaAssets ?? 0],
       ].map(([label, value]) => <div key={label} className="border border-[#293040] bg-[#0d1118] p-4"><p className="text-[10px] uppercase tracking-[.12em] text-[#687286]">{label}</p><p className="mt-2 text-2xl font-semibold text-[#e7c878]">{value}</p></div>)}</div>
-      <div className="flex flex-wrap items-center gap-3 text-xs text-[#8791a5]"><span>Data Dragon {status?.ddragonVersion ?? "—"}</span><span>·</span><span>{status?.publishedAt ? [ct("Опубликовано "), new Date(status.publishedAt).toLocaleString("en-US"), ""].join("") : ct("Релиз ещё не опубликован")}</span><Link href="/league-of-legends" className="ml-auto inline-flex items-center gap-2 text-[#e4c574] hover:underline">{ct("Открыть библиотеку ")}<ExternalLink className="size-3.5" /></Link></div>
+      <div className="flex flex-wrap items-center gap-3 text-xs text-[#8791a5]"><span>Data Dragon {status?.ddragonVersion ?? "—"}</span><span>·</span><span>{status?.publishedAt ? [ct("Опубликовано "), new Date(status.publishedAt).toLocaleString("en-US"), ""].join("") : ct("Релиз ещё не опубликован")}</span><button type="button" className="ml-auto text-[#e4c574]" onClick={() => setAll(!all)}>{all ? ct("Свернуть") : ct("Все чемпионы")}</button></div>
     </CardContent></Card>
-    <Card className="rounded-sm border-[#2b3240] bg-[#11151d]"><CardHeader><CardTitle className="font-[family-name:var(--display)] text-lg">{ct("Последние чемпионы")}</CardTitle></CardHeader><CardContent>{champions.length > 0 ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{champions.map((champion) => <Link key={champion.id} href={`/league-of-legends/champions/${champion.slug}`} className="flex items-center gap-3 border border-[#293040] bg-[#0d1118] p-3 transition-colors hover:border-[#8d7540]"><div className="size-12 shrink-0 overflow-hidden bg-[#1a202c]">{champion.assets.icon ? <img src={champion.assets.icon} alt="" className="size-full object-cover" loading="lazy" /> : null}</div><div className="min-w-0"><p className="truncate font-medium text-[#e7eaf1]">{champion.name}</p><p className="truncate text-xs text-[#8791a5]">{ct(champion.title)}</p><p className="mt-1 text-[10px] uppercase tracking-[.1em] text-[#687286]">{champion.tags.join(" · ") || "Champion"}</p></div></Link>)}</div> : <p className="text-sm text-[#8791a5]">{ct("Данные чемпионов появятся после первого подтверждённого импорта.")}</p>}</CardContent></Card>
+    {selected && <div role="status" className="space-y-2 border border-[#2b3240] bg-[#11151d] p-5">
+      <button className="float-right" onClick={() => setSelected("")}>{ct("Свернуть")}</button>
+      {profile.loading ? ct("Загрузка") : profile.error || <><h3>{profile.data?.name}</h3><p>{profile.data?.blurb}</p>{profile.data?.abilities?.map(a => <p key={a.slot}>{a.slot} · {a.name}</p>)}</>}
+    </div>}
+    <Card className="rounded-sm border-[#2b3240] bg-[#11151d]"><CardHeader><CardTitle className="font-[family-name:var(--display)] text-lg">{ct("Последние чемпионы")}</CardTitle></CardHeader><CardContent>{champions.length > 0 ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(all ? champions : champions.slice(0,12)).map((champion) => <button type="button" aria-pressed={selected === champion.slug} key={champion.id} onClick={() => setSelected(champion.slug)} className="flex items-center gap-3 border border-[#293040] bg-[#0d1118] p-3 transition-colors hover:border-[#8d7540]"><div className="size-12 shrink-0 overflow-hidden bg-[#1a202c]">{champion.assets.icon ? <img src={champion.assets.icon} alt="" className="size-full object-cover" loading="lazy" /> : null}</div><div className="min-w-0"><p className="truncate font-medium text-[#e7eaf1]">{champion.name}</p><p className="truncate text-xs text-[#8791a5]">{ct(champion.title)}</p><p className="mt-1 text-[10px] uppercase tracking-[.1em] text-[#687286]">{champion.tags.join(" · ") || "Champion"}</p></div></button>)}</div> : <p className="text-sm text-[#8791a5]">{ct("Данные чемпионов появятся после первого подтверждённого импорта.")}</p>}</CardContent></Card>
   </div>;
 }
 
 export function CatalogHealthPanel({ catalog, readiness }: { catalog: CatalogHealth & { warnings?: string[] }; readiness: CatalogReadiness }) {
   const ct = useConsoleText();
+  const pending = readiness.checks.some(c => c.key === "readiness_pending");
   const actionableChecks = readiness.checks.filter((check) => check.status !== "pass");
   const percent = (value: number) => catalog.entityCount ? `${(value / catalog.entityCount * 100).toFixed(1)}%` : "—";
   const activeImport = catalog.imports.find((item) => item.status === "RUNNING");
@@ -103,7 +123,7 @@ export function CatalogHealthPanel({ catalog, readiness }: { catalog: CatalogHea
     <div className="mt-4 border border-[#292f3c] bg-[#0d1118] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><div className="text-[10px] uppercase tracking-[.14em] text-[#687286]">Production readiness · {readiness.buildVersion}</div><div className="mt-1 text-sm font-semibold text-[#dce1eb]">{ct("Автоматические проверки фундамента WoW")}</div></div>
-        <div className="flex gap-2 text-[10px] uppercase tracking-[.1em]"><span className={cn("border px-2 py-1", readiness.dataReady ? "border-[#355b42] text-[#7fc493]" : "border-[#673b3f] text-[#e58b8f]")}>{ct("Данные: ")}{readiness.dataReady ? ct("готовы") : ct("блок")}</span><span className={cn("border px-2 py-1", readiness.productionReady ? "border-[#355b42] text-[#7fc493]" : "border-[#6a5730] text-[#d9ad57]")}>Production: {readiness.productionReady ? ct("готов") : ct("блок")}</span></div>
+        <div className="flex gap-2 text-[10px] uppercase tracking-[.1em]"><span className={cn("border px-2 py-1", readiness.dataReady ? "border-[#355b42] text-[#7fc493]" : "border-[#673b3f] text-[#e58b8f]")}>{ct("Данные: ")}{pending ? ct("не проверена") : readiness.dataReady ? ct("готовы") : ct("блок")}</span><span className={cn("border px-2 py-1", readiness.productionReady ? "border-[#355b42] text-[#7fc493]" : "border-[#6a5730] text-[#d9ad57]")}>Production: {pending ? ct("не проверена") : readiness.productionReady ? ct("готов") : ct("блок")}</span></div>
       </div>
       {actionableChecks.length ? <div className="mt-3 grid gap-2 lg:grid-cols-2">{actionableChecks.map((check) => <div key={check.key} className={cn("border px-3 py-2 text-[10px]", check.status === "fail" ? "border-[#5f3539] bg-[#1b1013]" : "border-[#51452b] bg-[#17140d]")}><div className="flex items-center justify-between gap-3"><span className={check.status === "fail" ? "text-[#e58b8f]" : "text-[#d9ad57]"}>{check.status === "fail" ? ct("Блокирует") : ct("Предупреждение")} · {check.scope}</span><span className="font-mono text-[#a9b1c0]">{check.count.toLocaleString("en-US")}</span></div><div className="mt-1 text-[#858fa2]">{check.message}</div></div>)}</div> : <div className="mt-3 text-xs text-[#7fc493]">{ct("Все проверки пройдены.")}</div>}
     </div>

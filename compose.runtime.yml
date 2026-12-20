@@ -182,6 +182,29 @@ services:
       retries: 12
       start_period: 20s
 
+  console:
+    image: ${CONSOLE_IMAGE:-${WEB_IMAGE:-gildra-web:local}}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /app/.next/cache:size=128m,mode=0750,uid=1001,gid=1001
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      API_INTERNAL_URL: http://api:8080
+      SITE_PUBLIC_ORIGIN: https://wowarcana.com
+      CATALOG_ACCESS_MODE: public
+      WOW_META_API_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api-console').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 8s
+      retries: 4
+      start_period: 15s
+      start_interval: 2s
+
 networks:
   # Shared with Plausible and riftden (created once: docker network create gildra_content).
   content:
