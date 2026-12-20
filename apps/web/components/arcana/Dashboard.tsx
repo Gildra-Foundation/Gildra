@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Navigation } from "./Navigation";
@@ -8,7 +8,9 @@ import { signIn, signOut } from "next-auth/react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { materialButtonStyle } from "@/components/wow/shared/material/materialKit";
 import { accountPath, type Edition } from "@/lib/arcana/model";
-import { reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
+import { CalibrationPicker, useCharacterCalibration } from "@/lib/wow/gear/useAuctionCalibration";
+import { accountCharacterTab, foreverEndpoint, retailCalibration, retailEndpoint, savedCalibration } from "@/lib/wow/gear/characterCalibration";
+import { currentOwner, reloadAccount, updateAccount, useArcana } from "@/lib/arcana/store";
 import { Alts } from "./Alts";
 import { History, useHistory } from "./History";
 import { Characters } from "./Characters";
@@ -50,6 +52,13 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   const detailPath=hero && prefix+(edition==="forever"?"/account/forever/characters/":"/wow/characters/")+hero.id;
   const snapshot = useSnapshot(edition==="retail"?hero:undefined,ru);
   const ready = status === "ready" || status === "saving";
+  const selected = ready && !error && accountCharacterTab(tab) && hero;
+  const saved = selected && edition==="forever" ? selected.profile : undefined;
+  const savedRequest = useMemo(() => savedCalibration(saved),[saved]);
+  const preparation = selected && edition==="retail" && snapshot?.slug===selected.id
+    ? retailCalibration(snapshot,lang) : savedRequest;
+  const calibration = useCharacterCalibration(edition==="retail" ? retailEndpoint : foreverEndpoint,
+    preparation, currentOwner()+":"+edition+":"+hero?.id);
   const journal = useJournal(edition,ready);
   useHistory(edition,status==="ready"?hero:undefined,snapshot,journal);
   const links = account.favorites.filter(item=>item.hero===hero?.id);
@@ -66,7 +75,10 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   ];
   const guest=status==="guest";
   const firstVisit=ready && !hero && tab==="overview";
-  const gear=hero && (edition==="retail"?<RetailGear id={hero.id} snapshot={snapshot} ru={ru}/>:<ForeverEquipment finder={finder} key={hero.id} hero={hero} ru={ru}/>);
+  const gear=hero && (edition==="retail" ? <RetailGear id={hero.id} snapshot={snapshot} ru={ru}/> :
+    <CalibrationPicker.Provider value={calibration}>
+      <ForeverEquipment finder={finder} key={hero.id} hero={hero} ru={ru}/>
+    </CalibrationPicker.Provider>);
   const profile=hero && [cls?.name[lang]??hero.className,hero.level,edition==="retail" && snapshot?.specialization.specName,hero.realm].filter(Boolean).join(" · ");
   const intro = (guest || firstVisit) && <div className={styles.intro}>
     <p>{edition==="retail"

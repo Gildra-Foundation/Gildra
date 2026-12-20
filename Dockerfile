@@ -69,6 +69,13 @@ RUN --mount=type=cache,id=gildra-web-next,target=/app/apps/web/.next/cache,shari
  && if [ -d "$externals" ]; then for link in "$externals"/*; do \
       target=$(readlink "$link"); ln -sfn "../../node_modules/${target##*/node_modules/}" "$link"; done; fi
 
+# Keep the server-side selection code separate from client bundles and npm.
+FROM rust:1.96.0-slim-bookworm@sha256:4732ca96fd086cb9be682050c3f0176288eebaac2b80aa2bcefccfaf198e1950 AS gearwasm
+RUN rustup target add wasm32-unknown-unknown
+WORKDIR /gear
+COPY packages/gear-core/ ./
+RUN ./build.sh /out wasm
+
 FROM node:22.23.2-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
@@ -87,6 +94,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone/apps/we
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./.next/static
 # No image without a passing type check.
 COPY --from=typecheck /typecheck.ok /typecheck.ok
+COPY --from=gearwasm /out/gear.wasm /app/gear.wasm
+ENV GILDRA_GEAR_WASM=/app/gear.wasm
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

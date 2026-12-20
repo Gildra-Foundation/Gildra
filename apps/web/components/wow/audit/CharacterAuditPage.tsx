@@ -7,7 +7,9 @@ import { AlertTriangle, ChartNoAxesCombined, Check, History, Network, Swords, Re
 import { materialButtonStyle } from "@/components/wow/shared/material/materialKit";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
-import { useArcana, updateAccount } from "@/lib/arcana/store";
+import { CalibrationPicker, useCharacterCalibration } from "@/lib/wow/gear/useAuctionCalibration";
+import { retailCalibration, retailEndpoint } from "@/lib/wow/gear/characterCalibration";
+import { currentOwner, useArcana, updateAccount } from "@/lib/arcana/store";
 import { useJournal, useWeekClock } from "@/lib/arcana/useJournal";
 import { weekOf } from "@/lib/arcana/progress";
 import { useHistory } from "@/components/arcana/History";
@@ -81,6 +83,9 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
   const { character } = snapshot;
   const {account,status,error}=useArcana();
   const ready=!!classId && (status==="ready"||status==="saving");
+  const calibration = useCharacterCalibration(retailEndpoint,
+    upgradesEnabled && ready && !error && !running ? retailCalibration(snapshot,lang) : null,
+    currentOwner()+":"+snapshot.slug+":"+snapshotKey);
   const journal=useJournal("retail",ready);
   const now=useWeekClock();
   const hero={id:snapshot.slug,name:character.name,level:character.level,classId,className:snapshot.specialization.className,
@@ -223,7 +228,9 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
         showGearFinder();
       } : undefined} />
 
-      <CharacterTools upgradesEnabled={upgradesEnabled} label={copy.tools} labels={tabLabels} panels={{ talents: tools.talents(), upgrades: upgradesEnabled && tools.upgrades(), logs: tools.logs(), history: tools.history() }} />
+      <CalibrationPicker.Provider value={calibration}>
+        <CharacterTools upgradesEnabled={upgradesEnabled} label={copy.tools} labels={tabLabels} panels={{ talents: tools.talents(), upgrades: upgradesEnabled && tools.upgrades(), logs: tools.logs(), history: tools.history() }} />
+      </CalibrationPicker.Provider>
     </div>
   );
 }
