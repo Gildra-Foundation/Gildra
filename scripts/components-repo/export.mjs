@@ -202,6 +202,9 @@ for (const file of all) {
     for (const [what, pattern] of forbidden) { const hit = line.match(pattern); if (hit) problems.push(`${file}:${at + 1}: ${what} (${what === "a secret" ? `${hit[0].slice(0, 6)}…` : hit[0].slice(0, 60)})`); }
   });
 }
+for (const [name, target] of Object.entries(JSON.parse(read(path.join(out, "package.json"))).exports)) {
+  if (!target.includes("*") && !fs.existsSync(path.join(out, target))) problems.push(`package.json: "${name}" leads to ${target}, which is not in the export`);
+}
 if (problems.length) { console.error(problems.join("\n")); fail(`${problems.length} things must not be published; ${out} is not usable`); }
 
 /* ---------- 6. Report ---------- */
