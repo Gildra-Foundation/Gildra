@@ -1,472 +1,313 @@
-/* atlas:strict — Auction House in the material atlas: the shared painted plaque, buttons and icon frame wearing the
-   auction kit (AuctionMaterial.tsx → auctionKit.ts) around live HTML fields, names and prices.
-   Shell colour is the theme accent; plaque light comes from the kit (--material-*); item names keep their quality colour. */
+/* atlas:strict — Auction House: search and categories in the rail, prices beside them, the item next to the list.
+   Colour is the theme's accent; item names keep their quality colour. */
 
-.page { --atlas-frame-tint: var(--atlas-info-wash, var(--atlas-accent-glow)); }
-
-/* Scene behind the hero (design.md §4.5). */
-.backdrop { --auction-scene-height: clamp(560px, 52vw, 900px); position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
-.scene { display: block; position: absolute; inset: 0 0 auto; height: var(--auction-scene-height); overflow: hidden; mask-image: linear-gradient(180deg, #000 60%, transparent); }
-.scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 42%; filter: contrast(.94) saturate(.9); }
-.scene::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--atlas-bg) 88%, transparent), color-mix(in srgb, var(--atlas-bg) 62%, transparent) 36%, color-mix(in srgb, var(--atlas-bg) 18%, transparent) 74%),
-    linear-gradient(180deg, color-mix(in srgb, var(--atlas-bg) 18%, transparent), transparent 34%, color-mix(in srgb, var(--atlas-bg) 45%, transparent) 66%, var(--atlas-bg) 100%);
-}
-
-.hero { min-height: 300px; padding-bottom: var(--atlas-space-6); }
-.heroHeader { max-width: 58%; }
-.heroHeader h1 { max-width: 15ch; }
-.heroHeader p { max-width: 46ch; }
-
-.browser { display: grid; gap: var(--atlas-space-6); min-width: 0; }
-.searchPlaque, .resultsPlaque { scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-5)); }
-.searchPlaque { position: relative; z-index: 3; padding: 32px 40px 36px; }
-/* The search plaque's height while the browser boots on the client (Suspense
-   fallback), so the page below it does not jump when the toolbar and the
-   category chips arrive. Measured heights of the loaded plaque per width. */
-.searchHold { min-height: 374px; }
-@media (max-width: 1100px) { .searchHold { min-height: 452px; } }
-@media (max-width: 760px) { .searchHold { min-height: 502px; } }
-@media (max-width: 600px) { .searchHold { min-height: 586px; } }
-@media (max-width: 480px) { .searchHold { min-height: 690px; } }
-@media (max-width: 400px) { .searchHold { min-height: 742px; } }
-@media (max-width: 360px) { .searchHold { min-height: 846px; } }
-/* Suggestions open over the plaque below. */
-
-/* Plaque head: heading on the left, a segmented choice (market / sort) on the right. */
-.plaqueHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-3) var(--atlas-space-5); margin-bottom: var(--atlas-space-5); }
-.plaqueHead > h2 { margin: 0; }
-.segmented { flex: none; max-width: 100%; }
-
-.stateBox { display: grid; justify-items: start; gap: var(--atlas-space-4); padding: var(--atlas-space-5) var(--atlas-space-2); }
-.stateText { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-body); }
-.secondary { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-
-/* Results plaque: count + snapshot time, sort, then lot rows on the plaque face. */
-.resultsPlaque { padding: 32px 36px 36px; }
-.resultsTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--atlas-space-2) var(--atlas-space-3); margin: 0; font: inherit; color: var(--atlas-text); }
-.summaryCount { color: var(--material-light); font: var(--atlas-weight-display) var(--atlas-text-h2) / 1 var(--atlas-font-display); font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 1px 3px var(--atlas-bg); }
-.summaryLabel { color: var(--atlas-text-muted); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.tableScroll { max-width: 100%; overflow: auto; }
-.tableScroll:focus-visible { outline: 2px solid var(--material-light); outline-offset: 2px; }
-.table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--atlas-text-small); }
-.table thead th { padding: 0 var(--atlas-space-4) var(--atlas-space-3); border-bottom: 1px solid var(--material-line); color: var(--material-light); font-size: var(--atlas-text-label); font-weight: 700; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; white-space: nowrap; }
-.table tbody th, .table td { padding: var(--atlas-space-2) var(--atlas-space-4); border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; }
-.table [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.table thead th:first-child { width: 44%; }
-.table[data-market="commodities"] thead th:first-child { width: 52%; }
-.table tbody tr:last-child > * { border-bottom: 0; }
-.lotRow { transition: background-color var(--atlas-duration-fast) var(--atlas-ease); }
-.lotRow:hover { background: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 7%, transparent); }
-.bid { display: block; margin-top: 2px; color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-.bid .money { color: var(--atlas-text-muted); }
-.money { display: inline-flex; justify-content: flex-end; gap: var(--atlas-space-2); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--atlas-text-strong); }
-.coin { display: inline-flex; align-items: center; gap: 3px; }
-.coin img { display: inline-block; flex-shrink: 0; image-rendering: auto; }
-.warning, .error { margin: 0 0 var(--atlas-space-4); padding: var(--atlas-space-3) var(--atlas-space-4); border-inline-start: 2px solid var(--material-light, var(--atlas-accent)); background: color-mix(in srgb, var(--atlas-bg) 55%, transparent); color: var(--atlas-text); font-size: var(--atlas-text-small); }
-.error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); margin: var(--atlas-space-5) 0 0; }
-.error p { margin: 0; }
-.pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); margin-top: var(--atlas-space-4); padding-top: var(--atlas-space-4); border-top: 1px solid var(--material-line); font-size: var(--atlas-text-meta); }
-.pageCount { color: var(--atlas-text-muted); font-variant-numeric: tabular-nums; }
-.emptyTitle { color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); text-shadow: 0 1px 3px var(--atlas-bg); }
-.empty { margin: 0; padding: var(--atlas-space-2) 0 var(--atlas-space-1); color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }
-.resultFocus { min-width: 0; outline-offset: var(--atlas-space-2); }
-
-
-/* Item: icon inside the kit's painted ability frame, name in its quality colour. */
-.itemTrigger { display: inline-flex; gap: var(--atlas-space-3); align-items: center; min-height: 52px; padding: 0; border: 0; background: transparent; color: var(--auction-quality-text, var(--atlas-accent)); font: inherit; font-weight: 600; text-align: left; cursor: pointer; text-shadow: 0 1px 3px var(--atlas-bg); }
-.itemTrigger:focus-visible { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: var(--atlas-space-1); }
-.itemTrigger:hover .itemName { text-decoration: underline; text-underline-offset: .2em; }
-.itemText { display: grid; gap: 2px; min-width: 0; }
-.itemName { overflow-wrap: break-word; hyphens: manual; text-wrap: pretty; }
-.itemMeta { color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); font-weight: 400; text-shadow: none; }
-.itemTrigger { --material-icon-edge: var(--auction-quality, var(--atlas-line)); }
-.itemTrigger svg { padding: 6px; color: var(--atlas-text-muted); }
-.itemPreview { max-height: min(24rem, 55dvh); overflow: auto; font-size: var(--atlas-text-meta); }
-.itemFacts { display: grid; gap: var(--atlas-space-2); color: var(--atlas-text); line-height: 1.6; overflow-wrap: anywhere; }
-.itemFacts strong { color: var(--auction-quality-text, var(--atlas-accent)); font-size: var(--atlas-text-body); }
-.itemFacts p, .itemFacts ul { margin: 0; }
-.itemFacts ul { padding-inline-start: var(--atlas-space-4); }
-.itemFacts small { color: var(--atlas-text-muted); font-size: var(--atlas-text-label); }
-.itemDialog { max-width: min(32rem, calc(100vw - 2rem)); }
-.itemDialogContent { padding: var(--atlas-space-5); max-height: 72dvh; overflow: auto; }
-.itemActions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--atlas-space-4); margin-top: var(--atlas-space-5); }
-.itemActions a { color: var(--atlas-accent); font-size: var(--atlas-text-meta); }
-.tooltipPrices { display: grid; gap: var(--atlas-space-2); padding-block-start: var(--atlas-space-3); margin: var(--atlas-space-3) 0 0; border-top: 1px solid var(--atlas-line); }
-.tooltipPrices > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-2); }
-.tooltipPrices dt { color: var(--atlas-text-muted); }
-.tooltipPrices dd { margin: 0; }
-.wowLines { display: grid; gap: var(--atlas-space-1); }
-.wowLines [data-stat] { color: var(--auction-quality-text, var(--atlas-accent)); }
-
-@media (max-width: 1023px) { .heroHeader { max-width: 78%; } }
-/* Narrow screens: every lot is a small card — item on top, then quantity / unit / buyout with their labels. */
-@media (max-width: 760px) {
-  .searchPlaque, .resultsPlaque { padding: 26px 24px 28px; }
-  .table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
-  .table, .table tbody, .table tr, .table tbody th, .table td { display: block; }
-  .table .lotRow { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--atlas-space-1) var(--atlas-space-3); padding: var(--atlas-space-3) 0; border-bottom: 1px solid var(--atlas-line-soft); }
-  .table[data-market="commodities"] .lotRow { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); }
-  .table tbody th, .table td { padding: 0; border: 0; white-space: normal; }
-  .table [data-numeric] { text-align: left; }
-  .table .itemCell { grid-column: 1 / -1; }
-  .table td[data-label]::before { display: block; color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; content: attr(data-label); }
-  .money { flex-wrap: wrap; justify-content: flex-start; gap: 0 var(--atlas-space-2); }
-}
-@media (max-width: 600px) {
-  .hero { min-height: 0; padding-bottom: var(--atlas-space-4); }
-  .heroHeader { max-width: 100%; }
-  .plaqueHead { margin-bottom: var(--atlas-space-4); }
-  .segmented { flex: 1 1 100%; }
-  .pagination { flex-wrap: wrap; }
-  .pageCount { order: -1; flex: 1 1 100%; text-align: center; }
-  .pagination > span { flex: 1 1 0; }
-  .pageButton:global(.ui-button) { width: 100%; min-width: 0; }
-}
-@media (max-width: 360px) {
-  .searchPlaque, .resultsPlaque { padding-inline: 18px; }
-  .table .lotRow, .table[data-market="commodities"] .lotRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* ---------- Toolbar: region, find, realm (only when the view needs one) ---------- */
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.fieldLabel { display: block; margin-bottom: 6px; color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.toolbar { display: grid; grid-template-columns: minmax(96px, 120px) minmax(0, 1fr); gap: var(--atlas-space-4); align-items: end; }
-.toolbar[data-realm] { grid-template-columns: minmax(96px, 120px) minmax(0, 1.4fr) minmax(0, 1fr); }
-.regionField { display: block; min-width: 0; }
+.fieldLabel, .groupTitle, .detailStats dt, .buyCost dt, .depthTitle, .ladderTitle { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
+.fieldLabel { display: block; margin-bottom: 6px; }
+
+.browser { margin-top: var(--atlas-space-5); }
+
+/* ---------- Rail: search, region, realm (only when the view needs one), categories ---------- */
+.rail { display: grid; gap: var(--atlas-space-3); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-4)); }
+.toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-2); }
+.toolbar[data-realm] { grid-template-columns: 84px minmax(0, 1fr); }
+.toolbar[data-realm] .findField { grid-column: 1 / -1; }
+.regionField { min-width: 0; }
+.fieldHold { height: var(--atlas-control-height); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
 .combo { position: relative; min-width: 0; }
 .comboField { position: relative; display: flex; align-items: center; }
-.comboIcon { position: absolute; left: 13px; display: grid; color: var(--atlas-accent); pointer-events: none; }
-.comboIcon svg { width: 17px; height: 17px; }
+.comboIcon { position: absolute; left: 13px; display: grid; color: var(--atlas-text-muted); pointer-events: none; }
 .comboInput {
   width: 100%; min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3);
-  border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius);
-  background: var(--atlas-glass-sheen), var(--atlas-glass-fill); color: var(--atlas-text-strong);
-  font: inherit; font-size: var(--atlas-text-body);
-  transition: border-color var(--atlas-duration) var(--atlas-ease), box-shadow var(--atlas-duration) var(--atlas-ease);
+  border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control);
+  background: var(--atlas-surface); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-body);
 }
-.comboIcon + .comboInput { padding-left: 40px; }
+.comboIcon + .comboInput { padding-left: 38px; }
 .comboInput::placeholder { color: var(--atlas-text-subtle); }
 .comboInput:hover { border-color: var(--atlas-line-strong); }
 .comboInput:focus-visible { border-color: var(--atlas-accent-strong); outline: none; box-shadow: var(--atlas-ring-focus); }
 .comboInput:disabled { cursor: progress; opacity: .7; }
-.combo[data-invalid] .comboInput { border-color: var(--atlas-negative); }
 .comboBusy { position: absolute; right: 14px; width: 14px; height: 14px; border: 2px solid var(--atlas-line); border-top-color: var(--atlas-accent); border-radius: 50%; animation: auctionSpin var(--atlas-duration-spin) linear infinite; }
 @keyframes auctionSpin { to { rotate: 360deg; } }
 .comboList {
   position: absolute; z-index: 30; inset: calc(100% + 6px) 0 auto; max-height: min(22rem, 60dvh); margin: 0; padding: var(--atlas-space-1);
   overflow: auto; overscroll-behavior: contain; list-style: none;
-  border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); box-shadow: var(--atlas-shadow-panel);
+  border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); box-shadow: var(--atlas-shadow-panel);
 }
 .comboList[hidden] { display: none; }
-.comboOption { display: flex; align-items: center; min-height: 40px; padding: var(--atlas-space-1) var(--atlas-space-3); border-radius: var(--atlas-radius-control); color: var(--atlas-text); cursor: pointer; }
+.comboOption { display: flex; align-items: center; min-height: 40px; padding: var(--atlas-space-1) var(--atlas-space-2); border-radius: var(--atlas-radius-control); color: var(--atlas-text); font-size: var(--atlas-text-body); cursor: pointer; }
 .comboOption[aria-selected="true"] { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
 .comboEmpty { padding: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .suggestion { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); min-width: 0; }
-.suggestion .money { flex: none; font-size: var(--atlas-text-meta); }
+.suggestionEnd { display: inline-flex; flex: none; align-items: center; gap: var(--atlas-space-3); font-size: var(--atlas-text-small); }
+.suggestionAdd { color: var(--atlas-accent); }
+.suggestionPicked { color: var(--atlas-text-muted); }
 
-/* ---------- Categories: official item icons, grouped as in the game ---------- */
-.categories { display: grid; grid-template-columns: 2fr 1fr; gap: var(--atlas-space-4) var(--atlas-space-6); margin-top: var(--atlas-space-5); padding-top: var(--atlas-space-5); border-top: 1px solid var(--material-line, var(--atlas-line)); }
-.categoryGroup:last-child { grid-column: 1 / -1; }
-.groupTitle { margin: 0 0 var(--atlas-space-2); color: var(--material-light, var(--atlas-text-muted)); font: 700 var(--atlas-text-label) / 1.2 var(--atlas-font-ui); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.categoryList { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
-.categoryChip {
-  display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 40px; padding: 5px var(--atlas-space-3) 5px 5px;
-  border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control);
-  background: color-mix(in srgb, var(--atlas-bg) 45%, transparent); color: var(--atlas-text); font: inherit; font-size: var(--atlas-text-small); font-weight: 600; cursor: pointer;
-  transition: border-color var(--atlas-duration-fast) var(--atlas-ease), background-color var(--atlas-duration-fast) var(--atlas-ease);
-}
-.categoryChip img { flex: none; width: 28px; height: 28px; border: 1px solid var(--atlas-line); border-radius: 4px; }
-.categoryChip:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
-.categoryChip[aria-pressed="true"] { border-color: var(--material-light, var(--atlas-accent)); background: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 16%, var(--atlas-bg)); color: var(--atlas-text-strong); }
-.categoryChip:focus-visible { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: 2px; }
-
-/* ---------- Market list: one row per item ---------- */
-.resultBody { min-width: 0; min-height: 240px; }
-/* As tall as the fifteen rows that replace it (cards on a phone), so the page under the list does not jump. */
-.skeleton { min-height: 900px; }
-@media (max-width: 760px) { .skeleton { min-height: 1700px; } }
-.listWrap { min-width: 0; transition: opacity var(--atlas-duration) var(--atlas-ease); }
-.listWrap[data-pending] { opacity: .55; }
-.marketScroll { max-width: 100%; overflow-x: auto; }
-.mobileSort { display: none; }
-.marketScroll:focus-visible { outline: 2px solid var(--material-light); outline-offset: 2px; }
-.marketTable { width: 100%; border-collapse: collapse; font-size: var(--atlas-text-small); }
-.marketTable thead th { padding: 0 var(--atlas-space-3) var(--atlas-space-2); border-bottom: 1px solid var(--material-line); text-align: left; white-space: nowrap; }
-.marketTable thead th[data-numeric] { text-align: right; }
-.marketTable tbody th, .marketTable td { padding: 6px var(--atlas-space-3); border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; text-align: left; }
-.marketTable td[data-numeric] { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.marketTable tbody tr:last-child > * { border-bottom: 0; }
-.marketTable .pickCell { width: 44px; padding-inline: var(--atlas-space-1); text-align: center; }
-.sortButton {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: transparent;
-  color: var(--material-light); font: 700 var(--atlas-text-label) / 1 var(--atlas-font-ui); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; cursor: pointer;
-}
-.sortButton:hover, .sortButton[data-active] { color: var(--atlas-text-strong); }
-.sortButton:focus-visible { outline: 2px solid var(--material-light); outline-offset: 2px; }
-.marketRow { transition: background-color var(--atlas-duration-fast) var(--atlas-ease); }
-.marketRow:hover, .marketRow[data-selected] { background: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 8%, transparent); }
-.pick { width: 18px; height: 18px; margin: 0; accent-color: var(--material-accent, var(--atlas-accent)); cursor: pointer; }
-.marketItem { min-width: 220px; }
-.itemOpen { display: inline-flex; align-items: center; gap: var(--atlas-space-2); max-width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
-.itemOpen:hover .itemName { text-decoration: underline; text-underline-offset: .2em; }
-.itemOpen:focus-visible { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: 2px; }
-.itemLabel { --material-icon-edge: var(--auction-quality, var(--atlas-line)); display: inline-flex; align-items: center; gap: var(--atlas-space-3); min-width: 0; color: var(--auction-quality-text, var(--atlas-text-strong)); font-weight: 600; text-shadow: 0 1px 3px var(--atlas-bg); }
-.itemLabel svg { color: var(--atlas-text-muted); }
-.nameTail { white-space: nowrap; }
-.nameTail .rank { margin-inline-start: 6px; vertical-align: 1px; }
-.rank { display: inline-flex; gap: 1px; align-items: center; color: var(--material-light, var(--atlas-accent)); }
-.rank[data-rank="1"] { color: var(--atlas-text-muted); }
-.rank svg { fill: currentColor; }
-.marketTag { margin-inline-start: var(--atlas-space-2); padding: 1px 6px; border: 1px solid var(--atlas-line); border-radius: 999px; color: var(--atlas-text-muted); font-size: var(--atlas-text-label); font-weight: 600; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.quantity { color: var(--atlas-text); font-variant-numeric: tabular-nums; }
-.money .coin { min-width: 0; }
-
-/* ---------- Compare tray (sticky under the list): picked items as named chips ---------- */
-.tray {
-  position: sticky; z-index: 20; bottom: var(--atlas-space-3); display: flex; align-items: center; gap: var(--atlas-space-3);
-  padding: var(--atlas-space-2) var(--atlas-space-3) var(--atlas-space-2) var(--atlas-space-3);
-  border: 1px solid var(--material-light, var(--atlas-line-strong)); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); box-shadow: var(--atlas-shadow-panel);
-}
-.trayToggle { display: none; }
-.trayItems { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: var(--atlas-space-2); min-width: 0; margin: 0; padding: 0; list-style: none; }
-.trayChip {
-  --material-icon-edge: var(--auction-quality, var(--atlas-line));
-  display: inline-flex; align-items: center; gap: var(--atlas-space-2); max-width: 15rem; min-height: 36px; padding: 2px 2px 2px 4px;
-  border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 55%, transparent);
-  color: var(--auction-quality-text, var(--atlas-text-strong)); font-size: var(--atlas-text-meta); font-weight: 600;
-}
-.trayName { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.trayRemove { display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text-muted); cursor: pointer; }
-.trayRemove:hover { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); }
-.trayItem:focus-visible, .trayClear:focus-visible, .trayRemove:focus-visible, .trayToggle:focus-visible, .compareRemove:focus-visible, .detailClose:focus-visible, .categoriesToggle:focus-visible, .qtyPreset:focus-visible { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: 2px; }
-.trayActions { display: flex; flex: none; align-items: center; gap: var(--atlas-space-3); margin-inline-start: auto; }
-.trayClear { min-height: 44px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-text-muted); font: inherit; font-size: var(--atlas-text-small); cursor: pointer; }
-.trayClear:hover { color: var(--atlas-text-strong); }
-.trayClearCompact svg { display: none; }
-
-/* ---------- The comparison: one table, a row per item ---------- */
-.searchPlaque[data-compact] { padding-block: 26px 22px; }
 .categoriesToggle {
-  display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 40px; margin-top: var(--atlas-space-4); padding: 0 var(--atlas-space-3);
-  border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text); font: inherit; font-size: var(--atlas-text-small); font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-2); min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3);
+  border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text); font: inherit; font-size: var(--atlas-text-body); cursor: pointer;
 }
 .categoriesToggle:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
-.categoriesToggle svg { transition: rotate var(--atlas-duration-fast) var(--atlas-ease); }
 .categoriesToggle[aria-expanded="true"] svg { rotate: 180deg; }
+.categories { display: grid; gap: var(--atlas-space-3); min-width: 0; }
 .categories[hidden] { display: none; }
-.suggestionEnd { display: inline-flex; flex: none; align-items: center; gap: var(--atlas-space-3); }
-.suggestionAdd { color: var(--material-light, var(--atlas-accent)); }
-.suggestionPicked { color: var(--atlas-text-muted); }
-.compareActions { display: flex; align-items: center; gap: var(--atlas-space-3); }
-.compare { display: grid; gap: var(--atlas-space-4); min-width: 0; }
-.compareToolbar { display: none; }
-.compareScroll { max-width: 100%; overflow-x: auto; }
-.compareScroll:focus-visible { outline: 2px solid var(--material-light); outline-offset: 2px; }
-.compareTable { width: 100%; border-collapse: collapse; font-size: var(--atlas-text-small); }
-.compareTable thead th { padding: 0 var(--atlas-space-3) var(--atlas-space-2); border-bottom: 1px solid var(--material-line); text-align: left; vertical-align: bottom; white-space: nowrap; }
-.compareTable thead th[data-numeric] { text-align: right; }
-.compareTable tbody th, .compareTable td { padding: var(--atlas-space-2) var(--atlas-space-3); border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; text-align: left; }
-.compareTable td[data-numeric] { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.compareTable tbody tr:last-child > * { border-bottom: 0; }
-.compareTable td[data-best] { background: color-mix(in srgb, var(--material-light, var(--atlas-accent)) 9%, transparent); }
-.compareTable td[data-best] .money, .compareTable td[data-best] .quantity { color: var(--material-light, var(--atlas-accent)); font-weight: 700; }
-.compareRow { transition: background-color var(--atlas-duration) var(--atlas-ease); }
-.compareRow[data-fresh] { background: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 14%, transparent); }
-/* Ranks of one item read as a group: a rule on the left, no line between them. */
-.compareRow[data-grouped] > .compareItem { box-shadow: inset 2px 0 var(--material-light, var(--atlas-accent)); }
-.compareRow[data-grouped]:not([data-group-end]) > * { border-bottom-color: transparent; }
-.compareRow[data-absent] { color: var(--atlas-text-muted); }
-.compareItem { min-width: 180px; }
-.headText { color: var(--material-light); font: 700 var(--atlas-text-label) / 1 var(--atlas-font-ui); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.costHead { min-width: 0; }
-.costHead .sortButton { margin-inline-start: auto; }
-.costHead .qty { margin-top: 6px; }
-.costHead .qtyRow { justify-content: flex-end; }
-.metric { display: inline-grid; justify-items: end; gap: 5px; min-width: 5.75rem; }
-.metricValue { display: inline-flex; align-items: center; gap: 4px; }
-.bestMark { flex: none; color: var(--material-light, var(--atlas-accent)); }
-.metricTrack { display: block; width: 100%; height: 4px; overflow: hidden; border-radius: 2px; background: var(--atlas-line-soft); }
-.metricTrack > span { display: block; height: 100%; margin-inline-start: auto; border-radius: inherit; background: color-mix(in srgb, var(--material-light, var(--atlas-accent)) 55%, transparent); }
-td[data-best] .metricTrack > span { background: var(--material-light, var(--atlas-accent)); }
-.costCell .compareNote { text-align: right; }
-.compareNote { display: block; margin-top: 4px; color: var(--atlas-caution); font-size: var(--atlas-text-meta); white-space: normal; }
-.diffCell { min-width: 0; }
-.ratio { color: var(--atlas-text); font-weight: 650; font-variant-numeric: tabular-nums; }
-.ratio[data-high] { color: var(--atlas-caution); }
-.cheapestTag { display: inline-block; padding: 1px 8px; border: 1px solid var(--material-light, var(--atlas-accent)); border-radius: 999px; color: var(--material-light, var(--atlas-accent)); font-size: var(--atlas-text-meta); font-weight: 700; white-space: nowrap; }
-.muted { color: var(--atlas-text-subtle); }
-.absentCell { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
-.removeCell { width: 44px; padding-inline: var(--atlas-space-1) !important; text-align: center !important; }
-.compareRemove, .detailClose { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text-muted); cursor: pointer; }
-.compareRemove:hover, .detailClose:hover { border-color: var(--atlas-line); color: var(--atlas-text-strong); }
-.cellSkeleton { display: inline-block; width: 6rem; height: 14px; border-radius: 4px; background: var(--atlas-line-soft); animation: auctionPulse var(--atlas-duration-pulse) var(--atlas-ease-ambient) infinite; }
-.rowSkeleton { display: inline-flex; align-items: center; gap: var(--atlas-space-3); min-height: 44px; }
-.rowSkeleton > span { display: block; border-radius: 4px; background: var(--atlas-line-soft); animation: auctionPulse var(--atlas-duration-pulse) var(--atlas-ease-ambient) infinite; }
-.rowSkeleton > span:first-child { width: 36px; height: 36px; }
-.rowSkeleton > span:last-child { width: 10rem; height: 14px; }
-@keyframes auctionPulse { 50% { opacity: .45; } }
+.groupTitle { margin: 0 0 var(--atlas-space-1); padding-inline: var(--atlas-space-2); }
+.categoryList { margin: 0; padding: 0; list-style: none; }
+.category { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 34px; padding: 4px var(--atlas-space-2); border-radius: var(--atlas-radius-control); color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.2; text-decoration: none; }
+.category img { flex: none; width: 24px; height: 24px; border-radius: 4px; }
+.category:hover { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
+.category[aria-current] { background: var(--atlas-accent-wash); color: var(--atlas-text-strong); font-weight: 650; }
+.category:focus-visible, .itemOpen:focus-visible, .itemTrigger:focus-visible, .sortButton:focus-visible, .categoriesToggle:focus-visible, .qtyPreset:focus-visible,
+.trayClear:focus-visible, .trayRemove:focus-visible, .trayToggle:focus-visible, .compareRemove:focus-visible, .detailClose:focus-visible, .compareScroll:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
 
-/* Units to buy: presets and a typed amount. */
-.qty { display: block; min-width: 0; }
-.qtyRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.qtyPreset {
-  min-width: 40px; min-height: 32px; padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control);
-  background: transparent; color: var(--atlas-text); font: inherit; font-size: var(--atlas-text-meta); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; cursor: pointer;
+@media (min-width: 1100px) {
+  .rail { padding: var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
+  .findField .comboList { width: 26rem; right: auto; }
+  .realmField .comboList { min-width: 14rem; }
 }
-.qtyPreset:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
-.qtyPreset[aria-pressed="true"] { border-color: var(--material-light, var(--atlas-accent)); background: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 18%, var(--atlas-bg)); color: var(--atlas-text-strong); }
-.qtyInput {
-  width: 5.5rem; min-height: 32px; padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control);
-  background: var(--atlas-glass-fill); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums; text-align: right;
+/* The rail sticks here (AtlasWorkbench); on a low window its categories scroll, the search stays. */
+@media (min-width: 1100px) and (min-height: 760px) {
+  .categories { max-height: calc(100dvh - var(--atlas-sticky-top) - 190px); margin-inline: calc(var(--atlas-space-1) * -1); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 }
-.qtyInput:focus-visible { border-color: var(--atlas-accent-strong); outline: none; box-shadow: var(--atlas-ring-focus); }
-
-/* ---------- Item: summary, cost of N units, depth, cheapest levels ---------- */
-.detailDialog { max-width: min(40rem, calc(100vw - 2rem)); }
-.detail { display: grid; gap: var(--atlas-space-5); max-height: 86dvh; padding: var(--atlas-space-5); overflow: auto; }
-.detailHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--atlas-space-3); }
-.detailHead .itemLabel { font-size: var(--atlas-text-lead); }
-.detailName { color: var(--atlas-text-strong); font-size: var(--atlas-text-lead); font-weight: 600; }
-.detailStats, .buyCost { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-3); margin: 0; }
-.detailStats > div, .buyCost > div { display: grid; gap: 4px; min-width: 0; }
-.detailStats dt, .buyCost dt { color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.detailStats dd, .buyCost dd { margin: 0; font-size: var(--atlas-text-body); }
-.buyRow { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: var(--atlas-space-4); padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); }
-.depth { display: grid; gap: var(--atlas-space-2); margin: 0; }
-.depthTitle, .ladderTitle { margin: 0; color: var(--material-light, var(--atlas-text-muted)); font: 700 var(--atlas-text-label) / 1.2 var(--atlas-font-ui); letter-spacing: var(--atlas-tracking-label); text-align: left; text-transform: uppercase; }
-.depthPlot { position: relative; height: 140px; padding: 22px 0 18px; }
-.depthPlot svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.depthHigh, .depthLow { position: absolute; left: 0; font-size: var(--atlas-text-meta); }
-.depthHigh { top: 0; } .depthLow { bottom: 0; }
-.depthHigh .money, .depthLow .money { color: var(--atlas-text-muted); }
-.depthArea { fill: color-mix(in srgb, var(--material-light, var(--atlas-accent)) 18%, transparent); }
-.depthLine { fill: none; stroke: var(--material-light, var(--atlas-accent)); stroke-width: 2; }
-.depthMarker { stroke: var(--atlas-text-strong); stroke-width: 1; stroke-dasharray: 3 3; }
-.depthAxis { display: flex; justify-content: space-between; color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums; }
-.ladder { width: 100%; border-collapse: collapse; font-size: var(--atlas-text-small); }
-.ladder caption { margin-bottom: var(--atlas-space-2); }
-.ladder th { padding: 0 var(--atlas-space-2) var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line); color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.ladder td { padding: 6px var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
-.ladder [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.detailLots { display: grid; gap: var(--atlas-space-3); min-width: 0; }
-.detailActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-4); }
-.detailActions a { color: var(--atlas-accent); font-size: var(--atlas-text-meta); }
-
-@media (max-width: 1100px) {
-  .toolbar[data-realm] { grid-template-columns: minmax(96px, 120px) minmax(0, 1fr); }
-  .toolbar[data-realm] .realmField { grid-column: 1 / -1; }
-  .categories { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 760px) {
-  .mobileSort { display: block; max-width: 260px; margin-bottom: var(--atlas-space-3); }
-  .marketTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .marketTable, .marketTable tbody, .marketTable tr, .marketTable tbody th, .marketTable td { display: block; }
-  .marketTable .marketRow { display: grid; grid-template-columns: 36px repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-1) var(--atlas-space-2); padding: var(--atlas-space-2) 0 var(--atlas-space-3); border-bottom: 1px solid var(--atlas-line-soft); }
-  .marketTable tbody th, .marketTable td { padding: 0; border: 0; }
-  .marketScroll .marketTable .marketRow:hover > * { background: transparent; }
-  .marketTable .pickCell { display: grid; grid-row: 1; place-items: center; width: auto; }
-  .marketTable .marketItem { grid-column: 2 / -1; grid-row: 1; min-width: 0; }
-  .marketTable td[data-numeric] { text-align: left; white-space: normal; }
-  .marketTable td[data-numeric]:nth-of-type(2) { grid-column: 2; }
-  .marketTable td[data-label]::before { display: block; color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; content: attr(data-label); }
-  .marketTable .money { flex-wrap: wrap; justify-content: flex-start; gap: 0 var(--atlas-space-2); }
+@media (max-width: 1099px) {
+  .toolbar { grid-template-columns: minmax(0, 1fr) 88px; }
+  .toolbar[data-realm] { grid-template-columns: minmax(0, 1.4fr) 88px minmax(0, 1fr); }
+  .toolbar[data-realm] .findField { grid-column: auto; }
+  .categories { display: flex; gap: var(--atlas-space-2); margin-inline: calc(var(--atlas-gutter) * -1); padding-inline: var(--atlas-gutter); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .categoryGroup, .categoryList { display: flex; flex: none; gap: var(--atlas-space-2); }
+  .groupTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .category { min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3) 0 var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); background: var(--atlas-surface); white-space: nowrap; }
+  .category[aria-current] { border-color: var(--atlas-accent); }
 }
 @media (max-width: 600px) {
-  .toolbar, .toolbar[data-realm] { grid-template-columns: minmax(0, 1fr); }
-  .searchPlaque[data-compact] .toolbar:not([data-realm]) { grid-template-columns: 84px minmax(0, 1fr); gap: var(--atlas-space-3); }
-  .searchPlaque[data-compact] .toolbar:not([data-realm]) .comboList { inset-inline-start: calc(-84px - var(--atlas-space-3)); }
-  .toolbar[data-realm] .realmField { grid-column: auto; }
-  .categoryChip { min-height: 36px; padding-block: 3px; font-size: var(--atlas-text-meta); }
-  .categoryChip img { width: 24px; height: 24px; }
-  .detail { padding: var(--atlas-space-4); }
-  .detailStats, .buyCost { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .buyRow { grid-template-columns: minmax(0, 1fr); }
+  .toolbar[data-realm] { grid-template-columns: minmax(0, 1fr) 88px; }
+  .toolbar[data-realm] .realmField { grid-column: 1 / -1; }
+  .findField .comboList { right: calc(-88px - var(--atlas-space-2)); }
 }
 
-/* Comparison below desktop widths: each item a compact stacked row — name, then three values, then the cost and the difference. */
-@media (max-width: 1023px) {
-  .compareToolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--atlas-space-3) var(--atlas-space-5); }
-  .compareSort { display: block; flex: 1 1 12rem; max-width: 260px; }
-  .compareTable thead { display: none; }
-  .compareTable, .compareTable tbody { display: block; }
-  .compareTable tr { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--atlas-space-2) var(--atlas-space-3); padding: var(--atlas-space-3) 0 var(--atlas-space-3) var(--atlas-space-3); border-bottom: 1px solid var(--atlas-line-soft); }
-  .compareTable tbody tr:last-child { border-bottom: 0; }
-  .compareTable tbody th, .compareTable td { display: block; min-width: 0; padding: 0; border: 0; }
-  .compareTable td[data-numeric] { grid-column: span 2; text-align: left; white-space: normal; }
-  .compareTable td[data-best] { background: transparent; }
-  /* Stacked rows light up as a whole, not cell by cell (the skin tints hovered cells). */
-  .compareScroll .compareTable .compareRow:hover > * { background: transparent; }
-  .compareRow:hover { background: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 6%, transparent); }
-  .compareTable td[data-label]::before { display: block; margin-bottom: 3px; color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; content: attr(data-label); }
-  .compareTable .money { flex-wrap: wrap; justify-content: flex-start; gap: 0 var(--atlas-space-2); }
-  .compareItem { grid-column: 1 / -1; grid-row: 1; min-width: 0; padding-inline-end: 40px !important; }
-  .compareTable .removeCell { position: absolute; top: var(--atlas-space-3); right: 0; width: auto; padding: 0 !important; }
-  .compareTable td.costCell { grid-column: 1 / 4; }
-  .compareTable td.diffCell { grid-column: 4 / -1; min-width: 0; }
-  .absentCell { grid-column: 1 / -1; }
-  .metric { justify-items: start; width: 100%; min-width: 0; }
-  .metricTrack > span { margin-inline-start: 0; }
-  .costCell .compareNote { text-align: left; }
-  .cheapestTag { padding-inline: 6px; font-size: var(--atlas-text-label); }
-  .compareRow[data-grouped] { box-shadow: inset 2px 0 var(--material-light, var(--atlas-accent)); }
-  .compareRow[data-grouped] > .compareItem { box-shadow: none; }
-  .compareRow[data-grouped]:not([data-group-end]) { border-bottom-color: transparent; }
+/* ---------- Answer: the list, and the open item beside it ---------- */
+.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-4); align-items: start; min-width: 0; }
+.answer[data-item] { grid-template-columns: minmax(0, 1fr) 360px; }
+.results { container-type: inline-size; min-width: 0; min-height: 420px; padding: var(--atlas-space-3) var(--atlas-space-4) var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
+.resultsHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); min-height: 40px; margin-bottom: var(--atlas-space-2); }
+.resultsTitle { flex: 1 1 auto; margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); overflow-wrap: anywhere; }
+.segmented { flex: none; }
+.listWrap[data-pending] { opacity: .55; }
+.skeleton { min-height: 560px; }
+.stateBox { display: grid; justify-items: start; gap: var(--atlas-space-3); padding: var(--atlas-space-3) 0; }
+.stateText { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-body); }
+.empty { margin: 0; padding: var(--atlas-space-1) 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }
+.warning, .error { margin: 0 0 var(--atlas-space-3); padding: var(--atlas-space-2) var(--atlas-space-3); border-radius: var(--atlas-radius-control); background: var(--atlas-accent-wash); color: var(--atlas-text); font-size: var(--atlas-text-small); }
+.error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2); margin: 0; }
+.error p { margin: 0; }
+
+.marketTable, .compareTable { width: 100%; border-collapse: collapse; font-size: var(--atlas-text-body); }
+.marketTable thead th, .compareTable thead th { padding: 0 var(--atlas-space-3); border-bottom: 1px solid var(--atlas-line); text-align: left; vertical-align: bottom; white-space: nowrap; }
+.marketTable tbody th, .marketTable td, .compareTable tbody th, .compareTable td { padding: 0 var(--atlas-space-3); border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; text-align: left; }
+.marketTable [data-numeric], .compareTable [data-numeric] { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.marketTable tbody tr:last-child > *, .compareTable tbody tr:last-child > * { border-bottom: 0; }
+.marketTable .pickCell { width: 40px; padding-inline: 0; }
+.pickHit { display: grid; place-items: center; min-height: 43px; cursor: pointer; }
+.pick { width: 17px; height: 17px; margin: 0; accent-color: var(--atlas-accent); cursor: pointer; }
+.sortButton, .headText { color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); }
+.sortButton { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.sortButton:hover, .sortButton[data-active] { color: var(--atlas-text-strong); }
+.marketRow:hover, .marketRow[data-selected] { background: var(--atlas-accent-wash); }
+.marketRow[data-opened] { background: var(--atlas-surface-selected); }
+.itemOpen { display: flex; align-items: center; gap: var(--atlas-space-2); width: 100%; min-height: 43px; padding: 4px 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.itemOpen:hover .itemName { text-decoration: underline; text-underline-offset: .2em; }
+.itemLabel { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; color: var(--auction-quality-text, var(--atlas-text-strong)); font-weight: 600; line-height: 1.25; }
+.icon { display: grid; flex: none; place-items: center; overflow: hidden; border: 1px solid var(--auction-quality, var(--atlas-line)); border-radius: 5px; background: var(--atlas-surface-sunken); color: var(--atlas-text-muted); }
+.icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.itemName { overflow-wrap: break-word; text-wrap: pretty; }
+.nameTail { white-space: nowrap; }
+.rank { display: inline-flex; gap: 1px; align-items: center; margin-inline-start: 6px; vertical-align: 1px; color: var(--atlas-accent); }
+.rank[data-rank="1"] { color: var(--atlas-text-muted); }
+.rank svg { fill: currentColor; }
+.marketTag { padding: 1px 6px; border: 1px solid var(--atlas-line); border-radius: 4px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.quantity { color: var(--atlas-text); font-variant-numeric: tabular-nums; }
+.medianCell { color: var(--atlas-text-muted); }
+.mobileSort { display: none; }
+
+/* A narrow list: the name and its lowest price on one line, the median and the stock under them. */
+@container (max-width: 560px) {
+  .resultsTitle { flex-basis: 100%; }
+  .segmented { flex: 1 1 0; }
+  .mobileSort { display: block; flex: 1 1 0; min-width: 0; }
+  .marketTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .marketTable, .marketTable tbody { display: block; }
+  .marketTable .marketRow { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: var(--atlas-space-2); align-items: center; padding: 4px 0 6px; border-bottom: 1px solid var(--atlas-line-soft); }
+  .marketTable tbody th, .marketTable td { display: block; padding: 0; border: 0; }
+  .marketTable .pickCell { grid-row: 1 / 3; width: auto; }
+  .marketTable .marketItem { grid-column: 2; }
+  .marketTable .itemOpen { min-height: 34px; }
+  .marketTable .minCell { grid-column: 3; grid-row: 1; }
+  .marketTable .medianCell, .marketTable .quantity { grid-row: 2; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+  .marketTable .medianCell { grid-column: 2; padding-inline-start: 36px; text-align: left; }
+  .marketTable .quantity { grid-column: 3; }
+  .marketTable .medianCell::before { margin-inline-end: 6px; content: attr(data-label); }
 }
-/* Small phones: the per-cell labels of the stacked rows wrap instead of running out of the card. */
-@media (max-width: 400px) {
-  .compareTable td[data-label]::before { letter-spacing: .04em; overflow-wrap: anywhere; }
-}
+
+/* ---------- Compare tray (sticky under the list) ---------- */
+.tray { position: sticky; z-index: 20; bottom: var(--atlas-space-3); display: flex; align-items: center; gap: var(--atlas-space-3); padding: var(--atlas-space-2) var(--atlas-space-3); border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius-card); background: var(--atlas-surface-raised); box-shadow: var(--atlas-shadow-panel); }
+.trayToggle { display: none; }
+.trayItems { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: var(--atlas-space-2); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.trayChip { display: inline-flex; align-items: center; gap: var(--atlas-space-2); max-width: 15rem; min-height: 36px; padding: 2px 2px 2px 6px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); color: var(--auction-quality-text, var(--atlas-text-strong)); font-size: var(--atlas-text-small); font-weight: 600; }
+.trayName { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.trayRemove, .compareRemove, .detailClose { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text-muted); cursor: pointer; }
+.trayRemove { width: 32px; height: 32px; }
+.trayRemove:hover, .compareRemove:hover, .detailClose:hover { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
+.trayActions, .compareActions { display: flex; flex: none; align-items: center; gap: var(--atlas-space-3); margin-inline-start: auto; }
+.trayClear { min-height: 40px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-text-muted); font: inherit; font-size: var(--atlas-text-body); cursor: pointer; }
+.trayClear:hover { color: var(--atlas-text-strong); }
+.trayClearCompact svg { display: none; }
 /* Phones: the tray is one row (icons, Clear, Compare); the names unfold above it on demand. */
 @media (max-width: 760px) {
   .tray { flex-wrap: wrap; gap: var(--atlas-space-2) 4px; bottom: calc(var(--atlas-space-2) + env(safe-area-inset-bottom, 0px)); padding: 6px; }
   .trayToggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text-muted); cursor: pointer; }
   .trayStack { display: inline-flex; }
-  .trayStack > * + * { margin-inline-start: -8px; }
-  .trayChevron { transition: rotate var(--atlas-duration-fast) var(--atlas-ease); }
+  .trayStack > * + * { margin-inline-start: -6px; }
   .tray[data-open] .trayChevron { rotate: 180deg; }
-  .trayItems { display: none; order: -1; flex: 1 1 100%; max-height: 40dvh; overflow: auto; padding: 2px; }
+  .trayItems { display: none; order: -1; flex: 1 1 100%; max-height: 40dvh; overflow: auto; }
   .tray[data-open] .trayItems { display: flex; }
   .trayChip { max-width: 100%; }
-  .trayActions { gap: 4px; }
-  .trayClearCompact { display: grid; place-items: center; width: 40px; padding: 0; }
+  .trayClearCompact { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; }
   .trayClearCompact svg { display: block; }
-  .trayClearCompact span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .trayClearCompact span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
-/* Motion and preference fallbacks (design.md §5); the painted pieces carry their own. */
-@media (prefers-reduced-motion: reduce) {
-  .lotRow, .marketRow, .categoryChip, .listWrap, .compareRow, .categoriesToggle svg, .trayChevron { transition: none; }
-  .comboBusy, .cellSkeleton, .rowSkeleton > span { animation: none; }
+/* ---------- The comparison: one table, a row per item ---------- */
+.compare { display: grid; gap: var(--atlas-space-3); min-width: 0; }
+.compareToolbar { display: none; }
+.compareScroll { max-width: 100%; overflow-x: auto; }
+.compareTable tbody th, .compareTable td { padding-block: 6px; }
+.compareTable td[data-best] { color: var(--atlas-accent); font-weight: 700; }
+.compareTable td[data-best] .quantity { color: inherit; }
+.compareRow[data-fresh] { background: var(--atlas-accent-wash-strong); }
+/* Ranks of one item read as a group: a rule on the left, no line between them. */
+.compareRow[data-grouped] > .compareItem { box-shadow: inset 2px 0 var(--atlas-accent); }
+.compareRow[data-grouped]:not([data-group-end]) > * { border-bottom-color: transparent; }
+.compareRow[data-absent], .absentCell, .muted { color: var(--atlas-text-muted); }
+.compareItem { min-width: 180px; }
+.costHead .qty { margin: 2px 0 6px; }
+.costHead .qtyRow { justify-content: flex-end; }
+.metric { display: inline-grid; justify-items: end; gap: 4px; min-width: 5.75rem; }
+.metricValue { display: inline-flex; align-items: center; gap: 4px; }
+.bestMark { flex: none; }
+.metricTrack { display: block; width: 100%; height: 3px; overflow: hidden; border-radius: 2px; background: var(--atlas-line-soft); }
+.metricTrack > span { display: block; height: 100%; margin-inline-start: auto; background: var(--atlas-text-subtle); }
+td[data-best] .metricTrack > span { background: var(--atlas-accent); }
+.compareNote { display: block; margin-top: 2px; color: var(--atlas-caution); font-size: var(--atlas-text-small); white-space: normal; }
+.ratio { color: var(--atlas-text); font-weight: 650; }
+.ratio[data-high] { color: var(--atlas-caution); }
+.cheapestTag { color: var(--atlas-accent); font-weight: 700; }
+.compareTable .removeCell { width: 44px; padding-inline: 0; text-align: center; }
+.cellSkeleton { display: inline-block; width: 5rem; height: 14px; border-radius: 4px; background: var(--atlas-line-soft); }
+.rowSkeleton { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 43px; }
+.rowSkeleton > span { display: block; width: 28px; height: 28px; border-radius: 4px; background: var(--atlas-line-soft); }
+.rowSkeleton > span:last-child { width: 10rem; height: 14px; }
+
+/* Units to buy: presets and a typed amount. */
+.qty { min-width: 0; }
+.qtyRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.qtyPreset { min-width: 40px; min-height: 34px; padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text); font: inherit; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; cursor: pointer; }
+.qtyPreset:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
+.qtyPreset[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-accent-wash); color: var(--atlas-text-strong); }
+.qtyInput { width: 5.5rem; min-height: 34px; padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: right; }
+.qtyInput:focus-visible { border-color: var(--atlas-accent-strong); outline: none; box-shadow: var(--atlas-ring-focus); }
+
+/* Without room for seven columns every item is a stacked row: name, three values, then the cost and the difference. */
+@container (max-width: 880px) {
+  .compareToolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--atlas-space-3) var(--atlas-space-5); }
+  .compareSort { display: block; flex: 1 1 12rem; max-width: 260px; }
+  .compareTable thead { display: none; }
+  .compareTable, .compareTable tbody { display: block; }
+  .compareTable tr { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px var(--atlas-space-3); padding: var(--atlas-space-2) 0 var(--atlas-space-3) var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
+  .compareTable tbody tr:last-child { border-bottom: 0; }
+  .compareTable tbody th, .compareTable td { display: block; min-width: 0; padding: 0; border: 0; }
+  .compareTable td[data-numeric] { grid-column: span 2; text-align: left; white-space: normal; }
+  .compareTable td[data-label]::before { display: block; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; content: attr(data-label); }
+  .compareTable .compareItem { grid-column: 1 / -1; padding-inline-end: 44px; }
+  .compareTable .removeCell { position: absolute; top: var(--atlas-space-2); right: 0; width: auto; }
+  .compareTable td.costCell { grid-column: 1 / 4; }
+  .compareTable td.diffCell { grid-column: 4 / -1; }
+  .absentCell { grid-column: 1 / -1; }
+  .metric { justify-items: start; width: 100%; min-width: 0; }
+  .metricTrack > span { margin-inline-start: 0; }
+  .compareRow[data-grouped] { box-shadow: inset 2px 0 var(--atlas-accent); }
+  .compareRow[data-grouped] > .compareItem { box-shadow: none; }
 }
-:global([data-motion="reduced"]) .marketRow, :global([data-motion="reduced"]) .categoryChip, :global([data-motion="reduced"]) .listWrap, :global([data-motion="reduced"]) .compareRow { transition: none; }
-:global([data-motion="reduced"]) .comboBusy, :global([data-ui-motion="reduce"]) .comboBusy, :global([data-motion="reduced"]) .cellSkeleton, :global([data-motion="reduced"]) .rowSkeleton > span { animation: none; }
+
+/* ---------- Item: summary, cost of N units, depth, cheapest levels ---------- */
+.detailDialog { max-width: min(36rem, calc(100vw - 2rem)); }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--atlas-space-4); max-height: 86dvh; padding: var(--atlas-space-4); overflow: auto; overscroll-behavior: contain; }
+.detailPanel { position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); max-height: calc(100dvh - var(--atlas-sticky-top) - var(--atlas-space-5)); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); outline: none; scrollbar-width: thin; }
+.detailPanel:focus-visible { border-color: var(--atlas-accent); }
+.detailHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--atlas-space-2); }
+.detailHead .itemLabel, .detailName { color: var(--auction-quality-text, var(--atlas-text-strong)); font-size: var(--atlas-text-title); font-weight: 600; }
+.detailStats, .buyCost { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2) var(--atlas-space-5); margin: 0; }
+.detailStats dd, .buyCost dd { margin: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-variant-numeric: tabular-nums; }
+.buyRow { display: grid; gap: var(--atlas-space-3); padding-top: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); }
+.depth { display: grid; gap: var(--atlas-space-1); margin: 0; }
+.depthTitle, .ladderTitle { margin: 0; line-height: 1.3; text-align: left; }
+.depthPlot { position: relative; height: 128px; padding: 22px 0 20px; }
+.depthPlot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.depthHigh, .depthLow { position: absolute; left: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.depthHigh { top: 0; } .depthLow { bottom: 0; }
+.depthArea { fill: var(--atlas-accent-wash-strong); }
+.depthLine { fill: none; stroke: var(--atlas-accent); stroke-width: 2; }
+.depthMarker { stroke: var(--atlas-text-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.depthAxis { display: flex; justify-content: space-between; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
+.ladder { width: 100%; border-collapse: collapse; font-size: var(--atlas-text-small); }
+.ladder caption { margin-bottom: var(--atlas-space-1); }
+.ladder th { padding: 4px var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line); color: var(--atlas-text-muted); font-weight: 600; }
+.ladder td { padding: 5px var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
+.ladder tr:last-child td { border-bottom: 0; }
+.ladder [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.detailLots { display: grid; gap: var(--atlas-space-2); min-width: 0; }
+.detailActions, .itemActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); }
+.detailActions a, .itemActions a { color: var(--atlas-accent); font-size: var(--atlas-text-body); }
+
+/* The realm's lots of the item, each with its exact properties on demand. */
+.lots { margin: 0; padding: 0; list-style: none; }
+.lotRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-3); min-height: 48px; padding: 4px 0; border-bottom: 1px solid var(--atlas-line-soft); }
+.lotRow:last-child { border-bottom: 0; }
+.lotPrice { display: grid; justify-items: end; gap: 2px; color: var(--atlas-text-strong); font-variant-numeric: tabular-nums; text-align: right; }
+.lotNote { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
+.itemTrigger { display: inline-flex; gap: var(--atlas-space-2); align-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--auction-quality-text, var(--atlas-accent)); font: inherit; font-size: var(--atlas-text-body); font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+.itemTrigger:hover .itemName { text-decoration: underline; text-underline-offset: .2em; }
+.itemText { display: grid; gap: 2px; min-width: 0; }
+.itemMeta { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; }
+.itemPreview { max-height: min(24rem, 55dvh); overflow: auto; font-size: var(--atlas-text-small); }
+.itemFacts { display: grid; gap: var(--atlas-space-1); color: var(--atlas-text); line-height: 1.5; overflow-wrap: anywhere; }
+.itemFacts strong { color: var(--auction-quality-text, var(--atlas-accent)); font-size: var(--atlas-text-body); }
+.itemFacts p, .itemFacts ul { margin: 0; }
+.itemFacts ul { padding-inline-start: var(--atlas-space-4); }
+.itemDialog { max-width: min(28rem, calc(100vw - 2rem)); }
+.itemDialogContent { display: grid; gap: var(--atlas-space-4); max-height: 80dvh; padding: var(--atlas-space-4); overflow: auto; font-size: var(--atlas-text-body); }
+.tooltipPrices { display: grid; gap: var(--atlas-space-1); margin: var(--atlas-space-2) 0 0; padding-top: var(--atlas-space-2); border-top: 1px solid var(--atlas-line); }
+.tooltipPrices > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-3); }
+.tooltipPrices dt { color: var(--atlas-text-muted); }
+.tooltipPrices dd { margin: 0; }
+.wowLines { display: grid; gap: 2px; }
+.wowLines [data-stat] { color: var(--auction-quality-text, var(--atlas-accent)); }
+
+@media (prefers-reduced-motion: reduce) { .comboBusy { animation: none; } }
+:global([data-motion="reduced"]) .comboBusy, :global([data-ui-motion="reduce"]) .comboBusy { animation: none; }
 @media (forced-colors: active) {
-  .scene { display: none; }
   .itemTrigger, .itemLabel { color: LinkText; }
-  .categoryChip[aria-pressed="true"], .tray, .qtyPreset[aria-pressed="true"], .cheapestTag { border: 2px solid CanvasText; }
+  .category[aria-current], .tray, .qtyPreset[aria-pressed="true"] { border: 2px solid CanvasText; }
   .metricTrack > span, .depthLine { background: CanvasText; stroke: CanvasText; }
 }
 
 /* Touch: 44 px targets and 16 px fields (no iOS zoom on focus). */
 @media (pointer: coarse) {
-  .categoryChip, .categoriesToggle, .qtyPreset { min-height: 44px; }
-  .qtyPreset { min-width: 44px; }
-  .compareRemove, .detailClose { width: 44px; height: 44px; }
+  .qtyPreset { min-width: 44px; min-height: 44px; }
+  .trayRemove, .compareRemove, .detailClose { width: 44px; height: 44px; }
   .qtyInput { min-height: 44px; font-size: max(16px, 1em); }
   .comboInput { font-size: max(16px, 1em); }
-  .pick { width: 24px; height: 24px; }
+  .pick { width: 22px; height: 22px; }
   .sortButton { min-height: 44px; }
+  .marketTable .itemOpen { min-height: 44px; }
 }
-
-/* Touch: 16 px fields, so iOS does not zoom on focus. */
-@media (pointer: coarse) { .page :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { font-size: max(16px, 1em); } }
-
-/* The compare tick answers a touch anywhere in its cell: 44 px on phones. */
-.pickHit { display: grid; place-items: center; cursor: pointer; }
-@media (pointer: coarse) { .pickHit { min-width: 44px; min-height: 44px; } }
-@media (max-width: 760px) and (pointer: coarse) { .marketTable .marketRow { grid-template-columns: 44px repeat(3, minmax(0, 1fr)); } }

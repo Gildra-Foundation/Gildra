@@ -1,16 +1,13 @@
 "use client";
-import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { Package } from "lucide-react";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { materialStyles } from "@/components/wow/shared/materialAtlas";
+import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import type { AuctionResult, AuctionRegion } from "@/lib/wow/auctionBrowser";
 import type { ExactAuctionTooltip } from "@/lib/wow/auctionExactTooltip";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
-import { AuctionMoney } from "./AuctionMoney";
-import { auctionIconFrameStyle } from "./auctionKit";
+import { AuctionIcon } from "./AuctionMarketParts";
 import { auctionCopy } from "./auctionCopy";
 import styles from "./auction.module.css";
 
@@ -58,9 +55,9 @@ function LotPrices({ row, lang }: { row: Row; lang: "ru" | "en" }) {
   const c = auctionCopy[lang];
   return <dl className={styles.tooltipPrices}>
       <div><dt>{c.quantity}</dt><dd>{row.quantity.toLocaleString(lang)}</dd></div>
-      <div><dt>{c.unit}</dt><dd>{row.unitPrice === null ? c.noBuyout : <AuctionMoney value={row.unitPrice} lang={lang} />}</dd></div>
-      {row.buyout !== null ? <div><dt>{c.buyout}</dt><dd><AuctionMoney value={row.buyout} lang={lang} /></dd></div> : null}
-      {row.bid !== null ? <div><dt>{c.bid}</dt><dd><AuctionMoney value={row.bid} lang={lang} /></dd></div> : null}
+      <div><dt>{c.unit}</dt><dd>{row.unitPrice === null ? c.noBuyout : <AtlasMoney value={row.unitPrice} locale={lang} />}</dd></div>
+      {row.buyout !== null ? <div><dt>{c.buyout}</dt><dd><AtlasMoney value={row.buyout} locale={lang} /></dd></div> : null}
+      {row.bid !== null ? <div><dt>{c.bid}</dt><dd><AtlasMoney value={row.bid} locale={lang} /></dd></div> : null}
     </dl>;
 }
 function ItemFacts({ row, lang, exact, status }: { row: Row; lang: "ru" | "en"; exact: ExactAuctionTooltip | null; status: string }) {
@@ -74,7 +71,7 @@ function ItemFacts({ row, lang, exact, status }: { row: Row; lang: "ru" | "en"; 
 }
 
 export function AuctionItem({ row, lang, region, realm, market, meta = [] }: { row: Row; lang: "ru" | "en"; region: AuctionRegion; realm: string; market: "realm" | "commodities"; meta?: string[] }) {
-  const c = auctionCopy[lang], [open, setOpen] = useState(false), [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const c = auctionCopy[lang], [open, setOpen] = useState(false);
   const [exact, setExact] = useState<ExactAuctionTooltip | null>(null), [status, setStatus] = useState("idle");
   const gear = !row.petSpeciesId && (row.item?.itemClassId === 2 || row.item?.itemClassId === 4 || Boolean(row.item?.stats.length || row.item?.weapon.length));
   const load = async () => {
@@ -94,7 +91,7 @@ export function AuctionItem({ row, lang, region, realm, market, meta = [] }: { r
   return <>
     <AtlasTooltip content={open ? null : <div className={styles.itemPreview} style={qualityStyle}>{facts}</div>}>
       <button type="button" className={styles.itemTrigger} style={qualityStyle} aria-haspopup="dialog" aria-expanded={open} aria-label={`${name}. ${c.openItem}`} onPointerEnter={() => void load()} onFocus={() => void load()} onClick={() => { void load(); setOpen(true); }}>
-        <span className={materialStyles.iconFrame} style={auctionIconFrameStyle(44)} aria-hidden="true">{row.item?.iconUrl && failedUrl !== row.item.iconUrl ? <Image src={row.item.iconUrl} alt="" width={44} height={44} unoptimized onError={() => setFailedUrl(row.item?.iconUrl ?? null)} /> : <Package size={22} />}</span>
+        <AuctionIcon url={row.item?.iconUrl ?? null} size={36} />
         <span className={styles.itemText}><span className={styles.itemName}>{name}</span>{details.length ? <small className={styles.itemMeta}>{details.join(" · ")}</small> : null}</span>
       </button>
     </AtlasTooltip>

@@ -1,25 +1,25 @@
 "use client";
-import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Plus, Search } from "lucide-react";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasSkeleton } from "@gildra/atlas-ui/AtlasState";
-import { materialStyles } from "@/components/wow/shared/materialAtlas";
+import { AtlasWorkbench } from "@gildra/atlas-ui/AtlasWorkbench";
 import { AUCTION_COMPARE_LIMIT, auctionRegions, type AuctionMarketItem, type AuctionMarketView, type AuctionRegion } from "@/lib/wow/auctionBrowser";
-import { auctionCategories, auctionCategory, auctionCategoryGroups, auctionIconUrl } from "@/lib/wow/auctionMarketCategories";
+import { auctionCategory, type AuctionCategoryKey } from "@/lib/wow/auctionMarketCategories";
 import { sortSummaries, type AuctionSortKey } from "@/lib/wow/auctionMarketSummary";
 import type { CompareSortKey } from "@/lib/wow/auctionMarketCompare";
 import { auctionCopy } from "./auctionCopy";
+import { AuctionCategories } from "./AuctionCategories";
 import { AuctionCombobox, type ComboOption } from "./AuctionCombobox";
 import { AuctionCompare, AuctionCompareTray } from "./AuctionCompare";
 import { auctionErrorMessage } from "./auctionErrors";
 import { AuctionItemDetail } from "./AuctionItemDetail";
-import { AuctionButton, AuctionPlaque } from "./AuctionMaterial";
-import { AuctionMarketTable } from "./AuctionMarketTable";
+import { AuctionMarketTable, AuctionSort } from "./AuctionMarketTable";
 import { AuctionItemLabel } from "./AuctionMarketParts";
-import { AuctionMoney } from "./AuctionMoney";
 import { currentItems, nextCompareSort, nextSort, readAuctionView, toggleItem, writeAuctionView, type AuctionView } from "./auctionState";
 import { useAuctionData } from "./useAuctionData";
 import styles from "./auction.module.css";
@@ -51,25 +51,12 @@ function useStableHandler<A extends unknown[]>(handler: (...args: A) => void) {
   return useCallback((...args: A) => latest.current(...args), []);
 }
 
-type Category = (typeof auctionCategories)[number];
-/** The category chips: re-rendered only when the language, the active chip or the fold changes. */
-const AuctionCategoryNav = memo(function AuctionCategoryNav({ lang, active, hidden, onPick }: {
-  lang: "ru" | "en"; active: Category["key"] | null; hidden: boolean; onPick: (key: Category["key"]) => void;
-}) {
-  const c = auctionCopy[lang];
-  return <nav id="auction-categories" className={styles.categories} aria-label={c.categoriesLabel} hidden={hidden}>
-    {auctionCategoryGroups.map(group => <div key={group} className={styles.categoryGroup}>
-      <h2 className={styles.groupTitle}>{c.groups[group]}</h2>
-      <ul className={styles.categoryList}>{auctionCategories.filter(item => item.group === group).map(item => {
-        const pressed = active === item.key;
-        return <li key={item.key}><button type="button" className={styles.categoryChip} aria-pressed={pressed} onClick={() => onPick(item.key)}>
-          <Image src={auctionIconUrl(item.icon)} alt="" width={28} height={28} unoptimized />
-          <span>{c.categories[item.key]}</span>
-        </button></li>;
-      })}</ul>
-    </div>)}
-  </nav>;
-});
+const CategoryNav = memo(AuctionCategories);
+
+/** Room for the item beside the list (the workbench splits at the same width); below it the item is a dialog. */
+const WIDE = "(min-width: 1100px)";
+const watchWide = (notify: () => void) => { const query = window.matchMedia(WIDE); query.addEventListener("change", notify); return () => query.removeEventListener("change", notify); };
+const useWide = () => useSyncExternalStore(watchWide, () => window.matchMedia(WIDE).matches, () => false);
 
 export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const c = auctionCopy[lang], searchParams = useSearchParams();
@@ -106,7 +93,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const suggestOptions = useMemo<ComboOption[]>(() => (suggestions.data?.items ?? []).map(item => ({
     key: `${item.market}:${item.itemId}`, label: item.name ?? String(item.itemId),
     render: <span className={styles.suggestion}><AuctionItemLabel item={item} lang={lang} size={28} /><span className={styles.suggestionEnd}>
-      <AuctionMoney value={item.minPrice} lang={lang} />
+      <AtlasMoney value={item.minPrice} locale={lang} />
       {view.compare ? view.items.includes(item.itemId) ? <Check size={16} aria-hidden="true" className={styles.suggestionPicked} /> : <Plus size={16} aria-hidden="true" className={styles.suggestionAdd} /> : null}
     </span></span>,
   })), [suggestions.data, lang, view.compare, view.items]);
@@ -147,10 +134,20 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
     const items = toggleItem(view.items, item.itemId);
     go({ items, compare: view.compare && items.length > 0 }, "replace");
   };
-  /* The item opens as a history step, so Back closes it; closing it ourselves steps back the same way. */
-  const [openedHere, setOpenedHere] = useState(false);
-  const open = (item: Pick<AuctionMarketItem, "itemId" | "market">) => { setOpenedHere(true); go({ item: item.itemId, itemMarket: item.market }); };
-  const closeItem = () => { if (openedHere) { setOpenedHere(false); window.history.back(); } else go({ item: null }, "replace"); };
+  /* The item opens as a history step, so Back closes it. Closing it ourselves steps back the same way, unless the list
+     was changed meanwhile (sorted, compared): then the address only drops the item. */
+  const wide = useWide(), beside = wide && !view.compare;
+  const listAddress = writeAuctionView({ ...view, item: null }).toString();
+  const [openedFrom, setOpenedFrom] = useState<string | null>(null);
+  const open = (item: Pick<AuctionMarketItem, "itemId" | "market">) => {
+    if (view.item === null) setOpenedFrom(listAddress);
+    go({ item: item.itemId, itemMarket: item.market }, view.item === null ? "push" : "replace");
+  };
+  const closeItem = () => {
+    if (beside) document.querySelector<HTMLElement>(`[data-item-open="${view.itemMarket}:${view.item}"]`)?.focus({ preventScroll: true });
+    if (openedFrom === listAddress) window.history.back(); else go({ item: null }, "replace");
+    setOpenedFrom(null);
+  };
   const sortBy = (key: AuctionSortKey | "", dir?: "asc" | "desc") => go(!key ? { sort: "", dir: "asc" } : dir ? { sort: key, dir } : nextSort(view, key), "replace");
   const sortCompareBy = (key: CompareSortKey | "", dir?: "asc" | "desc") => go(!key ? { csort: "", cdir: "asc" } : dir ? { csort: key, cdir: dir } : nextCompareSort(view, key), "replace");
   const removeCompared = (id: number) => { const items = view.items.filter(value => value !== id); go({ items, compare: view.compare && items.length > 0 }, "replace"); };
@@ -158,86 +155,85 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   /* In the comparison the categories fold away; opening it brings the search box and the table into view. */
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const scrollPending = useRef(false);
-  const openCompare = () => { setCategoriesOpen(false); scrollPending.current = true; go({ compare: true }); };
+  const openCompare = () => { setCategoriesOpen(false); scrollPending.current = true; go({ compare: true, item: null }); };
   useEffect(() => {
     if (!view.compare || !scrollPending.current) return;
     scrollPending.current = false;
     const frame = requestAnimationFrame(() => document.getElementById("auction-search")?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
   }, [view.compare]);
-  const pickCategory = (key: AuctionView["category"]) => { setFindText(null); go({ category: key, q: "", compare: false, sort: "", all: false }); };
+  const pickCategory = (key: AuctionCategoryKey) => { setFindText(null); go({ category: key, q: "", compare: false, sort: "", all: false, item: null }); };
   const pickCategoryStable = useStableHandler(pickCategory);
   const toggleStable = useStableHandler(toggle);
   const openStable = useStableHandler(open);
   const submitSearch = (text: string) => {
     const q = text.trim();
     if (q.length < 2 && !/^\d$/.test(q)) return;
-    setFindText(null); go({ q, category: "", compare: false, sort: "", all: false });
+    setFindText(null); go({ q, category: "", compare: false, sort: "", all: false, item: null });
   };
 
   const title = view.compare ? c.compareTitle : view.q ? `«${view.q}»` : category ? c.categories[category.key] : "";
   const realmMissing = category?.market === "realm" && !view.realm;
 
-  return <div className={styles.browser}>
-    <AuctionPlaque as="section" id="auction-search" className={styles.searchPlaque} aria-label={c.find} data-compact={view.compare || undefined}>
-      <div className={styles.toolbar} data-realm={needsRealm || undefined}>
-        <label className={styles.regionField}>
-          <span className={styles.fieldLabel}>{c.region}</span>
-          <AtlasSelect value={view.region} onChange={event => { const region = event.target.value as AuctionRegion; setRealmText(null); go({ region, realm: memory.realms?.[region] ?? "", items: [], compare: false, item: null }); }}>
-            {auctionRegions.map(region => <option key={region} value={region}>{region.toUpperCase()}</option>)}
-          </AtlasSelect>
-        </label>
-        <AuctionCombobox id="auction-find" className={styles.findField} label={c.find} value={typed} placeholder={view.compare ? c.addItem : c.findPlaceholder}
-          icon={<Search size={16} />} busy={suggestions.loading} options={suggestOptions} empty={suggestions.data ? c.noSuggestions : undefined}
-          onText={setFindText} onSubmitText={submitSearch}
-          onPick={option => {
-            const [market, id] = option.key.split(":"), item = suggestions.data?.items.find(row => `${row.market}:${row.itemId}` === option.key);
-            if (view.compare && item) { add(item); setFindText(""); return; }
-            setFindText(null); open({ itemId: Number(id), market: market === "realm" ? "realm" : "commodities" });
-          }} />
-        {needsRealm ? <AuctionCombobox id="auction-realm" className={styles.realmField} label={c.realm} value={realmText ?? realmName}
-          placeholder={realms.loading ? c.loadingRealms : c.realmPick} disabled={!realms.data}
-          options={realmOptions} empty={c.realmEmpty} onText={setRealmText}
-          onPick={option => { setRealmText(null); go({ realm: option.key }, "replace"); }} /> : null}
-      </div>
-      {needsRealm && realms.error ? <div className={styles.error} role="alert"><p>{auctionErrorMessage(realms.error, lang)}</p><AuctionButton onClick={realms.retry}>{c.retry}</AuctionButton></div> : null}
-      {view.compare ? <button type="button" className={styles.categoriesToggle} aria-expanded={categoriesOpen} aria-controls="auction-categories" onClick={() => setCategoriesOpen(value => !value)}>
-        <span>{c.categoriesLabel}</span><ChevronDown size={16} aria-hidden="true" />
-      </button> : null}
-      <AuctionCategoryNav lang={lang} active={!view.q && !view.compare ? view.category || null : null} hidden={view.compare && !categoriesOpen} onPick={pickCategoryStable} />
-    </AuctionPlaque>
+  const rail = <div id="auction-search" className={styles.rail} data-compact={view.compare || undefined}>
+    <div className={styles.toolbar} data-realm={needsRealm || undefined}>
+      <AuctionCombobox id="auction-find" className={styles.findField} label={c.find} value={typed} placeholder={view.compare ? c.addItem : c.findPlaceholder}
+        icon={<Search size={16} />} busy={suggestions.loading} options={suggestOptions} empty={suggestions.data ? c.noSuggestions : undefined}
+        onText={setFindText} onSubmitText={submitSearch}
+        onPick={option => {
+          const [market, id] = option.key.split(":"), item = suggestions.data?.items.find(row => `${row.market}:${row.itemId}` === option.key);
+          if (view.compare && item) { add(item); setFindText(""); return; }
+          setFindText(null); open({ itemId: Number(id), market: market === "realm" ? "realm" : "commodities" });
+        }} />
+      <AtlasSelect className={styles.regionField} aria-label={c.region} value={view.region} onChange={event => { const region = event.target.value as AuctionRegion; setRealmText(null); go({ region, realm: memory.realms?.[region] ?? "", items: [], compare: false, item: null }); }}>
+        {auctionRegions.map(region => <option key={region} value={region}>{region.toUpperCase()}</option>)}
+      </AtlasSelect>
+      {needsRealm ? <AuctionCombobox id="auction-realm" className={styles.realmField} label={c.realm} value={realmText ?? realmName}
+        placeholder={realms.loading ? c.loadingRealms : c.realmPick} disabled={!realms.data}
+        options={realmOptions} empty={c.realmEmpty} onText={setRealmText}
+        onPick={option => { setRealmText(null); go({ realm: option.key }, "replace"); }} /> : null}
+    </div>
+    {needsRealm && realms.error ? <div className={styles.error} role="alert"><p>{auctionErrorMessage(realms.error, lang)}</p><AtlasButton size="sm" onClick={realms.retry}>{c.retry}</AtlasButton></div> : null}
+    {view.compare ? <button type="button" className={styles.categoriesToggle} aria-expanded={categoriesOpen} aria-controls="auction-categories" onClick={() => setCategoriesOpen(value => !value)}>
+      <span>{c.categoriesLabel}</span><ChevronDown size={16} aria-hidden="true" />
+    </button> : null}
+    <CategoryNav lang={lang} active={!view.q && !view.compare ? view.category || null : null} hidden={view.compare && !categoriesOpen} onPick={pickCategoryStable} />
+  </div>;
 
-    <AuctionPlaque as="section" id="auction-results" className={styles.resultsPlaque} aria-labelledby="auction-results-title">
-      <div className={styles.plaqueHead}>
-        <h2 id="auction-results-title" className={styles.resultsTitle}>
-          <span className={materialStyles.title}>{title}</span>
-        </h2>
-        {!view.compare && !view.q && split.split ? <AtlasSegmented className={styles.segmented} size="sm" aria-label={c.all} value={view.all ? "all" : "current"}
-          onValueChange={value => go({ all: value === "all" }, "replace")} options={[{ value: "current", label: c.current }, { value: "all", label: c.all }]} /> : null}
-        {view.compare ? <div className={styles.compareActions}>
-          <button type="button" className={styles.trayClear} onClick={() => go({ items: [], compare: false }, "replace")}>{c.clear}</button>
-          <AuctionButton onClick={() => go({ compare: false })}>{c.backToList}</AuctionButton>
-        </div> : null}
-      </div>
-      <div className={styles.resultBody} aria-busy={list.loading}>
-        {view.compare ? <AuctionCompare ids={view.items} region={view.region} realm={view.realm} lang={lang} known={knownItems} onOpen={open} onRemove={removeCompared}
-            quantity={view.qty} onQuantity={qty => go({ qty }, "replace")} sort={view.csort} dir={view.cdir} onSort={sortCompareBy} />
-          : realmMissing ? <p className={styles.empty}>{c.realmNeeded}</p>
-          : list.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(list.error, lang)}</p><AuctionButton onClick={list.retry}>{c.retry}</AuctionButton></div>
-          : (list.loading || list.data) && !deferred ? <AtlasSkeleton variant="rows" count={8} label={c.loading} className={styles.skeleton} />
-          : deferred ? <div className={styles.listWrap} data-pending={list.loading || undefined}>
-            {deferred.stale ? <p className={styles.warning} role="status">{c.stale}</p> : null}
-            {deferred.truncated ? <p className={styles.warning} role="status">{c.partial}</p> : null}
-            {rows.length ? <AuctionMarketTable items={rows} lang={lang} sort={view.sort} dir={view.dir} onSort={sortBy} selected={view.items} onToggle={toggleStable} onOpen={openStable} mixed={mixed} label={title} />
-              : <div className={styles.stateBox}><p className={styles.emptyTitle}>{c.emptyMarket}</p>{view.q ? <p className={styles.empty}>{c.emptyMarketHint}</p> : null}</div>}
+  const detail = view.item ? <AuctionItemDetail key={`${view.itemMarket}:${view.item}`} beside={beside} itemId={view.item} market={view.itemMarket} region={view.region} realm={view.realm} lang={lang}
+    preview={knownItems.get(view.item)} picked={view.items.includes(view.item)} onToggle={toggle} onClose={closeItem} /> : null;
+
+  return <AtlasWorkbench rail={rail} width={264} className={styles.browser}>
+    <div className={styles.answer} data-item={beside && detail ? true : undefined}>
+      <section id="auction-results" className={styles.results} aria-labelledby="auction-results-title">
+        <div className={styles.resultsHead}>
+          <h2 id="auction-results-title" className={styles.resultsTitle}>{title}</h2>
+          {!view.compare && !view.q && split.split ? <AtlasSegmented className={styles.segmented} size="sm" aria-label={c.all} value={view.all ? "all" : "current"}
+            onValueChange={value => go({ all: value === "all" }, "replace")} options={[{ value: "current", label: c.current }, { value: "all", label: c.all }]} /> : null}
+          {!view.compare && rows.length ? <AuctionSort lang={lang} sort={view.sort} dir={view.dir} onSort={sortBy} /> : null}
+          {view.compare ? <div className={styles.compareActions}>
+            <button type="button" className={styles.trayClear} onClick={() => go({ items: [], compare: false }, "replace")}>{c.clear}</button>
+            <AtlasButton size="sm" onClick={() => go({ compare: false })}>{c.backToList}</AtlasButton>
           </div> : null}
-      </div>
-    </AuctionPlaque>
-
+        </div>
+        <div aria-busy={list.loading}>
+          {view.compare ? <AuctionCompare ids={view.items} region={view.region} realm={view.realm} lang={lang} known={knownItems} onOpen={open} onRemove={removeCompared}
+              quantity={view.qty} onQuantity={qty => go({ qty }, "replace")} sort={view.csort} dir={view.cdir} onSort={sortCompareBy} />
+            : realmMissing ? <p className={styles.empty}>{c.realmNeeded}</p>
+            : list.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(list.error, lang)}</p><AtlasButton size="sm" onClick={list.retry}>{c.retry}</AtlasButton></div>
+            : (list.loading || list.data) && !deferred ? <AtlasSkeleton variant="rows" count={12} label={c.loading} className={styles.skeleton} />
+            : deferred ? <div className={styles.listWrap} data-pending={list.loading || undefined}>
+              {deferred.stale ? <p className={styles.warning} role="status">{c.stale}</p> : null}
+              {deferred.truncated ? <p className={styles.warning} role="status">{c.partial}</p> : null}
+              {rows.length ? <AuctionMarketTable items={rows} lang={lang} sort={view.sort} dir={view.dir} onSort={sortBy} selected={view.items} onToggle={toggleStable} onOpen={openStable} mixed={mixed} label={title}
+                  opened={view.item ? `${view.itemMarket}:${view.item}` : null} beside={beside} />
+                : <div className={styles.stateBox}><p className={styles.stateText}>{c.emptyMarket}</p>{view.q ? <p className={styles.empty}>{c.emptyMarketHint}</p> : null}</div>}
+            </div> : null}
+        </div>
+      </section>
+      {detail}
+    </div>
     {!view.compare ? <AuctionCompareTray ids={view.items} known={knownItems} lang={lang} onCompare={openCompare}
       onClear={() => go({ items: [], compare: false }, "replace")} onRemove={removeCompared} /> : null}
-
-    {view.item ? <AuctionItemDetail key={`${view.itemMarket}:${view.item}`} itemId={view.item} market={view.itemMarket} region={view.region} realm={view.realm} lang={lang}
-      preview={knownItems.get(view.item)} picked={view.items.includes(view.item)} onToggle={toggle} onClose={closeItem} /> : null}
-  </div>;
+  </AtlasWorkbench>;
 }
