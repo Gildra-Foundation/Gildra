@@ -516,8 +516,8 @@
     overscroll-behavior: contain;
     padding: var(--atlas-space-4) max(var(--atlas-gutter), env(safe-area-inset-right)) calc(var(--atlas-space-5) + env(safe-area-inset-bottom)) max(var(--atlas-gutter), env(safe-area-inset-left));
   }
-  /* Closed, the sheet keeps its layout and is only invisible. */
-  .sheet[data-state="closed"] { visibility: hidden; pointer-events: none; }
+  /* Skip hidden links only after the exit animation finishes. */
+  .sheet[data-state="closed"] { content-visibility: hidden; visibility: hidden; pointer-events: none; }
   /* It settles with a long, soft deceleration and leaves quicker than it came. */
   .sheet { --from: 0 -10px; --to: 0 -4px; }
   .sheet[data-state="open"] { animation: drop calc(var(--atlas-duration) * 1.2) cubic-bezier(.22, 1, .36, 1); }
