@@ -30,7 +30,6 @@
   padding: 2px 8px;
   border-style: solid;
   border-color: transparent;
-  border-width: var(--raid-action-border);
   border-radius: 4px;
   background: transparent;
   /* The painted alpha, not the rectangular button box, defines the surface. */
@@ -56,14 +55,8 @@
 .heroAction::after { position: absolute; pointer-events: none; content: ""; z-index: 0; }
 .heroAction::before {
   inset: calc(-1 * var(--raid-action-top)) calc(-1 * var(--raid-action-right)) calc(-1 * var(--raid-action-bottom)) calc(-1 * var(--raid-action-left));
-  border: solid transparent;
-  border-width: var(--raid-action-border);
-  border-image-source: var(--raid-action-art);
-  border-image-slice: var(--raid-action-slice);
-  border-image-width: 1;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--atlas-bg) 82%, transparent) 18%, color-mix(in srgb, var(--atlas-bg) 82%, transparent) 82%, transparent);
-  background-clip: padding-box;
-  filter: contrast(.88) saturate(.84) brightness(.92) drop-shadow(0 4px 5px color-mix(in srgb, var(--atlas-bg) 70%, transparent));
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-control);
 }
 .heroAction::after {
   inset: 0;

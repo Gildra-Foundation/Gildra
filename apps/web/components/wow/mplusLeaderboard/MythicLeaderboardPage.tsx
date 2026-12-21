@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { ArrowDown, ChartNoAxesColumn, HeartPulse, LayoutGrid, Shield, Swords, Users } from "lucide-react";
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { AtlasFrame, AtlasHero, AtlasNotice, AtlasSection } from "@/components/atlas";
-import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop, MythicHubMotion, MythicHubOrnaments } from "@/components/wow/shared/materialAtlas";
+import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop } from "@/components/wow/shared/materialAtlas";
 import { loadMythicPlusLeaderboard } from "@/lib/games/wow/mplusLeaderboard";
 import { loadMythicPlusStats } from "@/lib/games/wow/mythicPlusRuns";
 import type { RegionCutoffs } from "@/lib/games/wow/mythicPlusRunsTypes";
@@ -39,7 +39,6 @@ export async function MythicLeaderboardPage({ locale, searchParams }: { locale: 
     <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
       {page?.entries.length ? <JsonLd data={leaderboardLd(crumbs[crumbs.length - 1].label, page.entries, locale)} /> : null}
       <MythicHubBackdrop />
-      <MythicHubMotion />
       <div className={styles.hero} data-hub-hero>
         <AtlasHero
           align="start"
@@ -136,7 +135,6 @@ function Leaders({ page, locale, copy }: { page: LeaderboardPage; locale: Locale
                   ) : null;
                 })}
               </ol>
-              <MythicHubOrnaments slug={roleKits[role]} />
             </MaterialPlaque>
           );
         })}

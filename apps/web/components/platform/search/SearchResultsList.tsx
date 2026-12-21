@@ -10,7 +10,7 @@ import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import type { Lang } from "@/lib/i18n-paths";
 // The CSS modules directly, not CatalogRecordRow and the materialAtlas barrel: this list renders on the client.
-import materialStyles from "@/components/wow/shared/material/material.module.css";
+import materialStyles from "@gildra/atlas-ui/AtlasMaterial.module.css";
 import rowStyles from "@/components/database/catalogRecordRow.module.css";
 import paint from "@/components/library/libraryMaterial.module.css";
 import { creatureNamesakes, searchListParams, type SearchListQuery, type SearchRow } from "./searchList";

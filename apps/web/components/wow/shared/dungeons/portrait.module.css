@@ -4,8 +4,7 @@
 }
 .window[data-portrait="framed"] {
   position: absolute; z-index: 1;
-  inset: var(--material-frame-top) var(--material-frame-right) var(--material-frame-bottom) var(--material-frame-left);
-  clip-path: var(--material-frame-clip);
+  inset: 0% 0% 0% 0%;
 }
 .window[data-portrait="circle"] { border-radius: 50%; border: 1px solid var(--metal); }
 .window[data-portrait="square"] { border-radius: 3px; }

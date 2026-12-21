@@ -548,7 +548,7 @@
   .tab {
     gap: var(--atlas-space-3);
     width: 100%;
-    min-height: 56px;
+    min-height: 44px;
     padding: 0 var(--atlas-space-2);
     color: var(--atlas-text-strong);
     font: 650 var(--atlas-text-lead) / 1.2 var(--atlas-font-ui);

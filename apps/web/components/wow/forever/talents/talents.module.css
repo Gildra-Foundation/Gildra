@@ -28,7 +28,7 @@
 .tree::before { position: absolute; z-index: -2; inset: 0; background: var(--tree-art) center top / cover no-repeat; content: ""; }
 .tree::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--atlas-bg) 38%, transparent), color-mix(in srgb, var(--atlas-bg) 62%, transparent) 45%, color-mix(in srgb, var(--atlas-bg) 84%, transparent)); content: ""; }
 /* The head of a tree: its icon, the name over the points spent in it, the tree's reset. */
-.treeHead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--atlas-space-3); min-height: 68px; padding: var(--atlas-space-2) var(--atlas-space-2) var(--atlas-space-2) var(--atlas-space-3); border-bottom: 1px solid var(--material-line); background: color-mix(in srgb, var(--atlas-bg) 64%, transparent); }
+.treeHead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--atlas-space-3); min-height: 44px; padding: var(--atlas-space-2) var(--atlas-space-2) var(--atlas-space-2) var(--atlas-space-3); border-bottom: 1px solid var(--material-line); background: color-mix(in srgb, var(--atlas-bg) 64%, transparent); }
 .treeHead > :first-child { grid-row: 1 / span 2; }
 .treeHead h2 { align-self: end; min-width: 0; margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); hyphens: manual; }
 .treePoints { grid-column: 2; align-self: start; color: var(--material-light); font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); font-variant-numeric: tabular-nums lining-nums; }

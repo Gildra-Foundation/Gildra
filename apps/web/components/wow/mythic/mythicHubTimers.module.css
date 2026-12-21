@@ -14,7 +14,7 @@
   color: var(--atlas-text-strong); text-decoration: none; border-radius: 9px; scroll-margin-block: calc(var(--atlas-sticky-top) + var(--atlas-space-4));
   transition: transform var(--atlas-duration-fast) var(--ui-spring-smooth);
 }
-.link::before { position: absolute; z-index: -2; inset: 0; border: 20px solid transparent; border-image-source: var(--mythic-panel-image); border-image-slice: var(--mythic-panel-slice) fill; border-width: var(--mythic-panel-width-mobile); border-image-width: 1; background: var(--timer-base); background-clip: padding-box; filter: contrast(.88) saturate(.84) brightness(.92); content: ""; pointer-events: none; }
+.link::before { position: absolute; z-index: -2; inset: 0; content: ""; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .link::after { position: absolute; z-index: -1; inset: 8px; border-radius: 12px; background: radial-gradient(ellipse at 10% 55%, color-mix(in srgb, var(--hub-timer-accent) 22%, transparent), transparent 75%); opacity: .18; content: ""; pointer-events: none; transition: opacity var(--atlas-duration) var(--atlas-ease); }
 .artifact { position: absolute; left: 22px; top: 50%; display: grid; place-items: center; width: 72px; height: 112px; margin-top: -56px; pointer-events: none; transform-origin: 50% 65%; }
 .artifact img { display: block; width: 100%; height: 100%; object-fit: contain; filter: contrast(.9) saturate(.86) brightness(.96); }

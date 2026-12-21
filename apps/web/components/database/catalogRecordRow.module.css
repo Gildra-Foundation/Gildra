@@ -100,7 +100,7 @@
 .action { position: relative; z-index: 1; align-self: start; }
 
 @media (max-width: 760px) {
-  .row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; min-height: 68px; padding: 10px; }
+  .row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; min-height: 44px; padding: 10px; }
   .row .icon { width: 48px; height: 48px; }
 }
 

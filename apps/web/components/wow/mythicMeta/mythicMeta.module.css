@@ -134,17 +134,11 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 28px solid transparent;
-  border-image-source: var(--mythic-panel-image);
-  border-image-slice: var(--mythic-panel-slice) fill;
-  border-width: var(--mythic-panel-width);
-  border-image-width: 1;
-  border-image-repeat: stretch;
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  background: var(--meta-kit-base);
-  background-clip: padding-box;
   content: "";
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
 
 /* Hero: the hub's gateway, eyebrow, title, two painted buttons, the week in numbers. */
@@ -179,9 +173,9 @@
   position: relative;
   isolation: isolate;
   justify-content: center;
-  min-height: 68px;
+  min-height: 44px;
   min-width: min(100%, 300px);
-  padding: var(--mythic-button-pad-top) var(--mythic-button-inset) var(--mythic-button-pad-bottom);
+  padding: 8px 18px 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -196,21 +190,16 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 20px solid transparent;
-  border-image-source: var(--mythic-button-image);
-  border-image-slice: var(--mythic-button-slice) fill;
-  border-width: var(--mythic-button-width);
-  border-image-width: 1;
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  background: var(--atlas-bg);
-  background-clip: padding-box;
   content: "";
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-control);
+  background: var(--atlas-surface-raised);
 }
 .assetButton::after {
   position: absolute;
   z-index: 0;
-  inset: var(--mythic-button-top) var(--mythic-button-right) var(--mythic-button-bottom) var(--mythic-button-left);
+  inset: 1px 1px 1px 1px;
   border-radius: 40%;
   background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--atlas-text-strong) 15%, transparent), transparent);
   opacity: 0;
@@ -276,7 +265,6 @@
   .weekFacts :global(.ui-stats-card__label) { font-size: var(--atlas-text-label); letter-spacing: 0; }
   .specGrid { grid-template-columns: minmax(0, 1fr); }
   .rolePlaque { padding: 20px 18px 26px; }
-  .rolePlaque::before, .statePlaque::before { border-width: var(--mythic-panel-width-mobile); }
   .roleLegend { gap: var(--atlas-space-3); }
 }
 @media (prefers-reduced-motion: reduce) { .page .assetButton:global(.ui-button) { transition: none; transform: none; } .assetButton::after { animation: none; } }

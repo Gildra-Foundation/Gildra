@@ -4,7 +4,6 @@ import { MythicHubLinkButton as AtlasLinkButton } from "./hub/MythicHubLinkButto
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { DungeonCardGrid } from "./DungeonCardGrid";
 import { MythicHubBackdrop } from "./MythicHubBackdrop";
-import { MythicHubMotion } from "./MythicHubMotion";
 import { MythicHubTimers } from "./MythicHubTimers";
 import { mythicHubButtonLayout, mythicHubControlLayout } from "./hub/mythicHubControls";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
@@ -18,7 +17,6 @@ export function MythicAtlasPage({ locale }: { locale: "ru" | "en" }) {
   const prefix = locale === "ru" ? "/ru" : "";
   return <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
     <MythicHubBackdrop />
-    <MythicHubMotion />
     <div className={styles.hero} data-hub-hero>
       <AtlasHero align="start" className={styles.heroHeader}
         breadcrumbs={trail(locale, "mythicPlus")} breadcrumbsLabel={copy.breadcrumbsLabel}

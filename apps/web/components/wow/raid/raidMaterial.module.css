@@ -3,9 +3,9 @@
 .scope { display: contents; }
 .scope .row:global(.ui-button) {
   --mythic-button-width: var(--raid-row-width);
-  --mythic-button-pad-top: var(--raid-row-pad-top);
-  --mythic-button-pad-bottom: var(--raid-row-pad-bottom);
-  --mythic-button-inset: var(--raid-row-inset);
+  --mythic-button-pad-top: 8px;
+  --mythic-button-pad-bottom: 8px;
+  --mythic-button-inset: 14px;
 }
 /* The shared button keeps 68 px, so the row height is restated at higher specificity. */
-.scope .row.row:global(.ui-button) { min-height: 56px; }
+.scope .row.row:global(.ui-button) { min-height: 44px; }

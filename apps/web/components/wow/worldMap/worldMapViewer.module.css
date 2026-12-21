@@ -226,22 +226,13 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 12px solid transparent;
-  border-image-source: var(--map-panel-image, none);
-  border-image-slice: var(--map-panel-slice, 0) fill;
-  border-width: var(--map-panel-width, 12px);
-  border-image-width: 1;
-  border-image-repeat: stretch;
   /* The site's dimming of painted layers (design.md §4.1). */
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  background: var(--map-panel-base);
-  background-clip: padding-box;
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
 /* Small pieces take thinner rails. */
-.poiTipBody::before, .hoverName::before, .compareTag::before, .searchBox::before, .hits::before, .loading::before, .fallback::before {
-  border-width: var(--map-panel-width-small, 9px);
-}
 /* Text set on the painted material (design.md: always with the dark halo). */
 .place, .layers, .poiTipBody, .hoverName, .compareTag, .hits { text-shadow: 0 1px 3px var(--atlas-bg); }
 
@@ -669,15 +660,10 @@
     position: absolute;
     z-index: -1;
     inset: 0;
-    border: 9px solid transparent;
-    border-image-source: var(--map-panel-image, none);
-    border-image-slice: var(--map-panel-slice, 0) fill;
-    border-width: var(--map-panel-width-small, 9px);
-    border-image-width: 1;
-    filter: contrast(.88) saturate(.84) brightness(.92);
-    background: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 9%, var(--atlas-bg));
-    background-clip: padding-box;
     pointer-events: none;
+    border: 1px solid var(--atlas-line-soft);
+    border-radius: var(--atlas-radius-card);
+    background: var(--atlas-surface);
   }
   .searchBox:focus-within .searchField::before { filter: contrast(.88) saturate(.84) brightness(1.05) drop-shadow(0 0 1px var(--atlas-accent-strong)) drop-shadow(0 0 5px var(--atlas-accent)); }
   .hits { left: 0; right: 0; }
@@ -691,7 +677,6 @@
   .dock > * { width: 100%; }
   /* Bottom sheet: the place in focus or the chosen point, above the timeline. */
   .place { max-height: 46dvh; margin: 0 var(--atlas-space-2) var(--atlas-space-2); padding: 10px; width: auto; justify-self: stretch; }
-  .place::before { border-width: var(--map-panel-width-small, 9px); }
   /* Folded, the sheet is a small tab at the map's lower left. */
   .place[data-sheet]:not([data-open]) { justify-self: start; width: auto; max-width: calc(100% - 2 * var(--atlas-space-2)); padding: 6px 8px; }
   .place[data-sheet]:not([data-open]) .sheetHandle { min-height: 40px; gap: var(--atlas-space-3); padding: 0 var(--atlas-space-2) 0 var(--atlas-space-3); }

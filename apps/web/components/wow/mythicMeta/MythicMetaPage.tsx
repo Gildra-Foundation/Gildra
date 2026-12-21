@@ -6,7 +6,7 @@ import {
 } from "@/components/atlas";
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import {
-  MythicHubBackdrop, MythicHubLinkButton as AtlasLinkButton, MythicHubMotion, mythicHubButtonLayout, mythicHubControlLayout,
+  MythicHubBackdrop, MythicHubLinkButton as AtlasLinkButton, mythicHubButtonLayout, mythicHubControlLayout,
 } from "@/components/wow/shared/materialAtlas";
 import { dungeonArtDirections } from "@/lib/wow/dungeonArtDirection";
 import type { DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
@@ -88,7 +88,6 @@ export async function MythicMetaPage({ locale }: { locale: Locale }) {
   return (
     <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
       <MythicHubBackdrop />
-      <MythicHubMotion />
       <div className={styles.hero} data-hub-hero>
         <AtlasHero
           align="start"

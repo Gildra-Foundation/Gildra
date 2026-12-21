@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { ArrowDown, ArrowLeft, BarChart3, BookOpen, Castle, ListOrdered, Route, Sparkles, Swords, Users } from "lucide-react";
 import { AtlasFrame, AtlasHero, AtlasNotice, AtlasSection } from "@/components/atlas";
-import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop, MythicHubMotion } from "@/components/wow/shared/materialAtlas";
+import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop } from "@/components/wow/shared/materialAtlas";
 import { loadMythicPlusLeaderboard } from "@/lib/games/wow/mplusLeaderboard";
 import {
   heroName, itemIconUrl, leaderboardClasses, leaderboardSearch, parseLeaderboardQuery, realmName, talentsUrl,
@@ -46,7 +46,6 @@ export async function SpecLeaderboardPage({ locale, spec, searchParams }: { loca
     <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
       {page?.entries.length ? <JsonLd data={leaderboardLd(crumbs[crumbs.length - 1].label, page.entries, locale)} /> : null}
       <MythicHubBackdrop />
-      <MythicHubMotion />
       <div className={styles.hero} data-hub-hero style={{ "--class-color": spec.color } as CSSProperties}>
         <AtlasHero
           align="start"

@@ -267,7 +267,7 @@
   .featureLinks { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .featureLinks::-webkit-scrollbar { display: none; }
   .featureLinks a { min-height: 44px; }
-  .listRow { grid-template-columns: minmax(0, 1fr); row-gap: var(--atlas-space-1); min-height: 56px; padding-inline: 0; }
+  .listRow { grid-template-columns: minmax(0, 1fr); row-gap: var(--atlas-space-1); min-height: 44px; padding-inline: 0; }
   .listRow[data-icon] { grid-template-columns: auto minmax(0, 1fr); }
   .listRow[data-icon] .listValues { grid-column: 2; }
   .listValues { flex-wrap: wrap; gap: var(--atlas-space-1) var(--atlas-space-3); white-space: normal; }
@@ -308,10 +308,7 @@
 }
 /* The guide's smaller panels carry the same cast corners. The map already has a full-size frame. */
 .page[data-forever-dungeon] .surface:not(:has([data-instance-map]))::after {
-  inset: var(--panel-inset); height: auto; background: none;
-  border: solid transparent; border-width: var(--panel-border);
-  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
-  filter: brightness(.84) saturate(.8);
+  inset: var(--panel-inset); height: auto; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
 }
 @media (max-width: 720px) {
   .page[data-forever-dungeon] .surface:not(:has([data-instance-map]))::after {

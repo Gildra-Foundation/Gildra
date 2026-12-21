@@ -55,7 +55,7 @@
 .featured .content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: var(--atlas-space-3); }
 .artLink { display: block; min-width: 0; border-radius: 12px; }
 .frameCanvas { position: relative; isolation: isolate; width: 100%; aspect-ratio: 3 / 2; }
-.artWindow { position: absolute; inset: var(--raid-frame-top) var(--raid-frame-right) var(--raid-frame-bottom) var(--raid-frame-left); overflow: hidden; clip-path: var(--raid-frame-clip, inset(0 round var(--raid-frame-radius))); border-radius: 0; background: var(--raid-card-base); }
+.artWindow { position: absolute; inset: 0% 0% 0% 0%; overflow: hidden; border-radius: 0; background: var(--raid-card-base); }
 .sceneLayer { position: absolute; inset: 0; transform-origin: center; }
 /* Static source-padding crop stays in reduced-motion mode; it is not an effect. */
 .sceneCrop { position: absolute; inset: 0; transform-origin: center bottom; transform: translateY(var(--raid-scene-offset)) scale(var(--raid-scene-zoom)); }
@@ -65,7 +65,7 @@
 .body { position: relative; isolation: isolate; display: flex; flex: 1; flex-direction: column; min-width: 0; margin: -8px 12px 0; padding: 32px 32px 36px; }
 /* A real painted material tablet replaces the old soft black rectangle. Nine
  * slices preserve its corner ornaments while the center grows with the copy. */
-.body::before { position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none; border: 28px solid transparent; border-image-source: var(--raid-panel-image); border-image-slice: var(--raid-panel-slice, 96 72 96 72) fill; border-width: var(--raid-panel-width); border-image-width: 1; border-image-repeat: stretch; filter: contrast(.9) saturate(.84) brightness(.9); background: var(--raid-card-base); background-clip: padding-box; }
+.body::before { position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .featured .body { margin: 0; padding: 36px 36px 40px; }
 .card[data-hub-raid-card="the-unbinding-of-kithix"] .body { padding: 56px; }
 .card[data-hub-raid-card="the-unbinding-of-kithix"] .openRaid::after { display: none; }
@@ -82,15 +82,15 @@
 .bosses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
 .bosses li { min-width: 0; }
 .bosses li:only-child { grid-column: 1 / -1; }
-.bosses a { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 56px; padding: var(--raid-row-pad-top) var(--raid-row-inset) var(--raid-row-pad-bottom); border: 0; border-radius: 6px; background: transparent; color: var(--atlas-text-strong); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); text-decoration: none; text-shadow: 0 1px 2px var(--atlas-bg); transition: transform var(--atlas-duration-fast) var(--ui-spring-smooth), filter var(--atlas-duration-fast) var(--atlas-ease); }
-.bosses a::before { position: absolute; z-index: -1; inset: 0; border: 18px solid transparent; border-image-source: var(--raid-button-image); border-image-slice: var(--raid-button-slice, 64 144 64 144) fill; border-width: var(--raid-row-width); border-image-width: 1; filter: contrast(.88) saturate(.84) brightness(.92); background: var(--raid-card-base); background-clip: padding-box; content: ""; pointer-events: none; }
+.bosses a { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: 8px 14px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--atlas-text-strong); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); text-decoration: none; text-shadow: 0 1px 2px var(--atlas-bg); transition: transform var(--atlas-duration-fast) var(--ui-spring-smooth), filter var(--atlas-duration-fast) var(--atlas-ease); }
+.bosses a::before { position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); }
 .bosses a span { min-width: 0; overflow-wrap: anywhere; hyphens: none; }
 .portrait { flex: none; width: 32px; height: 32px; border: 1px solid var(--raid-card-line); border-radius: 7px; object-fit: cover; }
 /* Without official journal art the slot keeps the encounter order (design.md §4.6). */
 .order { display: grid; place-items: center; background: var(--raid-card-base); color: var(--raid-card-light); font-family: var(--atlas-font-display); font-size: var(--atlas-text-small); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
 .footer { display: flex; flex-direction: column; align-items: stretch; gap: var(--atlas-space-2) var(--atlas-space-3); margin-top: var(--atlas-space-3); padding-top: var(--atlas-space-3); }
-.card .openRaid:global(.ui-button[data-variant="secondary"]) { --ui-button-secondary-bg: transparent; --ui-button-secondary-bg-hover: transparent; --ui-button-secondary-bg-active: transparent; --ui-button-secondary-fg: var(--atlas-text-strong); --ui-button-secondary-field: transparent; --ui-focus-ring: 0 0 0 3px var(--atlas-bg), 0 0 0 5px var(--raid-card-light); position: relative; isolation: isolate; flex: 0 0 auto; width: 100%; justify-content: center; min-height: 68px; border: 0; border-radius: 6px; padding: var(--raid-button-pad-top) var(--raid-button-inset) var(--raid-button-pad-bottom); color: var(--atlas-text-strong); text-shadow: 0 1px 3px var(--atlas-bg); background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; transition: transform var(--atlas-duration-fast) var(--ui-spring-smooth), filter var(--atlas-duration-fast) var(--atlas-ease); }
-.openRaid::before { position: absolute; z-index: -1; inset: 0; border: 20px solid transparent; border-image-source: var(--raid-button-image); border-image-slice: var(--raid-button-slice, 64 144 64 144) fill; border-width: var(--raid-button-width); border-image-width: 1; filter: contrast(.88) saturate(.84) brightness(.92); background: var(--raid-card-base); background-clip: padding-box; content: ""; pointer-events: none; }
+.card .openRaid:global(.ui-button[data-variant="secondary"]) { --ui-button-secondary-bg: transparent; --ui-button-secondary-bg-hover: transparent; --ui-button-secondary-bg-active: transparent; --ui-button-secondary-fg: var(--atlas-text-strong); --ui-button-secondary-field: transparent; --ui-focus-ring: 0 0 0 3px var(--atlas-bg), 0 0 0 5px var(--raid-card-light); position: relative; isolation: isolate; flex: 0 0 auto; width: 100%; justify-content: center; min-height: 44px; border: 0; border-radius: 6px; padding: 8px 18px 8px; color: var(--atlas-text-strong); text-shadow: 0 1px 3px var(--atlas-bg); background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; transition: transform var(--atlas-duration-fast) var(--ui-spring-smooth), filter var(--atlas-duration-fast) var(--atlas-ease); }
+.openRaid::before { position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); }
 .openRaid::after { position: absolute; z-index: 0; inset: 12px 26px; border-radius: 40%; background: radial-gradient(ellipse at 15% 50%, color-mix(in srgb, var(--raid-card-accent) 48%, transparent), transparent 60%); opacity: 0; content: ""; pointer-events: none; }
 .openRaid :global(.ui-button__label), .openRaid :global(.ui-button__icon) { position: relative; z-index: 1; }
 .card[data-raid-card-theme="void"] .openRaid::after { background: radial-gradient(ellipse at 85% 50%, color-mix(in srgb, var(--raid-card-accent) 46%, transparent), transparent 55%); }
@@ -133,19 +133,19 @@
 @media (max-width: 1100px) { .bosses { grid-template-columns: minmax(0, 1fr); } .featured .bosses { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .featured .content { grid-template-columns: minmax(0, 1fr); gap: 0; } .card.featured:global(.ui-card[data-variant="outline"]) { padding: 0; } .featured .body { margin: -8px 12px 0; padding: 32px 32px 36px; } }
 @media (max-width: 700px) { .archive { grid-template-columns: minmax(0, 1fr); } .body,
-  .featured .body { margin-inline: 0; padding: 28px 24px 32px; } .body::before { border-width: var(--raid-panel-width-mobile); } .card .openRaid:global(.ui-button[data-variant="secondary"]) { min-height: 68px; } .featured .title { font-size: var(--atlas-text-h3); } }
+  .featured .body { margin-inline: 0; padding: 28px 24px 32px; } .card .openRaid:global(.ui-button[data-variant="secondary"]) { min-height: 44px; } .featured .title { font-size: var(--atlas-text-h3); } }
 @media (max-width: 520px) { .featured .bosses { grid-template-columns: minmax(0, 1fr); } .bosses .order { display: none; } }
 @media (max-width: 700px) {
   .card[data-hub-raid-card="the-unbinding-of-kithix"] .body { padding: 44px; }
-  .card[data-hub-raid-card="the-unbinding-of-kithix"] .openRaid:global(.ui-button) { padding-inline: calc(var(--raid-button-inset) * .75); }
-  .card[data-hub-raid-card="the-unbinding-of-kithix"] .openRaid::before { border-image-width: .75; }
+  .card[data-hub-raid-card="the-unbinding-of-kithix"] .openRaid:global(.ui-button) { padding-inline: calc(18px * .75); }
+  .card[data-hub-raid-card="the-unbinding-of-kithix"] .openRaid::before { border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); }
 }
 /* Give long boss names room on the narrowest phones. Nine-slice corners scale
  * together; the artwork stays whole and decorative portraits yield to the text. */
 @media (max-width: 360px) {
   .bosses .portrait { display: none; }
-  .bosses a { padding-inline: calc(var(--raid-row-inset) * .75); }
-  .bosses a::before { border-image-width: .75; }
+  .bosses a { padding-inline: calc(14px * .75); }
+  .bosses a::before { border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); }
 }
 
 :global([data-motion="reduced"]) .atmosphere,

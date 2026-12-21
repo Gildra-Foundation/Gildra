@@ -1,7 +1,7 @@
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode } from "react";
 import clsx from "clsx";
 import { materialPlaqueStyle, type AnyMaterialKit } from "./materialKit";
-import styles from "./material.module.css";
+import styles from "@gildra/atlas-ui/AtlasMaterial.module.css";
 
 type Props = Omit<HTMLAttributes<HTMLElement>, "style"> & {
   kit: AnyMaterialKit;

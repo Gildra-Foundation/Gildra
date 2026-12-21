@@ -31,7 +31,7 @@
 .floor { margin: 0; }
 .floor + .floor { margin-top: var(--atlas-space-4); }
 .floor figcaption { padding: var(--atlas-space-2); color: var(--atlas-text-muted); }
-.mapFrame { border: 18px solid transparent; border-image: var(--map-frame) 72 stretch; background: var(--atlas-bg); }
+.mapFrame { border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); }
 .viewport { overflow: auto; max-height: 640px; background: var(--atlas-bg); scrollbar-width: thin; }
 .map { position: relative; width: 100%; min-width: 760px; }
 .map > img { display: block; width: 100%; height: auto; }
@@ -221,13 +221,11 @@
   box-sizing: border-box;
   border-style: solid;
   border-color: transparent;
-  border-width: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
-  border-image-source: var(--frame-art);
-  border-image-slice: var(--frame-slice) fill;
-  border-image-width: 1;
-  border-image-repeat: stretch;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
-.panel[data-dungeon-map] .viewport { position: absolute; inset: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left); height: auto; max-height: none; border-radius: var(--frame-window-radius); }
+.panel[data-dungeon-map] .viewport { position: absolute; inset: 0% 0% 0% 0%; height: auto; max-height: none; border-radius: var(--frame-window-radius); }
 @media (max-width: 1100px) {
   .panel[data-dungeon-map] .workspace { grid-template-columns: minmax(0, 1fr); }
   .panel[data-dungeon-map] .selectedBody { max-height: none; }

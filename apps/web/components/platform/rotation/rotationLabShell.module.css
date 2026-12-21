@@ -150,7 +150,7 @@
   display: grid;
   justify-items: start;
   gap: 2px;
-  min-height: 56px;
+  min-height: 44px;
   padding: var(--atlas-space-2) var(--atlas-space-3);
   border: 1px solid var(--atlas-line-soft);
   background: var(--atlas-surface-sunken);

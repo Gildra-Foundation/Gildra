@@ -4,7 +4,7 @@ import { ResilientImage } from "@/components/media/ResilientImage";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 // The CSS module directly, not the materialAtlas barrel: this card also renders inside the client list.
-import materialStyles from "@/components/wow/shared/material/material.module.css";
+import materialStyles from "@gildra/atlas-ui/AtlasMaterial.module.css";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import type { Lang } from "@/lib/i18n-paths";
 import styles from "./libraryRecordCard.module.css";

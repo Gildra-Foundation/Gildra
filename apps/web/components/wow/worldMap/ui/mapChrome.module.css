@@ -13,19 +13,12 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 12px solid transparent;
-  border-image-source: var(--map-panel-image, none);
-  border-image-slice: var(--map-panel-slice, 0) fill;
-  border-width: var(--map-panel-width, 12px);
-  border-image-width: 1;
-  border-image-repeat: stretch;
   /* The site's dimming of painted layers (design.md §4.1). */
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  background: var(--map-panel-base);
-  background-clip: padding-box;
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
-.hint::before, .peek::before, .locator::before { border-width: var(--map-panel-width-small, 9px); }
 
 @keyframes chromeEnter { from { opacity: 0; transform: translateY(6px); } }
 @keyframes chromeFade { from { opacity: 0; } }
@@ -302,7 +295,7 @@
 /* ---------- Phones: one row, the bands open as a sideways strip ---------- */
 @media (max-width: 700px) {
   .timeline { gap: 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); }
-  .timeline::before { border-width: var(--map-panel-width-small, 9px); border-bottom-width: 0; }
+  .timeline::before { border-bottom-width: 0; }
   .head { min-height: 48px; }
   .now { flex-direction: column; align-items: flex-start; gap: 0; }
   .name { font-size: 1.0625rem; }

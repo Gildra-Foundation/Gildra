@@ -8,8 +8,6 @@ import { sourceName, type WowNameTable } from "@/lib/wow/wowNameTable";
 import type { DungeonRoute, DungeonSelectorOption } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { dungeonArtDirections, dungeonBackdropSmall, dungeonBackdropMobile, dungeonAtmospheres } from "@/lib/wow/dungeonArtDirection";
 import { dungeonBackdropSource } from "@/lib/wow/dungeonBackdropSource";
-import { RubySanctuaryWeather } from "./RubySanctuaryWeather";
-import { DungeonAtmosphere } from "./DungeonAtmosphere";
 import { DungeonTalentCalculatorButton } from "./DungeonTalentCalculatorButton";
 import { MythicRouteSelectors } from "./MythicRouteSelectors";
 import { mythicRouteCopy, type RouteLocale } from "./mythicRouteCopy";
@@ -56,7 +54,6 @@ export function MythicRouteMapClient({ locale, dungeon, dungeonOptions, combatIn
           <source media="(max-width: 720px)" srcSet={dungeonBackdropMobile(dungeon.slug)} />
           <img className={styles.backdropImage} src={dungeonBackdropSource(dungeon)} srcSet={`${dungeonBackdropSmall(dungeon.slug)} 768w, ${dungeonBackdropSource(dungeon)} 1448w`} sizes="100vw" alt="" width={1448} height={1086} fetchPriority="high" decoding="async" />
         </picture>
-        {dungeon.slug === "ruby-life-pools" ? <RubySanctuaryWeather /> : <DungeonAtmosphere kind={dungeonAtmospheres[dungeon.slug]} />}
       </div></div>
       <div className={styles.column}>
         <div className={styles.crumbsRow}>

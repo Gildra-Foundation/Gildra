@@ -6,7 +6,7 @@ import { Check, Crosshair, Eraser, HeartPulse, Shield, Swords, Users, X } from "
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasShareButton } from "@gildra/atlas-ui/AtlasShareButton";
 import { MaterialSlotButton } from "@/components/wow/shared/material/MaterialButtonBase";
-import material from "@/components/wow/shared/material/material.module.css";
+import material from "@gildra/atlas-ui/AtlasMaterial.module.css";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { classIcon, specIcon } from "@/lib/games/wow/assets";

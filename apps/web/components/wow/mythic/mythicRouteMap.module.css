@@ -1232,7 +1232,9 @@
   outline: none;
 }
 .page [data-testid="dungeon-source-review"] { padding: var(--atlas-space-4); }
-.mapFrame { border: 20px solid transparent; border-image: var(--map-frame) 72 stretch; background: rgba(3, 6, 9, .7); }
+.mapFrame {
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card); }
 .mapFrame .mapViewport { border: 1px solid var(--atlas-line); }
 @media (max-width: 720px) { .mapFrame { border-width: 14px; } .routeControls, .panel, .legacyDraft, .page [data-testid="dungeon-source-review"] { border-radius: 13px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } }
 @media (prefers-reduced-transparency: reduce) { .routeControls, .panel, .legacyDraft, .page [data-testid="dungeon-source-review"] { background: var(--atlas-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }

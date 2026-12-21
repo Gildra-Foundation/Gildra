@@ -5,7 +5,6 @@ import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { trail } from "@/lib/routes/registry";
 import { RaidHubBackdrop } from "./RaidHubBackdrop";
 import { RaidHubCards } from "./RaidHubCards";
-import { RaidHubMotion } from "./RaidHubMotion";
 import { raidHubStats } from "./raidHubData";
 import { raidAtlasCopy } from "./raidAtlasCopy";
 import { atlasBridgeClassName } from "@gildra/atlas-ui/atlasRoot";
@@ -15,7 +14,6 @@ export function RaidAtlasPage({ locale }: { locale: "ru" | "en" }) {
   const copy = raidAtlasCopy[locale];
   return <AtlasFrame lang={locale} className={`${styles.page} ${atlasBridgeClassName}`} still foot={false} dataAttributes={{ "data-raid-hub": true }}>
     <RaidHubBackdrop />
-    <RaidHubMotion />
     <div className={styles.hero} data-raid-hub-hero>
       <AtlasHero align="start" className={styles.heroHeader}
         breadcrumbs={trail(locale, "raids")} breadcrumbsLabel={copy.breadcrumbsLabel}

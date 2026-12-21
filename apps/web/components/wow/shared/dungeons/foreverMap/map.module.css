@@ -14,10 +14,7 @@
 .frame { position: relative; aspect-ratio: var(--dungeon-ratio); isolation: isolate; }
 .artwork { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .artwork::before {
-  content: ""; position: absolute; inset: 0; border: solid transparent;
-  border-width: var(--dungeon-border); border-image-source: var(--map-frame);
-  border-image-slice: var(--map-slice); border-image-repeat: stretch;
-  filter: drop-shadow(0 2px 3px var(--atlas-bg));
+  content: ""; position: absolute; inset: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
 }
 .crest { position: absolute; left: 46%; top: var(--crest-top); width: 8%; aspect-ratio: 1; background: var(--dungeon-crest) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); }
 .viewport {
@@ -123,10 +120,7 @@
 }
 .strip button { padding: 6px 14px 6px 8px; gap: 6px; }
 .strip button::before, .panel::before {
-  content: ""; position: absolute; inset: -3px; pointer-events: none;
-  border: solid transparent; border-width: 14px 18px;
-  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
-  filter: saturate(.72) brightness(.74);
+  content: ""; position: absolute; inset: -3px; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
 }
 .strip button:is(:hover, [aria-pressed=true])::before { filter: drop-shadow(0 0 3px var(--atlas-accent-glow)); }
 .strip button[aria-pressed=true] { color: var(--atlas-accent-strong); box-shadow: inset 0 0 16px var(--atlas-accent-glow); }

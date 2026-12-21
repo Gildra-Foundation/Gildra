@@ -153,7 +153,7 @@
   display: flex;
   align-items: center;
   gap: var(--atlas-space-3);
-  min-height: 56px;
+  min-height: 44px;
   padding: 7px var(--atlas-space-3) 7px 7px;
   color: var(--atlas-text);
   font: 600 var(--atlas-text-small) / 1.25 var(--atlas-font-ui);

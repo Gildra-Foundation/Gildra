@@ -1,10 +1,10 @@
 .hero {
   display: grid;
-  gap: var(--atlas-space-4);
+  gap: var(--atlas-space-2);
 }
 
-/* Open hero: the title sits on the page artwork with room to breathe. */
-.open .body { padding-block: var(--atlas-space-5) var(--atlas-space-3); }
+/* A tool's heading: name, one line, controls. The answer starts on the first screen. */
+.open .body { padding-block: var(--atlas-space-2) 0; }
 
 .topRow {
   display: flex;
@@ -17,12 +17,10 @@
 .toolbar { display: flex; align-items: center; gap: var(--atlas-space-2); }
 
 .panel .body {
-  padding: var(--atlas-space-6) clamp(var(--atlas-space-4), 3vw, 40px);
-  border: 1px solid var(--atlas-line);
-  background: var(--atlas-glass-sheen), var(--atlas-glass-fill);
-  -webkit-backdrop-filter: var(--atlas-glass-filter);
-  backdrop-filter: var(--atlas-glass-filter);
-  box-shadow: var(--atlas-shadow-panel);
+  padding: var(--atlas-space-4) 20px;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
 
 .body {
@@ -49,16 +47,9 @@
   font-weight: 650;
   letter-spacing: var(--atlas-tracking-label);
   line-height: 1.3;
-  text-shadow: var(--atlas-text-halo);
   text-transform: uppercase;
 }
 
-.eyebrow::before {
-  width: 22px;
-  height: 1px;
-  content: "";
-  background: linear-gradient(90deg, transparent, currentColor);
-}
 
 .eyebrow svg { width: 14px; height: 14px; }
 
@@ -70,34 +61,17 @@
   font-weight: var(--atlas-weight-display-hero);
   letter-spacing: var(--atlas-tracking-display);
   line-height: var(--atlas-leading-tight);
-  text-shadow: var(--atlas-text-shadow-hero);
   text-wrap: balance;
   /* One long word ("конфиденциальности" on a 320 px phone) hyphenates instead of running off the page. */
   overflow-wrap: break-word;
   hyphens: auto;
 }
 
-/* Gilded headline: the letters catch the theme's light towards their feet. The
-   shadow moves to a filter, because a text-shadow would show through clipped letters. */
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .title {
-    color: transparent;
-    background: linear-gradient(180deg, var(--atlas-text-strong) 38%, color-mix(in srgb, var(--atlas-accent-strong) 78%, var(--atlas-text-strong)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    text-shadow: none;
-    filter: drop-shadow(0 2px 2px #000) drop-shadow(0 0 22px var(--atlas-accent-glow));
-  }
-}
-@media (prefers-contrast: more), (forced-colors: active) {
-  .title { color: var(--atlas-text-strong); background: none; filter: none; text-shadow: var(--atlas-text-shadow-hero); }
-}
 
 .lede {
   max-width: var(--atlas-measure);
-  margin: var(--atlas-space-3) 0 0;
+  margin: var(--atlas-space-2) 0 0;
   color: var(--atlas-text-muted);
-  text-shadow: var(--atlas-text-halo);
   font-size: var(--atlas-text-lead);
   line-height: var(--atlas-leading-body);
   text-wrap: pretty;
@@ -107,7 +81,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--atlas-space-2);
-  margin-top: var(--atlas-space-5);
+  margin-top: var(--atlas-space-4);
 }
 
 .side { min-width: 0; }
@@ -128,53 +102,12 @@
   .panel .body { padding: var(--atlas-space-5) var(--atlas-space-4); }
 }
 
-/* Centred hub hero: the title page of an atlas chapter. A dark halo keeps the
-   copy readable over the middle of the artwork; the eyebrow gets rules on both
-   sides and the title an ornament (rule · ember · rule). */
+/* "center" only centres a short service page (404, sign-in); hubs start on the left like every page. */
 .center .body,
 .center.withSide .body,
 .center .withSide { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
-.center .copy { position: relative; max-width: 940px; }
-
-.center .copy::before {
-  position: absolute;
-  z-index: -1;
-  inset: -48px -120px;
-  content: "";
-  background: radial-gradient(ellipse at center, rgba(4, 5, 6, .72), rgba(4, 5, 6, .35) 55%, transparent 75%);
-  pointer-events: none;
-}
-
-.center .eyebrow { justify-content: center; }
-
-.center .eyebrow::after {
-  width: 22px;
-  height: 1px;
-  content: "";
-  background: linear-gradient(90deg, currentColor, transparent);
-}
-
-.center .title::after {
-  display: block;
-  width: 168px;
-  height: 9px;
-  margin: var(--atlas-space-4) auto 0;
-  content: "";
-  background:
-    radial-gradient(circle at 50% 50%, var(--atlas-accent-strong) 0 3px, transparent 3.8px),
-    linear-gradient(90deg, transparent, var(--atlas-accent)) left center / calc(50% - 10px) 1px no-repeat,
-    linear-gradient(90deg, var(--atlas-accent), transparent) right center / calc(50% - 10px) 1px no-repeat;
-  filter: drop-shadow(0 0 6px var(--atlas-accent-glow));
-}
-
+.center .eyebrow, .center .actions { justify-content: center; }
 .center .lede { margin-inline: auto; }
-.center .actions { justify-content: center; }
-.center .side { justify-self: center; }
-
-@media (max-width: 720px) {
-  .center .copy::before { inset: -32px -24px; }
-  .center .title::after { width: 128px; }
-}
 
 /* Arrival: on the first load of a visit the heading block settles as a short cascade (trail, eyebrow,
    title, lede, actions, counters). CSS, so it runs from the first paint; a page reached through the
