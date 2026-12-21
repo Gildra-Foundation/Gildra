@@ -9,7 +9,6 @@ import { dungeonFrameArtwork } from "@/lib/wow/dungeonArtDirection";
 import { MythicHubLinkButton as AtlasLinkButton } from "./hub/MythicHubLinkButton";
 import { mythicHubThemes, mythicHubFrameLayout } from "./hub/mythicHubThemes";
 import { mythicHubControlLayout } from "./hub/mythicHubControls";
-import { MythicHubOrnaments } from "./hub/MythicHubOrnaments";
 import cardStyles from "./dungeonCardGrid.module.css";
 
 const sizes = "(max-width: 900px) 100vw, 50vw";
@@ -70,7 +69,6 @@ export function PaintedCard({ kit, id, href, external = false, scene, priority =
           </AtlasLinkButton>
           {source ? <a className={cardStyles.source} href={source.href} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight aria-hidden="true" /></a> : null}
         </footer>
-        <MythicHubOrnaments slug={kit} />
       </div>
     </article>
   </Card>;

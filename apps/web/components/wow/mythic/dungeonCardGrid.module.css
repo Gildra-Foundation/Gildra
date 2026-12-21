@@ -29,9 +29,8 @@
 .frameCanvas { position: relative; isolation: isolate; width: 100%; aspect-ratio: 3 / 2; }
 .artWindow {
   position: absolute;
-  inset: var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);
+  inset: 0% 0% 0% 0%;
   overflow: hidden;
-  clip-path: var(--mythic-frame-clip);
   background: var(--mythic-card-base);
 }
 .sceneLayer { position: absolute; inset: 0; transform-origin: center; }
@@ -55,15 +54,9 @@
   inset: 0;
   content: "";
   pointer-events: none;
-  border: 28px solid transparent;
-  border-image-source: var(--mythic-panel-image);
-  border-image-slice: var(--mythic-panel-slice) fill;
-  border-width: var(--mythic-panel-width);
-  border-image-width: 1;
-  border-image-repeat: stretch;
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  background: var(--mythic-card-base);
-  background-clip: padding-box;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
 .location { display: flex; align-items: center; gap: var(--atlas-space-2); margin: 0 0 var(--atlas-space-2); color: var(--mythic-card-light); font-size: var(--atlas-text-meta); line-height: var(--atlas-leading-snug); }
 .location svg { flex: none; width: 14px; height: 14px; }
@@ -87,10 +80,10 @@
   isolation: isolate;
   width: 100%;
   justify-content: center;
-  min-height: 68px;
+  min-height: 44px;
   border: 0;
   border-radius: 6px;
-  padding: var(--mythic-button-pad-top) var(--mythic-button-inset) var(--mythic-button-pad-bottom);
+  padding: 8px 18px 8px;
   color: var(--atlas-text-strong);
   font-size: var(--atlas-text-small);
   text-shadow: 0 1px 3px var(--atlas-bg);
@@ -101,22 +94,16 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 20px solid transparent;
-  border-image-source: var(--mythic-button-image);
-  border-image-slice: var(--mythic-button-slice) fill;
-  border-width: var(--mythic-button-width);
-  border-image-width: 1;
-  border-image-repeat: stretch;
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  background: var(--mythic-card-base);
-  background-clip: padding-box;
   content: "";
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-control);
+  background: var(--atlas-surface-raised);
 }
 .openRoute::after {
   position: absolute;
   z-index: 0;
-  inset: var(--mythic-button-top) var(--mythic-button-right) var(--mythic-button-bottom) var(--mythic-button-left);
+  inset: 1px 1px 1px 1px;
   overflow: hidden;
   border-radius: 35%;
   background: radial-gradient(ellipse at 15% 50%, color-mix(in srgb, var(--hub-card-accent) 34%, transparent), transparent 65%);
@@ -162,8 +149,7 @@
 @media (max-width: 900px) { .hubGrid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) {
   .hubGrid { gap: var(--atlas-space-7); }
-  .body { margin-inline: 0; padding: 28px 28px 32px; --mythic-panel-rail-inset: var(--mythic-panel-rail-inset-mobile); }
-  .body::before { border-width: var(--mythic-panel-width-mobile); }
+  .body { margin-inline: 0; padding: 28px 28px 32px; --mythic-panel-rail-inset: 0px; }
   .facts { gap: var(--atlas-space-2) var(--atlas-space-3); }
 }
 /* Reserve a typical phone card until its first layout, then reuse its measured height. */

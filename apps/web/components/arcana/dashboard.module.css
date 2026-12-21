@@ -117,13 +117,11 @@ a.entry:is(:hover,:focus-visible) { border-color:var(--atlas-accent-2); box-shad
 /* Use the current section's nine-slice artwork for principal actions. */
 .wrap :global(.ui-button[data-variant="primary"]) {
   position:relative; isolation:isolate; min-height:68px; min-width:min(100%,220px);
-  padding:var(--mythic-button-pad-top) var(--mythic-button-inset) var(--mythic-button-pad-bottom);
+  padding:8px 18px 8px;
   border:0; background:transparent; color:var(--atlas-text-strong); text-shadow:var(--atlas-text-shadow-art);
 }
 .wrap :global(.ui-button[data-variant="primary"])::before {
-  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  border:solid transparent; border-width:var(--mythic-button-width);
-  border-image:var(--mythic-button-image) var(--mythic-button-slice) fill;
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border:1px solid var(--atlas-line-soft); border-radius:var(--atlas-radius-control); background:var(--atlas-surface-raised);
 }
 .wrap :global(.ui-button[data-variant="secondary"]) {
   border:1px solid var(--atlas-line); color:var(--atlas-text-strong); box-shadow:var(--atlas-glass-inset);

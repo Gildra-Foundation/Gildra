@@ -5,8 +5,8 @@
 .pullNav { min-width: 0; }
 .pullStrip { display: flex; gap: var(--atlas-space-2); max-width: 100%; margin: 0; padding: var(--atlas-space-2); list-style: none; overflow-x: auto; scrollbar-width: thin; }
 .pullStrip li { flex: 0 0 auto; }
-.pullStrip button { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--atlas-space-3); width: 240px; min-height: 68px; height: 100%; padding: var(--raid-pull-chip-pad-top) var(--raid-pull-chip-inset) var(--raid-pull-chip-pad-bottom); border: 1px solid transparent; border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text); cursor: pointer; text-align: left; font: inherit; font-size: var(--atlas-text-small); text-shadow: 0 1px 3px var(--atlas-bg); }
-.pullStrip button::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; border: 20px solid transparent; border-image-source: var(--raid-button-image); border-image-slice: var(--raid-button-slice) fill; border-width: var(--raid-pull-chip-width); border-image-width: 1; filter: contrast(.88) saturate(.84) brightness(.92); background: var(--raid-pull-base); background-clip: padding-box; }
+.pullStrip button { position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--atlas-space-3); width: 240px; min-height: 44px; height: 100%; padding: 8px 14px 8px; border: 1px solid transparent; border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text); cursor: pointer; text-align: left; font: inherit; font-size: var(--atlas-text-small); text-shadow: 0 1px 3px var(--atlas-bg); }
+.pullStrip button::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); }
 .pullStrip button > b { color: var(--raid-pull-light); font-size: var(--atlas-text-title); }
 .pullStrip button > span { display: grid; gap: var(--atlas-space-1); }
 .pullStrip small { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
@@ -17,7 +17,7 @@
 .mapFigure { position: sticky; top: 96px; min-width: 0; margin: 0; }
 .mapFigure figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-2); padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line); border-bottom: 0; background: var(--atlas-glass-sheen), var(--atlas-glass-fill); color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: var(--atlas-text-title); }
 .mapFigure figcaption small { color: var(--atlas-text-muted); font-family: var(--atlas-font-ui); font-size: var(--atlas-text-meta); }
-.mapViewport { overflow-x: auto; border: 28px solid transparent; border-image-source: var(--raid-panel-image); border-image-slice: var(--raid-panel-slice); border-width: var(--raid-panel-width); border-image-width: 1; background: var(--raid-pull-base); scrollbar-width: thin; }
+.mapViewport { overflow-x: auto; scrollbar-width: thin; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); }
 .mapPlane { position: relative; isolation: isolate; width: 100%; height: clamp(560px, 60vw, 650px); background: var(--atlas-bg); overflow: hidden; }
 .mapArt { z-index: -2; object-fit: cover; opacity: .32; filter: saturate(.65); }
 .mapPlane::after { position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none; background: radial-gradient(ellipse at center, transparent, var(--atlas-bg)), var(--atlas-grain); }
@@ -39,7 +39,7 @@
 .mapNote { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); }
 .selected { min-width: 0; scroll-margin-top: 100px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-glass-sheen), var(--atlas-glass-fill); box-shadow: var(--atlas-shadow-panel); }
 .selectedHeader { position: relative; isolation: isolate; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--atlas-space-3); padding: var(--atlas-space-5); border-bottom: 1px solid var(--atlas-line); text-shadow: 0 1px 3px var(--atlas-bg); }
-.selectedHeader::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; border: 28px solid transparent; border-image-source: var(--raid-panel-image); border-image-slice: var(--raid-panel-slice) fill; border-width: var(--raid-panel-width); border-image-width: 1; filter: contrast(.88) saturate(.84) brightness(.92); background: var(--raid-pull-base); background-clip: padding-box; }
+.selectedHeader::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .selectedHeader > div:first-child { min-width: 0; }
 .selectedHeader h3 { margin: var(--atlas-space-2) 0 0; font-family: var(--atlas-font-display); font-size: var(--atlas-text-h3); color: var(--atlas-text-strong); }
 .selectedHeader small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
@@ -79,7 +79,6 @@
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media (max-width: 900px) { .columns { grid-template-columns: minmax(0, 1fr); } .mapFigure { position: static; } .mapNote { max-width: 70ch; } }
 @media (max-width: 480px) { .selectedHeader, .briefing { padding: var(--atlas-space-4); } .toolbar { align-items: stretch; flex-direction: column; } .pullStrip button { width: 220px; } }
-@media (max-width: 700px) { .mapViewport, .selectedHeader::before { border-width: var(--raid-panel-width-mobile); } }
 @media (prefers-reduced-transparency: reduce) { .selected { background: var(--atlas-surface); } }
 :global([data-transparency="reduced"]) .selected { background: var(--atlas-surface); }
 @media (forced-colors: active) { .pullStrip button::before, .selectedHeader::before, .mapArt { display: none; } .mapViewport { border: 1px solid CanvasText; border-image: none; background: Canvas; } .mapMarker, .bossMarker, .pullStrip button { color: ButtonText; background: ButtonFace; border-color: ButtonText; } .mapMarker[aria-pressed="true"], .pullStrip button[aria-pressed="true"] { outline: 3px solid Highlight; } .routeLine, .bossBranch, .corridor { stroke: CanvasText; } .room { fill: Canvas; stroke: CanvasText; } }
@@ -91,7 +90,7 @@
 .selectedHeader { border: 1px solid var(--atlas-line); border-bottom: 0; background: var(--atlas-surface); }
 .selectedHeader::before { display: none; }
 .pager button { position: relative; isolation: isolate; border: 0; background: transparent; }
-.pager button::before { position: absolute; z-index: -1; inset: 0; height: auto; translate: none; content: ""; border: 16px solid transparent; border-image-source: var(--raid-button-image); border-image-slice: var(--raid-button-slice) fill; border-width: var(--raid-row-width); border-image-width: 1; background: var(--raid-pull-base); background-clip: padding-box; filter: contrast(.88) saturate(.84) brightness(.92); pointer-events: none; }
+.pager button::before { position: absolute; z-index: -1; inset: 0; height: auto; translate: none; content: ""; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); }
 @media (prefers-reduced-motion: no-preference) { .routeLine { animation: routeReveal var(--atlas-duration-draw) var(--atlas-ease) both; } .mapMarker[aria-pressed="true"] { animation: markerReveal var(--atlas-duration-slow) var(--atlas-ease) both; } }
 @keyframes routeReveal { from { stroke-dashoffset: 12; opacity: .2; } to { stroke-dashoffset: 0; opacity: .75; } }
 @keyframes markerReveal { from { box-shadow: 0 0 0 10px color-mix(in srgb, var(--raid-card-accent) 25%, transparent); } to { box-shadow: var(--atlas-shadow-panel); } }
@@ -99,7 +98,7 @@
 :global([data-motion="reduced"]) .routeLine, :global([data-motion="reduced"]) .mapMarker[aria-pressed="true"], :global([data-transparency="reduced"]) .routeLine, :global([data-transparency="reduced"]) .mapMarker[aria-pressed="true"] { animation: none; }
 @media (forced-colors: active) { .pager button::before { display: none; } .mapPlane[data-background="grid"] { background-image: none; } .selectedHeader { background: Canvas; color: CanvasText; border-color: CanvasText; } }
 :global([data-ui-motion="reduce"]) .routeLine, :global([data-ui-motion="reduce"]) .mapMarker[aria-pressed="true"] { animation: none; }
-.pager button::before { border-image-source: var(--raid-panel-image); border-image-slice: var(--raid-panel-slice) fill; border-width: var(--raid-panel-compact-width); }
+.pager button::before { border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 
 /* Every pull stays visible: the strip wraps into a grid instead of hiding pulls past the edge.
    Phones keep one scrolling row with a faded edge. The Voidspire planner lays out its own medallions. */

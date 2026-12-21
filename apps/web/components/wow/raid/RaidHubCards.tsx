@@ -11,7 +11,6 @@ import { raidAtlasCopy } from "./raidAtlasCopy";
 import { raidHubEntries, type RaidHubLocale } from "./raidHubData";
 import { raidHubFrameArtwork, raidHubFrameLayout } from "./raidHubFrames";
 import { raidCardThemes } from "./raidCardThemes";
-import { RaidHubOrnaments } from "./RaidHubOrnaments";
 import { raidHubControlLayout } from "./raidHubControls";
 import styles from "./raidHubCards.module.css";
 
@@ -90,7 +89,6 @@ export function RaidHubCards({ locale, section }: { locale: RaidHubLocale; secti
                 {copy.openRaid}<span className={styles.srOnly}>: {name}</span>
               </AtlasLinkButton>
             </footer>
-            <RaidHubOrnaments slug={raid.material} />
           </div>
           {raid.sceneArt ? <AtlasMorphPreload art={raid.sceneArt} /> : null}
         </article>

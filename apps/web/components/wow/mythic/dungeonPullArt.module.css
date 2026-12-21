@@ -4,8 +4,8 @@
 /* All painting lives in non-interactive layers, leaving native controls and Valyro motion intact. */
 .surface.surface[data-dungeon-map] :global(.ui-button:not([data-pull-art-control="icon"])),
 .surface.surface[data-dungeon] :global(button[data-testid="dungeon-talent-calculator"]) {
-  position: relative; isolation: isolate; min-height: 56px; border: 0; border-radius: 12px;
-  padding: var(--pull-button-pad-top) var(--pull-button-inset) var(--pull-button-pad-bottom);
+  position: relative; isolation: isolate; min-height: 44px; border: 0; border-radius: 12px;
+  padding: 8px 18px 8px;
   background: transparent; box-shadow: none; color: var(--atlas-text-strong);
   white-space: normal; word-break: normal; overflow-wrap: normal; text-wrap: pretty;
   transition: transform var(--atlas-duration) var(--atlas-ease), filter var(--atlas-duration) var(--atlas-ease);
@@ -13,9 +13,7 @@
 .surface.surface[data-dungeon-map] :global(.ui-button:not([data-pull-art-control="icon"]))::before,
 .surface.surface[data-dungeon] :global(button[data-testid="dungeon-talent-calculator"])::before {
   position: absolute; z-index: -1; inset: 0; pointer-events: none; content: "";
-  border-style: solid; border-color: transparent; border-width: var(--pull-button-width);
-  border-image: var(--pull-button-image) var(--pull-button-slice) fill stretch;
-  filter: contrast(.88) saturate(.8); transition: filter var(--atlas-duration) var(--atlas-ease);
+  border-style: solid; border-color: transparent; transition: filter var(--atlas-duration) var(--atlas-ease); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised);
 }
 .surface.surface[data-dungeon-map] :global(.ui-button__label),
 .surface.surface[data-dungeon] :global(button[data-testid="dungeon-talent-calculator"] .ui-button__label) { position: relative; text-shadow: 0 1px 3px var(--atlas-bg); }
@@ -30,10 +28,12 @@
 .surface.surface :global([data-testid="pull-player-picker"] button[role="combobox"])::before,
 .surface.surface :global(button[aria-haspopup="listbox"]:not([role="combobox"]))::before,
 .surface.surface[data-dungeon-map] :global([data-pull-choice])::before {
-  position: absolute; z-index: -1; inset: -1px; border: 8px solid transparent;
-  border-image: var(--pull-panel-image) var(--pull-panel-slice) fill stretch;
-  pointer-events: none; content: ""; filter: contrast(.88) saturate(.76); opacity: .78;
+  position: absolute; z-index: -1; inset: -1px;
+  pointer-events: none; content: ""; opacity: .78;
   transition: opacity var(--atlas-duration) var(--atlas-ease), filter var(--atlas-duration) var(--atlas-ease);
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
 /* These 50px triggers already provide a full touch target. The painted layer
    must not inherit Select's vertically centred ::before hit-area expansion. */
@@ -42,9 +42,7 @@
   translate: none;
 }
 .surface.surface :global([data-testid="pull-role-picker"] .ui-segmented-control) { background: var(--atlas-surface-sunken); }
-.surface.surface :global([data-testid="pull-role-picker"] .ui-segmented-control__thumb) {
-  border: 6px solid transparent; border-image: var(--pull-panel-image) var(--pull-panel-slice) fill stretch;
-  background: var(--atlas-accent-soft); box-shadow: 0 0 12px var(--atlas-accent-glow);
+.surface.surface :global([data-testid="pull-role-picker"] .ui-segmented-control__thumb) { box-shadow: 0 0 12px var(--atlas-accent-glow); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface);
 }
 .surface.surface :global([data-testid="pull-role-picker"] .ui-segmented-control__label) { position: relative; z-index: 1; }
 .surface.surface[data-dungeon-map] :global([data-pull-choice][aria-pressed="true"]) { border-color: var(--pull-art-light); color: var(--atlas-text-strong); box-shadow: inset 0 -2px var(--pull-art-light), 0 0 10px var(--atlas-accent-glow); }
@@ -52,15 +50,13 @@
 .surface.surface[data-dungeon-map] :global([data-pull-choice] > span) { color: var(--atlas-text-muted); }
 .surface.surface[data-dungeon-map] :global([data-pull-choice] > b) {
   display: grid; place-items: center; min-width: 30px; height: 30px;
-  background: var(--pull-marker-image) center / contain no-repeat;
+  background: var(--atlas-surface-raised);
   color: var(--atlas-text-strong); text-shadow: 0 1px 3px var(--atlas-bg);
   font-size: var(--atlas-text-title); line-height: 1;
 }
 .surface.surface[data-dungeon-map] :global([data-testid="pull-selected-panel"]) { isolation: isolate; border-color: transparent; }
 .surface.surface[data-dungeon-map] :global([data-testid="pull-selected-panel"])::before {
-  position: absolute; z-index: -1; inset: -1px; pointer-events: none; content: "";
-  border: 10px solid transparent; border-image: var(--pull-panel-image) var(--pull-panel-slice) fill stretch;
-  filter: contrast(.88) saturate(.76); opacity: .8;
+  position: absolute; z-index: -1; inset: -1px; pointer-events: none; content: ""; opacity: .8; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface);
 }
 @media (max-width: 767px) {
   .surface.surface[data-dungeon-map] :global([data-testid="pull-selected-panel"]) { position: relative; top: auto; }
@@ -73,7 +69,7 @@
 }
 .surface.surface[data-dungeon-map] :global(button[data-testid="mdt-pull-marker"][data-pull-index])::before {
   position: absolute; z-index: -1; inset: -2px; content: ""; pointer-events: none;
-  background: var(--pull-marker-image) center / contain no-repeat; filter: contrast(.9) saturate(.8);
+  background: var(--atlas-surface-raised); filter: contrast(.9) saturate(.8);
   transition: filter var(--atlas-duration) var(--atlas-ease), transform var(--atlas-duration) var(--atlas-ease);
 }
 .surface.surface[data-dungeon-map] :global(button[data-testid="mdt-pull-marker"][data-boss])::before { inset: -4px; }
@@ -82,7 +78,7 @@
 .surface.surface[data-dungeon-map] :global(button[data-testid="mdt-pull-marker"] > strong) { position: relative; color: var(--atlas-text-strong); }
 .surface.surface[data-dungeon-map] :global(button[data-testid="mdt-pull-marker"] > span) { color: var(--atlas-text-strong); background: var(--atlas-surface-sunken); }
 .surface.surface[data-dungeon-map] :global([data-pull-art-emblem]) {
-  border-color: transparent; background: var(--pull-marker-image) center / contain no-repeat var(--atlas-surface-sunken);
+  border-color: transparent; background: var(--atlas-surface-raised);
   color: var(--atlas-text-strong); text-shadow: 0 1px 3px var(--atlas-bg);
 }
 .surface.surface[data-dungeon-map] :global(.ui-button[data-pull-art-control="icon"]) {
@@ -91,7 +87,7 @@
 }
 .surface.surface[data-dungeon-map] :global(.ui-button[data-pull-art-control="icon"])::before {
   position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none;
-  background: var(--pull-marker-image) center / contain no-repeat; filter: contrast(.9) saturate(.8);
+  background: var(--atlas-surface-raised); filter: contrast(.9) saturate(.8);
 }
 .surface.surface[data-dungeon-map] :global(.ui-button[data-pull-art-control="icon"]:disabled) { opacity: .4; }
 
@@ -103,9 +99,9 @@
 .surface.surface .spellFrame.spellFrame :global(img[data-combat-icon="spell"]) {
   position: absolute; inset: var(--pull-skill-top) var(--pull-skill-right) var(--pull-skill-bottom) var(--pull-skill-left);
   width: calc(100% - var(--pull-skill-left) - var(--pull-skill-right)); height: calc(100% - var(--pull-skill-top) - var(--pull-skill-bottom));
-  object-fit: cover; padding: 0; border: 0; border-radius: 3px; outline: 0; box-shadow: none; background: transparent; clip-path: var(--pull-skill-clip);
+  object-fit: cover; padding: 0; border: 0; border-radius: 3px; outline: 0; box-shadow: none; background: transparent;
 }
-.spellFrame::after { position: absolute; inset: 0; pointer-events: none; background: var(--pull-skill-image) center / contain no-repeat; filter: contrast(.9) saturate(.8); content: ""; }
+.spellFrame::after { position: absolute; inset: 0; pointer-events: none; background: none; filter: contrast(.9) saturate(.8); content: ""; }
 .surface.surface :global(a:focus-visible) .spellFrame::after { animation: frameLight var(--atlas-duration-enter) var(--atlas-ease) both; }
 
 .surface.surface :global([data-pull-art-control]:focus-visible),

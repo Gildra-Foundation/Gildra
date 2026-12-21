@@ -1,0 +1,3 @@
+.money { display: inline-flex; justify-content: flex-end; gap: var(--atlas-space-2); color: var(--atlas-text-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.coin { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
+.coin img { display: inline-block; flex-shrink: 0; }

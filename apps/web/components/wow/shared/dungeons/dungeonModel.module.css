@@ -56,9 +56,7 @@ button.launch { flex: none; min-height: 32px; padding: 4px 8px; color: var(--met
 }
 .dialog .heading small { display: block; padding: 0; font: 500 13px/1.4 var(--atlas-font-body, sans-serif); overflow-wrap: anywhere; }
 .dialog::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  border: solid transparent; border-width: clamp(9px, 2vw, 20px);
-  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
 }
 .shell { padding: clamp(7px, 1.4vw, 14px); box-sizing: border-box; }
 .stage {

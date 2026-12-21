@@ -111,8 +111,6 @@ export function AtlasFrameShell({ children, art, artPosition, artShade = "defaul
       <div className={styles.scene}>
         {picture}
         {layer ? <div className={styles.artLayer}>{layer}</div> : null}
-        {/* Torchlight over the artwork and a few suspended embers (CSS only). */}
-        <span className={styles.embers} />
       </div>
     </div>
   );
@@ -125,15 +123,6 @@ export function AtlasFrameShell({ children, art, artPosition, artShade = "defaul
     // navigation); the frame only marks itself and its scene.
     <Outer className={clsx(styles.frame, artShade === "deep" && styles.deep, still && styles.still, className)} style={style} lang={lang} id={id} data-atlas-frame data-cookie-notice-space data-morph={morphKey ? "" : undefined} {...dataAttributes}>
       {atmosphere}
-      {foot ? (
-        // The horizon at the foot: the scene's light, drifting mist, a slow seal of
-        // runes and sparks rising out of it. CSS only, below the fold on every route.
-        <div className={styles.foot} aria-hidden="true" data-atlas-foot>
-          <span className={styles.footMist} />
-          <span className={styles.footSeal} />
-          <span className={styles.footEmbers} />
-        </div>
-      ) : null}
       <AtlasArrival />
       <div className={styles.column}>
         {landmark ? <main>{children}</main> : children}

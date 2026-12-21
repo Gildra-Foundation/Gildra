@@ -8,10 +8,7 @@
   background: var(--atlas-surface-sunken);
 }
 .frame::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  border: solid transparent; border-width: 13px 17px;
-  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
-  filter: drop-shadow(0 1px 1px var(--atlas-dungeon-icon-shadow));
+  content: ""; position: absolute; inset: 0; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
 }
 .frame[data-dungeon-icon="portrait"] { width: 36px; height: 36px; }
 .frame[data-dungeon-icon="portrait"]::after { border-width: 11px 14px; }

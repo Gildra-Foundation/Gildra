@@ -1,0 +1,14 @@
+.workbench { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-4); align-items: start; min-width: 0; }
+.rail, .main { display: grid; gap: var(--atlas-space-4); min-width: 0; }
+/* Suggestions and menus of the rail open over the answer. */
+.rail { position: relative; z-index: 3; }
+@media (min-width: 1100px) {
+  .workbench { grid-template-columns: var(--rail-width) minmax(0, 1fr); }
+  .workbench[data-side="end"] { grid-template-columns: minmax(0, 1fr) var(--rail-width); }
+  .workbench[data-side="end"] > .rail { grid-column: 2; grid-row: 1; }
+  .workbench[data-side="end"] > .main { grid-column: 1; grid-row: 1; }
+}
+/* A rail taller than the window would hide its own end: it sticks only where it fits. */
+@media (min-width: 1100px) and (min-height: 760px) {
+  .rail[data-sticky] { position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); }
+}

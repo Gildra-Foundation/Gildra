@@ -149,16 +149,16 @@
   --atlas-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --atlas-weight-display: 600;
   --atlas-weight-display-hero: 500;
-  --atlas-text-hero: clamp(2.5rem, 1.6rem + 3.4vw, 4.75rem);
-  --atlas-text-h2: clamp(1.625rem, 1.25rem + 1.3vw, 2.375rem);
-  --atlas-text-h3: clamp(1.25rem, 1.1rem + .5vw, 1.5rem);
-  --atlas-text-title: 1.125rem;
+  --atlas-text-hero: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+  --atlas-text-h2: clamp(1.25rem, 1.15rem + .45vw, 1.5rem);
+  --atlas-text-h3: 1.125rem;
+  --atlas-text-title: 1rem;
   --atlas-text-lead: 1rem;
   --atlas-text-body: .9375rem;
   --atlas-text-small: .8125rem;
   --atlas-text-meta: .75rem;
   --atlas-text-label: .6875rem;
-  --atlas-text-stat: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --atlas-text-stat: 1.375rem;
   --atlas-leading-tight: 1.04;
   --atlas-leading-snug: 1.25;
   --atlas-leading-body: 1.6;
@@ -166,11 +166,14 @@
   --atlas-tracking-label: .14em;
 
   /* Layout */
-  --atlas-container: 1540px;
+  /* Tools read best on one screen's width: rows stay short enough to follow with the eye. */
+  --atlas-container: 1320px;
   --atlas-gutter: clamp(14px, 2.2vw, 26px);
   --atlas-radius: 2px;
   /* Softer corners of the command bar: search field, menus, picks, controls. */
-  --atlas-radius-control: 10px;
+  --atlas-radius-control: 8px;
+  /* Panels, cards and pictures. */
+  --atlas-radius-card: 12px;
   --atlas-control-height: 44px;
   /* Reading width: one comfortable line of body text, and of longer notes */
   --atlas-measure: 68ch;

@@ -494,8 +494,6 @@
     --ui-focus-color: var(--ui-accent-text);
   }
 }
-@media (prefers-reduced-transparency: reduce) {
-}
 @media (prefers-reduced-motion: reduce) {
   .gd-valyro,
   [data-theme='vercel'] {

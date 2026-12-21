@@ -3,7 +3,7 @@
 import type { CSSProperties, ComponentProps } from "react";
 import clsx from "clsx";
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
-import styles from "./material.module.css";
+import styles from "@gildra/atlas-ui/AtlasMaterial.module.css";
 
 /**
  * The painted button without the kit tables: the caller passes the kit's geometry

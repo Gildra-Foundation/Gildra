@@ -8,9 +8,7 @@
 .card.card { --instance-mat: var(--atlas-space-4); position: relative; display: flex; flex-direction: column; padding: var(--instance-mat); }
 .card[data-instance-frame]::before { inset: var(--dungeon-window); box-shadow: inset 0 0 0 1px var(--material-line); border: none; filter: none; }
 .card[data-instance-frame]::after {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  border: solid transparent; border-width: var(--dungeon-border);
-  border-image-source: var(--map-frame); border-image-slice: var(--map-slice);
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
 }
 .art { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--atlas-radius); background: var(--material-base); }
 .art::after { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--material-line), inset 0 -36px 36px -24px var(--material-base); content: ""; pointer-events: none; }

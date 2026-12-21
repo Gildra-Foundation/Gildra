@@ -174,17 +174,10 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  border: solid transparent;
   --frame-x: 20.608px;
   --frame-y: 25.024px;
-  border-width: var(--frame-y) var(--frame-x);
-  border-image-source: var(--raid-panel-image);
-  border-image-slice: var(--raid-panel-slice);
-  border-image-width: var(--frame-y) var(--frame-x);
-  border-image-repeat: stretch;
-  background: transparent;
-  background-clip: padding-box;
-  filter: contrast(.88) saturate(.84) brightness(.92);
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
 }
 .bossTabs > :global([role="tablist"]) > button::after {
   content: "";
@@ -208,7 +201,7 @@
 .bossTabs > :global([role="tablist"]) > button > :global([data-flip-id]) { display: none; }
 .bossChoice img { box-shadow: 0 2px 8px var(--atlas-bg); }
 .materialPanel.materialPanel, .plaque.plaque { border: 0; border-radius: var(--atlas-radius-control); background: transparent; padding: var(--atlas-space-6); }
-.materialPanel.materialPanel::before, .plaque.plaque::before { --frame-x: 23.184px; --frame-y: 28.152px; border-image-width: var(--frame-y) var(--frame-x); border-image-slice: var(--mythic-panel-slice); border-width: 28.152px 23.184px; background: transparent; background-clip: padding-box; }
+.materialPanel.materialPanel::before, .plaque.plaque::before { --frame-x: 23.184px; --frame-y: 28.152px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); }
 .bossTabs > [role="tablist"] > button::before, .materialPanel.materialPanel::before, .plaque.plaque::before {
   /* Continuous corner falloff avoids a rectangular seam at the slice boundary. */
   mask:
@@ -350,17 +343,15 @@
 }
 .hintSurface::before, .enemyHintPortrait::before {
   content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  border: solid transparent; border-width: var(--frame-y) var(--frame-x) var(--frame-bottom);
-  border-image-source: var(--raid-panel-image); border-image-slice: var(--raid-panel-slice);
-  border-image-width: var(--frame-y) var(--frame-x) var(--frame-bottom); border-image-repeat: stretch;
-  filter: contrast(.88) saturate(.84) brightness(.92);
   mask:
     radial-gradient(ellipse var(--frame-x) var(--frame-y) at top left, #000 60%, transparent 100%),
     radial-gradient(ellipse var(--frame-x) var(--frame-y) at top right, #000 60%, transparent 100%),
-    radial-gradient(ellipse var(--frame-x) var(--frame-bottom) at bottom left, #000 60%, transparent 100%),
-    radial-gradient(ellipse var(--frame-x) var(--frame-bottom) at bottom right, #000 60%, transparent 100%),
+    radial-gradient(ellipse var(--frame-x) 0% at bottom left, #000 60%, transparent 100%),
+    radial-gradient(ellipse var(--frame-x) 0% at bottom right, #000 60%, transparent 100%),
     linear-gradient(to right, #000 8px, transparent var(--frame-x), transparent calc(100% - var(--frame-x)), #000 calc(100% - 8px)),
-    linear-gradient(to bottom, #000 9px, transparent var(--frame-y), transparent calc(100% - var(--frame-bottom)), #000 calc(100% - 9px));
+    linear-gradient(to bottom, #000 9px, transparent var(--frame-y), transparent calc(100% - 0%), #000 calc(100% - 9px));
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
 }
 .hintSurface::after {
   content: ''; position: absolute; z-index: -2; inset: 11px 10px; pointer-events: none;

@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight, Clapperboard, Users } from "lucide-react";
 import { AtlasField, AtlasFrame, AtlasHero, AtlasSection, AtlasSelect } from "@/components/atlas";
 import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
-import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop, MythicHubMotion } from "@/components/wow/shared/materialAtlas";
+import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop } from "@/components/wow/shared/materialAtlas";
 import { dungeonArtDirections, dungeonBackdropSmall } from "@/lib/wow/dungeonArtDirection";
 import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
 import { loadMythicPlusRuns } from "@/lib/games/wow/mythicPlusRuns";
@@ -40,7 +40,6 @@ export async function RoutesPage({ locale, query }: { locale: Locale; query: Run
   return (
     <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
       <MythicHubBackdrop />
-      <MythicHubMotion />
       <div className={styles.hero} data-hub-hero>
         <AtlasHero
           align="start"

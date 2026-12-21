@@ -25,7 +25,7 @@
 .pickerValue { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: start; line-height: 1.3; }
 .pickerIcon { position: relative; display: block; flex: none; width: 32px; height: 32px; pointer-events: none; }
 .pickerIcon img { position: absolute; left: var(--frost-portrait-left); top: var(--frost-portrait-top); width: var(--frost-portrait-size); height: var(--frost-portrait-size); border-radius: 50%; object-fit: cover; }
-.pickerIcon::after { content: ""; position: absolute; inset: 0; background: var(--frost-portrait-image) center / contain no-repeat; filter: contrast(.88) saturate(.84) brightness(.95); }
+.pickerIcon::after { content: ""; position: absolute; inset: 0; background: none; filter: contrast(.88) saturate(.84) brightness(.95); }
 .classChevron { width: 16px; height: 16px; flex: none; color: var(--atlas-accent); transition: rotate var(--atlas-duration-fast) var(--atlas-ease); }
 .classChevron[data-open] { rotate: 180deg; }
 
@@ -46,14 +46,9 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  border: solid transparent;
-  border-width: var(--frost-panel-width-mobile);
-  border-image-source: var(--frost-panel-image);
-  border-image-slice: var(--frost-panel-slice) fill;
-  border-image-width: 1;
-  background: var(--atlas-bg);
-  background-clip: padding-box;
-  filter: contrast(.88) saturate(.84) brightness(.92);
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
 .classMenu[data-state="closed"] { visibility: hidden; pointer-events: none; }
 .classOptions { max-height: min(420px, max(56px, calc(var(--ui-available-height, 70dvh) - 84px))); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--atlas-line-strong) var(--atlas-bg); scrollbar-width: thin; outline: none; }

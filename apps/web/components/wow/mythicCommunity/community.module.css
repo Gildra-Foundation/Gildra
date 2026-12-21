@@ -184,7 +184,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--atlas-space-3);
-  min-height: 56px;
+  min-height: 44px;
   padding-block: var(--atlas-space-2);
   border-bottom: 1px solid var(--material-line);
 }
@@ -332,7 +332,7 @@
 }
 .compHead > :nth-child(n + 3) { text-align: end; }
 .comps { display: grid; margin: 0; padding: 0; list-style: none; }
-.comp { min-height: 56px; padding-block: var(--atlas-space-2); border-bottom: 1px solid var(--material-line); grid-template-columns: 3ch 212px minmax(0, 1fr) 5.5rem; }
+.comp { min-height: 44px; padding-block: var(--atlas-space-2); border-bottom: 1px solid var(--material-line); grid-template-columns: 3ch 212px minmax(0, 1fr) 5.5rem; }
 .compRank { color: var(--atlas-text-subtle); font-variant-numeric: tabular-nums lining-nums; }
 .compStats { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-4); margin: 0; }
 .compStats > div { display: grid; justify-items: end; min-width: 0; }
@@ -495,7 +495,7 @@
 @media (max-width: 700px) { .specName, .className { white-space: normal; overflow-wrap: anywhere; } }
 @media (max-width: 600px) {
   .slots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .slot .emptySlot, .slot .chosen { justify-content: center; min-height: 56px; padding: 4px; }
+  .slot .emptySlot, .slot .chosen { justify-content: center; min-height: 44px; padding: 4px; }
   .slot .slotRole, .slot .specText { display: none; }
   .slot .chosenX { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; }
 }

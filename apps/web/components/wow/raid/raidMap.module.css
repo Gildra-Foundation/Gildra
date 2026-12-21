@@ -5,15 +5,15 @@
 .materialModes :global(.ui-segmented-control__thumb) { display: none; }
 .materialModes :global(.ui-segmented-control__viewport) { padding: 0; gap: var(--atlas-space-1); }
 .materialModes :global([role="radio"]) { position: relative; isolation: isolate; min-height: 48px; padding: var(--atlas-space-2) var(--atlas-space-3); color: var(--atlas-text-muted); text-shadow: 0 1px 3px var(--atlas-bg); }
-.materialModes :global([role="radio"])::before, .tool.tool::before, .assetSelect.assetSelect::before { position: absolute; z-index: -1; inset: 0; width: auto; height: auto; translate: none; border: 16px solid transparent; border-image-source: var(--raid-button-image); border-image-slice: var(--raid-button-slice) fill; border-width: var(--raid-row-width); border-image-width: 1; filter: contrast(.88) saturate(.84) brightness(.92); background: var(--raid-pull-base); background-clip: padding-box; pointer-events: none; content: ""; }
+.materialModes :global([role="radio"])::before, .tool.tool::before, .assetSelect.assetSelect::before { position: absolute; z-index: -1; inset: 0; width: auto; height: auto; translate: none; pointer-events: none; content: ""; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); }
 .materialModes :global([role="radio"][aria-checked="true"]) { color: var(--raid-pull-light); box-shadow: inset 0 -2px var(--raid-pull-light); }
 .materialModes :global([role="radio"]):hover { color: var(--atlas-text-strong); }
 .selectors { display: flex; align-items: end; flex-wrap: wrap; gap: var(--atlas-space-3); min-width: 0; }
 .field { flex: 1 1 160px; min-width: 0; display: grid; gap: var(--atlas-space-1); }
 .field > span { display: flex; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-.assetSelect.assetSelect { position: relative; isolation: isolate; width: 100%; min-width: 0; min-height: 48px; height: auto; padding: var(--atlas-space-3) var(--raid-row-inset); border: 0; background: transparent; color: var(--atlas-text-strong); font-size: var(--atlas-text-small); text-shadow: 0 1px 3px var(--atlas-bg); }
+.assetSelect.assetSelect { position: relative; isolation: isolate; width: 100%; min-width: 0; min-height: 48px; height: auto; padding: var(--atlas-space-3) 14px; border: 0; background: transparent; color: var(--atlas-text-strong); font-size: var(--atlas-text-small); text-shadow: 0 1px 3px var(--atlas-bg); }
 .assetSelect.assetSelect::after { pointer-events: none; }
-.figure { min-width: 0; margin: 0; border: 24px solid transparent; border-image-source: var(--raid-panel-image); border-image-slice: var(--raid-panel-slice) fill; border-width: var(--raid-panel-width); border-image-width: 1; background: var(--raid-pull-base); background-clip: padding-box; }
+.figure { min-width: 0; margin: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .caption { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); padding: var(--atlas-space-2) var(--atlas-space-2) var(--atlas-space-3); color: var(--raid-pull-light); }
 .caption > div { display: grid; gap: var(--atlas-space-1); min-width: 0; }
 .caption span { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: var(--atlas-text-title); }
@@ -69,7 +69,6 @@
 @keyframes beacon { from { opacity: .8; transform: scale(.85); } to { opacity: 0; transform: scale(1.2); } }
 @media (max-width: 1100px) { .tool.tool { padding-inline: var(--atlas-space-2); } }
 @media (max-width: 900px) { .studio { position: static; } }
-@media (max-width: 700px) { .figure { border-width: var(--raid-panel-width-mobile); } }
 @media (max-width: 480px) { .tools { flex-direction: column; } .tools > div { justify-content: space-between; } .materialModes :global([role="radio"]) { padding-inline: var(--atlas-space-2); font-size: var(--atlas-text-meta); } .bossPin { width: 36px; height: 36px; } .bossPin::before { position: absolute; inset: -4px; content: ""; } .bossRail { grid-template-columns: minmax(0, 1fr); } }
 /* Match the selected-state animation selector so OS preferences win the cascade. */
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) { .cartography, .bossPin[data-active="true"]::after { animation: none; } .tool.tool, .gridLayer { transition: none; } .progression { background: var(--atlas-surface); } }
@@ -80,7 +79,7 @@
 :global([data-motion="reduced"]) .tool.tool:hover, :global([data-motion="reduced"]) .tool.tool:active, :global([data-ui-motion="reduce"]) .tool.tool:hover, :global([data-ui-motion="reduce"]) .tool.tool:active, :global([data-transparency="reduced"]) .tool.tool:hover, :global([data-transparency="reduced"]) .tool.tool:active { transform: none; }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active) { .tool.tool:hover:not(:disabled), .tool.tool:active:not(:disabled) { transform: none; } }
 /* Small map tools use the panel's measured corners; long button endcaps need more width. */
-.tool.tool::before { border-image-source: var(--raid-panel-image); border-image-slice: var(--raid-panel-slice) fill; border-width: var(--raid-panel-compact-width); }
+.tool.tool::before { border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .viewport { max-height: min(65vh, 650px); }
 /* Explicit nonnegative layers keep cartography above the viewport's opaque surface. */
 .cartography { z-index: 0; }

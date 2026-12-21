@@ -25,9 +25,9 @@
   position: relative;
   isolation: isolate;
   justify-content: center;
-  min-height: 68px;
+  min-height: 44px;
   min-width: min(100%, 320px);
-  padding: var(--mythic-button-pad-top) var(--mythic-button-inset) var(--mythic-button-pad-bottom);
+  padding: 8px 18px 8px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -42,21 +42,16 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 20px solid transparent;
-  border-image-source: var(--mythic-button-image);
-  border-image-slice: var(--mythic-button-slice) fill;
-  border-width: var(--mythic-button-width);
-  border-image-width: 1;
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  background: var(--atlas-bg);
-  background-clip: padding-box;
   content: "";
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-control);
+  background: var(--atlas-surface-raised);
 }
 .assetButton::after {
   position: absolute;
   z-index: 0;
-  inset: var(--mythic-button-top) var(--mythic-button-right) var(--mythic-button-bottom) var(--mythic-button-left);
+  inset: 1px 1px 1px 1px;
   border-radius: 40%;
   background: linear-gradient(110deg, transparent, color-mix(in srgb, var(--atlas-text-strong) 15%, transparent), transparent);
   opacity: 0;
@@ -81,7 +76,7 @@
 .dungeons { scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-5)); }
 .timerSection { margin-top: var(--atlas-space-6); }
 .metaLink { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-4); padding: 36px 40px; margin-top: var(--atlas-space-6); }
-.metaLink::before { position: absolute; z-index: -1; inset: 0; border: 24px solid transparent; border-image-source: var(--mythic-panel-image); border-image-slice: var(--mythic-panel-slice) fill; border-width: var(--mythic-panel-width); border-image-width: 1; background: var(--atlas-bg); background-clip: padding-box; filter: contrast(.88) saturate(.84) brightness(.92); content: ""; pointer-events: none; }
+.metaLink::before { position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .metaLink > span { display: grid; gap: var(--atlas-space-1); }
 .metaLink strong { font: 600 var(--atlas-text-h3)/var(--atlas-leading-snug) var(--atlas-font-display); color: var(--atlas-text-strong); }
 .metaLink > span > span { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
@@ -98,7 +93,6 @@
   .actions .assetButton:global(.ui-button) { width: 100%; }
   .seasonFacts { margin-top: var(--atlas-space-4); }
   .metaLink { align-items: stretch; flex-direction: column; padding: 28px 20px; }
-  .metaLink::before { border-width: var(--mythic-panel-width-mobile); }
   .metaLink .assetButton:global(.ui-button) { width: 100%; }
   .metaAction :global(.ui-button__icon) { display: none; }
 }

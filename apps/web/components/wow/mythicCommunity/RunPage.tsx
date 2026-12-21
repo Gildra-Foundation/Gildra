@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Clapperboard, HeartPulse, Route, Shield, Skull, Sparkles, Swords } from "lucide-react";
 import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { DungeonAtmosphere, MaterialLinkButton, MaterialPlaque, MythicHubBackdrop, type MaterialKit } from "@/components/wow/shared/materialAtlas";
+import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop, type MaterialKit } from "@/components/wow/shared/materialAtlas";
 import { dungeonArtDirections, dungeonAtmospheres, dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { heroName, leaderboardSpec, talentsUrl } from "@/lib/games/wow/mplusLeaderboardView";
@@ -48,7 +48,6 @@ export function RunPage({ locale, load }: { locale: Locale; load: RunLoad }) {
         <div className={styles.backdrop} aria-hidden="true">
           <div className={styles.scene}>
             <Image src={dungeonCardScene(season)} alt="" fill priority sizes="100vw" className={styles.sceneImage} />
-            <DungeonAtmosphere kind={dungeonAtmospheres[season]} />
           </div>
         </div>
       ) : <MythicHubBackdrop />}

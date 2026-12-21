@@ -60,13 +60,13 @@
   --mythic-button-image: var(--frost-button-image);
   --mythic-button-slice: var(--frost-button-slice);
   --mythic-button-width: var(--frost-button-width);
-  --mythic-button-top: var(--frost-button-top);
-  --mythic-button-right: var(--frost-button-right);
-  --mythic-button-bottom: var(--frost-button-bottom);
-  --mythic-button-left: var(--frost-button-left);
-  --mythic-button-pad-top: var(--frost-button-top);
-  --mythic-button-pad-bottom: var(--frost-button-bottom);
-  --mythic-button-inset: var(--frost-button-inset);
+  --mythic-button-top: 1px;
+  --mythic-button-right: 1px;
+  --mythic-button-bottom: 1px;
+  --mythic-button-left: 1px;
+  --mythic-button-pad-top: 1px;
+  --mythic-button-pad-bottom: 1px;
+  --mythic-button-inset: 18px;
 }
 /* Focus lights the painted silhouette, as on the reference (forced colours keep the system outline). */
 .page.page .frostButton:global(.ui-button):focus-visible { outline: 2px solid transparent; outline-offset: 4px; }

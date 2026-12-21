@@ -137,7 +137,7 @@
   grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--atlas-space-3);
-  min-height: 68px;
+  min-height: 44px;
   padding: var(--atlas-space-2);
   border: 1px solid var(--atlas-line-soft);
   border-radius: var(--atlas-radius);

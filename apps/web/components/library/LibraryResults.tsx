@@ -12,7 +12,7 @@ import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { libraryListSearch, type LibraryColumn, type LibraryListQuery, type LibraryRecordView } from "@/components/library/libraryRecordView";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import type { Lang } from "@/lib/i18n-paths";
-import materialStyles from "@/components/wow/shared/material/material.module.css";
+import materialStyles from "@gildra/atlas-ui/AtlasMaterial.module.css";
 import paint from "./libraryMaterial.module.css";
 import styles from "./libraryResults.module.css";
 

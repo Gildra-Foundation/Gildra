@@ -136,10 +136,7 @@ summary.bossSummary:focus-visible { outline: 2px solid var(--material-light); ou
   background: linear-gradient(120deg, var(--material-base), var(--atlas-dungeon-guide-base) 75%);
 }
 .pulls > li::before {
-  content: ""; position: absolute; inset: -6px; pointer-events: none;
-  border: solid transparent; border-width: 28px 36px;
-  border-image-source: var(--dungeon-frame); border-image-slice: var(--dungeon-slice);
-  filter: saturate(.8) brightness(.88);
+  content: ""; position: absolute; inset: -6px; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
 }
 .pulls .routeBoss { border: 0; padding: 0; background: none; font-weight: 650; }
 .routeBosses > li { min-width: 0; }

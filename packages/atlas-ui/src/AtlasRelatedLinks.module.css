@@ -1,4 +1,4 @@
-/* RelatedLinks: one row of pill links to the neighbouring pages (tokens only). */
+/* A row of pill links to the neighbouring pages. */
 .row { margin-block: var(--atlas-space-4) 0; }
 .list { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
 .link {

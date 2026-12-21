@@ -8,12 +8,9 @@
  * `materialIconFrameStyle`) instead of copying the plaque and button CSS of another page.
  */
 export { MythicHubBackdrop } from "@/components/wow/mythic/MythicHubBackdrop";
-export { DungeonAtmosphere } from "@/components/wow/mythic/DungeonAtmosphere";
-export { MythicHubMotion } from "@/components/wow/mythic/MythicHubMotion";
 export { MythicHubLinkButton } from "@/components/wow/mythic/hub/MythicHubLinkButton";
-export { MythicHubOrnaments } from "@/components/wow/mythic/hub/MythicHubOrnaments";
 export { mythicHubButtonLayout, mythicHubControlLayout } from "@/components/wow/mythic/hub/mythicHubControls";
 export { MaterialPlaque, materialStyles } from "./material/MaterialPlaque";
 export { MaterialButton, MaterialLinkButton } from "./material/MaterialButton";
 export { MaterialCard, MaterialFrame } from "./material/MaterialCard";
-export { materialButtonStyle, materialFrameArtwork, materialFrameStyle, materialIconFrameStyle, materialPlaqueStyle, type AnyMaterialKit, type FramedMaterialKit, type MaterialIconKit, type MaterialKit, type RaidMaterialKit, type SectionKit } from "./material/materialKit";
+export { materialButtonStyle, materialIconFrameStyle, materialPlaqueStyle, type AnyMaterialKit, type FramedMaterialKit, type MaterialIconKit, type MaterialKit, type RaidMaterialKit, type SectionKit } from "./material/materialKit";

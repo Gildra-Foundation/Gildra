@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { AtlasDisclosure, AtlasFrame, AtlasHero, AtlasTable, AtlasTabs } from "@/components/atlas";
-import { MaterialPlaque, MythicHubBackdrop, MythicHubMotion, type MaterialKit } from "@/components/wow/shared/materialAtlas";
+import { MaterialPlaque, MythicHubBackdrop, type MaterialKit } from "@/components/wow/shared/materialAtlas";
 import { dungeonArtDirections, dungeonBackdropSmall } from "@/lib/wow/dungeonArtDirection";
 import { loadMythicPlusStats } from "@/lib/games/wow/mythicPlusRuns";
 import {
@@ -45,7 +45,6 @@ export async function StatsPage({ locale, query }: { locale: Locale; query: Runs
   return (
     <AtlasFrame lang={locale} className={`${community.page} ${styles.page}`} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
       <MythicHubBackdrop />
-      <MythicHubMotion />
       <div className={styles.hero} data-hub-hero>
         <AtlasHero align="start" className={styles.heroHeader} breadcrumbsLabel={trailLabel(locale)} breadcrumbs={crumbs} title={text.title} lede={text.lede} />
         {ctx ? <Kpis {...ctx} scope={scope} /> : null}

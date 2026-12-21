@@ -118,7 +118,7 @@
 
 .subTitle { margin: var(--atlas-space-2) 0 0; color: var(--material-light); font-family: var(--atlas-font-ui); font-size: var(--atlas-text-label); font-weight: 700; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
 .bosses { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--atlas-space-3) var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
-.boss { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px var(--atlas-space-3); min-height: 56px; padding: var(--atlas-space-2) 0; border-top: 1px solid var(--material-line); }
+.boss { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px var(--atlas-space-3); min-height: 44px; padding: var(--atlas-space-2) 0; border-top: 1px solid var(--material-line); }
 .bossNumber { grid-row: span 2; display: grid; place-items: center; inline-size: 34px; block-size: 34px; border: 1px solid var(--material-light); border-radius: 50%; color: var(--atlas-text-strong); font: var(--atlas-weight-display) 1rem / 1 var(--atlas-font-display); }
 .bossName { color: var(--atlas-text-strong); font-weight: 600; }
 .bossTime { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; }

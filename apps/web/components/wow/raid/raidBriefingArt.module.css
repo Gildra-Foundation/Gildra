@@ -14,17 +14,11 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 28px solid transparent;
-  border-image-source: var(--raid-panel-image);
-  border-image-slice: var(--raid-panel-slice) fill;
-  border-width: var(--raid-panel-width);
-  border-image-width: 1;
-  border-image-repeat: stretch;
-  background: var(--raid-pull-base);
-  background-clip: padding-box;
-  filter: contrast(.88) saturate(.84) brightness(.92);
   content: "";
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
 }
 
 .briefingArt .sectionHeading {
@@ -59,11 +53,10 @@
 .enemyPortrait::after, .spellFrame::after, .roleBadge::after {
   position: absolute;
   inset: 0;
-  border: var(--atlas-space-2) solid transparent;
-  border-image: var(--raid-panel-image) var(--raid-panel-slice) stretch;
-  filter: contrast(.88) saturate(.84) brightness(.92);
   content: "";
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
 }
 .roleBadge::after { border-width: var(--atlas-space-1); }
 .enemyPortrait > img { width: 44px; height: 44px; object-fit: cover; border-radius: var(--atlas-radius-control); }
@@ -103,8 +96,8 @@
   position: relative;
   isolation: isolate;
   justify-content: center;
-  min-height: 68px;
-  padding: var(--raid-button-pad-top) var(--raid-button-inset) var(--raid-button-pad-bottom);
+  min-height: 44px;
+  padding: 8px 18px 8px;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -119,14 +112,11 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  border: 20px solid transparent;
-  border-image: var(--raid-button-image) var(--raid-button-slice) fill stretch;
-  border-width: var(--raid-button-width);
-  background: var(--raid-pull-base);
-  background-clip: padding-box;
-  filter: contrast(.88) saturate(.84) brightness(.92);
   content: "";
   pointer-events: none;
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-control);
+  background: var(--atlas-surface-raised);
 }
 .openBoss :global(.ui-button__label) { min-width: 0; }
 .briefingArt a:focus-visible, .briefingArt summary:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px; }
@@ -137,11 +127,10 @@
 .briefingArt .openBoss:global(.ui-button[data-variant="secondary"]):active { transform: translateY(1px); }
 @media (max-width: 700px) {
   .briefingArt.briefingArt { padding: var(--atlas-space-5) var(--atlas-space-5) var(--atlas-space-6); }
-  .briefingArt::before { border-width: var(--raid-panel-width-mobile); }
 }
 @media (max-width: 360px) {
   .briefingArt.briefingArt { padding-inline: var(--atlas-space-4); }
-  .briefingArt .openBoss:global(.ui-button[data-variant="secondary"]) { padding-inline: var(--raid-pull-chip-inset); }
+  .briefingArt .openBoss:global(.ui-button[data-variant="secondary"]) { padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
   .briefingArt .openBoss:global(.ui-button) { transition: none; transform: none !important; }
