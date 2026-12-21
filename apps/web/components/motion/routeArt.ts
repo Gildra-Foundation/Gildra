@@ -1,11 +1,9 @@
+import { ART_PORTRAIT_MEDIA, ART_PORTRAIT_SIZES } from "@gildra/atlas-ui/placeholders";
 import { getImageProps } from "next/image";
 
 /**
- * The full-screen painting of a hub that has no blurred stand-in (AtlasFrame
- * pages have one, see packages/atlas-ui placeholders). Without it a fresh
- * visit shows the bare page colour for a few hundred ms after the hand-over,
- * until the painting arrives. On link intent (hover, focus, tap) the runtime
- * preloads it next to the route's data, so the new page lands with its scene.
+ * Warm the destination painting on link intent (hover, focus, tap) alongside
+ * route data, including the final image behind an AtlasFrame placeholder.
  *
  * Each entry mirrors the hub's own <picture>/<Image>: the preload picks the
  * same file the page will (media + srcset), so nothing is downloaded twice.
@@ -18,13 +16,19 @@ const picture = (path: string, tablet: string, mobile = 767): Preload[] => [
   { href: `${path}.webp`, media: "(min-width: 1024px)" },
 ];
 
-function nextImage(src: string, sizes: string): Preload[] {
-  const { props } = getImageProps({ src, alt: "", fill: true, sizes });
-  return [{ href: props.src, srcSet: props.srcSet, sizes: props.sizes }];
+// Match FrameArt's two sources and quality. The characters and gear aliases
+// both land on the Retail account page, which uses the Azeroth painting.
+function atlasPicture(name: string): Preload[] {
+  const src = "/assets/wow/loading/" + name;
+  return [
+    { path: src + "-portrait.webp", sizes: ART_PORTRAIT_SIZES, media: ART_PORTRAIT_MEDIA },
+    { path: src + ".webp", sizes: "100vw", media: `not all and ${ART_PORTRAIT_MEDIA}` },
+  ].map(({ path, sizes, media }) => {
+    const { props } = getImageProps({ src: path, alt: "", fill: true, sizes, quality: 50 });
+    return { href: props.src, srcSet: props.srcSet, sizes: props.sizes, media };
+  });
 }
 
-// Same file as CharacterAtlasBackdrop's CHARACTER_SCENE (not imported: it would pull the backdrop into the shell bundle).
-const CHARACTER_SCENE = "/assets/wow/loading/characters-icecrown-20261106.webp";
 const MYTHIC = () => picture("/assets/wow/mythic/hub/gateway", "768");
 const routes: [RegExp, () => Preload[]][] = [
   [/^\/(?:wow\/mythic-plus|tier-lists)$/, MYTHIC],
@@ -35,7 +39,8 @@ const routes: [RegExp, () => Preload[]][] = [
     { href: "/assets/wow/auction/hall-orgrimmar-20261106.webp", media: "(min-width: 901px)" },
   ]],
   [/^\/talents(?:\/|$)/, () => [{ href: "/assets/wow/loading/talents-hall-20261106.webp", srcSet: "/assets/wow/loading/talents-hall-20261106-768.webp 768w, /assets/wow/loading/talents-hall-20261106.webp 1672w", sizes: "100vw" }]],
-  [/^\/wow\/characters$/, () => nextImage(CHARACTER_SCENE, "(max-width: 767px) 100vw, 72vw")],
+  [/^\/(?:wow\/(?:characters|gear)|account\/retail)$/, () => atlasPicture("wow-azeroth-vista-20261106")],
+  [/^\/wow\/rotation\/[^/]+$/, () => atlasPicture("classes-heroes-20261106")],
 ];
 
 const warmed = new Set<string>();

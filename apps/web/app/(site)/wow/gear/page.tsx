@@ -1,6 +1,8 @@
 import { permanentRedirect } from "next/navigation";
+import { guideSlot } from "@/lib/wow/guideSlot";
 
-// No gear section yet: the hero's equipment lives on the character profile.
-export default function Page() {
-  permanentRedirect("/wow/characters");
+export default async function Page({ searchParams }: { searchParams: Promise<{ lootSlot?: string | string[] }> }) {
+  const { lootSlot } = await searchParams;
+  const slot = typeof lootSlot === "string" && guideSlot(new URLSearchParams({ lootSlot }).toString());
+  permanentRedirect(`/account/retail${slot ? `?lootSlot=${slot}` : ""}#characters`);
 }
