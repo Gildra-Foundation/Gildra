@@ -1,137 +1,223 @@
 # @gildra/atlas-ui — the atlas kit
 
-Building blocks of every inner page of gildra.net (everything except the
-landing scene and the contents book). Server components, no client JS, styled
-only through the tokens in [`app/styles/atlas-theme.css`](../../app/styles/atlas-theme.css).
+The building blocks of every page of wowarcana.com: page frame, heading, sections, layouts, tables, controls, states, icons.
+Mostly server components, styled only through the tokens in [`atlas-theme.css`](../../apps/web/app/styles/atlas-theme.css).
+Design rules and numbers: [docs/design/reference/README.md](../../docs/design/reference/README.md).
 
-```tsx
-import { AtlasFrame, AtlasHero, AtlasSection, AtlasCard, AtlasGrid } from "@/components/atlas";
-```
+- In the app, import from `@/components/atlas`: it adds the site's `AtlasFrame` (scenes, legal line) to the kit. Client
+  components and icons have their own paths: `@gildra/atlas-ui/AtlasTabs`, `@gildra/atlas-ui/icons/game`.
+- The kit is a workspace package of source TypeScript and CSS modules (`transpilePackages`). It never imports from the app
+  (ESLint). Keep modules free of import-time side effects: a page then ships only the client parts it renders.
+- [`scripts/components-repo/export.mjs`](../../scripts/components-repo/README.md) generates the standalone package from this
+  folder, without paid third-party parts and game art. Edit here, never in the generated copy.
 
-A workspace package (`packages/atlas-ui`, roadmap item 82): TypeScript and CSS
-modules compiled by the app (`transpilePackages`), no imports from the app
-(ESLint). The app imports it through `@/components/atlas`, which adds its
-`AtlasFrame` (scenes, legal line) and hands the kit the blurred placeholders of
-its paintings; deep imports use `@gildra/atlas-ui/<Component>` (client components
-always do). `package.json` marks the kit side-effect free except its CSS, so a
-page bundles only the client islands it actually renders — keep modules free of
-import-time side effects.
-
+<!-- export:start -->
 ## Rules
 
-1. **Tokens only.** Page and component CSS uses `var(--atlas-*)`. No hex colours,
-   no font names, no raw `px` font sizes. `npm run atlas:check` fails otherwise.
-2. **One accent.** Chrome (borders, links, buttons, eyebrows, counters) wears the
-   theme accent `--atlas-accent` (the reader's site theme; ice `#7cc8ee` by default —
-   the old amber is gone). Painted kits (plaques, painted buttons, frames) keep their
-   own material; class, role, item-quality and status colours are allowed only on the
-   data they describe; an entry's illustration colour goes into `accent` (it tints only
-   the eyebrow icon and the hover glow). The whole-site style guide is the skill
-   `gildra-wow-material-design` (`~/.claude/skills/…/design.md`); the painted pieces
-   for any page are `components/wow/shared/materialAtlas.ts`.
-3. **Readable sizes.** The smallest text is `--atlas-text-label` (11 px, uppercase
-   labels). Body copy is `--atlas-text-body` (15 px), meta text `--atlas-text-meta` (12 px).
-4. **Honest data.** Counters and badges show only real numbers. Fixtures and drafts
-   carry an `AtlasNotice`.
-5. **Page = frame + hero + sections.** Page-specific CSS describes layout only.
-   At most ~5 sections; no section repeats the hero or another section; long
-   secondary detail goes into `AtlasDisclosure` (see design.md, "Без перегрузки").
-6. **Copy lives apart from markup** (e.g. `components/wow/lairs/lairsCopy.ts`),
-   RU and EN side by side. Game terms (boss, zone, item, spell names) stay English.
+1. **Tokens only.** CSS uses `var(--atlas-*)`: no hex colours, font names or raw `px` font sizes.
+2. **Flat.** One surface colour, one thin line, one accent. No drawn frames, glow, gradient text, texture or multi-layer
+   shadow. An entity (a dungeon, a raid) differs by its data, one picture and its accent.
+3. **One border level inside another at most.** A table in a section needs no panel around it.
+4. **No holes.** A block fills its width. Unknown number of cards → `AtlasFillGrid`; two short sections → `AtlasSplit`;
+   controls and a result → `AtlasWorkbench`.
+5. **The answer first.** The list, table or map starts within 420 px at 1440 and 560 px at 390, from the top of the page.
+6. **Words live apart from markup**, English and Russian side by side. No text about where the data comes from, how the page
+   works, or what the heading already says.
+7. **Readable.** Body 15 px, secondary 13 px, table rows 40–52 px, lines of 75 characters at most, numbers to the right with
+   tabular figures, touch targets of 44 px or more.
+8. **Real HTML.** One `h1` (`AtlasHero`), `h2` and `h3` in order, lists as `ul`/`ol`, tables as `table`, links as `<a href>`.
+   Folded content stays in the HTML (`AtlasDisclosure`, `AtlasTabs`).
 
-## Page skeleton
+## Which layout when
+
+| You have | Use | Not |
+| --- | --- | --- |
+| Values to compare across rows | `AtlasTable` | cards with the same three numbers in each |
+| Cards of equal weight, any number of them | `AtlasFillGrid` | `AtlasGrid`: its last row can stay half empty |
+| A number of cards you control | `AtlasGrid` with `fit` | |
+| Two or three short sections | `AtlasSplit` | sections one under another with an empty right half |
+| Filters or a form that change a result | `AtlasWorkbench`: controls in `rail`, the answer in `children` | a full-width form above the result |
+| 2–4 views of the same thing | `AtlasTabs`, or `AtlasSegmented` when it is a filter | separate pages, a dropdown |
+| Dated entries | `AtlasTimeline` | a card for each date |
+| Ordered steps with pictures | `AtlasPath` | numbered cards |
+| Facts about one thing (zone, timer, reward) | `AtlasMetaList` | a row of tiles |
+| Two to four headline numbers a player compares | `stats` of `AtlasHero` | a counter section |
+| Long secondary detail | `AtlasDisclosure` | deleting it, or showing it open |
+| Neighbour pages (a boss and its spells, a class and its talents) | `AtlasRelatedLinks` | a "next steps" section of tiles, a "back to" strip |
+
+## A new page in 15 minutes
+
+1. Say in one sentence what the player came for. That is the first block: a table, a list or a tool.
+2. Heading: `AtlasHero` with breadcrumbs and the title. A lede only if the title does not say enough.
+3. The answer: pick the layout above. Filters go next to what they filter.
+4. Up to three more sections. Each answers its own question; short ones share a row.
+5. Close with `AtlasRelatedLinks`. Write the words in English and Russian, then look at 1440 and 390.
 
 ```tsx
-<AtlasFrame lang={locale} art="/assets/…/background.webp">
-  <AtlasHero breadcrumbs={…} eyebrow="Midnight · Season 2"
-             title="…" lede="…" stats={[{ value: 5, label: "raids" }]} />
-  <AtlasSection id="list" title="…" description="…">
-    <AtlasGrid min={280} fit>{items.map((item) => <AtlasCard … />)}</AtlasGrid>
-  </AtlasSection>
-</AtlasFrame>
+import { AtlasEmpty, AtlasFrame, AtlasHero, AtlasMetaList, AtlasRelatedLinks, AtlasSection, AtlasSplit, AtlasTable } from "@/components/atlas";
+import { LootIcon, TimerIcon } from "@gildra/atlas-ui/icons/game";
+import { MetaIcon } from "@gildra/atlas-ui/icons/sections";
+import { keysCopy } from "./keysCopy";
+
+type Props = {
+  locale: "en" | "ru";
+  dungeons: { slug: string; name: string; timer: string; bosses: number }[];
+  rewards: { level: number; itemLevel: number }[];
+};
+
+/** Server component: the data arrives as props, nothing waits for a click. */
+export function KeysPage({ locale, dungeons, rewards }: Props) {
+  const t = keysCopy[locale];
+  const at = (path: string) => (locale === "ru" ? `/ru${path}` : path);
+  return (
+    <AtlasFrame lang={locale} scene="dungeons">
+      <AtlasHero title={t.title} breadcrumbs={[{ label: "Mythic+", href: at("/wow/mythic-plus") }, { label: t.title }]} />
+
+      {/* The answer: what the player came for. */}
+      <AtlasSection id="timers" title={t.timers}>
+        <AtlasTable
+          label={t.timers}
+          rows={dungeons}
+          rowKey={(dungeon) => dungeon.slug}
+          columns={[
+            { key: "name", header: t.dungeon, rowHeader: true, cell: (d) => <a href={at(`/wow/mythic-plus/${d.slug}`)}>{d.name}</a> },
+            { key: "bosses", header: t.bosses, numeric: true, cell: (d) => d.bosses },
+            { key: "timer", header: t.timer, numeric: true, cell: (d) => d.timer },
+          ]}
+        />
+      </AtlasSection>
+
+      {/* Two short sections share a row; on a phone they stack. */}
+      <AtlasSplit weights={[3, 2]}>
+        <AtlasSection id="rewards" title={t.rewards}>
+          {rewards.length ? (
+            <AtlasTable
+              label={t.rewards}
+              rows={rewards}
+              rowKey={(row) => String(row.level)}
+              columns={[
+                { key: "level", header: t.level, rowHeader: true, cell: (row) => `+${row.level}` },
+                { key: "itemLevel", header: t.itemLevel, numeric: true, cell: (row) => row.itemLevel },
+              ]}
+            />
+          ) : <AtlasEmpty title={t.noRewards} />}
+        </AtlasSection>
+        <AtlasSection id="rules" title={t.rules}>
+          <AtlasMetaList columns={1} items={[
+            { icon: <TimerIcon size={18} />, label: t.late, value: t.lateValue },
+            { icon: <LootIcon size={18} />, label: t.chest, value: t.chestValue },
+          ]} />
+        </AtlasSection>
+      </AtlasSplit>
+
+      <AtlasRelatedLinks label={t.related} links={[{ href: at("/wow/mythic-plus/meta"), label: t.meta, icon: <MetaIcon size={18} /> }]} />
+    </AtlasFrame>
+  );
+}
 ```
 
 ## Components
 
+### Page
+
 | Component | Use for | Key props |
 | --- | --- | --- |
-| `AtlasFrameShell` (the app uses it as `AtlasFrame`) | Page wrapper (`artLayer`: a layer over the scene, e.g. the Voidspire `VoidEye` shader): atmosphere art behind the hero fading into the solid body, 1540 px column, slim legal footer with the "Less motion" switch (`AtlasMotionToggle`, lib/client/motionPreference.ts). Put the page's main artwork here, not in a framed box; every page gets a scene (`public/assets/wow/loading/*` for sections without their own art). The atmosphere is painted, not animated — torchlight and embers stand still so scrolling never pays for a moving full-size layer (2026-10-23); `still` hides the embers on work surfaces. At the foot of the page the solid body warms into a horizon in the scene's colours — mist, a seal of runes (`--atlas-seal`) behind the brand mark, sparks — CSS only and below the fold (`foot={false}` keeps it plain) | `art`, `artPosition`, `artShade` (`deep` for bright art), `tint`, `ember`, `horizon` (foot colour), `glow`, `foot`, `footer: {legal, links, brand}`; the app's `AtlasFrame` (components/atlas) adds `scene` (lib/atlas/scenes.ts) and the legal line; `still`, `artLayer`, `as`, `lang`, `dataAttributes`, `footer` |
-| `AtlasFrameFooter` | The frame's slim legal footer on its own (brand, legal line, "Less motion" switch, links) for a page that cannot sit in the frame — the full-bleed story reader; the app wraps it as `AtlasLegalFooter` | `locale`, `legal`, `links`, `brand` |
-| `AtlasHero` | The page `h1` on the page artwork (open by default; `align="center"` for section hubs — a chapter title page with an ornament, counters below; detail pages stay left-aligned): eyebrow only for real context (season, kind · zone — never "World of Warcraft"), lede, counters as a quiet row. `emblem` only for an identity image (spec icon, item icon), never a decorative glyph | `title`, `eyebrow`, `lede`, `emblem`, `stats`, `breadcrumbs`, `actions`, `toolbar`, `aside`, `variant` |
-| `AtlasStats` | Row of headline counters (used inside the hero) | `items: {value, label}[]` |
-| `AtlasSection` | Titled block of the body (`h2`) | `id`, `title`, `eyebrow`, `description`, `aside`, `level` |
-| `AtlasAnchorNav` | Sticky in-page chapter links with counts; the chapter in view is marked (`aria-current`, `AtlasAnchorSpy`) and kept visible in the phone strip | `items: {href, label, count}[]`, `label` |
-| `AtlasGrid` | Responsive card grid | `min` (px), `fit`, `gap` |
-| `AtlasTile` | Compact icon link: quick access, next steps, catalogues without artwork. An ordered list uses `index` (amber order number) instead of the same icon on every tile | `href`, `icon`, `title`, `text`, `index` |
-| `AtlasArrival` | Client, rendered by the frame: the arrival every page shares. On the first load of a visit the hero settles as a cascade (CSS `atlas-hero-rise` in AtlasHero, from the first paint); a page reached through the site is marked `data-atlas-arrival="skip"` (the route hand-over is its arrival). Sections below the fold rise once when scrolled to; nothing is hidden while it waits. Frames with an arrival of their own (`data-wow-atlas`, `data-mythic-hub`, `data-raid-hub`) are left alone | — |
-| `AtlasCountUp` | Client: a plain number in `AtlasStats` counts up when its page arrives through in-site navigation (never on a first load); the final value holds the width | used automatically for numeric stats |
-| `AtlasPath` | An ordered journey through illustrated steps (raid encounters in order): numbered seals on one spine, artwork alternating sides, steps slide in from their side on scroll | `steps` (`href`, `title`, `image`, `description`, `meta`, `cta`), `label` |
-| `AtlasDisclosure` | Folding detail (`<details>`): long secondary notes stay in the page but closed — prefer it to deleting real content; opens and shuts with an eased height where `::details-content` is supported | `summary`, `open` |
-| `AtlasCard` | Illustrated link card (raid, dungeon, boss); `layout="feature"` for the wide highlighted entry | `href`, `title`, `image`, `eyebrow`, `subtitle`, `description`, `meta`, `cta` (accessible name of the arrow), `artBadge`, `artCaption`, `accent`, `artRatio`. No numbering, no badge that repeats the section title, no caption that is the same on every card |
-| `AtlasPanel` | Framed surface; never nest panels | `tone: default \| raised \| highlight`, `padding` |
-| `AtlasMetaList` | Labelled facts grid (zone, group, reward) | `items: {label, value, icon}[]`, `columns` |
-| `AtlasBadge` | Short label on Valyro `Badge` (tones mapped to the atlas palette) | `tone: accent \| neutral \| positive \| negative \| info \| caution`, `icon` |
-| `AtlasButton` / `AtlasLinkButton` | Actions | `variant: primary \| secondary \| ghost`, `size`, `icon`, `iconAfter`, `external` |
-| `AtlasNotice` | Status line for drafts, fixtures, missing data, on Valyro `Alert` (no live region; cautions are `role=note`) | `title`, `tone: info \| caution`, `action` |
-| `AtlasBreadcrumbs` | Trail (also built into the hero) | `items: {label, href}[]` |
-| `AtlasEmblem` | Seal with an icon | `shape: circle \| diamond \| square`, `size` |
-| `AtlasTable` | Data table on tokens: sticky header, numeric columns, row headers; `layout="cards"` turns each row into a labelled card on phones (short tables), `scroll` keeps a horizontal scroll | `columns: {key, header, label, cell, rowHeader, numeric}[]`, `rows`, `rowKey`, `label`, `caption`, `layout`, `maxWidth` |
-| `AtlasTabs` | Client: ARIA tabs (arrows, Home/End), panels kept in the page; the marker slides and the new panel arrives with the switch motion | `tabs`, `label`, `defaultTab`, `variant: underline \| segmented`, `onChange` |
-| `AtlasField` + `AtlasInput` / `AtlasSelect` / `AtlasCheckbox` / `AtlasRange` | Form controls that work in plain GET forms and server components (`AtlasInput` is Valyro `TextInput`, `AtlasCheckbox` Valyro `Checkbox` on a native input); `AtlasField` adds label, hint and error | `label`, `hint`, `error`, `htmlFor`; `AtlasInput icon` |
-| `AtlasSwitch` | Client: on/off setting on Valyro `Switch` (native checkbox, `role=switch`) | Valyro `SwitchProps`: `checked`, `onCheckedChange`, `label`, `size` |
-| `AtlasSwap` | Client: a block whose content switches in place (filtered list, open source, page of results). On a new `swapKey` the content fades in with a short slide and the height eases (`swapMotion.ts`: `playSwap`, `useSwapMotion` — the one in-page switch motion, also used by `AtlasTabs`). Key it on what is shown, so the previous content stays until the new one is ready | `swapKey`, `direction` |
-| `AtlasSegmented` | Client: one of a few choices (filters, modes) on Valyro `SegmentedControl` (radio group, sliding thumb) | `options`, `value`, `onValueChange`, `size`, `aria-label` |
-| `AtlasTierBoard` | Client, Valyro Pro `TierList`: tier rows with portraits and role filter, "your order" drag mode (mouse, touch, keyboard), copy as text and JSON export; load it lazily | `items`, `tiers`, `roles`, `defaultValue`, `title`, `caption`, `locale` |
-| `AtlasTooltip` | Client: short hover/focus explanation tied by `aria-describedby` | `content`, `placement: top \| bottom`, `focusable` |
-| `AtlasEmpty` / `AtlasError` / `AtlasSkeleton` | Honest states: nothing yet (`role=status`), failure with a code (`role=alert`), loading with the torchlight sweep | `title`, children, `action`; `actions`, `code`; `variant: lines \| cards \| rows`, `count`, `label` |
-| `AtlasDialog` | Client modal on Valyro `Dialog` (focus trap, scroll lock, Esc, focus return, backdrop click, no backdrop blur); a bottom sheet on phones, `variant="sheet"` up to 720px | `open`, `onClose`, `label`, `variant` |
-| `notify` (`@gildra/atlas-ui/toast`) | Short confirmation on the Valyro toast stack (bottom centre, `role=status`, swipe/F8); the toaster loads on the first call | `notify(message, { tone: default \| negative, locale })` |
-| `AtlasShareButton` | Client: "Share" for entity pages — the system share sheet on touch devices, otherwise copies the page link and confirms with `notify` | `title`, `locale` |
-| `AtlasArtGlow` | Client: steady light on points of a scene painting (lava, crystals), placed with the cover-crop maths; AtlasFrame renders it from the scene registry `glow`; hidden under reduced or less motion | `imageSize`, `focus`, `points: {at, radius, color, tempo}[]` |
-| `AtlasPagination` | Paging of a list: quiet "previous", primary "next" / "show more", optional status; Valyro buttons rendered as plain links (`asChild`: work without JS, the route runtime still animates) | `label`, `prev`, `next` (`href`, `label`, `attributes`), `status` |
-| `AtlasChart` | Horizontal bar chart in plain HTML (reads as a list, no library); bars scaled to the largest value, grow in on scroll; rows can link | `data: {key, label, value, display, href}[]`, `label`, `max`, `unit` |
+| `AtlasFrameShell` (`AtlasFrame` in the app) | Page wrapper: one content column of 1320 px, an optional still picture behind the heading, the footer | `art`, `artPosition`, `artShade`, `tint`, `still`, `lang`, `footer` |
+| `AtlasFrameFooter` | The footer alone, for a page outside the frame | `locale`, `legal`, `links`, `brand` |
+| `AtlasHero` | Breadcrumbs, the page's `h1`, one line, actions, up to four numbers. `emblem` only for a real picture (a spec icon). `align="center"` only for short service pages (404, sign-in) | `title`, `breadcrumbs`, `lede`, `emblem`, `stats`, `actions`, `aside` |
+| `AtlasBreadcrumbs` | The trail (built into the hero), with its JSON-LD | `items` |
+| `AtlasSection` | Titled block, `h2` or `h3`; `aside` holds the filter or link of this block | `id`, `title`, `description`, `aside`, `level` |
+| `AtlasAnchorNav` | Links to the sections of a long page, the current one marked | `items`, `label` |
+| `AtlasRelatedLinks` | One compact row of links to neighbour pages | `label`, `links: {href, label, icon}[]` |
 
-Helpers (`components/atlas/format.ts`): `formatAtlasDate(iso, locale)`, `formatSeason("Midnight Season 2", locale)`, `pluralRu(n, one, few, many)`.
+### Layout
 
-## Typography and icons
+| Component | Use for | Key props |
+| --- | --- | --- |
+| `AtlasFillGrid` | Cards without a half-empty last row: 13 cards become 3 · 3 · 3 · 2 · 2 | `min`, `max`, `gap`, `as`, `label` |
+| `AtlasSplit` | Short sections side by side from 1100 px, stacked below | `weights` |
+| `AtlasWorkbench` | A tool: controls in a sticky rail, the answer beside it; under 1100 px the rail stands above | `rail`, `side`, `width`, `sticky` |
+| `AtlasGrid` | A plain grid for a number of cards you control | `min`, `fit`, `gap`, `as` |
+| `AtlasPanel` | A surface for a form or a summary. Never a panel in a panel | `tone`, `padding`, `as` |
 
-Type roles (tokens in `app/styles/atlas-theme.css`; never a raw size):
+### Content
 
-| Role | Token | Font | Used for |
-|---|---|---|---|
-| Hero | `--atlas-text-hero` | display, `--atlas-weight-display-hero` | page `h1` (AtlasHero) |
-| Section | `--atlas-text-h2` | display | AtlasSection `h2` |
-| Card / sub-section | `--atlas-text-h3`, `--atlas-text-title` | display | card and step titles, `h3` |
-| Lead | `--atlas-text-lead` | UI | hero lede, intro paragraphs |
-| Body | `--atlas-text-body` | UI | running text, tables |
-| Small / meta | `--atlas-text-small`, `--atlas-text-meta` | UI | captions, facts, footers |
-| Label | `--atlas-text-label` (≥ 11 px) | UI, uppercase, `--atlas-tracking-label` | eyebrows, breadcrumbs, table heads |
-| Stat | `--atlas-text-stat` | display, lining figures | counters |
+| Component | Use for | Key props |
+| --- | --- | --- |
+| `AtlasTable` | The data table: sticky header, row headers, numbers to the right. `layout="cards"` turns rows into labelled blocks on a phone (short tables) | `columns`, `rows`, `rowKey`, `label`, `layout`, `maxWidth` |
+| `AtlasCard` | A link with a picture: raid, dungeon, boss. `layout="feature"` for one wide entry | `href`, `title`, `image`, `eyebrow`, `description`, `meta`, `accent` |
+| `AtlasTile` | A link with an icon, no picture | `href`, `icon`, `title`, `text`, `index` |
+| `AtlasPath` | Ordered steps with pictures: the bosses of a raid | `steps`, `label` |
+| `AtlasTimeline` | Dated entries: the date in a narrow column, the text beside it | `entries: {id, title, children}[]` |
+| `AtlasMetaList` | Facts as label and value | `items`, `columns` |
+| `AtlasStats` | Two to four numbers in a row (built into the hero) | `items`, `label` |
+| `AtlasMoney` | A price in gold, silver and copper, read out in words | `value` (copper), `locale`, `coins` |
+| `AtlasChart` | Bars in plain HTML; rows can link | `data`, `label`, `max`, `unit` |
+| `AtlasBadge` | A one- or two-word label | `tone`, `icon` |
+| `AtlasDisclosure` | Folded detail that stays in the HTML | `summary`, `open` |
+| `AtlasEmblem` | A holder for an identity picture | `shape`, `size` |
 
-Reading: one line of prose is `--atlas-measure` (`--atlas-measure-wide` for longer notes);
-paragraphs and list items on atlas pages hyphenate (`hyphens: auto`, the page `lang` comes
-from AtlasFrame) and avoid one-word last lines (`text-wrap: pretty`); headings never hyphenate
-and balance their lines. Text set on artwork carries `--atlas-text-halo`.
+### Controls
 
-Icons: interface icons are lucide-react (16 px in buttons, 18 px in tiles and CTAs, 14 px inline),
-always `aria-hidden` next to a text label, or the control carries the name. Game icons (specs,
-classes, abilities, items) come only from `lib/games/wow/assets.ts` (`specIcon`, `classIcon`,
-`abilityIcon`) — ESLint rejects hard-coded `/assets/{specs,classes,abilities}/…` paths in
-components and routes. No emoji and no decorative glyph emblems; `AtlasEmblem` holds an
-identity image only.
+| Component | Use for | Key props |
+| --- | --- | --- |
+| `AtlasButton`, `AtlasLinkButton` | Actions; one `primary` in a block | `variant`, `size`, `icon`, `iconAfter`, `external` |
+| `AtlasTabs` | Client: 2–6 views; every panel stays in the HTML | `tabs`, `label`, `defaultTab`, `variant` |
+| `AtlasSegmented` | Client: one of 2–4 choices, as a filter | `options`, `value`, `onValueChange`, `aria-label` |
+| `AtlasField` with `AtlasInput`, `AtlasSelect`, `AtlasCheckbox`, `AtlasRange` | Native form controls with label, hint and error; work in plain GET forms | `label`, `hint`, `error`, `htmlFor` |
+| `AtlasValyroSelect` | Client: a styled list with icons and groups; otherwise use `AtlasSelect` | `options`, `value`, `onValueChange` |
+| `AtlasSwitch` | Client: a setting that applies at once | `checked`, `onCheckedChange`, `label` |
+| `AtlasPagination`, `AtlasPageLinks` | Previous and next; numbered pages. Plain links | `prev`, `next`, `status`; `page`, `pageCount`, `href` |
+| `AtlasShareButton` | Client: the system share sheet or a copied link | `title`, `locale` |
+| `AtlasDialog` | Client: a modal, a bottom sheet on phones | `open`, `onClose`, `label`, `variant` |
+| `AtlasTooltip` | Client: a short explanation. Never the only place of an important fact: a phone has no hover | `content`, `placement`, `focusable` |
+| `notify` (`/toast`) | A short confirmation | `notify(message, { tone, locale })` |
 
-## Changing the look
+### States and helpers
 
-- Whole theme: edit the token block in `app/styles/atlas-theme.css`
-  (e.g. `--atlas-accent` recolours every link, button and counter; `--atlas-font-display`
-  swaps every heading; `--atlas-text-*` rescales type).
-- One component: edit its `*.module.css` next to the `.tsx`.
-- One page: edit that page's module (layout only).
+| Name | Use for |
+| --- | --- |
+| `AtlasEmpty`, `AtlasError`, `AtlasSkeleton` | Nothing found, a failure with an action, loading in the shape of the coming content |
+| `AtlasNotice` | One line the player must know before acting |
+| `AtlasSwap`, `playSwap`, `useSwapMotion` | Content replaced in place (a filtered list) with a short fade |
+| `AtlasMotionToggle`, `lessMotion`, `subscribeSiteMotion` | The reader's "less motion" setting |
+| `AtlasValyroScope`, `atlasRootAttributes`, `atlasBridgeClassName` | Theme scope: once around the app; attributes and class on `<html>` |
+| `formatAtlasDate`, `formatSeason`, `pluralRu` | Dates, season names, Russian plurals |
 
-Examples: `components/wow/lairs/` (hub + boss guide), `components/wow/raid/RaidAtlasPage.tsx`,
-`components/wow/mythic/MythicAtlasPage.tsx` + `DungeonCardGrid.tsx`, `components/wow/home/WowHome.tsx`,
-`components/wow/identity/IdentityStatusPage.tsx`, `components/database/DatabaseHub.tsx`,
-`components/platform/search/SearchPage.tsx`, `components/blocks/wow/tierWorkspace/`.
+## Icons
 
-Candidates for the kit (built locally in pages today): segmented control and styled select
-(tier lists, route planner), compact tool button (route planner), data table (tier lists, loot).
+| Import | What |
+| --- | --- |
+| `/icons/game` | Roles and mechanics: `TankIcon`, `HealerIcon`, `DamageIcon`, `InterruptIcon`, `DispelIcon`, `DodgeIcon`, `BossIcon`, `TimerIcon`, `LootIcon` … |
+| `/icons/sections` | Places of the site and gear slots: `RaidsIcon`, `MythicPlusIcon`, `AuctionIcon`, `HeadSlotIcon` … |
+| `lucide-react` | Interface signs: arrow, close, search, chevron |
+
+Own icons are drawn with `createAtlasIcon` on a 24 × 24 grid with a 1.75 px line in the text's colour. Use them at 16–20 px,
+next to a word; without `title` they are hidden from screen readers. An icon has a meaning or it is not there: no icons as
+decoration, no emoji.
+
+## Type
+
+| Role | Token | Size |
+| --- | --- | --- |
+| Page title | `--atlas-text-hero` | 26–36 px |
+| Section | `--atlas-text-h2` | 20–24 px |
+| Subsection | `--atlas-text-h3` | 18 px |
+| Card title, lead | `--atlas-text-title`, `--atlas-text-lead` | 16 px |
+| Body, table | `--atlas-text-body` | 15 px |
+| Secondary text | `--atlas-text-small` | 13 px |
+| Unit or caption next to larger text | `--atlas-text-meta`, `--atlas-text-label` | 12, 11 px |
+
+Headings use `--atlas-font-display`, everything else `--atlas-font-ui`. Prose is at most `--atlas-measure` (68 characters) wide.
+<!-- export:end -->
+
+## In this repository
+
+- Game pictures (specs, classes, spells, items) come only from `apps/web/lib/games/wow/assets.ts`; ESLint rejects hard-coded paths.
+- `AtlasTierBoard`, `AtlasArticleCard` and `AtlasArticleParts` wrap ValyroUI Pro parts. Their licence forbids publishing the
+  source, so the export leaves them out. Load `AtlasTierBoard` lazily.
+- Third-party components are added with `npm run valyro:add -- <name>` ([docs/llm/valyro-cli.md](../../docs/llm/valyro-cli.md)).
+- `AtlasArrival`, `AtlasCountUp`, `AtlasArtGlow` and the `morph` props come from the animated atlas. Do not use them in new pages.
+- Change the look of everything in the token block of `atlas-theme.css`, one component in its `*.module.css`, one page in its
+  own module (layout only).
+- Checks: `npm run atlas:check`, `npm run design:density -- <base-url> <path…>`.

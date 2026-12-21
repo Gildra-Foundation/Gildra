@@ -1,0 +1,16 @@
+:root { --font-ui: "Inter Variable"; --font-atlas-display: "Alegreya Variable"; }
+body { margin: 0; background: var(--atlas-bg); }
+.gallery { color: var(--atlas-text); font-family: var(--atlas-font-ui); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-body); }
+.gallery *, .gallery *::before, .gallery *::after { box-sizing: border-box; }
+.demo { display: grid; align-content: start; gap: var(--atlas-space-2); min-width: 0; }
+.demo > h3 { margin: 0; color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / var(--atlas-leading-snug) var(--atlas-font-mono); }
+.stack { display: grid; gap: var(--atlas-space-5); min-width: 0; }
+.sheet { padding: var(--atlas-space-5); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--atlas-space-1) var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
+.icons li { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 32px; font-size: var(--atlas-text-small); }
+.icons svg { flex: none; color: var(--atlas-accent); }
+.colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--atlas-text-small); }
+.colours li { display: flex; align-items: center; gap: var(--atlas-space-2); }
+.colours span { flex: none; width: 28px; height: 28px; border: 1px solid var(--atlas-line); border-radius: 6px; }
+.cell { padding: var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
