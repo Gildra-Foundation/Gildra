@@ -1,16 +1,38 @@
 name: Dev performance
 on:
   push:
-    branches: [dev]
+    branches: [dev, perf/release-speed-20261221]
 
 permissions:
   contents: read
 
 jobs:
+  # next build skips its own type pass below; this job is that pass.
+  types:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22.23.2
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run generate:api
+      - run: npx next typegen
+        working-directory: apps/web
+      - run: npm run typecheck
+
   compare:
     if: github.event.deleted == false
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: write # delete the saved build once it has been compared
     env:
       GILDRA_DEV_DUNGEON_PREVIEWS: "1"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -29,8 +51,20 @@ jobs:
         run: |
           node --test --test-concurrency=1 apps/web/scripts/dev-perf-{report,guard}.test.mjs
           cp apps/web/scripts/dev-perf-* "$RUNNER_TEMP/"
+      - name: Build new Dev revision
+        run: bash "$RUNNER_TEMP/dev-perf-build.sh" after build
+      # Saved before the measurements, so the run of the next push finds it.
+      - name: Save the build for the next comparison
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        continue-on-error: true
+        with:
+          path: |
+            apps/web/.next/*
+            !apps/web/.next/cache
+            !apps/web/.next/standalone
+          key: dev-build-${{ github.sha }}
       - name: Measure new Dev revision
-        run: bash "$RUNNER_TEMP/dev-perf-build.sh" after
+        run: bash "$RUNNER_TEMP/dev-perf-build.sh" after measure
       # Reuse the same hosted runner. A clean checkout removes the previous
       # build and node_modules. A new branch has no baseline, so use caps only.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -39,9 +73,21 @@ jobs:
           ref: ${{ github.event.before }}
           persist-credentials: false
           clean: true
+      - name: Restore the build of the previous revision
+        id: previous
+        if: github.event.before != '0000000000000000000000000000000000000000'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            apps/web/.next/*
+            !apps/web/.next/cache
+            !apps/web/.next/standalone
+          key: dev-build-${{ github.event.before }}
       - name: Measure previous Dev revision
         if: github.event.before != '0000000000000000000000000000000000000000'
-        run: bash "$RUNNER_TEMP/dev-perf-build.sh" before
+        run: |
+          bash "$RUNNER_TEMP/dev-perf-build.sh" before build
+          bash "$RUNNER_TEMP/dev-perf-build.sh" before measure
       - name: Check budgets and publish comparison
         working-directory: ${{ runner.temp }}
         run: node dev-perf-report.mjs | tee -a "$GITHUB_STEP_SUMMARY"
@@ -56,6 +102,13 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           if test -s after.json; then node dev-perf-dashboard.mjs --ci; fi
+      # One saved build is enough: the previous one has served its only purpose.
+      - name: Drop the compared build
+        if: steps.previous.outputs.cache-hit == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete "dev-build-$BEFORE" --repo "$GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && !cancelled()
         with:
