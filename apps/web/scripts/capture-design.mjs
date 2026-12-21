@@ -11,7 +11,7 @@
  * Captures the primary landing (EN + RU), tier-list and database routes at
  * 1440×1000, 1280×900, 768×1024 and 390×844
  * (viewport + full-page). Next to every PNG pair a `<name>.json` records the
- * horizontal overflow (`scrollWidth - innerWidth`, must be 0 per design.md §I).
+ * horizontal overflow (`scrollWidth - innerWidth`, must be 0 per docs/design/reference/README.md).
  * Does not start or stop any server. Exits non-zero when a page is unreachable
  * or the browser errors.
  */
