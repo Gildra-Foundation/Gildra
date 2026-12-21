@@ -1,0 +1,100 @@
+{
+  "apps/web/components/arcana/ForeverEquipment.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/web/components/arcana/ForeverTalents.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/web/components/articles/Body.tsx": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/web/components/articles/Build.tsx": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "apps/web/components/articles/Editor.tsx": {
+    "no-restricted-syntax": {
+      "count": 74
+    }
+  },
+  "apps/web/components/articles/Feed.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/web/components/articles/Insert.tsx": {
+    "no-restricted-syntax": {
+      "count": 29
+    }
+  },
+  "apps/web/components/articles/Pages.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/components/articles/Pins.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/components/articles/Tools.tsx": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "apps/web/components/articles/Visual.tsx": {
+    "no-restricted-syntax": {
+      "count": 13
+    }
+  },
+  "apps/web/components/wow/forever/EntranceLink.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/components/wow/forever/talents/ForeverCalculator.tsx": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/web/components/wow/forever/tierLists/TierListsPage.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "apps/web/components/wow/home/WowHome.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/components/wow/worldMap/WorldMapViewer.tsx": {
+    "no-restricted-imports": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/components/wow/worldMap/foreverEntranceSet.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/lib/wow/gear/foreverOutcome.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/web/lib/wow/gearFarm/wait.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  }
+}

@@ -37,3 +37,4 @@ tsconfig.tsbuildinfo
 
 # local go build output
 /backend/catalog-backup
+.eslintcache
