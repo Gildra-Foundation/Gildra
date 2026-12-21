@@ -173,6 +173,8 @@
   .range { flex: 1; width: auto; min-width: 0; }
   .sources { flex-wrap: nowrap; margin-inline: calc(var(--atlas-gutter) * -1); padding-inline: var(--atlas-gutter); overflow-x: auto; scrollbar-width: none; }
   .chip, .legendButton { flex: none; }
+  .have { width: 3rem; }
+  .shopTable .itemLabel { overflow-wrap: anywhere; }
 }
 @media (forced-colors: active) {
   .chip input:checked + span, .region[aria-current="true"] { border: 2px solid Highlight; }
