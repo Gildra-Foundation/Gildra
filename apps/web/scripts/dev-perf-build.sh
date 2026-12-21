@@ -2,10 +2,18 @@
 # Called in a clean checkout on a GitHub-hosted runner.
 set -euo pipefail
 name=${1:?expected before or after}
+step=${2:?expected build or measure}
 port=3199
-npm ci --prefer-offline --no-audit --no-fund
-npm run generate:api
-npm run build
+if [ "$step" = build ]; then
+  npm ci --prefer-offline --no-audit --no-fund
+  # The previous revision was built by its own run (cache dev-build-<sha>, same
+  # path, same runner image): measure that build instead of making it again.
+  if [ -f apps/web/.next/BUILD_ID ]; then echo "Reusing the saved build of $name"; exit 0; fi
+  npm run generate:api
+  # Types are checked by the "types" job beside this one.
+  GILDRA_TYPECHECK_STAGE=1 GILDRA_BUILD_CPUS=$(nproc) npm run build
+  exit 0
+fi
 npx playwright install --with-deps chromium
 
 # Resolve Playwright from the checkout being measured.
