@@ -3,7 +3,7 @@
 
     python3 release.py <label> <worktree> <rev> <step>
 
-steps: build | candidate | check | remove_candidate | deploy | observe | all
+steps: build | candidate | check | remove_candidate | deploy | observe | all | dev
   build      disk >= 25 GB, <rev> into the shared build checkout, pinned node image, docker build,
              build cache kept warm (no per-release prune); fails on a file pattern that makes
              later builds slow (see broad_patterns)
@@ -13,7 +13,10 @@ steps: build | candidate | check | remove_candidate | deploy | observe | all
   deploy     prod locks, live == the image's base, deploy-web.sh (smoke, auto-rollback), verify
   observe    120 s of verify with the whole-site check of production running alongside, locks released
   all        build, candidate, check, remove_candidate, deploy, observe; one release at a time:
-             a second `all` waits for the first and then checks that it still contains LIVE
+             a second `all` waits for the first and then checks that it still contains LIVE. It
+             may build while the first is only being observed, and deploys after that observation
+  dev        build <rev> for dev.wowarcana.com from the same checkout and cache and switch its web
+             container; the previous image comes back if the new one does not become healthy
 
 Runs as debian; docker and /opt/gildra go through `sudo -n`. State lives in
 /home/debian/gildra-releases/<label>/ (candidate.json, deploy-plan.json, checks, reports,
@@ -204,31 +207,33 @@ def reuse_candidate(rev, live, key):
     return True
 
 
-def build():
-    rev = git('rev-parse', rev_arg)
-    assert free_gb() >= MIN_FREE_GB, f'{free_gb():.1f} GB free < {MIN_FREE_GB}: wait (catalog import / other builds) or free space'
-    assert not git('status', '--porcelain', '--untracked-files=no'), 'worktree has uncommitted changes: commit first'
-    live, live_rev = live_base(rev)
-    env, key = build_key(rev, live)
-    # A finished image of this label needs no checkout: do not queue behind someone else's build.
-    if reuse_candidate(rev, live, key):
-        save('build-phases.json', {'lock_wait': 0.0, 'reused': True})
-        return
-    BUILD.mkdir(parents=True, exist_ok=True)
-    lock = open(BUILD / 'lock', 'w')
-    waiting = time.monotonic()
-    fcntl.flock(lock, fcntl.LOCK_EX)  # one build at a time: the checkout is shared
-    phases = {'lock_wait': round(time.monotonic() - waiting, 3)}
-    # Production may have moved while this build waited: fail now, not after the build.
-    live, live_rev = live_base(rev)
-    env, key = build_key(rev, live)
-    started = time.monotonic()
-    checkout(rev)
-    phases['checkout'] = round(time.monotonic() - started, 3)
+def build_plan(available_mb, throttled):
+    """Prerender workers, and whether the type check runs beside next build or before it.
+
+    The build step peaks at about 2.1 GB plus 0.4 GB for each worker over two, the type check at
+    about 3.5 GB. The host guard (gildra-build-guard) kills the largest step below 2.3 GB of free
+    memory, so what is left after the peak must stay clear of that."""
+    if throttled or available_mb < 6500:
+        return 2, False
+    if available_mb < 8000:
+        return 4, False
+    return 6, available_mb >= 11000
+
+
+def host_capacity():
+    available = int(re.search(r'MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text())[1]) // 1024
+    try:
+        throttled = time.time() - Path('/run/gildra-pressure/busy').stat().st_mtime < 35
+    except OSError:
+        throttled = False
+    return available, throttled
+
+
+def docker_build(image, rev, env, labels, log_name):
+    """Build SRC as <image>; the caller holds the build lock. Returns seconds and the plan used."""
     dockerfile = (SRC / 'Dockerfile').read_text()
     assert 'FROM node:22.23.2-alpine' in dockerfile, 'Dockerfile base changed: update PINNED'
     (STATE / 'Dockerfile.pinned').write_text(dockerfile.replace('FROM node:22.23.2-alpine', 'FROM ' + PINNED))
-    image = f'gildra-web:{label}-{rev[:12]}'
     # The map tiles come from a prebuilt image keyed by their git tree and stay out of the context.
     extra = []
     if 'FROM scratch AS maps' in dockerfile:
@@ -239,17 +244,56 @@ def build():
         ignore = (SRC / '.dockerignore').read_text() if (SRC / '.dockerignore').exists() else ''
         (STATE / 'Dockerfile.pinned.dockerignore').write_text(ignore.rstrip('\n') + '\napps/web/public/maps\n')
         extra = ['--build-context', 'maps=docker-image://' + tiles]
-    # zstd level 3 instead of gzip for the new layers (≈400 MB a release): seconds instead of ~20 s.
+    available, throttled = host_capacity()
+    workers, parallel = build_plan(available, throttled)
+    plan = {'available_mb': available, 'throttled': throttled, 'workers': workers, 'parallel_typecheck': parallel}
+    print(f'build plan: {plan}', flush=True)
     args = ['build', '--progress=plain', '-f', str(STATE / 'Dockerfile.pinned'), *extra,
-            '--output', f'type=image,name={image},compression=zstd,compression-level=3',
-            '--label', 'org.opencontainers.image.revision=' + rev, '--label', 'net.gildra.patch=' + label,
-            '--build-arg', 'GILDRA_BUILD_CPUS=6']  # host build 2026-11-11: 1598 pages in 20 s with 6 workers, 168 s with 2
+            '--build-arg', f'GILDRA_BUILD_CPUS={workers}']  # 1619 pages: 27 s with 6 workers, 41 s with 2
     for k, v in sorted(env.items()):
         args += ['--build-arg', f'{k}={v}']
+    # zstd level 3 instead of gzip for the new layers (≈400 MB a release): seconds instead of ~20 s.
+    whole = [*args, '--output', f'type=image,name={image},compression=zstd,compression-level=3']
+    for label_ in labels:
+        whole += ['--label', label_]
     started = time.monotonic()
-    with open(STATE / 'build.log', 'w') as log:
-        subprocess.run(['sudo', '-n', 'docker', *args, str(SRC)], check=True, timeout=2400, stdout=log, stderr=subprocess.STDOUT)
-    phases['docker_build'] = round(time.monotonic() - started, 3)
+    with open(STATE / log_name, 'w') as log:
+        # Short of memory: the type check first, on its own; the whole build then finds it cached.
+        for command in ([] if parallel else [[*args, '--output', 'type=cacheonly', '--target', 'typecheck']]) + [whole]:
+            subprocess.run(['sudo', '-n', 'docker', *command, str(SRC)], check=True, timeout=2400, stdout=log, stderr=subprocess.STDOUT)
+            log.flush()
+    return round(time.monotonic() - started, 3), plan
+
+
+def build_lock():
+    BUILD.mkdir(parents=True, exist_ok=True)
+    lock = open(BUILD / 'lock', 'w')
+    waiting = time.monotonic()
+    fcntl.flock(lock, fcntl.LOCK_EX)  # one build at a time: the checkout is shared
+    return lock, round(time.monotonic() - waiting, 3)
+
+
+def build():
+    rev = git('rev-parse', rev_arg)
+    assert free_gb() >= MIN_FREE_GB, f'{free_gb():.1f} GB free < {MIN_FREE_GB}: wait (catalog import / other builds) or free space'
+    assert not git('status', '--porcelain', '--untracked-files=no'), 'worktree has uncommitted changes: commit first'
+    live, live_rev = live_base(rev)
+    env, key = build_key(rev, live)
+    # A finished image of this label needs no checkout: do not queue behind someone else's build.
+    if reuse_candidate(rev, live, key):
+        save('build-phases.json', {'lock_wait': 0.0, 'reused': True})
+        return
+    lock, waited = build_lock()
+    phases = {'lock_wait': waited}
+    # Production may have moved while this build waited: fail now, not after the build.
+    live, live_rev = live_base(rev)
+    env, key = build_key(rev, live)
+    started = time.monotonic()
+    checkout(rev)
+    phases['checkout'] = round(time.monotonic() - started, 3)
+    image = f'gildra-web:{label}-{rev[:12]}'
+    phases['docker_build'], phases['plan'] = docker_build(
+        image, rev, env, ['org.opencontainers.image.revision=' + rev, 'net.gildra.patch=' + label], 'build.log')
     lock.close()
     phases.update(build_report((STATE / 'build.log').read_text(errors='replace')))
     save('build-phases.json', {**phases, 'reused': False})
@@ -393,9 +437,11 @@ def verify():
     assert sum(fatal.values()) == 0, fatal
 
 
-def observe():
+def observe(checked=lambda: None):
+    """checked() is called when the site check is over and only the quiet watching remains."""
     with ThreadPoolExecutor(1) as pool:
         shots = pool.submit(site_check, 'https://wowarcana.com', STATE / 'production-check', GATE[1], '0')
+        shots.add_done_callback(lambda done: done.exception() or checked())
         try:
             start = time.monotonic()
             while time.monotonic() - start < 120:
@@ -409,19 +455,20 @@ def observe():
     save('released.json', {**read('candidate.json'), 'released_at': utc(), 'rollback': read('deploy-plan.json')['backup']})
 
 
-def timed(fn):
+def timed(fn, name=None):
     start = time.monotonic()
     try:
         return fn()
     finally:
         f = STATE / 'timings.json'
-        save('timings.json', {**(read('timings.json') if f.exists() else {}), fn.__name__: round(time.monotonic() - start)})
+        save('timings.json', {**(read('timings.json') if f.exists() else {}), name or fn.__name__: round(time.monotonic() - start)})
 
 
-def queue():
-    """One release at a time, from the build to the end of observation."""
+def queue(name='release.lock'):
+    """One release at a time. release.lock: from the build to the end of the production site check;
+    production.lock: from the deploy to the end of observation."""
     BUILD.mkdir(parents=True, exist_ok=True)
-    path = BUILD / 'release.lock'
+    path = BUILD / name
     lock = open(path, 'a+')
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -436,14 +483,49 @@ def queue():
 
 
 def all_steps():
-    held = timed(queue)  # released when the process ends
+    held = timed(queue)
     timed(build); timed(candidate)
     try:
         timed(check)
     finally:
         remove_candidate()
-    timed(deploy); timed(observe)
+    production = queue('production.lock')  # the previous release may still be observed; both end with the process
+    timed(deploy)
+
+    def observe_and_let_the_next_build():
+        observe(held.close)
+    timed(observe_and_let_the_next_build, 'observe')
+    production.close()
+
+
+DEV = '/opt/wowarcana-dev'
+
+
+def dev():
+    """Build <rev> with the dev arguments and switch only the web container of the dev site."""
+    rev = git('rev-parse', rev_arg)
+    assert free_gb() >= MIN_FREE_GB, f'{free_gb():.1f} GB free < {MIN_FREE_GB}'
+    assert not git('status', '--porcelain', '--untracked-files=no'), 'worktree has uncommitted changes: commit first'
+    lock, waited = build_lock()
+    phases = {'lock_wait': waited}
+    started = time.monotonic()
+    checkout(rev)
+    phases['checkout'] = round(time.monotonic() - started, 3)
+    # Dev has no analytics and no client error reports (see /opt/wowarcana-dev/README.md).
+    env = {'PLAUSIBLE_SCRIPT_URL': '', 'PLAUSIBLE_API_URL': '', 'PLAUSIBLE_SITE_DOMAIN': '', 'NEXT_PUBLIC_SENTRY_DSN': '',
+           'GILDRA_DEV_DUNGEON_PREVIEWS': '1'}
+    image = f'wowarcana-dev-web:{label}-{rev[:12]}'
+    phases['docker_build'], phases['plan'] = docker_build(image, rev, env, ['org.opencontainers.image.revision=' + rev], 'dev-build.log')
+    phases.update(build_report((STATE / 'dev-build.log').read_text(errors='replace')))
+    lock.close()
+    started = time.monotonic()
+    result = subprocess.run(['sudo', '-n', 'bash', str(HERE / 'switch-dev-web.sh'), image, rev, DEV], timeout=600)
+    phases['switch'] = round(time.monotonic() - started, 3)
+    save('dev-phases.json', phases)
+    if result.returncode:
+        sys.exit('dev was not switched')
+    print(json.dumps({'image': image, 'revision': rev, **phases}, indent=1))
 
 
 timed({'build': build, 'candidate': candidate, 'check': check, 'remove_candidate': remove_candidate,
-       'deploy': deploy, 'verify': verify, 'observe': observe, 'all': all_steps}[step])
+       'deploy': deploy, 'verify': verify, 'observe': observe, 'all': all_steps, 'dev': dev}[step])

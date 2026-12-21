@@ -121,7 +121,7 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
     def test_build_reuses_before_the_lock_and_rechecks_live_after_it(self):
         source = (HERE / 'release.py').read_text()
         build = source[source.index('\ndef build():'):source.index('\ndef free_port():')]
-        reuse, lock, checkout = (build.index(x) for x in ['if reuse_candidate(', 'fcntl.flock(lock', 'checkout(rev)'])
+        reuse, lock, checkout = (build.index(x) for x in ['if reuse_candidate(', '= build_lock()', 'checkout(rev)'])
         self.assertLess(reuse, lock)
         self.assertEqual(build.count('live_base(rev)'), 2)
         self.assertLess(lock, build.rindex('live_base(rev)'))
@@ -171,11 +171,104 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
         self.assertIn('waiting for the release in progress: first pid', lines[1])
         self.assertEqual(lines[2:], ['first ends', 'second runs', 'second ends'])
 
-    def test_all_holds_the_queue_from_build_to_observe(self):
-        source = (HERE / 'release.py').read_text()
-        steps = source[source.index('\ndef all_steps():'):source.index("\ntimed({'build'")]
-        self.assertLess(steps.index('held = timed(queue)'), steps.index('timed(build)'))
-        self.assertIn('timed(deploy); timed(observe)', steps)
+    def all_steps(self, calls, **steps):
+        """Run all_steps with recorders in place of the steps; queue() is the real one."""
+        import fcntl
+        namespace = dict(BUILD=self.root, label='test', os=os, fcntl=fcntl, utc=lambda: 'now', print=lambda *a, **k: None)
+        for name in ['build', 'candidate', 'check', 'remove_candidate', 'deploy']:
+            namespace[name] = steps.get(name, lambda name=name: calls.append(name))
+        namespace['observe'] = steps['observe']
+        namespace['timed'] = lambda fn, name=None: fn()
+        return self.functions('queue', 'all_steps', **namespace)['all_steps']
+
+    def free(self, name):
+        import fcntl
+        with open(self.root / name, 'a+') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return True
+            except BlockingIOError:
+                return False
+
+    def test_next_build_may_start_after_the_production_check_but_deploys_wait(self):
+        calls, seen = [], []
+
+        def observe(checked):
+            seen.append((self.free('release.lock'), self.free('production.lock')))
+            checked()
+            seen.append((self.free('release.lock'), self.free('production.lock')))
+        self.all_steps(calls, observe=observe)()
+        self.assertEqual(calls, ['build', 'candidate', 'check', 'remove_candidate', 'deploy'])
+        self.assertEqual(seen, [(False, False), (True, False)])
+        self.assertTrue(self.free('production.lock'))
+
+    def test_failed_check_removes_the_candidate_and_never_deploys(self):
+        calls = []
+
+        def check():
+            raise SystemExit('site check failed')
+        with self.assertRaises(SystemExit):
+            self.all_steps(calls, check=check, observe=lambda checked: calls.append('observe'))()
+        self.assertEqual(calls, ['build', 'candidate', 'remove_candidate'])
+
+    def test_observe_lets_the_next_build_only_after_a_clean_site_check(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from unittest.mock import MagicMock
+        for problem in [None, SystemExit('problems')]:
+            clock, calls = iter(range(0, 1000, 30)), []
+
+            def site_check(*args):
+                if problem:
+                    raise problem
+            run = self.functions('observe', ThreadPoolExecutor=ThreadPoolExecutor, site_check=site_check, STATE=self.root,
+                                 GATE=('one', 'other'), time=MagicMock(monotonic=lambda: next(clock)), verify=lambda: calls.append('verify'),
+                                 unlock=lambda: calls.append('unlock'), save=lambda *a: calls.append('saved'), utc=lambda: 'now',
+                                 read=lambda _: {'backup': 'b'}, print=lambda *a: None)['observe']
+            if problem:
+                with self.assertRaises(SystemExit):
+                    run(lambda: calls.append('next'))
+                self.assertNotIn('next', calls)
+                self.assertNotIn('saved', calls)
+            else:
+                run(lambda: calls.append('next'))
+                self.assertIn('next', calls)
+                self.assertEqual(calls[-1], 'saved')
+            self.assertIn('unlock', calls)
+            self.assertGreaterEqual(calls.count('verify'), 4)
+
+    def test_build_plan_follows_free_memory(self):
+        plan = self.functions('build_plan')['build_plan']
+        self.assertEqual(plan(13000, False), (6, True))
+        self.assertEqual(plan(9000, False), (6, False))
+        self.assertEqual(plan(7000, False), (4, False))
+        self.assertEqual(plan(5000, False), (2, False))
+        self.assertEqual(plan(20000, True), (2, False))
+
+    def dev_switch(self, fail_on=''):
+        dev = self.root / 'dev'
+        dev.mkdir(exist_ok=True)
+        (dev / '.env').write_text('DEV_WEB_IMAGE=old:1\nARTICLE_OWNER_HASH=x\n')
+        (self.root / 'docker').write_text('''#!/bin/bash
+case "$*" in
+  "image inspect"*) echo rev1;;
+  "compose up"*) image=$(sed -n 's/^DEV_WEB_IMAGE=//p' .env); echo "$image" >> "$CALLS"; [ "$image" != "$FAIL_ON" ];;
+esac''')
+        (self.root / 'curl').write_text('#!/bin/bash\n')
+        for name in ['docker', 'curl']:
+            (self.root / name).chmod(0o755)
+        calls = self.root / 'dev-calls'
+        calls.write_text('')
+        result = subprocess.run(['bash', str(HERE / 'switch-dev-web.sh'), 'new:1', 'rev1', str(dev)], capture_output=True, text=True, timeout=20,
+                                env={**os.environ, 'PATH': str(self.root) + ':' + os.environ['PATH'], 'CALLS': str(calls), 'FAIL_ON': fail_on})
+        return result, calls.read_text().split(), (dev / '.env').read_text()
+
+    def test_dev_switch_restores_the_previous_image_on_failure(self):
+        result, calls, env = self.dev_switch()
+        self.assertEqual((result.returncode, calls), (0, ['new:1']), result.stderr)
+        self.assertEqual(env, 'DEV_WEB_IMAGE=new:1\nARTICLE_OWNER_HASH=x\n')
+        result, calls, env = self.dev_switch(fail_on='new:1')
+        self.assertEqual((result.returncode, calls), (1, ['new:1', 'old:1']))
+        self.assertEqual(env, 'DEV_WEB_IMAGE=old:1\nARTICLE_OWNER_HASH=x\n')
 
     def switch(self, **env):
         """Run switch_web from deploy-web.sh with docker, nsenter, curl and sleep replaced by recorders."""
