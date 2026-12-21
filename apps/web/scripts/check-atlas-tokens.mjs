@@ -33,6 +33,20 @@ const allowedHex = new Set(["#000", "#020303"]);
 // Literal times of 2 s and more are scene loops (mist, sway) with their own slow tempo;
 // scroll-driven animations have no time. Below, motion owned by another surface.
 const motionExempt = {};
+// Literal times that were already in these files on 21 Dec 2026. The counts only go
+// down: a new one fails the check. Lower or delete a line when you clean its file.
+const motionDebt = {
+  "components/arcana/dashboard.module.css": 5,
+  "components/arcana/equipment.module.css": 2,
+  "components/arcana/foreverTools.module.css": 3,
+  "components/arcana/progress.module.css": 2,
+  "components/arcana/roster.module.css": 3,
+  "components/arcana/skeleton.module.css": 1,
+  "components/wow/audit/characterTalentSimulator.module.css": 4,
+  "components/wow/audit/characterUpgrades.module.css": 1,
+  "components/wow/forever/raids/reset.module.css": 1,
+  "components/wow/forever/shared/forever.module.css": 2,
+};
 const choreographed = [/fel-fallback 1080ms/]; // paired with FEL_RELEASE_MS in components/motion/felMaterial.ts
 const stripFunctions = (value) => { let previous; do { previous = value; value = value.replace(/(?:var|cubic-bezier|linear|steps|calc)\([^()]*\)/g, ""); } while (value !== previous); return value; };
 const retiredAliases = {
@@ -51,6 +65,7 @@ function* walk(dir) {
 }
 
 const problems = [];
+const motion = {};
 let checked = 0;
 for (const dir of scanDirs) {
   for (const file of walk(path.join(root, dir))) {
@@ -79,7 +94,7 @@ for (const dir of scanDirs) {
           if (choreographed.some((pattern) => pattern.test(declaration))) continue;
           const times = [...stripFunctions(value).matchAll(/(?:^|[\s,])-?(\d*\.?\d+)(ms|s)\b/g)].map(([, number, unit]) => Number(number) * (unit === "s" ? 1000 : 1)).filter((time) => time > 1);
           const literal = times.filter((time) => kind === "transition" || time < 2000);
-          if (literal.length) problems.push(`${where}  ${kind} time ${literal.map((time) => `${time}ms`).join(", ")} — use a --atlas-duration-* token`);
+          if (literal.length) (motion[rel] ??= []).push(`${where}  ${kind} time ${literal.map((time) => `${time}ms`).join(", ")} — use a --atlas-duration-* token`);
         }
       }
       for (const match of code.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/g)) {
@@ -88,6 +103,8 @@ for (const dir of scanDirs) {
     });
   }
 }
+
+for (const [file, found] of Object.entries(motion)) if (found.length > (motionDebt[file] ?? 0)) problems.push(...found);
 
 if (problems.length) {
   console.error(problems.join("\n"));

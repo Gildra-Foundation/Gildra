@@ -23,6 +23,8 @@ import { evaluateAuctionEnhancementStage, auctionEnhancementScenarioFinalists } 
 import { auctionEnhancementCatalogInfo } from '../../../lib/wow/auctionEnhancementCatalog.ts';
 import { customizedAuctionGearOptions, ownedAuctionGearChanges, applyOwnedAuctionGearChanges } from '../../../lib/wow/auctionGearEnhancedConfiguration.ts';
 import { auctionMissiveComparison } from '../../../lib/wow/gearItemModifiers.ts';
+import { conflictsWithRetailBuild } from '../../../lib/wow/gear/retailTalents.ts';
+import { withAuctionGearDisplay } from '../../../lib/wow/auctionGearResult.ts';
 import { cappedJewelryLevel } from "../../../lib/wow/auctionRingRatings.ts";
 import { assertFreshMarket } from '../../../lib/wow/auctionMarket.ts';
 import { harness, strip, record, offer, character } from '../completion/priority-feedback-harness.mjs';
@@ -59,7 +61,7 @@ export async function exactPipeline({ ref, items=3, onPublication, onWrite, onEn
     writeAuctionState:(...args)=>{const name=args[0]==='search'?'searchWrites':'jobWrites', start=performance.now();counts[name]++;
       try{onWrite?.({kind:args[0],data:args[3],counts});return persistence.writeAuctionState(...args);}finally{times[name]+=performance.now()-start;}},
     writeAuctionStateAsync:(...args)=>measure(args[0]==='search'?'searchWrites':'jobWrites',()=>{onWrite?.({kind:args[0],data:args[3],counts});return persistence.writeAuctionStateAsync(...args);})};
-  const jobs=evaluate(sources.auctionGearJobs,{...globals,...disk,...policy,...scenarios,...slots,...diagnostics});
+  const jobs=evaluate(sources.auctionGearJobs,{...globals,withAuctionGearDisplay,...disk,...policy,...scenarios,...slots,...diagnostics});
   const fixture=await harness({entities:Array.from({length:items},(_,i)=>record(90000+i)),
     offers:Array.from({length:items},(_,i)=>({...offer(1,i+1),itemId:90000+i}))});
   fixture.state.workerEngine='SimulationCraft 18428cd synthetic-exact-pipeline';
@@ -78,7 +80,7 @@ export async function exactPipeline({ ref, items=3, onPublication, onWrite, onEn
     evaluateAuctionEnhancementStage:input=>measure('stage',()=>evaluateAuctionEnhancementStage({...input,quote})),
     auctionEnhancementCatalogInfo,exactCommodityPrices:quote,assertFreshMarket,auctionGearSlots:slots.auctionGearSlots});
   const requests=[], publications=[];
-  runner=evaluate(sources.auctionGearRunner,{...runnerBindings,...globals,...store,...discovery,...exact,prepareGearLoadout,
+  runner=evaluate(sources.auctionGearRunner,{...runnerBindings,...globals,...store,...discovery,...exact,conflictsWithRetailBuild,prepareGearLoadout,
     auctionSelectionEffectKey,auctionEnhancementScenarioFinalists,customizedAuctionGearOptions,ownedAuctionGearChanges,applyOwnedAuctionGearChanges,
     advanceAuctionGearExhaustiveEnhancements:input=>exact.advanceAuctionGearExhaustiveEnhancements(onEnhancementSlice ? {
       ...input, onUpdate:async result=>{

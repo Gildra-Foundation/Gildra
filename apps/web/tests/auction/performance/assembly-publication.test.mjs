@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
+import { singleEnhancementProposals } from '../../../lib/wow/auctionGearPlanner.ts';
 import { createAuctionGearDiagnostics, logAuctionGearDiagnostics } from '../../../lib/wow/auctionGearDiagnostics.ts';
 
 async function harness(evaluate, previewEvaluator, overrides = {}) {
@@ -16,7 +17,7 @@ async function harness(evaluate, previewEvaluator, overrides = {}) {
     allowedKey: 'same', context: { options: [{}], input: {}, currentBySlot: new Map() } };
   let now = 0, flushes = 0;
   const run = vm.runInNewContext(stripTypeScriptTypes(body).replace('export ', '') + ';assembleAuctionGearSearch', {
-    MARKET_MAX_AGE_MS: 7200000, evaluateAuctionEnhancementStage: previewEvaluator, Date: { now: () => now, parse: Date.parse }, logAuctionGearDiagnostics, metricsFor: () => createAuctionGearDiagnostics(),
+    MARKET_MAX_AGE_MS: 7200000, process, singleEnhancementProposals, evaluateAuctionEnhancementStage: previewEvaluator, Date: { now: () => now, parse: Date.parse }, logAuctionGearDiagnostics, metricsFor: () => createAuctionGearDiagnostics(),
     selectedAuctionGearAssemblyOptions: current => current.context.options,
     publicAuctionResult: (_context, result) => result,
     discoverAuctionOptions: async () => {}, auctionFactsKey: () => 'same',
