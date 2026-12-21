@@ -1,5 +1,8 @@
 # Characters-style site
 
+> **Look superseded on 21 December 2026** by [docs/design/reference/README.md](../design/reference/README.md): flat surfaces, no runes, glass,
+> seals, ice or embers. What stays valid here is how navigation, themes and routing work.
+
 Owner direction: 22 October 2026. This supersedes the earlier requirement to use the book as the homepage/navigation.
 
 ## Public site

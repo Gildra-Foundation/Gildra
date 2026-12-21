@@ -7,7 +7,7 @@
 //   --widths 1440:en,390:ru   viewport and language of each run (ru adds the /ru prefix)
 //   --out <dir>               also write density.json and a JPG of the top of every page
 //   --pool 3                  pages open at once
-//   --max-band 112  --max-half 0.35  --max-answer 420  --max-answer-phone 560
+//   --max-band 96  --max-half 0.35  --max-answer 420  --max-answer-phone 560
 //
 // Exit code: 0 every page is within the limits, 1 a page is over a limit or did not load, 2 wrong call.
 //
@@ -21,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const options = { widths: "1440:en,390:ru", out: "", pool: "3", "max-band": "112", "max-half": "0.35", "max-answer": "420", "max-answer-phone": "560" };
+const options = { widths: "1440:en,390:ru", out: "", pool: "3", "max-band": "96", "max-half": "0.35", "max-answer": "420", "max-answer-phone": "560" };
 const positional = [];
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
@@ -116,10 +116,10 @@ function measure() {
 
 function problems(row) {
   if (row.error) return [row.error];
+  if (row.status >= 400) return [`HTTP ${row.status}`];
   const phone = row.width < PHONE;
   const answerLimit = phone ? limits.answerPhone : limits.answer;
   return [
-    row.status >= 400 && `HTTP ${row.status}`,
     row.over > 0 && `horizontal overflow ${row.over} px`,
     row.band.px > limits.band && `empty strip ${row.band.px} px at y=${row.band.at}`,
     !phone && row.width >= 1000 && row.half > limits.half && `right half empty in ${Math.round(row.half * 100)} % of the rows`,

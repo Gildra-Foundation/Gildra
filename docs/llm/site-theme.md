@@ -1,5 +1,8 @@
 # Site theme and page transitions
 
+> **Look superseded on 21 December 2026** by [docs/design/reference/README.md](../design/reference/README.md): flat surfaces, no runes, glass,
+> seals, ice or embers. What stays valid here is how navigation, themes and routing work.
+
 Owner direction, 17 October 2026: the character selected on the homepage sets the
 site theme, including page transitions. This replaces the earlier requirement
 for a fixed amber accent on all inner pages. Page structure, data colours,
