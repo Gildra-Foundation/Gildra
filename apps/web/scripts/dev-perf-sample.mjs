@@ -35,6 +35,9 @@ try {
           throw Error(route + ": unexpected response " + response.status() + " at " + page.url());
         }
         await page.waitForTimeout(1500);
+        // On a slow visit the fixed window ended before the page's own requests did,
+        // and the same code measured 188 KiB of JavaScript less.
+        await page.waitForLoadState("networkidle", { timeout: 15000 });
         const row = await page.evaluate(() => {
           const totals = { js: 0, css: 0, img: 0, lcp: Math.round(window.lcp) };
           for (const entry of performance.getEntriesByType("resource")) {
