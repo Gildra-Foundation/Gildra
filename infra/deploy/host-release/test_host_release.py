@@ -221,7 +221,7 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
                 if problem:
                     raise problem
             run = self.functions('observe', ThreadPoolExecutor=ThreadPoolExecutor, site_check=site_check, STATE=self.root,
-                                 GATE=('one', 'other'), time=MagicMock(monotonic=lambda: next(clock)), verify=lambda: calls.append('verify'),
+                                 GATE=('one', 'other'), claim=lambda: calls.append('claim'), time=MagicMock(monotonic=lambda: next(clock)), verify=lambda: calls.append('verify'),
                                  unlock=lambda: calls.append('unlock'), save=lambda *a: calls.append('saved'), utc=lambda: 'now',
                                  read=lambda _: {'backup': 'b'}, print=lambda *a: None)['observe']
             if problem:
@@ -235,6 +235,15 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
                 self.assertEqual(calls[-1], 'saved')
             self.assertIn('unlock', calls)
             self.assertGreaterEqual(calls.count('verify'), 4)
+
+    def test_identity_ignores_mount_order_but_not_mounts(self):
+        import hashlib
+        identity = self.functions('identity', json=json, sha=lambda b: hashlib.sha256(b).hexdigest())['identity']
+        a, b = ({'Type': 'bind', 'Source': s, 'RW': True} for s in ['/var/a', '/var/b'])
+        row = lambda *mounts: {'HostConfig': {}, 'Config': {'Env': ['A=1']}, 'NetworkSettings': {'Networks': {}}, 'Mounts': list(mounts)}
+        self.assertEqual(identity(row(a, b)), identity(row(b, a)))
+        self.assertNotEqual(identity(row(a, b)), identity(row(a)))
+        self.assertNotEqual(identity(row(a, b)), identity(row(a, {**b, 'RW': False})))
 
     def test_build_plan_follows_free_memory(self):
         plan = self.functions('build_plan')['build_plan']
