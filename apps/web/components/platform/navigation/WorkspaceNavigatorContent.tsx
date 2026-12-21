@@ -246,7 +246,9 @@ const RealmNav = memo(function RealmNav({ path, lang, picks, rows, sheetState, o
   // first opening only shows a menu (rendering one at the press was a 60–130 ms task on a slow CPU).
   const realmIds = realms.map(realm => realm.id).join(" ");
   useEffect(() => {
-    if (!window.requestIdleCallback) return;
+    // On touch layouts only the active section is visible when the sheet opens.
+    // Leave the other menus as server links until a tap, focus or hover requests them.
+    if (!window.requestIdleCallback || !wide()) return;
     return warmWhenIdle(realmIds.split(" ").map(realm => () => warm(realm)), 6000);
   }, [realmIds]);
 
@@ -293,9 +295,10 @@ const RealmNav = memo(function RealmNav({ path, lang, picks, rows, sheetState, o
   useLayoutEffect(() => {
     const before = swapFrom.current;
     swapFrom.current = 0;
-    const panel = openRealm ? document.getElementById(`${id}-${openRealm}`) : null;
+    if (!before || !openRealm) return;
+    const panel = document.getElementById(`${id}-${openRealm}`);
     const after = panel?.offsetHeight;
-    if (!before || !after || Math.abs(before - after) < 2 || typeof panel.animate !== "function") return;
+    if (!after || Math.abs(before - after) < 2 || typeof panel.animate !== "function") return;
     panel.animate([{ scale: `1 ${before / after}` }, { scale: "1 1" }], { duration: 150, easing: "cubic-bezier(.25, .46, .45, .94)", pseudoElement: "::before" });
   }, [openRealm, id]);
 
