@@ -184,6 +184,12 @@ boundary.
 
 ## License
 
-Original source code and documentation are available under the [MIT License](LICENSE).
-Third-party names, trademarks, data, and visual assets are excluded from that
-license unless their own license explicitly says otherwise.
+Gildra as a whole and new original contributions are licensed under the
+[GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only).
+If you modify the program and users interact with it remotely over a network,
+prominently offer them free access to the Corresponding Source of your version
+(section 13). For distribution of copies, see sections 4–6.
+
+Earlier MIT grants remain in effect for the material they cover. See [NOTICE](NOTICE)
+for the preserved MIT terms and the exclusions for third-party software, game
+data, artwork and trademarks.
