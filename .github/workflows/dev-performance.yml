@@ -1,7 +1,7 @@
 name: Dev performance
 on:
   push:
-    branches: [dev, perf/release-speed-20261221]
+    branches: [dev]
 
 permissions:
   contents: read

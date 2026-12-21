@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: process.env.NODE_ENV !== "development" || process.env.NEXT_REACT_STRICT_MODE === "1",
   // Keep the public character-page preview free of Next's floating dev badge.
   devIndicators: false,
+  // The repository has its own agent notes: next dev must not write AGENTS.md and CLAUDE.md here.
+  agentRules: false,
   // Keep recent routes warm while browsing the large app. With a five-page
   // buffer and a one-minute expiry, returning to a page after several route
   // changes forces a full dev recompilation and makes navigation feel stuck.
