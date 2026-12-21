@@ -31,3 +31,7 @@ Earlier direction (22 October 2026, now refined by the fixed reference above): e
 Valyro first: before writing a UI component, look it up in Valyro (the project `valyro` MCP server, or `npm run valyro -- search <query>`) and install it with `npm run valyro:add -- <name>`, never by hand or with bare `npx valyro-cli`. Keep vendor sources unchanged except recorded adaptations and run `npm run valyro:check`. Updating snapshots, adaptations and Pro login: `docs/llm/valyro-cli.md`.
 
 Find the route, component, stylesheet and data source before editing. Preserve EN/RU behaviour and real data contracts. Never invent account characters or present fixtures as live statistics. For UI changes verify desktop/mobile, EN/RU, loading/empty/error states, focus, reduced motion, and screenshots after fonts and animations finish.
+
+## Gildra Engine
+
+For Gear Picker combat, rotations, calibration or hybrid scoring, start with [the permanent plan](docs/gildra-engine/README.md). Check the next task and rejected experiments before coding. Keep task status, measurements, decisions and the next reproducible step current in Russian.
