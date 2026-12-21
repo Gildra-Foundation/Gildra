@@ -141,8 +141,8 @@ describe("kit documentation", () => {
     const readme = await readFile(new URL("../../../../packages/atlas-ui/README.md", import.meta.url), "utf8");
     const components = [...index.matchAll(/export \{([^}]+)\}/g)]
       .flatMap((match) => match[1].split(","))
-      .map((name) => name.trim().replace(/^type\s+/, ""))
-      .filter((name) => /^Atlas[A-Z]/.test(name) && !/^Atlas(Stat|Anchor|CardImage|CardMeta|MetaItem|Crumb|Column|Tab|PathStep|BadgeTone|Locale|ChartDatum|FrameShellProps|Glow)$/.test(name));
+      .map((name) => name.trim())
+      .filter((name) => /^Atlas[A-Z]/.test(name)); // "type …" exports are not components
     const missing = components.filter((name) => !readme.includes(`\`${name}\``));
     assert.deepEqual(missing, [], `README lacks ${missing.join(", ")}`);
   });

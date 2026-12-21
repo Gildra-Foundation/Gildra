@@ -14,7 +14,6 @@
     "./atlasRoot": "./src/atlasRoot.ts",
     "./clipboard": "./src/clipboard.ts",
     "./format": "./src/format.ts",
-    "./morph": "./src/morph.ts",
     "./motionPreference": "./src/motionPreference.ts",
     "./motionTokens": "./src/motionTokens.ts",
     "./placeholders": "./src/placeholders.ts",

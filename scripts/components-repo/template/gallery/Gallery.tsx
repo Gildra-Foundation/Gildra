@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import {
   AtlasAnchorNav, AtlasBadge, AtlasBreadcrumbs, AtlasButton, AtlasCard, AtlasChart, AtlasCheckbox, AtlasDialog, AtlasDisclosure, AtlasEmblem,
   AtlasEmpty, AtlasError, AtlasField, AtlasFillGrid, AtlasFrameShell, AtlasGrid, AtlasHero, AtlasInput, AtlasLinkButton, AtlasMetaList,
-  AtlasMoney, AtlasNotice, AtlasPagination, AtlasPanel, AtlasPath, AtlasRange, AtlasRelatedLinks, AtlasSection, AtlasSegmented, AtlasSelect,
+  AtlasMoney, AtlasNotice, AtlasPagination, AtlasPanel, AtlasRange, AtlasRelatedLinks, AtlasSection, AtlasSegmented, AtlasSelect,
   AtlasShareButton, AtlasSkeleton, AtlasSplit, AtlasStats, AtlasSwap, AtlasSwitch, AtlasTable, AtlasTabs, AtlasTile, AtlasTimeline,
   AtlasTooltip, AtlasWorkbench, notify,
 } from "../src";
@@ -127,7 +127,7 @@ const colours = ["bg", "surface", "surface-raised", "surface-selected", "text-st
 
 export function Gallery() {
   return (
-    <AtlasFrameShell lang="en" still foot={false}>
+    <AtlasFrameShell lang="en">
       <AtlasHero title="Components" lede="Every part of the kit with example data."
         breadcrumbs={[{ label: "Gildra", href: "https://github.com/Gildra-Foundation" }, { label: "Components" }]} />
       <AtlasAnchorNav label="Sections" items={[["tool", "Tool"], ["layout", "Layout"], ["content", "Content"], ["controls", "Controls"], ["states", "States"], ["icons", "Icons"], ["colours", "Colours"]].map(([id, label]) => ({ href: `#${id}`, label }))} />
@@ -160,11 +160,11 @@ export function Gallery() {
             <Demo name="AtlasMetaList"><AtlasMetaList columns={2} items={[{ label: "Zone", value: "Silver coast" }, { label: "Timer", value: "32:00" }, { label: "Group", value: "5 players" }, { label: "Reward", value: "Item level 272" }]} /></Demo>
             <Demo name="AtlasStats, AtlasBreadcrumbs, AtlasEmblem">
               <AtlasBreadcrumbs label="Example trail" structuredData={false} items={[{ label: "Raids", href: "#content" }, { label: "Red tower" }]} />
-              <div className="row"><AtlasEmblem shape="square" size="md"><gameIcons.TankIcon size={24} /></AtlasEmblem><AtlasStats label="Totals" items={[{ value: 8, label: "routes" }, { value: "31:40", label: "average time" }]} /></div>
+              <div className="row"><AtlasEmblem size="md"><gameIcons.TankIcon size={24} /></AtlasEmblem><AtlasStats label="Totals" items={[{ value: 8, label: "routes" }, { value: "31:40", label: "average time" }]} /></div>
             </Demo>
           </AtlasSplit>
           <AtlasSplit>
-            <Demo name="AtlasPath"><AtlasPath label="Bosses" steps={[{ href: "#gatekeeper", title: "Gatekeeper", image: { src: picture(20) }, description: "Stop the second cast." }, { href: "#warden", title: "Warden", image: { src: picture(150) }, description: "Spread before the wave." }]} /></Demo>
+            <Demo name="AtlasTile, ordered steps"><AtlasFillGrid min={240} label="Bosses"><AtlasTile href="#content" index={1} title="Gatekeeper" text="Stop the second cast" /><AtlasTile href="#content" index={2} title="Warden" text="Spread before the wave" /><AtlasTile href="#content" index={3} title="Archivist" text="Save the big cooldowns" /></AtlasFillGrid></Demo>
             <div className="stack">
               <Demo name="AtlasTimeline"><AtlasTimeline entries={[{ id: "may", title: "12 May", children: "Shield Slam deals 5% more damage." }, { id: "april", title: "28 April", children: "The Warden has less health." }]} /></Demo>
               <Demo name="AtlasTile"><AtlasGrid min={220}><AtlasTile href="#icons" icon={<sectionIcons.RaidsIcon size={20} />} title="Raids" text="Bosses and loot" /><AtlasTile href="#icons" icon={<sectionIcons.AuctionIcon size={20} />} title="Auction" text="Prices by realm" /></AtlasGrid></Demo>

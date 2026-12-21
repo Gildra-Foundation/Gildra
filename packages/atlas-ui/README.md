@@ -39,7 +39,7 @@ Design rules and numbers: [docs/design/reference/README.md](../../docs/design/re
 | Filters or a form that change a result | `AtlasWorkbench`: controls in `rail`, the answer in `children` | a full-width form above the result |
 | 2–4 views of the same thing | `AtlasTabs`, or `AtlasSegmented` when it is a filter | separate pages, a dropdown |
 | Dated entries | `AtlasTimeline` | a card for each date |
-| Ordered steps with pictures | `AtlasPath` | numbered cards |
+| Ordered steps (the bosses of a raid) | `AtlasFillGrid` of `AtlasTile` with `index` | drawn paths, numbered cards |
 | Facts about one thing (zone, timer, reward) | `AtlasMetaList` | a row of tiles |
 | Two to four headline numbers a player compares | `stats` of `AtlasHero` | a counter section |
 | Long secondary detail | `AtlasDisclosure` | deleting it, or showing it open |
@@ -122,7 +122,7 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 
 | Component | Use for | Key props |
 | --- | --- | --- |
-| `AtlasFrameShell` (`AtlasFrame` in the app) | Page wrapper: one content column of 1320 px, an optional still picture behind the heading, the footer | `art`, `artPosition`, `artShade`, `tint`, `still`, `lang`, `footer` |
+| `AtlasFrameShell` (`AtlasFrame` in the app) | Page wrapper: one content column of 1320 px, an optional still picture behind the heading, the footer | `art`, `artPosition`, `as`, `lang`, `footer` |
 | `AtlasFrameFooter` | The footer alone, for a page outside the frame | `locale`, `legal`, `links`, `brand` |
 | `AtlasHero` | Breadcrumbs, the page's `h1`, one line, actions, up to four numbers. `emblem` only for a real picture (a spec icon). `align="center"` only for short service pages (404, sign-in) | `title`, `breadcrumbs`, `lede`, `emblem`, `stats`, `actions`, `aside` |
 | `AtlasBreadcrumbs` | The trail (built into the hero), with its JSON-LD | `items` |
@@ -146,8 +146,7 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 | --- | --- | --- |
 | `AtlasTable` | The data table: sticky header, row headers, numbers to the right. `layout="cards"` turns rows into labelled blocks on a phone (short tables) | `columns`, `rows`, `rowKey`, `label`, `layout`, `maxWidth` |
 | `AtlasCard` | A link with a picture: raid, dungeon, boss. `layout="feature"` for one wide entry | `href`, `title`, `image`, `eyebrow`, `description`, `meta`, `accent` |
-| `AtlasTile` | A link with an icon, no picture | `href`, `icon`, `title`, `text`, `index` |
-| `AtlasPath` | Ordered steps with pictures: the bosses of a raid | `steps`, `label` |
+| `AtlasTile` | A link with an icon, no picture. `index` gives an ordered step its number | `href`, `icon`, `title`, `text`, `index` |
 | `AtlasTimeline` | Dated entries: the date in a narrow column, the text beside it | `entries: {id, title, children}[]` |
 | `AtlasMetaList` | Facts as label and value | `items`, `columns` |
 | `AtlasStats` | Two to four numbers in a row (built into the hero) | `items`, `label` |
@@ -155,7 +154,7 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 | `AtlasChart` | Bars in plain HTML; rows can link | `data`, `label`, `max`, `unit` |
 | `AtlasBadge` | A one- or two-word label | `tone`, `icon` |
 | `AtlasDisclosure` | Folded detail that stays in the HTML | `summary`, `open` |
-| `AtlasEmblem` | A holder for an identity picture | `shape`, `size` |
+| `AtlasEmblem` | A holder for an identity picture | `size` |
 
 ### Controls
 
@@ -179,7 +178,7 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 | --- | --- |
 | `AtlasEmpty`, `AtlasError`, `AtlasSkeleton` | Nothing found, a failure with an action, loading in the shape of the coming content |
 | `AtlasNotice` | One line the player must know before acting |
-| `AtlasSwap`, `playSwap`, `useSwapMotion` | Content replaced in place (a filtered list) with a short fade |
+| `AtlasSwap`, `playSwap` | Content replaced in place (a filtered list) with a short fade |
 | `AtlasMotionToggle`, `lessMotion`, `subscribeSiteMotion` | The reader's "less motion" setting |
 | `AtlasValyroScope`, `atlasRootAttributes`, `atlasBridgeClassName` | Theme scope: once around the app; attributes and class on `<html>` |
 | `formatAtlasDate`, `formatSeason`, `pluralRu` | Dates, season names, Russian plurals |
@@ -214,10 +213,9 @@ Headings use `--atlas-font-display`, everything else `--atlas-font-ui`. Prose is
 ## In this repository
 
 - Game pictures (specs, classes, spells, items) come only from `apps/web/lib/games/wow/assets.ts`; ESLint rejects hard-coded paths.
-- `AtlasTierBoard`, `AtlasArticleCard` and `AtlasArticleParts` wrap ValyroUI Pro parts. Their licence forbids publishing the
+- `AtlasTierBoard` and `AtlasArticleCard` wrap ValyroUI Pro parts. Their licence forbids publishing the
   source, so the export leaves them out. Load `AtlasTierBoard` lazily.
 - Third-party components are added with `npm run valyro:add -- <name>` ([docs/llm/valyro-cli.md](../../docs/llm/valyro-cli.md)).
-- `AtlasArrival`, `AtlasCountUp`, `AtlasArtGlow` and the `morph` props come from the animated atlas. Do not use them in new pages.
 - Change the look of everything in the token block of `atlas-theme.css`, one component in its `*.module.css`, one page in its
   own module (layout only).
 - Checks: `npm run atlas:check`, `npm run design:density -- <base-url> <path…>`.

@@ -3,10 +3,10 @@
 #
 #   scripts/components-repo/sync.sh             at the end of a release
 #   scripts/components-repo/sync.sh --dry-run   show what would change; no commit, no push
-#   scripts/components-repo/sync.sh --check     also run typecheck and the gallery build before the push
+#   scripts/components-repo/sync.sh --no-check  skip the typecheck and the gallery build that run before the push
 #
 # Does nothing when the kit has not changed. Stops when the kit has uncommitted changes, when the export guard finds something
-# that must not be published, or when the push is refused. Needs `gh` with write access to the repository.
+# that must not be published, when typecheck or gallery build fails, or when the push is refused. Needs `gh` with write access to the repository.
 # COMPONENTS_REMOTE replaces the address (a local bare repository in tests), COMPONENTS_CLONE the clone's folder.
 set -euo pipefail
 
@@ -15,11 +15,11 @@ repo="$(git -C "$here" rev-parse --show-toplevel)"
 remote="${COMPONENTS_REMOTE:-https://github.com/Gildra-Foundation/components.git}"
 clone="${COMPONENTS_CLONE:-${XDG_CACHE_HOME:-$HOME/.cache}/gildra-components-repo}"
 branch=main
-dry=0 check=0
+dry=0 check=1
 for argument in "$@"; do
   case "$argument" in
     --dry-run) dry=1 ;;
-    --check) check=1 ;;
+    --no-check) check=0 ;;
     *) echo "unknown option $argument" >&2; exit 2 ;;
   esac
 done

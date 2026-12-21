@@ -6,7 +6,7 @@
 | --- | --- |
 | `npm run components:export -- --out <dir>` | Writes the standalone package: sources, icons, `src/tokens.css`, README, gallery, CI |
 | `scripts/components-repo/sync.sh --dry-run` | Shows what the next sync would change |
-| `scripts/components-repo/sync.sh` | Export, commit `Sync from Gildra <sha>`, push. Run at the end of a release; does nothing without changes |
+| `scripts/components-repo/sync.sh` | Export, typecheck, gallery build, commit `Sync from Gildra <sha>`, push. Run at the end of a release; does nothing without changes |
 | `node scripts/components-repo/refresh-valyro-licences.mjs` | After `valyro:add` / `valyro:update`: renews the list of files that may be published |
 
 **What stays out.** Every ValyroUI Pro file and every component that needs one. `valyro-free-files.json` is an allow list taken
