@@ -32,6 +32,11 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           # The release mode compares this commit with the one running in production.
           fetch-depth: 0
+          # All commits, but only the files this job reads or uploads.
+          filter: blob:none
+          sparse-checkout: |
+            infra
+            scripts
       - name: Reject a superseded release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,7 +96,7 @@ jobs:
           mode=full
           deployed="$(ssh "$OVH_USER@$OVH_HOST" "sudo sed -n 's/^SOURCE_REVISION=//p' /opt/gildra/current-release.env" | head -n 1 | tr -d '\r')" || deployed=""
           if printf '%s\n' "$deployed" | grep -Eq '^[0-9a-f]{40}$' && git cat-file -e "${deployed}^{commit}" 2>/dev/null; then
-            outside="$(git diff --name-only "$deployed" "$HEAD_SHA" | grep -Ev "$web_only" | sed '/^$/d' || true)"
+            outside="$(git diff --no-renames --name-only "$deployed" "$HEAD_SHA" | grep -Ev "$web_only" | sed '/^$/d' || true)"
             if [ -z "$outside" ]; then
               mode=web
             else
