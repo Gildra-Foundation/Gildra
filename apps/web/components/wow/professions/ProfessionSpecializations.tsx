@@ -1,14 +1,16 @@
+import { ChevronRight } from "lucide-react";
 import type { ProfessionData, SpecializationNode } from "@/lib/wow/professions/types";
 import { professionsCopy } from "./professionsCopy";
 import styles from "./professions.module.css";
 
 type Lang = "en" | "ru";
 
-function Node({ node, lang, recipeName, open }: { node: SpecializationNode; lang: Lang; recipeName: (spell: number) => string | null; open?: boolean }) {
-  const c = professionsCopy[lang];
-  return <details className={styles.specNode} open={open}>
+function Node({ node, lang, recipeName, level = 3 }: { node: SpecializationNode; lang: Lang; recipeName: (spell: number) => string | null; level?: 3 | 4 | 5 }) {
+  const c = professionsCopy[lang], Heading = `h${level}` as const;
+  return <details className={styles.specNode}>
     <summary className={styles.specSummary}>
-      <span className={styles.specName}>{node.name[lang]}</span>
+      <ChevronRight size={16} aria-hidden="true" />
+      <Heading className={styles.specName}>{node.name[lang]}</Heading>
       <span className={styles.specRanks}>{c.ranksLabel(node.ranks)}</span>
     </summary>
     <div className={styles.specBody}>
@@ -25,7 +27,7 @@ function Node({ node, lang, recipeName, open }: { node: SpecializationNode; lang
           </li>;
         })}
       </ol> : null}
-      {node.children.length ? <div className={styles.specChildren}>{node.children.map((child) => <Node key={child.id} node={child} lang={lang} recipeName={recipeName} />)}</div> : null}
+      {node.children.length ? <div className={styles.specChildren}>{node.children.map((child) => <Node key={child.id} node={child} lang={lang} recipeName={recipeName} level={level === 3 ? 4 : 5} />)}</div> : null}
     </div>
   </details>;
 }

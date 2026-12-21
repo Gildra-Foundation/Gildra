@@ -3,9 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { MaterialPlaque } from "@/components/wow/shared/materialAtlas";
-import { PROFESSION_KIT, professionAccentStyle } from "./professionKit";
-import { ProfessionItemLabel, ProfessionMoney } from "./ProfessionParts";
+import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
+import { ProfessionItemLabel } from "./ProfessionParts";
 import { pairedAlternates, pageOpenGraph } from "@/lib/seo/metadata";
 import { trail, trailLabel } from "@/lib/routes/registry";
 import { loadProfession, loadProfessionPrices, loadProfessionRecords, professionList, professionRegion, PROFESSION_REGIONS, type ProfessionRegion } from "@/lib/wow/professions/data";
@@ -78,25 +77,23 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
   const hasKnowledge = data.knowledge.weekly.length + data.knowledge.oneTime.length + data.knowledge.treasures.length > 0;
   const others = professionList.filter((p) => p.slug !== slug);
 
-  return <AtlasFrame lang={lang} scene="articles" className={styles.page} dataAttributes={{ "data-profession": data.slug }}>
-    <div className={styles.accent} style={professionAccentStyle(data.slug)}>
-    <AtlasHero align="start" className={styles.hero} eyebrow={`${c.eyebrow} · ${c.kinds[data.kind]}`} title={data.name[lang]} lede={c.lede[data.kind]}
+  return <AtlasFrame lang={lang} scene="articles" dataAttributes={{ "data-profession": data.slug }}>
+    <AtlasHero align="start" title={data.name[lang]} lede={c.lede[data.kind]}
       emblem={<span className={styles.emblem}><Image src={professionIconUrl(data.icon) ?? ""} alt="" width={56} height={56} unoptimized priority /></span>} stats={stats}
       breadcrumbs={trail(lang, "professions", { label: data.name[lang] })} breadcrumbsLabel={trailLabel(lang)} />
 
     {crafting ? <AtlasSection id="leveling" title={c.leveling} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="leveling" />}>
       <ProfessionLeveling lang={lang} recipes={data.recipes} items={data.items} prices={prices} maxSkill={data.maxSkill} trainer={data.trainer}
-        unlocks={specializationUnlocks(data.specializations)} currencies={data.currencies ?? {}} records={records} libraryOpen={runtimeFlags().catalogPublic} icon={data.icon} />
+        unlocks={specializationUnlocks(data.specializations)} currencies={data.currencies ?? {}} records={records} libraryOpen={runtimeFlags().catalogPublic} />
     </AtlasSection> : null}
 
     {crafting && Object.keys(prices).length ? <AtlasSection id="profit" title={c.profit}>
-      <MaterialPlaque kit={PROFESSION_KIT} className={styles.plaque}><ProfessionProfits lang={lang} recipes={data.recipes} items={data.items} prices={prices} /></MaterialPlaque>
+      <ProfessionProfits lang={lang} recipes={data.recipes} items={data.items} prices={prices} />
     </AtlasSection> : null}
 
     {gathered.length ? <AtlasSection id="gathered" title={c.gathered} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="gathered" />}>
-      <MaterialPlaque kit={PROFESSION_KIT} className={styles.plaque}>
-        <div className={styles.tableScroll} role="group" aria-label={c.gatheredLabel} tabIndex={0}>
-          <table className={styles.table}>
+        <div className={styles.panel}>
+          <table className={styles.table} data-lead="first" aria-label={c.gatheredLabel}>
             <thead><tr><th scope="col">{c.item}</th><th scope="col" data-numeric>{c.min}</th><th scope="col" data-numeric>{c.median}</th><th scope="col" data-numeric>{c.listed}</th></tr></thead>
             <tbody>
               {gathered.flatMap((id) => {
@@ -106,20 +103,19 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
                   if (!price) return null;
                   return <tr key={rank}>
                     <th scope="row"><ProfessionItemLabel lang={lang} name={item?.name[lang] ?? null} icon={professionIconUrl(item?.icon)} quality={item?.quality ?? null} rank={item?.ranks ? index + 1 : null} /></th>
-                    <td data-numeric><ProfessionMoney value={price.min} lang={lang} /></td>
-                    <td data-numeric><ProfessionMoney value={price.median} lang={lang} /></td>
-                    <td data-numeric>{price.quantity.toLocaleString(lang)}</td>
+                    <td data-numeric><AtlasMoney value={price.min} locale={lang} /></td>
+                    <td data-numeric data-label={c.median}><AtlasMoney value={price.median} locale={lang} /></td>
+                    <td data-numeric data-label={c.listed}>{price.quantity.toLocaleString(lang)}</td>
                   </tr>;
                 });
               })}
             </tbody>
           </table>
         </div>
-      </MaterialPlaque>
     </AtlasSection> : null}
 
     <AtlasSection id="knowledge" title={hasKnowledge ? `${c.trainer} · ${c.knowledge}` : c.trainer}>
-      <MaterialPlaque kit={PROFESSION_KIT} className={styles.plaque}><ProfessionKnowledge data={data} lang={lang} /></MaterialPlaque>
+      <ProfessionKnowledge data={data} lang={lang} />
     </AtlasSection>
 
     {data.specializations.length ? <AtlasSection id="specializations" title={c.specializations}>
@@ -136,6 +132,5 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
         <Image src={professionIconUrl(p.icon) ?? ""} alt="" width={24} height={24} unoptimized loading="lazy" />{p.name[lang]}
       </Link>)}
     </nav>
-    </div>
   </AtlasFrame>;
 }
