@@ -1,0 +1,7 @@
+[Unit]
+Description=Publish aggregate 24h WowArcana traffic to admin console
+After=docker.service
+[Service]
+Type=oneshot
+TimeoutStartSec=45
+ExecStart=/opt/gildra/infra/systemd/console-traffic.sh

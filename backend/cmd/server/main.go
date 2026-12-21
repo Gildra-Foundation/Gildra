@@ -193,7 +193,7 @@ func run() error {
 		graphqlCatalogHandler = httpapi.EnforceCatalogPublication(graphqlCatalogHandler, publicationService, cfg.CatalogPublicationMode, cfg.CatalogPublicationEnv)
 	}
 	router := http.NewServeMux()
-	adminpanel.New(authService, analyticsService, postgres, clickhouseConn, redisClient, cfg.CatalogRecoveryPolicy).Register(router)
+	adminpanel.New(authService, analyticsService, postgres, clickhouseConn, redisClient, cfg.CatalogRecoveryPolicy).WithDatasetQueue(riverClient, datasetrefresh.ManualRefresh).Register(router)
 	genshin.NewHandler(genshin.NewService(postgres)).Register(router)
 	gamemeta.NewHandler(gamemeta.NewService(postgres)).Register(router)
 	gamemeta.NewLeaderboardHandler(gamemeta.NewService(postgres)).Register(router)

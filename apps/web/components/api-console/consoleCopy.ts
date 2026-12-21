@@ -1,5 +1,23 @@
 // Interface copy only; source-provided game names are never translated here.
 export const consoleEnglish: Record<string, string> = {
+  "Проверка готовности ещё не выполнялась.": "Readiness audit pending.",
+  "Сейчас": "Now",
+  "Поставить в очередь": "Queue update",
+  "Через час": "In one hour",
+  "Через 6 часов": "In six hours",
+  "Разовый сбор": "One-time refresh",
+  "Далее": "Next",
+  "Запланировать сбор для всех четырёх регионов?": "Schedule a refresh for all four regions?",
+  "Запланировать обновление набора?": "Schedule a dataset refresh?",
+  "В очереди": "Queued",
+  "Обновить все регионы": "Refresh all regions",
+  "Посетители": "Visitors",
+  "Просмотры": "Page views",
+  "Источник ограничил доступ. Сохранены последние проверенные данные.": "Access restricted by source. Last verified data retained.",
+
+  "Требуют проверки": "Needs attention",
+  "Все чемпионы": "All champions",
+  "Свернуть": "Collapse",
   "Список игровых продуктов": "Game products",
   "Полнота каталога по типам данных": "Catalog completeness by record type",
   "Быстрый поиск и карточки без тяжёлых payload": "Fast search and summaries without full payloads",

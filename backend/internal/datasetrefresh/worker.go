@@ -281,7 +281,14 @@ type IntervalSchedule struct {
 }
 
 func (schedule IntervalSchedule) Next(current time.Time) time.Time {
-	return current.Add(schedule.Interval)
+	// The collectors key snapshots by aligned UTC slots. A restart in an
+	// already completed slot must not push the next run out by a full period.
+	// Keep a minute clear of the boundary for early queue dispatch.
+	next := current.UTC().Truncate(schedule.Interval).Add(time.Minute)
+	if !next.After(current) {
+		next = next.Add(schedule.Interval)
+	}
+	return next
 }
 
 func WowGGPeriodicJob(now func() time.Time) *river.PeriodicJob {
@@ -488,3 +495,12 @@ func MythicPlusLeaderboardPeriodicJob(now func() time.Time) *river.PeriodicJob {
 		},
 	)
 }
+
+// River defaults to one minute. These crawls routinely take several minutes.
+func (*MythicPlusRunsWorker) Timeout(*river.Job[MythicPlusRunsRefreshArgs]) time.Duration {
+	return 26 * time.Minute
+}
+func (*PayloadTierWorker) Timeout(*river.Job[PayloadTierRefreshArgs]) time.Duration {
+	return 26 * time.Minute
+}
+func (*WowGGWorker) Timeout(*river.Job[WowGGRefreshArgs]) time.Duration { return 26 * time.Minute }

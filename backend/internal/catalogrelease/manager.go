@@ -502,6 +502,24 @@ func validateReleaseProvenance(ctx context.Context, tx pgx.Tx, releaseID uuid.UU
 			SELECT variant.item_version_id,effect.source_artifact_id
 			FROM catalog_item_variant_effects effect
 			JOIN catalog_item_variants variant ON variant.id=effect.variant_id
+		), proven_versions AS MATERIALIZED (
+			-- A correlated join here can rescan the entire artifact set once
+			-- per candidate. Build the matching keys once for both anti-joins.
+			SELECT candidate.id AS version_id
+			FROM candidate_versions candidate
+			JOIN release_artifacts artifact ON artifact.id=candidate.source_artifact_id
+			UNION
+			SELECT observation.version_id
+			FROM catalog_entity_version_artifacts observation
+			JOIN candidate_versions candidate ON candidate.id=observation.version_id
+			JOIN release_artifacts observed ON observed.id=observation.source_artifact_id
+		), proven_localizations AS MATERIALIZED (
+			SELECT DISTINCT observation.version_id, observation.locale
+			FROM catalog_entity_localization_artifacts observation
+			JOIN candidate_versions candidate ON candidate.id=observation.version_id
+			JOIN release_artifacts artifact ON artifact.id=observation.source_artifact_id
+			JOIN catalog_source_artifacts source_artifact ON source_artifact.id=observation.source_artifact_id
+			WHERE source_artifact.locale='' OR source_artifact.locale=observation.locale
 		), unproven_versions AS (
 			-- A version is proven by the artifact it was written from or by any
 			-- proven artifact observed for it later (a re-import of the same
@@ -510,12 +528,9 @@ func validateReleaseProvenance(ctx context.Context, tx pgx.Tx, releaseID uuid.UU
 			SELECT candidate.id
 			FROM candidate_versions candidate
 			JOIN game_entities entity ON entity.latest_version_id=candidate.id
-			LEFT JOIN release_artifacts artifact ON artifact.id=candidate.source_artifact_id
-			WHERE artifact.id IS NULL
-			  AND NOT EXISTS (
+			WHERE NOT EXISTS (
 				SELECT 1
-				FROM catalog_entity_version_artifacts observation
-				JOIN release_artifacts observed ON observed.id=observation.source_artifact_id
+				FROM proven_versions observation
 				WHERE observation.version_id=candidate.id)
 		), unproven_normalized_facts AS (
 			SELECT fact.version_id
@@ -575,11 +590,8 @@ func validateReleaseProvenance(ctx context.Context, tx pgx.Tx, releaseID uuid.UU
 			LEFT JOIN game_entity_localizations english ON english.version_id=candidate.id AND english.locale='en_US'
 			WHERE NOT EXISTS (
 				SELECT 1
-				FROM catalog_entity_localization_artifacts observation
-				JOIN release_artifacts artifact ON artifact.id=observation.source_artifact_id
-				JOIN catalog_source_artifacts source_artifact ON source_artifact.id=observation.source_artifact_id
+				FROM proven_localizations observation
 				WHERE observation.version_id=candidate.id AND observation.locale=localized.locale
-				  AND (source_artifact.locale='' OR source_artifact.locale=observation.locale)
 			) AND NOT (localized.locale='ru_RU' AND localized.name=english.name)
 		), invalid_entity_icons AS (
 			-- Same rule as the readiness audit (icon_provenance): an icon needs a
