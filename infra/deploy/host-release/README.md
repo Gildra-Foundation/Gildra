@@ -32,6 +32,22 @@ Changes:
   12–15 minutes on one core. With the paths marked `turbopackIgnore` the same
   change compiles in 12 s (probe: `~/gildra-releases/.probe/README.md`).
 
+- The build picks its own load from free memory (`build_plan`): 6 prerender
+  workers with the type check beside `next build` from 11 GB available, the type
+  check first from 6.5 GB (6 or 4 workers), 2 workers below that or while the
+  host pressure monitor throttles builds. Do not copy the script to change
+  `GILDRA_BUILD_CPUS`. The plan is recorded in `build-phases.json`.
+- `all` hands `release.lock` to the next release once the production site check
+  is clean; the next one builds and checks its candidate during the remaining
+  quiet observation, and waits on `production.lock` before its deploy.
+- `release.py <label> <worktree> <rev> dev` builds for dev.wowarcana.com from the
+  same checkout, cache and map image, and switches only the dev web container
+  (`switch-dev-web.sh`; the previous image returns if the new one is unhealthy).
+- `scripts/dev-live.sh` in any checkout: hot reload against the dev API, for work
+  that does not need an image yet.
+- `public/` is stored in layers (`maps`, `character-book`, `assets`, `images`,
+  the rest), so a new picture re-stores its own layer and not all 350 MB.
+
 Validation:
 
 ```sh

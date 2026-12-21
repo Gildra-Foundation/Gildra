@@ -90,7 +90,12 @@ RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 # The map tiles change rarely and are most of public/: their own layer, so a
 # release that touches any other public file re-stores ≈300 MB, not 1.3 GB.
 COPY --link --chown=1001:1001 --from=maps / ./public/maps
-COPY --link --chown=1001:1001 --exclude=maps apps/web/public ./public
+# The rest in layers by how often they change: a new picture under images/ or
+# assets/ re-stores and unpacks its own layer, not all 350 MB (≈60 s a release).
+COPY --link --chown=1001:1001 --exclude=maps --exclude=assets --exclude=images apps/web/public ./public
+COPY --link --chown=1001:1001 apps/web/public/assets/wow/character-book ./public/assets/wow/character-book
+COPY --link --chown=1001:1001 --exclude=wow/character-book apps/web/public/assets ./public/assets
+COPY --link --chown=1001:1001 apps/web/public/images ./public/images
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone/node_modules ./node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone/apps/web ./
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./.next/static
