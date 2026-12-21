@@ -1,29 +1,12 @@
-.panel {
-  min-width: 0;
-  border: 1px solid var(--atlas-glass-edge);
-  background: var(--atlas-glass-sheen), var(--atlas-glass-fill);
-  -webkit-backdrop-filter: var(--atlas-glass-filter);
-  backdrop-filter: var(--atlas-glass-filter);
-  box-shadow: var(--atlas-shadow-card);
-}
-
-.raised {
-  border-color: var(--atlas-line-soft);
-  outline: 0;
-  background: var(--atlas-glass-sheen), var(--atlas-glass-raised);
-}
-
-.highlight {
-  border-color: var(--atlas-line-strong);
-  background: linear-gradient(135deg, var(--atlas-accent-wash), transparent 55%), var(--atlas-glass-sheen), var(--atlas-glass-fill);
-}
+/* atlas:strict — the one block surface: a flat fill, one thin line. */
+.panel { min-width: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
+.raised { background: var(--atlas-surface-raised); }
+.highlight { border-color: var(--atlas-line-strong); background: var(--atlas-surface-selected); }
 
 .pad-none { padding: 0; }
 .pad-sm { padding: var(--atlas-space-3); }
-.pad-md { padding: var(--atlas-space-5); }
-.pad-lg { padding: var(--atlas-space-6); }
-
+.pad-md { padding: var(--atlas-space-4) 20px; }
+.pad-lg { padding: var(--atlas-space-5); }
 @media (max-width: 720px) {
-  .pad-md { padding: var(--atlas-space-4); }
-  .pad-lg { padding: var(--atlas-space-5) var(--atlas-space-4); }
+  .pad-md, .pad-lg { padding: var(--atlas-space-4); }
 }

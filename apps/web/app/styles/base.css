@@ -89,3 +89,7 @@ svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stro
   pointer-events: none;
   text-transform: uppercase;
 }
+/* Phones have no free corner: the mark becomes a thin stripe at the top edge. */
+@media (max-width: 767px) {
+  .staging-badge { inset: 0 0 auto; height: 3px; padding: 0; overflow: hidden; box-shadow: none; text-indent: -999px; }
+}

@@ -18,18 +18,17 @@ export function artPlaceholder(src: string | undefined): { placeholder?: "blur";
 /**
  * Phone crops of the frame's scene paintings (art direction): `npm run art:portraits`
  * cuts a full-height strip around the scene's focus, `cw = 0.9 · height` wide, at
- * the painting's own resolution. The frame's atmosphere is a full-width box up to
- * 880 px tall, so on a portrait screen `object-fit: cover` shows only that strip of
- * the landscape painting; the crop shows the same pixels from a file half the size,
- * which the phone loads at its real display size instead of a magnified 100vw one.
+ * the painting's own resolution. The frame's picture is a full-width band 420 px
+ * tall, so on a phone `object-fit: cover` shows only that strip of the landscape
+ * painting; the crop shows the same pixels from a file loaded at its display size.
  */
 export type ArtPortrait = { src: string; x: number; width: number; height: number };
 let portraits: Record<string, ArtPortrait> = {};
 
-/** Screens whose atmosphere box is at most 0.9 as wide as tall: max-width 0.9 · 880 px, or below 1:1 on short screens (box 110vh). */
-export const ART_PORTRAIT_MEDIA = "(max-width: 792px) and (max-aspect-ratio: 99/100)";
-/** The crop's rendered width in the 880 px box (0.9 · 880). */
-export const ART_PORTRAIT_SIZES = "792px";
+/** Portrait phones. */
+export const ART_PORTRAIT_MEDIA = "(max-width: 480px) and (orientation: portrait)";
+/** The crop's rendered width: it covers a band 420 px tall (0.9 · 420). */
+export const ART_PORTRAIT_SIZES = "max(100vw, 378px)";
 
 export function configureArtPortraits(map: Record<string, ArtPortrait>) {
   portraits = map;

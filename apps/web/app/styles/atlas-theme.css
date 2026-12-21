@@ -69,41 +69,17 @@
   --atlas-dungeon-mobile-night: #030509db;
   --atlas-dungeon-mobile-haze: #03050960;
 
-  /* Shared Characters material. Page artwork stays behind a readable dark veil;
-     these surfaces reveal it without changing game/status colours. */
-  /* Denser than a frosted pane: no backdrop blur (see --atlas-glass-filter), so over
-     the artwork the fill alone keeps the surface calm; over the solid body the
-     difference is not visible. */
-  --atlas-glass-fill: color-mix(in srgb, var(--atlas-surface) 75%, transparent);
-  --atlas-glass-raised: color-mix(in srgb, var(--atlas-surface-raised) 65%, transparent);
-  /* Fine grain of worn vellum on every glass surface: a static 160 px tile, painted once. */
-  --atlas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .075 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  /* Ornament masks (alpha only; paint them with a background in the accent):
-     the seal of runes around the Gildra diamond (foot of every page, the route
-     veil) and a vertical strip of rune marks (the edge of the route veil).
-     Files, not data URIs: fetched only when a layer that uses them is shown. */
-  --atlas-seal: url("/brand/gildra-seal.svg");
-  --atlas-rune-strip: url("/brand/gildra-rune-strip.svg");
-  --atlas-glass-sheen: linear-gradient(135deg, color-mix(in srgb, var(--atlas-text-strong) 7%, transparent), transparent 55%), var(--atlas-grain);
-  /* Gilded corner brackets of a framed picture (cards, the bar's portals): four L-shaped
-     strokes drawn as background layers in the scope's accent; fade them with opacity. */
-  --atlas-filigree:
-    linear-gradient(var(--atlas-accent-strong) 0 0) top left / 18px 1px no-repeat,
-    linear-gradient(var(--atlas-accent-strong) 0 0) top left / 1px 18px no-repeat,
-    linear-gradient(var(--atlas-accent-strong) 0 0) top right / 18px 1px no-repeat,
-    linear-gradient(var(--atlas-accent-strong) 0 0) top right / 1px 18px no-repeat,
-    linear-gradient(var(--atlas-accent-strong) 0 0) bottom left / 18px 1px no-repeat,
-    linear-gradient(var(--atlas-accent-strong) 0 0) bottom left / 1px 18px no-repeat,
-    linear-gradient(var(--atlas-accent-strong) 0 0) bottom right / 18px 1px no-repeat,
-    linear-gradient(var(--atlas-accent-strong) 0 0) bottom right / 1px 18px no-repeat;
-  /* Section rhythm: more air between chapters on wide screens. */
-  --atlas-section-gap: clamp(var(--atlas-space-6), 2.4rem + 2vw, var(--atlas-space-8));
-  --atlas-glass-edge: color-mix(in srgb, var(--atlas-accent) 38%, transparent);
-  --atlas-glass-inset: inset 0 1px 0 color-mix(in srgb, var(--atlas-text-strong) 12%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--atlas-text-strong) 4%, transparent);
-  --atlas-glass-depth: 0 16px 40px color-mix(in srgb, var(--atlas-bg) 34%, transparent);
-  /* No backdrop blur on glass: over the solid body it changes no pixel, and over the
-     drifting artwork it re-filtered every frame (A/B on prod, 2026-10-23). */
+  /* One flat surface language (owner, 2026-12-21): an opaque fill, one thin line, no light effects.
+     The old material names stay as flat aliases for blocks that still read them. */
+  --atlas-glass-fill: var(--atlas-surface);
+  --atlas-glass-raised: var(--atlas-surface-raised);
+  --atlas-glass-sheen: linear-gradient(transparent, transparent);
+  --atlas-glass-edge: var(--atlas-line-soft);
+  --atlas-glass-inset: 0 0 transparent;
+  --atlas-glass-depth: 0 0 transparent;
   --atlas-glass-filter: none;
+  /* Space between the sections of a page. */
+  --atlas-section-gap: clamp(var(--atlas-space-5), 1.2rem + 1vw, var(--atlas-space-6));
 
   /* "Frostforged" defaults; the selected character theme (site-theme.css) maps its
      own values onto these names. */
@@ -122,9 +98,6 @@
   --atlas-accent-glow: rgba(124, 200, 238, .16);
   /* Second accent — crest gold, only for the brand mark and the account */
   --atlas-accent-2: #e2b25a;
-  /* Frost motes over page artwork (AtlasFrame) */
-  --atlas-ember: #b8e5fa;
-  --atlas-ember-halo: rgba(124, 200, 238, .2);
 
   /* Lines — neutral steel; the accent marks only what is active */
   --atlas-line: rgba(150, 190, 220, .24);
@@ -156,21 +129,21 @@
   --atlas-text-lead: 1rem;
   --atlas-text-body: .9375rem;
   --atlas-text-small: .8125rem;
-  --atlas-text-meta: .75rem;
-  --atlas-text-label: .6875rem;
+  --atlas-text-meta: .8125rem;
+  --atlas-text-label: .75rem;
   --atlas-text-stat: 1.375rem;
   --atlas-leading-tight: 1.04;
   --atlas-leading-snug: 1.25;
   --atlas-leading-body: 1.6;
   --atlas-tracking-display: -.015em;
-  --atlas-tracking-label: .14em;
+  --atlas-tracking-label: .04em;
 
   /* Layout */
   /* Tools read best on one screen's width: rows stay short enough to follow with the eye. */
   --atlas-container: 1320px;
   --atlas-gutter: clamp(14px, 2.2vw, 26px);
-  --atlas-radius: 2px;
-  /* Softer corners of the command bar: search field, menus, picks, controls. */
+  --atlas-radius: 8px;
+  /* Buttons, fields, tabs, menu rows. */
   --atlas-radius-control: 8px;
   /* Panels, cards and pictures. */
   --atlas-radius-card: 12px;
@@ -193,20 +166,18 @@
   --atlas-space-7: 48px;
   --atlas-space-8: 72px;
 
-  /* Depth */
-  --atlas-shadow-panel: var(--atlas-glass-inset), var(--atlas-glass-depth);
-  --atlas-shadow-card: var(--atlas-glass-inset), var(--atlas-glass-depth);
-  --atlas-shadow-lift: var(--atlas-glass-inset), var(--atlas-glass-depth), var(--atlas-glow-sm);
-  /* Glows and rings — light that belongs to the amber, not decoration */
-  --atlas-glow-sm: 0 0 12px var(--atlas-accent-glow);
-  --atlas-glow: 0 0 18px var(--atlas-accent-glow);
-  --atlas-glow-lg: 0 0 28px var(--atlas-accent-glow);
+  /* Depth: only layers that float over the page (menus, tooltips, dialogs) cast a shadow. */
+  --atlas-shadow-popover: 0 12px 32px rgba(0, 0, 0, .5);
+  --atlas-shadow-panel: 0 0 transparent;
+  --atlas-shadow-card: 0 0 transparent;
+  --atlas-shadow-lift: 0 0 transparent;
+  --atlas-glow-sm: 0 0 transparent;
+  --atlas-glow: 0 0 transparent;
+  --atlas-glow-lg: 0 0 transparent;
   --atlas-ring-focus: 0 0 0 3px var(--atlas-accent-wash-strong);
-  /* Text set directly on artwork */
-  --atlas-text-shadow-art: 0 1px 2px #000, 0 0 18px rgba(0, 0, 0, .6);
-  --atlas-text-shadow-hero: 0 2px 2px #000, 0 0 24px var(--atlas-accent-glow);
-  /* Small text over artwork (eyebrow, lede, breadcrumbs): a dark halo keeps AA on bright paintings */
-  --atlas-text-halo: 0 0 2px #000, 0 0 6px rgba(0, 0, 0, .95), 0 0 14px rgba(0, 0, 0, .8), 0 0 24px rgba(0, 0, 0, .5);
+  --atlas-text-shadow-art: 0 0 transparent;
+  --atlas-text-shadow-hero: 0 0 transparent;
+  --atlas-text-halo: 0 0 transparent;
   --atlas-art-shade: linear-gradient(0deg, rgba(6, 7, 8, .94), rgba(6, 7, 8, .2) 62%, transparent), linear-gradient(90deg, rgba(0, 0, 0, .38), transparent 46%);
 
   /* Motion — one tempo for the whole atlas (reduced motion turns it off per component) */
@@ -345,24 +316,6 @@
   descent-override: 22.52%;
   line-gap-override: 0%;
   size-adjust: 107.12%;
-}
-
-/* Keep glass readable in browsers without backdrop support, and honour readers
-   who prefer opaque surfaces. The same tokens cover every component and portal. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root, [data-atlas-scope]:where([data-theme]) {
-    --atlas-glass-fill: var(--atlas-surface);
-    --atlas-glass-raised: var(--atlas-surface-raised);
-    --atlas-glass-filter: none;
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root, [data-atlas-scope]:where([data-theme]) {
-    --atlas-glass-fill: var(--atlas-surface);
-    --atlas-glass-raised: var(--atlas-surface-raised);
-    --atlas-glass-sheen: linear-gradient(transparent, transparent);
-    --atlas-glass-filter: none;
-  }
 }
 
 /* Ruby Life Pools sanctuary palette; consumed only by the scoped dungeon theme. */

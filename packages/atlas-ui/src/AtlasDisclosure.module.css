@@ -37,14 +37,6 @@
   padding: var(--atlas-space-2) 0 var(--atlas-space-4);
 }
 
-/* Opening: the block takes its full height at once and its content settles in
-   (opacity and a short rise — compositor only). Animating the height laid the
-   page out again on every frame and pushed everything below it in steps. */
-@media (prefers-reduced-motion: no-preference) {
-  .disclosure[open] > .body { animation: atlas-disclosure-in var(--atlas-duration) var(--atlas-ease) both; }
-}
-@keyframes atlas-disclosure-in { from { opacity: 0; transform: translateY(-6px); } }
-
 @media (prefers-reduced-motion: reduce) {
   .chevron { transition: none; }
 }

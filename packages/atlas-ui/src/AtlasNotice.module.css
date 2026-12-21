@@ -1,12 +1,12 @@
-/* Valyro owns the alert structure and icons; atlas keeps the Characters notice:
-   a dark band with the tone as a left rule, no blur. */
+/* Valyro owns the alert structure and icons; atlas gives it the flat
+   surface with the tone as a left rule. */
 .notice:global(.ui-alert) {
   --_c: var(--atlas-accent);
   --_text: var(--atlas-text-strong);
-  --ui-alert-padding: var(--atlas-space-4) var(--atlas-space-5);
+  --ui-alert-padding: var(--atlas-space-3) var(--atlas-space-4);
   --ui-alert-align: center;
-  --ui-alert-radius: 0;
-  --ui-alert-bg: rgba(5, 6, 7, .82);
+  --ui-alert-radius: var(--atlas-radius-control);
+  --ui-alert-bg: var(--atlas-surface);
   --ui-alert-bg-wash: ;
   --ui-alert-border-color: var(--atlas-line-soft);
   --ui-alert-icon-fg: var(--_c);

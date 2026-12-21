@@ -88,9 +88,6 @@ html:root, html [data-atlas-scope]:where([data-theme]) {
   --atlas-text: var(--site-text);
   --atlas-text-muted: var(--site-muted);
   --atlas-text-subtle: var(--site-subtle);
-  --atlas-ember: var(--site-accent-strong);
-  --atlas-ember-halo: rgba(var(--site-accent-rgb), .2);
-  --atlas-shadow-panel: var(--atlas-glass-inset), var(--atlas-glass-depth);
 }
 /* More contrast on request: one step brighter text, firmer lines (the atlas
    defaults' own block loses to the scope rule above). */
@@ -104,8 +101,3 @@ html:root, html [data-atlas-scope]:where([data-theme]) {
     --atlas-line-strong: var(--site-accent);
   }
 }
-/* The DOM snapshot effect owns the hand-over; do not stack atlas morphs on it. */
-html[data-page-transition]::view-transition-group(*),
-html[data-page-transition]::view-transition-old(*),
-html[data-page-transition]::view-transition-new(*) { animation: none !important; }
-html[data-page-transition]::view-transition-old(*) { display: none; }

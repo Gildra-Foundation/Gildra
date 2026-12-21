@@ -3,14 +3,14 @@
   --ui-pagination-item-current-bg: var(--atlas-accent);
   --ui-pagination-item-current-fg: var(--atlas-accent-ink);
   --ui-pagination-item-current-shadow: none;
-  --ui-control-track-bg: var(--atlas-glass-fill);
+  --ui-control-track-bg: transparent;
   --ui-nav-item-fg: var(--atlas-text-muted);
   --ui-hover: var(--atlas-accent-wash);
   --ui-active: var(--atlas-accent-wash-strong);
   --ui-fg: var(--atlas-text-strong);
   display: flex;
   justify-content: center;
-  margin-block-start: var(--atlas-space-6);
+  margin-block-start: var(--atlas-space-5);
   font-family: var(--atlas-font-ui);
   font-variant-numeric: tabular-nums;
 }
@@ -22,6 +22,12 @@
 .pages a:focus-visible {
   outline: 2px solid var(--atlas-accent-strong);
   outline-offset: 2px;
+}
+
+/* Phones: nine items share one line; without the page's neighbours they stay 44 px tall. */
+@media (max-width: 480px) {
+  .pages :global(.ui-pagination__list) { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .pages :global(.ui-pagination__item) { min-width: 32px; height: 44px; padding: 0 var(--atlas-space-1); }
 }
 
 .pages [aria-disabled="true"] {

@@ -1,6 +1,6 @@
-/* atlas:strict — Valyro owns the card anatomy, stretched link and meta line; atlas supplies the glass, type and accent. */
+/* atlas:strict — Valyro owns the card anatomy, stretched link and meta line; atlas supplies the surface, type and accent. */
 .card {
-  --ui-radius-card: var(--atlas-radius);
+  --ui-radius-card: var(--atlas-radius-card);
   --ui-action-fg: var(--atlas-accent);
   --ui-primary: var(--atlas-accent);
   --ui-primary-fg: var(--atlas-accent-ink);
@@ -15,15 +15,15 @@
 .card:global([data-layout="horizontal"]) {
   padding: var(--atlas-space-3);
   border: 1px solid var(--atlas-line-soft);
-  border-radius: var(--atlas-radius);
-  background: var(--atlas-glass-fill);
-  box-shadow: var(--atlas-glass-inset);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
+  box-shadow: none;
 }
 
 @media (hover: hover) {
   .card:global([data-linked]):hover {
     border-color: var(--atlas-line);
-    background: var(--atlas-glass-raised);
+    background: var(--atlas-surface-raised);
   }
 }
 

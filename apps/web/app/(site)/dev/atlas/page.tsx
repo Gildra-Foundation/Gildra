@@ -1,7 +1,7 @@
 import { Clock3, MapPin, Search, Swords } from "lucide-react";
 import {
   AtlasAnchorNav, AtlasBadge, AtlasButton, AtlasCard, AtlasCheckbox, AtlasDisclosure, AtlasEmblem, AtlasEmpty, AtlasError,
-  AtlasField, AtlasFrame, AtlasGrid, AtlasHero, AtlasInput, AtlasLinkButton, AtlasMetaList, AtlasNotice, AtlasPanel, AtlasPath,
+  AtlasField, AtlasFrame, AtlasGrid, AtlasHero, AtlasInput, AtlasLinkButton, AtlasMetaList, AtlasNotice, AtlasPanel,
   AtlasRange, AtlasSection, AtlasSelect, AtlasSkeleton, AtlasTable, AtlasTabs, AtlasTile, AtlasTooltip,
 } from "@/components/atlas";
 import { DialogDemo } from "@/components/atlas/gallery/DialogDemo";
@@ -33,7 +33,6 @@ export default function AtlasGallery() {
     <AtlasFrame scene="archive" lang="en">
       <AtlasHero
         title="Atlas kit"
-        eyebrow="Gildra dev · components/atlas"
         lede="Every kit component in its main states. Data: the Mythic+ dungeons of the season."
         stats={[{ value: Object.keys(atlasScenes).length, label: "scenes" }, { value: dungeons.length, label: "dungeons" }]}
         breadcrumbs={[{ label: "Dev", href: "/dev/blocks" }, { label: "Atlas kit", href: "/dev/atlas" }]}
@@ -65,13 +64,13 @@ export default function AtlasGallery() {
           </div>
           <div className={styles.row}>
             {(["accent", "neutral", "positive", "negative", "info", "caution"] as const).map((tone) => <AtlasBadge key={tone} tone={tone}>{tone}</AtlasBadge>)}
-            <AtlasEmblem shape="diamond"><Swords /></AtlasEmblem>
+            <AtlasEmblem><Swords /></AtlasEmblem>
             <AtlasTooltip content="Timer of the key at +2" focusable><span>Hover or focus me</span></AtlasTooltip>
           </div>
         </div>
       </AtlasSection>
 
-      <AtlasSection id="cards" title="Cards, tiles and paths">
+      <AtlasSection id="cards" title="Cards and tiles">
         <div className={styles.stack}>
           <AtlasGrid min={280}>
             {dungeons.slice(0, 3).map((dungeon) => (
@@ -89,10 +88,6 @@ export default function AtlasGallery() {
           <AtlasGrid min={240}>
             {dungeons.slice(3, 6).map((dungeon, index) => <AtlasTile key={dungeon.slug} href={`/wow/mythic-plus/midnight-season-2/${dungeon.slug}`} title={dungeon.name} text={minutes(dungeon.timerSeconds)} index={index + 1} />)}
           </AtlasGrid>
-          <AtlasPath
-            label="Route through three dungeons"
-            steps={dungeons.slice(5, 8).map((dungeon) => ({ href: `/wow/mythic-plus/midnight-season-2/${dungeon.slug}`, title: dungeon.name, image: { src: dungeon.backdropImage }, meta: [{ icon: <Clock3 />, label: minutes(dungeon.timerSeconds) }] }))}
-          />
         </div>
       </AtlasSection>
 

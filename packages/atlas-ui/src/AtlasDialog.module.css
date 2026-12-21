@@ -13,9 +13,9 @@
   max-height: min(78vh, 720px);
   color: var(--atlas-text);
   border: 1px solid var(--atlas-line);
-  border-radius: 0;
+  border-radius: var(--atlas-radius-card);
   background: var(--atlas-surface-raised);
-  box-shadow: var(--atlas-shadow-panel), 0 0 60px var(--atlas-accent-glow);
+  box-shadow: var(--atlas-shadow-popover);
   font-family: var(--atlas-font-ui);
 }
 
@@ -28,6 +28,7 @@
     max-width: 100vw;
     max-height: 86vh;
     border-width: 1px 0 0;
+    border-radius: var(--atlas-radius-card) var(--atlas-radius-card) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
