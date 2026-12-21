@@ -3,8 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import clsx from "clsx";
-import { morphArtProps } from "./morph";
-import { AtlasMorphPreload } from "./AtlasMorphPreload";
 import styles from "./AtlasCard.module.css";
 import { artPlaceholder } from "./placeholders";
 
@@ -29,24 +27,18 @@ export type AtlasCardProps = {
   meta?: AtlasCardMeta[];
   /** Accessible name of the arrow at the end of the card ("Open route"); not shown as text. */
   cta?: ReactNode;
-  /** Illustration colour of this entry; only tints the eyebrow and hover glow. */
+  /** Illustration colour of this entry; only tints the eyebrow. */
   accent?: string;
   /** vertical — grid card; feature — wide card with the artwork on the left. */
   layout?: "vertical" | "feature";
-  /** Aspect ratio of the artwork in the vertical layout (default "16 / 8.6"; portraits look better at "4 / 3.4"). */
+  /** Aspect ratio of the artwork in the vertical layout (default "16 / 9"; portraits look better at "4 / 3.4"). */
   artRatio?: string;
   headingLevel?: 2 | 3;
-  /** Unused since cards stopped following the pointer (2026-10-23); kept so callers stay valid. */
-  tilt?: boolean;
-  /** The picture morphs into the opened page's scene (that page sets AtlasFrame morphKey). Only for one card per destination on a page. */
-  morph?: boolean;
-  /** Scene of the opened page when it is not the card's own picture (warmed on hover for the morph). */
-  morphArt?: string;
   className?: string;
 };
 
 /** Illustrated entry of an atlas list: raid, dungeon, boss, lair. */
-export function AtlasCard({ href, title, image, artBadge, artCaption, eyebrow, subtitle, description, children, meta, cta, accent, layout = "vertical", artRatio, headingLevel = 3, morph = false, morphArt, className }: AtlasCardProps) {
+export function AtlasCard({ href, title, image, artBadge, artCaption, eyebrow, subtitle, description, children, meta, cta, accent, layout = "vertical", artRatio, headingLevel = 3, className }: AtlasCardProps) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const style = { "--atlas-card-accent": accent, "--atlas-card-art-ratio": artRatio } as CSSProperties;
   const picture = image ? (
@@ -58,16 +50,13 @@ export function AtlasCard({ href, title, image, artBadge, artCaption, eyebrow, s
       priority={image.priority}
       style={image.position ? { objectPosition: image.position } : undefined}
       {...artPlaceholder(image.src)}
-      {...(morph ? morphArtProps(href) : {})}
     />
   ) : null;
   return (
-    <article className={clsx(styles.card, styles[layout], className)} style={style} data-spotlight>
+    <article className={clsx(styles.card, layout === "feature" && styles.feature, className)} style={style}>
       <Link className={styles.link} href={href}>
         <div className={styles.art}>
-          {picture ?? <span className={styles.artEmpty} aria-hidden="true" />}
-          {morph && (morphArt ?? image?.src) ? <AtlasMorphPreload art={(morphArt ?? image?.src) as string} /> : null}
-          <span className={styles.shade} aria-hidden="true" />
+          {picture}
           {artBadge ? <span className={styles.artBadge}>{artBadge}</span> : null}
           {artCaption ? <span className={styles.artCaption}>{artCaption}</span> : null}
         </div>

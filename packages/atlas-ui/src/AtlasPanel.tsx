@@ -4,7 +4,7 @@ import styles from "./AtlasPanel.module.css";
 
 export type AtlasPanelProps = {
   children: ReactNode;
-  /** default — framed dark panel; raised — lighter inner block; highlight — amber-edged focus panel. */
+  /** default — flat panel; raised — lighter inner block; highlight — the picked one. */
   tone?: "default" | "raised" | "highlight";
   padding?: "none" | "sm" | "md" | "lg";
   as?: ElementType;
@@ -13,7 +13,7 @@ export type AtlasPanelProps = {
   "aria-labelledby"?: string;
 };
 
-/** The framed dark surface used for every content block. Never nest a panel in a panel. */
+/** The flat surface of a content block. Never nest a panel in a panel. */
 export function AtlasPanel({ children, tone = "default", padding = "md", as: Element = "div", className, ...rest }: AtlasPanelProps) {
-  return <Element className={clsx(styles.panel, styles[tone], styles[`pad-${padding}`], className)} {...rest}>{children}</Element>;
+  return <Element className={clsx(styles.panel, tone !== "default" && styles[tone], styles[`pad-${padding}`], className)} {...rest}>{children}</Element>;
 }

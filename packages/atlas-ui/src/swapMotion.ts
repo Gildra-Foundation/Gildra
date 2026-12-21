@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
 import { lessMotion } from "./motionPreference";
 import { ATLAS_DURATION, ATLAS_EASE } from "./motionTokens";
 
@@ -56,36 +55,6 @@ export function playSwap(element: HTMLElement, { fromHeight, direction = 0 }: Sw
   size.id = SIZE;
   const restore = () => { element.style.overflow = overflow; };
   size.finished.then(restore, restore);
-}
-
-/**
- * The switch motion for a box whose content follows `key`: when the key
- * changes, the box plays playSwap() with its previous height. Give the key of
- * what is shown (the loaded data, not the pressed option), so a switch that
- * waits for data keeps the old content until the new one is there.
- */
-export function useSwapMotion<T extends HTMLElement>(key: unknown, direction = 0) {
-  const ref = useRef<T>(null);
-  const shown = useRef(key);
-  const height = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) => { height.current = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height; });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  useLayoutEffect(() => {
-    if (Object.is(shown.current, key)) return;
-    shown.current = key;
-    if (ref.current) playSwap(ref.current, { fromHeight: height.current, direction });
-    // `direction` belongs to the switch that changed the key.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-
-  return ref;
 }
 
 /** Index step from one option to another in a list (for `direction`): −1, 0 or 1. */

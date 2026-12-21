@@ -18,12 +18,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 6px;
-  color: var(--atlas-accent);
-  font-size: var(--atlas-text-label);
-  font-weight: 650;
-  letter-spacing: var(--atlas-tracking-label);
-  text-transform: uppercase;
+  margin: 0 0 var(--atlas-space-1);
+  color: var(--atlas-text-muted);
+  font-size: var(--atlas-text-small);
+  font-weight: 600;
 }
 
 .eyebrow svg { width: 14px; height: 14px; }
