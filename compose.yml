@@ -327,6 +327,8 @@ services:
     restart: unless-stopped
     entrypoint: ["python", "-m", "parsers.wowhead_dataset_daemon"]
     environment:
+      BATTLENET_CLIENT_ID: ${BATTLENET_CLIENT_ID:-}
+      BATTLENET_CLIENT_SECRET: ${BATTLENET_CLIENT_SECRET:-}
       DATABASE_URL: postgres://gildra:${POSTGRES_PASSWORD}@postgres:5432/gildra?sslmode=disable
       CLICKHOUSE_HTTP_URL: http://clickhouse:8123
       CLICKHOUSE_DATABASE: gildra

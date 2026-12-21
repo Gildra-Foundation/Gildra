@@ -63,6 +63,12 @@ class WowMetaTest(unittest.TestCase):
 
 
 class WythicTest(unittest.TestCase):
+    def test_retail_mythic_plus_urls(self) -> None:
+        original = fixture("wythic-en.html")
+        retail = original.replace(b"/en/class/", b"/en/wow-retail/mythic-plus/class/")
+        self.assertNotEqual(original, retail)
+        self.assertEqual(wythic_tierlist.parse_page(original), wythic_tierlist.parse_page(retail))
+
     def test_splits_all_role_tiers_by_role(self) -> None:
         lists = {item["role"]: item for item in wythic_tierlist.parse_page(fixture("wythic-en.html"))}
         self.assertEqual((27, 7, 6), (len(lists["dps"]["entries"]), len(lists["healer"]["entries"]), len(lists["tank"]["entries"])))

@@ -213,7 +213,7 @@ func TestDailySchedule(t *testing.T) {
 func TestIntervalSchedule(t *testing.T) {
 	t.Parallel()
 	current := time.Date(2026, 8, 21, 4, 30, 0, 0, time.UTC)
-	want := current.Add(8 * time.Hour)
+	want := time.Date(2026, 8, 21, 8, 1, 0, 0, time.UTC)
 	if got := (IntervalSchedule{Interval: 8 * time.Hour}).Next(current); !got.Equal(want) {
 		t.Fatalf("Next(%s) = %s, want %s", current, got, want)
 	}
@@ -263,5 +263,18 @@ func TestMythicPlusLeaderboardWorkerStartsPrivateRefresh(t *testing.T) {
 	}
 	if job := MythicPlusLeaderboardPeriodicJob(time.Now); job == nil {
 		t.Fatal("missing periodic job")
+	}
+}
+
+func TestSlotsAfterRestart(t *testing.T) {
+	for _, h := range []int{6, 8, 12} {
+		period := time.Duration(h) * time.Hour
+		schedule := IntervalSchedule{Interval: period}
+		boundary := time.Date(2026, 12, 20, 0, 1, 0, 0, time.UTC)
+		if !schedule.Next(boundary.Add(-2*time.Minute)).Equal(boundary) ||
+			!schedule.Next(boundary).Equal(boundary.Add(period)) ||
+			!schedule.Next(boundary.Add(-time.Second)).Equal(boundary) {
+			t.Fatalf("unexpected %dh slot boundary", h)
+		}
 	}
 }
