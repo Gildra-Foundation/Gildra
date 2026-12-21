@@ -29,6 +29,7 @@ COPY --exclude=apps/web/public/maps . .
 RUN npm run generate:api
 
 FROM source AS typecheck
+ENV NODE_OPTIONS=--max-old-space-size=3200
 # `next typegen` writes the route types that `next build` would generate first.
 RUN --mount=type=cache,id=gildra-web-tsc,target=/tsc,sharing=locked \
     cd apps/web && npx next typegen \
@@ -36,6 +37,7 @@ RUN --mount=type=cache,id=gildra-web-tsc,target=/tsc,sharing=locked \
  && touch /typecheck.ok
 
 FROM source AS builder
+ENV NODE_OPTIONS=--max-old-space-size=3000
 # Public Plausible tracker settings (lib/analytics/plausible.ts). Static pages are
 # prerendered here, so the tracker needs them at build time as well as at
 # runtime (compose.runtime.yml). Pass empty values to build without it.
