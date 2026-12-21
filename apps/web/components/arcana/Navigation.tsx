@@ -23,7 +23,11 @@ export function Navigation({children,active,label}:{children:ReactNode;active:st
   const ref = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
-    if (ref.current) placeMarker(ref.current, true);
+    // ResizeObserver places the initial marker before paint, after layout.
+    // Only an existing marker needs a synchronous animated move.
+    if (ref.current?.querySelector<HTMLElement>("[data-marker]")?.style.transform) {
+      placeMarker(ref.current, true);
+    }
   }, [active]);
 
   useLayoutEffect(() => {

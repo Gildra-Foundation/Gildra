@@ -117,7 +117,7 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
   const [fightLength, setFightLength] = useState(120);
   const [targets, setTargets] = useState(1);
   const [rules, setRules] = useState(preset.defaultRules);
-  const [aplRules, setAplRules] = useState<RotationAplRule[]>(preset.defaultAplRules ?? priorityToAplRules(preset.defaultRules, "maintained"));
+  const [aplRules, setAplRules] = useState<RotationAplRule[]>(() => preset.defaultAplRules ?? priorityToAplRules(preset.defaultRules, "maintained"));
   const [activeTalentLoadout, setActiveTalentLoadout] = useState("");
   const [result, setResult] = useState<RotationSimulationResult | null>(null);
   const [lastRunConfig, setLastRunConfig] = useState<SimulationConfig | null>(null);
@@ -130,14 +130,17 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
   const [compactAnalysis, setCompactAnalysis] = useState(false);
   const [trainingActive, setTrainingActive] = useState(false);
   const [selectedCombo, setSelectedCombo] = useState<SavedRotationCombo | null>(null);
-  // Results arrive from the API; Russian pages fetch the source names for them after hydration.
+  // Results arrive from the API; Russian pages fetch the source names for them on demand.
   const [sourceNames, setSourceNames] = useState<Pick<WowNameTable, "source">>();
+  // Fetch labels alongside the first simulation. Optimizer results can arrive
+  // independently, so they also trigger the lookup.
+  const analysisActive = status === "running" || result !== null;
   useEffect(() => {
-    if (lang !== "ru") return;
+    if (lang !== "ru" || !analysisActive || sourceNames) return;
     let active = true;
     loadWowSourceNames().then((names) => { if (active) setSourceNames(names); }, () => undefined);
     return () => { active = false; };
-  }, [lang]);
+  }, [lang, analysisActive, sourceNames]);
   const theme = getTalentSpecTheme(preset.slug);
   const connectedEmbed = embedded && dataMode === "battle-net";
   useEffect(() => {
