@@ -252,3 +252,14 @@ export function withCatalogIcon<T extends CatalogIconSource>(record: T, product?
 export function foreverRacePortrait(modelId: number) {
   return `/assets/wow/ui/forever/characters/${modelId}.webp`;
 }
+
+export const foreverFuryIcons: Readonly<Record<string,string>> = {
+  bloodrage: "/assets/wow/ui/forever/rotation/bloodrage.webp",
+  "heroic-strike": "/assets/wow/ui/forever/rotation/heroic-strike.webp",
+  execute: "/assets/wow/ui/forever/rotation/execute.webp",
+  "death-wish": "/images/wow/forever/abilities/spell_shadow_deathpact.jpg",
+  bloodthirst: "/images/wow/forever/abilities/spell_nature_bloodlust.jpg",
+  whirlwind: "/images/wow/forever/abilities/ability_whirlwind.jpg",
+  cleave: "/images/wow/forever/abilities/ability_warrior_cleave.jpg",
+  "sunder-armor": "/images/wow/forever/abilities/ability_warrior_sunder.jpg",
+};
