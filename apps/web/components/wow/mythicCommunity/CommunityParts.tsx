@@ -1,25 +1,21 @@
-import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
-import { HeartPulse, Shield, Swords, X } from "lucide-react";
-import { AtlasEmpty, AtlasError, AtlasField, AtlasNotice, AtlasSelect } from "@/components/atlas";
-import { MaterialButton, MaterialPlaque, type MaterialKit } from "@/components/wow/shared/materialAtlas";
+import { AtlasButton, AtlasEmpty, AtlasError, AtlasNotice, AtlasSelect } from "@/components/atlas";
+import { FilterRow, LinkSegment, rankingsStyles as shared, SpecGroup } from "@/components/wow/shared/rankings/RankParts";
+import { RankingsForm } from "@/components/wow/shared/rankings/RankingsForm";
 import { classColors } from "@/lib/atlas/dataPalette";
 import { specIcon } from "@/lib/games/wow/assets";
 import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import { dungeonRoutes, dungeonSlugs, type DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
-import { dungeonArtDirections, dungeonBackdropSmall } from "@/lib/wow/dungeonArtDirection";
-import { runsRegions, runsSearch, type RunsEnvelope, type RunsGroup, type RunsLoad, type RunsQuery, type RunsRole, type RunsSpec } from "@/lib/games/wow/mythicPlusRunsTypes";
+import { runsRegions, runsSearch, runsSorts, type RunsEnvelope, type RunsGroup, type RunsLoad, type RunsQuery, type RunsRole, type RunsSpec } from "@/lib/games/wow/mythicPlusRunsTypes";
 import type { CommunityCopy } from "./communityCopy";
-import styles from "./community.module.css";
+import { X } from "lucide-react";
 
 export type Locale = "en" | "ru";
-export const roleIcons = { tank: Shield, healer: HeartPulse, dps: Swords } satisfies Record<RunsRole, unknown>;
 
 const themes = new Map(talentSpecThemes.map((theme) => [theme.specId, theme]));
 
 /** Display data of a spec id: names in the page language, class colour, local icon. */
-export type SpecView = { id: number; role: RunsRole; specName: string; className: string; color: string; icon: string | null; lang: Locale };
+export type SpecView = { id: number; role: RunsRole; specName: string; className: string; color: string; icon: string | null; lang: Locale; /** Slug of our specialization pages. */ slug?: string };
 export function specView(spec: RunsSpec, locale: Locale = "en"): SpecView {
   const theme = themes.get(spec.id);
   const ru = locale === "ru" && theme;
@@ -31,6 +27,7 @@ export function specView(spec: RunsSpec, locale: Locale = "en"): SpecView {
     color: classColors[spec.class_slug as keyof typeof classColors] ?? "var(--atlas-text-muted)",
     icon: specIcon(theme?.specName ?? spec.spec_name, spec.class_slug, spec.spec_slug),
     lang: ru ? "ru" : "en",
+    slug: theme?.slug,
   };
 }
 export function specIndex(specs: RunsSpec[], locale: Locale = "en") {
@@ -52,165 +49,81 @@ export const percent = (value: number, locale: Locale) => `${number(value, local
 /** A share of runs: a spec seen in a handful of runs reads "<0.1%", never "0%". */
 export const shareOf = (value: number, runs: number, locale: Locale) => (runs > 0 && value < 0.1 ? `<${number(0.1, locale, 1)}%` : percent(value, locale));
 
-/** Octagon spec icon in its class colour; with `name`, the spec and class name beside it. */
-export function SpecToken({ spec, size = "md", name = true }: { spec: SpecView | undefined; size?: "sm" | "md" | "lg"; name?: boolean }) {
-  if (!spec) return null;
-  const px = size === "lg" ? 52 : size === "sm" ? 28 : 36;
-  return (
-    <span className={styles.spec} data-size={size} style={{ "--class-color": spec.color } as CSSProperties} title={name ? undefined : specLabel(spec)}>
-      <span className={styles.octagon} aria-hidden="true">
-        {spec.icon ? <Image src={spec.icon} alt="" width={px} height={px} sizes={`${px}px`} /> : null}
-      </span>
-      {name ? (
-        <span className={styles.specText}>
-          <span className={styles.specName} lang={spec.lang}>{spec.specName}</span>
-          <span className={styles.className} lang={spec.lang}>{spec.className}</span>
-        </span>
-      ) : <span className={styles.srOnly} lang={spec.lang}>{specLabel(spec)}</span>}
-    </span>
-  );
-}
-
 /** The five icons of a group in role order: tank, healer, three damage dealers. */
-export function GroupIcons({ group, specs, size = "sm" }: { group: RunsGroup; specs: Map<number, SpecView>; size?: "sm" | "md" }) {
-  const ids = [group.tank, group.healer, ...group.dps];
-  return (
-    <span className={styles.group} data-size={size}>
-      {ids.map((id, index) => <SpecToken key={`${id}-${index}`} spec={specs.get(id)} size={size} name={false} />)}
-    </span>
-  );
+export function GroupIcons({ group, specs, size }: { group: RunsGroup; specs: Map<number, SpecView>; size?: number }) {
+  return <SpecGroup size={size} specs={[group.tank, group.healer, ...group.dps].map((id) => {
+    const spec = specs.get(id);
+    return spec ? { ...spec, label: specLabel(spec) } : undefined;
+  })} />;
 }
 
-/** Filter form of the community pages: a plain GET form, so the state lives in the URL and works without script. */
-export function FilterForm({ id, kit, data, query, copy, action, fields, extra, locale = "en" }: {
-  id: string;
-  locale?: Locale;
-  kit: MaterialKit;
+export const hrefWith = (base: string, query: RunsQuery) => `${base}${runsSearch(query)}`;
+
+/** Region, dungeon, key level and order in one row; the state lives in the URL and works without script. */
+export function Filters({ locale, data, query, copy, base, fields, everywhere }: {
+  locale: Locale;
   data: RunsEnvelope | null;
   query: RunsQuery;
   copy: CommunityCopy;
-  action: string;
-  fields: Array<"dungeon" | "region" | "minLevel">;
-  extra?: ReactNode;
+  base: string;
+  fields: Array<"dungeon" | "minLevel" | "sort">;
+  /** Name of the choice without a region ("World" where the numbers are worldwide). */
+  everywhere?: string;
 }) {
-  const levels = data ? range(data.levelRange.min + 1, data.levelRange.max) : [];
-  if (query.minLevel && !levels.includes(query.minLevel)) levels.push(query.minLevel);
-  levels.sort((a, b) => a - b);
+  const levels = new Set<number>();
+  if (data) for (let level = data.levelRange.min + 1; level <= data.levelRange.max; level += 1) levels.add(level);
+  if (query.minLevel) levels.add(query.minLevel);
   const active = Boolean(query.dungeon || query.region || query.minLevel || query.specs?.length || query.sort);
   return (
-    <MaterialPlaque kit={kit} className={styles.filterPlaque}>
-    <form method="get" action={action} className={styles.filters} aria-label={copy.filters} id={id}>
-      {query.specs?.length ? <input type="hidden" name="specs" value={query.specs.join(",")} /> : null}
-      {!fields.includes("dungeon") && query.dungeon ? <input type="hidden" name="dungeon" value={query.dungeon} /> : null}
-      {fields.includes("dungeon") ? (
-        <AtlasField label={copy.dungeon} htmlFor={`${id}-dungeon`}>
-          <AtlasSelect id={`${id}-dungeon`} name="dungeon" defaultValue={query.dungeon ?? ""}>
+    <FilterRow>
+      <LinkSegment
+        label={copy.region}
+        items={[
+          { key: "all", label: everywhere ?? copy.regionsShort.all, title: everywhere ?? copy.regions.all, href: hrefWith(base, { ...query, region: undefined, limit: undefined }), current: !query.region },
+          ...runsRegions.map((region) => ({ key: region, label: copy.regionsShort[region], title: copy.regions[region], href: hrefWith(base, { ...query, region, limit: undefined }), current: query.region === region })),
+        ]}
+      />
+      <RankingsForm key={runsSearch(query)} action={base} label={copy.filters}>
+        {query.region ? <input type="hidden" name="region" value={query.region} /> : null}
+        {query.specs?.length ? <input type="hidden" name="specs" value={query.specs.join(",")} /> : null}
+        {fields.includes("dungeon") ? (
+          <AtlasSelect aria-label={copy.dungeon} name="dungeon" defaultValue={query.dungeon ?? ""}>
             <option value="">{copy.allDungeons}</option>
             {(data?.dungeons ?? []).map((dungeon) => {
               const label = dungeonLabel(dungeon.slug, dungeon.name, locale);
               return <option key={dungeon.slug} value={dungeon.slug} lang={label.lang}>{label.name}</option>;
             })}
           </AtlasSelect>
-        </AtlasField>
-      ) : null}
-      {fields.includes("region") ? (
-        <AtlasField label={copy.region} htmlFor={`${id}-region`}>
-          <AtlasSelect id={`${id}-region`} name="region" defaultValue={query.region ?? ""}>
-            <option value="">{copy.regions.all}</option>
-            {runsRegions.map((region) => <option key={region} value={region}>{copy.regions[region]}</option>)}
-          </AtlasSelect>
-        </AtlasField>
-      ) : null}
-      {fields.includes("minLevel") ? (
-        <AtlasField label={copy.minLevel} htmlFor={`${id}-level`}>
-          <AtlasSelect id={`${id}-level`} name="minLevel" defaultValue={query.minLevel ? String(query.minLevel) : ""}>
+        ) : null}
+        {fields.includes("minLevel") ? (
+          <AtlasSelect aria-label={copy.minLevel} name="minLevel" defaultValue={query.minLevel ? String(query.minLevel) : ""}>
             <option value="">{copy.anyLevel}</option>
-            {levels.map((level) => <option key={level} value={level}>{copy.level(level)}</option>)}
+            {[...levels].sort((a, b) => a - b).map((level) => <option key={level} value={level}>{copy.fromLevel(level)}</option>)}
           </AtlasSelect>
-        </AtlasField>
-      ) : null}
-      {extra}
-      <span className={styles.filterActions}>
-        <MaterialButton kit={kit} type="submit" className={styles.applyButton} data-filter-apply>{copy.apply}</MaterialButton>
-        {active ? <a className={styles.resetLink} href={action}>{copy.reset}</a> : null}
-      </span>
-    </form>
-    </MaterialPlaque>
+        ) : null}
+        {fields.includes("sort") ? (
+          <AtlasSelect aria-label={copy.routes.sort} name="sort" defaultValue={query.sort ?? ""}>
+            {runsSorts.map((sort) => <option key={sort} value={sort === "level" ? "" : sort}>{copy.routes.sorts[sort]}</option>)}
+          </AtlasSelect>
+        ) : null}
+        <noscript><AtlasButton type="submit">{copy.apply}</AtlasButton></noscript>
+        {active ? <a className={shared.link} href={base}><X aria-hidden="true" />{copy.reset}</a> : null}
+      </RankingsForm>
+    </FilterRow>
   );
 }
 
-function range(from: number, to: number) {
-  const list: number[] = [];
-  for (let level = from; level <= to; level += 1) list.push(level);
-  return list;
-}
-
-export const hrefWith = (base: string, query: RunsQuery) => `${base}${runsSearch(query)}`;
-
-/** Empty / error / invalid states inside a plaque of the page kit. */
-export function LoadState({ result, kit, copy, resetHref }: { result: RunsLoad<unknown>; kit: MaterialKit; copy: CommunityCopy; resetHref: string }) {
-  return (
-    <MaterialPlaque kit={kit} className={styles.state}>
-      {result.state === "error"
-        ? <AtlasError title={copy.errorTitle}>{copy.error}</AtlasError>
-        : result.state === "invalid"
-          ? <AtlasEmpty title={copy.invalidTitle} action={<a className={styles.resetLink} href={resetHref}>{copy.reset}</a>}>{copy.invalid}</AtlasEmpty>
-          : <AtlasEmpty title={copy.emptyTitle}>{copy.empty}</AtlasEmpty>}
-    </MaterialPlaque>
-  );
+/** Empty / error / invalid states of a page. */
+export function LoadState({ result, copy, resetHref }: { result: RunsLoad<unknown>; copy: CommunityCopy; resetHref: string }) {
+  if (result.state === "error") return <AtlasError title={copy.errorTitle}>{copy.error}</AtlasError>;
+  if (result.state === "invalid") return <AtlasEmpty title={copy.invalidTitle} action={<a className={shared.link} href={resetHref}>{copy.reset}</a>}>{copy.invalid}</AtlasEmpty>;
+  return <AtlasEmpty title={copy.emptyTitle}>{copy.empty}</AtlasEmpty>;
 }
 
 export function NoMatch({ copy, resetHref }: { copy: CommunityCopy; resetHref: string }) {
-  return <AtlasEmpty title={copy.noMatchTitle} action={<a className={styles.resetLink} href={resetHref}>{copy.reset}</a>}>{copy.noMatch}</AtlasEmpty>;
+  return <AtlasEmpty title={copy.noMatchTitle} action={<a className={shared.link} href={resetHref}>{copy.reset}</a>}>{copy.noMatch}</AtlasEmpty>;
 }
 
 export function StaleNotice({ data, copy }: { data: RunsEnvelope; copy: CommunityCopy }) {
   return data.status === "stale" ? <AtlasNotice tone="caution">{copy.stale}</AtlasNotice> : null;
-}
-
-/** A selected spec with a link that removes it. */
-export function SelectedSpec({ spec, href, copy }: { spec: SpecView | undefined; href: string; copy: CommunityCopy }) {
-  if (!spec) return null;
-  return (
-    <a className={styles.chosen} href={href} aria-label={copy.remove(specLabel(spec))} style={{ "--class-color": spec.color } as CSSProperties}>
-      <SpecToken spec={spec} size="md" />
-      <X aria-hidden="true" className={styles.chosenX} />
-    </a>
-  );
-}
-
-const gatewayThumb = "/assets/wow/mythic/hub/gateway-768.webp";
-
-/** The season's dungeons as painted tiles: the dungeon filter of the community pages (links keep the other filters). */
-export function DungeonStrip({ data, query, base, copy, locale, label }: { data: RunsEnvelope; query: RunsQuery; base: string; copy: CommunityCopy; locale: Locale; label: string }) {
-  const tiles = [
-    { slug: "", name: copy.allDungeons, lang: locale as string, scene: gatewayThumb, accent: undefined as string | undefined },
-    ...data.dungeons.map((dungeon) => {
-      const name = dungeonLabel(dungeon.slug, dungeon.name, locale);
-      const season = isSeasonDungeon(dungeon.slug) ? dungeon.slug : null;
-      return { slug: dungeon.slug, name: name.name, lang: name.lang, scene: season ? dungeonBackdropSmall(season) : gatewayThumb, accent: season ? dungeonArtDirections[season].accent : undefined };
-    }),
-  ];
-  return (
-    <nav className={styles.strip} aria-label={label}>
-      <ul className={styles.stripList}>
-        {tiles.map((tile) => {
-          const current = (query.dungeon ?? "") === tile.slug;
-          return (
-            <li key={tile.slug || "all"}>
-              <a
-                className={styles.tile}
-                href={hrefWith(base, { ...query, dungeon: tile.slug || undefined, limit: undefined })}
-                aria-current={current ? "page" : undefined}
-                style={{ "--dungeon-accent": tile.accent } as CSSProperties}
-              >
-                <span className={styles.tileArt} aria-hidden="true"><Image src={tile.scene} alt="" fill sizes="(max-width: 700px) 33vw, 160px" /></span>
-                <span className={styles.tileName} lang={tile.lang}>{tile.name}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
 }

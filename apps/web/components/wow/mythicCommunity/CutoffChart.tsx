@@ -2,17 +2,15 @@ import styles from "./stats.module.css";
 
 export type ChartSeries = { key: string; label: string; tone: 0 | 1 | 2 | 3 | 4; points: Array<[string, number]> };
 
-type Frame = { width: number; height: number; pad: { top: number; right: number; bottom: number; left: number } };
-/** Two drawings of one chart, swapped by CSS: text in an SVG scales with it, so a phone gets its own frame. */
-const frames: Record<"wide" | "narrow", Frame> = {
-  wide: { width: 500, height: 200, pad: { top: 10, right: 84, bottom: 24, left: 42 } },
-  narrow: { width: 320, height: 210, pad: { top: 12, right: 80, bottom: 24, left: 40 } },
-};
+/** Text in an SVG scales with it: at this width it stays readable both beside the table and on a phone. */
+const width = 380;
+const height = 216;
+const pad = { top: 10, right: 86, bottom: 24, left: 42 };
 
 /**
  * Rating cutoffs over the season: one line per series, server-rendered SVG
  * (no chart library). Lines carry their own end labels instead of a legend;
- * the numbers stay readable as the table above the chart.
+ * the numbers stay readable in the table beside the chart.
  */
 export function CutoffChart({ series, label, locale }: { series: ChartSeries[]; label: string; locale: "en" | "ru" }) {
   // The first days of a season have almost nobody rated, so a cutoff starts near zero; the chart
@@ -24,16 +22,6 @@ export function CutoffChart({ series, label, locale }: { series: ChartSeries[]; 
   }, "");
   const lines = series.map((item) => ({ ...item, points: item.points.filter(([day]) => day >= start) })).filter((item) => item.points.length > 1);
   if (!lines.length) return null;
-  return (
-    <figure className={styles.chart}>
-      <Drawing frame={frames.wide} lines={lines} label={label} locale={locale} className={styles.chartWide} />
-      <Drawing frame={frames.narrow} lines={lines} label={label} locale={locale} className={styles.chartNarrow} />
-    </figure>
-  );
-}
-
-function Drawing({ frame, lines, label, locale, className }: { frame: Frame; lines: ChartSeries[]; label: string; locale: "en" | "ru"; className: string }) {
-  const { width, height, pad } = frame;
   const days = lines.flatMap((item) => item.points.map(([day]) => Date.parse(`${day}T00:00:00Z`)));
   const values = lines.flatMap((item) => item.points.map(([, value]) => value));
   const x0 = Math.min(...days);
@@ -55,7 +43,7 @@ function Drawing({ frame, lines, label, locale, className }: { frame: Frame; lin
     .map((end) => ({ ...end, y: y(end.value) }));
   for (let index = 1; index < ends.length; index += 1) ends[index].y = Math.max(ends[index].y, ends[index - 1].y + 14);
   return (
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className={`${styles.chartSvg} ${className}`}>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className={`${styles.chart} ${styles.chartSvg}`}>
         {ticks.map((tick) => (
           <g key={tick} className={styles.chartGrid}>
             <line x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} />

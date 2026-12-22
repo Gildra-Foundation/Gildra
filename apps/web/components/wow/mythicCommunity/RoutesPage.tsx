@@ -1,19 +1,15 @@
-import Image from "next/image";
-import type { CSSProperties } from "react";
-import { ArrowRight, ArrowUpRight, Clapperboard, Users } from "lucide-react";
-import { AtlasField, AtlasFrame, AtlasHero, AtlasSection, AtlasSelect } from "@/components/atlas";
-import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
-import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop } from "@/components/wow/shared/materialAtlas";
-import { dungeonArtDirections, dungeonBackdropSmall } from "@/lib/wow/dungeonArtDirection";
+import { ArrowUpRight, Clapperboard, X } from "lucide-react";
+import { AtlasSection, AtlasWorkbench } from "@/components/atlas";
+import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
+import { Below, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecIcon, SpecMark } from "@/components/wow/shared/rankings/RankParts";
 import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
 import { loadMythicPlusRuns } from "@/lib/games/wow/mythicPlusRuns";
-import { clock, runsRoles, runsSorts, withSpec, withoutSpec, type RunsQuery, type RunsResponse, type RunsRole } from "@/lib/games/wow/mythicPlusRunsTypes";
-import { trail, trailLabel } from "@/lib/routes/registry";
-import { dungeonLabel, DungeonStrip, FilterForm, GroupIcons, isSeasonDungeon, hrefWith, LoadState, NoMatch, number, percent, roleIcons, SelectedSpec, specIndex, specLabel, SpecToken, StaleNotice, type Locale } from "./CommunityParts";
+import { clock, runsRoles, withSpec, withoutSpec, type RunLink, type RunsQuery, type RunsResponse, type RunsRole } from "@/lib/games/wow/mythicPlusRunsTypes";
+import { trail } from "@/lib/routes/registry";
+import { dungeonLabel, Filters, GroupIcons, hrefWith, LoadState, NoMatch, number, percent, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
 import { communityCopy, type CommunityCopy } from "./communityCopy";
 import styles from "./community.module.css";
 
-const kit = "temple-of-sethraliss" as const;
 const pageSize = 30;
 const roleSize: Record<RunsRole, number> = { tank: 1, healer: 1, dps: 3 };
 
@@ -24,143 +20,109 @@ export async function RoutesPage({ locale, query }: { locale: Locale; query: Run
   const base = `${prefix}/wow/mythic-plus/routes`;
   const result = await loadMythicPlusRuns(query);
   const data = result.state === "ready" ? result.data : null;
-  const crumbs = trail(locale, "mythicPlus", { label: copy.routes.breadcrumb });
-  const stats = data ? [
-    { value: number(data.sample.runs, locale), label: copy.routes.found(data.sample.runs, "").trim() },
-    ...(data.sample.runs ? [{ value: `+${data.sample.maxLevel}`, label: copy.highestKey.toLowerCase() }] : []),
-  ] : [];
-  const sortField = (
-    <AtlasField label={copy.routes.sort} htmlFor="routes-filters-sort">
-      <AtlasSelect id="routes-filters-sort" name="sort" defaultValue={query.sort ?? "level"}>
-        {runsSorts.map((sort) => <option key={sort} value={sort}>{copy.routes.sorts[sort]}</option>)}
-      </AtlasSelect>
-    </AtlasField>
-  );
+  const ctx = data ? { data, query, copy, base, prefix, locale, specs: specIndex(data.specs, locale) } : null;
 
   return (
-    <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
-      <MythicHubBackdrop />
-      <div className={styles.hero} data-hub-hero>
-        <AtlasHero
-          align="start"
-          className={styles.heroHeader}
-          breadcrumbsLabel={trailLabel(locale)} breadcrumbs={crumbs}
-          title={copy.routes.title}
-          lede={copy.routes.lede}
-          actions={<div className={styles.actions} data-hub-actions>
-            <MaterialLinkButton kit="den-of-nalorakk" href={hrefWith(`${prefix}/wow/mythic-plus/comps`, { dungeon: query.dungeon, region: query.region, minLevel: query.minLevel, specs: query.specs })} fit="stack" icon={<Users aria-hidden="true" />}>{copy.routes.toComps}</MaterialLinkButton>
-          </div>}
-        />
-        {stats.length ? <div className={styles.heroFacts}><AtlasStats items={stats} /></div> : null}
-      </div>
+    <RankingsPage
+      locale={locale}
+      current="routes"
+      breadcrumbs={trail(locale, "mythicPlus", { label: copy.routes.breadcrumb })}
+      title={copy.routes.title}
+      lede={copy.routes.lede}
+      facts={data?.sample.runs ? [
+        { key: "runs", value: number(data.sample.runs, locale), label: copy.runsCount(data.sample.runs, "").trim() },
+        { key: "highest", value: `+${data.sample.maxLevel}`, label: copy.highestKey.toLowerCase() },
+      ] : undefined}
+    >
       {data ? <StaleNotice data={data} copy={copy} /> : null}
-      {data ? <DungeonStrip data={data} query={query} base={base} copy={copy} locale={locale} label={copy.dungeon} /> : null}
-      <FilterForm id="routes-filters" kit={kit} data={data} query={query} copy={copy} action={base} fields={data ? ["region", "minLevel"] : ["dungeon", "region", "minLevel"]} extra={sortField} locale={locale} />
-      {!data ? <LoadState result={result} kit={kit} copy={copy} resetHref={base} /> : (
-        <>
-          <SpecPicker data={data} query={query} copy={copy} base={base} locale={locale} />
-          <div data-hub-reveal><Results data={data} query={query} copy={copy} locale={locale} base={base} /></div>
-        </>
+      <Filters data={data} query={query} copy={copy} base={base} fields={["dungeon", "minLevel", "sort"]} locale={locale} />
+      {!ctx ? <LoadState result={result} copy={copy} resetHref={base} /> : (
+        <AtlasWorkbench rail={<SpecPicker {...ctx} />} width={330}><Results {...ctx} /></AtlasWorkbench>
       )}
-    </AtlasFrame>
+    </RankingsPage>
   );
 }
 
-type Ctx = { data: RunsResponse; query: RunsQuery; copy: CommunityCopy; base: string; locale: Locale };
+type Ctx = { data: RunsResponse; query: RunsQuery; copy: CommunityCopy; base: string; prefix: string; locale: Locale; specs: Map<number, SpecView> };
 
 /** Your specs: chosen ones (links that remove them) and every spec of a role that still has room (links that add it). */
-function SpecPicker({ data, query, copy, base, locale }: Ctx) {
-  const specs = specIndex(data.specs, locale);
-  const order: Record<RunsRole, number> = { tank: 0, healer: 1, dps: 2 };
-  const chosen = [...(query.specs ?? [])].sort((a, b) => order[specs.get(a)?.role ?? "dps"] - order[specs.get(b)?.role ?? "dps"]);
-  const count = (role: RunsRole) => chosen.filter((id) => specs.get(id)?.role === role).length;
+function SpecPicker({ query, copy, base, specs }: Ctx) {
+  const chosen = [...(query.specs ?? [])].flatMap((id) => specs.get(id) ?? []).sort((a, b) => runsRoles.indexOf(a.role) - runsRoles.indexOf(b.role));
+  const open = runsRoles.filter((role) => chosen.filter((spec) => spec.role === role).length < roleSize[role]);
   return (
-    <MaterialPlaque kit={kit} as="section" className={styles.picker} aria-labelledby="routes-specs">
-      <h2 id="routes-specs" className={styles.pickerTitle}>{copy.routes.specsLabel}</h2>
+    <section className={`${shared.panel} ${styles.picker}`} aria-labelledby="routes-specs">
+      <h2 id="routes-specs" className={shared.panelTitle}>{copy.routes.specsLabel}</h2>
       {chosen.length ? (
-        <ul className={styles.chosenList}>
-          {chosen.map((id, index) => <li key={`${id}-${index}`}><SelectedSpec spec={specs.get(id)} href={hrefWith(base, withoutSpec(query, id))} copy={copy} /></li>)}
+        <ul className={styles.chosen}>
+          {chosen.map((spec, index) => (
+            <li key={`${spec.id}-${index}`}>
+              <a href={hrefWith(base, withoutSpec(query, spec.id))} aria-label={copy.remove(specLabel(spec))}><SpecMark spec={spec} /><X aria-hidden="true" /></a>
+            </li>
+          ))}
         </ul>
       ) : null}
       <div className={styles.pickerRoles}>
-        {runsRoles.filter((role) => count(role) < roleSize[role]).map((role) => {
+        {open.map((role) => {
           const Icon = roleIcons[role];
           const list = [...specs.values()].filter((spec) => spec.role === role).sort((a, b) => a.className.localeCompare(b.className) || a.specName.localeCompare(b.specName));
           return (
-            <section key={role} className={styles.pickerRole} data-role={role} aria-labelledby={`pick-${role}`}>
-              <h3 id={`pick-${role}`} className={styles.roleTitle}><Icon aria-hidden="true" />{copy.rolesPlural[role]}</h3>
-              <ul className={styles.pickList}>
+            <div key={role} className={styles.pickerRole}>
+              <h3 id={`pick-${role}`} className={styles.pickerTitle}><Icon size={16} />{copy.rolesPlural[role]}</h3>
+              <ul className={styles.picks} aria-labelledby={`pick-${role}`}>
                 {list.map((spec) => (
                   <li key={spec.id}>
-                    <a className={styles.pick} href={hrefWith(base, withSpec(query, spec.id))} aria-label={copy.add(specLabel(spec))} title={specLabel(spec)}>
-                      <SpecToken spec={spec} size="md" name={false} />
-                    </a>
+                    <a href={hrefWith(base, withSpec(query, spec.id))} aria-label={copy.add(specLabel(spec))} title={specLabel(spec)}><SpecIcon spec={spec} size={36} /></a>
                   </li>
                 ))}
               </ul>
-            </section>
+            </div>
           );
         })}
       </div>
-    </MaterialPlaque>
+    </section>
   );
 }
 
-function Results({ data, query, copy, locale, base }: Ctx) {
-  const specs = specIndex(data.specs, locale);
-  const prefix = locale === "ru" ? "/ru" : "";
+function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
   const names = new Map(data.dungeons.map((dungeon) => [dungeon.slug, dungeonLabel(dungeon.slug, dungeon.name, locale)]));
-  const date = new Intl.DateTimeFormat(copy.dateLocale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const day = new Intl.DateTimeFormat(copy.dateLocale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const date = (run: RunLink) => <time dateTime={run.completedAt}>{day.format(new Date(run.completedAt))}</time>;
+  const region = (run: RunLink) => copy.regionsShort[run.region] ?? run.region.toUpperCase();
   const limit = query.limit ?? pageSize;
-  const more = data.runs.length < data.sample.runs && limit < 100;
+  if (!data.runs.length) return <NoMatch copy={copy} resetHref={base} />;
   return (
-    <AtlasSection
-      id="runs"
-      className={styles.section}
-      title={copy.routes.resultsTitle}
-      aside={query.dungeon ? <a className={styles.inlineLink} href={`https://keystone.guru/routes/retail/${query.dungeon}`} rel="noreferrer" target="_blank">{copy.routes.guru}<ArrowUpRight aria-hidden="true" /></a> : undefined}
-    >
-      <MaterialPlaque kit="kings-rest" className={styles.tablePlaque}>
-        {data.runs.length ? (
-          <ol className={styles.runs}>
-            {data.runs.map((run) => {
-              const season = isSeasonDungeon(run.dungeon) ? run.dungeon : null;
+    <AtlasSection id="runs" className={styles.results} title={copy.routes.resultsTitle}
+      aside={query.dungeon ? <a className={shared.link} href={`https://keystone.guru/routes/retail/${query.dungeon}`} rel="noreferrer" target="_blank">{copy.routes.guru}<ArrowUpRight aria-hidden="true" /></a> : undefined}>
+      <RankTable
+        label={copy.routes.resultsTitle}
+        rows={data.runs}
+        rowKey={(run) => String(run.id)}
+        columns={[
+          { key: "key", header: copy.routes.key, className: styles.keyCol, cell: (run) => <span className={shared.key}>+{run.level}<span className={styles.stars} role="img" aria-label={copy.routes.upgrades(run.chests)}>{"★".repeat(run.chests)}</span></span> },
+          {
+            key: "dungeon", header: copy.dungeon, rowHeader: true, cell: (run) => {
               const name = names.get(run.dungeon) ?? { name: run.dungeon, lang: "en" };
               return (
-                <li key={run.id} style={{ "--dungeon-accent": season ? dungeonArtDirections[season].accent : undefined, "--run-used": `${Math.min(100, (run.clearMs / run.timerMs) * 100)}%` } as CSSProperties}>
-                  <a className={styles.run} href={runHref(prefix, run.id)}>
-                    <span className={styles.runArt} aria-hidden="true">
-                      {season ? <Image src={dungeonBackdropSmall(season)} alt="" fill sizes="112px" /> : null}
-                    </span>
-                    <span className={styles.runKey}>
-                      <b>+{run.level}</b>
-                      <span aria-label={copy.routes.upgrades(run.chests)}>{"★".repeat(run.chests)}</span>
-                    </span>
-                    <span className={styles.runMain}>
-                      <span className={styles.runDungeon} lang={name.lang}>{name.name}</span>
-                      <span className={styles.runClock} aria-hidden="true"><span /></span>
-                      <span className={styles.runMeta}>
-                        <span><b>{clock(run.clearMs)}</b> / {clock(run.timerMs)}</span>
-                        <span>{copy.timeLeft.toLowerCase()} {percent(run.timeLeft, locale)}</span>
-                        <span>{copy.regionsShort[run.region] ?? run.region.toUpperCase()}</span>
-                        <time dateTime={run.completedAt}>{date.format(new Date(run.completedAt))}</time>
-                        {run.video ? <span className={styles.videoMark} title={copy.routes.video}><Clapperboard aria-hidden="true" /><span className={styles.srOnly}>{copy.routes.video}</span></span> : null}
-                      </span>
-                    </span>
-                    <GroupIcons group={run.group} specs={specs} />
-                    <ArrowRight className={styles.runArrow} aria-hidden="true" />
-                  </a>
-                </li>
+                <>
+                  <span className={styles.runName}>
+                    <a className={styles.runLink} href={runHref(prefix, run.id)} lang={name.lang}>{name.name}</a>
+                    {run.video ? <Clapperboard className={styles.video} role="img" aria-label={copy.routes.video} /> : null}
+                  </span>
+                  <Below><GroupIcons group={run.group} specs={specs} size={22} /></Below>
+                </>
               );
-            })}
-          </ol>
-        ) : <NoMatch copy={copy} resetHref={base} />}
-        {more ? (
-          <p className={styles.more}>
-            <a className={styles.inlineLink} href={`${hrefWith(base, { ...query, limit: Math.min(100, limit + pageSize) })}#runs`}>{copy.routes.more}</a>
-          </p>
-        ) : null}
-      </MaterialPlaque>
+            },
+          },
+          { key: "time", header: copy.routes.clear, numeric: true, className: styles.nowrap, cell: (run) => <><b className={shared.strong}>{clock(run.clearMs)}</b> <span className={`${shared.muted} ${styles.timer}`}>/ {clock(run.timerMs)}</span><Below>{region(run)} · {date(run)}</Below></> },
+          { key: "left", header: copy.timeLeft, numeric: true, className: rankColumns.wide, cell: (run) => percent(run.timeLeft, locale) },
+          { key: "group", header: copy.comps.group, className: rankColumns.wide, cell: (run) => <GroupIcons group={run.group} specs={specs} /> },
+          { key: "region", header: copy.region, className: rankColumns.wide, cell: region },
+          { key: "date", header: copy.routes.date, numeric: true, className: rankColumns.wide, cell: date },
+        ]}
+      />
+      {data.runs.length < data.sample.runs && limit < 100
+        ? <a className={`${shared.link} ${styles.more}`} href={`${hrefWith(base, { ...query, limit: Math.min(100, limit + pageSize) })}#runs`}>{copy.routes.more}</a>
+        : null}
     </AtlasSection>
   );
 }

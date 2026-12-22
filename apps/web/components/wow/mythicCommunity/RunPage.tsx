@@ -1,31 +1,28 @@
-import { routeViewerCopy } from "./routeViewerCopy";
-import Image from "next/image";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, Clapperboard, HeartPulse, Route, Shield, Skull, Sparkles, Swords } from "lucide-react";
-import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop, type MaterialKit } from "@/components/wow/shared/materialAtlas";
-import { dungeonArtDirections, dungeonAtmospheres, dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
+import { ArrowUpRight, Clapperboard } from "lucide-react";
+import { AtlasEmpty, AtlasError, AtlasSection, AtlasSplit } from "@/components/atlas";
+import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
+import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
+import { rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecIcon, type RankColumn } from "@/components/wow/shared/rankings/RankParts";
+import { dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { heroName, leaderboardSpec, talentsUrl } from "@/lib/games/wow/mplusLeaderboardView";
 import { clock } from "@/lib/games/wow/mythicPlusRunsTypes";
-import { runHref, upgradeMarks, type RunDetail, type RunLoad, type RunPlayer, type RunRole } from "@/lib/games/wow/mythicPlusRunTypes";
-import { loadRunReplay, loadSimilarRoute, type LoggedRunLink, type ReplayView } from "@/lib/games/wow/mythicPlusRunLog";
+import { runHref, upgradeMarks, type RunDetail, type RunLoad, type RunPlayer } from "@/lib/games/wow/mythicPlusRunTypes";
+import { loadRunReplay, loadSimilarRoute, type ReplayView } from "@/lib/games/wow/mythicPlusRunLog";
 import type { ReplayStat } from "@/lib/games/wow/mythicPlusReplayModel";
 import { playerProfilePath } from "@/lib/wow/playerProfileView";
-import { dungeonFrameArtwork } from "@/lib/wow/dungeonArtDirection";
-import { dungeonMapFrameLayout } from "@/components/wow/shared/dungeonMapFrameLayout";
 import type { DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
-import { MapStill, RunReplay, type ReplayEnemyLabel } from "./RunReplay";
-import { trail, trailLabel } from "@/lib/routes/registry";
-import timerArtifacts from "../../../public/assets/wow/mythic/hub/controls/timers/manifest.json";
+import { trail } from "@/lib/routes/registry";
+import { RunReplay, type ReplayEnemyLabel } from "./RunReplay";
 import { dungeonLabel, isSeasonDungeon, number, type Locale } from "./CommunityParts";
 import { communityCopy, type CommunityCopy } from "./communityCopy";
+import { routeViewerCopy } from "./routeViewerCopy";
 import styles from "./run.module.css";
 
-const roleIcons = { tank: Shield, healer: HeartPulse, dps: Swords } satisfies Record<RunRole, unknown>;
-const fallbackKit: MaterialKit = "temple-of-sethraliss";
+const duration = (ms: number) => `PT${Math.round(ms / 1000)}S`;
 
-/** /wow/mythic-plus/routes/<id>: one top run — the dungeon, the key, the clock against the timer and the five players. */
+/** /wow/mythic-plus/routes/<id>: one top run — its numbers, the route on the map, the group and the bosses. */
 export function RunPage({ locale, load }: { locale: Locale; load: RunLoad }) {
   const copy = communityCopy[locale];
   const prefix = locale === "ru" ? "/ru" : "";
@@ -34,53 +31,47 @@ export function RunPage({ locale, load }: { locale: Locale; load: RunLoad }) {
   const { run } = load;
   const slug = run.dungeon.slug;
   const season = isSeasonDungeon(slug) ? slug : null;
-  const kit: MaterialKit = season ?? fallbackKit;
   const dungeon = dungeonLabel(slug, run.dungeon.name, locale);
   const region = run.players[0]?.region;
   const date = run.completedAt ? new Intl.DateTimeFormat(copy.dateLocale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(run.completedAt)) : "";
-  const eyebrow = [region ? copy.regions[region] ?? region.toUpperCase() : "", date].filter(Boolean).join(" · ");
-  const crumbs = trail(locale, "mythicPlusRoutes", { label: copy.run.title(dungeon.name, run.level) });
-  const accent = season ? dungeonArtDirections[season].accent : undefined;
+  const delta = run.timerMs - run.clearMs;
+  const body = { run, season, copy, locale, prefix };
 
   return (
-    <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
-      {season ? (
-        <div className={styles.backdrop} aria-hidden="true">
-          <div className={styles.scene}>
-            <Image src={dungeonCardScene(season)} alt="" fill priority sizes="100vw" className={styles.sceneImage} />
-          </div>
-        </div>
-      ) : <MythicHubBackdrop />}
-      <div className={styles.hero} style={{ "--run-accent": accent } as CSSProperties}>
-        <AtlasHero
-          align="start"
-          className={styles.heroHeader}
-          breadcrumbsLabel={trailLabel(locale)} breadcrumbs={crumbs}
-          eyebrow={eyebrow}
-          title={<span lang={dungeon.lang}>{dungeon.name}</span>}
-          aside={<KeyPlaque run={run} kit={kit} season={season} copy={copy} locale={locale} />}
-        />
-        {run.affixes.length ? (
-          <ul className={styles.affixes} aria-label={copy.run.affixes}>
-            {run.affixes.map((affix) => (
-              <li key={affix.slug || affix.name} lang={wowSourceNameLang(affix.name, locale)}>
-                {/^[a-z0-9_]+$/.test(affix.icon) ? <img src={`https://render.worldofwarcraft.com/eu/icons/56/${affix.icon}.jpg`} alt="" width={24} height={24} loading="lazy" decoding="async" /> : null}
-                {wowSourceName(affix.name, locale)}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-
-      {/* The log lookup may take a few seconds the first time: the page streams the plain clock and group meanwhile. */}
-      <Suspense fallback={<RunBody run={run} kit={kit} season={season} copy={copy} locale={locale} prefix={prefix} />}>
-        <LoggedRunBody run={run} kit={kit} season={season} copy={copy} locale={locale} prefix={prefix} />
+    <RankingsPage
+      locale={locale}
+      current="routes"
+      art={season ? dungeonCardScene(season) : undefined}
+      breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.title(dungeon.name, run.level) })}
+      eyebrow={[region ? copy.regions[region] ?? region.toUpperCase() : "", date].filter(Boolean).join(" · ")}
+      title={<><span lang={dungeon.lang}>{dungeon.name}</span> +{run.level}</>}
+      note={run.affixes.length ? (
+        <ul className={styles.affixes} aria-label={copy.run.affixes}>
+          {run.affixes.map((affix) => (
+            <li key={affix.slug || affix.name} lang={wowSourceNameLang(affix.name, locale)}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- game icon from Blizzard's render CDN */}
+              {/^[a-z0-9_]+$/.test(affix.icon) ? <img src={`https://render.worldofwarcraft.com/eu/icons/56/${affix.icon}.jpg`} alt="" width={20} height={20} loading="lazy" decoding="async" /> : null}
+              {wowSourceName(affix.name, locale)}
+            </li>
+          ))}
+        </ul>
+      ) : undefined}
+      facts={[
+        { key: "time", value: <time dateTime={duration(run.clearMs)}>{clock(run.clearMs)}</time>, label: `${copy.run.timer} ${clock(run.timerMs)}` },
+        { key: "left", value: <span className={styles.delta} data-tone={delta >= 0 ? "positive" : "negative"}>{delta >= 0 ? "" : "+"}{clock(Math.abs(delta))}</span>, label: delta >= 0 ? copy.run.timed(run.chests) : copy.run.over },
+        ...(run.deaths !== null ? [{ key: "deaths", value: number(run.deaths, locale), label: copy.run.deaths }] : []),
+        ...(run.score ? [{ key: "score", value: number(run.score, locale, 1), label: copy.run.score }] : []),
+      ]}
+    >
+      {/* The log lookup may take a few seconds the first time: the page streams the clock and the group meanwhile. */}
+      <Suspense fallback={<RunBody {...body} />}>
+        <LoggedRunBody {...body} />
       </Suspense>
-    </AtlasFrame>
+    </RankingsPage>
   );
 }
 
-type BodyProps = { run: RunDetail; kit: MaterialKit; season: DungeonSlug | null; copy: CommunityCopy; locale: Locale; prefix: string };
+type BodyProps = { run: RunDetail; season: DungeonSlug | null; copy: CommunityCopy; locale: Locale; prefix: string };
 
 async function LoggedRunBody(props: BodyProps) {
   const view = await loadRunReplay(props.run);
@@ -88,193 +79,140 @@ async function LoggedRunBody(props: BodyProps) {
   return <RunBody {...props} view={view} fallback={fallback} />;
 }
 
-/** Clock, route and group. `view` undefined = log not resolved yet, null = the run has no log. */
-function RunBody({ run, kit, season, copy, locale, prefix, view, fallback }: BodyProps & { view?: ReplayView | null; fallback?: { run: RunDetail; view: ReplayView } | null }) {
-  const stats = new Map((view?.replay.stats ?? []).map((stat) => [stat.player, stat]));
+/** Route, clock, group and bosses. `view` undefined = log not resolved yet, null = the run has no log. */
+function RunBody({ run, season, copy, locale, prefix, view, fallback }: BodyProps & { view?: ReplayView | null; fallback?: { run: RunDetail; view: ReplayView } | null }) {
+  const viewer = routeViewerCopy[locale];
+  const links = [
+    view?.replay.reportUrl ? <a key="log" className={shared.link} href={view.replay.reportUrl} rel="noreferrer nofollow" target="_blank">{copy.run.log}<ArrowUpRight aria-hidden="true" /></a> : null,
+    season ? <a key="guru" className={shared.link} href={`https://keystone.guru/routes/retail/${season}`} rel="noreferrer" target="_blank">{copy.run.guru}<ArrowUpRight aria-hidden="true" /></a> : null,
+    ...run.videos.map((video) => <a key={video.url} className={shared.link} href={video.url} rel="noreferrer" target="_blank"><Clapperboard aria-hidden="true" />{copy.run.videos}: {video.player || video.kind}</a>),
+  ].filter(Boolean);
   return (
     <>
-      {view ? <RouteSection run={run} view={view} kit={kit} season={season} copy={copy} locale={locale} />
-        : fallback ? <><p className={styles.similarLabel}>{routeViewerCopy[locale].similar} · +{fallback.run.level} · {clock(fallback.run.clearMs)} <a href={runHref(prefix, fallback.run.id)} aria-label={routeViewerCopy[locale].open}>↗</a></p><RouteSection run={fallback.run} view={fallback.view} kit={kit} season={season} copy={copy} locale={locale} /></> : view === null ? <NoLog kit={kit} season={season} copy={copy} prefix={prefix} similar={null} /> : null}
-      <RunClock run={run} kit={kit} copy={copy} locale={locale} bar={!view} />
-      <Group run={run} kit={kit} copy={copy} locale={locale} prefix={prefix} stats={stats} links={[
-        view?.replay.reportUrl ? <a key="log" href={view.replay.reportUrl} rel="noreferrer nofollow" target="_blank">{copy.run.log}<ArrowUpRight aria-hidden="true" /></a> : null,
-        season ? <a key="guru" href={`https://keystone.guru/routes/retail/${season}`} rel="noreferrer" target="_blank">{copy.run.guru}<ArrowUpRight aria-hidden="true" /></a> : null,
-      ].filter(Boolean)} />
+      {view ? <RouteSection run={run} view={view} season={season} copy={copy} locale={locale} />
+        : fallback ? (
+          <RouteSection run={fallback.run} view={fallback.view} season={season} copy={copy} locale={locale}
+            note={<>{viewer.similar}: +{fallback.run.level} · {clock(fallback.run.clearMs)} <a className={shared.link} href={runHref(prefix, fallback.run.id)}>{viewer.open}</a></>} />
+        )
+          : view === null ? (
+            <AtlasSection id="route" title={copy.replay.title}>
+              <AtlasEmpty title={copy.replay.noLogTitle} action={season ? <a className={shared.link} href={`${prefix}/wow/mythic-plus/midnight-season-2/${season}`}>{copy.run.dungeonRoute}</a> : undefined} />
+            </AtlasSection>
+          )
+            : season ? <AtlasSection id="route" title={copy.replay.title}><div className={styles.pending} aria-hidden="true" /></AtlasSection> : null}
+      {view ? null : <RunClock run={run} copy={copy} />}
+      {run.encounters.length ? (
+        <AtlasSplit weights={[2, 1]}>
+          <Group run={run} copy={copy} locale={locale} prefix={prefix} stats={view?.replay.stats ?? []} links={links} />
+          <Bosses run={run} copy={copy} locale={locale} />
+        </AtlasSplit>
+      ) : <Group run={run} copy={copy} locale={locale} prefix={prefix} stats={view?.replay.stats ?? []} links={links} />}
     </>
   );
 }
 
-function RouteSection({ run, view, kit, season, copy, locale }: { run: RunDetail; view: ReplayView; kit: MaterialKit; season: DungeonSlug | null; copy: CommunityCopy; locale: Locale }) {
+function RouteSection({ run, view, season, copy, locale, note }: { run: RunDetail; view: ReplayView; season: DungeonSlug | null; copy: CommunityCopy; locale: Locale; note?: ReactNode }) {
   const colors = Object.fromEntries(run.players.map((player) => [player.name, leaderboardSpec(player.specId)?.color]));
   const enemies: Record<number, ReplayEnemyLabel> = Object.fromEntries(Object.entries(view.enemies).map(([id, info]) => {
     const ru = locale === "ru" && info.ru;
     return [id, { name: ru ? info.ru! : info.en, ...(ru ? {} : locale === "ru" ? { lang: "en" } : {}), ...(info.portrait ? { portrait: info.portrait } : {}) }];
   }));
-  const map = season && view.map ? { image: view.map, frameStyle: dungeonMapFrameLayout(season, dungeonFrameArtwork(season)), markerImage: `/assets/wow/mythic/pull-art/markers/${season}.webp` } : undefined;
   const replay = { ...view.replay, fights: view.replay.fights.map((fight) => ({ ...fight, name: wowSourceName(fight.name, locale) })), pulls: view.replay.pulls.map((pull) => (pull.boss ? { ...pull, boss: wowSourceName(pull.boss, locale) } : pull)),
     deaths: view.replay.deaths.map((death) => (death.ability ? { ...death, ability: { ...death.ability, name: wowSourceName(death.ability.name, locale), lang: wowSourceNameLang(death.ability.name, locale) } } : death)) };
   return (
-    <AtlasSection id="route" className={styles.section} title={copy.replay.title}>
-      <MaterialPlaque kit={kit} className={styles.routePlaque}>
-        <RunReplay locale={locale} replay={replay} map={map} enemies={enemies} colors={colors} timerMs={run.timerMs} clearMs={run.clearMs} />
-      </MaterialPlaque>
+    <AtlasSection id="route" title={copy.replay.title} aside={note ? <span className={shared.note}>{note}</span> : undefined}>
+      <RunReplay locale={locale} replay={replay} map={season && view.map ? view.map : undefined} enemies={enemies} colors={colors} timerMs={run.timerMs} clearMs={run.clearMs} />
     </AtlasSection>
   );
 }
 
-function NoLog({ kit, season, copy, prefix, similar }: { kit: MaterialKit; season: DungeonSlug | null; copy: CommunityCopy; prefix: string; similar: LoggedRunLink | null }) {
-  return (
-    <AtlasSection id="route" className={styles.section} title={copy.replay.title}>
-      <MaterialPlaque kit={kit} className={season ? styles.noLog : styles.statePlaque}>
-        {season ? <MapStill image={`/assets/wow/maps/mdt/${season}.webp`} frameStyle={dungeonMapFrameLayout(season, dungeonFrameArtwork(season))} className={styles.noLogMap} /> : null}
-        <div className={styles.noLogText}>
-          <p className={styles.stateTitle}>{copy.replay.noLogTitle}</p>
-          {similar ? <MaterialLinkButton kit={kit} href={runHref(prefix, similar.id)} fit="stack" icon={<Route aria-hidden="true" />}>{copy.replay.similar(similar.level, clock(similar.clearMs))}</MaterialLinkButton> : null}
-        </div>
-      </MaterialPlaque>
-    </AtlasSection>
-  );
-}
-
-function KeyPlaque({ run, kit, season, copy, locale }: { run: RunDetail; kit: MaterialKit; season: string | null; copy: CommunityCopy; locale: Locale }) {
-  const art = season ? (timerArtifacts.entries as Record<string, { path: string; width: number; height: number }>)[season] : undefined;
-  return (
-    <MaterialPlaque kit={kit} className={styles.keyPlaque}>
-      {art ? <span className={styles.relic} aria-hidden="true"><Image src={art.path} alt="" width={art.width} height={art.height} unoptimized /></span> : null}
-      <span className={styles.keyLabel}>{copy.run.key}</span>
-      <b className={styles.keyLevel}>+{run.level}</b>
-      <span className={styles.chests} aria-hidden="true">
-        {[1, 2, 3].map((chest) => <span key={chest} data-on={chest <= run.chests ? "" : undefined}>★</span>)}
-      </span>
-      <span className={styles.timed} data-timed={run.chests ? "" : undefined}>{copy.run.timed(run.chests)}</span>
-      {run.score ? <span className={styles.keyScore}>{copy.run.score}: <b>{number(run.score, locale, 1)}</b></span> : null}
-    </MaterialPlaque>
-  );
-}
-
-/** Clear time against the timer: one bar with the +3/+2/+1 marks and, for logged runs, the boss fights on it. */
-function RunClock({ run, kit, copy, locale, bar = true }: { run: RunDetail; kit: MaterialKit; copy: CommunityCopy; locale: Locale; bar?: boolean }) {
+/** Clear time against the timer of a run without a log: one bar with the +3/+2/+1 marks and the boss fights on it. */
+function RunClock({ run, copy }: { run: RunDetail; copy: CommunityCopy }) {
   const scale = Math.max(run.timerMs, run.clearMs);
   const at = (ms: number) => `${Math.min(100, (ms / scale) * 100)}%`;
-  const delta = run.timerMs - run.clearMs;
   const marks = [...upgradeMarks].map((mark) => ({ label: `+${mark.chests}`, ms: run.timerMs * mark.share })).concat({ label: "+1", ms: run.timerMs });
-  const bosses = run.encounters.map((encounter) => ({ ...encounter, label: wowSourceName(encounter.name, locale), lang: wowSourceNameLang(encounter.name, locale) }));
   return (
-    <AtlasSection id="clock" className={styles.section} title={copy.run.timerTitle}>
-      <MaterialPlaque kit={kit} className={styles.clockPlaque}>
-        <dl className={styles.clockFacts}>
-          <div className={styles.clockMain}>
-            <dt>{copy.run.clear}</dt>
-            <dd><time dateTime={`PT${Math.round(run.clearMs / 1000)}S`}>{clock(run.clearMs)}</time></dd>
-          </div>
-          <div>
-            <dt>{copy.run.timer}</dt>
-            <dd>{clock(run.timerMs)}</dd>
-          </div>
-          <div data-tone={delta >= 0 ? "positive" : "negative"}>
-            <dt>{delta >= 0 ? copy.timeLeft : copy.run.over}</dt>
-            <dd>{delta >= 0 ? "" : "+"}{clock(Math.abs(delta))}</dd>
-          </div>
-          {run.deaths !== null ? (
-            <div>
-              <dt><Skull aria-hidden="true" />{copy.run.deaths}</dt>
-              <dd>{number(run.deaths, locale)}</dd>
-            </div>
-          ) : null}
-        </dl>
-        {bar ? <>
+    <AtlasSection id="clock" title={copy.run.timerTitle}>
+      <div className={shared.panel}>
         <div className={styles.bar} role="img" aria-label={`${copy.run.clear} ${clock(run.clearMs)} / ${copy.run.timer} ${clock(run.timerMs)}`}>
           <span className={styles.track}>
-            <span className={styles.fill} data-over={delta < 0 ? "" : undefined} style={{ inlineSize: at(run.clearMs) }} />
-            {bosses.map((boss, index) => (
+            <span className={styles.fill} data-over={run.clearMs > run.timerMs ? "" : undefined} style={{ inlineSize: at(run.clearMs) }} />
+            {run.encounters.map((boss, index) => (
               <span key={`${boss.name}-${index}`} className={styles.fight} style={{ insetInlineStart: at(boss.startMs), inlineSize: `calc(${at(boss.endMs)} - ${at(boss.startMs)})` }} />
             ))}
           </span>
           {marks.map((mark) => (
-            <span key={mark.label} className={styles.mark} style={{ insetInlineStart: at(mark.ms) }} data-reached={run.clearMs <= mark.ms ? "" : undefined}>
-              <span>{mark.label}</span>
-            </span>
+            <span key={mark.label} className={styles.mark} style={{ insetInlineStart: at(mark.ms) }} data-reached={run.clearMs <= mark.ms ? "" : undefined}><span>{mark.label}</span></span>
           ))}
-          {bosses.map((boss, index) => (
+          {run.encounters.map((boss, index) => (
             <span key={`pin-${boss.name}-${index}`} className={styles.pin} style={{ insetInlineStart: at((boss.startMs + boss.endMs) / 2) }}>{index + 1}</span>
           ))}
         </div>
         <div className={styles.axis} aria-hidden="true"><span>0:00</span><span>{clock(scale)}</span></div>
-        </> : null}
-        {bosses.length ? (
-          <>
-            <h3 className={styles.subTitle}>{copy.run.bosses}</h3>
-            <ol className={styles.bosses}>
-              {bosses.map((boss, index) => (
-                <li key={`${boss.name}-${index}`} className={styles.boss}>
-                  <span className={styles.bossNumber} aria-hidden="true">{index + 1}</span>
-                  <span className={styles.bossName} lang={boss.lang}>{boss.label}</span>
-                  <span className={styles.bossTime}>
-                    <time dateTime={`PT${Math.round(boss.startMs / 1000)}S`}>{clock(boss.startMs)}</time>–<time dateTime={`PT${Math.round(boss.endMs / 1000)}S`}>{clock(boss.endMs)}</time>
-                    <b>{clock(boss.endMs - boss.startMs)}</b>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </>
-        ) : null}
-      </MaterialPlaque>
+      </div>
     </AtlasSection>
   );
 }
 
-function Group({ run, kit, copy, locale, prefix, stats, links }: { run: RunDetail; kit: MaterialKit; copy: CommunityCopy; locale: Locale; prefix: string; stats: Map<string, ReplayStat>; links: ReactNode[] }) {
+function Bosses({ run, copy, locale }: { run: RunDetail; copy: CommunityCopy; locale: Locale }) {
   return (
-    <AtlasSection id="group" className={styles.section} title={copy.run.groupTitle}>
-      <MaterialPlaque kit={kit} className={styles.groupPlaque}>
-        <ul className={styles.players}>
-          {run.players.map((player) => <PlayerCard key={`${player.name}-${player.realm}`} player={player} copy={copy} locale={locale} prefix={prefix} logged={run.deaths !== null || stats.has(player.name)} stat={stats.get(player.name)} />)}
-        </ul>
-        {run.videos.length ? (
-          <p className={styles.videos}>
-            <Clapperboard aria-hidden="true" /><span>{copy.run.videos}:</span>
-            {run.videos.map((video) => <a key={video.url} href={video.url} rel="noreferrer" target="_blank">{video.player || video.kind}<ArrowUpRight aria-hidden="true" /></a>)}
-          </p>
-        ) : null}
-        {links.length ? <p className={styles.videos}>{links}</p> : null}
-      </MaterialPlaque>
+    <AtlasSection id="bosses" title={copy.run.bosses}>
+      <ol className={`${shared.panel} ${shared.rows}`}>
+        {run.encounters.map((boss, index) => (
+          <li key={`${boss.name}-${index}`} className={`${shared.row} ${styles.boss}`}>
+            <span className={shared.muted} aria-hidden="true">{index + 1}</span>
+            <span className={shared.strong} lang={wowSourceNameLang(boss.name, locale)}>{wowSourceName(boss.name, locale)}</span>
+            <span className={shared.muted}><time dateTime={duration(boss.startMs)}>{clock(boss.startMs)}</time>–<time dateTime={duration(boss.endMs)}>{clock(boss.endMs)}</time></span>
+            <b className={shared.strong}>{clock(boss.endMs - boss.startMs)}</b>
+          </li>
+        ))}
+      </ol>
     </AtlasSection>
   );
 }
 
-function PlayerCard({ player, copy, locale, prefix, logged, stat }: { player: RunPlayer; copy: CommunityCopy; locale: Locale; prefix: string; logged: boolean; stat?: ReplayStat }) {
+function Group({ run, copy, locale, prefix, stats, links }: { run: RunDetail; copy: CommunityCopy; locale: Locale; prefix: string; stats: ReplayStat[]; links: ReactNode[] }) {
+  const byPlayer = new Map(stats.map((stat) => [stat.player, stat]));
+  const output = (player: RunPlayer) => (player.role === "healer" ? byPlayer.get(player.name)?.hps : byPlayer.get(player.name)?.dps);
+  const interrupts = (player: RunPlayer) => byPlayer.get(player.name)?.interrupts;
+  const deaths = (player: RunPlayer) => byPlayer.get(player.name)?.deaths ?? (run.deaths !== null ? player.deaths : undefined);
+  const has = (value: (player: RunPlayer) => number | undefined) => run.players.some((player) => value(player) !== undefined);
+  const columns: Array<RankColumn<RunPlayer>> = [
+    { key: "player", header: copy.run.player, rowHeader: true, cell: (player) => <Player player={player} copy={copy} locale={locale} prefix={prefix} /> },
+    { key: "hero", header: copy.run.heroTree, className: rankColumns.wide, cell: (player) => heroName(leaderboardSpec(player.specId), player.heroId, locale) },
+    ...(has((player) => player.itemLevel) ? [{ key: "ilvl", header: copy.run.itemLevel, numeric: true, cell: (player: RunPlayer) => (player.itemLevel ? number(player.itemLevel, locale, 1) : null) }] : []),
+    ...(has(output) ? [{ key: "output", header: `${copy.run.dps} / ${copy.run.hps}`, numeric: true, cell: (player: RunPlayer) => { const value = output(player); return value === undefined ? null : <b className={shared.strong}>{compact(value, locale)}</b>; } }] : []),
+    ...(has(interrupts) ? [{ key: "interrupts", header: copy.run.interrupts, numeric: true, className: rankColumns.wide, cell: (player: RunPlayer) => { const value = interrupts(player); return value === undefined ? null : number(value, locale); } }] : []),
+    ...(has(deaths) ? [{ key: "deaths", header: copy.run.deaths, numeric: true, className: rankColumns.mid, cell: (player: RunPlayer) => { const value = deaths(player); return value === undefined ? null : number(value, locale); } }] : []),
+    ...(run.players.some((player) => player.loadout) ? [{ key: "talents", header: <span className={shared.srOnly}>{copy.run.talents}</span>, numeric: true, cell: (player: RunPlayer) => {
+      const spec = leaderboardSpec(player.specId);
+      return spec && player.loadout ? <a className={`${shared.link} ${styles.talents}`} href={talentsUrl(spec, player.loadout, player.heroId, prefix)} aria-label={copy.run.talentsOf(player.name)}><TalentsIcon size={18} /><span>{copy.run.talents}</span></a> : null;
+    } }] : []),
+  ];
+  return (
+    <AtlasSection id="group" title={copy.run.groupTitle}>
+      <RankTable label={copy.run.groupTitle} rows={run.players} rowKey={(player) => `${player.name}-${player.realm}`} columns={columns} />
+      {links.length ? <p className={styles.links}>{links}</p> : null}
+    </AtlasSection>
+  );
+}
+
+function Player({ player, copy, locale, prefix }: { player: RunPlayer; copy: CommunityCopy; locale: Locale; prefix: string }) {
   const spec = leaderboardSpec(player.specId);
   const Icon = roleIcons[player.role];
-  const hero = heroName(spec, player.heroId, locale);
-  const specText = spec ? (locale === "ru" ? spec.theme.specNameRu : spec.theme.specName) : "";
-  const classText = spec ? (locale === "ru" ? spec.theme.classNameRu : spec.theme.className) : "";
+  const specText = spec ? (locale === "ru" ? `${spec.theme.specNameRu} · ${spec.theme.classNameRu}` : `${spec.theme.specName} ${spec.theme.className}`) : "";
   return (
-    <li className={styles.player} style={{ "--class-color": spec?.color } as CSSProperties}>
-      <span className={styles.playerRole} title={copy.roles[player.role]}><Icon aria-hidden="true" /><span className={styles.srOnly}>{copy.roles[player.role]}</span></span>
-      <span className={styles.playerHead}>
-        {spec ? <span className={styles.octagon} aria-hidden="true"><Image src={spec.icon} alt="" width={60} height={60} sizes="60px" /></span> : null}
-        <span className={styles.playerWho}>
-          {player.realmSlug && player.region ? <a className={styles.playerName} href={playerProfilePath(player.region, player.realmSlug, player.name, prefix === "/ru" ? "/ru" : "")} rel="nofollow">{player.name}</a> : <b className={styles.playerName}>{player.name}</b>}
-          <span className={styles.playerRealm}>{player.realm}</span>
+    <span className={styles.player} style={{ "--class-color": spec?.color } as CSSProperties}>
+      <span className={styles.role} title={copy.roles[player.role]}><Icon size={18} /><span className={shared.srOnly}>{copy.roles[player.role]}</span></span>
+      {spec ? <SpecIcon spec={spec} size={32} /> : null}
+      <span className={styles.who}>
+        <span className={styles.nameLine}>
+          {player.realmSlug && player.region ? <a className={styles.name} href={playerProfilePath(player.region, player.realmSlug, player.name, prefix === "/ru" ? "/ru" : "")} rel="nofollow">{player.name}</a> : <b className={styles.name}>{player.name}</b>}
+          <span className={styles.realm}>{player.realm}</span>
         </span>
+        <span className={shared.muted}>{specText}</span>
       </span>
-      <span className={styles.playerSpec}>
-        <span className={styles.specLine}><b>{specText}</b> {classText}</span>
-        {hero ? <span className={styles.heroTree}><Sparkles aria-hidden="true" />{hero}</span> : null}
-      </span>
-      <dl className={styles.playerFacts}>
-        {player.itemLevel ? <div><dt>{copy.run.itemLevel}</dt><dd>{number(player.itemLevel, locale, 1)}</dd></div> : null}
-        {stat?.dps !== undefined && player.role !== "healer" ? <div><dt>{copy.run.dps}</dt><dd>{compact(stat.dps, locale)}</dd></div> : null}
-        {stat?.hps !== undefined && player.role === "healer" ? <div><dt>{copy.run.hps}</dt><dd>{compact(stat.hps, locale)}</dd></div> : null}
-        {stat?.interrupts !== undefined ? <div><dt>{copy.run.interrupts}</dt><dd>{number(stat.interrupts, locale)}</dd></div> : null}
-        {logged ? <div><dt>{copy.run.deaths}</dt><dd>{number(stat?.deaths ?? player.deaths, locale)}</dd></div> : null}
-      </dl>
-      {spec && player.loadout ? (
-        <a className={styles.talents} href={talentsUrl(spec, player.loadout, player.heroId, prefix)} aria-label={copy.run.talentsOf(player.name)}>
-          {copy.run.talents}<ArrowRight aria-hidden="true" />
-        </a>
-      ) : null}
-    </li>
+    </span>
   );
 }
 
@@ -282,15 +220,8 @@ const compact = (value: number, locale: Locale) => new Intl.NumberFormat(locale,
 
 function Unavailable({ locale, copy, finder }: { locale: Locale; copy: CommunityCopy; finder: string }) {
   return (
-    <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
-      <MythicHubBackdrop />
-      <div className={styles.hero}>
-        <AtlasHero align="start" className={styles.heroHeader} breadcrumbsLabel={trailLabel(locale)} breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.unavailableTitle })} title={copy.run.unavailableTitle} />
-      </div>
-      <MaterialPlaque kit={fallbackKit} className={styles.statePlaque}>
-        <p className={styles.stateText}>{copy.run.unavailable}</p>
-        <MaterialLinkButton kit={fallbackKit} href={finder} fit="stack" icon={<Route aria-hidden="true" />}>{copy.run.toFinder}</MaterialLinkButton>
-      </MaterialPlaque>
-    </AtlasFrame>
+    <RankingsPage locale={locale} current="routes" breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.unavailableTitle })} title={copy.run.unavailableTitle}>
+      <AtlasError title={copy.run.unavailable} actions={<a className={shared.link} href={finder}>{copy.run.toFinder}</a>} />
+    </RankingsPage>
   );
 }
