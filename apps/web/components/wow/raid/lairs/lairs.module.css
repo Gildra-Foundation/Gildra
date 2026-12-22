@@ -62,7 +62,7 @@
 
 @media (max-width: 1100px) { .portrait { width: 100%; aspect-ratio: auto; height: 220px; } }
 @media (max-width: 720px) {
-  .portrait { height: 130px; }
+  .portrait { height: 112px; }
   .abilities { padding-inline: var(--atlas-space-3); }
   .next a { width: 100%; }
   .next svg { margin-inline-start: auto; }
