@@ -5,7 +5,6 @@ package main
 import (
 	"context"
 	"database/sql"
-	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -157,6 +156,6 @@ func TestCollectionLocalizationProofIsRecordedWithoutPointers(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !hidden || pointers != 0 {
-		t.Fatal(fmt.Sprintf("the repair changed the record itself: hidden=%t pointers=%d", hidden, pointers))
+		t.Fatalf("the repair changed the record itself: hidden=%t pointers=%d", hidden, pointers)
 	}
 }
