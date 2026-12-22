@@ -12,8 +12,7 @@ import { talentSimulationIntegrityError } from "@/lib/wow/talentSimulationIntegr
 import { TalentDescription } from "@/components/talents/TalentDescription";
 import { talentSimulationMessage } from "@/components/talents/talentSimulationMessages";
 import { ResilientImage } from "@/components/media/ResilientImage";
-import { MaterialButton } from "@/components/wow/shared/materialAtlas";
-import { TALENTS_KIT } from "@/lib/wow/charactersKit";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import tooltipStyles from "@/components/wow/audit/warcraftTooltip.module.css";
 import { talentBuildCalculatorCopy as copy } from "./talentBuildCalculatorCopy";
 import { CharacterBuildManager } from "@/components/wow/audit/CharacterBuildManager";
@@ -333,7 +332,7 @@ export function TalentBuildCalculator({ data, characterSlug = "", specSlug, load
       <AtlasSegmented className={styles.scenario} size="sm" fullWidth aria-label={talentText(lang, "Бой")} value={scenario} onValueChange={(value) => { const chosen = talentScenarios.find((entry) => entry.id === value && entry.group === "PvE"); if (chosen) onScenarioChange(chosen.id); }} options={talentScenarios.filter((entry) => entry.group === "PvE").map((entry) => ({ value: entry.id, label: entry.shortLabel }))} />
       <div className={styles.toolbarActions}>
         {edited ? <button type="button" className={tools.quiet} onClick={restoreBaseline}><RotateCcw aria-hidden="true" />{talentText(lang, "Вернуть исходный билд")}</button> : null}
-        <MaterialButton kit={TALENTS_KIT} type="button" onClick={copyBuild} disabled={!simulationCodes?.candidate} icon={copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}><span aria-live="polite">{copied ? copy[lang].copied : copy[lang].copy}</span></MaterialButton>
+        <AtlasButton onClick={copyBuild} disabled={!simulationCodes?.candidate} icon={copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}><span aria-live="polite">{copied ? copy[lang].copied : copy[lang].copy}</span></AtlasButton>
       </div>
     </div>}
     {!shared && <div className={styles.results} aria-live="polite" hidden={!edited}>

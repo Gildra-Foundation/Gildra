@@ -18,8 +18,8 @@ function TalentCard({ talent }: { talent: CalculatorTalent }) {
   return <>
     <div className={styles.cardHead}>
       {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
-      <img src={talent.icon} alt="" width={40} height={40} decoding="async" />
-      <h3>{talent.name}</h3>
+      <img src={talent.icon} alt="" width={44} height={44} decoding="async" />
+      <h2>{talent.name}</h2>
     </div>
     {talent.meta.length > 0 && <ul className={styles.meta}>{talent.meta.map(line => <li key={line}>{line}</li>)}</ul>}
     <p className={styles.description}>{talent.description}</p>

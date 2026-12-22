@@ -83,7 +83,7 @@ export function ActionBarBindingEditor({ position, label, bindings, labelAt, ru,
         onAuxClick={(event) => { event.preventDefault(); event.stopPropagation(); }}
         onContextMenu={(event) => event.preventDefault()}>
         <Keyboard size={22} aria-hidden="true" />
-        <span>{recording ? copy.pressAKeyOr : copy.newBinding}<kbd>{recording ? "…" : candidate?.split("+").map((part, index) => <span key={part}>{index > 0 ? "+" : ""}{part}</span>)}</kbd></span>
+        <span>{recording ? copy.pressAKeyOr : copy.newBinding}{!recording && <kbd>{candidate?.split("+").map((part, index) => <span key={part}>{index > 0 ? "+" : ""}{part}</span>)}</kbd>}</span>
       </div>
       <div>
         {!recording && <button type="button" onClick={() => { setRecording(true); setNotice(""); }}>{copy.recordAgain}</button>}

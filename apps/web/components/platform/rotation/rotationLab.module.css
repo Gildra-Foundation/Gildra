@@ -1,11 +1,11 @@
 /* atlas:strict — Rotation Lab (/wow/rotation/<spec>): the priority list beside the settings, then the result,
    the timeline, the action bar and the saved rotations. One flat panel per block. */
-.lab { display: grid; gap: var(--atlas-space-3); margin-top: var(--atlas-space-3); }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); margin-top: var(--atlas-space-3); }
 .loading { min-height: calc(100dvh - var(--atlas-sticky-top)); margin-top: var(--atlas-space-4); }
 .placeholder { min-height: 200px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); }
 
 .simulation { display: grid; grid-template-columns: minmax(0, 1fr) 372px; align-items: start; gap: var(--atlas-space-3); }
-.wide { display: grid; grid-column: 1 / -1; gap: var(--atlas-space-3); min-width: 0; }
+.wide { display: grid; grid-template-columns: minmax(0, 1fr); grid-column: 1 / -1; gap: var(--atlas-space-3); min-width: 0; }
 
 .panel { min-width: 0; padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text); font: 400 var(--atlas-text-body) / 1.4 var(--atlas-font-ui); }
 .panel h2, .panel h3 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
@@ -70,6 +70,7 @@
 .ruleName strong { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; }
 .ruleName small { grid-column: 1; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .ruleName > span { grid-column: 2; grid-row: 1 / span 2; color: var(--atlas-accent); }
+.ruleName:not(:has(small)) > span { grid-row: 1; }
 .ruleName:disabled { opacity: 1 !important; }
 .ruleName:disabled > span { display: none; }
 .ruleName:hover:not(:disabled) > span { text-decoration: underline; }
@@ -181,13 +182,13 @@
   .conditionEditor { padding-inline-start: 0; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sequence { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-2); }
-  .scroller > div { --lane-name: 88px; min-width: 640px; }
+  .scroller > div { --lane-name: 88px; min-width: 1040px; }
   .scrubber { grid-template-columns: auto minmax(0, 1fr); }
   .scrubber span[aria-live] { grid-column: 1 / -1; }
   .comboCard { grid-template-columns: minmax(0, 1fr); }
   .libraryTools .inlineForm { margin-inline-start: 0; }
 }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 760px) {
   .buttonRow :is(button, a), .inlineForm button, .libraryTools button, .quiet, :is(.modes, .segments) button, .lab :is(select, input:not([type="range"])), .lab input[type="range"], .conditionEditor button { min-height: 44px; }
   .stamps button { min-height: 40px; }
   .lab :is(select, textarea, input) { font-size: 16px; }
