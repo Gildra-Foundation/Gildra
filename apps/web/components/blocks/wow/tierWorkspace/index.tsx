@@ -15,6 +15,8 @@ import type { TierEntry, TierRole } from "@/lib/platform/games/intelligence";
 import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import type { Lang } from "@/lib/i18n-paths";
 import { tierCopy } from "./tierCopy";
+import { TierTitle } from "./TierTitle";
+import { TIER_HEADING_ID, tierModeHeading } from "./tierModes";
 import { tierSourcesCopy } from "./tierSourcesCopy";
 import { sampleCount, sampleRoles, usesSample } from "./tierData";
 import styles from "./tierWorkspace.module.css";
@@ -75,7 +77,7 @@ function TierWorkspace({ lang, data, mode = "mythic_plus", bracket = "3v3" }: Bl
       <AtlasHero
         breadcrumbs={mode === "mythic_plus" || sample ? trail(lang, "tierLists") : trail(lang, "tierLists", { label: mode === "pvp" && bracket !== "3v3" ? `${copy.modes.pvp} ${tierSourcesCopy[lang].brackets[bracket]}` : copy.modes[mode] })}
         breadcrumbsLabel={copy.breadcrumbsLabel}
-        title={copy.title}
+        title={<TierTitle lang={lang} mode={sample ? "mythic_plus" : mode} bracket={bracket} />}
       />
       {sample ? <AtlasNotice tone="caution" title={copy.noticeTitle} className={styles.notice}>{copy.noticeText(sampleCount)}</AtlasNotice> : null}
       <TierSection lang={lang} intelligence={data} sample={sample} sampleRoles={sample ? sampleRoles : undefined} specNames={specNames[lang]} sourceTabs={sample ? undefined : data.sourceTabs}

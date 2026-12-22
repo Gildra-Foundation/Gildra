@@ -14,7 +14,6 @@ const ruPlural = (n: number, one: string, few: string, many: string) => {
 export const tierCopy = {
   ru: {
     breadcrumbsLabel: "Навигация",
-    title: "Тир-листы: Mythic+, рейды и арена",
     noticeTitle: "Это образец, а не текущая статистика",
     noticeText: (count: number) => `Сохранённый набор: ${count} ${ruPlural(count, "специализация", "специализации", "специализаций")} бойцов для Mythic+.`,
     // Controls
@@ -38,9 +37,6 @@ export const tierCopy = {
     allClasses: "Все классы",
     updating: "Обновление…",
     // Results heading
-    resultsMythic: "Тир-лист Mythic+",
-    resultsRaid: "Тир-лист рейдов",
-    resultsArena: "Тир-лист арены",
     view: "Вид",
     views: { tiers: "Тиры", list: "Список", compare: "Сравнение" },
     rank: "№",
@@ -68,7 +64,6 @@ export const tierCopy = {
   },
   en: {
     breadcrumbsLabel: "Breadcrumbs",
-    title: "Mythic+, raid and arena tier lists",
     noticeTitle: "This is a sample, not current statistics",
     noticeText: (count: number) => `A saved set of ${count} Mythic+ damage specializations.`,
     controlsLabel: "Ranking options",
@@ -90,9 +85,6 @@ export const tierCopy = {
     searchPlaceholder: "Find a spec…",
     allClasses: "All classes",
     updating: "Updating…",
-    resultsMythic: "Mythic+ tier list",
-    resultsRaid: "Raid tier list",
-    resultsArena: "Arena tier list",
     view: "View",
     views: { tiers: "Tiers", list: "List", compare: "Compare" },
     rank: "#",
