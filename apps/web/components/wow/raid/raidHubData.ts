@@ -27,7 +27,7 @@ export type RaidHubEntry = {
   /** Only existing matching destination scenes participate in the art morph. */
   sceneArt?: string;
   accent: string;
-  bosses: { slug: string; names: Localized; artwork?: string; anchor?: string }[];
+  bosses: { slug: string; names: Localized; artwork?: string; portrait?: string; anchor?: string }[];
 };
 
 function localizedIdentity(value: ManifestIdentity["names"], label: string): Localized {
@@ -59,7 +59,7 @@ export const raidHubEntries: RaidHubEntry[] = [
     location: { en: "The Coiled Isle", ru: "Извилистый остров" },
     artwork: "/assets/wow/raids/hub/venomous-abyss.webp",
     accent: "#8bbd89",
-    bosses: currentBosses.map((boss) => ({ slug: boss.canonicalSlug, names: localizedIdentity(boss.names, boss.canonicalSlug) })),
+    bosses: currentBosses.map((boss) => ({ slug: boss.canonicalSlug, names: localizedIdentity(boss.names, boss.canonicalSlug), portrait: `/assets/wow/raids/venomous-abyss/bosses/${boss.canonicalSlug}.webp` })),
   },
   ...raidSlugs.map((slug): RaidHubEntry => {
     const raid = midnightRaids[slug];

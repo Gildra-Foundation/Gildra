@@ -42,7 +42,7 @@ export const pageWords = {
   },
   "/wow/raids/the-unbinding-of-kithix": {
     en: { title: "The Unbinding of Kith’ix Raid: Boss, Location — WoW Midnight", description: "The Unbinding of Kith’ix, the single-boss raid of WoW Midnight 12.1.5 beneath the Venomous Abyss: where it is, who Kith’ix is and how the raid opens." },
-    ru: { title: "Освобождение К’тикса: рейд, босс и вход — WoW Midnight", description: "«Освобождение К’тикса» — рейд WoW Midnight 12.1.5 с одним боссом под Отравленной бездной: где он находится, кто такой К’тикс и как открывается рейд." },
+    ru: { title: "Освобождение Кит’икса: рейд, босс и вход — WoW Midnight", description: "«Освобождение Кит’икса» — рейд WoW Midnight 12.1.5 с одним боссом под Отравленной бездной: где он находится, кто такой Кит’икс и как открывается рейд." },
   },
   "/wow/raids/composition": {
     en: { title: "WoW Raid Composition Planner: Buffs, Battle Res — WowArcana", description: "Plan a Mythic, Heroic or Normal raid roster for WoW Midnight: missing raid buffs, Bloodlust, battle res, dispels, raid cooldowns and armor types at a glance." },

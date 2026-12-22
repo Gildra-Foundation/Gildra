@@ -438,7 +438,7 @@ export const venomousGuideLast: VenomousGuideBoss[] = [
           "en": "Take your assigned Feast"
         },
         "body": {
-          "ru": "Общий укус снимает яд. Не оставляйте конус пустым; на Heroic три группы принимают по одному удару.",
+          "ru": "Общий укус снимает яд. Не оставляйте конус пустым; на героической сложности три группы принимают по одному удару.",
           "en": "The shared bite removes venom. Never leave the cone empty; on Heroic, three groups take one strike each."
         }
       },
@@ -1016,7 +1016,7 @@ export const venomousGuideLast: VenomousGuideBoss[] = [
             "en": "Carry globules to one zone when assigned. If a ghost follows you, bring it where the tank can clear it."
           },
           {
-            "ru": "На Heroic помогайте быстро убивать душителя душ и прерывать его вопль по очереди.",
+            "ru": "На героической сложности помогайте быстро убивать душителя душ и прерывать его вопль по очереди.",
             "en": "On Heroic, help quickly kill the Soulcoiler and take turns interrupting its wail."
           }
         ]
@@ -1314,7 +1314,7 @@ export const venomousGuideLast: VenomousGuideBoss[] = [
           "en": "Spiteful Soulcoiler"
         },
         "description": {
-          "ru": "Призрачный прислужник Малакрасса, появляющийся на Heroic.",
+          "ru": "Призрачный прислужник Малакрасса, появляющийся на героической сложности.",
           "en": "Malacrass’s spectral servant appears on Heroic."
         },
         "action": {
@@ -1338,7 +1338,7 @@ export const venomousGuideLast: VenomousGuideBoss[] = [
             "en": "A completed wail fears every player."
           },
           "action": {
-            "ru": "Прервите до окончания полосы; на Heroic базовый канал длится 12 секунд.",
+            "ru": "Прервите до окончания полосы; на героической сложности базовый канал длится 12 секунд.",
             "en": "Interrupt before the cast completes; the Heroic base cast lasts 12 seconds."
           }
         }
@@ -1442,7 +1442,7 @@ export const venomousGuideLast: VenomousGuideBoss[] = [
           "en": "Share the tail impact"
         },
         "body": {
-          "ru": "Входите группой в отмеченное место хвоста. На Heroic две группы чередуются, не принимая соседние удары подряд.",
+          "ru": "Входите группой в отмеченное место хвоста. На героической сложности две группы чередуются, не принимая соседние удары подряд.",
           "en": "Group inside the marked tail impact. On Heroic, two groups alternate rather than taking consecutive strikes."
         }
       },

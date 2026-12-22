@@ -16,6 +16,7 @@ test("every raid of the hub has a guide with the same blocks for all its bosses"
     assert.equal(Boolean(guide.route), guide.bosses.length > 1, entry.slug);
     for (const boss of guide.bosses) {
       assert.equal(boss.priorities.length, 3, boss.id);
+      assert.ok(boss.image && boss.arena.views.length, `${boss.id} has a portrait and a picture of its arena`);
       assert.ok(boss.mechanics.length && boss.flow.length && boss.roles.length, boss.id);
       assert.deepEqual(new Set(boss.roles.flatMap((role) => role.roles)).size, 4, boss.id);
       for (const priority of boss.priorities) assert.ok(priority.title.ru && priority.title.en && priority.body.ru && priority.body.en, boss.id);

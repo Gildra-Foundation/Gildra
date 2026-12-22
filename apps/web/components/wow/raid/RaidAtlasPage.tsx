@@ -44,6 +44,7 @@ export function RaidAtlasPage({ locale }: { locale: RaidHubLocale }) {
               href: `${href}#${boss.anchor ?? `boss=${boss.slug}`}`,
               label: boss.names[locale],
               art: boss.artwork,
+              image: boss.portrait,
               data: { "data-hub-boss-link": `${raid.slug}/${boss.slug}` },
             }))} /> : null}
           </AtlasInstanceCard>

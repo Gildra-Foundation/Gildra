@@ -7,6 +7,7 @@ import type { RaidPullEnemy } from "./raidPullTypes";
 type GuideCopy = {
   bossCount: (count: number) => string;
   roles: Record<GuideRole | "dps", string>;
+  roleShort: Record<GuideRole, string>;
   tags: Record<RaidMechanicTag, string>;
   counters: Record<CounterKind, string>;
   noTool: Record<CounterKind, string>;
@@ -21,10 +22,12 @@ export const raidGuideCopy = {
     bossCount: (count: number) => `${count} ${pluralRu(count, "босс", "босса", "боссов")}`,
     bosses: "Боссы", bossNumber: "Босс", raidMap: "Карта рейда",
     difficulty: "Сложность", normal: "Обычный", heroic: "Героический",
-    player: "Роль или специализация", wholeRaid: "Весь рейд", anyRole: "Роль",
-    priorities: "Как не умереть рейдом", abilities: "Способности", phases: "Ход боя", roleTitle: "Кто за что отвечает", enemies: "Враги в бою",
+    role: "Ваша роль", everyone: "Все", player: "Специализация", anySpec: "Специализация",
+    priorities: "Как не умереть рейдом", abilities: "Способности босса", phases: "Ход боя", roleTitle: "Задачи ролей", places: "Где стоять", enemies: "Помощники босса",
+    details: "Подробнее о бое", ability: "Способность", enemy: "Враг", happens: "Что происходит", answer: "Что делать", deadly: "Чаще всего губит рейд", start: "Начало боя",
     before: "До боя", video: "Видеоразбор",
     roles: { tank: "Танк", healer: "Целитель", melee: "Ближний бой", ranged: "Дальний бой", dps: "Бойцы" },
+    roleShort: { tank: "Танк", healer: "Целитель", melee: "Ближний", ranged: "Дальний" },
     evokerRange: "Не отходите дальше радиуса действия своих заклинаний.",
     interruptTarget: "Кого прерывать", nextPhase: "Дальше", spells: "Способности",
     counters: { interrupt: "Ваше прерывание", stun: "Оглушить врагов", magic: "Снять магию", defend: "Личная защита", aoe: "Защита от массового урона" },
@@ -34,8 +37,8 @@ export const raidGuideCopy = {
       interrupt: "Прервать", stun: "Оглушить", dispel: "Рассеять", dodge: "Увернуться", spread: "Разойтись", moveOut: "Унести от группы", soak: "Разделить урон", stack: "Собраться",
       position: "Позиция", adds: "Убить врагов", tank: "Танк", swap: "Смена танков", frontal: "Удар перед боссом", heal: "Лечение", defensive: "Защита", burst: "Максимум урона",
     },
-    arenaView: "Вид арены", otherAngle: "Другой ракурс", arenaAlt: (boss: string) => `Арена: ${boss}`, enlarge: "Увеличить и наметить путь",
-    floor: "Этаж", mapAlt: (floor: string) => `Карта: ${floor}`, order: "Боссы по этажам", lieutenants: "По дороге", pulls: "Враги между боссами",
+    arenaView: "Вид арены", otherAngle: "Другой ракурс", arenaAlt: (boss: string) => `Арена: ${boss}`, enlarge: "Увеличить",
+    floor: "Этаж", mapAlt: (floor: string) => `Карта: ${floor}`, lieutenants: "По дороге", pulls: "Враги между боссами",
     pullActions: { interrupt: "Прервать", stop: "Остановить контролем", dispel: "Снять усиление или эффект", move: "Выйти из опасной зоны", defensive: "Подготовить защиту", focus: "Сменить цель" },
     pullPriority: { critical: "Убить первым", high: "Следующая цель", normal: "После опасных", boss: "Босс" },
     pullRoles: { tank: "Танки", healer: "Целители", dps: "Бойцы" },
@@ -51,10 +54,12 @@ export const raidGuideCopy = {
     bossCount: (count: number) => `${count} ${count === 1 ? "boss" : "bosses"}`,
     bosses: "Bosses", bossNumber: "Boss", raidMap: "Raid map",
     difficulty: "Difficulty", normal: "Normal", heroic: "Heroic",
-    player: "Role or specialization", wholeRaid: "Whole raid", anyRole: "Role",
-    priorities: "How not to wipe", abilities: "Abilities", phases: "Fight order", roleTitle: "Who does what", enemies: "Enemies in the fight",
+    role: "Your role", everyone: "All", player: "Specialization", anySpec: "Specialization",
+    priorities: "How not to wipe", abilities: "Boss abilities", phases: "How the fight goes", roleTitle: "Role tasks", places: "Where to stand", enemies: "Adds",
+    details: "The fight in detail", ability: "Ability", enemy: "Enemy", happens: "What happens", answer: "What to do", deadly: "Wipes raids most often", start: "At the pull",
     before: "Before the pull", video: "Video guide",
     roles: { tank: "Tank", healer: "Healer", melee: "Melee", ranged: "Ranged", dps: "Damage" },
+    roleShort: { tank: "Tank", healer: "Healer", melee: "Melee", ranged: "Ranged" },
     evokerRange: "Stay within range of your spells.",
     interruptTarget: "Interrupt", nextPhase: "Next", spells: "Abilities",
     counters: { interrupt: "Your interrupt", stun: "Stun adds", magic: "Dispel magic", defend: "Personal defensive", aoe: "AoE defensive" },
@@ -64,8 +69,8 @@ export const raidGuideCopy = {
       interrupt: "Interrupt", stun: "Stun", dispel: "Dispel", dodge: "Dodge", spread: "Spread", moveOut: "Take it out", soak: "Soak", stack: "Stack",
       position: "Position", adds: "Kill adds", tank: "Tank", swap: "Tank swap", frontal: "Frontal", heal: "Healing", defensive: "Defensive", burst: "Burst",
     },
-    arenaView: "Arena view", otherAngle: "Another angle", arenaAlt: (boss: string) => `${boss} arena`, enlarge: "Enlarge and sketch a path",
-    floor: "Floor", mapAlt: (floor: string) => `Map: ${floor}`, order: "Bosses by floor", lieutenants: "Along the way", pulls: "Trash pulls",
+    arenaView: "Arena view", otherAngle: "Another angle", arenaAlt: (boss: string) => `${boss} arena`, enlarge: "Enlarge",
+    floor: "Floor", mapAlt: (floor: string) => `Map: ${floor}`, lieutenants: "Along the way", pulls: "Trash pulls",
     pullActions: { interrupt: "Interrupt", stop: "Crowd control", dispel: "Remove buff or debuff", move: "Leave danger", defensive: "Prepare mitigation", focus: "Switch target" },
     pullPriority: { critical: "Kill first", high: "Next target", normal: "Lower priority", boss: "Boss" },
     pullRoles: { tank: "Tanks", healer: "Healers", dps: "Damage" },
