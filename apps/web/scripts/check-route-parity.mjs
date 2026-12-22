@@ -11,7 +11,6 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const app = path.join(root, "app");
 const site = path.join(app, "(site)");
 const englishOnly = {
-  blueprints: "design archive",
   dev: "development galleries",
 };
 // The supplied manuscript is Russian-only; next.config.ts redirects its EN

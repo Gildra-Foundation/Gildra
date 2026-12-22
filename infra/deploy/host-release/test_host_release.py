@@ -43,8 +43,10 @@ class HostReleaseTests(unittest.TestCase):
         self.assertFalse(reuse('abc', {'Image': 'old'}, 'key'))
 
     def test_smoke_covers_all_routes_and_drains_failed_batch(self):
-        source = (HERE / 'deploy-web.sh').read_text()
-        functions = source[source.index('drain_smoke() {'):source.index('\nrollback() {')]
+        source = (HERE / 'switch-lib.sh').read_text()
+        functions = source[source.index('drain_smoke() {'):source.index('\n# The manifest with')]
+        web = (HERE / 'deploy-web.sh').read_text()
+        functions += web[web.index('\nsmoke() {'):web.index('\nbegin ')]
         curl = self.root / 'curl'
         curl.write_text('''#!/usr/bin/env python3
 import fcntl,json,os,sys,time
@@ -83,9 +85,9 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
                 self.assertEqual(len(state['urls']), 4)
 
     def test_rollback_waits_for_smoke_children(self):
-        source = (HERE / 'deploy-web.sh').read_text()
-        drain = source[source.index('drain_smoke() {'):source.index('\nsmoke() {')]
-        on_exit = source[source.index('on_exit() {'):source.index('\nexec 9>')]
+        source = (HERE / 'switch-lib.sh').read_text()
+        drain = source[source.index('drain_smoke() {'):source.index('\n# GET every URL')]
+        on_exit = source[source.index('on_exit() {'):source.index('\n# <image> <expected')]
         marker = self.root / 'child-finished'
         script = ('set -euo pipefail\narmed=true\npatch=test\nsmoke_pids=()\n'
                   + drain + on_exit +
@@ -120,7 +122,7 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
 
     def test_build_reuses_before_the_lock_and_rechecks_live_after_it(self):
         source = (HERE / 'release.py').read_text()
-        build = source[source.index('\ndef build():'):source.index('\ndef free_port():')]
+        build = source[source.index('\ndef build():'):source.index('\nPREPARED_HOURS')]
         reuse, lock, checkout = (build.index(x) for x in ['if reuse_candidate(', '= build_lock()', 'checkout(rev)'])
         self.assertLess(reuse, lock)
         self.assertEqual(build.count('live_base(rev)'), 2)
@@ -175,11 +177,12 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
         """Run all_steps with recorders in place of the steps; queue() is the real one."""
         import fcntl
         namespace = dict(BUILD=self.root, label='test', os=os, fcntl=fcntl, utc=lambda: 'now', print=lambda *a, **k: None)
+        namespace['prepared'] = steps.get('prepared', lambda: False)
         for name in ['build', 'candidate', 'check', 'remove_candidate', 'deploy']:
             namespace[name] = steps.get(name, lambda name=name: calls.append(name))
         namespace['observe'] = steps['observe']
         namespace['timed'] = lambda fn, name=None: fn()
-        return self.functions('queue', 'all_steps', **namespace)['all_steps']
+        return self.functions('queue', 'prepare_web', 'release', 'all_steps', **namespace)['all_steps']
 
     def free(self, name):
         import fcntl
@@ -202,6 +205,69 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
         self.assertEqual(seen, [(False, False), (True, False)])
         self.assertTrue(self.free('production.lock'))
 
+    def test_a_release_prepared_ahead_only_deploys(self):
+        calls = []
+        self.all_steps(calls, prepared=lambda: True, observe=lambda checked: calls.append('observe'))()
+        self.assertEqual(calls, ['deploy', 'observe'])
+
+    def test_a_prepared_check_counts_only_for_the_same_image_checker_and_day(self):
+        import datetime
+        now = datetime.datetime.now(datetime.timezone.utc)
+        record = {'image_id': 'sha256:a', 'checker': {'gate': 'one'}, 'at': now.isoformat()}
+        (self.root / 'checked.json').write_text('')
+
+        def fresh(image='sha256:a', checker='one', **changes):
+            return self.functions('fresh', STATE=self.root, datetime=datetime, PREPARED_HOURS=12, checker=lambda: {'gate': checker},
+                                  read=lambda _: {**record, **changes})['fresh']('checked.json', image)
+        self.assertTrue(fresh())
+        self.assertFalse(fresh(image='sha256:b'))
+        self.assertFalse(fresh(checker='half'))
+        self.assertFalse(fresh(at=(now - datetime.timedelta(hours=13)).isoformat()))
+        (self.root / 'checked.json').unlink()
+        self.assertFalse(fresh())
+
+    def api_base(self, changed='', new_mod=None, config='GILDRA_API_JOBS', contains=0):
+        import re
+        mod = 'github.com/pressly/goose/v3 v3.27.1\n\tgithub.com/riverqueue/river v0.44.0\n'
+
+        def git(*args):
+            if args[0] == 'diff':
+                return changed
+            return config if args[1].endswith('config.go') else mod if args[1].startswith('live') or new_mod is None else new_mod
+        return self.functions('api_base', re=re, git=git, worktree='.', inspect=lambda _: {'Config': {'Labels': {'org.opencontainers.image.revision': 'live'}}},
+                              subprocess=Mock(run=lambda *a, **k: Mock(returncode=contains)))['api_base']('new')
+
+    def test_api_release_refuses_anything_that_touches_the_database(self):
+        self.assertEqual(self.api_base()[1], 'live')
+        for refused in [dict(changed='backend/migrations/postgres/00186_x.sql'), dict(contains=1), dict(config=''),
+                        dict(new_mod='github.com/pressly/goose/v3 v3.27.1\n\tgithub.com/riverqueue/river v0.45.0\n')]:
+            with self.assertRaises(AssertionError, msg=refused):
+                self.api_base(**refused)
+
+    def test_api_answers_may_gain_fields_but_not_lose_them(self):
+        compare = self.functions('shape', 'api_differences', json=json)['api_differences']
+        live = {'/a': (200, '{"items": [{"id": 1, "name": null}, {"id": 2, "name": "x"}]}'), '/b': (404, 'no')}
+        self.assertEqual(compare(live, {**live, '/a': (200, '{"items": [{"id": 5, "name": "y", "new": 1}]}')}), [])
+        self.assertEqual(compare(live, {**live, '/a': (200, '{"items": [{"id": "5", "name": "y"}]}')}), ['/a: lost .items[].id:number'])
+        self.assertEqual(compare(live, {**live, '/b': (500, '')}), ['/b: 404 on production, 500 on the candidate'])
+
+    def test_manifest_keeps_the_lines_of_other_services(self):
+        source = (HERE / 'switch-lib.sh').read_text()
+        function = source[source.index('write_manifest() {'):source.index('\nrollback() {')]
+        manifest = self.root / 'current-release.env'
+        before = 'API_IMAGE=api:1\nAPI_DEPLOYED_AT=x\nWEB_IMAGE=web:1\n\nCONSOLE_IMAGE=c:1\n'
+
+        def write(prefix, lines):
+            manifest.write_text(before)
+            script = f'set -euo pipefail\nmanifest={manifest}\nprefix={prefix}\n{function}\nwrite_manifest\n'
+            return subprocess.run(['bash', '-c', script], input=lines, text=True, capture_output=True).returncode
+        self.assertEqual(write('API', 'API_IMAGE=api:2\nWEB_IMAGE=ignored\n'), 0)
+        self.assertEqual(manifest.read_text(), 'WEB_IMAGE=web:1\n\nCONSOLE_IMAGE=c:1\nAPI_IMAGE=api:2\n')
+        self.assertEqual(manifest.stat().st_mode & 0o777, 0o600)
+        for nothing in ['', 'API_IMAGE=\n']:
+            self.assertNotEqual(write('API', nothing), 0)
+            self.assertEqual(manifest.read_text(), before)
+
     def test_failed_check_removes_the_candidate_and_never_deploys(self):
         calls = []
 
@@ -221,7 +287,7 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
                 if problem:
                     raise problem
             run = self.functions('observe', ThreadPoolExecutor=ThreadPoolExecutor, site_check=site_check, STATE=self.root,
-                                 GATE=('one', 'other'), claim=lambda: calls.append('claim'), time=MagicMock(monotonic=lambda: next(clock)), verify=lambda: calls.append('verify'),
+                                 GATE=('one', 'other'), SERVICE='web', RECORD='candidate.json', PLAN='deploy-plan.json', claim=lambda: calls.append('claim'), time=MagicMock(monotonic=lambda: next(clock)), verify=lambda: calls.append('verify'),
                                  unlock=lambda: calls.append('unlock'), save=lambda *a: calls.append('saved'), utc=lambda: 'now',
                                  read=lambda _: {'backup': 'b'}, print=lambda *a: None)['observe']
             if problem:
@@ -279,11 +345,10 @@ esac''')
         self.assertEqual((result.returncode, calls), (1, ['new:1', 'old:1']))
         self.assertEqual(env, 'DEV_WEB_IMAGE=old:1\nARTICLE_OWNER_HASH=x\n')
 
-    def switch(self, **env):
-        """Run switch_web from deploy-web.sh with docker, nsenter, curl and sleep replaced by recorders."""
-        source = (HERE / 'deploy-web.sh').read_text()
-        functions = source[source.index('reload_nginx() {'):source.index('\ndrain_smoke() {')]
-        functions = functions[:functions.index('# The new image next to')] + functions[functions.index('bridge_up() {'):]
+    def switch(self, service='web', port=3000, probe='/', extra='', **env):
+        """Run switch_service from switch-lib.sh with docker, nsenter, curl and sleep replaced by recorders."""
+        source = (HERE / 'switch-lib.sh').read_text()
+        functions = source[source.index('with_image() {'):source.index('\ndrain_smoke() {')]
         log = self.root / 'calls.log'
         log.write_text('')
         for name, body in {
@@ -294,15 +359,17 @@ esac''')
   *IPAddress*) echo 10.0.0.9;;
   *State.Pid*) echo 4242;;
   *State.Running*) echo true;;
-  "inspect gildra-web-bridge") [ -n "${BRIDGE:-}" ] || exit 1;;
+  "inspect gildra-"*"-bridge") [ -n "${BRIDGE:-}" ] || exit 1;;
 esac''',
             'curl': '[ -z "${FAIL_CURL:-}" ]', 'nsenter': ':', 'sleep': ':',
         }.items():
             stub = self.root / name
             stub.write_text('#!/bin/bash\necho "' + name + ' $*" >> "$CALLS"\n' + body + '\n')
             stub.chmod(0o755)
-        script = ('set -euo pipefail\npatch=test\nbridge=gildra-web-bridge\ncompose() { docker compose "$@"; }\n'
-                  + functions + '\nswitch_web new-image\n')
+        script = ('set -euo pipefail\npatch=test\n'
+                  f'service={service} port={port} probe={probe} prefix={service.upper()} bridge=gildra-{service}-bridge bridge_env=({extra})\n'
+                  'compose() { docker compose "$@"; }\n'
+                  + functions + '\nswitch_service new-image\n')
         result = subprocess.run(['bash', '-c', script], capture_output=True, text=True, timeout=30,
                                 env={**os.environ, 'PATH': str(self.root) + ':' + os.environ['PATH'], 'CALLS': str(log), **env})
         return result, log.read_text().splitlines()
@@ -327,6 +394,15 @@ esac''',
         self.assertEqual(steps[7], reloads[2])
         self.assertTrue(steps[1] < reloads[0] < steps[2] < reloads[1] < steps[3] and steps[6] < reloads[2])
 
+    def test_api_switch_probes_readiness_and_keeps_jobs_off_in_the_second_container(self):
+        source = (HERE / 'deploy-api.sh').read_text()
+        self.assertIn('service=api port=8080 probe=/readyz prefix=API bridge_env=(-e GILDRA_API_JOBS=off)', source)
+        result, calls = self.switch('api', 8080, '/readyz', '-e GILDRA_API_JOBS=off')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for call in ['compose run -d --no-deps --pull never --use-aliases --name gildra-api-bridge -e GILDRA_API_JOBS=off api',
+                     'http://10.0.0.9:8080/readyz', '--wait --wait-timeout 180 api', '--dport 8080']:
+            self.assertTrue([c for c in calls if call in c], call)
+
     def test_switch_leaves_production_alone_when_the_new_image_does_not_start(self):
         for failure in ['FAIL_RUN', 'FAIL_CURL']:
             result, calls = self.switch(GILDRA_BRIDGE_WAIT='1', **{failure: '1'})
@@ -335,13 +411,14 @@ esac''',
             self.assertFalse([c for c in calls if 'compose up' in c or 'nginx -s reload' in c or 'docker stop' in c], failure)
 
     def test_rollback_and_exit_remove_the_second_container(self):
-        source = (HERE / 'deploy-web.sh').read_text()
+        source = (HERE / 'switch-lib.sh').read_text()
         rollback = source[source.index('\nrollback() {'):source.index('\non_exit() {')]
-        self.assertLess(rollback.index('WEB_IMAGE=$previous compose up'), rollback.index('bridge_down'))
+        self.assertLess(rollback.index('switch_service "$previous" ||'), rollback.index('{ recreate "$previous" && reload_nginx && bridge_down; }'))
         self.assertLess(rollback.index('bridge_down'), rollback.index('healthy "$previous"'))
-        on_exit = source[source.index('\non_exit() {'):source.index('\nexec 9>')]
+        on_exit = source[source.index('\non_exit() {'):source.index('\n# <image> <expected')]
         self.assertLess(on_exit.index('rollback ||'), on_exit.index('bridge_down || true'))
-        self.assertIn('switch_web "$image"\nhealthy "$image"\nsmoke', source)
+        for script in ['deploy-web.sh', 'deploy-api.sh']:
+            self.assertIn('switch_service "$image"\nhealthy "$image"\nsmoke', (HERE / script).read_text())
 
     def test_no_automatic_cache_prune_and_observation_retained(self):
         source = (HERE / 'release.py').read_text()

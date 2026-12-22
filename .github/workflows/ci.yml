@@ -77,6 +77,9 @@ jobs:
             !/docs/reports/
       - name: Verify CI image handoff
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
+      - name: Verify host release scripts
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s infra/deploy/host-release -p 'test_host_release.py'
       - name: Validate operations scripts
         run: |
           sh -n infra/backup/run-catalog-backup.sh

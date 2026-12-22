@@ -34,8 +34,6 @@ export const footerRoutes = [
   { template: "/articles", path: "/articles" },
   { template: "/articles/[slug]", path: "/articles/no-such-article", status: 404 },
   { template: "/articles/editor", path: "/articles/editor", status: 404 },
-  { template: "/blueprints", path: "/blueprints", only: "en", status: 404 },
-  { template: "/blueprints/[...slug]", path: "/blueprints/wow", only: "en", status: 404 },
   { template: "/compare", path: "/compare", status: 404 },
   { template: "/database", path: "/database", redirect: true },
   { template: "/database/[type]/[id]/[slug]", path: "/database/items/1/x", redirect: true },
