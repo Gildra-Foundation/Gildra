@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RotationLabRoute } from "@/components/platform/rotation/RotationLabRoute";
+import { rotationPageMetadata } from "@/lib/platform/rotation/pageMetadata";
 import { getRotationPreset } from "@/lib/platform/rotation/repository";
 import { getTalentSpecTheme } from "@/lib/talentSpecThemes";
-import { pairedAlternates } from "@/lib/seo/metadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ spec: string }> }): Promise<Metadata> {
-  const spec = (await params).spec;
-  const theme = getTalentSpecTheme(spec);
-  // WoW tools stay out of the index for the MVP (owner decision 2026-10-12), like the other WoW pages.
-  return theme ? { alternates: pairedAlternates("ru", `/wow/rotation/${spec}`), robots: { index: false, follow: true }, title: `Лаборатория ротации ${theme.specNameRu} — WowArcana`, description: `Расчёт, настройка и тренировка ротации специализации «${theme.specNameRu}».` } : {};
+  const theme = getTalentSpecTheme((await params).spec);
+  return theme ? rotationPageMetadata(theme, "ru") : {};
 }
 
 export default async function Page({ params, searchParams }: { params: Promise<{ spec: string }>; searchParams: Promise<{ character?: string; mode?: string }> }) {
