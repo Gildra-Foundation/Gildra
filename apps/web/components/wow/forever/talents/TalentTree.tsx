@@ -8,21 +8,18 @@ import { ForeverIcon } from "@/components/wow/forever/shared/ForeverPanel";
 import { requirementsMet, treePoints } from "@/lib/forever/talents/engine";
 import { foreverTalentIcon } from "@/lib/forever/talents/links";
 import type { TalentBuild, TalentNode, TalentTree as Tree } from "@/lib/forever/talents/types";
-import { foreverTreeArt } from "@/lib/games/wow/assets";
 import { treeKey } from "./talentArt";
 import { talentCopy } from "./talentCopy";
 import styles from "./talents.module.css";
 
 type Props = {
-  classSlug: string; tree: Tree; build: TalentBuild; lang: "en" | "ru";
+  tree: Tree; build: TalentBuild; lang: "en" | "ru";
   /** The tree on show where one tree fits (the switch above the trees picks it). */
   open: boolean;
   /** Points are left to spend: without them an empty talent is as closed as a locked one. */
   canSpend: boolean;
   /** The talent the side panel shows, and the one that holds the tree's tab stop. */
   shownId: number; tabStopId: number;
-  /** The talent whose rank has just changed: one flash of its frame. */
-  pulse: { id: number | null; n: number } | null;
   /** Touch: a tap opens the talent in the panel, its buttons spend the points; the name is not shown on hover. */
   touch: boolean;
   onShow: (node: TalentNode, focused?: boolean) => void;
@@ -31,13 +28,12 @@ type Props = {
   onReset: () => void;
 };
 
-/** One tree as the game draws it: its backdrop, the 4 × 7 grid of talents with ranks, the arrows of what unlocks what. */
-export function TalentTree({ classSlug, tree, build, lang, open, canSpend, shownId, tabStopId, pulse, touch, onShow, onEdit, onKey, onReset }: Props) {
+/** One tree as the game draws it: the 4 × 7 grid of talents with ranks, the arrows of what unlocks what. */
+export function TalentTree({ tree, build, lang, open, canSpend, shownId, tabStopId, touch, onShow, onEdit, onKey, onReset }: Props) {
   const t = talentCopy[lang], points = treePoints(tree, build.ranks);
-  return <section id={`tree-${treeKey(tree)}`} className={styles.tree} data-open={open ? "" : undefined} aria-labelledby={`heading-${tree.id}`}
-    style={{ "--tree-art": `url("${foreverTreeArt(classSlug, treeKey(tree))}")` } as CSSProperties}>
+  return <section id={`tree-${treeKey(tree)}`} className={styles.tree} data-open={open ? "" : undefined} aria-labelledby={`heading-${tree.id}`}>
     <header className={styles.treeHead}>
-      <ForeverIcon src={foreverTalentIcon(tree.iconFileId)} size={48} />
+      <ForeverIcon src={foreverTalentIcon(tree.iconFileId)} size={40} />
       <h2 id={`heading-${tree.id}`}>{tree.name[lang]}</h2>
       <strong className={styles.treePoints} aria-label={`${t.spent}: ${points}`} data-tree-points>{points}</strong>
       <AtlasButton size="sm" variant="ghost" className={styles.treeReset} disabled={!points} aria-label={`${t.resetTree}: ${tree.name[lang]}`} onClick={onReset} icon={<RotateCcw aria-hidden size={16} />}>{t.resetTree}</AtlasButton>
@@ -75,7 +71,6 @@ export function TalentTree({ classSlug, tree, build, lang, open, canSpend, shown
               {/* eslint-disable-next-line @next/next/no-img-element -- local client-derived icon, fixed dimensions */}
               <img src={foreverTalentIcon(node.iconFileId)} width={52} height={52} alt="" loading="lazy" decoding="async" />
               <span className={styles.rank}>{rank}/{node.maxRanks}</span>
-              {pulse?.id === node.id && <span key={pulse.n} className={styles.flash} aria-hidden="true" />}
             </button>
           </AtlasTooltip>
         </div>;

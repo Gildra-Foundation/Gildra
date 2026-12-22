@@ -1,20 +1,6 @@
 export const previewCopy = {
-  ru: {
-    title: "Подготовка по описаниям способностей",
-    warning: "В клиенте есть описания заклинаний. Применение в бою, фазы и таймеры пока не подтверждены.",
-    warden: "В клиенте эти заклинания относятся к Стражу. Связь с Соней предполагается по данным рейда.",
-    short: "За вратами · предварительно по данным клиента",
-    list: "Способности из клиента",
-    sources: "Источники",
-  },
-  en: {
-    title: "Preparing from spell descriptions",
-    warning: "Spell descriptions are available, but actual casts, phases and timing remain unverified.",
-    warden: "The client refers to the Warden. The association with Sonya is tentative.",
-    short: "Behind the gate · client preview",
-    list: "Client spells",
-    sources: "Sources",
-  },
+  ru: { status: "предварительно" },
+  en: { status: "preliminary" },
 };
 
 export const rolePreview = {

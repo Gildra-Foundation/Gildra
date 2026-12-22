@@ -1,19 +1,17 @@
 "use client";
 import { ATLAS_DURATION, ATLAS_EASE } from "@gildra/atlas-ui/motionTokens";
-import { useId, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { mapCopy } from "./mapCopy";
 import styles from "./map.module.css";
 
-export function MapViewport({ src, width, height, viewBox, label, lang, children, activePoint, tools, showOriginal = true }: {
-  showOriginal?: boolean; src: string; width?: number; height?: number; viewBox?: string; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
+export function MapViewport({ src, width, height, label, lang, children, activePoint, tools, showOriginal = true }: {
+  showOriginal?: boolean; src: string; width: number; height: number; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
   /** More controls of the toolbar (a link to this floor). */
   tools?: ReactNode;
 }) {
-  const relief = useId();
-  const plan = /\/(temple-of-atal-hakkar-[13]|wailing-caverns-2)\.en\.webp$/.test(src);
   const t = mapCopy[lang];
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
@@ -22,7 +20,6 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
   const canvas = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   // Cached map art can finish loading before hydration attaches the handlers.
-  // SVG <image> has no complete flag, so observe the same cached resource.
   useEffect(() => {
     const image = canvas.current?.querySelector("img") ?? new Image();
     const ready = () => setState("ready");
@@ -100,45 +97,25 @@ export function MapViewport({ src, width, height, viewBox, label, lang, children
       {showOriginal && <a href={src} target="_blank" rel="noreferrer" aria-label={t.original} title={t.original}><ExternalLink aria-hidden="true" /></a>}
     </div>
     {state !== "ready" && <div className={styles.status} role="status">{state === "loading" ? t.loading : <>{t.error} <button type="button" onClick={() => { setState("loading"); setAttempt(value => value + 1); }}>{t.retry}</button></>}</div>}
-    <div className={styles.frameSpace}>
-      <div className={styles.frame}>
-        <div className={styles.artwork} aria-hidden="true">
-          <span className={styles.crest} />
-        </div>
-        <div ref={viewport} className={styles.viewport} tabIndex={0} role="region" aria-label={label}
-          onKeyDown={event => {
-            if (event.target !== event.currentTarget) return;
-            if (event.key === "+" || event.key === "=") { event.preventDefault(); changeZoom(zoom + .5); }
-            if (event.key === "-") { event.preventDefault(); changeZoom(zoom - .5); }
-            if (event.key === "0") { event.preventDefault(); changeZoom(1, true); }
-          }}
-          onPointerDown={event => {
-            if (event.pointerType !== "mouse" || event.button !== 0 || (event.target as HTMLElement).closest("a,button")) return;
-            motion.current?.cancel();
-            drag.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, top: event.currentTarget.scrollTop };
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerMove={event => { if (drag.current) { event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX; event.currentTarget.scrollTop = drag.current.top + drag.current.y - event.clientY; } }}
-          onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
-          <div ref={canvas} className={styles.canvas} style={{
-            width: `${zoom * 100}%`,
-          }}>
-            {plan ? <svg className={styles.parchment} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
-              <defs>
-                <filter id={relief} colorInterpolationFilters="sRGB">
-                  {/* Isolate the light corridors and ink their edges over the game parchment. */}
-                  <feColorMatrix type="matrix" values="0 0 0 0 .94  0 0 0 0 .78  0 0 0 0 .54  3 0 0 0 -1.25" />
-                  <feDropShadow dx="0" dy="0" stdDeviation="1.5" floodColor="#311600" />
-                  <feDropShadow dx="0" dy="2" stdDeviation="5" floodColor="#432004" />
-                </filter>
-              </defs>
-              <image key={attempt} onLoad={() => setState("ready")} onError={() => setState("error")} href={src} width={width} height={height} filter={`url(#${relief})`} />
-            </svg> : viewBox ? <svg viewBox={viewBox} role="img" aria-label={label}><image key={attempt} href={src} width="2048" height="2048" onLoad={() => setState("ready")} onError={() => setState("error")} /></svg> :
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img loading="lazy" fetchPriority="low" decoding="async" key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />}
-            {state === "ready" && children}
-          </div>
-        </div>
+    <div ref={viewport} className={styles.viewport} style={{ aspectRatio: `${width} / ${height}` }} tabIndex={0} role="region" aria-label={label}
+      onKeyDown={event => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "+" || event.key === "=") { event.preventDefault(); changeZoom(zoom + .5); }
+        if (event.key === "-") { event.preventDefault(); changeZoom(zoom - .5); }
+        if (event.key === "0") { event.preventDefault(); changeZoom(1, true); }
+      }}
+      onPointerDown={event => {
+        if (event.pointerType !== "mouse" || event.button !== 0 || (event.target as HTMLElement).closest("a,button")) return;
+        motion.current?.cancel();
+        drag.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, top: event.currentTarget.scrollTop };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => { if (drag.current) { event.currentTarget.scrollLeft = drag.current.left + drag.current.x - event.clientX; event.currentTarget.scrollTop = drag.current.top + drag.current.y - event.clientY; } }}
+      onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
+      <div ref={canvas} className={styles.canvas} style={{ width: `${zoom * 100}%` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- the game's own floor plan, zoomed in place */}
+        <img loading="lazy" fetchPriority="low" decoding="async" key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />
+        {state === "ready" && children}
       </div>
     </div>
   </div>;

@@ -1,9 +1,0 @@
-/* atlas:strict */
-.lineup dl, .lineup dl > div, .lineup dt { display: flex; align-items: center; gap: var(--atlas-space-2); }
-.lineup dl { flex-wrap: wrap; gap: var(--atlas-space-3) var(--atlas-space-5); margin-block: var(--atlas-space-3); }
-.lineup dt { font-weight: 600; font-size: var(--atlas-text-small); }
-.lineup dd { margin: 0; color: var(--atlas-accent-strong); font: 700 var(--atlas-text-h3)/var(--atlas-leading-snug) var(--atlas-font-display); }
-@media (max-width: 550px) {
-  .lineup dl { justify-content: space-around; gap: var(--atlas-space-2); }
-  .lineup dl > div, .lineup dt { flex-direction: column; gap: var(--atlas-space-1); }
-}

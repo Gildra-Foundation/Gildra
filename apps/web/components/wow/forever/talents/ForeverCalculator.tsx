@@ -49,10 +49,8 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   // What the status line says; `quiet` is for a screen reader only (the trees already show it).
   const [status, setStatus] = useState({ text: "", quiet: false });
   const setMessage = (text: string, quiet = false) => setStatus({ text, quiet });
-  const [pulse, setPulse] = useState<{ id: number | null; n: number } | null>(null);
   const spent = spentPoints(build.ranks);
   const budget = Math.min(cls.maxPoints, pointBudget(build.level, build.talented));
-  const beat = (id: number | null) => setPulse(current => ({ id, n: (current?.n ?? 0) + 1 }));
 
   function publicPath() {
     return foreverCalculatorPath(lang,cls.slug)+"?build="+encodeBuild(cls,snapshot,build);
@@ -64,13 +62,13 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     notifyForeverNavigation();
   }
-  function commit(next: TalentBuild, announcement = "", changed: number | null = null) {
+  function commit(next: TalentBuild, announcement = "") {
     setHistory(items => [...items.slice(-99), build]);
-    setBuild(next); setError(null); setMessage(announcement, true); sync(next); beat(changed);
+    setBuild(next); setError(null); setMessage(announcement, true); sync(next);
   }
   function edit(node: TalentNode, delta: 1 | -1) {
     const next = changeRank(cls, build, node.id, delta);
-    if (next) commit(next, `${node.name[lang]} ${(next.ranks[node.id] ?? 0)}/${node.maxRanks} · ${t.remaining}: ${pointBudget(next.level, next.talented) - spentPoints(next.ranks)}`, node.id);
+    if (next) commit(next, `${node.name[lang]} ${(next.ranks[node.id] ?? 0)}/${node.maxRanks} · ${t.remaining}: ${pointBudget(next.level, next.talented) - spentPoints(next.ranks)}`);
     else setMessage(t.unavailable);
   }
   function setLevel(field: "level" | "talented", value: number) {
@@ -84,7 +82,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   }
   function undo() {
     const previous = history[history.length - 1];
-    setHistory(items => items.slice(0, -1)); setBuild(previous); setMessage(""); sync(previous); beat(null);
+    setHistory(items => items.slice(0, -1)); setBuild(previous); setMessage(""); sync(previous);
   }
   async function save(title: string) {
     if (!hero || !title.trim() || error) return;
@@ -94,7 +92,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
         ...a.builds.filter(b=>b.hero!==hero.id || b.href!==href)],
     }));
     if (ok) setDraftName(null);
-    setMessage(ok ? (lang==="ru"?"Билд сохранён":"Build saved") : (lang==="ru"?"Ошибка сохранения":"Save failed"));
+    setMessage(ok ? t.saved : t.saveFailed);
   }
   async function share() {
     sync(build);
@@ -169,7 +167,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
         <ForeverSelect id="forever-legacy" width={232} label={t.talented} value={build.talented} options={legacyRanks} onChange={event => setLevel("talented", Number(event.target.value))} />
       </ForeverFilters>
       <p className={styles.budget}>
-        <strong key={pulse?.n ?? 0} data-points-left data-beat={pulse ? "" : undefined}>{budget - spent}</strong>
+        <strong data-points-left>{budget - spent}</strong>
         <span>{t.remaining}</span>
         {spent > 0 && <small>{t.requiredLevel}: {requiredLevel(cls,build)}</small>}
       </p>
@@ -179,18 +177,18 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
         {hero?.className===cls.slug && <AtlasButton disabled={!!error || arcana.status!=="ready"} onClick={()=>{
           const name = hero.name+" · "+spent;
           if (character) setDraftName(name);
-          else void save(window.prompt(lang==="ru"?"Название билда":"Build name",name) ?? "");
-        }}>{lang==="ru"?"Сохранить":"Save build"}</AtlasButton>}
+          else void save(window.prompt(t.buildName,name) ?? "");
+        }}>{t.saveBuild}</AtlasButton>}
         <AtlasButton icon={<Copy aria-hidden size={16} />} onClick={share}>{t.share}</AtlasButton>
       </div>
     </div>
     {draftName !== null && <form className={styles.saveForm} onSubmit={e=>{ e.preventDefault(); void save(draftName); }}>
-      <label>{lang==="ru"?"Название билда":"Build name"}
+      <label>{t.buildName}
         <input autoFocus required maxLength={80} value={draftName} onChange={e=>setDraftName(e.target.value)}
           onKeyDown={e=>{ if (e.key==="Escape") setDraftName(null); }} />
       </label>
-      <AtlasButton type="submit" variant="primary" disabled={!draftName.trim() || arcana.status!=="ready"}>{lang==="ru"?"Сохранить билд":"Save"}</AtlasButton>
-      <AtlasButton type="button" onClick={()=>setDraftName(null)}>{lang==="ru"?"Отмена":"Cancel"}</AtlasButton>
+      <AtlasButton type="submit" variant="primary" disabled={!draftName.trim() || arcana.status!=="ready"}>{t.save}</AtlasButton>
+      <AtlasButton type="button" onClick={()=>setDraftName(null)}>{t.cancel}</AtlasButton>
     </form>}
     <p className={styles.message} role="status"><span data-quiet={status.quiet ? "" : undefined}>{status.text}</span></p>
     <noscript><p>{t.noScript}</p></noscript>
@@ -203,8 +201,8 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
       }))} />
     <div className={styles.workspace}>
       <div className={styles.trees}>
-        {cls.trees.map(tree => <TalentTree key={tree.id} classSlug={cls.slug} tree={tree} build={build} lang={lang} open={String(tree.id) === activeTree}
-          canSpend={spent < budget} touch={touch} pulse={pulse} shownId={shown.node.id} tabStopId={focusNodes[tree.id] ?? tree.nodes[0].id}
+        {cls.trees.map(tree => <TalentTree key={tree.id} tree={tree} build={build} lang={lang} open={String(tree.id) === activeTree}
+          canSpend={spent < budget} touch={touch} shownId={shown.node.id} tabStopId={focusNodes[tree.id] ?? tree.nodes[0].id}
           onShow={(node, focused) => { setShown({ tree, node }); if (focused) setFocusNodes(current => ({ ...current, [tree.id]: node.id })); }}
           onEdit={edit} onKey={(event, node) => navigate(event, tree, node)} onReset={() => resetTree(tree)} />)}
       </div>

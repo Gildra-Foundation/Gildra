@@ -1,18 +1,14 @@
 export const raidCopy = {
   en: {
-    similar: "Similar appearance", typeOnly: "Illustrative model only", spirit: "Aquatic form and Kathris · References · Classic",
-    title: " raid guide", entrance: "Getting there", next: "Other raids", players: "Players", loot: "Loot",
-    description: (name: string, players: number) => `${name} in WoW Forever. Entrance map, preparation for ${players} players, encounter strategies and boss loot.`,
-    prepare: "Before the raid", bosses: "Bosses", choose: "Choose boss",
-    unknown: "No verified strategy or loot data yet.", bossLoot: "Boss loot", gate: "Entrance", approximate: "Approximate entrance",
-    theramore: "Theramore", flight: "Flight point", zoom: "Enlarge map", close: "Close",
+    entrance: "Getting there", next: "Other raids", players: "Players",
+    prepare: "Before the raid",
+    gate: "Entrance",
+    flight: "Flight point",
   },
   ru: {
-    similar: "Похожий облик", typeOnly: "Условная модель", spirit: "Условные облики Гаралиса и Катрис · Classic",
-    title: " — гайд по рейду", entrance: "Как добраться", next: "Другие рейды", players: "Игроки", loot: "Добыча",
-    description: (name: string, players: number) => `${name} в WoW Forever. Карта входа, подготовка рейда на ${players} игроков, тактики и добыча боссов.`,
-    prepare: "Перед рейдом", bosses: "Боссы", choose: "Выбрать босса",
-    unknown: "Подтверждённых данных о тактике и добыче пока нет.", bossLoot: "Добыча босса", gate: "Вход", approximate: "Примерное место входа",
-    theramore: "Терамор", flight: "Точка перелёта", zoom: "Увеличить карту", close: "Закрыть",
+    entrance: "Как добраться", next: "Другие рейды", players: "Игроки",
+    prepare: "Перед рейдом",
+    gate: "Вход",
+    flight: "Точка перелёта",
   },
 };

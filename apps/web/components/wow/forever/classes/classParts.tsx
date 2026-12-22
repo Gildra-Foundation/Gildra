@@ -1,8 +1,7 @@
-import { HeartPulse, Shield, Swords } from 'lucide-react';
+import { DamageIcon, HealerIcon, TankIcon } from '@gildra/atlas-ui/icons/game';
 import { classTrees, type ClassSlug } from '@/lib/data/wow/foreverClasses';
 import { foreverTalents } from '@/lib/forever/talents/data';
 import { foreverCalculatorPath, foreverTalentIcon } from '@/lib/forever/talents/links';
-import { foreverTreeArt } from '@/lib/games/wow/assets';
 import type { Lang } from '@/lib/i18n-paths';
 import { classesCopy } from './classesCopy';
 import styles from './classes.module.css';
@@ -22,17 +21,16 @@ const treeRoles: Record<ClassSlug, Record<string, TreeRole[]>> = {
   warrior: { arms: ['damage'], fury: ['damage'], protection: ['tank'] },
 };
 const roleOrder: TreeRole[] = ['tank', 'healer', 'damage'];
-const roleIcons = { tank: Shield, healer: HeartPulse, damage: Swords } as const;
+const roleIcons = { tank: TankIcon, healer: HealerIcon, damage: DamageIcon } as const;
 
-export type ClassTree = { id: number; slug: string; name: string; icon: string; art: string; roles: TreeRole[]; href: string };
+export type ClassTree = { id: number; slug: string; name: string; icon: string; roles: TreeRole[]; href: string };
 
-/** The three talent trees of a class: the tree's own icon, its classic painting and the way into the calculator. */
+/** The three talent trees of a class: the tree's own icon, its roles and the way into the calculator. */
 export function treesOf(slug: ClassSlug, lang: Lang): ClassTree[] {
   const talents = foreverTalents.classes.find(entry => entry.slug === slug);
   return classTrees[slug].map(tree => ({
     id: tree.id, slug: tree.slug, name: tree.name[lang],
     icon: foreverTalentIcon(talents!.trees.find(entry => entry.id === tree.id)!.iconFileId),
-    art: foreverTreeArt(slug, tree.slug),
     roles: treeRoles[slug][tree.slug],
     href: `${foreverCalculatorPath(lang, slug)}#tree-${tree.slug}`,
   }));
@@ -44,7 +42,7 @@ export const rolesOf = (slug: ClassSlug) => roleOrder.filter(role => Object.valu
 export function RoleBadges({ roles, lang }: { roles: TreeRole[]; lang: Lang }) {
   return <span className={styles.roles}>{roles.map(role => {
     const Icon = roleIcons[role];
-    return <span key={role} className={styles.role} data-role={role}><Icon aria-hidden="true" />{classesCopy[lang].roles[role]}</span>;
+    return <span key={role} className={styles.role} data-role={role}><Icon size={14} />{classesCopy[lang].roles[role]}</span>;
   })}</span>;
 }
 

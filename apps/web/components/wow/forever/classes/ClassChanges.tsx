@@ -1,17 +1,16 @@
 import { ArrowRight, ChevronDown, Minus } from 'lucide-react';
 import { AtlasBadge, type AtlasBadgeTone } from '@gildra/atlas-ui/AtlasBadge';
 import { AtlasDisclosure } from '@gildra/atlas-ui/AtlasDisclosure';
-import { materialStyles } from '@/components/wow/shared/materialAtlas';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { classChangeIconUrl, classSpellPath, matchesChanges, pageNumber, PAGE_SIZE, type ChangeQuery, type ChangeRank, type ChangeStatus, type ClassChange, type ClassSlug } from '@/lib/data/wow/foreverClasses';
 import { classesSnapshot as snapshot, classTrees, diffWords } from '@/lib/data/wow/foreverClasses';
-import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverList, ForeverPager, ForeverPanel, ForeverSearch, ForeverSelect, foreverIconFrame, foreverPanelStyles } from '../shared';
+import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverPager, ForeverSearch, ForeverSelect, foreverPanelStyles } from '../shared';
 import { classesCopy } from './classesCopy';
 import styles from './classes.module.css';
 
 const changes = snapshot.records as ClassChange[];
 const tones: Record<ChangeStatus, AtlasBadgeTone> = { added: 'positive', changed: 'neutral', moved: 'info', removed: 'negative' };
-const ICON = 40;
+const ICON = 36;
 
 /** One rank: Classic beside Forever with the changed words marked, the spell power scaling and the way to the spell. */
 function ChangeRankView({ rank, lang }: { rank: ChangeRank; lang: Lang }) {
@@ -25,7 +24,6 @@ function ChangeRankView({ rank, lang }: { rank: ChangeRank; lang: Lang }) {
     <h4 className={styles.rankTitle}>{t.rank} {rank.rank}{rank.level ? <span> · {t.level} {rank.level}</span> : null}</h4>
     {before || after ? <div className={styles.comparison} data-single={!before || !after ? '' : undefined}>
       {before ? <div className={styles.side} data-side="before"><h5>{t.before}</h5><p lang={lang === 'ru' && rank.before!.ru === rank.before!.en ? 'en' : undefined}>{diff ? diff.before.map((token, i) => token.changed ? <del key={i}>{token.text}</del> : token.text) : before}</p></div> : null}
-      {before && after ? <ArrowRight className={styles.becomes} aria-hidden="true" /> : null}
       {after ? <div className={styles.side} data-side="after"><h5>{t.after}</h5><p lang={lang === 'ru' && rank.after!.ru === rank.after!.en ? 'en' : undefined}>{diff ? diff.after.map((token, i) => token.changed ? <ins key={i}>{token.text}</ins> : token.text) : after}</p></div> : null}
     </div> : null}
     {rank.coefficient ? <p className={styles.fact}><span>{t.coefficient}</span><b><span aria-label={t.before}>{percent(rank.coefficient.before)}</span><ArrowRight aria-hidden="true" /><span aria-label={t.after}>{percent(rank.coefficient.after)}</span></b></p> : null}
@@ -33,7 +31,7 @@ function ChangeRankView({ rank, lang }: { rank: ChangeRank; lang: Lang }) {
   </div>;
 }
 
-/** One change as a folded line: icon, name, tree, what happened; opened — Classic beside Forever. Works without JavaScript. */
+/** One change: icon, name, tree, what happened; opened — Classic beside Forever. Works without JavaScript. */
 function ChangeRow({ row, lang }: { row: ClassChange; lang: Lang }) {
   const t = classesCopy[lang];
   const icon = classChangeIconUrl(row.icon);
@@ -47,25 +45,25 @@ function ChangeRow({ row, lang }: { row: ClassChange; lang: Lang }) {
     {/* A reader may open a line before the page hydrates: the `open` they set is theirs to keep. */}
     <details className={styles.change} suppressHydrationWarning>
       <summary>
-        {icon ? <ForeverIcon src={icon} size={ICON} /> : <span className={`${materialStyles.iconFrame} ${styles.noIcon}`} style={foreverIconFrame(ICON)} aria-hidden="true"><Minus /></span>}
-        <strong className={styles.changeName}>{row.name[lang]}</strong>
-        <span className={styles.changeMeta}>
-          <span className={styles.changeNote}>{row.tree[lang]}{lang === 'ru' && row.name.ru !== row.name.en ? <span className={styles.alias}> · <span lang="en">{row.name.en}</span></span> : null}</span>
-          <AtlasBadge tone={tones[row.status]} className={styles.badge}>{t[row.status]}</AtlasBadge>
+        {icon ? <ForeverIcon src={icon} size={ICON} /> : <Minus className={styles.noIcon} aria-hidden="true" />}
+        <span className={styles.changeText}>
+          <h3>{row.name[lang]}</h3>
+          <span>{row.tree[lang]}{lang === 'ru' && row.name.ru !== row.name.en ? <> · <span lang="en">{row.name.en}</span></> : null}</span>
         </span>
+        <AtlasBadge tone={tones[row.status]}>{t[row.status]}</AtlasBadge>
         <ChevronDown className={styles.chevron} aria-hidden="true" />
       </summary>
       <div className={styles.changeBody}>
-        {row.status === 'removed' ? <p className={styles.meaning}>{t.removedMeaning}</p> : null}
-        {moves.length ? <div className={styles.moves}>{moves.map(([label, was, now]) => <p key={label} className={styles.fact}><span>{label}</span><b>{was}<ArrowRight aria-hidden="true" />{now}</b></p>)}</div> : null}
+        {row.status === 'removed' ? <p className={styles.fact}>{t.removedMeaning}</p> : null}
+        {moves.map(([label, was, now]) => <p key={label} className={styles.fact}><span>{label}</span><b>{was}<ArrowRight aria-hidden="true" />{now}</b></p>)}
         {row.ranks[0] ? <ChangeRankView rank={row.ranks[0]} lang={lang} /> : null}
-        {row.ranks.length > 1 ? <AtlasDisclosure className={styles.moreRanks} summary={t.moreRanks}>{row.ranks.slice(1).map((rank, i) => <ChangeRankView key={`${rank.rank}-${i}`} rank={rank} lang={lang} />)}</AtlasDisclosure> : null}
+        {row.ranks.length > 1 ? <AtlasDisclosure summary={t.moreRanks}>{row.ranks.slice(1).map((rank, i) => <ChangeRankView key={`${rank.rank}-${i}`} rank={rank} lang={lang} />)}</AtlasDisclosure> : null}
       </div>
     </details>
   </li>;
 }
 
-/** The changes of one class on the section's panel: the filter bar, the folded list, paging. The filters live in the address. */
+/** The changes of one class: the filter bar, two columns of folded rows, paging. The filters live in the address. */
 export function ClassChanges({ lang, classSlug, query, action, chooseClass = false }: { lang: Lang; classSlug: ClassSlug; query: ChangeQuery; action: string; /** The page lists every class (/changes): the class stays in the address. */ chooseClass?: boolean }) {
   const t = classesCopy[lang];
   const own = changes.filter(row => row.classSlug === classSlug);
@@ -83,14 +81,14 @@ export function ClassChanges({ lang, classSlug, query, action, chooseClass = fal
   }
   // The hint names what can be typed: two changes of this class and one of its trees.
   const hint = [own.find(row => row.status === 'changed'), own.find(row => row.status === 'added')].flatMap(row => row ? [row.name[lang]] : []).concat(classTrees[classSlug][0].name[lang]).join(', ');
-  return <ForeverPanel>
+  return <>
     <ForeverFilters compactSubmit lang={lang} inline action={`${p(lang, action)}#changes`} hidden={{ class: chooseClass ? classSlug : undefined }}
       reset={query.kind || query.status || query.q ? base : undefined}
       search={<ForeverSearch name="q" label={t.search} placeholder={`${hint}…`} defaultValue={query.q || ''} />}>
       <ForeverSelect name="kind" label={t.kind} defaultValue={query.kind || ''} options={[{ value: '', label: t.all }, { value: 'spellbook', label: t.spellbook }, { value: 'talent', label: t.talents }]} />
       <ForeverSelect name="status" label={t.status} defaultValue={query.status || ''} options={[{ value: '', label: t.all }, { value: 'added', label: t.added }, { value: 'changed', label: t.changed }, { value: 'removed', label: t.removed }]} />
     </ForeverFilters>
-    {visible.length ? <ForeverList label={t.changes} className={styles.changes}>{visible.map(row => <ChangeRow key={row.key} row={row} lang={lang} />)}</ForeverList> : <ForeverEmpty lang={lang} reset={base} />}
+    {visible.length ? <ul aria-label={t.changes} className={styles.changes}>{visible.map(row => <ChangeRow key={row.key} row={row} lang={lang} />)}</ul> : <ForeverEmpty lang={lang} reset={base} />}
     <ForeverPager lang={lang} label={t.changes} page={page} pages={pages} prev={page > 1 ? href(page - 1) : undefined} next={page < pages ? href(page + 1) : undefined} />
-  </ForeverPanel>;
+  </>;
 }
