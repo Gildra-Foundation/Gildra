@@ -117,7 +117,7 @@ jobs:
         run: infra/deploy/test-deploy-web-release.sh
 
   # The former single "frontend" job, side by side: every step is still here. The
-  # tile maps (670 MB) are checked out only where a site is built.
+  # tile maps (670 MB) are checked out only where something reads them.
   types:
     runs-on: ubuntu-latest
     steps:
@@ -156,6 +156,7 @@ jobs:
       # above those counts fails. Shorten it with "npx eslint apps/web packages --prune-suppressions".
       - run: npm run lint -- --cache --cache-strategy content --pass-on-unpruned-suppressions
 
+  # Its tests read the tile maps too.
   web-tests:
     runs-on: ubuntu-latest
     steps:
@@ -164,7 +165,6 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
-            !/apps/web/public/maps/
             !/docs/reports/
       - uses: ./.github/actions/web-setup
       # Every check reports, even after one failed: a pull request learns all of it at once.
