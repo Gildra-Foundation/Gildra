@@ -6,7 +6,6 @@ import { Check, ChevronDown, ClipboardCopy, Link2, Plus, RotateCcw, Save, Search
 import { memo, startTransition, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import type { PvPTalent, TalentCalculatorData, TalentKind, TalentNode } from "@/lib/talentCalculatorData";
 import { talentSpecThemes, type TalentSpecTheme } from "@/lib/talentSpecThemes";
-import { pvpVisualTheme } from "@/lib/talentVisualTheme";
 import { encodeWoWTalentLoadout, FURY_REFERENCE_LOADOUT, decodeWoWTalentLoadout, TALENT_HANDOFF_STORAGE_KEY, talentPointBudgets } from "@/lib/wowTalentLoadout";
 import {
   buildSearchParams, countRanks, countRanksByTree, createTalentNodeCatalog, decodeLoadout, emptyLoadout, encodeLoadout, freeTalentRanks, kindOfNode,
@@ -22,15 +21,11 @@ import { TreeTabs } from "@/components/talents/TreeTabs";
 import page from "@/components/talents/talentAtlasPage.module.css";
 import treeStyles from "@/components/talents/talentTree.module.css";
 import bench from "@/components/talents/talentWorkbench.module.css";
-import { MaterialPlaque, materialPlaqueStyle, materialStyles } from "@/components/wow/shared/materialAtlas";
-import { TALENTS_KIT } from "@/lib/wow/charactersKit";
+import panels from "@/components/talents/talentPanels.module.css";
 import { TalentDescription } from "@/components/talents/TalentDescription";
-import { getPerformanceTier, type PerformanceTier } from "@/lib/client/performanceTier";
 import { heroPathName, talentCalculatorCopy, talentThemeNames, type TalentCalculatorCopy, type TalentCopyLang } from "@/components/talents/talentCalculatorCopy";
-import { lessMotion } from "@/lib/client/motionPreference";
 import type { PopularBuild } from "@/lib/talentPopularBuilds";
 import { copyText as copyToClipboard } from "@gildra/atlas-ui/clipboard";
-import { routeTurnActive } from "@gildra/atlas-ui/motionPreference";
 
 type Notice = { message: string; persistent?: boolean } | null;
 type ImportState = { kind: "idle" } | ImportResult;
@@ -100,129 +95,6 @@ function readActiveBuildId(specSlug: string) {
 }
 
 
-const furyEffectPalette: Record<string, { core: string; hot: string }> = {
-  blood: { core: "#bd1717", hot: "#ff6b45" },
-  steel: { core: "#b8aa97", hot: "#fff2d8" },
-  fury: { core: "#e52e19", hot: "#ff9a45" },
-  fire: { core: "#f04b1f", hot: "#ffd064" },
-  storm: { core: "#e87b35", hot: "#fff1b8" },
-  charge: { core: "#d84a25", hot: "#ffbb70" },
-  guard: { core: "#9b8870", hot: "#f5d6a2" },
-  warcry: { core: "#d92f1d", hot: "#ffcb82" },
-};
-
-
-function playPvpBurst(target: HTMLButtonElement, action: "equip" | "remove" = "equip") {
-  if (lessMotion()) return;
-  const performanceTier = getPerformanceTier();
-  const root = target.closest<HTMLElement>(".talent-calculator");
-  const sigil = target.querySelector<SVGElement>(".tc-node-sigil");
-  const icon = target.querySelector<HTMLElement>("img");
-  const theme = target.dataset.pvpTheme || "fury";
-  const fallbackPalette = furyEffectPalette[theme] || furyEffectPalette.fury;
-  const rootStyle = root ? getComputedStyle(root) : null;
-  const palette = {
-    core: rootStyle?.getPropertyValue("--tc-accent").trim() || fallbackPalette.core,
-    hot: rootStyle?.getPropertyValue("--tc-hot").trim() || fallbackPalette.hot,
-  };
-  const rect = target.getBoundingClientRect();
-  const originX = Math.max(80, Math.min(window.innerWidth - 80, rect.left + rect.width / 2));
-  const originY = Math.max(80, Math.min(window.innerHeight - 80, rect.top + rect.height / 2));
-  const direction = action === "remove" ? -1 : 1;
-
-  target.getAnimations().forEach((animation) => animation.cancel());
-  target.animate([
-    { transform: "translateY(0) scale(1) rotate(0deg)" },
-    { transform: `translateY(${direction * -3}px) scale(${action === "equip" ? 1.24 : 0.82}) rotate(${direction * -4}deg)`, offset: 0.34 },
-    { transform: "translateY(0) scale(1.04) rotate(2deg)", offset: 0.68 },
-    { transform: "translateY(0) scale(1) rotate(0deg)" },
-  ], { duration: 430, easing: "cubic-bezier(.12,.82,.2,1)", composite: "replace" });
-  if (performanceTier === "minimal") return;
-  icon?.animate(action === "equip" ? [
-    { filter: "brightness(.7) saturate(.8)", transform: "scale(.72)" },
-    { filter: "brightness(1.75) saturate(1.55)", transform: "scale(1.18)", offset: 0.42 },
-    { filter: "brightness(1) saturate(1)", transform: "scale(1)" },
-  ] : [
-    { filter: "brightness(1) saturate(1)", opacity: 1, transform: "scale(1)" },
-    { filter: "brightness(1.8) saturate(.2)", opacity: 0, transform: "scale(.62) rotate(-9deg)" },
-  ], { duration: 390, easing: "cubic-bezier(.16,.8,.2,1)", composite: "replace" });
-  sigil?.animate([
-    { opacity: 0.24, transform: "rotate(var(--tc-sigil-rotation)) scale(.55)" },
-    { opacity: 1, transform: `rotate(calc(var(--tc-sigil-rotation) + ${direction * 54}deg)) scale(1.58)`, offset: 0.42 },
-    { opacity: action === "equip" ? 0.76 : 0, transform: "rotate(var(--tc-sigil-rotation)) scale(1)" },
-  ], { duration: 560, easing: "cubic-bezier(.12,.82,.2,1)", composite: "replace" });
-
-  if (!root) return;
-  const shock = document.createElement("span");
-  shock.className = `tc-pvp-shock tc-pvp-shock-${theme}${action === "remove" ? " is-remove" : ""}`;
-  shock.style.left = `${originX}px`;
-  shock.style.top = `${originY}px`;
-  shock.style.setProperty("--tc-impact-core", palette.core);
-  shock.style.setProperty("--tc-impact-hot", palette.hot);
-  root.appendChild(shock);
-  const effects: Animation[] = [shock.animate([
-    { opacity: 0.16, transform: "translate(-50%,-50%) scale(.18)" },
-    { opacity: 1, transform: "translate(-50%,-50%) scale(.82)", offset: 0.3 },
-    { opacity: 0, transform: "translate(-50%,-50%) scale(1.46)" },
-  ], { duration: 610, easing: "cubic-bezier(.12,.76,.18,1)" })];
-
-  if (performanceTier === "full" && sigil) {
-    const impactSigil = sigil.cloneNode(true) as SVGElement;
-    impactSigil.classList.remove("tc-node-sigil");
-    impactSigil.classList.add("tc-pvp-impact-sigil");
-    impactSigil.style.left = `${originX}px`;
-    impactSigil.style.top = `${originY}px`;
-    impactSigil.style.setProperty("--tc-impact-core", palette.core);
-    impactSigil.style.setProperty("--tc-impact-hot", palette.hot);
-    root.appendChild(impactSigil);
-    const rotation = Number.parseFloat(getComputedStyle(sigil).getPropertyValue("--tc-sigil-rotation")) || 0;
-    const animation = impactSigil.animate([
-      { opacity: 0.12, transform: `translate(-50%,-50%) rotate(${rotation}deg) scale(.28)` },
-      { opacity: 1, transform: `translate(-50%,-50%) rotate(${rotation + direction * 82}deg) scale(1.08)`, offset: 0.38 },
-      { opacity: 0, transform: `translate(-50%,-50%) rotate(${rotation + direction * 118}deg) scale(1.52)` },
-    ], { duration: 650, easing: "cubic-bezier(.12,.78,.18,1)" });
-    effects.push(animation);
-    animation.finished.finally(() => impactSigil.remove());
-  }
-
-  const particleTotal = performanceTier === "full" ? 10 : 4;
-  for (let index = 0; index < particleTotal; index += 1) {
-    const particle = document.createElement("i");
-    const angle = ((index * 36 + Number(target.dataset.pvpId || 0) % 31) * Math.PI) / 180;
-    const distance = 38 + (index % 3) * 9;
-    shock.appendChild(particle);
-    effects.push(particle.animate([
-      { opacity: 0.2, transform: "translate(-50%,-50%) scale(.2)" },
-      { opacity: 1, offset: 0.18 },
-      { opacity: 0, transform: `translate(calc(-50% + ${Math.cos(angle) * distance}px),calc(-50% + ${Math.sin(angle) * distance}px)) scale(.3) rotate(${Math.round(angle * 180 / Math.PI)}deg)` },
-    ], { duration: 420 + (index % 3) * 45, delay: index * 7, easing: "cubic-bezier(.14,.72,.2,1)" }));
-  }
-  Promise.allSettled(effects.map((animation) => animation.finished)).finally(() => shock.remove());
-}
-
-
-type TalentVisual = ReturnType<typeof pvpVisualTheme>;
-
-function TalentSigil({ visual }: { visual: TalentVisual }) {
-  return (
-    <svg
-      className={`tc-node-sigil tc-sigil-${visual.asset}`}
-      data-vfx-asset={visual.assetId}
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      focusable="false"
-      style={{
-        "--tc-sigil-rotation": `${visual.sigilRotation}deg`,
-        "--tc-sigil-dash": visual.sigilDash,
-      } as CSSProperties}
-    >
-      <path className="tc-sigil-orbit" d={visual.sigilPath} />
-      <path className="tc-sigil-mark" d={visual.assetMark} />
-    </svg>
-  );
-}
-
-
 const TalentSearchField = memo(function TalentSearchField({ count, copy, onQueryChange }: { count: number; copy: TalentCalculatorCopy; onQueryChange: (value: string) => void }) {
   const [value, setValue] = useState("");
 
@@ -240,14 +112,17 @@ const TalentSearchField = memo(function TalentSearchField({ count, copy, onQuery
 function ErrorState({ theme, lang }: { theme: TalentSpecTheme; lang: TalentCopyLang }) {
   const copy = talentCalculatorCopy[lang];
   const names = talentThemeNames(theme, lang);
-  return <main className={`talent-calculator tc-state ${page.page}`} lang={lang} data-atlas-scope="" data-talent-page="" data-spec={theme.slug} data-spec-motif={theme.motif}>
+  return <main className={page.page} lang={lang} data-talent-page="" data-spec={theme.slug}>
     <TalentHero theme={theme} lang={lang} />
-    <MaterialPlaque kit={TALENTS_KIT} as="section" className={page.state} role="alert" aria-labelledby="tc-error-title">
-      <h2 id="tc-error-title" className={materialStyles.title}>{copy.errorTitle(names.spec)}</h2>
-      <p className={materialStyles.text}>{copy.errorBody}</p>
-    </MaterialPlaque>
+    <section className={page.state} role="alert" aria-labelledby="tc-error-title">
+      <h2 id="tc-error-title">{copy.errorTitle(names.spec)}</h2>
+      <p>{copy.errorBody}</p>
+    </section>
   </main>;
 }
+
+/** The specialization's colour marks only taken talents and the lit path between them. */
+export const specColors = (theme: TalentSpecTheme) => ({ "--tc-spec-accent": theme.accent, "--tc-spec-hot": theme.hot }) as CSSProperties;
 
 /** The build a page opens with: the URL, then (for the Rotation Lab hand-off) the reference build, then an empty tree. */
 function initialLoadoutFor(data: TalentCalculatorData, params: URLSearchParams, isFury: boolean): SanitizedLoadout {
@@ -294,7 +169,6 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const updateTalentQuery = useCallback((value: string) => setQuery(value), []);
-  const [performanceTier, setPerformanceTier] = useState<PerformanceTier>("balanced");
   const [loadoutOpen, setLoadoutOpen] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [buildName, setBuildName] = useState(defaultBuildName);
@@ -315,14 +189,10 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
   const loadoutTriggerRef = useRef<HTMLButtonElement>(null);
   const importDialogRef = useRef<HTMLDivElement>(null);
   const calculatorRef = useRef<HTMLElement>(null);
-  // The page hand-over is this page's arrival: the panels do not rise again under it.
-  useLayoutEffect(() => {
-    if (routeTurnActive() && calculatorRef.current) calculatorRef.current.dataset.entrance = "still";
-  }, []);
   const pvpPickerRef = useRef<HTMLDivElement>(null);
   const pvpSlotRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pvpReturnFocusRef = useRef<number | null>(null);
-  const pendingPvpBurstRef = useRef<{ slot: number; action: "equip" | "remove" } | null>(null);
+  const changedPvpSlotRef = useRef<number | null>(null);
   const suppressPvpTooltipRef = useRef(false);
   const budgets = useMemo(() => data ? talentPointBudgets(data) : { class: 34, hero: 13, spec: 34 }, [data]);
   const nodeCatalog = useMemo(() => createTalentNodeCatalog(data), [data]);
@@ -371,16 +241,6 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
     if (!calculator) return;
     calculator.dataset.interactive = "true";
     return () => { delete calculator.dataset.interactive; };
-  }, []);
-
-  useEffect(() => {
-    const updateTier = () => { const next = getPerformanceTier(); setPerformanceTier((current) => current === next ? current : next); };
-    const updateVisibility = () => { if (calculatorRef.current) calculatorRef.current.dataset.pageActive = document.hidden ? "false" : "true"; };
-    updateTier();
-    updateVisibility();
-    window.addEventListener("resize", updateTier, { passive: true });
-    document.addEventListener("visibilitychange", updateVisibility);
-    return () => { window.removeEventListener("resize", updateTier); document.removeEventListener("visibilitychange", updateVisibility); };
   }, []);
 
   // Saved builds, and the build to open when the URL carries none (the last active one).
@@ -457,7 +317,7 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
   useEffect(() => {
     if (!importOpen) return;
     const calculator = calculatorRef.current;
-    const background = calculator ? [...calculator.children].filter((element) => !element.classList.contains("tc-import-dialog") && !element.classList.contains("tc-import-backdrop")) : [];
+    const background = calculator ? [...calculator.children].filter((element) => !element.hasAttribute("data-talent-layer")) : [];
     background.forEach((element) => element.setAttribute("inert", ""));
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -497,7 +357,7 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
   useEffect(() => {
     if (pvpPickerSlot === null) return;
     const calculator = calculatorRef.current;
-    const background = calculator ? [...calculator.children].filter((element) => !element.classList.contains("tc-pvp-picker") && !element.classList.contains("tc-pvp-picker-backdrop")) : [];
+    const background = calculator ? [...calculator.children].filter((element) => !element.hasAttribute("data-talent-layer")) : [];
     background.forEach((element) => element.setAttribute("inert", ""));
     const previousOverflow = document.body.style.overflow;
     const previousCalculatorOverflow = calculator?.style.overflow ?? "";
@@ -534,14 +394,12 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
   }, [pvpPickerSlot]);
 
   useEffect(() => {
-    const pending = pendingPvpBurstRef.current;
-    if (!pending) return;
-    pendingPvpBurstRef.current = null;
+    const slot = changedPvpSlotRef.current;
+    if (slot === null) return;
+    changedPvpSlotRef.current = null;
     const frame = window.requestAnimationFrame(() => {
-      const target = pvpSlotRefs.current[pending.slot];
-      suppressPvpTooltipRef.current = true;
-      target?.focus();
-      if (target) playPvpBurst(target, pending.action);
+            suppressPvpTooltipRef.current = true;
+      pvpSlotRefs.current[slot]?.focus();
       window.setTimeout(() => { suppressPvpTooltipRef.current = false; }, 650);
     });
     return () => window.cancelAnimationFrame(frame);
@@ -645,15 +503,13 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
     if (pvpSelections.some((id, index) => id === externalId && index !== pvpPickerSlot)) { showNotice(copy.pvpDuplicate); return; }
     setUndoState(null);
     suppressPvpTooltipRef.current = true;
-    pendingPvpBurstRef.current = { slot: pvpPickerSlot, action: "equip" };
+    changedPvpSlotRef.current = pvpPickerSlot;
     setPvpSelections((current) => current.map((id, index) => index === pvpPickerSlot ? externalId : id));
     setPvpPickerSlot(null);
   }, [copy, pvpById, pvpPickerSlot, pvpSelections, showNotice]);
   const clearPvpTalent = useCallback((slot: number) => {
     const talent = pvpById.get(pvpSelections[slot] ?? -1);
     if (!talent) return;
-    const target = pvpSlotRefs.current[slot];
-    if (target) playPvpBurst(target, "remove");
     setUndoState(null);
     setPvpSelections((current) => current.map((id, index) => index === slot ? null : id));
   }, [pvpById, pvpSelections]);
@@ -835,37 +691,27 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
             : "";
   const importReady = importState.kind === "ok" || importState.kind === "other-hero";
 
-  const renderTree = (kind: TalentKind) => <TalentTreePanel key={kind} variant={kind} title={treeTitle[kind]}
+  const renderTree = (kind: TalentKind) => <TalentTreePanel key={kind} variant={kind} title={treeTitle[kind]} spent={rankByTree[kind]} budget={budgets[kind]}
     iconSrc={kind === "class" ? theme.classIconUrl : kind === "hero" ? heroPanelIcon : specPanelIcon}>
     <TalentTree tree={data.trees[kind]} kind={kind} title={treeTitle[kind]} geometry={geometry[kind]} ranks={slices.ranks[kind]} choices={slices.choices[kind]} spent={rankByTree[kind]} catalog={nodeCatalog} copy={copy} matches={searchMatches} inspectedId={sheetNode && sheetKind === kind ? sheetNode.id : null} actions={treeActions} />
   </TalentTreePanel>;
 
-  const points = <div className={bench.points} role="group" aria-label={copy.pointsAria(spent, totalAvailable)}>
-    {TALENT_KINDS.map((kind) => {
-      const full = rankByTree[kind] >= budgets[kind];
-      return <span key={kind} className={bench.point} data-full={full || undefined} data-tree-points={kind} style={{ "--fill": rankByTree[kind] / Math.max(1, budgets[kind]) } as CSSProperties}>
-        <small>{copy.treeTabs[kind]}</small><b>{rankByTree[kind]}<i>/{budgets[kind]}</i></b>
-      </span>;
-    })}
-  </div>;
-
   return (
-    <main ref={calculatorRef} className={`talent-calculator ${page.page}${rotationFlow ? " is-rotation-flow" : ""}`} lang={lang} data-atlas-scope="" data-talent-page="" data-spec={theme.slug} data-hero={data.heroSubtreeId} data-spec-motif={theme.motif} data-performance={performanceTier} data-page-active="true">
+    <main ref={calculatorRef} className={page.page} style={specColors(theme)} lang={lang} data-talent-page="" data-spec={theme.slug} data-hero={data.heroSubtreeId}>
       <TalentHero theme={theme} lang={lang}
-        back={rotationFlow ? <button className={`tc-back-link ${page.back}`} type="button" onClick={() => router.push(returnTo)}>{copy.backToRotation}</button> : null} />
-      <MaterialPlaque kit={TALENTS_KIT} as="section" className={bench.toolbar} aria-label={copy.toolbarLabel} data-talent-toolbar="">
+        back={rotationFlow ? <button className={page.back} type="button" onClick={() => router.push(returnTo)}>{copy.backToRotation}</button> : null} />
+      <section className={bench.toolbar} aria-label={copy.toolbarLabel} data-talent-toolbar="">
         <div className={bench.pick}>
           <SpecMenu current={theme} localePrefix={localePrefix} lang={lang} />
           {heroSwitch}
         </div>
-        {points}
         <div className={bench.actions}>
           <button type="button" className={bench.iconButton} onClick={openImportDialog} title={copy.importTitle} data-build-import-open=""><Upload aria-hidden="true" /><span>{copy.importShort}</span></button>
           <button type="button" className={bench.iconButton} onClick={copyShareLink} title={copy.share} data-share-link=""><Link2 aria-hidden="true" /><span>{copy.linkShort}</span></button>
           <button type="button" className={bench.iconButton} onClick={reset} title={copy.resetShort} data-reset=""><RotateCcw aria-hidden="true" /><span>{copy.resetShort}</span></button>
           <button type="button" className={bench.copy} onClick={copyGameString} data-copy-game-string=""><ClipboardCopy aria-hidden="true" /><span>{copy.copyGameString}</span></button>
         </div>
-      </MaterialPlaque>
+      </section>
       {presets.length ? <nav className={bench.strip} aria-label={copy.popularTitle} data-talent-presets="">
         <span className={bench.stripTitle} aria-hidden="true">{copy.popularTitle}</span>
         <ul>
@@ -885,28 +731,26 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
         </ul>
       </nav> : null}
       <TreeTabs copy={copy} spent={rankByTree} budgets={budgets} trees={treesRef} onSelect={closeSheet} />
-      <section className={`${page.workspace} ${bench.workspace}`} style={{ ...materialPlaqueStyle(TALENTS_KIT), "--fr-class": `${geometry.class.cellsX}fr`, "--fr-hero": `${Math.max(geometry.hero.cellsX, 6)}fr`, "--fr-spec": `${geometry.spec.cellsX}fr` } as CSSProperties}>
+      <section className={bench.workspace} style={{ "--fr-class": `${geometry.class.cellsX}fr`, "--fr-hero": `${Math.max(geometry.hero.cellsX, 6)}fr`, "--fr-spec": `${geometry.spec.cellsX}fr` } as CSSProperties}>
         <div className={bench.trees} ref={treesRef} data-tree-strip="">
           {renderTree("class")}
           {renderTree("hero")}
           {renderTree("spec")}
         </div>
-          <section className={`tc-panel ${bench.side}`} aria-label={copy.pvpTalents}>
+          <section className={bench.side} aria-label={copy.pvpTalents}>
             <div className={bench.pvp} role="group" aria-label={copy.pvpTalents}>
               <span className={bench.sideLabel}>{copy.pvpTalents}</span>
               <div className={bench.pvpSlots}>
                 {[0, 1, 2].map((slot) => {
                   const talent = pvpById.get(pvpSelections[slot] ?? -1);
-                  const visual = talent ? pvpVisualTheme(talent) : null;
                   return <button
-                    className={`tc-pvp-slot${talent ? ` is-filled tc-vfx-${visual?.theme}` : ""}`}
+                    className={panels.slot}
                     key={slot}
                     ref={(element) => { pvpSlotRefs.current[slot] = element; }}
                     type="button"
                     disabled={!data.pvpTalents.length}
                     data-pvp-slot={slot}
                     data-pvp-id={talent?.externalId}
-                    data-pvp-theme={visual?.theme}
                     aria-label={copy.pvpSlotAria(slot + 1, talent?.name)}
                     aria-haspopup="dialog"
                     aria-controls={pvpPickerSlot === null ? undefined : "tc-pvp-picker"}
@@ -918,29 +762,26 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
                     onClick={() => openPvpPicker(slot)}
                     onContextMenu={(event) => { if (!talent) return; event.preventDefault(); tipRef.current?.hide(); clearPvpTalent(slot); }}
                   >
-                    {talent?.iconUrl ? <img src={talent.iconUrl} alt="" loading="lazy" decoding="async" data-icon-source={talent.iconSource} onError={(event) => { event.currentTarget.src = UNVERIFIED_ICON_URL; event.currentTarget.dataset.iconSource = "fallback"; }} /> : <span className="tc-pvp-plus" aria-hidden="true">+</span>}
-                    {visual ? <TalentSigil visual={visual} /> : <i className="tc-pvp-empty-rune" aria-hidden="true" />}
-                    <small>{slot + 1}</small>
-                    <i className="tc-pvp-slot-state" aria-hidden="true" />
+                    {talent?.iconUrl ? <img src={talent.iconUrl} alt="" loading="lazy" decoding="async" data-icon-source={talent.iconSource} onError={(event) => { event.currentTarget.src = UNVERIFIED_ICON_URL; event.currentTarget.dataset.iconSource = "fallback"; }} /> : <Plus aria-hidden="true" />}
                   </button>;
                 })}
               </div>
             </div>
             <TalentSearchField count={searchMatches?.size ?? 0} copy={copy} onQueryChange={updateTalentQuery} />
             <div className={bench.library}>
-              <div className="tc-loadout-menu" ref={loadoutMenuRef}>
+              <div ref={loadoutMenuRef}>
                 <button ref={loadoutTriggerRef} className={bench.select} type="button" aria-label={copy.buildSelectAria(buildName)} aria-haspopup="menu" aria-controls="tc-loadout-menu" aria-expanded={loadoutOpen} onClick={() => setLoadoutOpen((open) => !open)}><span><b>{buildName}</b></span><ChevronDown /></button>
-                {loadoutOpen ? <div className="tc-loadout-popover" id="tc-loadout-menu" role="menu" aria-label={copy.libraryLabel}>
-                  <div className="tc-build-popover-head"><span><b>{copy.libraryTitle}</b></span><button type="button" role="menuitem" tabIndex={-1} onClick={createNewBuild}><Plus />{copy.newBuild}</button></div>
-                  <label className="tc-build-name"><span>{copy.buildNameLabel}</span><input value={buildName} maxLength={48} onChange={(event) => { setBuildName(event.target.value); setSavedSignature(null); }} /></label>
-                  <div className="tc-build-actions"><button type="button" role="menuitem" tabIndex={-1} onClick={() => saveBuild(false)}><Save />{activeBuildId ? copy.saveChanges : copy.saveBuild}</button><button type="button" role="menuitem" tabIndex={-1} onClick={() => saveBuild(true)}>{copy.saveCopy}</button></div>
-                  <div className="tc-build-list" role="group" aria-label={copy.savedBuildsLabel}>
-                    {savedBuilds.map((build) => <div className={`tc-build-row${build.id === activeBuildId ? " is-active" : ""}`} key={build.id}><button type="button" role="menuitem" tabIndex={-1} onClick={() => loadSavedBuild(build)}><span>{build.name}</span><small>{new Date(build.savedAt).toLocaleDateString(copy.locale)}</small></button><button type="button" role="menuitem" tabIndex={-1} aria-label={copy.deleteBuildAria(build.name)} onClick={() => deleteSavedBuild(build)}><Trash2 /></button></div>)}
+                {loadoutOpen ? <div className={panels.popover} id="tc-loadout-menu" role="menu" aria-label={copy.libraryLabel}>
+                  <div className={panels.popoverHead}><span><b>{copy.libraryTitle}</b></span><button type="button" role="menuitem" tabIndex={-1} onClick={createNewBuild}><Plus />{copy.newBuild}</button></div>
+                  <label className={panels.buildName}><span>{copy.buildNameLabel}</span><input value={buildName} maxLength={48} onChange={(event) => { setBuildName(event.target.value); setSavedSignature(null); }} /></label>
+                  <div className={panels.buildActions}><button type="button" role="menuitem" tabIndex={-1} onClick={() => saveBuild(false)}><Save />{activeBuildId ? copy.saveChanges : copy.saveBuild}</button><button type="button" role="menuitem" tabIndex={-1} onClick={() => saveBuild(true)}>{copy.saveCopy}</button></div>
+                  <div className={panels.buildList} role="group" aria-label={copy.savedBuildsLabel}>
+                    {savedBuilds.map((build) => <div className={panels.buildRow} data-active={build.id === activeBuildId || undefined} key={build.id}><button type="button" role="menuitem" tabIndex={-1} onClick={() => loadSavedBuild(build)}><span>{build.name}</span><small>{new Date(build.savedAt).toLocaleDateString(copy.locale)}</small></button><button type="button" role="menuitem" tabIndex={-1} aria-label={copy.deleteBuildAria(build.name)} onClick={() => deleteSavedBuild(build)}><Trash2 /></button></div>)}
                     {!savedBuilds.length ? <p>{copy.noSavedBuilds}</p> : null}
                   </div>
                 </div> : null}
               </div>
-              <button type="button" className={`tc-save-build ${bench.save}`} data-saved={buildSaved && !rotationFlow || undefined} disabled={rotationFlow && !buildComplete} onClick={rotationFlow ? useInRotation : () => saveBuild(false)}>
+              <button type="button" className={bench.save} data-saved={buildSaved && !rotationFlow || undefined} disabled={rotationFlow && !buildComplete} onClick={rotationFlow ? useInRotation : () => saveBuild(false)}>
                 {buildSaved && !rotationFlow ? <Check aria-hidden="true" /> : <Save aria-hidden="true" />}
                 <span>{rotationFlow ? (buildComplete ? copy.useInTrainer : copy.pointsLeft(missingPoints)) : buildSaved ? copy.buildIsSaved : activeBuildId ? copy.saveChanges : copy.saveBuildCta}</span>
               </button>
@@ -949,38 +790,32 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
       </section>
       {sheetNode ? <div className={page.sheetSpace} aria-hidden="true" /> : null}
       {notice ? <div className={bench.toast} role="status" aria-live="polite" data-talent-toast="" data-over-sheet={sheetNode ? "" : undefined}><span>{notice.message}</span>{undoState ? <button type="button" onClick={undoReset}>{copy.undo}</button> : null}{notice.persistent ? <button type="button" aria-label={copy.closeNotice} onClick={() => setNotice(null)}><X aria-hidden="true" /></button> : null}</div> : null}
-      {importOpen ? <div className="tc-import-backdrop" aria-hidden="true" onClick={closeImport} /> : null}
-      {importOpen ? <div className="tc-import-dialog" ref={importDialogRef} role="dialog" aria-modal="true" aria-labelledby="tc-import-title">
+      {importOpen ? <div className={panels.backdrop} data-talent-layer="" aria-hidden="true" onClick={closeImport} /> : null}
+      {importOpen ? <div className={panels.dialog} data-talent-layer="" data-build-import-dialog="" ref={importDialogRef} role="dialog" aria-modal="true" aria-labelledby="tc-import-title">
         <header><h2 id="tc-import-title">{copy.importTitle}</h2><button type="button" aria-label={copy.closeImport} onClick={closeImport}><X /></button></header>
         <label><span className="sr-only">{copy.importDataLabel}</span><textarea data-build-import value={importValue} aria-invalid={Boolean(importMessage) || undefined} aria-describedby={importMessage ? "tc-import-status" : undefined} onChange={(event) => checkImport(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && importReady) { event.preventDefault(); applyImport(); } }} placeholder={copy.importPlaceholder} spellCheck={false} /></label>
-        {importMessage ? <p className="tc-import-error" id="tc-import-status" role="alert" data-import-state={importState.kind}><span>{importMessage}</span>{importOtherSpec ? <Link href={`${localePrefix}/talents/${importOtherSpec.slug}?build=${encodeURIComponent(importState.kind === "other-spec" ? importState.value : "")}`} prefetch={false}>{copy.openSpec(talentThemeNames(importOtherSpec, lang).spec)}</Link> : null}</p> : null}
-        <footer><button type="button" className="tc-import-cancel" onClick={closeImport}>{copy.cancel}</button><button type="button" className="tc-import-apply" data-build-import-apply onClick={applyImport} disabled={!importReady}><Upload />{copy.verifyAndLoad}</button></footer>
+        {importMessage ? <p className={panels.importError} id="tc-import-status" role="alert" data-import-state={importState.kind}><span>{importMessage}</span>{importOtherSpec ? <Link href={`${localePrefix}/talents/${importOtherSpec.slug}?build=${encodeURIComponent(importState.kind === "other-spec" ? importState.value : "")}`} prefetch={false}>{copy.openSpec(talentThemeNames(importOtherSpec, lang).spec)}</Link> : null}</p> : null}
+        <footer><button type="button" className={panels.button} onClick={closeImport}>{copy.cancel}</button><button type="button" className={`${panels.button} ${panels.primary}`} data-build-import-apply onClick={applyImport} disabled={!importReady}><Upload />{copy.verifyAndLoad}</button></footer>
       </div> : null}
-      {pvpPickerSlot !== null ? <div className="tc-pvp-picker-backdrop" aria-hidden="true" onClick={closePvpPicker} /> : null}
-      {pvpPickerSlot !== null ? <div className="tc-pvp-picker" id="tc-pvp-picker" ref={pvpPickerRef} role="dialog" aria-modal="true" aria-labelledby="tc-pvp-picker-title">
-        <div className="tc-pvp-picker-head">
-          <div><h2 id="tc-pvp-picker-title">{activePvpTalent ? copy.pvpReplaceTitle : copy.pvpChooseTitle}</h2></div>
-          <button type="button" className="tc-pvp-close" aria-label={copy.closePvpPicker} onClick={closePvpPicker}>×</button>
+      {pvpPickerSlot !== null ? <div className={panels.backdrop} data-talent-layer="" aria-hidden="true" onClick={closePvpPicker} /> : null}
+      {pvpPickerSlot !== null ? <div className={`${panels.dialog} ${panels.picker}`} data-talent-layer="" id="tc-pvp-picker" ref={pvpPickerRef} role="dialog" aria-modal="true" aria-labelledby="tc-pvp-picker-title">
+        <header><h2 id="tc-pvp-picker-title">{activePvpTalent ? copy.pvpReplaceTitle : copy.pvpChooseTitle}</h2><button type="button" aria-label={copy.closePvpPicker} onClick={closePvpPicker}><X aria-hidden="true" /></button></header>
+        <div className={panels.pickerSlots} role="list" aria-label={copy.currentPvpSlots}>
+          {[0, 1, 2].map((slot) => { const selectedTalent = pvpById.get(pvpSelections[slot] ?? -1); return <span role="listitem" data-active={slot === pvpPickerSlot || undefined} key={slot}>{selectedTalent?.iconUrl ? <img src={selectedTalent.iconUrl} alt="" /> : <b>{slot + 1}</b>}<small>{selectedTalent?.name ?? copy.freeSlot}</small></span>; })}
         </div>
-        <div className="tc-pvp-picker-slots" role="list" aria-label={copy.currentPvpSlots}>
-          {[0, 1, 2].map((slot) => { const selectedTalent = pvpById.get(pvpSelections[slot] ?? -1); return <span role="listitem" className={`${slot === pvpPickerSlot ? "is-active" : ""}${selectedTalent ? " is-filled" : ""}`} key={slot}><b>{slot + 1}</b>{selectedTalent?.iconUrl ? <img src={selectedTalent.iconUrl} alt="" /> : <i aria-hidden="true">+</i>}<small>{selectedTalent?.name ?? copy.freeSlot}</small></span>; })}
-        </div>
-        <label className="tc-pvp-picker-search"><Search aria-hidden="true" /><span className="sr-only">{copy.searchPvp}</span><input data-pvp-search type="search" value={pvpQuery} onChange={(event) => setPvpQuery(event.target.value)} placeholder={copy.searchPvpPlaceholder} /><kbd>↓</kbd></label>
-        <div className="tc-pvp-options" role="listbox" aria-label={copy.pvpOptionsLabel(names.spec)}>
-          {filteredPvpTalents.map((talent, index) => {
+        <label className={bench.search}><Search aria-hidden="true" /><span className="sr-only">{copy.searchPvp}</span><input data-pvp-search type="search" value={pvpQuery} onChange={(event) => setPvpQuery(event.target.value)} placeholder={copy.searchPvpPlaceholder} /></label>
+        <div className={panels.options} role="listbox" aria-label={copy.pvpOptionsLabel(names.spec)}>
+          {filteredPvpTalents.map((talent) => {
             const selectedSlot = pvpSelections.findIndex((id) => id === talent.externalId);
             const selectedHere = selectedSlot === pvpPickerSlot;
             const disabled = selectedSlot >= 0 && !selectedHere;
             const firstAvailable = filteredPvpTalents.find((item) => !pvpSelections.some((id, slotIndex) => id === item.externalId && slotIndex !== pvpPickerSlot))?.externalId;
-            const visual = pvpVisualTheme(talent);
             return <button
-              className={`tc-pvp-option tc-vfx-${visual.theme}`}
-              style={{ "--tc-pvp-option-delay": `${Math.min(index * 32, 224)}ms` } as CSSProperties}
+              className={panels.option}
               key={talent.externalId}
               type="button"
               data-pvp-option="true"
               data-pvp-picker-id={talent.externalId}
-              data-pvp-theme={visual.theme}
               role="option"
               tabIndex={!disabled && talent.externalId === firstAvailable ? 0 : -1}
               aria-selected={selectedHere}
@@ -988,14 +823,14 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
               aria-label={disabled ? copy.pvpTakenAria(talent.name, selectedSlot + 1) : talent.name}
               onClick={() => choosePvpTalent(talent.externalId)}
             >
-              <span className="tc-pvp-option-art"><img src={talent.iconUrl || UNVERIFIED_ICON_URL} alt="" data-icon-source={talent.iconSource} onError={(event) => { event.currentTarget.src = UNVERIFIED_ICON_URL; event.currentTarget.dataset.iconSource = "fallback"; }} /><TalentSigil visual={visual} /></span>
-              <span className="tc-pvp-option-copy"><strong>{talent.name}</strong><small>{talent.description}</small></span>
-              <span className="tc-pvp-option-action">{selectedHere ? <><b aria-hidden="true">✓</b> {copy.pvpPicked}</> : disabled ? <>{copy.pvpSlotN(selectedSlot + 1)}</> : <>{copy.pvpPick}</>}</span>
+              <img src={talent.iconUrl || UNVERIFIED_ICON_URL} alt="" data-icon-source={talent.iconSource} onError={(event) => { event.currentTarget.src = UNVERIFIED_ICON_URL; event.currentTarget.dataset.iconSource = "fallback"; }} />
+              <span className={panels.optionCopy}><strong>{talent.name}</strong><small>{talent.description}</small></span>
+              <span className={panels.optionState}>{selectedHere ? <><Check aria-hidden="true" />{copy.pvpPicked}</> : disabled ? <>{copy.pvpSlotN(selectedSlot + 1)}</> : <>{copy.pvpPick}</>}</span>
             </button>;
           })}
-          {!filteredPvpTalents.length ? <div className="tc-pvp-empty" role="status"><span aria-hidden="true">⌕</span><strong>{copy.nothingFound}</strong><button type="button" onClick={() => setPvpQuery("")}>{copy.resetSearch}</button></div> : null}
+          {!filteredPvpTalents.length ? <div className={panels.empty} role="status"><strong>{copy.nothingFound}</strong><button type="button" className={panels.button} onClick={() => setPvpQuery("")}>{copy.resetSearch}</button></div> : null}
         </div>
-        <div className="tc-pvp-picker-foot"><button type="button" className="tc-pvp-clear" data-pvp-remove="true" onClick={() => { clearPvpTalent(pvpPickerSlot); closePvpPicker(); }} disabled={!activePvpTalent}>{copy.removeFromSlot(pvpPickerSlot + 1)}</button></div>
+        <footer><button type="button" className={panels.button} data-pvp-remove="true" onClick={() => { clearPvpTalent(pvpPickerSlot); closePvpPicker(); }} disabled={!activePvpTalent}>{copy.removeFromSlot(pvpPickerSlot + 1)}</button></footer>
       </div> : null}
       <TalentTip ref={tipRef} render={describe} />
       {sheetNode && sheetLock ? <TalentSheet model={{ node: sheetNode, rank: sheetRank, selectedChoice: choices.get(sheetNode.id), lockReason: sheetRank ? "" : sheetLock.available ? "" : sheetLock.reason }} copy={copy} lang={lang}

@@ -1,5 +1,8 @@
-import type { CSSProperties } from "react";
-import { Crosshair, HeartPulse, Shield, Sparkle, Swords } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { DamageIcon, HealerIcon, MeleeIcon, RangedIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
+import { LeaderboardIcon, RotationIcon, TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import { tierStyle } from "@/components/blocks/wow/tierWorkspace/tierVisuals";
 import type { SpecBoard, SpecTier } from "@/lib/games/wow/classMeta";
 import type { TalentSpecTheme } from "@/lib/talentSpecThemes";
@@ -41,16 +44,21 @@ export const heroTreeName = (spec: TalentSpecTheme, id: number, locale: Locale, 
 export const formatShare = (value: number, copy: ClassCopy) => `${Math.round(value * 100).toLocaleString(copy.numberLocale)}%`;
 export const formatScore = (value: number, copy: ClassCopy) => Math.round(value).toLocaleString(copy.numberLocale);
 
-const roleIcons = { tank: Shield, healer: HeartPulse, melee: Swords, ranged: Crosshair, support: Sparkle } as const;
+const roleIcons = { tank: TankIcon, healer: HealerIcon, melee: MeleeIcon, ranged: RangedIcon, support: DamageIcon } as const;
 
 export function RoleBadge({ role, copy }: { role: TalentSpecTheme["role"]; copy: ClassCopy }) {
   const Icon = roleIcons[role];
   return <span className={styles.role} data-role={role}><Icon aria-hidden="true" />{copy.roles[role]}</span>;
 }
 
+/** The page title with the class or specialization icon beside it. */
+export function IconTitle({ src, children }: { src: string; children: ReactNode }) {
+  return <span className={styles.iconTitle}><Image src={src} alt="" width={52} height={52} priority />{children}</span>;
+}
+
 /** The tier letter in the tier's colour (the colours of /tier-lists). */
-export function TierChip({ tier, label, size = "small" }: { tier: string; label?: string; size?: "small" | "large" }) {
-  return <span className={styles.tier} data-size={size} style={tierStyle(tier)} aria-label={label} role={label ? "img" : undefined}>{tier}</span>;
+export function TierChip({ tier, label }: { tier: string; label?: string }) {
+  return <span className={styles.tier} style={tierStyle(tier)} aria-label={label} role={label ? "img" : undefined}>{tier}</span>;
 }
 
 export const mythicTier = (tiers: SpecTier[] | undefined) => tiers?.find((item) => item.source === "gildra" && item.activity === "mythic_plus");
@@ -67,5 +75,16 @@ export function HeroShares({ board, spec, locale, copy }: { board?: SpecBoard; s
         </span>
       ))}
     </span>
+  );
+}
+
+/** The three tools of a specialization, always in the same order and the same words. */
+export function SpecLinks({ spec, locale, copy }: { spec: TalentSpecTheme; locale: Locale; copy: ClassCopy }) {
+  return (
+    <ul className={styles.linkRow}>
+      <li><Link href={talentsHref(locale, spec.slug)} prefetch={false}><TalentsIcon aria-hidden="true" />{copy.talents}</Link></li>
+      <li><Link href={rotationHref(locale, spec.slug)} prefetch={false}><RotationIcon aria-hidden="true" />{copy.rotation}</Link></li>
+      <li><Link href={boardHref(locale, spec.slug)} prefetch={false}><LeaderboardIcon aria-hidden="true" />{copy.leaderboard}</Link></li>
+    </ul>
   );
 }

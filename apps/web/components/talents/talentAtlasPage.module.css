@@ -1,95 +1,18 @@
-/* atlas:strict — the talent pages on the reference anatomy (docs/design/reference; design.md §3.6 tool page):
-   the talents scene behind an atlas hero, the build controls on a painted plaque, the three trees on painted
-   panels of the Characters kit (lib/wow/charactersKit.ts) and painted primary buttons. The legacy calculator
-   sheets (app/styles/talents*.css) keep the controls; the trees are talentTree.module.css.
-   Selectors carry [data-talent-page] so they outrank the legacy `.talent-calculator[data-atlas-scope]` layer. */
+/* atlas:strict — page shell of the talent calculator: one still picture behind the heading, then the tool. */
+.frame { position: relative; }
+.backdrop { position: absolute; z-index: -1; inset: 0 0 auto; height: 420px; overflow: hidden; pointer-events: none; }
+.backdrop img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 64% 30%; opacity: .5; }
+.backdrop::after { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--atlas-bg) 30%, transparent), var(--atlas-bg)); content: ""; }
 
-.frame { --atlas-frame-tint: var(--atlas-accent-glow); }
+.page { min-width: 0; }
+.back { display: inline-flex; align-items: center; min-height: 36px; margin-bottom: var(--atlas-space-1); padding: 0; border: 0; background: none; color: var(--atlas-accent); font: 600 var(--atlas-text-small) / 1.3 var(--atlas-font-ui); cursor: pointer; }
+.back:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
-/* ---------- Scene behind the hero (design.md §4.5) ---------- */
-.backdrop { --talent-scene-height: clamp(560px, 52vw, 900px); position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
-.scene { position: absolute; inset: 0 0 auto; height: var(--talent-scene-height); overflow: hidden; mask-image: linear-gradient(180deg, #000 60%, transparent); }
-.scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 64% 34%; filter: contrast(.94) saturate(.9); }
-.scene::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--atlas-bg) 90%, transparent), color-mix(in srgb, var(--atlas-bg) 64%, transparent) 38%, color-mix(in srgb, var(--atlas-bg) 14%, transparent) 76%),
-    linear-gradient(180deg, color-mix(in srgb, var(--atlas-bg) 16%, transparent), transparent 34%, color-mix(in srgb, var(--atlas-bg) 45%, transparent) 66%, var(--atlas-bg) 100%);
-}
+.state { display: grid; gap: var(--atlas-space-2); padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-surface); }
+.state h2 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
+.state p { margin: 0; color: var(--atlas-text-muted); }
 
-/* ---------- Page: the calculator flows in the frame's column ---------- */
-.page:global(.talent-calculator[data-atlas-scope][data-talent-page]) {
-  min-height: 0;
-  overflow: visible;
-  background: transparent;
-}
-
-/* ---------- Hero ---------- */
-/* A short hero: crumbs and the title on one line, so the trees open in the first screen. */
-.hero { padding-bottom: var(--atlas-space-4); }
-.heroHeader { max-width: 100%; }
-.heroHeader h1 { max-width: none; font-size: clamp(2.5rem, 1.6rem + 2.6vw, 3.75rem); }
-.back:global(.tc-back-link) {
-  display: inline-flex;
-  min-height: 32px;
-  margin-bottom: var(--atlas-space-2);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--atlas-accent);
-  font: 600 var(--atlas-text-label) / 1.3 var(--atlas-font-ui);
-  letter-spacing: var(--atlas-tracking-label);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.back:global(.tc-back-link):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
-
-/* ---------- Tree panels: the painted plaque of the kit around each tree ---------- */
-.page:global(.talent-calculator[data-atlas-scope][data-talent-page]) .workspace :global(.tc-panel) {
-  --material-light: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 65%, var(--atlas-text-strong));
-  --material-line: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 28%, transparent);
-  position: relative;
-  padding: 20px 18px 22px;
-  border: 0;
-  background: transparent;
-}
-.page:global(.talent-calculator[data-atlas-scope][data-talent-page]) .workspace :global(.tc-panel)::before { display: none; }
-.page:global(.talent-calculator[data-atlas-scope][data-talent-page]) .workspace :global(.tc-panel)::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  display: block;
-  opacity: 1;
-  transform: none;
-  animation: none;
-  mask-image: none;
-  content: "";
-  pointer-events: none;
-  border: 1px solid var(--atlas-line-soft);
-  border-radius: var(--atlas-radius-card);
-  background: var(--atlas-surface);
-}
-
-
-/* ---------- Error state ---------- */
-.state { margin-top: var(--atlas-space-5); }
-
-@media (max-width: 900px) {
-  .page:global(.talent-calculator[data-atlas-scope][data-talent-page]) .workspace :global(.tc-panel) :global([data-tree-canvas]) { max-width: 560px; }
-}
-@media (max-width: 600px) {
-  .hero { min-height: 0; padding-bottom: var(--atlas-space-3); }
-  .heroHeader h1 { font-size: clamp(2rem, 1.2rem + 4vw, 2.5rem); }
-  /* Room to scroll the tree's last rows above the talent sheet (after the trees, so they do not move). */
-  .sheetSpace { height: min(42dvh, 400px); }
-  .page:global(.talent-calculator[data-atlas-scope][data-talent-page]) .workspace :global(.tc-panel) { padding: 16px 12px 18px; }
-}
-
-/* Motion and preference fallbacks (design.md §5); the painted buttons and plaques carry their own. */
-@media (forced-colors: active) {
-  .scene { display: none; }
-  .page:global(.talent-calculator[data-atlas-scope][data-talent-page]) .workspace :global(.tc-panel)::after { display: none; }
-  .page:global(.talent-calculator[data-atlas-scope][data-talent-page]) .workspace :global(.tc-panel) { border: 1px solid CanvasText; }
-}
+/* Room to scroll the tree's last rows above the talent sheet (after the trees, so they do not move). */
+.sheetSpace { display: none; }
+@media (max-width: 600px) { .sheetSpace { display: block; height: min(42dvh, 400px); } }
+@media (forced-colors: active) { .backdrop { display: none; } }

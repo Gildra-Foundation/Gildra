@@ -17,8 +17,6 @@ export function RoleFilter({ target, label, labels }: { target: string; label: s
   const [value, setValue] = useState<RoleFilterValue>("all");
   return (
     <AtlasSegmented
-      className={styles.roleFilter}
-      size="sm"
       aria-label={label}
       value={value}
       onValueChange={(next) => {
@@ -40,7 +38,7 @@ export function CopyBuildButton({ loadout, labels }: { loadout: string; labels: 
   return (
     <button
       type="button"
-      className={styles.buildAction}
+      className={styles.action}
       data-state={state}
       onClick={async () => {
         const ok = await copyText(loadout).then(() => true, () => false);

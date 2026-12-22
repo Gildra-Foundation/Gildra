@@ -15,7 +15,7 @@ const watch = (page, bucket) => {
   page.on("console", (message) => { if (message.type() === "error" && !/Failed to load resource/.test(message.text())) bucket.push(message.text().slice(0, 300)); });
 };
 const ready = async (page) => {
-  await page.locator('.talent-calculator[data-interactive="true"]').waitFor({ timeout: 120_000 });
+  await page.locator('[data-talent-page][data-interactive="true"]').waitFor({ timeout: 120_000 });
 };
 const open = (page, tree) => page.locator(`[data-tree-canvas="${tree}"] [data-talent-node][data-state="open"]`);
 // Toolbar cell "<tree>\n34/34": the number before the slash.
@@ -125,7 +125,7 @@ try {
     await box.fill(game);
     check(!(await page.locator("[data-build-import-apply]").isDisabled()), `${spec}: apply disabled for a good string`);
     await page.locator("[data-build-import-apply]").click();
-    check(!(await page.locator(".tc-import-dialog").count()), `${spec}: import dialog stayed open`);
+    check(!(await page.locator("[data-build-import-dialog]").count()), `${spec}: import dialog stayed open`);
 
     // Search dims everything else.
     await page.getByLabel(/Search talents/).first().fill("zzzz-no-such-talent");

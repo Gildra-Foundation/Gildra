@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { BarChart3, Castle, ListOrdered, Repeat, Sparkles, Swords } from "lucide-react";
-import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { MaterialLinkButton, MaterialPlaque } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT as KIT, TALENTS_KIT } from "@/lib/wow/charactersKit";
+import { MetaIcon, MythicPlusIcon, RaidsIcon, TalentsIcon } from "@gildra/atlas-ui/icons/sections";
+import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasSection, AtlasSplit } from "@/components/atlas";
 import { getMidnightClassSpecs } from "@/lib/data/wow";
 import { armorWords, classArmor, specResource, specStrengths, strengthWords } from "@/lib/data/wow/classFacts";
 import { loadSpecBoard, loadSpecTiers, type SpecBoard, type SpecTier, type TierActivity, type TierSource } from "@/lib/games/wow/classMeta";
@@ -14,14 +12,14 @@ import { trail } from "@/lib/routes/registry";
 import { classCopy, type ClassCopy } from "./classCopy";
 import { CopyBuildButton } from "./ClassClient";
 import {
-  HeroShares, RoleBadge, TierChip, boardHref, buildHref, classColorStyle, classHref, className, formatScore, formatShare, heroTreeName,
-  rotationHref, specHref, specName, talentsHref, type Locale, type SpecEntry,
+  HeroShares, IconTitle, RoleBadge, SpecLinks, TierChip, buildHref, classColorStyle, classHref, className, formatScore, formatShare, heroTreeName,
+  specHref, specName, type Locale, type SpecEntry,
 } from "./ClassParts";
 import styles from "./classCatalog.module.css";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
 import { relatedCopy, specLinkTargets } from "@/components/wow/shared/relatedLinksCopy";
 
-const relatedIcons = { mythicTier: <Swords aria-hidden="true" />, raidTier: <Castle aria-hidden="true" />, meta: <BarChart3 aria-hidden="true" /> } as const;
+const relatedIcons = { mythicTier: <MythicPlusIcon aria-hidden="true" />, raidTier: <RaidsIcon aria-hidden="true" />, meta: <MetaIcon aria-hidden="true" /> } as const;
 
 const tierRows: TierActivity[] = ["mythic_plus", "raid"];
 const tierColumns: TierSource[] = ["gildra", "mythicstats", "ugg"];
@@ -40,65 +38,54 @@ export async function SpecPage({ locale, spec }: { locale: Locale; spec: SpecEnt
         <AtlasHero
           breadcrumbs={trail(locale, "classes", { label: cls, href: classHref(locale, spec.classSlug) }, { label: name })}
           breadcrumbsLabel={copy.breadcrumbs}
-          emblem={<Image className={styles.specIcon} src={spec.iconUrl} alt="" width={64} height={64} priority />}
-          title={copy.specTitle(name, cls)}
-          actions={
-            <div className={styles.linkRow}>
-              <MaterialLinkButton kit={TALENTS_KIT} fit="stack" variant="primary" href={talentsHref(locale, spec.slug)} icon={<Sparkles aria-hidden="true" />}>{copy.talents}</MaterialLinkButton>
-              <MaterialLinkButton kit={KIT} fit="stack" href={rotationHref(locale, spec.slug)} icon={<Repeat aria-hidden="true" />}>{copy.rotation}</MaterialLinkButton>
-              <MaterialLinkButton kit={KIT} fit="stack" href={boardHref(locale, spec.slug)} icon={<ListOrdered aria-hidden="true" />}>{copy.leaderboard}</MaterialLinkButton>
-            </div>
-          }
+          title={<IconTitle src={spec.iconUrl}>{copy.specTitle(name, cls)}</IconTitle>}
+          actions={<SpecLinks spec={spec} locale={locale} copy={copy} />}
         />
 
-        <AtlasSection id="overview">
-          <div className={styles.overview}>
-            <MaterialPlaque as="section" kit={KIT} className={styles.specCard} aria-labelledby="spec-facts">
-              <h2 id="spec-facts" className={styles.panelTitle}>{copy.strengths}</h2>
-              <ul className={styles.strengths}>
-                {specStrengths[spec.slug]?.map((key) => <li key={key}>{strengthWords[key][locale]}</li>)}
-              </ul>
+        <div className={styles.blocks}>
+          <AtlasSplit weights={[1, 1]}>
+            <section className={styles.panel} id="overview" aria-labelledby="spec-facts">
+              <h2 id="spec-facts" className={styles.panelTitle}>{copy.overview}</h2>
               <dl className={styles.facts}>
                 <dt>{copy.role}</dt><dd><RoleBadge role={spec.role} copy={copy} /></dd>
-                <dt>{copy.armor}</dt><dd>{armorWords[classArmor[spec.classKey]][locale]}</dd>
+                <dt>{copy.strengths}</dt><dd>{specStrengths[spec.slug]?.map((key) => strengthWords[key][locale]).join(", ")}</dd>
                 <dt>{copy.resource}</dt><dd>{specResource[spec.slug]?.[locale]}</dd>
+                <dt>{copy.armor}</dt><dd>{armorWords[classArmor[spec.classKey]][locale]}</dd>
                 <dt>{copy.heroTrees}</dt><dd><HeroShares board={board ?? undefined} spec={spec} locale={locale} copy={copy} /></dd>
+                {board?.top ? <><dt>{copy.topPlayer}</dt><dd>{board.top.name} <b>{formatScore(board.top.score, copy)}</b></dd></> : null}
               </dl>
-            </MaterialPlaque>
-            <TierPlaque tiers={tiers[spec.slug]} copy={copy} />
-          </div>
-        </AtlasSection>
+            </section>
+            {tiers[spec.slug]?.length ? <TierTable tiers={tiers[spec.slug]} copy={copy} /> : null}
+          </AtlasSplit>
+        </div>
 
         {board?.builds.length ? <Builds board={board} spec={spec} locale={locale} copy={copy} /> : null}
 
         {board && (board.trinkets.length || board.weapons.length) ? (
-          <AtlasSection id="gear">
-            <div className={styles.gear}>
-              <ItemPlaque id="gear-trinkets" title={copy.trinketsTitle} items={board.trinkets} locale={locale} copy={copy} />
-              <ItemPlaque id="gear-weapons" title={copy.weaponsTitle} items={board.weapons} locale={locale} copy={copy} />
-            </div>
-          </AtlasSection>
+          <div className={styles.blocks} id="gear">
+            <AtlasSplit>
+              <ItemList id="gear-trinkets" title={copy.trinketsTitle} items={board.trinkets} locale={locale} copy={copy} />
+              <ItemList id="gear-weapons" title={copy.weaponsTitle} items={board.weapons} locale={locale} copy={copy} />
+            </AtlasSplit>
+          </div>
         ) : null}
 
         <AtlasSection id="other-specs" title={copy.otherSpecs}>
-          <ul className={styles.siblings}>
-            {siblings.map((item) => (
-              <li key={item.slug}><Link className={styles.sibling} href={specHref(locale, item)}><Image src={item.iconUrl} alt="" width={32} height={32} />{specName(item, locale)}</Link></li>
-            ))}
-            <li><Link className={styles.sibling} href={classHref(locale, spec.classSlug)}><Image src={spec.classIconUrl} alt="" width={32} height={32} />{cls}</Link></li>
-          </ul>
-          <RelatedLinks label={relatedCopy[locale].label} links={specLinkTargets(locale, spec, ["spec", "talents", "leaderboard"]).map((link) => ({ ...link, icon: relatedIcons[link.key as keyof typeof relatedIcons] }))} />
+          <RelatedLinks label={relatedCopy[locale].label} links={[
+            ...siblings.map((item) => ({ href: specHref(locale, item), label: specName(item, locale), icon: <Image src={item.iconUrl} alt="" width={24} height={24} /> })),
+            { href: classHref(locale, spec.classSlug), label: cls, icon: <Image src={spec.classIconUrl} alt="" width={24} height={24} /> },
+            ...specLinkTargets(locale, spec, ["spec", "talents", "leaderboard"]).map((link) => ({ ...link, icon: relatedIcons[link.key as keyof typeof relatedIcons] })),
+          ]} />
         </AtlasSection>
       </div>
     </AtlasFrame>
   );
 }
 
-function TierPlaque({ tiers, copy }: { tiers?: SpecTier[]; copy: ClassCopy }) {
-  if (!tiers?.length) return null;
+function TierTable({ tiers, copy }: { tiers: SpecTier[]; copy: ClassCopy }) {
   const columns = tierColumns.filter((source) => tiers.some((item) => item.source === source));
   return (
-    <MaterialPlaque as="section" kit={KIT} className={styles.specCard} aria-labelledby="spec-tiers">
+    <section className={styles.panel} aria-labelledby="spec-tiers">
       <h2 id="spec-tiers" className={styles.panelTitle}>{copy.tiersTitle}</h2>
       <table className={styles.tierTable}>
         <thead><tr><td />{columns.map((source) => <th key={source} scope="col">{copy.sources[source]}</th>)}</tr></thead>
@@ -120,20 +107,20 @@ function TierPlaque({ tiers, copy }: { tiers?: SpecTier[]; copy: ClassCopy }) {
           ))}
         </tbody>
       </table>
-    </MaterialPlaque>
+    </section>
   );
 }
 
 function Builds({ board, spec, locale, copy }: { board: SpecBoard; spec: SpecEntry; locale: Locale; copy: ClassCopy }) {
   return (
     <AtlasSection id="builds" title={copy.buildsTitle}>
-      <ol className={styles.builds}>
+      <AtlasFillGrid as="ol" min={280}>
         {board.builds.map((build, index) => {
           const hero = build.heroId ? heroTreeName(spec, build.heroId, locale) : "";
           return (
-            <MaterialPlaque as="li" kit={TALENTS_KIT} key={build.loadout} className={styles.build} aria-labelledby={`build-${index}`}>
+            <article key={build.loadout} className={styles.panel} aria-labelledby={`build-${index}`}>
               <div className={styles.buildHead}>
-                <h3 id={`build-${index}`}>{hero || name(spec, locale)}</h3>
+                <h3 className={styles.panelTitle} id={`build-${index}`}>{hero || specName(spec, locale)}</h3>
                 <span className={styles.buildShare} aria-label={copy.share(formatShare(build.share, copy))}>{formatShare(build.share, copy)}</span>
               </div>
               <span className={styles.track} aria-hidden="true"><span style={{ inlineSize: `${Math.max(2, Math.round(build.share * 100))}%` } as CSSProperties} /></span>
@@ -147,17 +134,15 @@ function Builds({ board, spec, locale, copy }: { board: SpecBoard; spec: SpecEnt
               </ul>
               <div className={styles.buildActions}>
                 <CopyBuildButton loadout={build.loadout} labels={{ copy: copy.copy, copied: copy.copied, failed: copy.copyFailed }} />
-                <Link className={styles.buildAction} href={buildHref(locale, spec.slug, build.loadout, build.heroId)} prefetch={false}><Sparkles aria-hidden="true" />{copy.openInCalculator}</Link>
+                <Link className={styles.action} href={buildHref(locale, spec.slug, build.loadout, build.heroId)} prefetch={false}><TalentsIcon aria-hidden="true" />{copy.openInCalculator}</Link>
               </div>
-            </MaterialPlaque>
+            </article>
           );
         })}
-      </ol>
+      </AtlasFillGrid>
     </AtlasSection>
   );
 }
-
-const name = (spec: SpecEntry, locale: Locale) => specName(spec, locale);
 
 const qualities = Object.values(itemQualityColors);
 const qualityStyle = (quality?: string) => {
@@ -165,10 +150,10 @@ const qualityStyle = (quality?: string) => {
   return entry ? ({ "--quality-frame": entry.frame, "--quality-color": entry.text } as CSSProperties) : undefined;
 };
 
-function ItemPlaque({ id, title, items, locale, copy }: { id: string; title: string; items: LeaderboardItem[]; locale: Locale; copy: ClassCopy }) {
+function ItemList({ id, title, items, locale, copy }: { id: string; title: string; items: LeaderboardItem[]; locale: Locale; copy: ClassCopy }) {
   if (!items.length) return null;
   return (
-    <MaterialPlaque as="section" kit={KIT} className={styles.specCard} aria-labelledby={id}>
+    <section className={styles.panel} aria-labelledby={id}>
       <h2 id={id} className={styles.panelTitle}>{title}</h2>
       <ul className={styles.items}>
         {items.map((item) => (
@@ -182,6 +167,6 @@ function ItemPlaque({ id, title, items, locale, copy }: { id: string; title: str
           </li>
         ))}
       </ul>
-    </MaterialPlaque>
+    </section>
   );
 }

@@ -1,18 +1,15 @@
-/* atlas:strict — talent trees of /talents/<spec>, the same family as the character page editor
-   (components/wow/audit/characterTalentSimulator.module.css): the game grid, square/round/octagon/apex nodes,
-   selected bright with the spec ring, open dim but legible, locked darker, rank pips, lines that follow the build.
-   The spec colour comes from the per-spec sheet (--tc-spec-accent, --tc-spec-hot, --tc-spec-accent-rgb). Only transform and
-   opacity animate. */
+/* atlas:strict — talent trees of /talents/<spec>: the game grid with square, round, octagon and apex nodes.
+   Taken nodes carry the spec ring, open ones a light rim, locked ones are dimmed by opacity only. No CSS filters:
+   a tree has a hundred nodes. The spec colour is set on <main> (--tc-spec-accent, --tc-spec-hot). */
 
 .canvas {
   --accent: var(--tc-spec-accent, var(--atlas-accent));
   --accent-hot: var(--tc-spec-hot, var(--atlas-accent-strong));
-  --accent-rgb: var(--tc-spec-accent-rgb, 124, 200, 238);
   --node-share: .66;
   position: relative;
   width: 100%;
   /* One cell size for every tree: a narrow tree (the hero path) does not blow up in a wide column. */
-  max-width: calc(var(--cells-x) * 64px);
+  max-width: calc(var(--cells-x) * 68px);
   margin-inline: auto;
   aspect-ratio: var(--cells-x) / var(--cells-y);
   container-type: inline-size;
@@ -41,27 +38,29 @@
 /* A hit area wider than the icon, for fingers. */
 .node::before { content: ""; position: absolute; inset: -16%; }
 .art { position: absolute; inset: 0; display: block; padding: 2px; border-radius: 20%; background: var(--atlas-line-strong); }
-.art img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; background: var(--atlas-bg); }
+/* A dark base under the icon, so a faded icon darkens instead of taking the rim's colour. */
+.art::before { position: absolute; inset: 2px; border-radius: inherit; background: var(--atlas-bg); content: ""; }
+.art img { position: relative; display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .node[data-shape="round"] .art { border-radius: 50%; }
 .node[data-shape="apex"] { --size: calc(100cqi / var(--cells-x) * var(--node-share) * 1.18); }
 .node[data-shape="apex"] .art { padding: 3px; border-radius: 50%; }
+.node[data-shape="apex"] .art::before { inset: 3px; }
 .node[data-shape="choice"] .art,
+.node[data-shape="choice"] .art::before,
 .node[data-shape="choice"] .art img { border-radius: 0; clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); }
-.art .splitA, .art .splitB { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+.node .art :is(.splitA, .splitB) { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
 .node[data-shape="choice"] .art .splitA { clip-path: polygon(29% 0, 50% 0, 50% 100%, 29% 100%, 0 71%, 0 29%); }
 .node[data-shape="choice"] .art .splitB { clip-path: polygon(50% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 50% 100%); }
 .node[data-shape="choice"] .art::after { content: ""; position: absolute; top: 8%; bottom: 8%; left: calc(50% - .5px); width: 1px; background: var(--atlas-line-strong); }
 .node[data-shape="choice"]:is([data-state="selected"], [data-state="partial"]) .art::after { display: none; }
 
-/* Three states a player tells apart at a glance: taken (spec colour, lit), open (full colour, light rim), locked (grey, dark). */
-.node[data-state="open"] .art { background: color-mix(in srgb, var(--accent) 35%, var(--atlas-text-muted)); }
-.node[data-state="open"] .art img { filter: saturate(.8) brightness(.9); }
+/* Three states a player tells apart at a glance: taken (spec ring), open (light rim), locked (faded). */
+.node[data-state="open"] .art { background: color-mix(in srgb, var(--accent) 45%, var(--atlas-text-muted)); }
+.node[data-state="open"] .art img { opacity: .9; }
 .node[data-state="locked"] .art { background: var(--atlas-line-soft); }
-.node[data-state="locked"] .art img { filter: grayscale(1) brightness(.55); }
-.node:is([data-state="selected"], [data-state="partial"]) .art { background: var(--accent-hot); box-shadow: 0 0 0 1px var(--atlas-bg), 0 0 12px rgba(var(--accent-rgb), .55); }
-.node:is([data-state="selected"], [data-state="partial"]) .art img { filter: none; }
-.node[data-state="partial"] .art { background: linear-gradient(var(--accent-hot), color-mix(in srgb, var(--accent) 45%, var(--atlas-line))); }
-.node[data-shape="choice"]:is([data-state="selected"], [data-state="partial"]) .art { box-shadow: none; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), .6)); }
+.node[data-state="locked"] .art img { opacity: .42; }
+.node[data-state="selected"] .art { background: var(--accent-hot); }
+.node[data-state="partial"] .art { background: linear-gradient(var(--accent-hot) 50%, var(--atlas-line-strong) 50%); }
 
 /* Selection feedback: one ring that flares and fades (transform + opacity). */
 .flash { position: absolute; inset: -12%; border: 2px solid var(--accent-hot); border-radius: 50%; opacity: 0; pointer-events: none; }
@@ -78,8 +77,8 @@
 .node:focus-visible { z-index: 2; outline: 2px solid var(--atlas-text-strong); outline-offset: 3px; }
 @media (hover: hover) {
   .node:hover { z-index: 2; scale: 1.08; }
-  .node[data-state="open"]:hover .art img { filter: none; }
-  .node[data-state="locked"]:hover .art img { filter: grayscale(.7) brightness(.6); }
+  .node[data-state="open"]:hover .art img { opacity: 1; }
+  .node[data-state="locked"]:hover .art img { opacity: .6; }
 }
 
 @container talentWorkspace (max-width: 520px) {
@@ -109,7 +108,7 @@
 .option { display: grid; gap: var(--atlas-space-1); padding-top: var(--atlas-space-2); border-top: 1px solid var(--atlas-line-soft); }
 .option[data-selected] .cardHead img { border-color: var(--tc-spec-accent, var(--atlas-accent)); }
 .tier { display: grid; gap: 2px; }
-.tier small { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-weight: 600; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
+.tier small { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-weight: 600; }
 .alt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .lock { color: var(--atlas-caution); font-size: var(--atlas-text-small); }
 
@@ -129,7 +128,7 @@
   border-radius: var(--atlas-radius);
   color: var(--atlas-text);
   background: var(--atlas-surface-raised);
-  box-shadow: 0 -12px 40px color-mix(in srgb, var(--atlas-bg) 80%, transparent);
+  box-shadow: var(--atlas-shadow-lift);
   font: var(--atlas-text-body) / var(--atlas-leading-body) var(--atlas-font-ui);
   animation: sheetIn var(--atlas-duration) var(--atlas-ease);
 }
