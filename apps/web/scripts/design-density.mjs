@@ -171,5 +171,5 @@ for (const row of results) {
   console.log(`${list.length ? "FAIL" : "ok  "} ${row.width} ${row.route}  ${numbers}${list.length ? `\n       ${list.join("; ")}` : ""}`);
 }
 if (outDir) fs.writeFileSync(path.join(outDir, "density.json"), JSON.stringify({ base, limits, results: results.map((row) => ({ ...row, problems: problems(row) })) }, null, 1));
-console.log(failed ? `${failed} of ${results.length} over the limits` : `${results.length} pages within the limits`);
+console.log(failed ? `${failed} of ${results.length} failed: over the limits or not loaded` : `${results.length} pages within the limits`);
 process.exit(failed ? 1 : 0);
