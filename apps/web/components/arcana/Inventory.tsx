@@ -40,7 +40,7 @@ export function Inventory({ru,name,id,classic,appearance,slots,extra,ranged,part
   },[]);
   return <div className={s.inventory}>
     <div className={s.column}>{slots.slice(0,6)}{extra}</div>
-    <div className={s.stage} ref={stage}>
+    <div className={s.stage} ref={stage} data-empty={(!pending && !(appearance && modelId)) || undefined}>
       {appearance && modelId ? <Stage key={JSON.stringify([id,modelId,appearance.modelItems,appearance.customizations])}
         name={name} id={id} ru={ru} visible={visible && !pending} render={render} classic={classic} appearance={{...appearance,modelId}}/> :
         <div className={s.waiting} aria-hidden/>}
