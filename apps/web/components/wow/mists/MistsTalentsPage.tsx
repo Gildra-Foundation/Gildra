@@ -30,7 +30,7 @@ export function MistsTalentIndex({ lang }: { lang: Lang }) {
   const t = mistsCopy[lang];
   return <AtlasFrame lang={lang} scene="classes">
     <AtlasHero title={t.calculator} breadcrumbsLabel={trailLabel(lang)} breadcrumbs={crumbs(lang, { label: t.talents })} />
-    <AtlasFillGrid as="ul" min={300} max={4} className={styles.roster}>
+    <AtlasFillGrid as="ul" min={300} max={3} className={styles.roster}>
       {mistsClasses.map(cls => <section key={cls.slug} className={styles.classCard} style={{ "--class-color": cls.color } as CSSProperties}>
         <div className={styles.classHead}>
           {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
@@ -72,10 +72,10 @@ export function MistsClassTalentsPage({ lang, cls, build }: { lang: Lang; cls: M
   const title = t.classTalents(cls.name[lang]);
   return <AtlasFrame lang={lang} scene="classes">
     <AtlasHero title={title} breadcrumbsLabel={trailLabel(lang)}
-      breadcrumbs={crumbs(lang, { label: t.talents, href: p(lang, "/wow/mists/talents") }, { label: cls.name[lang] })}
-      actions={<AtlasShareButton title={`${title} — ${t.title}`} locale={lang} />} />
+      breadcrumbs={crumbs(lang, { label: t.talents, href: p(lang, "/wow/mists/talents") }, { label: cls.name[lang] })} />
     <ClassPicker lang={lang} current={cls.slug} />
     <MistsCalculator cls={forCalculator(cls, lang)} initial={build}
-      copy={{ spec: t.spec, level: t.level, tiers: t.tiers, reset: t.reset }} />
+      copy={{ spec: t.spec, level: t.level, tiers: t.tiers, reset: t.reset }}
+      share={<AtlasShareButton title={`${title} — ${t.title}`} locale={lang} />} />
   </AtlasFrame>;
 }

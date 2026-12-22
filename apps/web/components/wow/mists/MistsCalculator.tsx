@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { mistsBuildQuery, type MistsBuild } from "@/lib/wow/mists/types";
 import styles from "./mists.module.css";
@@ -30,7 +30,7 @@ function TalentCard({ talent }: { talent: CalculatorTalent }) {
  * Mists of Pandaria talents: one choice in each of six tiers. The build lives in the address
  * (`?spec=…&talents=…`), so a copied link opens the same build.
  */
-export function MistsCalculator({ cls, initial, copy }: { cls: CalculatorClass; initial: MistsBuild; copy: Copy }) {
+export function MistsCalculator({ cls, initial, copy, share }: { cls: CalculatorClass; initial: MistsBuild; copy: Copy; share: ReactNode }) {
   const [build, setBuild] = useState(initial);
   const firstPicked = initial.picks.findIndex(Boolean);
   const [shown, setShown] = useState<Spot>(firstPicked >= 0 ? { tier: firstPicked, column: initial.picks[firstPicked] - 1 } : { tier: 0, column: 0 });
@@ -53,6 +53,7 @@ export function MistsCalculator({ cls, initial, copy }: { cls: CalculatorClass; 
         {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
         <img src={spec.icon} alt="" width={28} height={28} decoding="async" />{spec.name}
       </button>)}
+      <span className={styles.share}>{share}</span>
       <button type="button" className={styles.reset} disabled={!build.spec && !build.picks.some(Boolean)}
         onClick={() => setBuild({ spec: null, picks: build.picks.map(() => 0) })}>
         <RotateCcw aria-hidden="true" />{copy.reset}
