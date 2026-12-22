@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import {
   AtlasAnchorNav, AtlasBadge, AtlasBreadcrumbs, AtlasButton, AtlasCard, AtlasChart, AtlasCheckbox, AtlasDialog, AtlasDisclosure, AtlasEmblem,
-  AtlasEmpty, AtlasError, AtlasField, AtlasFillGrid, AtlasFrameShell, AtlasGrid, AtlasHero, AtlasInput, AtlasLinkButton, AtlasMetaList,
+  AtlasEmpty, AtlasError, AtlasField, AtlasFillGrid, AtlasFrameShell, AtlasGlide, AtlasGrid, AtlasHero, AtlasInput, AtlasLinkButton, AtlasMetaList,
   AtlasMoney, AtlasNotice, AtlasPagination, AtlasPanel, AtlasRange, AtlasRelatedLinks, AtlasSection, AtlasSegmented, AtlasSelect,
   AtlasShareButton, AtlasSkeleton, AtlasSplit, AtlasStats, AtlasSwap, AtlasSwitch, AtlasTable, AtlasTabs, AtlasTile, AtlasTimeline,
   AtlasTooltip, AtlasWorkbench, notify,
@@ -67,6 +67,7 @@ function Controls() {
   const [open, setOpen] = useState(false);
   const [on, setOn] = useState(true);
   const [spec, setSpec] = useState("shield");
+  const [game, setGame] = useState("Midnight");
   return (
     <AtlasSplit>
       <div className="stack">
@@ -84,6 +85,11 @@ function Controls() {
             <div className="row"><AtlasButton variant="primary" onClick={() => setOpen(false)}>Rename</AtlasButton><AtlasButton variant="ghost" onClick={() => setOpen(false)}>Cancel</AtlasButton></div>
           </div>
         </AtlasDialog>
+        <Demo name="AtlasGlide">
+          <AtlasGlide as="div" mark="[aria-pressed=true]" className="glide" role="group" aria-label="Game version">
+            {["Midnight", "Forever", "Mists"].map((name) => <button key={name} type="button" aria-pressed={game === name} onClick={() => setGame(name)}>{name}</button>)}
+          </AtlasGlide>
+        </Demo>
         <Demo name="AtlasTabs">
           <AtlasTabs label="Difficulty" tabs={[{ id: "normal", label: "Normal", content: <p>Two waves, one interrupt.</p> }, { id: "hard", label: "Hard", content: <p>Three waves, two interrupts.</p> }]} />
         </Demo>
