@@ -22,13 +22,13 @@ export function AtlasPagination({ label, prev, next, status, className }: { labe
         <Button asChild variant="ghost" leftIcon={<ArrowLeft aria-hidden="true" />} className={clsx(buttonStyles.button)}>
           <a href={prev.href} rel="prev" {...prev.attributes}>{prev.label}</a>
         </Button>
-      ) : <span />}
+      ) : null}
       {status ? <span className={styles.status}>{status}</span> : null}
       {next ? (
         <Button asChild variant="primary" rightIcon={<ArrowRight aria-hidden="true" />} className={clsx(buttonStyles.button)}>
           <a href={next.href} rel="next" {...next.attributes}>{next.label}</a>
         </Button>
-      ) : <span />}
+      ) : null}
     </nav>
   );
 }
