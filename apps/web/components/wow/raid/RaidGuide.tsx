@@ -24,7 +24,7 @@ export function RaidGuide({ raid, locale }: { raid: RaidHubSlug; locale: RaidLoc
   const name = guide.name[locale];
   const links = guide.bosses.map((boss) => ({ id: boss.id, name: boss.name[locale], image: boss.image, heroicOnly: boss.heroicOnly }));
   return <AtlasFrame lang={locale} art={guide.art} artPosition={guide.artPosition} dataAttributes={{ "data-raid-page": raid }}>
-    <RaidGuideShell locale={locale} bosses={links} players={raidPlayers(locale)} accent={guide.accent}>
+    <RaidGuideShell locale={locale} bosses={links} players={raidPlayers(locale)} accent={guide.accent} raid={raid}>
       <AtlasHero title={name} eyebrow={`${guide.location[locale]} · ${t.bossCount(links.length)}`}
         breadcrumbs={trail(locale, "raids", { label: name })} breadcrumbsLabel={trailLabel(locale)}
         toolbar={<AtlasShareButton title={name} locale={locale} />} aside={<RaidGuideControls />} />

@@ -5,6 +5,7 @@ import { AtlasButton } from "./AtlasButton";
 import { copyText } from "./clipboard";
 import { shareUrl } from "./shareUrl";
 import { notify } from "./toast";
+import styles from "./AtlasShareButton.module.css";
 
 const copy = {
   en: { share: "Share", copied: "Link copied", failed: "Could not copy the link" },
@@ -36,5 +37,5 @@ export function AtlasShareButton({ title, locale }: { title: string; locale: "en
     }
   }
 
-  return <AtlasButton variant="ghost" icon={<Share2 aria-hidden="true" />} onClick={share}>{t.share}</AtlasButton>;
+  return <AtlasButton variant="ghost" data-share="" icon={<Share2 aria-hidden="true" />} onClick={share}><span className={styles.label}>{t.share}</span></AtlasButton>;
 }

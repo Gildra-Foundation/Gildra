@@ -1,0 +1,34 @@
+/* atlas:strict — the thin painted plate of a raid, a dungeon or a section (paintedFrames.ts plateStyle). */
+.plate, .rim { position: relative; min-width: 0; }
+.plate { isolation: isolate; padding: var(--atlas-space-4) var(--atlas-space-5); }
+.plate::before, .rim::after {
+  position: absolute;
+  inset: 0;
+  border: 0 solid transparent;
+  border-width: var(--plate-top) var(--plate-right) var(--plate-bottom) var(--plate-left);
+  content: "";
+  pointer-events: none;
+}
+.plate::before { z-index: -1; border-image: var(--plate-image) var(--plate-slice) fill / 1 / 0 var(--plate-repeat, stretch); }
+/* The plate's own material stays under the rails: it is darkened so the text on it reads. */
+.plate::after { position: absolute; z-index: -1; inset: var(--plate-rail-top) var(--plate-rail-right) var(--plate-rail-bottom) var(--plate-rail-left); background: color-mix(in srgb, var(--atlas-surface) 62%, transparent); content: ""; pointer-events: none; }
+/* Rails and corners only: the mask cuts the material away between them. */
+.rim::after {
+  z-index: 2;
+  border-image: var(--plate-image) var(--plate-slice) / 1 / 0 var(--plate-repeat, stretch);
+  mask:
+    linear-gradient(#000 0 0) top / 100% var(--plate-rail-top),
+    linear-gradient(#000 0 0) right / var(--plate-rail-right) 100%,
+    linear-gradient(#000 0 0) bottom / 100% var(--plate-rail-bottom),
+    linear-gradient(#000 0 0) left / var(--plate-rail-left) 100%,
+    linear-gradient(135deg, #000 62%, transparent 0) top left / var(--plate-left) var(--plate-top),
+    linear-gradient(225deg, #000 62%, transparent 0) top right / var(--plate-right) var(--plate-top),
+    linear-gradient(45deg, #000 62%, transparent 0) bottom left / var(--plate-left) var(--plate-bottom),
+    linear-gradient(315deg, #000 62%, transparent 0) bottom right / var(--plate-right) var(--plate-bottom);
+  mask-repeat: no-repeat;
+}
+@media (max-width: 640px) { .plate { padding: var(--atlas-space-4); } }
+@media (forced-colors: active) {
+  .plate, .rim { border: 1px solid CanvasText; }
+  .plate::before, .plate::after, .rim::after { display: none; }
+}

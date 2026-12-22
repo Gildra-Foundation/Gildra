@@ -1,0 +1,21 @@
+{
+ "venomous-abyss": {"src": "/assets/wow/raids/hub/controls/panels/venomous-abyss.webp", "slice": [168, 144, 144, 144], "rail": [88, 73, 77, 73], "carved": true},
+ "the-voidspire": {"src": "/assets/wow/raids/hub/controls/panels/the-voidspire.webp", "slice": [136, 112, 136, 112], "rail": [57, 52, 53, 51], "carved": true},
+ "the-dreamrift": {"src": "/assets/wow/raids/hub/controls/panels/the-dreamrift.webp", "slice": [160, 128, 160, 128], "rail": [64, 66, 64, 67], "carved": true},
+ "march-on-queldanas": {"src": "/assets/wow/raids/hub/controls/panels/march-on-queldanas.webp", "slice": [160, 144, 160, 144], "rail": [79, 65, 73, 66], "carved": true},
+ "sporefall": {"src": "/assets/wow/raids/hub/controls/panels/sporefall.webp", "slice": [136, 128, 136, 128], "rail": [72, 62, 61, 64], "carved": true},
+ "the-unbinding-of-kithix": {"src": "/assets/wow/raids/hub/controls/panels/kithix-organic.webp", "slice": [256, 256, 256, 240], "rail": [99, 97, 84, 70], "carved": true},
+ "ruby-life-pools": {"src": "/assets/wow/mythic/hub/controls/panels/ruby-life-pools.webp", "slice": [160, 152, 160, 152], "rail": [65, 53, 60, 53]},
+ "altar-of-fangs": {"src": "/assets/wow/mythic/hub/controls/panels/altar-of-fangs.webp", "slice": [160, 152, 160, 152], "rail": [77, 58, 73, 58], "carved": true},
+ "murder-row": {"src": "/assets/wow/mythic/hub/controls/panels/murder-row.webp", "slice": [168, 152, 168, 152], "rail": [66, 53, 65, 53]},
+ "den-of-nalorakk": {"src": "/assets/wow/mythic/hub/controls/panels/den-of-nalorakk.webp", "slice": [160, 160, 160, 160], "rail": [82, 64, 77, 65], "carved": true},
+ "the-blinding-vale": {"src": "/assets/wow/mythic/hub/controls/panels/the-blinding-vale.webp", "slice": [160, 152, 160, 152], "rail": [71, 59, 69, 59], "carved": true},
+ "voidscar-arena": {"src": "/assets/wow/mythic/hub/controls/panels/voidscar-arena.webp", "slice": [160, 152, 160, 152], "rail": [80, 60, 74, 61], "carved": true},
+ "kings-rest": {"src": "/assets/wow/mythic/hub/controls/panels/kings-rest.webp", "slice": [160, 160, 160, 160], "rail": [47, 44, 45, 45]},
+ "temple-of-sethraliss": {"src": "/assets/wow/mythic/hub/controls/panels/temple-of-sethraliss.webp", "slice": [160, 152, 160, 152], "rail": [73, 60, 65, 60]},
+ "characters": {"src": "/assets/wow/slim/characters/controls/panels/characters.webp", "slice": [110, 128, 110, 129], "rail": [63, 51, 61, 54]},
+ "library": {"src": "/assets/wow/slim/library/controls/panels/library.webp", "slice": [103, 103, 102, 104], "rail": [63, 48, 55, 50]},
+ "talents": {"src": "/assets/wow/slim/talents/controls/panels/talents.webp", "slice": [128, 126, 128, 126], "rail": [67, 58, 61, 60]},
+ "tier-lists": {"src": "/assets/wow/slim/tier-lists/controls/panels/tier-lists.webp", "slice": [123, 121, 123, 122], "rail": [75, 45, 69, 46]},
+ "forever": {"src": "/assets/wow/slim/forever/controls/panels/forever.webp", "slice": [91, 96, 84, 96], "rail": [65, 44, 52, 46]}
+}

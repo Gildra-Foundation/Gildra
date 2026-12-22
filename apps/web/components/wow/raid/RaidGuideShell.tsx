@@ -8,6 +8,7 @@ import { raidGuideCopy } from "./raidGuideCopy";
 import { guideHash, isGuideHash, readGuideSelection, type GuideSelection } from "./raidGuideState";
 import type { RaidPlayers } from "./raidGuideTools.server";
 import type { CounterKind, GuideRole, RaidLocale } from "./raidGuideTypes";
+import { plateStyle } from "@/components/wow/shared/frames/paintedFrames";
 import styles from "./raidGuide.module.css";
 
 export type RaidGuideBossLink = { id: string; name: string; image?: string; heroicOnly?: boolean };
@@ -29,7 +30,7 @@ const elementOf = (event: MouseEvent) => (event.target as Element).closest<HTMLA
 const plainClick = (event: MouseEvent) => !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /** Holds the reader's choice (boss, difficulty, role) for a guide rendered on the server. */
-export function RaidGuideShell({ locale, bosses, players, accent, children }: { locale: RaidLocale; bosses: RaidGuideBossLink[]; players: RaidPlayers; accent: string; children: ReactNode }) {
+export function RaidGuideShell({ locale, bosses, players, accent, raid, children }: { locale: RaidLocale; bosses: RaidGuideBossLink[]; players: RaidPlayers; accent: string; raid: string; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const last = useRef("");
   // Anchors that are not a choice (#pulls, the skip link) keep the last one.
@@ -79,7 +80,7 @@ export function RaidGuideShell({ locale, bosses, players, accent, children }: { 
 
   const spec = players.specs.find((item) => item.id === selection.specId);
   return <GuideContext value={guide}>
-    <div ref={root} className={styles.guide} style={{ "--raid-accent": accent } as CSSProperties} onClick={follow}
+    <div ref={root} className={styles.guide} style={{ "--raid-accent": accent, ...plateStyle(raid) } as CSSProperties} onClick={follow}
       data-raid-guide data-guide-boss={selection.boss} data-difficulty={selection.difficulty} data-role={selection.role} data-class={spec?.classId}>
       {children}
     </div>

@@ -47,6 +47,7 @@
 .bossHead p { max-width: 90ch; }
 .bossHead > a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--atlas-text-small); }
 
+.brief { display: grid; gap: var(--atlas-space-4); }
 .priorities ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-4) var(--atlas-space-5); }
 .priorities li { padding-left: var(--atlas-space-3); border-left: 2px solid var(--raid-accent); }
 .priorities li > a { font-weight: 650; }
