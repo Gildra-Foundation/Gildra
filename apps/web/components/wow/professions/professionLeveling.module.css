@@ -1,0 +1,161 @@
+/* atlas:strict — Profession leveling: a road of numbered steps and, beside it, the page's one painted plaque with the
+   total, the controls and the shopping list. Item names keep their quality colour, the bar the game's difficulty colours
+   (--difficulty-*), the road the colour of the profession (--profession-accent). */
+
+.leveling { --road: var(--profession-accent, var(--atlas-accent)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-4); align-items: start; min-width: 0; }
+.leveling a { color: inherit; text-decoration: none; }
+.leveling a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.leveling [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.number:focus-visible, .have:focus-visible, .legendButton:focus-visible, .chip input:focus-visible + span { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
+
+/* ---------- The plaque ---------- */
+.summary.summary { display: flex; flex-direction: column; gap: var(--atlas-space-2); padding: var(--atlas-space-4) 18px; }
+.summaryHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--atlas-space-4); color: var(--atlas-text-strong); font-variant-numeric: tabular-nums lining-nums; }
+.summaryRange { font-size: 1.375rem; font-weight: 650; line-height: 1.3; }
+.total { font-size: 1.25rem; font-weight: 650; }
+.total img { width: 16px; height: 16px; }
+
+.skill { display: flex; align-items: center; gap: var(--atlas-space-3); }
+.label { color: var(--atlas-text-muted); font-size: var(--atlas-text-body); white-space: nowrap; }
+.range { flex: 1; min-width: 0; accent-color: var(--road); }
+.number, .have { padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: 6px; background: var(--atlas-surface-sunken); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-body); font-variant-numeric: tabular-nums; text-align: right; appearance: textfield; }
+.number::-webkit-inner-spin-button, .have::-webkit-inner-spin-button { display: none; }
+.number { width: 3.75rem; min-height: 36px; }
+.have { width: 3.125rem; min-height: 30px; }
+
+.sources { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.chip { position: relative; display: inline-flex; }
+.chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 8px; border: 1px solid var(--atlas-line); border-radius: 6px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; transition: border-color var(--atlas-duration) var(--atlas-ease), background-color var(--atlas-duration) var(--atlas-ease), color var(--atlas-duration) var(--atlas-ease); }
+.chip input:hover + span { border-color: var(--material-light); color: var(--atlas-text-strong); }
+.chip input:checked + span { border-color: color-mix(in srgb, var(--material-light) 75%, transparent); background: color-mix(in srgb, var(--material-accent) 16%, transparent); color: var(--atlas-text-strong); }
+.chip input:checked + span svg { color: var(--material-light); }
+.legendButton, .listToggle { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--atlas-text-muted); cursor: pointer; }
+.legendButton { width: 28px; margin-inline-start: -2px; }
+.legendButton:hover, .legendButton[aria-expanded="true"] { color: var(--atlas-text-strong); }
+.legend { display: grid; gap: 6px; margin: 0; font-size: var(--atlas-text-small); line-height: 1.4; }
+.legend[hidden] { display: none; }
+.legend dt { color: var(--atlas-text-strong); font-weight: 600; }
+.legend dd { margin: 0; color: var(--atlas-text-muted); }
+
+.shopping { display: flex; flex-direction: column; min-height: 0; padding-top: var(--atlas-space-2); border-top: 1px solid var(--material-line); }
+.shoppingHead { position: relative; display: flex; align-items: center; justify-content: space-between; }
+.shoppingHead h3 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
+.listToggle { display: none; }
+.shopTable { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: left; }
+.shopTable tbody th, .shopTable td { padding: 3px 0 3px 8px; border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; }
+.shopTable tbody th { padding-inline-start: 0; }
+.shopTable tbody .groupRow > * { padding-block: 6px 4px; border-color: var(--atlas-line); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
+.shopTable tbody:last-child tr:last-child > * { border-bottom: 0; }
+.shopTable tr[data-done] { opacity: .5; }
+.qty { display: none; }
+.shopTable .need { color: var(--atlas-text-strong); font-weight: 650; }
+.shopTable .training > * { padding-block: 6px; color: var(--atlas-text-muted); }
+.short { display: block; padding-inline-start: 32px; color: var(--atlas-caution); font-size: var(--atlas-text-small); }
+
+/* ---------- The road ---------- */
+.route { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); min-width: 0; }
+.steps { display: grid; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
+.step { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: var(--atlas-space-3); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); }
+/* The road runs from the middle of one medallion to the middle of the next. */
+.step::before { position: absolute; inset: 0 auto 50% 16px; width: 2px; background: color-mix(in srgb, var(--road) 45%, var(--atlas-bg)); content: ""; }
+.step::after { position: absolute; inset: 50% auto calc(-1 * var(--atlas-space-2)) 16px; width: 2px; background: color-mix(in srgb, var(--road) 45%, var(--atlas-bg)); content: ""; }
+.step:first-child::before, .step:last-child::after { display: none; }
+.marker { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid color-mix(in srgb, var(--road) 80%, var(--atlas-text-strong)); border-radius: 50%; outline: 1px solid color-mix(in srgb, var(--road) 40%, var(--atlas-bg)); outline-offset: 2px; background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--road) 50%, var(--atlas-bg)), color-mix(in srgb, var(--road) 12%, var(--atlas-bg)) 80%); color: var(--atlas-text-strong); font: var(--atlas-weight-display) 1.0625rem / 1 var(--atlas-font-display); font-variant-numeric: lining-nums; }
+.body { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 6px var(--atlas-space-3); min-width: 0; padding: var(--atlas-space-2) var(--atlas-space-3) var(--atlas-space-2) var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); transition: border-color var(--atlas-duration) var(--atlas-ease); }
+.body:hover { border-color: color-mix(in srgb, var(--road) 45%, transparent); }
+.stepIcon { --material-icon-edge: var(--profession-quality, var(--atlas-line)); grid-row: 1 / span 2; display: block; }
+.head { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) minmax(0, 11rem) minmax(6.625rem, auto); align-items: center; gap: var(--atlas-space-3); }
+.stepRange { color: color-mix(in srgb, var(--road) 65%, var(--atlas-text-strong)); font-size: var(--atlas-text-body); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stepName { margin: 0; color: var(--profession-quality-text, var(--atlas-text-strong)); font: var(--atlas-weight-display) var(--atlas-text-h3) / 1.2 var(--atlas-font-display); overflow-wrap: break-word; }
+.crafts { color: var(--atlas-text-strong); font-family: var(--atlas-font-ui); font-size: var(--atlas-text-body); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stepCost { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); text-align: right; white-space: nowrap; }
+
+/* No prices: the bar takes the room of the cost. */
+.head > .band:last-child { grid-column: 3 / -1; }
+
+/* Difficulty over the whole skill, the levels of the step marked in it. */
+.band { position: relative; display: block; height: 8px; border-radius: 4px; background: linear-gradient(90deg,
+  color-mix(in srgb, var(--difficulty-orange) 62%, var(--atlas-bg)) 0 var(--yellow),
+  color-mix(in srgb, var(--difficulty-yellow) 58%, var(--atlas-bg)) 0 var(--green),
+  color-mix(in srgb, var(--difficulty-green) 58%, var(--atlas-bg)) 0 var(--grey),
+  color-mix(in srgb, var(--difficulty-grey) 34%, var(--atlas-bg)) 0); }
+.bandWindow { position: absolute; inset-block: -3px; min-width: 5px; border: 2px solid var(--atlas-text-strong); border-radius: 4px; }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.reagents { display: contents; list-style: none; }
+.reagent { display: inline-flex; align-items: center; gap: 5px; min-width: 0; min-height: 26px; padding: 2px 6px 2px 2px; border-radius: 5px; background: var(--atlas-surface-raised); color: var(--profession-quality-text, var(--atlas-text)); font-size: var(--atlas-text-small); font-weight: 500; line-height: 1.2; }
+.reagent .crafts { font-size: inherit; }
+.learn { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-inline-start: auto; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
+.learn > svg { flex: none; }
+.learn button { min-height: 24px; margin-inline: 2px; vertical-align: middle; }
+.cost { display: inline-flex; flex-wrap: wrap; gap: 2px var(--atlas-space-2); vertical-align: bottom; }
+.currency { display: inline-flex; align-items: center; gap: 4px; }
+.currency img { border-radius: 3px; }
+
+@container (max-width: 700px) {
+  .step { grid-template-columns: 28px minmax(0, 1fr); align-items: start; gap: 8px; }
+  .step::before { display: none; }
+  .step::after { inset: 14px auto calc(-14px - var(--atlas-space-2)) 13px; }
+  .marker { width: 28px; height: 28px; margin-top: 8px; font-size: .9375rem; }
+  .body { grid-template-columns: 44px minmax(0, 1fr); padding: var(--atlas-space-2) 10px 10px var(--atlas-space-2); }
+  .stepIcon { grid-row: 1; }
+  .head { grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--atlas-space-2); }
+  .stepCost { grid-column: 2; grid-row: 1; }
+  .stepName, .head > .band, .head > .band:last-child { grid-column: 1 / -1; }
+  .band { margin-block: 5px 2px; }
+  .foot { grid-column: 1 / -1; }
+  .learn { flex: 0 1 auto; align-items: flex-start; margin: 0 0 0 4px; }
+  .learn [data-kind] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .learn > span { position: relative; }
+  .learn > svg { margin-top: 2px; }
+}
+
+@media (min-width: 1100px) {
+  .leveling { grid-template-columns: minmax(0, 1fr) 400px; }
+  .summary.summary { grid-column: 2; position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); max-height: calc(100dvh - var(--atlas-sticky-top) - var(--atlas-space-5)); }
+  .route { grid-column: 1; grid-row: 1; }
+  .shopScroll { min-height: 9rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+/* One column: the list opens under the controls, so the road starts on the first screen. */
+@media (max-width: 1099px) {
+  .listToggle { display: grid; width: 44px; height: 44px; margin-block: -4px; }
+  .listToggle::after { position: absolute; inset: 0; content: ""; }
+  .listToggle:focus-visible { outline: none; }
+  .shoppingHead:has(.listToggle:focus-visible) { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
+  .listToggle svg { transition: rotate var(--atlas-duration) var(--atlas-ease); }
+  .listToggle[aria-expanded="true"] svg { rotate: 180deg; }
+  .shopScroll:not([data-open]) { display: none; }
+}
+@media (max-width: 600px) {
+  .summary.summary { padding: 14px; }
+  .sources { flex-wrap: nowrap; margin-inline: -8px; padding: 2px 8px; overflow-x: auto; scrollbar-width: none; }
+  .chip, .legendButton { flex: none; }
+  .have { width: 3rem; }
+  .shopTable tbody th, .shopTable td { padding-inline-start: 6px; }
+  .shopTable tbody th { padding-inline-start: 0; }
+  .shopTable tbody th > span { overflow-wrap: anywhere; hyphens: auto; }
+  .shopTable .needCell { display: none; }
+  .qty { display: inline; color: var(--atlas-text-strong); font-weight: 650; }
+}
+@media (prefers-reduced-motion: reduce) { .chip span, .body, .listToggle svg { transition: none; } }
+:global([data-motion="reduced"]) :is(.chip span, .body, .listToggle svg), :global([data-ui-motion="reduce"]) :is(.chip span, .body, .listToggle svg) { transition: none; }
+@media (forced-colors: active) {
+  .chip input:checked + span { border: 2px solid Highlight; }
+  .marker { border-color: CanvasText; outline: none; background: Canvas; }
+  .step::before, .step::after { background: CanvasText; }
+  .band { forced-color-adjust: none; }
+  .bandWindow { border-color: CanvasText; }
+}
+/* Touch: 44 px targets (the hit area grows, the look stays) and 16 px fields, so iOS does not zoom on focus. */
+@media (pointer: coarse) {
+  .number, .have, .chip span { min-height: 44px; }
+  .number, .have { font-size: max(16px, 1em); }
+  .legendButton { width: 44px; height: 44px; }
+  .learn button { min-height: 32px; }
+  .learn button::after { inset-block: -7px; }
+  .reagent { min-height: 32px; }
+  .stepName a, .reagent a, .shopTable a { position: relative; }
+  .stepName a::after { position: absolute; inset: -11px 0; content: ""; }
+  .reagent a::after, .shopTable a::after { position: absolute; inset: -14px 0; content: ""; }
+}
