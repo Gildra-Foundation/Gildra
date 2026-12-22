@@ -81,3 +81,22 @@ describe("seo: words of every page family", () => {
     }
   });
 });
+
+describe("seo: lists of the hubs", async () => {
+  const { hubListLd } = await import("../../lib/seo/hubLists.ts");
+  const { staticPaths } = await import("../../lib/games/wow/sitemap.ts");
+  const listed = new Set(staticPaths());
+  it("every hub lists existing pages once, by a name in the page's language", () => {
+    for (const hub of ["raids", "lairs", "mythicPlus", "foreverDungeons", "foreverRaids", "foreverClasses", "foreverProfessions", "mists"] as const) for (const lang of ["en", "ru"] as const) {
+      const list = hubListLd(lang, hub) as unknown as { name: string; numberOfItems: number; itemListElement: { name: string; url: string }[] };
+      assert.ok(list.name && list.numberOfItems >= 3, `${hub} ${lang}`);
+      assert.equal(new Set(list.itemListElement.map((item) => item.url)).size, list.numberOfItems, `${hub} ${lang}`);
+      for (const { name, url } of list.itemListElement) {
+        const path = new URL(url).pathname;
+        assert.equal(path.startsWith("/ru/"), lang === "ru", url);
+        assert.ok(listed.has(path.replace(/^\/ru/, "")), `${path} is not a page of the sitemap`);
+        assert.ok(name && (lang === "ru" || !/[а-яё]/i.test(name)), `${url}: ${name}`);
+      }
+    }
+  });
+});
