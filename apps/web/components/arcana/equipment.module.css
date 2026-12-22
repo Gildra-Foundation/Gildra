@@ -30,8 +30,8 @@ button.item:is(:hover, :focus-visible, [aria-expanded="true"]) { border-color: v
 .badge img { border-radius: var(--atlas-radius-control); }
 
 @media (max-width: 760px) {
-  /* The character first, then every slot with its name: icons alone say nothing on a phone. */
+  /* Every slot with its name, the character below: icons alone say nothing on a phone. */
   .inventory { grid-template-columns: minmax(0, 1fr); padding: var(--atlas-space-2); }
-  .stage { order: -1; min-height: 300px; }
-  .weapons { display: grid; gap: 2px; }
+  .stage { order: 1; min-height: 300px; }
+  .weapons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }

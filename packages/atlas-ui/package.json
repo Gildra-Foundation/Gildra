@@ -9,7 +9,6 @@
     "./*": "./src/*.tsx",
     "./placeholders": "./src/placeholders.ts",
     "./motionPreference": "./src/motionPreference.ts",
-    "./renderTier": "./src/valyro-ui/motion-kit/render-tier.ts",
     "./swapMotion": "./src/swapMotion.ts",
     "./motionTokens": "./src/motionTokens.ts",
     "./format": "./src/format.ts",

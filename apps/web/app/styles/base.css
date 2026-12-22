@@ -53,9 +53,9 @@ button { color: inherit; font-family: inherit; cursor: pointer; }
 
 /* Hidden pages of other games: their old names for the same palette. */
 [data-platform-home] {
-  --ph-bg: var(--atlas-bg);
+
   --ph-panel: var(--atlas-surface);
-  --ph-surface: var(--atlas-surface);
+
   --ph-line: var(--atlas-line);
   --ph-line-soft: var(--atlas-line-soft);
   --ph-gold: var(--atlas-accent);

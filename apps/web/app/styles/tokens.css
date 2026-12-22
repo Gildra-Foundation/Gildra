@@ -4,7 +4,7 @@
 :root {
   --bg: var(--atlas-bg);
   --line: var(--atlas-line);
-  --line-soft: var(--atlas-line-soft);
+
   --ink: var(--atlas-text);
   --ink-2: var(--atlas-text-muted);
   --ink-3: var(--atlas-text-subtle);

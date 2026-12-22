@@ -43,4 +43,4 @@ export { AtlasChart, type AtlasChartDatum } from "./AtlasChart";
 export { artPlaceholder, configureArtPlaceholders } from "./placeholders";
 export { AtlasSwap } from "./AtlasSwap";
 export { playSwap, swapDirection, SWAP_MS } from "./swapMotion";
-export { routeTurnActive, lessMotion, motionPreferenceScript, setSiteMotionReduced, siteMotionReduced, subscribeSiteMotion, MOTION_STORAGE_KEY } from "./motionPreference";
+export { lessMotion, motionPreferenceScript, setSiteMotionReduced, siteMotionReduced, subscribeSiteMotion, MOTION_STORAGE_KEY } from "./motionPreference";
