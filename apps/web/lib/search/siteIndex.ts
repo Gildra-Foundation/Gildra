@@ -5,9 +5,8 @@ import "server-only";
 import { newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { getMidnightRaid, raidSlugs } from "@/lib/data/wow/raid/midnightRaidData";
-import { contentManifest, midnightLairEncounters } from "@gildra/game-data";
+import { contentManifest } from "@gildra/game-data";
 import { midnightClasses, midnightSpecializations } from "@/lib/data/wow/specializations";
-import { getBoss } from "@/lib/lairs";
 import { routeSections, type RouteSection } from "@/lib/routes/registry";
 import { journalInstanceIcon, specIcon } from "@/lib/games/wow/assets";
 import { mapPagePath } from "@/lib/wow/worldMap/bundle";
@@ -15,7 +14,7 @@ import { worldMapBundle } from "@/lib/wow/worldMap/data.server";
 import type { Lang as Locale } from "@/lib/i18n-paths";
 
 /**
- * The quick-search index of the site (⌘K): every section, raid, boss, lair,
+ * The quick-search index of the site (⌘K): every section, raid, boss,
  * dungeon, class, specialization and delve, in both languages. Built at build
  * time (app/api/platform/site-search/route.ts; nginx sends /api/platform/* to the web app) and fetched once when the dialog opens.
  * `h` is the English path; Russian pages prefix /ru. `k` holds the other
@@ -23,7 +22,7 @@ import type { Lang as Locale } from "@/lib/i18n-paths";
  * of the dialog, `d` is the short context drawn after the title (a boss's raid,
  * a spec's class) and `i` the entry's own picture when the site has one.
  */
-export type SiteSearchGroup = "section" | "raid" | "boss" | "lair" | "dungeon" | "class" | "talents" | "place";
+export type SiteSearchGroup = "section" | "raid" | "boss" | "dungeon" | "class" | "talents" | "place";
 export type SiteSearchEntry = { t: string; s: string; h: string; k?: string; g?: SiteSearchGroup; d?: string; i?: string };
 
 /** A small variant of a large picture through the image optimiser (two device pixels per CSS pixel of the 32 px slot). */
@@ -36,7 +35,6 @@ const label = {
   section: { en: "Section", ru: "Раздел" },
   raid: { en: "Raid", ru: "Рейд" },
   boss: { en: "Raid boss", ru: "Босс рейда" },
-  lair: { en: "Lair", ru: "Логово" },
   world: { en: "World boss", ru: "Мировой босс" },
   dungeon: { en: "Mythic+ dungeon", ru: "Подземелье M+" },
   class: { en: "Class", ru: "Класс" },
@@ -93,12 +91,6 @@ function entries(locale: Locale): SiteSearchEntry[] {
     for (const boss of manifestBosses.filter((entry) => entry.instance === raidSlug).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) {
       if (boss.names.en) list.push({ t: (ru && boss.names.ru) || boss.names.en, s: `${label.boss[locale]} · ${raidName}`, h: `/wow/raids/${raidSlug}/${boss.canonicalSlug}`, k: (ru ? boss.names.en : boss.names.ru) ?? undefined, g: "boss", d: raidName });
     }
-  }
-
-  for (const encounter of midnightLairEncounters) {
-    const boss = getBoss(encounter.slug, locale);
-    if (!boss) continue;
-    list.push({ t: boss.name, s: `${boss.kind === "lair" ? label.lair[locale] : label.world[locale]} · ${boss.zone}`, h: `/wow/lairs/${boss.slug}`, k: [boss.title, getBoss(encounter.slug, other)?.name, getBoss(encounter.slug, other)?.title].filter(Boolean).join(" "), g: "lair", d: boss.zone.split(" · ")[0], i: thumb(boss.portrait) });
   }
 
   for (const slug of dungeonSlugs) {

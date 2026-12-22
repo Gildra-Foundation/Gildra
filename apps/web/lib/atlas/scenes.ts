@@ -33,7 +33,6 @@ export const atlasScenes = {
   mythicPlus: { art: "/assets/wow/mythic/ruby-depth-v3-light-fast.webp", position: "center 30%", og: [0.5, 0.4] },
   mythicSeasons: { art: "/assets/wow/mythic/backgrounds/nalorakk.webp", position: "center 40%", og: [0.5, 0.4] },
   dungeons: { art: "/assets/wow/mythic/backgrounds/nalorakk.webp", position: "center 40%", og: [0.5, 0.4] },
-  lairs: { art: `${L}/lairs-grotto-20261106.webp`, position: "72% 40%", og: [0.7, 0.4] },
   classes: { art: `${L}/classes-heroes-20261106.webp`, position: "68% 62%", og: [0.5, 0.4] },
   delves: { art: `${L}/dungeon.webp`, position: "center 45%", og: [0.5, 0.45] },
   tierLists: { art: `${L}/tier-lists-war-room-20261106.webp`, position: "70% 45%", og: [0.68, 0.45] },

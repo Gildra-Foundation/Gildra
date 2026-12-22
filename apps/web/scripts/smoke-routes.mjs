@@ -34,7 +34,7 @@ const routes = [
   ["/tier-lists", 200], ["/ru/tier-lists", 200],
   ["/wow/raids", 200], ["/ru/wow/raids", 200], ["/wow/raids/the-voidspire", 200],
   ["/wow/mythic-plus", 200], ["/ru/wow/mythic-plus", 200],
-  ["/wow/classes", 200], ["/wow/lairs", 200], ["/ru/wow/lairs", 200],
+  ["/wow/classes", 200], ["/wow/raids", 200], ["/ru/wow/raids", 200],
   ["/wow/characters", 200], ["/ru/wow/characters", 200],
   ["/talents/fury-warrior", 200],
   ["/database", 200], ["/ru/database", 200], ["/search", 200], ["/search?q=Thunderfury", 200],

@@ -3,12 +3,11 @@ import { foreverCopy } from "@/components/wow/forever/foreverCopy";
 import { mistsCopy } from "@/components/wow/mists/mistsCopy";
 import { pluralRu } from "@gildra/atlas-ui/format";
 import { getMidnightRaid, raidRouteSlugs, raidSceneArt } from "@/lib/data/wow/raid/midnightRaidData";
-import { getBossStrategy } from "@/lib/data/wow/raid/raidStrategy";
 import { dungeonRoutes, getDungeonRoute, type DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
-import { contentManifest, midnightLairEncounters } from "@gildra/game-data";
+import { contentManifest } from "@gildra/game-data";
+import { getBossStrategy } from "@/lib/data/wow/raid/raidStrategy";
 import { getMidnightClass, getMidnightClassSpec, getMidnightClassSpecs, midnightClasses, midnightSpecializations } from "@/lib/data/wow/specializations";
 import { atlasScenes, type AtlasSceneId } from "@/lib/atlas/scenes";
-import { getBoss } from "@/lib/lairs";
 import { getTalentSpecTheme, talentSpecThemes } from "@/lib/talentSpecThemes";
 import professionIndex from "@/data/wow/professions/index.json";
 import { libraryDatasetText } from "@/components/library/libraryCopy";
@@ -49,7 +48,6 @@ const hubs = {
   mythicPlusRoutes: (locale) => ({ ...scene("mythicPlus"), eyebrow: "Midnight · Mythic+", title: ru(locale) ? "Поиск маршрутов" : "Route finder", subtitle: ru(locale) ? "Лучшие забеги групп, похожих на вашу." : "Top runs of groups like yours." }),
   mythicPlusLeaderboard: (locale) => ({ ...scene("mythicPlus"), eyebrow: "Midnight · Mythic+", title: ru(locale) ? "Рейтинг игроков Mythic+" : "Mythic+ leaderboard", subtitle: ru(locale) ? "Сильнейшие персонажи региона по рейтингу Mythic+." : "The strongest characters of the region by Mythic+ rating." }),
   mythicPlusMeta: (locale) => ({ ...scene("mythicPlus"), eyebrow: "Midnight · Mythic+", title: ru(locale) ? "Мета Mythic+" : "Mythic+ meta", subtitle: ru(locale) ? "Какие специализации встречаются в топ-2000 ключей недели — по ролям." : "Which specializations appear in the top 2000 keys of the week, by role." }),
-  lairs: (locale) => ({ ...scene("lairs"), eyebrow: ru(locale) ? "Midnight · Сезон 2" : "Midnight · Season 2", title: ru(locale) ? "Логова и мировые боссы" : "Lairs and world bosses", subtitle: ru(locale) ? "Где найти, что делать в бою и какая добыча падает." : "Where to find them, what to do and what drops." }),
   classes: (locale) => ({ ...scene("classes"), eyebrow: "Midnight", title: ru(locale) ? "Классы и специализации" : "Classes and specializations", facts: [count(locale, midnightClasses.length, "класс", "класса", "классов", "class", "classes"), count(locale, midnightSpecializations.length, "специализация", "специализации", "специализаций", "specialization")] }),
   tierLists: (locale) => ({ ...scene("tierLists"), eyebrow: "Mythic+ · Raids", title: ru(locale) ? "Тир-листы" : "Tier lists", subtitle: ru(locale) ? "Сила специализаций в ключах и рейдах." : "Specialization strength in keys and raids." }),
   database: (locale) => ({ ...scene("archive"), eyebrow: "World of Warcraft", title: ru(locale) ? "База данных" : "Database", subtitle: ru(locale) ? "Предметы, заклинания, задания и существа с подсказками и историей версий." : "Items, spells, quests and creatures with tooltips and version history." }),
@@ -57,7 +55,6 @@ const hubs = {
   raidComposition: (locale) => ({ ...scene("raids"), eyebrow: "Midnight · Raids", title: ru(locale) ? "Состав рейда" : "Raid composition", subtitle: ru(locale) ? "Баффы, рассеивания и полезности вашего ростера." : "Buffs, dispels and utility of your roster." }),
   transmog: (locale) => ({ ...scene("transmog"), eyebrow: "World of Warcraft", title: ru(locale) ? "Трансмогрификация" : "Transmog studio", subtitle: ru(locale) ? "Примеряйте облики и наборы на свою модель." : "Try appearances and sets on your character model." }),
   auction: (locale) => ({ ...scene("articles"), eyebrow: "World of Warcraft", title: ru(locale) ? "Аукцион" : "Auction House", subtitle: ru(locale) ? "Цены товаров и снаряжения по регионам." : "Commodity and gear prices by region." }),
-  season2: (locale) => ({ ...scene("dungeons"), eyebrow: "Midnight", title: ru(locale) ? "Сезон 2" : "Season 2", subtitle: ru(locale) ? "Подземелья Mythic+, рейды и вылазки сезона." : "Mythic+ dungeons, raids and delves of the season." }),
   whatsNew: (locale) => ({ ...scene("articles"), eyebrow: "WowArcana", title: ru(locale) ? "Что нового" : "What's new", subtitle: ru(locale) ? "Что изменилось на сайте для игроков." : "What changed on the site for players." }),
   forever: (locale) => ({ ...scene("forever"), eyebrow: "World of Warcraft", title: "World of Warcraft: Forever", subtitle: foreverCopy[locale].lede }),
   mists: (locale) => ({ ...scene("classes"), eyebrow: "World of Warcraft", title: "Mists of Pandaria Classic", subtitle: mistsCopy[locale].description }),
@@ -120,19 +117,6 @@ const kinds = {
   sporefall: (locale: Locale): Spec => {
     const raid = instances.find((entry) => entry.canonicalSlug === "sporefall");
     return { ...scene("sporefall"), eyebrow: ru(locale) ? "Midnight · рейд" : "Midnight · raid", title: raid?.names.en ?? "Sporefall", facts: [ru(locale) ? "Подробности позже" : "Details later"] };
-  },
-
-  lair: (locale: Locale, { slug }: Params): Spec => {
-    const boss = getBoss(slug, locale);
-    if (!boss) return hubs.lairs(locale);
-    return {
-      art: boss.portrait,
-      focus: [0.5, 0.25],
-      eyebrow: `${boss.kind === "lair" ? (ru(locale) ? "Логово" : "Lair") : (ru(locale) ? "Мировой босс" : "World boss")} · ${boss.zone}`,
-      title: boss.name,
-      subtitle: boss.title,
-      facts: [count(locale, boss.mechanics.length, "способность", "способности", "способностей", "ability", "abilities"), count(locale, boss.loot.length, "предмет", "предмета", "предметов", "item")],
-    };
   },
 
   dungeon: (locale: Locale, { dungeon: slug }: Params): Spec => {
@@ -236,7 +220,6 @@ const staticParams = {
   raid: () => raidRouteSlugs.map((raid) => ({ raid })),
   raidBoss: () => raidRouteSlugs.flatMap((raid) => (getMidnightRaid(raid)?.bosses ?? []).map((boss) => ({ raid, boss: boss.slug }))),
   venomousBoss: () => encounters.filter((entry) => entry.instance === "venomous-abyss").map((entry) => ({ boss: entry.canonicalSlug })),
-  lair: () => midnightLairEncounters.map(({ slug }) => ({ slug })),
   dungeon: () => Object.keys(dungeonRoutes).map((dungeon) => ({ dungeon })),
   seasonDungeon: () => Object.keys(dungeonRoutes).map((dungeon) => ({ season: "midnight-season-2", dungeon })),
   class: () => midnightClasses.map(({ slug }) => ({ class: slug })),

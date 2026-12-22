@@ -45,7 +45,7 @@ export const wowPortals: readonly WowPortal[] = [
     label: { en: "Mists of Pandaria Classic", ru: "Mists of Pandaria Classic" },
     shortLabel: { en: "MoP Classic", ru: "MoP Classic" },
     path: "/wow/mists",
-    sections: { classes: "/wow/mists", talents: "/wow/mists/talents" },
+    sections: { classes: "/wow/mists", talents: "/wow/mists" },
   },
 ];
 
@@ -61,7 +61,6 @@ export function wowPortalFor(path: string): WowPortal {
 /** Retail pages that are the same part of the site as a version's section without sharing its address. */
 const retailAliases: Record<string, WowPortalSection> = {
   "/wow/dungeons": "dungeons",
-  "/wow/lairs": "raids",
   "/talents": "talents",
   "/specs": "classes",
 };
@@ -71,6 +70,7 @@ export function wowPortalSection(path: string): WowPortalSection | null {
   const page = bare(path);
   const portal = wowPortalFor(page);
   if (portal.id === "forever" && within(page, "/wow/forever/changes")) return "classes";
+  if (portal.id === "mists" && within(page, "/wow/mists/talents")) return "talents";
   let best: { section: WowPortalSection; length: number } | null = null;
   const consider = (section: WowPortalSection, href: string) => {
     // A version's hub is its own page, not a section, unless the section lives there.

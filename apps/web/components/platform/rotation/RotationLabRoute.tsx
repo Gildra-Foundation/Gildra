@@ -45,7 +45,7 @@ export function RotationLabRoute({ locale, theme, ...source }: Props) {
           ? trail(locale, "classes", { label: className, href: `${prefix}/wow/classes/${classSlug}` }, { label: specName, href: `${prefix}/wow/classes/${classSlug}/${theme.slug}` }, { label: copy.crumb })
           : trail(locale, "classes", { label: copy.crumb })}
         breadcrumbsLabel={copy.breadcrumbsLabel}
-        toolbar={<RotationSpecMenu activeSlug={theme.slug} lang={locale} copy={copy.specMenu} />}
+        aside={<RotationSpecMenu activeSlug={theme.slug} lang={locale} copy={copy.specMenu} />}
         emblem={<Image src={theme.iconUrl} alt="" width={56} height={56} unoptimized priority />}
         title={copy.title(specName, className)}
       />

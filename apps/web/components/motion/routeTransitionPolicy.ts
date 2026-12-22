@@ -1,7 +1,6 @@
 /** Locale prefixes, trailing slashes and hub aliases share one page identity. */
 export function bookPageIdentity(pathname: string) {
-  const path = pathname.replace(/^\/ru(?=\/|$)/, "").replace(/\/+$/, "") || "/";
-  return path === "/lairs" ? "/wow/lairs" : path;
+  return pathname.replace(/^\/ru(?=\/|$)/, "").replace(/\/+$/, "") || "/";
 }
 
 /** Only a new page counts as a navigation; language, filters and anchors stay still. */

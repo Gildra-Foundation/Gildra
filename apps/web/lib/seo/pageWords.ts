@@ -76,17 +76,9 @@ export const pageWords = {
     en: { title: "WoW Midnight Dungeons: Routes and Bosses — WowArcana", description: "Dungeons of the current WoW Midnight season: the route through each one, its bosses with their abilities, the Mythic+ timer and what every role has to do." },
     ru: { title: "Подземелья WoW Midnight: маршруты и боссы — WowArcana", description: "Подземелья текущего сезона WoW Midnight: маршрут по каждому, боссы и их способности, таймер Mythic+ и задачи танка, лекаря и бойцов." },
   },
-  "/wow/lairs": {
-    en: { title: "WoW Midnight Lairs and World Bosses, Season 2 — WowArcana", description: "Lairs and world bosses of WoW Midnight Season 2: where to find Nymrissa Wavecaller, Lu'ashal, Cragpine, Thorm'belan and Predaxas, their abilities and loot." },
-    ru: { title: "Логова и мировые боссы WoW Midnight, сезон 2 — WowArcana", description: "Логова и мировые боссы WoW Midnight, сезон 2: где найти каждого, какие способности он применяет, чем отличаются сложности и какая добыча вас ждёт." },
-  },
   "/wow/classes": {
     en: { title: "WoW Classes and Specs: Roles, Tiers, Builds — WowArcana", description: "All 13 World of Warcraft classes and 40 specializations in Midnight: role, Mythic+ tier, hero talent trees and the builds that top players use." },
     ru: { title: "Классы и специализации WoW: роли, тиры, билды — WowArcana", description: "Все 13 классов и 40 специализаций World of Warcraft в Midnight: роль, тир в Mythic+, деревья героических талантов и билды, с которыми играют лучшие." },
-  },
-  "/wow/midnight/season-2": {
-    en: { title: "WoW Midnight Season 2 Guide: Dungeons, Raids — WowArcana", description: "What to do in WoW Midnight Season 2: the Mythic+ dungeon pool, raids, lairs, world bosses, delves and gear, with a guide to each part of the season." },
-    ru: { title: "WoW Midnight, сезон 2: подземелья, рейды — гайд WowArcana", description: "Чем заняться в WoW Midnight, сезон 2: подземелья Mythic+, рейды, логова, мировые боссы, вылазки и экипировка — с гайдом по каждой части сезона." },
   },
   "/wow/whats-new": {
     en: { title: "What's New on WowArcana — World of Warcraft Tools", description: "New pages, tools and game data on WowArcana for World of Warcraft players, newest first: Mythic+ routes, raid guides, talents, auction and library changes." },
@@ -141,12 +133,8 @@ export const pageWords = {
     ru: { title: "Тир-листы WoW Forever: прокачка и лекари — WowArcana", description: "Тир-листы классов World of Warcraft: Forever: лучшие классы для одиночной прокачки и лечения в подземельях, причина каждого места и ваш собственный список." },
   },
   "/wow/mists": {
-    en: { title: "MoP Classic Classes and Specs: Roles, Talents — WowArcana", description: "All 11 Mists of Pandaria Classic classes and their specializations: which can tank, heal or deal damage, with a talent calculator for every class." },
-    ru: { title: "Классы MoP Classic: специализации и таланты — WowArcana", description: "Все 11 классов Mists of Pandaria Classic и их специализации: кто может быть танком, лекарем или бойцом, и калькулятор талантов для каждого класса." },
-  },
-  "/wow/mists/talents": {
-    en: { title: "MoP Classic Talent Calculator: All Classes — WowArcana", description: "Talent calculator for Mists of Pandaria Classic: pick a class and specialization, choose one talent in every tier and share the build by link." },
-    ru: { title: "Калькулятор талантов MoP Classic: все классы — WowArcana", description: "Калькулятор талантов Mists of Pandaria Classic: выберите класс и специализацию, талант в каждом ряду и поделитесь готовым билдом по ссылке." },
+    en: { title: "MoP Classic Talent Calculator and Classes — WowArcana", description: "All 11 Mists of Pandaria Classic classes and their specializations: which can tank, heal or deal damage, with a talent calculator for every class." },
+    ru: { title: "Калькулятор талантов и классы MoP Classic — WowArcana", description: "Все 11 классов Mists of Pandaria Classic и их специализации: кто может быть танком, лекарем или бойцом, и калькулятор талантов для каждого класса." },
   },
 } as const satisfies Record<string, Pair>;
 
@@ -170,9 +158,6 @@ export const familyWords = {
     ? { title: fitTitle(`${name}: маршрут Mythic+, боссы и таймер — Midnight, сезон 2`, `${name}: маршрут и боссы Mythic+ — Midnight, сезон 2`, `${name}: маршрут Mythic+ — Midnight, сезон 2`), description: `${name} в Mythic+ (Midnight, сезон 2): маршрут на карте, пулы и силы противника, ${facts.bosses}, таймер ${facts.minutes} минут и задачи танка, лекаря и бойцов.` }
     : { title: fitTitle(`${name} Mythic+ Route, Timer and Bosses — Midnight Season 2`, `${name} Mythic+ Route and Bosses — Midnight Season 2`), description: `${name} Mythic+ guide for Midnight Season 2: the route on the map, pulls and enemy forces, ${facts.bosses}, the ${facts.minutes}-minute timer and tasks for each role.` },
 
-  lair: (lang: Lang, name: string, worldBoss: boolean): PageWords => lang === "ru"
-    ? { title: fitTitle(`${name}: ${worldBoss ? "мировой босс" : "босс логова"}, тактика и добыча — WoW Midnight`, `${name}: тактика, добыча — WoW Midnight`), description: `${name} — ${worldBoss ? "мировой босс" : "босс логова"} World of Warcraft: Midnight, сезон 2: где найти, все способности и как на них отвечать, сложности и список добычи.` }
-    : { title: fitTitle(`${name} ${worldBoss ? "World Boss" : "Lair"} Guide: Location, Loot — WoW Midnight`, `${name} Guide: Location, Loot — WoW Midnight`), description: `${name}, a ${worldBoss ? "world boss" : "lair boss"} of World of Warcraft Midnight Season 2: where to find it, every ability and how to answer it, difficulties and the loot it drops.` },
 
   map: (lang: Lang, name: string, line: string): PageWords => lang === "ru"
     ? { title: fitTitle(`${name} — карта World of Warcraft — WowArcana`, `${name} — карта World of Warcraft`), description: joinDescription(`${name} на интерактивной карте World of Warcraft.`, line, "Города, подземелья и соседние зоны на одной карте.") }

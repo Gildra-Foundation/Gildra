@@ -14,7 +14,7 @@ test("the version follows localized paths with a segment boundary", () => {
 test("switching keeps the section when the target version has it", () => {
   assert.equal(wowPortalHref("ru", portal("forever"), "/ru/wow/raids/voidspire"), "/ru/wow/forever/raids");
   assert.equal(wowPortalHref("en", portal("retail"), "/wow/forever/dungeons/hall-of-thanes"), "/wow/mythic-plus");
-  assert.equal(wowPortalHref("en", portal("mists"), "/talents/fire-mage"), "/wow/mists/talents");
+  assert.equal(wowPortalHref("en", portal("mists"), "/talents/fire-mage"), "/wow/mists");
   assert.equal(wowPortalHref("en", portal("retail"), "/wow/mists/talents/mage"), "/wow/classes");
   assert.equal(wowPortalSection("/wow/mists"), "classes");
 });

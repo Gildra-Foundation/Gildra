@@ -8,14 +8,12 @@ for (const path of [profile, `/ru${profile}`, "/", "/ru", "/wow/characters", "/t
   assert.equal(shouldTurnBook(path, `${path}/`), false, "Trailing slash redirects are not a new page");
 }
 assert.equal(shouldTurnBook("/wow/characters", profile), true);
-for (const [english, russian] of [["/", "/ru"], ["/wow/characters", "/ru/wow/characters"], [profile, `/ru${profile}`], ["/wow/lairs", "/ru/wow/lairs/"]]) {
+for (const [english, russian] of [["/", "/ru"], ["/wow/characters", "/ru/wow/characters"], [profile, `/ru${profile}`], ["/wow/raids", "/ru/wow/raids/"]]) {
   assert.equal(shouldTurnBook(english, russian), false, "Translations must not turn a leaf");
   assert.equal(shouldTurnBook(russian, english), false, "Both language directions stay still");
 }
-assert.equal(shouldTurnBook("/lairs", "/wow/lairs"), false, "Hub redirects keep the same leaf");
-assert.equal(shouldTurnBook("/ru/lairs", "/ru/wow/lairs"), false);
-assert.equal(shouldTurnBook("/ru", "/ru/lairs"), true);
-assert.equal(shouldTurnBook("/ru/wow/lairs", "/wow/characters"), true, "A different page still turns when locale also changes");
+assert.equal(shouldTurnBook("/ru", "/ru/wow/raids"), true);
+assert.equal(shouldTurnBook("/ru/wow/raids", "/wow/characters"), true, "A different page still turns when locale also changes");
 assert.equal(bookLocale(`/ru${profile}`), "ru");
 assert.equal(bookLocale(profile), "en");
 assert.equal(isCharacterAuthRedirect(profile, "/login"), true);
@@ -27,11 +25,9 @@ for (const path of ["/api/auth/signin", "/api/wow/export", "/v1/items", "/assets
 // Home shares the atlas shell.
 assert.equal(routeTransitionKind("/", "/wow/raids"), "page", "Leaving home uses the shared page transition");
 assert.equal(routeTransitionKind("/ru/wow/raids", "/ru"), "page", "Returning home uses the same transition");
-assert.equal(routeTransitionKind("/lairs", "/"), "page");
 assert.equal(routeTransitionKind("/wow/raids", "/wow/raids/the-voidspire"), "page", "Atlas pages hand over quickly");
 assert.equal(routeTransitionKind("/ru/wow/classes", "/talents/arms-warrior"), "page");
 assert.equal(routeTransitionKind("/", "/ru"), "still", "A language switch stays still");
 assert.equal(routeTransitionKind("/wow/raids", "/ru/wow/raids/"), "still");
-assert.equal(routeTransitionKind("/lairs", "/wow/lairs"), "still");
 
-console.log("Route transition policy: page identity, locale and hub aliases, transition kinds, auth redirects and file paths passed.");
+console.log("Route transition policy: page identity, locale, transition kinds, auth redirects and file paths passed.");

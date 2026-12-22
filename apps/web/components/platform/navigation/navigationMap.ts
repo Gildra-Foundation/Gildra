@@ -11,7 +11,7 @@ type Words = { en: string; ru: string };
 export type NavigationIcon =
   | "characters" | "classes" | "talents" | "changes" | "tiers" | "map" | "news"
   | "atlas" | "guide" | "meta" | "comps" | "stats" | "leaderboard" | "routes"
-  | "journal" | "lairs" | "raidComp"
+  | "journal" | "raidComp"
   | "auction" | "professions" | "transmog"
   | "library" | "stories";
 export type NavigationLink = {
@@ -77,7 +77,6 @@ export const navigationRealms: readonly NavigationRealm[] = [
       {
         title: { en: "Season", ru: "Сезон" },
         links: [
-          { href: "/wow/midnight/season-2", icon: "guide", label: { en: "Season 2 guide", ru: "Гид по сезону 2" }, note: { en: "Raid, keys, delves", ru: "Рейд, ключи, вылазки" } },
           { href: "/wow/mythic-plus/stats", icon: "stats", label: { en: "Season stats", ru: "Статистика сезона" }, note: { en: "Rating cutoffs", ru: "Пороги рейтинга" } },
           { href: "/wow/mythic-plus/leaderboard", icon: "leaderboard", label: { en: "Leaderboard", ru: "Рейтинг игроков" }, note: { en: "Top players", ru: "Лучшие игроки" } },
         ],
@@ -92,7 +91,6 @@ export const navigationRealms: readonly NavigationRealm[] = [
     groups: [{
       links: [
         { href: "/wow/raids", icon: "journal", label: { en: "Raids and bosses", ru: "Рейды и боссы" }, note: { en: "Tactics for every boss", ru: "Тактика на каждого босса" } },
-        { href: "/wow/lairs", icon: "lairs", label: { en: "Lairs and world bosses", ru: "Логова и мировые боссы" }, note: { en: "Outdoor encounters", ru: "Боссы открытого мира" } },
         { href: "/wow/raids/composition", icon: "raidComp", label: { en: "Raid composition", ru: "Состав рейда" }, note: { en: "Buffs and roles", ru: "Баффы и роли" } },
       ],
     }],

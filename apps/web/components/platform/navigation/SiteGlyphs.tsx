@@ -1,7 +1,7 @@
 import type { AtlasIconComponent } from "@gildra/atlas-ui/icons/AtlasIcon";
 import {
-  AchievementsIcon, ArticlesIcon, AuctionIcon, CharactersIcon, ClassesIcon, CompsIcon, LairsIcon, LeaderboardIcon, LibraryIcon,
-  MetaIcon, MythicPlusIcon, NewsIcon, ProfessionsIcon, QuestsIcon, RaidsIcon, RotationIcon, 
+  AchievementsIcon, ArticlesIcon, AuctionIcon, CharactersIcon, ClassesIcon, CompsIcon, LeaderboardIcon, LibraryIcon,
+  MetaIcon, MythicPlusIcon, NewsIcon, ProfessionsIcon, QuestsIcon, RaidsIcon, RotationIcon,
   TalentsIcon, TierListIcon, TransmogIcon, WorldMapIcon,
 } from "@gildra/atlas-ui/icons/sections";
 import { RouteIcon } from "@gildra/atlas-ui/icons/game";
@@ -14,7 +14,7 @@ export const pageGlyphs: Record<NavigationIcon, SiteGlyph> = {
   characters: CharactersIcon, classes: ClassesIcon, talents: TalentsIcon,
   atlas: MythicPlusIcon, guide: QuestsIcon, meta: MetaIcon, comps: CompsIcon, stats: AchievementsIcon, leaderboard: LeaderboardIcon, routes: RouteIcon,
   tiers: TierListIcon, map: WorldMapIcon, changes: RotationIcon, news: NewsIcon,
-  journal: RaidsIcon, lairs: LairsIcon, raidComp: CompsIcon,
+  journal: RaidsIcon, raidComp: CompsIcon,
   auction: AuctionIcon, professions: ProfessionsIcon, transmog: TransmogIcon,
   library: LibraryIcon, stories: ArticlesIcon,
 };

@@ -22,7 +22,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, arg, index,
 const base = args.base ?? "http://127.0.0.1:3100";
 const routes = (args.routes ?? [
   "/ru/wow", "/wow/raids", "/ru/wow/raids/the-voidspire", "/ru/wow/raids/the-voidspire/imperator-averzian",
-  "/ru/wow/lairs", "/ru/wow/lairs/nymrissa-wavecaller", "/wow/classes", "/ru/wow/mythic-plus",
+  "/wow/classes", "/ru/wow/mythic-plus",
   "/wow/mythic-plus/midnight-season-2/murder-row", "/ru/wow/delves", "/ru/database", "/tier-lists",
   "/ru/library", "/ru/search", "/ru/privacy", "/ru/wow/nonexistent",
 ].join(",")).split(",");

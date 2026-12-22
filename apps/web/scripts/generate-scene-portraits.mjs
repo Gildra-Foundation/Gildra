@@ -26,7 +26,6 @@ const entries = [...scenesSource.matchAll(/art:\s*(`[^`]+`|"[^"]+")\s*,\s*positi
   .map(([, art, position]) => [art.slice(1, -1).replace("${L}", L), position]);
 // Paintings that pages hand to the frame directly (`art` + `artPosition`).
 const direct = [
-  ["/assets/wow/loading/season-2-quel-danas-20261106.webp", "70% 40%"], // SeasonTwoHub
   // RaidOverview of the remaining Season 1 raids (The Dreamrift and March on Quel'Danas have pages of their own).
   ["/assets/wow/raids/midnight/backgrounds/the-voidspire-scene.webp", "center 30%"],
   ["/assets/wow/raids/hub/stylized/scenes/kithix-loading-screen.webp", "center 18%"], // KithixPage (frame default)

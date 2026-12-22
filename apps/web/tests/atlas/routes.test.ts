@@ -20,14 +20,14 @@ describe("route registry", () => {
     });
   }
   it("derives canonical and hreflang of a section page from its path", () => {
-    const meta = sectionMetadata("lairs", "ru");
-    assert.equal(meta.title, "Логова и мировые боссы WoW Midnight, сезон 2 — WowArcana");
-    assert.deepEqual(meta.alternates, { canonical: "/ru/wow/lairs", languages: { en: "/wow/lairs", ru: "/ru/wow/lairs", "x-default": "/wow/lairs" } });
+    const meta = sectionMetadata("raids", "ru");
+    assert.equal(meta.title, "Рейды WoW Midnight: гайды и тактики боссов — WowArcana");
+    assert.deepEqual(meta.alternates, { canonical: "/ru/wow/raids", languages: { en: "/wow/raids", ru: "/ru/wow/raids", "x-default": "/wow/raids" } });
     assert.equal(meta.robots, undefined);
     assert.equal(sectionMetadata("mythicPlusMeta", "en").robots, undefined);
   });
   it("builds breadcrumbs through the parents", () => {
-    assert.deepEqual(trail("ru", "lairs"), [{ label: "World of Warcraft", href: "/ru" }, { label: "Логова и мировые боссы" }]);
+    assert.deepEqual(trail("ru", "raids"), [{ label: "World of Warcraft", href: "/ru" }, { label: "Рейды" }]);
     assert.deepEqual(trail("en", "raids", { label: "The Voidspire" }), [{ label: "World of Warcraft", href: "/" }, { label: "Raids", href: "/wow/raids" }, { label: "The Voidspire" }]);
   });
 });

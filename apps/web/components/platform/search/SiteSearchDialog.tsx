@@ -30,7 +30,6 @@ const groupIcons: Partial<Record<RowIcon, ReactNode>> = {
   place: <MapPin size={16} strokeWidth={1.8} />,
   raid: <Swords size={16} strokeWidth={1.8} />,
   boss: <Skull size={16} strokeWidth={1.8} />,
-  lair: <Skull size={16} strokeWidth={1.8} />,
   dungeon: <Castle size={16} strokeWidth={1.8} />,
 };
 

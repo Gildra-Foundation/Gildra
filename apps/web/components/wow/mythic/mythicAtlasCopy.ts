@@ -29,7 +29,6 @@ export const mythicAtlasCopy = {
     comps: "Составы групп",
     routes: "Маршруты и забеги",
     stats: "Статистика сезона",
-    seasonHub: "Рейд и логова сезона",
   },
   en: {
     eyebrow: "Midnight · Season 2",
@@ -58,7 +57,6 @@ export const mythicAtlasCopy = {
     comps: "Group comps",
     routes: "Routes and runs",
     stats: "Season stats",
-    seasonHub: "Season raid and lairs",
   },
 } as const;
 

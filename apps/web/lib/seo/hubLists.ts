@@ -1,12 +1,10 @@
 import { raidHubEntries } from "@/components/wow/raid/raidHubData";
 import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
 import { instanceName } from "@/components/wow/forever/instanceLocalization";
-import { midnightLairEncounters } from "@/lib/data/wow";
 import { foreverClasses } from "@/lib/data/wow/foreverClasses";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { professions } from "@/lib/forever/guides/professions";
 import { p, type Lang } from "@/lib/i18n-paths";
-import { getBoss } from "@/lib/lairs";
 import { routeSections } from "@/lib/routes/registry";
 import { mistsClasses } from "@/lib/wow/mists/data";
 import { wowSourceName } from "@/lib/wow/sourceLocale";
@@ -17,7 +15,6 @@ type Entry = { name: string; path: string };
 /** The guides each hub page lists, in the page's own order of kinds. */
 const lists = {
   raids: (lang: Lang) => raidHubEntries.map(({ slug, names }): Entry => ({ name: names[lang], path: `/wow/raids/${slug}` })),
-  lairs: (lang: Lang) => midnightLairEncounters.flatMap(({ slug }): Entry[] => { const boss = getBoss(slug, lang); return boss ? [{ name: boss.name, path: `/wow/lairs/${slug}` }] : []; }),
   mythicPlus: (lang: Lang) => dungeonSlugs.map((slug): Entry => {
     const { name, nameRu } = dungeonRoutes[slug];
     return { name: lang === "ru" ? wowSourceName(name, "ru", nameRu) : name, path: `/wow/mythic-plus/midnight-season-2/${slug}` };

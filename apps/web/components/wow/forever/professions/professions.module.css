@@ -22,4 +22,7 @@
 @media (max-width: 760px) {
   .trainers { grid-template-columns: minmax(0, 1fr); }
   .recipes .reagentsCell { order: 1; flex: 1 1 100%; }
+  /* Lines of reagents sit close: a recipe is one glance, not a paragraph. */
+  .recipes .reagents { gap: 0 var(--atlas-space-3); padding-top: var(--atlas-space-1); }
+  .recipes .reagents a { min-height: 28px; }
 }

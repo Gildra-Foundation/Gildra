@@ -1,6 +1,6 @@
 import { MapPin } from "lucide-react";
 import { BossIcon } from "@gildra/atlas-ui/icons/game";
-import { CompsIcon, LairsIcon, TierListIcon } from "@gildra/atlas-ui/icons/sections";
+import { CompsIcon, TierListIcon } from "@gildra/atlas-ui/icons/sections";
 import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
 import { AtlasInstanceCard, AtlasInstanceLinks } from "@gildra/atlas-ui/AtlasInstanceCard";
@@ -63,7 +63,6 @@ export function RaidAtlasPage({ locale }: { locale: RaidHubLocale }) {
       <RelatedLinks label={copy.links} links={[
         { href: `${prefix}/wow/raids/composition`, label: copy.composition, icon: <CompsIcon /> },
         { href: `${prefix}/tier-lists/raid`, label: copy.tierList, icon: <TierListIcon /> },
-        { href: `${prefix}/wow/lairs`, label: copy.lairs, icon: <LairsIcon /> },
       ]} />
     </AtlasFrame>
   );

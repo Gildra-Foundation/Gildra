@@ -6,7 +6,6 @@ import { routeSections, type SectionId } from "../../lib/routes/registry.ts";
 import { sectionMetadata } from "../../lib/routes/metadata.ts";
 import { staticPaths } from "../../lib/games/wow/sitemap.ts";
 import { dungeonSlugs } from "../../lib/data/wow/mythic/dungeonRoutes.ts";
-import { midnightLairEncounters } from "../../lib/data/wow.ts";
 
 /** Public pages are open to search engines (2026-11-05); private and service pages stay noindex. */
 describe("seo: open pages", () => {
@@ -24,7 +23,7 @@ describe("seo: open pages", () => {
     const files = [
       "lib/games/wow/pages/tier-lists.ts",
       ...["(site)", "ru"].flatMap((root) => [
-        "library/page.tsx", "library/[dataset]/page.tsx", "talents/[spec]/page.tsx", "wow/rotation/[spec]/page.tsx", "wow/lairs/[slug]/page.tsx", "wow/mythic-plus/[season]/[dungeon]/page.tsx",
+        "library/page.tsx", "library/[dataset]/page.tsx", "talents/[spec]/page.tsx", "wow/rotation/[spec]/page.tsx", "wow/mythic-plus/[season]/[dungeon]/page.tsx",
         "wow/raids/[raid]/page.tsx", "wow/raids/sporefall/page.tsx", "wow/raids/venomous-abyss/page.tsx", "wow/raids/the-unbinding-of-kithix/page.tsx",
       ].map((file) => `app/${root}/${file}`)),
     ];
@@ -44,15 +43,14 @@ describe("seo: open pages", () => {
 
 describe("seo: static sitemap paths", () => {
   const paths = staticPaths({ catalogPublic: true });
-  it("lists every open section, dungeon, raid and lair once", () => {
+  it("lists every open section, dungeon and raid once", () => {
     assert.equal(new Set(paths).size, paths.length);
-    for (const path of ["/", "/wow/whats-new", "/wow/mythic-plus", "/wow/mythic-plus/meta", "/wow/raids", "/wow/lairs", "/wow/auction", "/wow/transmog", "/tier-lists", "/wow/classes", "/wow/midnight/season-2", "/library", "/privacy",
+    for (const path of ["/", "/wow/whats-new", "/wow/mythic-plus", "/wow/mythic-plus/meta", "/wow/raids", "/wow/auction", "/wow/transmog", "/tier-lists", "/wow/classes", "/library", "/privacy",
       "/wow/raids/the-voidspire", "/wow/raids/sporefall", "/wow/raids/venomous-abyss", "/wow/raids/the-unbinding-of-kithix"]) assert.ok(paths.includes(path), path);
     for (const slug of dungeonSlugs) assert.ok(paths.includes(`/wow/mythic-plus/midnight-season-2/${slug}`), slug);
-    for (const { slug } of midnightLairEncounters) assert.ok(paths.includes(`/wow/lairs/${slug}`), slug);
   });
   it("leaves out redirects and private pages", () => {
-    for (const path of ["/wow", "/wow/dungeons", "/wow/delves", "/wow/characters", "/search", "/login"]) assert.ok(!paths.includes(path), path);
+    for (const path of ["/wow", "/wow/dungeons", "/wow/delves", "/wow/lairs", "/wow/midnight/season-2", "/wow/prey", "/wow/characters", "/search", "/login"]) assert.ok(!paths.includes(path), path);
     assert.ok(!staticPaths().includes("/library"), "the library is listed only while the catalog is public");
   });
 });
@@ -200,8 +198,8 @@ describe("seo: structured data", async () => {
 describe("seo: link previews", () => {
   it("every indexable page family has its own Open Graph card in both languages", () => {
     const routes = ["wow", "wow/mythic-plus", "wow/mythic-plus/comps", "wow/mythic-plus/stats", "wow/mythic-plus/routes", "wow/mythic-plus/meta", "wow/mythic-plus/leaderboard",
-      "wow/mythic-plus/leaderboard/[spec]", "wow/mythic-plus/[season]/[dungeon]", "wow/raids", "wow/raids/[raid]", "wow/raids/composition", "wow/lairs", "wow/lairs/[slug]",
-      "wow/classes", "wow/classes/[class]", "wow/classes/[class]/[spec]", "wow/professions", "wow/professions/[slug]", "wow/transmog", "wow/auction", "wow/midnight/season-2",
+      "wow/mythic-plus/leaderboard/[spec]", "wow/mythic-plus/[season]/[dungeon]", "wow/raids", "wow/raids/[raid]", "wow/raids/composition",
+      "wow/classes", "wow/classes/[class]", "wow/classes/[class]/[spec]", "wow/professions", "wow/professions/[slug]", "wow/transmog", "wow/auction",
       "wow/whats-new", "tier-lists", "library", "library/[dataset]", "wow/raids/the-unbinding-of-kithix", "privacy", "wow/forever", "wow/mists", "wow/map",
       "wow/mythic-plus/cached/[page]", "wow/mythic-plus/cached/leaderboard/[spec]", "wow/professions/[slug]/region/[region]"];
     for (const root of ["(site)", "ru"]) for (const route of routes) {

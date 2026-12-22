@@ -74,13 +74,15 @@
 .specCardHead h3 { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
 .specCardHead h3 a { color: var(--atlas-text-strong); text-decoration: none; }
 
-.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px var(--atlas-space-4); margin: 0; font-size: var(--atlas-text-body); line-height: 1.4; }
+.facts { display: grid; grid-template-columns: fit-content(46%) minmax(0, 1fr); gap: 6px var(--atlas-space-4); margin: 0; font-size: var(--atlas-text-body); line-height: 1.4; }
 .facts dt { color: var(--atlas-text-muted); }
 .facts dd { margin: 0; color: var(--atlas-text); }
 .facts b { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
 .facts .role { color: inherit; font-size: inherit; }
 .heroShares { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-3); }
-.heroShare { display: inline-flex; gap: 5px; white-space: nowrap; }
+/* A long tree name takes two lines on a phone; its share stays beside it. */
+.heroShare { display: inline-flex; gap: 5px; min-width: 0; max-width: 100%; }
+.heroShare b { white-space: nowrap; }
 /* Without a tier panel beside it the overview is full width: three facts in a line. */
 .overview { container-type: inline-size; }
 @container (min-width: 900px) { .overview .facts { grid-template-columns: repeat(3, auto minmax(0, 1fr)); } }
@@ -161,8 +163,8 @@
   .specRow > .score > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 480px) {
-  .linkRow > li { flex: 1 1 auto; }
-  .linkRow a { width: 100%; }
+  .linkRow > li { flex: 1 1 0; }
+  .linkRow a { width: 100%; padding: 0 6px; }
   .itemText a, .players li > span { white-space: normal; overflow-wrap: anywhere; }
   .iconTitle img { width: 44px; height: 44px; }
 }

@@ -29,10 +29,9 @@ const templates = [
   ["character", /^\/wow\/characters\/[^/]+$/], ["classes", /^\/wow\/classes$/], ["class", /^\/wow\/classes\/[^/]+$/],
   ["class-spec", /^\/wow\/classes\/[^/]+\/[^/]+$/], ["delves", /^\/wow\/delves$/], ["delve", /^\/wow\/delves\/[^/]+$/],
   ["dungeons", /^\/wow\/dungeons$/], ["dungeon", /^\/wow\/dungeons\/[^/]+$/], ["gear", /^\/wow\/gear$/],
-  ["lairs", /^\/wow\/lairs$/], ["lair", /^\/wow\/lairs\/[^/]+$/], ["season-2", /^\/wow\/midnight\/season-2$/],
   ["mythic", /^\/wow\/mythic$/], ["mythic-dungeon-legacy", /^\/wow\/mythic\/[^/]+$/], ["mythic-plus", /^\/wow\/mythic-plus$/],
   ["mythic-meta", /^\/wow\/mythic-plus\/meta$/], ["mplus-comps", /^\/wow\/mythic-plus\/comps$/], ["mplus-stats", /^\/wow\/mythic-plus\/stats$/], ["mplus-routes", /^\/wow\/mythic-plus\/routes$/], ["mplus-leaderboard", /^\/wow\/mythic-plus\/leaderboard$/], ["mythic-season", /^\/wow\/mythic-plus\/seasons\/[^/]+$/],
-  ["mythic-route", /^\/wow\/mythic-plus\/(?!seasons\/|meta$)[^/]+\/[^/]+$/], ["prey", /^\/wow\/prey$/],
+  ["mythic-route", /^\/wow\/mythic-plus\/(?!seasons\/|meta$)[^/]+\/[^/]+$/],
   ["raids", /^\/wow\/raids$/], ["raid-composition", /^\/wow\/raids\/composition$/], ["raid", /^\/wow\/raids\/(?!composition$)[^/]+$/], ["raid-boss", /^\/wow\/raids\/[^/]+\/[^/]+$/],
   ["rotation", /^\/wow\/rotation\/[^/]+$/], ["shared", /^\/wow\/shared\/[^/]+$/], ["stories", /^\/wow\/stories$/],
   ["transmog", /^\/wow\/transmog$/], ["whats-new", /^\/wow\/whats-new$/],
@@ -48,10 +47,10 @@ const extra = [
 function classify(p) { for (const [id, re] of templates) if (re.test(p)) return id; return null; }
 
 async function discover() {
-  const seeds = ["/", "/wow", "/wow/raids", "/wow/mythic-plus", "/wow/classes", "/wow/delves", "/wow/dungeons", "/wow/lairs",
+  const seeds = ["/", "/wow", "/wow/raids", "/wow/mythic-plus", "/wow/classes", "/wow/delves", "/wow/dungeons",
     "/library", "/library/items", "/library/spells", "/database", "/genshin", "/league-of-legends", "/blueprints", "/wow/stories",
     "/tier-lists", "/wow/characters", "/diablo", "/wow/mythic", "/wow/mythic-plus/meta", "/wow/whats-new", "/patches", "/wow/classes/warrior",
-    "/wow/raids/the-voidspire", "/wow/midnight/season-2", "/dev/atlas", "/wow/gear", "/wow/prey", "/compare", "/analytics", "/search"];
+    "/wow/raids/the-voidspire", "/dev/atlas", "/wow/gear", "/compare", "/analytics", "/search"];
   const found = new Map();
   const seen = new Set();
   const queue = [...seeds, ...extra];

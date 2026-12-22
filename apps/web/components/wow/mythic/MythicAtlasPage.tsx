@@ -1,4 +1,4 @@
-import { CompsIcon, LeaderboardIcon, MetaIcon, RaidsIcon } from "@gildra/atlas-ui/icons/sections";
+import { CompsIcon, LeaderboardIcon, MetaIcon } from "@gildra/atlas-ui/icons/sections";
 import { DamageIcon, RouteIcon } from "@gildra/atlas-ui/icons/game";
 import { AtlasFrame, AtlasHero } from "@/components/atlas";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
@@ -21,7 +21,6 @@ export function MythicAtlasPage({ locale }: { locale: "ru" | "en" }) {
         { href: `${base}/mythic-plus/comps`, label: copy.comps, icon: <CompsIcon /> },
         { href: `${base}/mythic-plus/routes`, label: copy.routes, icon: <RouteIcon /> },
         { href: `${base}/mythic-plus/stats`, label: copy.stats, icon: <DamageIcon /> },
-        { href: `${base}/midnight/season-2`, label: copy.seasonHub, icon: <RaidsIcon /> },
       ]} />
     </AtlasFrame>
   );

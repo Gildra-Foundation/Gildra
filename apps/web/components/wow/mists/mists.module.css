@@ -1,7 +1,7 @@
 /* atlas:strict — Mists of Pandaria Classic: the class roster and the talent calculator, flat.
    Class colour (--class-color) marks class names and the chosen talents only. */
 
-/* ---- Class roster: hub and calculator index ---- */
+/* ---- Class roster: the hub ---- */
 .roster { margin-top: var(--atlas-space-5); }
 /* Cards off the screen are laid out when they come near. */
 .classCard {
@@ -16,7 +16,6 @@
 .classCard img { flex: none; border-radius: var(--atlas-radius-control); }
 .classHead { display: flex; align-items: center; gap: var(--atlas-space-3); padding: 10px var(--atlas-space-3); border-bottom: 1px solid var(--atlas-line-soft); }
 .className { flex: 1; min-width: 0; margin: 0; color: color-mix(in srgb, var(--class-color) 62%, var(--atlas-text-strong)); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
-.className a { color: inherit; text-decoration: none; }
 .talentsLink { display: inline-flex; align-items: center; min-height: 36px; margin-inline-end: -8px; padding-inline: 8px; color: var(--atlas-accent); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); text-decoration: none; }
 
 .specRows { margin: 0; padding: 0 var(--atlas-space-3); list-style: none; }
@@ -30,10 +29,7 @@
 .role[data-role="tank"] svg { color: var(--atlas-info); }
 .role[data-role="healer"] svg { color: var(--atlas-positive); }
 .role[data-role="damage"] svg { color: var(--atlas-negative); }
-
-.specLinks { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-4); margin: 0; padding: 4px var(--atlas-space-3); list-style: none; }
-.specLinks a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--atlas-text); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; }
-:is(.specName, .className a, .talentsLink, .specLinks a):hover { text-decoration: underline; text-underline-offset: 3px; }
+:is(.specName, .talentsLink):hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- Calculator: class strip and toolbar ---- */
 .classPicker { display: flex; flex-wrap: wrap; gap: 6px; margin-block: var(--atlas-space-4) var(--atlas-space-3); }
@@ -115,7 +111,7 @@
   .tierRow { grid-template-columns: 22px repeat(3, minmax(0, 1fr)); gap: 4px; }
   .tierLevel { font-size: var(--atlas-text-small); }
   .talent { flex-direction: column; justify-content: flex-start; gap: 5px; padding: 7px 4px; text-align: center; font-size: var(--atlas-text-small); hyphens: auto; }
-  .specLinks a, .talentsLink { min-height: 44px; }
+  .talentsLink { min-height: 44px; }
 }
 @media (forced-colors: active) {
   .talent[aria-pressed="true"], .spec[aria-pressed="true"], .classPick[aria-current] { outline: 2px solid Highlight; }

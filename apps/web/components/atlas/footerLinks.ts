@@ -27,8 +27,8 @@ export function footerGroups(locale: Lang) {
   // The reader's characters open from the account button, not from the menus.
   const characters = { href: "/wow/characters", label: { en: "My characters", ru: "Мои персонажи" } };
   const groups: { id: string; title: string; links: Pick<NavigationLink, "href" | "label">[] }[] = [
-    { id: "mythic", title: "Mythic+", links: select(["atlas", "guide", "meta", "comps", "stats", "leaderboard", "routes"]) },
-    { id: "raids", title: footerCopy[locale].raids, links: select(["journal", "lairs", "raidComp"]) },
+    { id: "mythic", title: "Mythic+", links: select(["atlas", "meta", "comps", "stats", "leaderboard", "routes"]) },
+    { id: "raids", title: footerCopy[locale].raids, links: select(["journal", "raidComp"]) },
     { id: "hero", title: footerCopy[locale].hero, links: [characters, ...select(["classes", "tiers", "transmog"])] },
     { id: "economy", title: footerCopy[locale].economy, links: select(["auction", "professions"]) },
     { id: "world", title: footerCopy[locale].world, links: select(["library", "map", "stories"]) },

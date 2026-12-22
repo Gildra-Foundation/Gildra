@@ -18,7 +18,6 @@ import {snapshotLoadout} from "../snapshotLoadout";
 import { createHash } from "node:crypto";
 import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import { journalInstanceIcon } from "@/lib/games/wow/assets";
-import { getBoss } from "@/lib/lairs";
 import { addPlannerItemIcons } from "../gearPlannerMedia";
 import { getBattleNetCharacterBySlug, type BattleNetCharacter } from "../battleNetCharacters";
 import { getBattleNetSimulationSnapshot, type BattleNetSimulationSnapshot } from "../battleNetCharacterDetails";
@@ -131,7 +130,7 @@ export async function runGearFarmFromSnapshot(input: GearFarmInput, character: B
     const activity: FarmActivity = {
       ...rule,
       vault: settings.vault,
-      imageUrl: journalInstanceIcon(rule.slug) ?? (rule.slug === "tidebound-grotto" ? getBoss("nymrissa-wavecaller", input.locale)?.portrait : undefined),
+      imageUrl: journalInstanceIcon(rule.slug) ?? (rule.slug === "tidebound-grotto" ? "/assets/wow/lairs/bosses/nymrissa.jpg" : undefined),
       access: farmAccess(rule, character.level, equippedItemLevel),
       targets: [],
       lootItemsChecked: 0,

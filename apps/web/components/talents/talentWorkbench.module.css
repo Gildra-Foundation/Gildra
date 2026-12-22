@@ -61,6 +61,8 @@
   margin-top: var(--atlas-space-3);
 }
 .trees { display: contents; }
+/* The two big trees stand side by side: one height whatever their number of rows. */
+.trees > :is([data-tree="class"], [data-tree="spec"]) { align-self: stretch; }
 .trees > [data-tree="class"] { grid-column: 1; grid-row: 1 / span 2; }
 .trees > [data-tree="hero"] { grid-column: 2; grid-row: 1; }
 .trees > [data-tree="spec"] { grid-column: 3; grid-row: 1 / span 2; }

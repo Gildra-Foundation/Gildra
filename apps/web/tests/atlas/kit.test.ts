@@ -28,7 +28,7 @@ describe("quick search matching", () => {
     { t: "Den of Nalorakk", s: "Mythic+ dungeon", h: "/wow/mythic-plus/midnight-season-2/den-of-nalorakk", k: "Логово Налоракка" },
     { t: "Frost Mage", s: "Talent tree", h: "/talents/frost-mage" },
     { t: "Mage", s: "Class", h: "/wow/classes/mage" },
-    { t: "Sal'uhan the Unbroken", s: "World boss", h: "/wow/lairs/saluhan" },
+    { t: "Sal'uhan the Unbroken", s: "Boss", h: "/wow/raids/x/saluhan" },
     { t: "Ёжиный лес", s: "Delve", h: "/wow/delves/x" },
   ];
   it("normalizes case, ё and punctuation", () => {

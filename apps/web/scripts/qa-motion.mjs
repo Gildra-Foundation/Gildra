@@ -18,7 +18,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, arg, index,
   return pairs;
 }, []));
 const base = args.base ?? "http://127.0.0.1:3100";
-const routes = (args.routes ?? "/ru/wow,/wow/raids,/ru/wow/raids/the-voidspire,/ru/wow/lairs,/wow/classes,/ru/wow/mythic-plus,/ru/database,/tier-lists").split(",");
+const routes = (args.routes ?? "/ru/wow,/wow/raids,/ru/wow/raids/the-voidspire,/wow/classes,/ru/wow/mythic-plus,/ru/database,/tier-lists").split(",");
 const COMPOSITOR = new Set(["transform", "translate", "scale", "rotate", "opacity", "filter", "offset", "computedOffset", "easing", "composite"]);
 const MAX_AMBIENT = 10;
 const MAX_BLOCKED = 300;

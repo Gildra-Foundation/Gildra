@@ -97,15 +97,6 @@ const derivedEntries = [
       pagePath: `/wow/delves/${slug}`,
     },
   })),
-  ...values("midnight-season-2-lairs-and-world", "boss").map((slug, index) => ({
-    objectType: "encounter", collection: "encounters", recordExists: false,
-    entity: {
-      id: `wow:retail:midnight:${index === 0 ? "lair" : "world-boss"}:${slug}`, canonicalSlug: slug,
-      edition: "retail", expansion: "midnight", season: "midnight-season-2",
-      activity: index === 0 ? "lair" : "world-boss", instance: index === 0 ? "tidebound-grotto" : null,
-      pagePath: `/wow/lairs/${slug}`,
-    },
-  })),
   ...values("talent-specs", "spec").map((slug) => ({
     objectType: "specialization", collection: "specializations", recordExists: false,
     entity: {
@@ -137,10 +128,10 @@ function pagePathFor(entry) {
   if (objectType === "expansion") return `/wow/expansions/${entity.canonicalSlug}`;
   if (objectType === "patch") return `/wow/patches/${entity.canonicalSlug}`;
   if (objectType === "season") return entity.canonicalSlug === "midnight-season-2"
-    ? "/wow/midnight/season-2"
+    ? "/wow/mythic-plus"
     : `/wow/mythic-plus/seasons/${entity.canonicalSlug}`;
   if (objectType === "activity") return ({
-    raid: "/wow/raids", "mythic-plus": "/wow/mythic-plus", delve: "/wow/delves", lair: "/wow/lairs", prey: "/wow/prey",
+    raid: "/wow/raids", "mythic-plus": "/wow/mythic-plus", delve: "/wow/delves", lair: "/wow/raids",
   })[entity.kind] ?? null;
   if (objectType === "class") return `/wow/classes/${entity.canonicalSlug}`;
   if (objectType === "specialization") return entity.class
@@ -150,10 +141,10 @@ function pagePathFor(entry) {
     if (entity.activity === "raid") return `/wow/raids/${entity.canonicalSlug}`;
     if (entity.activity === "mythic-plus") return `/wow/mythic-plus/${entity.season}/${entity.canonicalSlug}`;
     if (entity.activity === "delve") return `/wow/delves/${entity.canonicalSlug}`;
-    if (entity.activity === "lair") return `/wow/lairs/${entity.canonicalSlug}`;
+    if (entity.activity === "lair") return "/wow/raids";
   }
   if (objectType === "encounter") {
-    if (["lair", "world-boss"].includes(entity.activity)) return `/wow/lairs/${entity.canonicalSlug}`;
+    if (["lair", "world-boss"].includes(entity.activity)) return "/wow/raids";
     return entity.instance ? `/wow/raids/${entity.instance}/${entity.canonicalSlug}` : null;
   }
   if (["phase", "ability"].includes(objectType)) return pagePathFor({ objectType: "encounter", entity: parentEncounter(entity) ?? {} });

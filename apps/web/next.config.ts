@@ -15,12 +15,12 @@ const misplacedWowBossRedirects = [
   ["ravi", "dungeons/altar-of-fangs"],
   ["the-writhing-coil", "dungeons/altar-of-fangs"],
   ["zuljan", "dungeons/altar-of-fangs"],
-  // Delve bosses: the delves page was removed (owner, 5 Nov 2026); the season guide covers them.
-  ["drakta", "midnight/season-2"],
-  ["gnok", "midnight/season-2"],
-  ["gralka-snake-eater", "midnight/season-2"],
-  ["osseous-amalgamation", "midnight/season-2"],
-  ["aztarec", "midnight/season-2"],
+  // Delve bosses: the delves page was removed (owner, 5 Nov 2026); the Mythic+ hub is the closest page.
+  ["drakta", "mythic-plus"],
+  ["gnok", "mythic-plus"],
+  ["gralka-snake-eater", "mythic-plus"],
+  ["osseous-amalgamation", "mythic-plus"],
+  ["aztarec", "mythic-plus"],
 ] as const;
 
 const legacyWowSpecRedirects = [
@@ -166,22 +166,31 @@ const nextConfig: NextConfig = {
       // The World of Warcraft hub is the home page.
       { source: "/wow", destination: "/", permanent: true },
       { source: "/ru/wow", destination: "/ru", permanent: true },
-      { source: "/lairs", destination: "/wow/lairs", permanent: true },
-      { source: "/ru/lairs", destination: "/ru/wow/lairs", permanent: true },
+      { source: "/lairs", destination: "/wow/raids", permanent: true },
+      { source: "/ru/lairs", destination: "/ru/wow/raids", permanent: true },
       { source: "/wow/mythic", destination: "/wow/mythic-plus", permanent: true },
       { source: "/ru/wow/mythic", destination: "/ru/wow/mythic-plus", permanent: true },
       { source: "/wow/mythic/:dungeon", destination: "/wow/mythic-plus/midnight-season-2/:dungeon", permanent: true },
       { source: "/ru/wow/mythic/:dungeon", destination: "/ru/wow/mythic-plus/midnight-season-2/:dungeon", permanent: true },
-      // Delves page removed by the owner (5 Nov 2026): the season guide is the closest page.
-      { source: "/wow/delves", destination: "/wow/midnight/season-2", permanent: true },
-      { source: "/ru/wow/delves", destination: "/ru/wow/midnight/season-2", permanent: true },
-      { source: "/wow/delves/:delve", destination: "/wow/midnight/season-2", permanent: true },
-      { source: "/ru/wow/delves/:delve", destination: "/ru/wow/midnight/season-2", permanent: true },
+      // Delves page removed by the owner (5 Nov 2026): the Mythic+ hub is the closest page.
+      { source: "/wow/delves", destination: "/wow/mythic-plus", permanent: true },
+      { source: "/ru/wow/delves", destination: "/ru/wow/mythic-plus", permanent: true },
+      { source: "/wow/delves/:delve", destination: "/wow/mythic-plus", permanent: true },
+      { source: "/ru/wow/delves/:delve", destination: "/ru/wow/mythic-plus", permanent: true },
       // The story library is Russian-only (lib/routes/registry.ts `only`).
       { source: "/wow/stories", destination: "/ru/wow/stories", permanent: true },
       ...misplacedWowBossRedirects.flatMap(([slug, destination]) => [
         { source: `/wow/lairs/${slug}`, destination: `/wow/${destination}`, permanent: true },
         { source: `/ru/wow/lairs/${slug}`, destination: `/ru/wow/${destination}`, permanent: true },
+      ]),
+      // The season guide, the lairs and the Prey stub were removed by the owner (22 Dec 2026).
+      ...["", "/ru"].flatMap((lang) => [
+        { source: `${lang}/wow/midnight/season-2`, destination: `${lang}/wow/mythic-plus`, permanent: true },
+        { source: `${lang}/wow/prey`, destination: `${lang}/wow/mythic-plus`, permanent: true },
+        { source: `${lang}/wow/lairs`, destination: `${lang}/wow/raids`, permanent: true },
+        { source: `${lang}/wow/lairs/:boss`, destination: `${lang}/wow/raids`, permanent: true },
+        // The calculator's list of classes repeated the Mists hub.
+        { source: `${lang}/wow/mists/talents`, destination: `${lang}/wow/mists`, permanent: true },
       ]),
       ...legacyWowSpecRedirects.flatMap(([slug, destination]) => [
         // Straight to the talent tree: /wow/classes/<class>/<spec> itself redirects there (area B).

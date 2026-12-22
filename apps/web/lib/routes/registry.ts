@@ -46,11 +46,9 @@ export const routeSections = {
   mythicPlusRoutes: { path: "/wow/mythic-plus/routes", parent: "mythicPlus", title: { en: "Route finder", ru: "Поиск маршрутов" }, scene: "mythicPlus", search: { en: "Mythic+ route finder", ru: "Поиск маршрутов Mythic+", keywords: "routes runs keystone.guru raider.io маршруты забеги" } },
   worldMap: { path: "/wow/map", parent: "wow", title: { en: "World map", ru: "Карта мира" }, scene: "wow", search: { en: "World map of Azeroth", ru: "Карта мира Азерота", keywords: "map azeroth zones cities continents eras timeline карта азерот зоны города континенты эпохи хронология" } },
   dungeons: { path: "/wow/dungeons", parent: "wow", title: { en: "Dungeons", ru: "Подземелья" }, scene: "dungeons" },
-  lairs: { path: "/wow/lairs", parent: "wow", title: { en: "Lairs and world bosses", ru: "Логова и мировые боссы" }, scene: "lairs" },
   classes: { path: "/wow/classes", parent: "wow", title: { en: "Classes and specializations", ru: "Классы и специализации" }, scene: "classes", search: { keywords: "specs спеки" } },
   tierLists: { path: "/tier-lists", parent: "wow", title: { en: "Tier lists", ru: "Тир-листы" }, scene: "tierLists", search: { keywords: "tier list рейтинг" } },
   characters: { path: "/wow/characters", parent: "wow", title: { en: "Characters", ru: "Персонажи" }, search: { keywords: "battle.net armory оружейная" } },
-  season2: { path: "/wow/midnight/season-2", parent: "wow", title: { en: "Midnight Season 2", ru: "Midnight · Сезон 2" } },
   whatsNew: { path: "/wow/whats-new", parent: "wow", title: { en: "What's new", ru: "Что нового" }, scene: "articles", search: { keywords: "changelog news updates обновления новости изменения" } },
   library: { path: "/library", title: { en: "Library", ru: "Библиотека" }, scene: "library", search: { keywords: "datasets наборы данных" } },
   // The Anduin manuscript exists only in Russian: the section is Russian-only until it is translated.
@@ -75,8 +73,8 @@ export const trailLabel = (locale: Locale) => registryCopy[locale].breadcrumbs;
 /**
  * Breadcrumbs of a page inside `id`: every ancestor section and the section
  * itself (linked when the page is deeper), then the page's own items.
- *   trail("ru", "lairs")                       → World of Warcraft › Логова и мировые боссы
- *   trail("ru", "lairs", { label: boss.name }) → … › Логова и мировые боссы › Нимрисса
+ *   trail("ru", "raids")                       → World of Warcraft › Рейды
+ *   trail("ru", "raids", { label: raid.name }) → … › Рейды › Шпиль Бездны
  */
 export function trail(locale: Locale, id: SectionId, ...tail: Array<{ label: string; href?: string }>) {
   const chain: SectionId[] = [];

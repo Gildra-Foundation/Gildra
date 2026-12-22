@@ -14,7 +14,6 @@ export const raidAtlasCopy = {
     links: "Ещё для рейда",
     composition: "Планировщик состава",
     tierList: "Тир-лист рейдов",
-    lairs: "Логова и мировые боссы",
   },
   en: {
     eyebrow: "Midnight",
@@ -28,6 +27,5 @@ export const raidAtlasCopy = {
     links: "More for your raid",
     composition: "Composition planner",
     tierList: "Raid tier list",
-    lairs: "Lairs and world bosses",
   },
 } as const;

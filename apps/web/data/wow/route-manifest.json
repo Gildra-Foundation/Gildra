@@ -5,18 +5,15 @@
   "phases": ["P0", "P1", "P2", "P3", "P4"],
   "staticRoutes": [
     { "id": "raid-index", "path": "/wow/raids", "phase": "P0", "indexable": false },
-    { "id": "lair-index", "path": "/wow/lairs", "phase": "P0", "indexable": false },
     { "id": "weekly-checklist", "path": "/wow/weekly-checklist", "phase": "P0", "indexable": false },
     { "id": "characters", "path": "/wow/characters", "phase": "P0", "indexable": false },
     { "id": "gear", "path": "/wow/gear", "phase": "P0", "indexable": false },
-    { "id": "midnight-season-2", "path": "/wow/midnight/season-2", "phase": "P0", "indexable": false },
     { "id": "talents", "path": "/talents", "phase": "P0", "indexable": false },
     { "id": "versions", "path": "/wow/versions", "phase": "P3", "indexable": true },
     { "id": "expansions", "path": "/wow/expansions", "phase": "P2", "indexable": true },
     { "id": "dungeons", "path": "/wow/dungeons", "phase": "P1", "indexable": false },
     { "id": "mythic-plus", "path": "/wow/mythic-plus", "phase": "P1", "indexable": false },
     { "id": "delves", "path": "/wow/delves", "phase": "P1", "indexable": false },
-    { "id": "prey", "path": "/wow/prey", "phase": "P1", "indexable": false },
     { "id": "classes", "path": "/wow/classes", "phase": "P1", "indexable": false },
     { "id": "guides", "path": "/wow/guides", "phase": "P4", "indexable": true },
     { "id": "builds", "path": "/wow/builds", "phase": "P4", "indexable": true },
@@ -82,13 +79,6 @@
       "phase": "P1",
       "indexable": false,
       "parameters": { "dungeon": ["altar-of-fangs", "murder-row", "den-of-nalorakk", "the-blinding-vale", "voidscar-arena", "kings-rest", "ruby-life-pools", "temple-of-sethraliss"] }
-    },
-    {
-      "id": "midnight-season-2-lairs-and-world",
-      "template": "/wow/lairs/{boss}",
-      "phase": "P0",
-      "indexable": false,
-      "parameters": { "boss": ["nymrissa-wavecaller", "luashal", "cragpine", "thormbelan", "predaxas"] }
     },
     {
       "id": "talent-specs",

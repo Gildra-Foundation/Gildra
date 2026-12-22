@@ -101,9 +101,9 @@
 .classRoster img { flex: none; width: 48px; height: 48px; border-radius: var(--atlas-radius); outline: 1px solid var(--atlas-glass-edge); outline-offset: 2px; box-shadow: var(--atlas-glass-depth); }
 
 /* Tools: glass rows with a jewelled medallion. */
-.toolRows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
-.toolRows:not(:has(li:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.toolRows li { border: 1px solid var(--atlas-glass-edge); border-radius: var(--atlas-radius); background: var(--atlas-glass-sheen), linear-gradient(120deg, var(--atlas-accent-wash), transparent 60%), var(--atlas-glass-raised); box-shadow: var(--atlas-glass-inset), var(--atlas-glass-depth); }
+/* The rows share the line whatever their number: no holes at the end. */
+.toolRows { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
+.toolRows li { flex: 1 1 220px; min-width: 0; border: 1px solid var(--atlas-glass-edge); border-radius: var(--atlas-radius); background: var(--atlas-glass-sheen), linear-gradient(120deg, var(--atlas-accent-wash), transparent 60%), var(--atlas-glass-raised); box-shadow: var(--atlas-glass-inset), var(--atlas-glass-depth); }
 .toolRows a { display: flex; align-items: center; gap: var(--atlas-space-3); height: 100%; min-height: 76px; padding: var(--atlas-space-3); color: var(--atlas-text-strong); text-decoration: none; }
 .toolRows a > span:last-child { display: grid; gap: var(--atlas-space-1); min-width: 0; }
 .toolRows strong { font-size: var(--atlas-text-body); font-weight: 600; line-height: var(--atlas-leading-snug); }
@@ -262,8 +262,7 @@
   .classRoster a { justify-content: center; min-height: 48px; padding: var(--atlas-space-1); }
   .classRoster img { width: 32px; height: 32px; }
   .classRoster span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .toolRows, .toolRows:not(:has(li:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .toolRows li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .toolRows li { flex-basis: 40%; }
   .toolRows a { gap: var(--atlas-space-2); padding: var(--atlas-space-2); }
   .toolRows [data-medallion] { width: 30px; height: 30px; }
   .toolRows [data-medallion] svg { width: 16px; height: 16px; }

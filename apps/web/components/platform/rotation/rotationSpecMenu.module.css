@@ -80,6 +80,7 @@
 }
 
 @media (max-width: 720px) {
+  .menu > summary svg { margin-inline-start: auto; }
   .panel {
     position: fixed;
     top: calc(var(--atlas-sticky-top) + 8px);
