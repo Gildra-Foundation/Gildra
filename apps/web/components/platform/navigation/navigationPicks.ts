@@ -10,10 +10,10 @@ import { instanceArt } from "@/components/wow/forever/instanceArt";
 import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
 import { instanceName } from "@/components/wow/forever/instanceLocalization";
 
-/** Signs the bar draws for picks without a picture of their own (tier lists, library collections). */
+/** Signs the bar draws for picks without a picture of their own (library collections). */
 export type NavigationPickGlyph =
-  | "raid" | "arena" | "duel" | "shuffle" | "blitz"
-  | "items" | "weapons" | "armor" | "gems" | "spells" | "mounts" | "pets" | "toys";
+  | "items" | "weapons" | "armor" | "gems" | "spells" | "mounts" | "pets" | "toys"
+  | "quests" | "npcs" | "achievements" | "zones" | "recipes" | "sets" | "instances" | "bosses";
 
 /** One quick link of a realm menu: a dungeon or raid painting, a class or profession icon, or a sign. */
 export type NavigationPick = {
@@ -22,11 +22,13 @@ export type NavigationPick = {
   image?: string;
   /** The picture is served as is (a game icon from the icon host). */
   remote?: boolean;
+  /** The part of the picture a door shows (CSS object-position). */
+  focus?: string;
   glyph?: NavigationPickGlyph;
   tint?: string;
 };
 export type NavigationPickGroup = {
-  /** art: paintings; class: class crests; icon: game icons; glyph: drawn signs. */
+  /** art: paintings (six at most stand as doors, more as rows); class: class crests; icon: game icons; glyph: drawn signs. */
   kind: "art" | "class" | "icon" | "glyph";
   title: { en: string; ru: string };
   picks: NavigationPick[];
@@ -84,14 +86,14 @@ export function navigationPicks(): NavigationPicks {
     }),
   };
   const tierLists: NavigationPickGroup = {
-    kind: "glyph",
+    kind: "art",
     title: { en: "Modes", ru: "Режимы" },
     picks: [
-      { href: "/tier-lists/raid", glyph: "raid", label: { en: "Raids", ru: "Рейды" } },
-      { href: "/tier-lists/arena", glyph: "arena", label: { en: "Arena 3v3", ru: "Арена 3v3" } },
-      { href: "/tier-lists/arena/2v2", glyph: "duel", label: { en: "Arena 2v2", ru: "Арена 2v2" } },
-      { href: "/tier-lists/arena/solo-shuffle", glyph: "shuffle", label: { en: "Solo Shuffle", ru: "Solo Shuffle" } },
-      { href: "/tier-lists/arena/blitz", glyph: "blitz", label: { en: "Blitz", ru: "Blitz" } },
+      { href: "/tier-lists/raid", image: "/assets/wow/loading/raid-wow-optimized.webp", focus: "62% 50%", label: { en: "Raids", ru: "Рейды" } },
+      { href: "/tier-lists/arena", image: "/assets/wow/loading/pvp.webp", focus: "18% 50%", label: { en: "Arena 3v3", ru: "Арена 3v3" } },
+      { href: "/tier-lists/arena/2v2", image: "/assets/wow/loading/pvp.webp", focus: "96% 50%", label: { en: "Arena 2v2", ru: "Арена 2v2" } },
+      { href: "/tier-lists/arena/solo-shuffle", image: "/assets/wow/mythic/panoramas/voidscar-arena-640.webp", label: { en: "Solo Shuffle", ru: "Solo Shuffle" } },
+      { href: "/tier-lists/arena/blitz", image: "/assets/wow/loading/lost-battlefield-20261106.webp", focus: "72% 50%", label: { en: "Blitz", ru: "Blitz" } },
     ],
   };
   // The library's own names for its largest collections (/library lists them all).
@@ -107,6 +109,14 @@ export function navigationPicks(): NavigationPicks {
       { href: "/library/mounts", glyph: "mounts", label: { en: "Mounts", ru: "Маунты" } },
       { href: "/library/battle-pets", glyph: "pets", label: { en: "Battle pets", ru: "Боевые питомцы" } },
       { href: "/library/toys", glyph: "toys", label: { en: "Toys", ru: "Игрушки" } },
+      { href: "/library/quests", glyph: "quests", label: { en: "Quests", ru: "Задания" } },
+      { href: "/library/npcs", glyph: "npcs", label: { en: "NPCs", ru: "NPC" } },
+      { href: "/library/achievements", glyph: "achievements", label: { en: "Achievements", ru: "Достижения" } },
+      { href: "/library/areas", glyph: "zones", label: { en: "Zones", ru: "Зоны" } },
+      { href: "/library/recipes", glyph: "recipes", label: { en: "Recipes", ru: "Рецепты" } },
+      { href: "/library/transmog-sets", glyph: "sets", label: { en: "Transmog sets", ru: "Комплекты" } },
+      { href: "/library/instances", glyph: "instances", label: { en: "Dungeons and raids", ru: "Подземелья и рейды" } },
+      { href: "/library/encounters", glyph: "bosses", label: { en: "Bosses", ru: "Боссы" } },
     ],
   };
   // The nine classes of the Forever version, in the order of its roster.
