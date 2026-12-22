@@ -1,14 +1,4 @@
 {
-  "apps/web/components/arcana/ForeverEquipment.tsx": {
-    "no-restricted-syntax": {
-      "count": 5
-    }
-  },
-  "apps/web/components/arcana/ForeverTalents.tsx": {
-    "no-restricted-syntax": {
-      "count": 5
-    }
-  },
   "apps/web/components/articles/Body.tsx": {
     "no-restricted-syntax": {
       "count": 7
@@ -52,21 +42,6 @@
   "apps/web/components/articles/Visual.tsx": {
     "no-restricted-syntax": {
       "count": 13
-    }
-  },
-  "apps/web/components/wow/forever/EntranceLink.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/web/components/wow/forever/talents/ForeverCalculator.tsx": {
-    "no-restricted-syntax": {
-      "count": 7
-    }
-  },
-  "apps/web/components/wow/forever/tierLists/TierListsPage.tsx": {
-    "no-restricted-imports": {
-      "count": 1
     }
   },
   "apps/web/components/wow/home/WowHome.tsx": {

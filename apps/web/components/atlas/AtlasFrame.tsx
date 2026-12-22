@@ -31,9 +31,9 @@ const footerParts = (locale: "en" | "ru") => ({
   language: <FooterLanguage locale={locale} />,
 });
 
-/** The frame's legal line on its own, for a page that cannot sit in the frame (the full-bleed story reader). */
-export function AtlasLegalFooter({ lang }: { lang: "en" | "ru" }) {
-  return <AtlasFrameFooter locale={lang} {...footerParts(lang)} />;
+/** The site footer on its own, for a page with a frame of its own (the full-bleed story reader, the classic hubs); an object replaces some of its parts. */
+export function AtlasLegalFooter({ lang, ...parts }: { lang: "en" | "ru" } & Exclude<AtlasFrameProps["footer"], boolean | undefined>) {
+  return <AtlasFrameFooter locale={lang} {...footerParts(lang)} {...parts} />;
 }
 
 /**

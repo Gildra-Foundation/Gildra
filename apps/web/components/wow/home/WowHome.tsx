@@ -1,104 +1,117 @@
-import type { ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasSection, AtlasSplit, formatAtlasDate } from "@/components/atlas";
-import { classColors } from "@/lib/atlas/dataPalette";
-import { liveSeason } from "@/lib/data/season";
-import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { midnightSpecializations } from "@/lib/data/wow/specializations";
-import type { Lang } from "@/lib/i18n";
-import { JsonLd } from "@/lib/seo/jsonld";
-import { mapPagePath } from "@/lib/wow/worldMap/bundle";
-import { worldMapBundle } from "@/lib/wow/worldMap/data.server";
-import { HomeDungeons } from "./HomeDungeons";
-import { homeTools, homeVersions } from "./homeFeatures";
-import { homeIcons } from "./homeIcons";
-import { HomeSearch } from "./HomeSearch";
-import { homeStructuredData } from "./homeStructuredData";
+import { HomeArtwork } from "./HomeArtwork";
+import Link from "next/link";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { AtlasLinkButton } from "@/components/atlas";
+import { AtlasHero } from "@/components/classic/atlas/AtlasHero";
+import { AtlasSection } from "@/components/classic/atlas/AtlasSection";
+import { ClassicFrame } from "@/components/classic/atlas/ClassicFrame";
+import { HomePlaque } from "./HomeMaterials";
 import { HomeWeeklyMeta } from "./HomeWeeklyMeta";
+import { homeStructuredData } from "./homeStructuredData";
+import { HomePreview } from "./HomePreview";
+import { liveSeason } from "@/lib/data/season";
+import { dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
+import { dungeonBackdropSmall } from "@/lib/wow/dungeonArtDirection";
+import type { Lang } from "@/lib/i18n";
+import type { CSSProperties } from "react";
+import { classColors } from "@/lib/atlas/dataPalette";
+import { WOW_UI_TEXTURES } from "@/lib/games/wow/assets";
 import { wowHomeCopy } from "./wowHomeCopy";
 import styles from "./wowHome.module.css";
+import { JsonLd } from "@/lib/seo/jsonld";
+import { worldMapBundle } from "@/lib/wow/worldMap/data.server";
+import { mapPagePath } from "@/lib/wow/worldMap/bundle";
+import { HomeDungeons } from "./HomeDungeons";
+import { HomeMotion } from "./HomeMotion";
 
-type Words = { en: string; ru: string };
-type HomeRaid = { slug: string; names: Words; bosses: { slug: string; names: Words; anchor?: string }[] };
-type HomeRelease = Words & { date: string; href?: string };
+import { homeGroups, homeVersions, type HomeFeature } from "./homeFeatures";
+import { pageGlyphs } from "@/components/platform/navigation/SiteGlyphs";
+const icons = pageGlyphs;
+/** One painting per call to action; the world banner is the Azeroth map of the site in the page language. */
+const bannerArt = {
+  mythic: dungeonBackdropSmall("murder-row"),
+  hero: "/assets/wow/loading/classes-heroes-20261106.webp",
+  raids: "/assets/wow/home/light/venomous-abyss-768.webp",
+  economy: "/assets/wow/auction/hall-orgrimmar-20261106-768.webp",
+  world: "",
+} as const;
 
-/** The site's front page: what it is, one search field, every tool, then the season — week's specs, dungeons, raid, classes. */
-export function WowHome({ lang, raids, news = [] }: { lang: Lang; raids: HomeRaid[]; news?: HomeRelease[] }) {
+type HomeRaid = {
+  slug: string;
+  names: { en: string; ru: string };
+  location?: { en: string; ru: string };
+  artwork: string;
+  bosses: { slug: string; names: { en: string; ru: string }; anchor?: string }[];
+};
+
+export function WowHome({ lang, raids }: { lang: Lang; raids: HomeRaid[] }) {
   const locale = lang === "ru" ? "ru" : "en";
   const t = wowHomeCopy[locale];
   const href = (path: string) => `${locale === "ru" ? "/ru" : ""}${path}`;
   const season = liveSeason();
   // The manifest is the authority for season membership; never substitute archive raids.
-  const currentRaids = season?.raids.flatMap(entry => raids.find(raid => raid.slug === entry.slug) ?? []) ?? [];
+  const currentRaids = season?.raids.flatMap(entry => { const raid = raids.find(raid => raid.slug === entry.slug); return raid ? [raid] : []; }) ?? [];
   const seasonalDungeons = season?.slug === "midnight-season-2" ? dungeonSlugs : [];
-  const maps = worldMapBundle(locale).maps;
-  const azeroth = maps.find(map => map.slug === "azeroth" && map.type === "world");
-  const continents = azeroth ? maps.filter(map => map.parent === azeroth.id && map.type === "continent" && map.page) : [];
-  const classes = [...new Map(midnightSpecializations.map(spec => [spec.classSlug, spec])).values()].sort((a, b) => a.classId - b.classId);
-  const className = (spec: (typeof classes)[number]) => locale === "ru" ? spec.classNameRu : spec.className;
-  const raidHref = (raid: HomeRaid, boss?: HomeRaid["bosses"][number]) => href(`/wow/raids/${raid.slug}${boss ? boss.anchor ? `#${boss.anchor}` : `#boss=${boss.slug}` : ""}`);
-  const tools = homeTools(locale);
-  const pages = [
-    ...tools.map(tool => ({ slug: tool.href, name: tool.label[locale], href: href(tool.href) })),
-    ...seasonalDungeons.map(slug => ({ slug, name: locale === "ru" ? dungeonRoutes[slug].nameRu : dungeonRoutes[slug].name, href: href(`/wow/mythic-plus/${season!.slug}/${slug}`) })),
-    ...currentRaids.flatMap(raid => [{ slug: raid.slug, name: raid.names[locale], href: raidHref(raid) }, ...raid.bosses.map(boss => ({ slug: boss.slug, name: boss.names[locale], href: raidHref(raid, boss) }))]),
-    ...classes.map(spec => ({ slug: spec.classSlug, name: className(spec), href: href(`/wow/classes/${spec.classSlug}`), iconUrl: spec.classIconUrl })),
-  ];
+  const azeroth = worldMapBundle(locale).maps.find(map => map.slug === "azeroth" && map.type === "world");
+  const continents = azeroth ? worldMapBundle(locale).maps.filter(map => map.parent === azeroth.id && map.type === "continent" && map.page) : [];
+  const classes = [...new Map(midnightSpecializations.map(spec => [spec.classSlug, spec])).values()].sort((a,b) => a.classId-b.classId);
+  const more = (group: (typeof homeGroups)[number]) => <Link href={href(group.lead.href)} prefetch={false} className={styles.more}>{group.lead.label[locale]}<ArrowRight aria-hidden="true" /></Link>;
+  const tools = (group: (typeof homeGroups)[number]) => <nav aria-label={group.title[locale]}><ul className={styles.toolRows} data-home-cascade="">{group.tools.filter(link => !link.langs || link.langs.includes(locale)).map(link => <FeatureRow key={link.href} feature={link} locale={locale} />)}</ul></nav>;
 
-  return <AtlasFrame lang={locale} art="/assets/wow/home/hero/azeroth-wide-1672.webp" artPosition="70% 40%" className={styles.page} dataAttributes={{ "data-wow-atlas": true }}>
+  return <ClassicFrame lang={locale} scene="wow" painting={<HomeArtwork />} className={styles.page} dataAttributes={{ "data-wow-atlas": true }}>
     <JsonLd data={homeStructuredData(locale)} />
-    <AtlasHero className={styles.hero} title={t.title} lede={t.lede} actions={<HomeSearch locale={locale} pages={pages} />} />
+    <HomeMotion />
+    <AtlasHero className={styles.hero}
+      title={<span className={styles.heroPromise}>{t.title}</span>} lede={t.lede}
+      actions={process.env.NEXT_PUBLIC_ARTICLES === "1" ? <AtlasLinkButton href={href("/articles")}>{locale === "ru" ? "Статьи" : "Articles"}</AtlasLinkButton> : undefined}
+      aside={<HomeWeeklyMeta locale={locale} />}
+    />
+    <div className={styles.flourish} aria-hidden="true"><Image src={WOW_UI_TEXTURES.flourish} alt="" width={209} height={18} unoptimized /></div>
+    <nav className={styles.banners} aria-label={t.productLabel}><ul>{homeGroups.map(group => <li key={group.id} data-group={group.id}><a href={`#${group.id}`}>
+      <Image src={group.id === "world" ? `/assets/wow/home/banners/world-${locale}.webp` : bannerArt[group.id]} alt="" width={480} height={320} sizes="(max-width: 700px) 54vw, (max-width: 1000px) 240px, 250px" quality={50} />
+      <strong>{group.call[locale]}</strong>
+      <span>{group.short[locale]}<ArrowDown aria-hidden="true" /></span>
+    </a></li>)}</ul></nav>
 
-    <AtlasSplit weights={[2.35, 1]} className={styles.split}>
-      <AtlasSection id="tools" title={t.toolsTitle}>
-        <AtlasFillGrid as="ul" min={150} max={3} gap="sm" className={styles.tools}>
-          {[...tools.map(tool => ({ path: tool.href, name: tool.label[locale], note: tool.note[locale] })), { path: "/wow/characters", name: t.characters, note: t.charactersNote }]
-            .map(tool => <Tool key={tool.path} href={href(tool.path)} icon={toolIcon(tool.path)} name={tool.name} note={tool.note} />)}
-        </AtlasFillGrid>
-      </AtlasSection>
-      <HomeWeeklyMeta locale={locale} />
-    </AtlasSplit>
-
-    {season && seasonalDungeons.length ? <AtlasSection id="mythic" title={t.dungeonsTitle}>
-      <HomeDungeons locale={locale} season={season.slug} slugs={seasonalDungeons} alt={t.dungeonAlt} />
-    </AtlasSection> : null}
-
-    <AtlasSplit className={styles.split}>
-      {currentRaids.map(raid => <AtlasSection key={raid.slug} id="raids" title={<>{t.raid}: <Link href={raidHref(raid)} prefetch={false}>{raid.names[locale]}</Link></>}>
-        <ol className={styles.rows}>{raid.bosses.map((boss, index) => <li key={boss.slug}><Link href={raidHref(raid, boss)} prefetch={false}><span className={styles.order}>{index + 1}</span>{boss.names[locale]}</Link></li>)}</ol>
-      </AtlasSection>)}
-      <AtlasSection id="hero" title={t.classesTitle}>
-        <AtlasFillGrid as="ul" min={148} gap="sm" className={styles.classes}>{classes.map(spec => <Link key={spec.classSlug} className={styles.class} href={href(`/wow/classes/${spec.classSlug}`)} prefetch={false}>
-          <Image src={spec.classIconUrl} alt="" width={28} height={28} quality={50} loading="lazy" decoding="async" />
-          <span style={{ color: classColors[spec.classSlug as keyof typeof classColors] }}>{className(spec)}</span>
-        </Link>)}</AtlasFillGrid>
-      </AtlasSection>
-    </AtlasSplit>
-
-    <AtlasSplit className={styles.split}>
-      {news.length ? <AtlasSection id="news" title={<Link href={href("/wow/whats-new")} prefetch={false}>{t.newsTitle}</Link>}>
-        <ul className={styles.news}>{news.map(entry => <li key={entry.en}>
-          <time dateTime={entry.date}>{formatAtlasDate(entry.date, locale)}</time>
-          <p>{entry.href ? <Link href={href(entry.href)} prefetch={false}>{entry[locale]}</Link> : entry[locale]}</p>
-        </li>)}</ul>
-      </AtlasSection> : null}
-      <div className={styles.world}>
-        <AtlasSection id="world" title={t.continentsTitle}>
-          <ul className={styles.chips}>{continents.map(map => <li key={map.id}><Link href={href(mapPagePath(map))} prefetch={false}>{map.name}</Link></li>)}</ul>
-        </AtlasSection>
-        <AtlasSection id="versions" title={t.versionsTitle}>
-          <ul className={styles.rows}>{homeVersions.filter(portal => portal.id !== "retail").map(portal => <li key={portal.id}><Link href={href(portal.href)} prefetch={false}>
-            <Image src={portal.emblem} alt="" width={28} height={28} unoptimized loading="lazy" />{portal.label[locale]}
-          </Link></li>)}</ul>
-        </AtlasSection>
+    {homeGroups.map(group => <AtlasSection key={group.id} id={group.id} className={styles.chapter} title={<><Image src={WOW_UI_TEXTURES.marks[group.id]} alt="" width={32} height={32} unoptimized className={styles.mark} />{group.title[locale]}</>} aside={group.id === "mythic" || group.id === "hero" || group.id === "raids" ? more(group) : undefined}>
+      <div className={styles.group} data-group={group.id}>
+        {group.id === "mythic" && season && <HomeDungeons locale={locale} season={season.slug} slugs={seasonalDungeons} label={t.moreDungeons} alt={t.dungeonAlt} />}
+        {group.id === "hero" && <nav aria-label={group.lead.label[locale]}><ul className={styles.classRoster} data-home-cascade="">{classes.map(spec => <li key={spec.classSlug} style={{ "--class-color": classColors[spec.classSlug as keyof typeof classColors] } as CSSProperties}><Link href={href(`/wow/classes/${spec.classSlug}`)} prefetch={false}><Image src={spec.classIconUrl} alt="" width={56} height={56} quality={50} loading="lazy" decoding="async" /><span>{locale === "ru" ? spec.classNameRu : spec.className}</span></Link></li>)}</ul></nav>}
+        {group.id === "raids" && currentRaids.map(current => <HomePlaque key={current.slug} kit="arcana" as="article" className={styles.flagship} data-home-reveal="">
+          <div className={styles.productPreview}><HomePreview kind="venomous-abyss" alt={t.raidAlt} /></div>
+          <div className={styles.flagshipBody}>
+            <h3><Link href={href(`/wow/raids/${current.slug}`)} prefetch={false}>{current.names[locale]}<ArrowRight aria-hidden="true" /></Link></h3>
+            <ul className={styles.bossGrid}>{current.bosses.map(boss => <li key={boss.slug}><Link href={href(`/wow/raids/${current.slug}${boss.anchor ? `#${boss.anchor}` : `#boss=${boss.slug}`}`)} prefetch={false}>{boss.names[locale]}<ArrowRight aria-hidden="true" /></Link></li>)}</ul>
+          </div>
+        </HomePlaque>)}
+        {group.id === "economy" && <div className={styles.pair} data-home-cascade="">
+          <HomePlaque kit="arcana" as="article" className={styles.flagship}>
+            <div className={styles.productPreview}><Image src="/assets/wow/auction/hall-orgrimmar-20261106-768.webp" alt={t.auctionAlt} width={768} height={512} sizes="(max-width: 700px) calc(50vw - 40px), 560px" quality={50} loading="lazy" className={styles.previewImage} /></div>
+            <div className={styles.flagshipBody}><h3><Link href={href(group.lead.href)} prefetch={false}>{group.lead.label[locale]}<ArrowRight aria-hidden="true" /></Link></h3><p>{t.auctionIntro}</p></div>
+          </HomePlaque>
+          <HomePlaque kit="arcana" as="article" className={styles.flagship}>
+            <div className={styles.productPreview}><HomePreview kind="professions" alt={t.professionsAlt} /></div>
+            <div className={styles.flagshipBody}><h3><Link href={href(group.tools[0].href)} prefetch={false}>{group.tools[0].label[locale]}<ArrowRight aria-hidden="true" /></Link></h3><p>{group.tools[0].note[locale]}</p></div>
+          </HomePlaque>
+        </div>}
+        {group.id === "world" && <HomePlaque kit="arcana" as="article" className={styles.flagship} data-home-reveal="">
+          <div className={`${styles.productPreview} ${styles.mapPreview}`}><Image src={`/assets/wow/home/banners/world-${locale}.webp`} alt={t.mapAlt} width={720} height={480} sizes="(max-width: 700px) 54vw, 640px" quality={50} loading="lazy" className={styles.previewImage} /></div>
+          <div className={styles.flagshipBody}>
+            <h3><Link href={href(group.lead.href)} prefetch={false}>{group.lead.label[locale]}<ArrowRight aria-hidden="true" /></Link></h3>
+            <p>{t.mapIntro}</p>
+            <nav aria-label={t.continentsLabel}><ul className={styles.continents}>{continents.map(map => <li key={map.id}><Link href={href(mapPagePath(map))} prefetch={false}>{map.name}</Link></li>)}</ul></nav>
+          </div>
+        </HomePlaque>}
+        {group.id !== "economy" && tools(group)}
+        {group.id === "world" && <nav className={styles.versions} aria-label={t.worldsLabel} data-home-cascade="">{homeVersions.map(portal => <Link key={portal.id} href={portal.href.startsWith("#") ? portal.href : href(portal.href)} prefetch={false}><span data-medallion="" aria-hidden="true"><Image src={`/assets/wow/versions/${portal.id}.png`} alt="" width={44} height={44} unoptimized loading="lazy" /></span><span>{portal.label[locale]}<small>{portal.id === "retail" ? t.midnightContent : portal.id === "forever" ? t.foreverContent : t.mistsContent}</small></span></Link>)}</nav>}
       </div>
-    </AtlasSplit>
-  </AtlasFrame>;
+    </AtlasSection>)}
+  </ClassicFrame>;
 }
 
-const toolIcon = (path: string) => { const Icon = homeIcons[path]; return Icon ? <Icon size={22} /> : null; };
-
-function Tool({ href, icon, name, note }: { href: string; icon: ReactNode; name: string; note: string }) {
-  return <Link href={href} prefetch={false} className={styles.tool}>{icon}<span><strong>{name}</strong><small>{note}</small></span></Link>;
+function FeatureRow({ feature, locale }: { feature: HomeFeature; locale: "en" | "ru" }) {
+  const Icon = icons[feature.icon];
+  return <li><Link href={`${locale === "ru" ? "/ru" : ""}${feature.href}`} prefetch={false}><span data-medallion="" aria-hidden="true"><Icon /></span><span><strong>{feature.label[locale]}</strong><span>{feature.note[locale]}</span></span></Link></li>;
 }
