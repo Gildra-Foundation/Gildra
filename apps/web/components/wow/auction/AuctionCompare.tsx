@@ -94,7 +94,7 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
 
   if (result.error) return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(result.error, lang)}</p><AtlasButton size="sm" onClick={result.retry}>{c.retry}</AtlasButton></div>;
   return <div className={styles.compare}>
-    {/* Narrow screens stack the rows, so sorting and the units move above the table. */}
+    {/* Narrow screens stack the rows without column heads, so sorting moves here. */}
     <div className={styles.compareToolbar}>
       <label className={styles.compareSort}>
         <span className={styles.fieldLabel}>{c.sortBy}</span>
@@ -103,17 +103,16 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
           {sortOptions.map(([key, order, text]) => <option key={`${key}:${order}`} value={`${key}:${order}`}>{text}</option>)}
         </AtlasSelect>
       </label>
-      <AuctionQuantity id="auction-compare-qty-narrow" value={quantity} onChange={onQuantity} lang={lang} showLabel />
+      <AuctionQuantity id="auction-compare-qty" value={quantity} onChange={onQuantity} lang={lang} />
     </div>
     <div className={styles.compareScroll} role="region" aria-label={c.compareTitle} tabIndex={0} aria-busy={!loaded}>
       <table className={styles.compareTable}>
         <thead><tr>
           {head("name", c.item, false)}{head("min", c.minPrice)}{head("median", c.median)}{head("quantity", c.available)}
-          <th scope="col" data-numeric className={styles.costHead} aria-sort={sort === "cost" ? (dir === "asc" ? "ascending" : "descending") : undefined}>
+          <th scope="col" data-numeric aria-sort={sort === "cost" ? (dir === "asc" ? "ascending" : "descending") : undefined}>
             <button type="button" className={styles.sortButton} data-active={sort === "cost" || undefined} onClick={() => onSort("cost")}>
               <span>{costLabel}</span>{sort === "cost" ? dir === "asc" ? <ArrowUp size={13} aria-hidden="true" /> : <ArrowDown size={13} aria-hidden="true" /> : null}
             </button>
-            <AuctionQuantity id="auction-compare-qty" value={quantity} onChange={onQuantity} lang={lang} />
           </th>
           <th scope="col" data-numeric><span className={styles.headText}>{c.difference}</span></th>
           <th scope="col" className={styles.removeCell}><span className={styles.srOnly}>{c.removeColumn}</span></th>
