@@ -7,7 +7,7 @@ import styles from "./searchPage.module.css";
 export function SearchPageSkeleton({ lang }: { lang: Lang }) {
   const t = searchCopy[lang];
   return (
-    <AtlasFrame lang={lang} scene="archive" footer={false} dataAttributes={{ "data-book-route-loading": true }}>
+    <AtlasFrame lang={lang} scene="archive" dataAttributes={{ "data-book-route-loading": true }}>
       <AtlasHero placeholder title={t.title} actions={<div className={styles.skeletonSearch} aria-hidden="true" />} />
       <AtlasSkeleton variant="rows" count={5} label={t.counting} className={styles.skeleton} />
     </AtlasFrame>
