@@ -18,6 +18,7 @@ import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import type { Lang } from "@/lib/i18n-paths";
 import { roleAdvice } from "./map/roleAdviceCopy";
 import { MapViewport } from "../shared/dungeons/foreverMap/MapViewport";
+import { foreverFrame } from "../shared/frames/paintedFrames";
 import { pinMetrics, positionPins } from "../shared/dungeons/foreverMap/positionPins";
 import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
@@ -111,7 +112,7 @@ export function InstanceMaps({ unplaced, otherBosses, flags, slug, maps, stops, 
   }
   const floorName = (map: InstanceMap, i: number) => (slug !== "blackrock-spire" && map.label?.[lang]) || `${t.floor} ${i + 1}`;
   function content(map: InstanceMap, i: number) {
-    return <MapViewport showOriginal={false} key={map.src} src={map.src} width={map.width} height={map.height}
+    return <MapViewport showOriginal={false} frame={foreverFrame(slug, 22)} key={map.src} src={map.src} width={map.width} height={map.height}
       label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={active?.floor === i + 1 ? active : undefined}
       tools={<>
         {maps.length > 1 && <label className={styles.floor}><Layers size={16} aria-hidden="true" />

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Layers, LockKeyhole } from "lucide-react";
 import { EntranceIcon, RouteIcon } from "@gildra/atlas-ui/icons/game";
 import type { Lang } from "@/lib/i18n-paths";
 import { MapViewport } from "../../shared/dungeons/foreverMap/MapViewport";
+import { foreverFrame } from "../../shared/frames/paintedFrames";
 import { mapCopy } from "../../shared/dungeons/foreverMap/mapCopy";
 import { pinMetrics, positionPins } from "../../shared/dungeons/foreverMap/positionPins";
 import map from "../../shared/dungeons/foreverMap/map.module.css";
@@ -46,7 +47,7 @@ export function RaidRoute({ slug, lang }: { slug: RaidId; lang: Lang }) {
     ...doors[slug].flatMap(([at, x, y], i) => at === floor ? [{ x, y, label: doors[slug].length > 1 ? c.starts[i] : c.start, sign: <EntranceIcon size={16} /> }] : []),
   ];
   return <div className={`${map.workspace} ${s.route}`}>
-    <MapViewport key={page.art} src={base + page.art} width={1024} height={683} label={page[lang]} lang={lang} showOriginal={false}
+    <MapViewport key={page.art} frame={foreverFrame(slug, 22)} src={base + page.art} width={1024} height={683} label={page[lang]} lang={lang} showOriginal={false}
       activePoint={stop ? { x: stop[2], y: stop[3] } : gate}
       tools={<>
         {floors[slug].length > 1 && <label className={map.floor}><Layers size={16} aria-hidden="true" />

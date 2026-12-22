@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import clsx from 'clsx';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AtlasBadge } from '@gildra/atlas-ui/AtlasBadge';
@@ -13,6 +14,8 @@ import { ForeverFrame } from '../ForeverFrame';
 import { ForeverEmpty, ForeverHero, ForeverTabs, foreverPanelStyles } from '../shared';
 import { PersonalRanking } from './PersonalRanking';
 import { copy, names } from './tierListsCopy';
+import { plateStyle } from '../../shared/frames/paintedFrames';
+import plate from '../../shared/frames/plate.module.css';
 import styles from './tierLists.module.css';
 
 const TIERS = ['S', 'A', 'B', 'C'] as const;
@@ -28,10 +31,10 @@ export function TierListsPage({ lang, mode, classSlug }: { lang: Lang; mode?: st
     <ForeverHero lang={lang} trail={[{ label: c.crumb }]} title={c.title} lede={c.lede} />
     {/* A tab keeps the chosen class only where the other board ranks it. */}
     <ForeverTabs label={c.mode} tabs={data.boards.map(b => ({ href: `${base}?mode=${b.id}${selected && b.entries.some(e => e.classSlug === selected) ? `&class=${selected}` : ''}#ranking`, label: b.title[lang], current: b.id === board.id }))} />
-    <AtlasSection id="ranking" title={board.title[lang]} aside={<AtlasBadge tone={board.isForecast ? 'caution' : 'neutral'}>{board.isForecast ? c.forecast : c.opinion}</AtlasBadge>}>
+    <AtlasSection id="ranking" title={board.title[lang]} aside={board.isForecast ? <AtlasBadge tone="caution">{c.forecast}</AtlasBadge> : undefined}>
       <p className={styles.context}>{board.context[lang]}{selected ? <> <Link className={foreverPanelStyles.link} href={`${base}?mode=${board.id}#ranking`} prefetch={false}>{c.all}</Link></> : null}</p>
-      {entries.length ? <div className={styles.board}>{TIERS.filter(tier => entries.some(e => e.tier === tier)).map(tier => <section key={tier} className={styles.tier} style={tierStyle(tier)} aria-labelledby={`tier-${tier}`}>
-        <h3 id={`tier-${tier}`}><span className="sr-only">{c.tierOf(tier)}: </span><b aria-hidden="true">{tier}</b>{c.tiers[tier]}</h3>
+      {entries.length ? <div className={clsx(plate.plate, styles.board)} style={plateStyle('tier-lists')}>{TIERS.filter(tier => entries.some(e => e.tier === tier)).map(tier => <section key={tier} className={styles.tier} style={tierStyle(tier)} aria-labelledby={`tier-${tier}`}>
+        <h3 id={`tier-${tier}`}><span className="sr-only">{c.tierOf(tier)}: </span><b aria-hidden="true">{tier}</b><span className="sr-only">{c.tiers[tier]}</span></h3>
         <ul>{entries.filter(e => e.tier === tier).map(e => <li key={e.classSlug} style={{ '--class-color': classColors[e.classSlug as keyof typeof classColors] } as CSSProperties}>
           <Image src={classIcon(names[e.classSlug].icon)!} alt="" width={40} height={40} unoptimized />
           <div>

@@ -30,15 +30,19 @@ function SourceRow({ source, data, lang }: { source: KnowledgeSource; data: Prof
   </tr>;
 }
 
-/** The trainer in one line; every knowledge source with its points beside the one-time treasures with their waypoints. */
+/** The trainer in one line: name, zone and the waypoint. */
+export function ProfessionTrainer({ data: { trainer }, lang }: { data: ProfessionData; lang: Lang }) {
+  return <p className={styles.trainer}><strong>{trainer.name[lang]}</strong><span>{trainer.zone[lang]}</span><Way place={trainer} name={trainer.name[lang]} lang={lang} /></p>;
+}
+
+/** Every knowledge source with its points beside the one-time treasures with their waypoints. */
 export function ProfessionKnowledge({ data, lang }: { data: ProfessionData; lang: Lang }) {
-  const c = professionsCopy[lang], { trainer } = data;
+  const c = professionsCopy[lang];
   const { weekly, oneTime, treasures } = data.knowledge;
   const ways = treasures.map((t) => wayCommand(t, data.items[t.item]?.name[lang] ?? "")).join("\n");
   const groups = [{ title: c.weekly, rows: weekly }, { title: c.oneTime, rows: oneTime }].filter((group) => group.rows.length);
-  return <div className={styles.knowledge}>
-    <p className={styles.trainer}><strong>{trainer.name[lang]}</strong><span>{trainer.zone[lang]}</span><Way place={trainer} name={trainer.name[lang]} lang={lang} /></p>
-    {groups.length || treasures.length ? <AtlasSplit>
+  if (!groups.length && !treasures.length) return null;
+  return <AtlasSplit>
       {groups.length ? <div className={styles.panel}>
         <table className={styles.table} data-lead="last">
           <thead><tr><th scope="col">{c.knowledge}</th><th scope="col">{c.source}</th><th scope="col" data-numeric>{c.points}</th></tr></thead>
@@ -68,6 +72,5 @@ export function ProfessionKnowledge({ data, lang }: { data: ProfessionData; lang
           <CopyCommand text={treasureMacro(treasures.map((t) => t.quest), { done: c.done, missing: c.missing })} copy={c.copy} copied={c.copied} failed={c.copyFailed}>{c.macro}</CopyCommand>
         </div>
       </div> : null}
-    </AtlasSplit> : null}
-  </div>;
+    </AtlasSplit>;
 }
