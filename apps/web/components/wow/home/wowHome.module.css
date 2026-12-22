@@ -76,5 +76,10 @@
   .dungeons span { align-self: start; }
   .news li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
-@media (max-width: 480px) { .search { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  /* The suggestions take the width of the whole form, not of the field beside the button. */
+  .search { position: relative; }
+  .search > div { position: static; }
+  .search :global(.ui-button__icon) { display: none; }
+}
 @media (forced-colors: active) { .tool, .class, .rows a, .chips a { border: 1px solid CanvasText; } }

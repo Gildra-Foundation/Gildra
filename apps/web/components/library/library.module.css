@@ -23,4 +23,10 @@
 .unavailable { margin-top: var(--atlas-space-5); }
 
 @media (max-width: 720px) { .editions a { min-height: 44px; } }
-@media (max-width: 480px) { .search { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  .editions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The suggestions take the width of the whole form, not of the field beside the button. */
+  .search { position: relative; }
+  .search > div { position: static; }
+  .search :global(.ui-button__icon) { display: none; }
+}
