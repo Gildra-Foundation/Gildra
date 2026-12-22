@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
-import { ProfessionItemLabel } from "./ProfessionParts";
+import { ProfessionItemLabel, tidy } from "./ProfessionParts";
 import { profitRows, professionIconUrl } from "@/lib/wow/professions/leveling";
 import type { ProfessionItem, ProfessionPrices, ProfessionRecipe } from "@/lib/wow/professions/types";
 import { professionsCopy } from "./professionsCopy";
@@ -28,7 +28,7 @@ export function ProfessionProfits({ lang, recipes, items, prices }: { lang: "en"
               <th scope="row">
                 <ProfessionItemLabel lang={lang} name={row.recipe.output!.qty > 1 ? `${row.recipe.name[lang]} ×${row.recipe.output!.qty}` : row.recipe.name[lang]} icon={professionIconUrl(product?.icon)} quality={product?.quality ?? null} rank={rank} />
               </th>
-              <td data-numeric data-label={c.cost}><AtlasMoney value={Math.round(row.cost)} locale={lang} /></td>
+              <td data-numeric data-label={c.cost}><AtlasMoney value={tidy(row.cost)} locale={lang} /></td>
               <td data-numeric data-label={c.sale}><AtlasMoney value={row.sale} locale={lang} /></td>
               <td data-numeric data-label={c.median}><AtlasMoney value={row.median} locale={lang} /></td>
               <td data-numeric className={styles.profit}>+<AtlasMoney value={row.margin < 100 ? Math.round(row.margin) : Math.round(row.margin / 100) * 100} locale={lang} /></td>

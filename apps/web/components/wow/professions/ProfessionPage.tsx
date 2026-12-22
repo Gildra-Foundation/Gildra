@@ -3,15 +3,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
-import { ProfessionItemLabel } from "./ProfessionParts";
 import { pairedAlternates, pageOpenGraph } from "@/lib/seo/metadata";
 import { trail, trailLabel } from "@/lib/routes/registry";
 import { loadProfession, loadProfessionPrices, loadProfessionRecords, professionList, professionRegion, PROFESSION_REGIONS, type ProfessionRegion } from "@/lib/wow/professions/data";
-import { buyCost, planRoute, professionIconUrl, shoppingList, specializationUnlocks } from "@/lib/wow/professions/leveling";
+import { professionIconUrl, specializationUnlocks } from "@/lib/wow/professions/leveling";
 import { runtimeFlags } from "@/lib/flags";
-import type { ProfessionData, ProfessionPrices } from "@/lib/wow/professions/types";
-import { ProfessionKnowledge } from "./ProfessionKnowledge";
+import type { ProfessionData } from "@/lib/wow/professions/types";
+import { ProfessionGathered } from "./ProfessionGathered";
+import { ProfessionKnowledge, ProfessionTrainer } from "./ProfessionKnowledge";
 import { ProfessionLeveling } from "./ProfessionLeveling";
 import { ProfessionProfits } from "./ProfessionProfits";
 import { ProfessionSpecializations } from "./ProfessionSpecializations";
@@ -36,16 +35,6 @@ export async function professionMetadata(lang: Lang, slug: string): Promise<Meta
 
 export const professionStaticParams = () => professionList.map((profession) => ({ slug: profession.slug }));
 
-/** Gold, rounded, for the hero counter. */
-const gold = (copper: number, lang: Lang) => `${Math.round(copper / 10000).toLocaleString(professionsCopy[lang].numberLocale)} ${professionsCopy[lang].goldShort}`;
-
-function levelingTotal(data: ProfessionData, prices: ProfessionPrices) {
-  if (!Object.keys(prices).length) return null;
-  const route = planRoute(data.recipes, data.items, prices);
-  if (route.reached < data.maxSkill || !route.steps.length) return null;
-  return shoppingList(route.steps, data.items, prices).reduce((sum, entry) => sum + (buyCost(entry, entry.qty, data.items, prices)?.total ?? 0), route.trainingCost);
-}
-
 const sum = (sources: ProfessionData["knowledge"]["weekly"]) => sources.reduce((total, s) => total + s.points * s.items.length, 0);
 
 function RegionSwitch({ lang, slug, region, anchor }: { lang: Lang; slug: string; region: ProfessionRegion; anchor: string }) {
@@ -64,12 +53,9 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
   const region = professionRegion(regionCode);
   const crafts = data.kind !== "gathering" && data.recipes.length > 3;
   const [{ prices }, records] = await Promise.all([loadProfessionPrices(data, region), crafts ? loadProfessionRecords(data, lang) : Promise.resolve({})]);
-  const crafting = crafts;
-  const total = crafting ? levelingTotal(data, prices) : null;
   const weekly = sum(data.knowledge.weekly.filter((s) => s.kind !== "gathering" && s.kind !== "disenchanting"));
   const oneTime = sum(data.knowledge.oneTime) + data.knowledge.treasures.reduce((t, x) => t + x.points, 0);
   const stats = [
-    ...(total !== null ? [{ value: gold(total, lang), label: c.statLeveling }] : []),
     ...(weekly ? [{ value: String(weekly), label: c.statWeekly }] : []),
     ...(oneTime ? [{ value: String(oneTime), label: c.statOneTime }] : []),
   ];
@@ -78,43 +64,24 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
   const others = professionList.filter((p) => p.slug !== slug);
 
   return <AtlasFrame lang={lang} scene="articles" dataAttributes={{ "data-profession": data.slug }}>
-    <AtlasHero align="start" title={data.name[lang]} lede={c.lede[data.kind]}
-      emblem={<span className={styles.emblem}><Image src={professionIconUrl(data.icon) ?? ""} alt="" width={56} height={56} unoptimized priority /></span>} stats={stats}
-      breadcrumbs={trail(lang, "professions", { label: data.name[lang] })} breadcrumbsLabel={trailLabel(lang)} />
+    <AtlasHero className={styles.hero} title={data.name[lang]} lede={c.lede[data.kind]}
+      emblem={<span className={styles.emblem}><Image src={professionIconUrl(data.icon) ?? ""} alt="" width={56} height={56} unoptimized priority /></span>}
+      stats={stats} breadcrumbs={trail(lang, "professions", { label: data.name[lang] })} breadcrumbsLabel={trailLabel(lang)} />
 
-    {crafting ? <AtlasSection id="leveling" title={c.leveling} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="leveling" />}>
-      <ProfessionLeveling lang={lang} recipes={data.recipes} items={data.items} prices={prices} maxSkill={data.maxSkill} trainer={data.trainer}
-        unlocks={specializationUnlocks(data.specializations)} currencies={data.currencies ?? {}} records={records} libraryOpen={runtimeFlags().catalogPublic} />
-    </AtlasSection> : null}
-
-    {crafting && Object.keys(prices).length ? <AtlasSection id="profit" title={c.profit}>
-      <ProfessionProfits lang={lang} recipes={data.recipes} items={data.items} prices={prices} />
+    {crafts ? <AtlasSection id="leveling" title={c.leveling} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="leveling" />}>
+      <ProfessionLeveling lang={lang} slug={slug} recipes={data.recipes} items={data.items} prices={prices} maxSkill={data.maxSkill} trainer={data.trainer}
+        unlocks={specializationUnlocks(data.specializations)} currencies={data.currencies ?? {}} records={records} libraryOpen={runtimeFlags().catalogPublic}>
+        {Object.keys(prices).length ? <AtlasSection id="profit" title={c.profit} className={styles.profits}>
+          <ProfessionProfits lang={lang} recipes={data.recipes} items={data.items} prices={prices} />
+        </AtlasSection> : null}
+      </ProfessionLeveling>
     </AtlasSection> : null}
 
     {gathered.length ? <AtlasSection id="gathered" title={c.gathered} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="gathered" />}>
-        <div className={styles.panel}>
-          <table className={styles.table} data-lead="first" aria-label={c.gatheredLabel}>
-            <thead><tr><th scope="col">{c.item}</th><th scope="col" data-numeric>{c.min}</th><th scope="col" data-numeric>{c.median}</th><th scope="col" data-numeric>{c.listed}</th></tr></thead>
-            <tbody>
-              {gathered.flatMap((id) => {
-                const item = data.items[id];
-                return (item?.ranks ?? [id]).map((rank, index) => {
-                  const price = prices[rank];
-                  if (!price) return null;
-                  return <tr key={rank}>
-                    <th scope="row"><ProfessionItemLabel lang={lang} name={item?.name[lang] ?? null} icon={professionIconUrl(item?.icon)} quality={item?.quality ?? null} rank={item?.ranks ? index + 1 : null} /></th>
-                    <td data-numeric><AtlasMoney value={price.min} locale={lang} /></td>
-                    <td data-numeric data-label={c.median}><AtlasMoney value={price.median} locale={lang} /></td>
-                    <td data-numeric data-label={c.listed}>{price.quantity.toLocaleString(lang)}</td>
-                  </tr>;
-                });
-              })}
-            </tbody>
-          </table>
-        </div>
+      <ProfessionGathered lang={lang} ids={gathered} items={data.items} prices={prices} plaque={!crafts} />
     </AtlasSection> : null}
 
-    <AtlasSection id="knowledge" title={hasKnowledge ? `${c.trainer} · ${c.knowledge}` : c.trainer}>
+    <AtlasSection id="knowledge" title={hasKnowledge ? `${c.trainer} · ${c.knowledge}` : c.trainer} aside={<ProfessionTrainer data={data} lang={lang} />}>
       <ProfessionKnowledge data={data} lang={lang} />
     </AtlasSection>
 

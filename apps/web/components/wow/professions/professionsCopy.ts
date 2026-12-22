@@ -10,11 +10,11 @@ type Copy = {
   hubTitle: string; hubLede: string; hubDescription: string;
   kinds: Record<ProfessionKind, string>;
   lede: Record<ProfessionKind, string>; description: (name: string) => string;
-  statLeveling: string; statWeekly: string; statOneTime: string;
+  statWeekly: string; statOneTime: string;
   region: string; regions: { eu: string; us: string };
   leveling: string; from: string; recipesFrom: string; sources: Record<RecipeSource, string>;
   skill: string; recipe: string; reagents: string; cost: string;
-  stepsLabel: string; shopping: string; item: string; have: string;
+  stepsLabel: string; shopping: string; item: string; need: string; have: string; band: (yellow: number, green: number, grey: number) => string;
   training: string; noPrice: string; short: string; reachedOnly: (skill: number) => string;
   noPrices: string; noRoute: string;
   profit: string; profitLabel: string; sale: string; median: string; margin: string; perCraft: string; showAll: (n: number) => string; showLess: string; noProfit: string;
@@ -25,12 +25,12 @@ type Copy = {
   specializations: string; ranksLabel: (n: number) => string; at: (n: number) => string; unlocksRecipe: string;
   legend: string; sourceHelp: Record<RecipeSource, string>;
   fromAuction: string; fromVendor: string;
-  learnTrainer: (name: string, zone: string) => string; learnStation: (name: string, zone: string) => string; learnDiscovery: string;
+  learnStation: (name: string, zone: string) => string; learnDiscovery: string;
   learnSkill: (n: number) => string; learnSpec: (node: string, tree: string) => string; learnSpecAt: (n: number) => string;
   learnVendor: (name: string, zone: string) => string; learnOr: string; learnRenown: (faction: string, rank: number) => string;
   learnWorldDrop: string; learnQuest: string;
   hubCost: string; hubBest: string; hubTop: string;
-  otherProfessions: string; rank: string; goldShort: string; numberLocale: string;
+  otherProfessions: string; rank: string;
 };
 
 export const professionsCopy: Record<"en" | "ru", Copy> = {
@@ -39,17 +39,18 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     hubDescription: "Midnight professions: cheapest leveling 1–100 at current auction prices, profitable crafts, trainers, knowledge treasures and specializations.",
     kinds: { crafting: "Crafting", gathering: "Gathering", secondary: "Secondary" },
     lede: {
-      crafting: "The cheapest path to 100 at current auction prices, crafts that sell for more than they cost, knowledge and specializations.",
-      gathering: "What your gathering is worth right now, where to train, where to find knowledge and the specialization trees.",
-      secondary: "Leveling at current auction prices and where to train.",
+      crafting: "The cheapest path to 100 and the crafts worth selling.",
+      gathering: "What your gathering is worth and where to find knowledge.",
+      secondary: "The cheapest path to 100.",
     },
     description: (name) => `Midnight ${name}: leveling 1–100 at live auction prices, shopping list, profitable crafts, trainer, knowledge points and treasures, specializations.`,
-    statLeveling: "1–100 at current prices", statWeekly: "Knowledge a week", statOneTime: "One-time knowledge",
+    statWeekly: "Knowledge a week", statOneTime: "One-time knowledge",
     region: "Region", regions: { eu: "Europe", us: "Americas" },
     leveling: "Leveling", from: "Current skill", recipesFrom: "Recipes you can use",
     sources: { start: "Known", trainer: "Trainer", research: "Discovery", specialization: "Specialization", vendor: "Vendor", quest: "Quest", drop: "Drop" },
     skill: "Skill", recipe: "Recipe", reagents: "Reagents", cost: "Cost",
-    stepsLabel: "Leveling steps", shopping: "Shopping list", item: "Reagent", have: "Have",
+    stepsLabel: "Leveling steps", shopping: "Shopping list", item: "Reagent", need: "Need", have: "Have",
+    band: (yellow, green, grey) => `Orange to ${yellow}, yellow to ${green}, green to ${grey}`,
     training: "Trainer recipes", noPrice: "No price", short: "Market has only", reachedOnly: (skill) => `These recipes stop giving skill at ${skill}. Add more recipe sources to go further.`,
     noPrices: "Auction prices are unavailable right now: the route uses the fewest reagents.", noRoute: "No recipe of the chosen sources gives skill from this level.",
     profit: "Profitable crafts", profitLabel: "Crafts by profit", sale: "Sells for", median: "Median", margin: "Profit", perCraft: "per craft, after the 5% auction cut",
@@ -63,35 +64,36 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     legend: "How recipes are learned",
     sourceHelp: {
       start: "Known from the start.", trainer: "Bought from the profession trainer.",
-      research: "A discovery: the recipe opens by itself while you craft — no trainer sells it.",
+      research: "Opens by itself while you craft.",
       specialization: "Opens with knowledge points in a specialization.", vendor: "Sold by a vendor for currency or renown.",
       quest: "A quest reward.", drop: "Drops from creatures and chests.",
     },
     fromAuction: "Auction house", fromVendor: "Vendors",
-    learnTrainer: (name, zone) => `${name}, ${zone}`, learnStation: (name, zone) => `${name}, ${zone}`,
+    learnStation: (name, zone) => `${name}, ${zone}`,
     learnDiscovery: "Opens by itself while you craft", learnSkill: (n) => `from skill ${n}`,
     learnSpec: (node, tree) => `${node} (${tree})`, learnSpecAt: (n) => n <= 1 ? "first point" : `${n} points`,
     learnVendor: (name, zone) => zone ? `${name}, ${zone}` : name, learnOr: "or", learnRenown: (faction, rank) => `${faction} renown ${rank}`,
     learnWorldDrop: "Random drop", learnQuest: "Quest reward",
     hubCost: "1–100 now", hubBest: "Best profit", hubTop: "Most valuable",
-    otherProfessions: "Other professions", rank: "Rank", goldShort: "g", numberLocale: "en-US",
+    otherProfessions: "Other professions", rank: "Rank",
   },
   ru: {
     hubTitle: "Профессии", hubLede: "Прокачка по живым ценам аукциона, выгодные рецепты, наставники, знания и специализации всех тринадцати профессий Midnight.",
     hubDescription: "Профессии Midnight: самая дешёвая прокачка 1–100 по текущим ценам аукциона, выгодные рецепты, наставники, сокровища знаний и специализации.",
     kinds: { crafting: "Ремесло", gathering: "Сбор", secondary: "Вторичные" },
     lede: {
-      crafting: "Самый дешёвый путь до 100 по текущим ценам аукциона, рецепты, которые продаются дороже реагентов, знания и специализации.",
-      gathering: "Сколько стоит собранное прямо сейчас, где учиться, где найти знания и деревья специализаций.",
-      secondary: "Прокачка по текущим ценам аукциона и где учиться.",
+      crafting: "Самый дешёвый путь до 100 и рецепты, которые выгодно продавать.",
+      gathering: "Сколько стоит собранное и где найти знания.",
+      secondary: "Самый дешёвый путь до 100.",
     },
     description: (name) => `${name} в Midnight: прокачка 1–100 по живым ценам аукциона, список покупок, выгодные рецепты, наставник, очки знаний и сокровища, специализации.`,
-    statLeveling: "1–100 по текущим ценам", statWeekly: "Знаний в неделю", statOneTime: "Знаний разово",
+    statWeekly: "Знаний в неделю", statOneTime: "Знаний разово",
     region: "Регион", regions: { eu: "Европа", us: "Америка" },
     leveling: "Прокачка", from: "Текущий навык", recipesFrom: "Какие рецепты использовать",
     sources: { start: "Известные", trainer: "Наставник", research: "Открытие", specialization: "Специализация", vendor: "Торговец", quest: "Задание", drop: "Добыча" },
     skill: "Навык", recipe: "Рецепт", reagents: "Реагенты", cost: "Цена",
-    stepsLabel: "Шаги прокачки", shopping: "Список покупок", item: "Реагент", have: "Есть",
+    stepsLabel: "Шаги прокачки", shopping: "Список покупок", item: "Реагент", need: "Нужно", have: "Есть",
+    band: (yellow, green, grey) => `Оранжевый до ${yellow}, жёлтый до ${green}, зелёный до ${grey}`,
     training: "Рецепты у наставника", noPrice: "Нет цены", short: "На рынке только", reachedOnly: (skill) => `Эти рецепты перестают давать навык на ${skill}. Добавьте другие источники рецептов, чтобы идти дальше.`,
     noPrices: "Цены аукциона сейчас недоступны: путь построен по наименьшему числу реагентов.", noRoute: "С этого уровня ни один рецепт из выбранных не даёт навык.",
     profit: "Выгодные рецепты", profitLabel: "Рецепты по прибыли", sale: "Продаётся за", median: "Медиана", margin: "Прибыль", perCraft: "за одно изготовление, после 5% комиссии аукциона",
@@ -105,17 +107,17 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     legend: "Как получить рецепты",
     sourceHelp: {
       start: "Известен с самого начала.", trainer: "Покупается у наставника профессии.",
-      research: "Открытие: рецепт открывается сам во время работы с профессией — у наставника его нет.",
+      research: "Открывается сам во время работы с профессией.",
       specialization: "Открывается очками знаний в специализации.", vendor: "Продаётся у торговца за валюту или известность.",
       quest: "Награда за задание.", drop: "Выпадает с существ и из сундуков.",
     },
     fromAuction: "Аукцион", fromVendor: "У торговцев",
-    learnTrainer: (name, zone) => `${name}, ${zone}`, learnStation: (name, zone) => `${name}, ${zone}`,
+    learnStation: (name, zone) => `${name}, ${zone}`,
     learnDiscovery: "Открывается само во время работы с профессией", learnSkill: (n) => `с навыка ${n}`,
     learnSpec: (node, tree) => `«${node}» (${tree})`, learnSpecAt: (n) => n <= 1 ? "первое очко" : `${n} ${ruPoints(n)}`,
     learnVendor: (name, zone) => zone ? `${name}, ${zone}` : name, learnOr: "или", learnRenown: (faction, rank) => `известность «${faction}» ${rank}`,
     learnWorldDrop: "Случайная добыча", learnQuest: "Награда за задание",
     hubCost: "1–100 сейчас", hubBest: "Выгоднее всего", hubTop: "Дороже всего",
-    otherProfessions: "Другие профессии", rank: "Ранг", goldShort: "з", numberLocale: "ru-RU",
+    otherProfessions: "Другие профессии", rank: "Ранг",
   },
 };
