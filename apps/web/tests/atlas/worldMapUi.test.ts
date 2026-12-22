@@ -156,7 +156,7 @@ describe("world map timeline runes", () => {
 });
 
 describe("world map layout", () => {
-  const rect = (x: number, y: number, w: number, h: number) => ({ getBoundingClientRect: () => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h }), lastElementChild: null, firstElementChild: null }) as unknown as HTMLElement;
+  const rect = (x: number, y: number, w: number, h: number) => ({ getBoundingClientRect: () => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h }), lastElementChild: null, firstElementChild: null, querySelector: () => null }) as unknown as HTMLElement;
   it("keeps the map clear of the title column, the tools and the dock on wide screens", () => {
     const insets = measureInsets(rect(0, 100, 1440, 700), rect(24, 116, 340, 300), rect(400, 700, 900, 80), rect(1370, 116, 46, 250));
     assert.deepEqual(insets, { top: 0, right: 78, bottom: 108, left: 376 });
@@ -166,6 +166,10 @@ describe("world map layout", () => {
     assert.equal(insets.top, 158);
     assert.equal(insets.left, 0);
     assert.equal(insets.bottom, 98);
+  });
+  it("puts the map of the worlds above its open list on phones", () => {
+    const dock = { ...rect(0, 460, 390, 330), querySelector: () => rect(0, 460, 390, 270) } as unknown as HTMLElement;
+    assert.equal(measureInsets(rect(0, 90, 390, 700), rect(0, 90, 390, 150), dock, null).bottom, 338);
   });
 });
 

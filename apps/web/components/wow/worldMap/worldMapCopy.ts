@@ -62,6 +62,8 @@ export const worldMapCopy = {
     },
     type: { cosmic: "Cosmos", world: "World", continent: "Continent", zone: "Zone", city: "City", micro: "Area", dungeon: "Dungeon", orphan: "Area" },
     faction: { alliance: "Alliance", horde: "Horde", neutral: "Neutral" },
+    entrance: "Entrance",
+    entranceNear: "Approx. entrance",
     children: { cosmic: "Worlds", world: "Continents", continent: "Zones", zone: "Cities and areas", city: "Areas", micro: "Areas", dungeon: "Areas", orphan: "Areas" },
     and: (n: number) => ` and ${n} more`,
     line: {
@@ -137,6 +139,8 @@ export const worldMapCopy = {
     },
     type: { cosmic: "Космос", world: "Мир", continent: "Континент", zone: "Зона", city: "Город", micro: "Местность", dungeon: "Подземелье", orphan: "Местность" },
     faction: { alliance: "Альянс", horde: "Орда", neutral: "Нейтральная" },
+    entrance: "Вход",
+    entranceNear: "Примерный вход",
     children: { cosmic: "Миры", world: "Континенты", continent: "Зоны", zone: "Города и местности", city: "Местности", micro: "Местности", dungeon: "Местности", orphan: "Местности" },
     and: (n: number) => ` и ещё ${n}`,
     line: {

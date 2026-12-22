@@ -1,39 +1,14 @@
-import Link from "next/link";
-import type { Metadata } from "next";
 import { AtlasLegalFooter } from "@/components/atlas";
-import { AtlasSection } from "@gildra/atlas-ui";
-import { pageOpenGraph, pairedAlternates } from "@/lib/seo/metadata";
 import { routeSections } from "@/lib/routes/registry";
 import { mapPagePath, type AtlasMap, type Lang } from "@/lib/wow/worldMap/bundle";
 import { worldMapBundle, worldMapChain, worldMapChildren, worldMapHome, worldMapVersion } from "@/lib/wow/worldMap/data.server";
 import { levelSize, levelTiles, tileUrl } from "./engine/tiles";
-import { WorldMapStage, type StageCrumb, type StagePoster } from "./WorldMapStage";
+import { WorldMapStage, type StageCrumb, type StagePlace, type StagePoster } from "./WorldMapStage";
 import { mapLine } from "./worldMapModel";
 import { worldMapCopy } from "./worldMapCopy";
 import styles from "./worldMap.module.css";
 
 const prefix = (lang: Lang) => (lang === "ru" ? "/ru" : "");
-
-export function worldMapMetadata(lang: Lang, map: AtlasMap | null): Metadata {
-  const copy = worldMapCopy[lang];
-  const bundle = worldMapBundle(lang);
-  const home = worldMapHome(lang);
-  const isHome = !map || map.id === home?.id;
-  const path = isHome ? routeSections.worldMap.path : mapPagePath(map);
-  // Two places can share a name (Shadowmoon Valley of Outland and of Draenor): the title names the land above.
-  const parent = map && map.parent !== null ? bundle.maps.find((entry) => entry.id === map.parent) : undefined;
-  const twin = map ? bundle.maps.some((entry) => entry.id !== map.id && entry.page && entry.name === map.name) : false;
-  const title = isHome ? copy.rootTitle : copy.pageTitle(twin && parent?.name ? `${map.name} (${parent.name})` : map.name);
-  // The page's own line ("Zone of Outland.") is too short to tell a search result what the page is.
-  const line = isHome ? "" : mapLine(lang, map, bundle);
-  const description = isHome ? copy.rootDescription : `${copy.pageDescription(map.name)}${line ? ` ${line}` : ""}`;
-  return {
-    title,
-    description,
-    alternates: pairedAlternates(lang, path),
-    openGraph: pageOpenGraph(lang, { title, description, path: `${prefix(lang)}${path}` }),
-  };
-}
 
 /** Level of the first picture: about 1500 px wide, the same tiles the viewer starts with. */
 function poster(map: AtlasMap): StagePoster | null {
@@ -65,11 +40,17 @@ export function WorldMapPage({ lang, map: requested }: { lang: Lang; map?: Atlas
     { label: "World of Warcraft", href: p || "/" },
     ...chain.map((entry) => ({ label: entry.id === home?.id ? copy.title : entry.name, href: entry.id === home?.id ? `${p}${routeSections.worldMap.path}` : entry.page ? `${p}${mapPagePath(entry)}` : undefined, mapId: entry.id })),
   ];
-  const children = map ? worldMapChildren(map, lang).filter((child) => child.page) : [];
+  const placesOf = (parent: AtlasMap, deeper: boolean): StagePlace[] => worldMapChildren(parent, lang).filter((child) => child.page)
+    .sort((a, b) => a.name.localeCompare(b.name, lang)).map((child) => ({ id: child.id, name: child.name, href: `${p}${mapPagePath(child)}`, ...(deeper ? { places: placesOf(child, false) } : {}) }));
+  // A place with nothing under it lists its neighbours: the other zones of the same continent.
+  const parent = map ? chain[chain.length - 2] : undefined;
+  const own = map ? placesOf(map, map.type === "cosmic") : [];
+  const listed = !own.length && parent && parent.type !== "cosmic" ? parent : map;
+  const places = listed && listed !== map ? placesOf(listed, false) : own;
   const heading = !map || map.id === home?.id ? copy.title : map.name;
   const line = map ? mapLine(lang, map, bundle, true) : "";
   const description = map ? mapLine(lang, map, bundle) : "";
-  const childTitle = map ? copy.children[map.type === "zone" && map.parent !== null && bundle.maps.find((m) => m.id === map.parent)?.type === "zone" ? "city" : map.type] : copy.places;
+  const placesTitle = listed ? copy.children[listed.type === "zone" && chain[chain.indexOf(listed) - 1]?.type === "zone" ? "city" : listed.type] : copy.places;
 
   // The trail as search engines read it (the stage draws the same trail).
   const jsonLd = {
@@ -93,20 +74,11 @@ export function WorldMapPage({ lang, map: requested }: { lang: Lang; map?: Atlas
         line={line}
         description={description}
         crumbs={crumbs}
+        places={places}
+        placesTitle={placesTitle}
         poster={map ? poster(map) : null}
         bundleUrl={`${routeSections.worldMap.path}/atlas/${lang}?v=${worldMapVersion()}`}
       />
-      {children.length ? (
-        <div className={styles.below}>
-          <AtlasSection id="places" title={childTitle}>
-            <ul className={styles.places}>
-              {children.map((child) => (
-                <li key={child.id}><Link href={`${p}${mapPagePath(child)}`} prefetch={false}>{child.name}</Link></li>
-              ))}
-            </ul>
-          </AtlasSection>
-        </div>
-      ) : null}
     </main>
     <AtlasLegalFooter lang={lang} />
   </>);

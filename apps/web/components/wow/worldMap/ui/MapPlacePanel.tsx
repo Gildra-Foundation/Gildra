@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronDown, ChevronUp, Hourglass, LocateFixed, MapPin, X } from "lucide-react";
-import type { AtlasEvent, AtlasMap, AtlasPoi, Lang } from "@/lib/wow/worldMap/bundle";
+import { ArrowUpRight, ChevronDown, ChevronUp, Hourglass, LocateFixed, X } from "lucide-react";
+import { mapPagePath, type AtlasEvent, type AtlasMap, type AtlasPoi, type Lang } from "@/lib/wow/worldMap/bundle";
 import { worldMapCopy } from "../worldMapCopy";
 import { EVENT_ICON, KIND_ICON } from "./mapIcons";
 import type { PlaceFacts } from "./placeFacts";
 import styles from "../worldMapViewer.module.css";
 
 export type PanelSelection = { type: "poi"; poi: AtlasPoi; where: string; target?: string } | { type: "event"; event: AtlasEvent } | null;
+/** A map one level down; on the map of the worlds each world brings its continents. */
+export type PanelPlace = { map: AtlasMap; places?: AtlasMap[] };
 type Section = "instances" | "places" | "events";
 
 const FOLDED_KEY = "gildra.worldMap.folded";
@@ -26,13 +28,16 @@ function readFolded(): Section[] {
  * is kept for the next visit). On desktop it hangs under the title; on phones
  * it is a bottom sheet that opens from a handle.
  */
-export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, selection, sheet, onClose, onPoi, onEvent, onMap, onHoverMap }: {
-  lang: Lang; facts: PlaceFacts | null; places: AtlasMap[]; placesTitle: string; placesKind: "zone" | "city"; selection: PanelSelection; sheet: boolean;
+export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, current, selection, sheet, onClose, onPoi, onEvent, onMap, onHoverMap }: {
+  lang: Lang; facts: PlaceFacts | null; places: PanelPlace[]; placesTitle: string; placesKind: "zone" | "city"; current: number | null; selection: PanelSelection; sheet: boolean;
   onClose(): void; onPoi(poi: AtlasPoi): void; onEvent(event: AtlasEvent): void; onMap(id: number): void; onHoverMap(id: number | null): void;
 }) {
   const copy = worldMapCopy[lang];
   const prefix = lang === "ru" ? "/ru" : "";
-  const [open, setOpen] = useState(false);
+  // The sheet starts open on the map of the worlds (a low, wide picture that leaves room for the list) and folded elsewhere.
+  const [opened, setOpen] = useState<boolean | null>(null);
+  const worlds = places.some((place) => place.places?.length);
+  const open = opened ?? worlds;
   const [folded, setFolded] = useState<Section[]>(readFolded);
   // The chosen event is in the card already: the list shows the others.
   const chosen = selection?.type === "event" ? selection.event.id : null;
@@ -80,7 +85,10 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, se
     </article>
   ) : null;
 
+  const single = [instances, places, events].filter((list) => list.length).length === 1;
   const section = (key: Section, title: string, body: ReactNode) => {
+    // The sheet's handle names its only list already.
+    if (sheet && single) return <section key={key} aria-label={title}>{body}</section>;
     const isOpen = !folded.includes(key);
     return (
       <section key={key} className={styles.placeSection} aria-labelledby={`map-place-${key}`}>
@@ -97,8 +105,20 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, se
     );
   };
 
+  const placeItem = (map: AtlasMap, places?: AtlasMap[]) => (
+    <li key={map.id} data-kind={placesKind} data-group={places?.length ? "" : undefined}>
+      <a className={styles.placeName} href={map.page ? `${prefix}${mapPagePath(map)}` : undefined} role={map.page ? undefined : "button"} tabIndex={0} aria-current={map.id === current ? "page" : undefined}
+        onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; event.preventDefault(); onMap(map.id); }}
+        onKeyDown={(event) => { if (!map.page && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onMap(map.id); } }}
+        onPointerEnter={() => onHoverMap(map.id)} onPointerLeave={() => onHoverMap(null)} onFocus={() => onHoverMap(map.id)} onBlur={() => onHoverMap(null)}>
+        <span>{map.name}</span>
+      </a>
+      {places?.length ? <ul className={styles.placeList} data-places="">{places.map((child) => placeItem(child))}</ul> : null}
+    </li>
+  );
+
   const lists = hasLists ? (
-    <div className={styles.placeLists}>
+    <div className={styles.placeLists} hidden={sheet && !open}>
       {instances.length ? section("instances", instancesTitle, (
         <ul className={styles.placeList}>
           {instances.map((poi) => {
@@ -118,14 +138,7 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, se
       )) : null}
       {places.length ? section("places", placesTitle, (
         <ul className={styles.placeList} data-places="">
-          {places.map((map) => (
-            <li key={map.id} data-kind={placesKind} onPointerEnter={() => onHoverMap(map.id)} onPointerLeave={() => onHoverMap(null)}>
-              <span className={styles.placeIcon} aria-hidden="true">{placesKind === "city" ? <KIND_ICON.city /> : <MapPin />}</span>
-              <button type="button" className={styles.placeName} onClick={() => onMap(map.id)} onFocus={() => onHoverMap(map.id)} onBlur={() => onHoverMap(null)}>
-                <span>{map.name}</span>
-              </button>
-            </li>
-          ))}
+          {places.map((place) => placeItem(place.map, place.places))}
         </ul>
       )) : null}
       {events.length ? section("events", copy.events, (
@@ -156,16 +169,16 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, se
   }
   const handleTitle = [instances.length ? instancesTitle : "", places.length ? placesTitle : "", events.length ? copy.events : ""].filter(Boolean).slice(0, 2).join(" · ");
   return (
-    <div className={styles.place} data-map-ui data-sheet="" data-open={open ? "" : undefined}>
+    <div className={styles.place} data-map-ui data-sheet="" data-worlds={worlds ? "" : undefined} data-open={open ? "" : undefined}>
       {lists ? (
-        <button type="button" className={styles.sheetHandle} aria-expanded={open} aria-controls="map-place-sheet" onClick={() => setOpen((o) => !o)}>
+        <button type="button" className={styles.sheetHandle} aria-expanded={open} aria-controls="map-place-sheet" onClick={() => setOpen(!open)}>
           <span>{handleTitle}</span>
           <ChevronUp aria-hidden="true" />
         </button>
       ) : null}
       <div id="map-place-sheet" className={styles.sheetBody} hidden={!open && !selection} data-map-ui-scroll>
         {detail}
-        {open ? lists : null}
+        {lists}
       </div>
     </div>
   );
