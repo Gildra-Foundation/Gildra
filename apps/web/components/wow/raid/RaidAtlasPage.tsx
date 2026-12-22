@@ -1,44 +1,63 @@
-import { ArrowDown, Archive } from "lucide-react";
-import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
-import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
+import { MapPin } from "lucide-react";
+import { BossIcon } from "@gildra/atlas-ui/icons/game";
+import { CompsIcon, LairsIcon, TierListIcon } from "@gildra/atlas-ui/icons/sections";
+import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
+import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
+import { InstanceCard, InstanceLinks } from "@/components/wow/shared/instanceCard/InstanceCard";
+import hub from "@/components/wow/shared/instanceCard/instanceCard.module.css";
 import { trail } from "@/lib/routes/registry";
-import { RaidHubBackdrop } from "./RaidHubBackdrop";
-import { RaidHubCards } from "./RaidHubCards";
-import { raidHubStats } from "./raidHubData";
 import { raidAtlasCopy } from "./raidAtlasCopy";
-import { atlasBridgeClassName } from "@gildra/atlas-ui/atlasRoot";
-import styles from "./raidAtlasPage.module.css";
+import { raidCardThemes } from "./raidCardThemes";
+import { raidHubEntries, type RaidHubLocale } from "./raidHubData";
 
-export function RaidAtlasPage({ locale }: { locale: "ru" | "en" }) {
+/** /wow/raids: the raids of the season first, the earlier ones below, every boss a link. */
+export function RaidAtlasPage({ locale }: { locale: RaidHubLocale }) {
   const copy = raidAtlasCopy[locale];
-  return <AtlasFrame lang={locale} className={`${styles.page} ${atlasBridgeClassName}`} still foot={false} dataAttributes={{ "data-raid-hub": true }}>
-    <RaidHubBackdrop />
-    <div className={styles.hero} data-raid-hub-hero>
-      <AtlasHero align="start" className={styles.heroHeader}
-        breadcrumbs={trail(locale, "raids")} breadcrumbsLabel={copy.breadcrumbsLabel}
-        eyebrow={copy.eyebrow} title={copy.title} lede={copy.hubLede}
-        actions={<div className={styles.actions} data-raid-hub-actions>
-          <AtlasLinkButton className={`${styles.heroAction} ${styles.currentAction}`} href="#current" variant="primary" iconAfter={<ArrowDown aria-hidden="true" />}>{copy.currentTitle}</AtlasLinkButton>
-          <AtlasLinkButton className={`${styles.heroAction} ${styles.archiveAction}`} href="#archive" icon={<Archive aria-hidden="true" />}>{copy.browseArchive}</AtlasLinkButton>
-        </div>} />
-      <div className={styles.seasonFacts}>
-        <AtlasStats label={copy.statsLabel} items={[
-          { value: String(raidHubStats.raids), label: copy.raids },
-          { value: String(raidHubStats.bosses), label: copy.bosses },
-          { value: "S2", label: copy.season },
-        ]} />
-      </div>
-    </div>
-    <div className={styles.current} data-raid-hub-reveal>
-      <AtlasSection id="current" title={copy.currentTitle} description={copy.currentText}>
-        <RaidHubCards locale={locale} section="current" />
-      </AtlasSection>
-    </div>
-    <div className={styles.archive} data-raid-hub-reveal>
-      <AtlasSection id="archive" title={copy.archiveTitle} description={copy.archiveText}>
-        <RaidHubCards locale={locale} section="archive" />
-      </AtlasSection>
-    </div>
-  </AtlasFrame>;
+  const prefix = locale === "ru" ? "/ru" : "";
+  const list = (section: "current" | "archive") => (
+    <AtlasFillGrid min={480} max={2}>
+      {raidHubEntries.filter((raid) => raid.section === section).sort((a, b) => b.bosses.length - a.bosses.length).map((raid, index) => {
+        const href = `${prefix}/wow/raids/${raid.slug}`;
+        return (
+          <InstanceCard
+            key={raid.slug}
+            layout="row"
+            href={href}
+            title={raid.names[locale]}
+            image={raid.artwork}
+            alt={raid.names[locale]}
+            // The painting has a transparent strip along its top edge.
+            imageZoom={raid.slug === "march-on-queldanas" ? 1.2 : undefined}
+            priority={section === "current" && index === 0}
+            sizes="(max-width: 640px) 200px, (max-width: 1100px) 60vw, 420px"
+            accent={raidCardThemes[raid.material].accent}
+            data={{ "data-hub-raid-card": raid.slug, "data-testid": raid.slug === "sporefall" ? "sporefall-identity-card" : undefined }}
+            meta={<>
+              {raid.location ? <span><MapPin aria-hidden="true" />{raid.location[locale]}</span> : null}
+              <span><BossIcon />{copy.bossCount(raid.bosses.length)}</span>
+            </>}
+            text={raid.bosses.length < 3 ? raid.descriptions?.[locale] : undefined}
+          >
+            <InstanceLinks ordered columns={2} label={copy.bossesLabel} items={raid.bosses.map((boss) => ({
+              href: `${href}#${boss.anchor ?? `boss=${boss.slug}`}`,
+              label: boss.names[locale],
+              data: { "data-hub-boss-link": `${raid.slug}/${boss.slug}` },
+            }))} />
+          </InstanceCard>
+        );
+      })}
+    </AtlasFillGrid>
+  );
+  return (
+    <AtlasFrame lang={locale} className={hub.hub} scene="raids" dataAttributes={{ "data-raid-hub": true }}>
+      <AtlasHero breadcrumbs={trail(locale, "raids")} breadcrumbsLabel={copy.breadcrumbsLabel} eyebrow={copy.eyebrow} title={copy.title} lede={copy.lede} />
+      <AtlasSection id="current" title={copy.currentTitle}>{list("current")}</AtlasSection>
+      <AtlasSection id="archive" title={copy.archiveTitle}>{list("archive")}</AtlasSection>
+      <RelatedLinks label={copy.links} links={[
+        { href: `${prefix}/wow/raids/composition`, label: copy.composition, icon: <CompsIcon /> },
+        { href: `${prefix}/tier-lists/raid`, label: copy.tierList, icon: <TierListIcon /> },
+        { href: `${prefix}/wow/lairs`, label: copy.lairs, icon: <LairsIcon /> },
+      ]} />
+    </AtlasFrame>
+  );
 }
