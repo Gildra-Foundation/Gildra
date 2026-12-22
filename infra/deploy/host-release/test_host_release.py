@@ -268,6 +268,58 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
             self.assertNotEqual(write('API', nothing), 0)
             self.assertEqual(manifest.read_text(), before)
 
+    def deploy_script(self, service, broken=''):
+        """Run a whole deploy script against a fake docker that remembers which image serves."""
+        root = self.root / 'gildra'
+        root.mkdir(exist_ok=True)
+        for old in root.glob('test-label-previous.env'):
+            old.unlink()
+        before = 'API_IMAGE=api:old\nWEB_IMAGE=web:old\nCONSOLE_IMAGE=c:1\n'
+        (root / 'current-release.env').write_text(before)
+        (root / 'serving').write_text(f'{service}:old')
+        variable = service.upper() + '_IMAGE'
+        for name, body in {
+            'docker': f'''case "$*" in
+  "image inspect"*net.gildra.patch*) echo test-label;;
+  "image inspect"*revision*) echo rev-new;;
+  *" up -d "*) echo "${variable}" > "$ROOT/serving"; [ "${variable}" != "$BAD_UP" ];;
+  *" ps -q "*) echo id;;
+  *Config.Image*) cat "$ROOT/serving";;
+  *Health.Status*) echo healthy;;
+  *IPAddress*) echo 10.0.0.9;;
+  *State.Pid*) echo 4242;;
+  *State.Running*) echo true;;
+esac''',
+            # The smoke requests fail while the new image serves; removed routes answer 404.
+            'curl': '''case "$*" in
+  *http_code*) printf 404;;
+  *--retry*) [ "$(cat "$ROOT/serving")" != "$BAD_SMOKE" ];;
+esac''', 'nsenter': ':', 'sleep': ':',
+        }.items():
+            (self.root / name).write_text('#!/bin/bash\n' + body + '\n')
+            (self.root / name).chmod(0o755)
+        new, old = f'{service}:new', f'{service}:old'
+        result = subprocess.run(['bash', str(HERE / f'deploy-{service}.sh'), new, 'test-label', old], capture_output=True, text=True, timeout=60,
+                                env={**os.environ, 'PATH': str(self.root) + ':' + os.environ['PATH'], 'ROOT': str(root), 'GILDRA_ROOT': str(root),
+                                     'GILDRA_LOCK': str(root / 'lock'), 'BAD_UP': new if broken == 'up' else '-', 'BAD_SMOKE': new if broken == 'smoke' else '-'})
+        return result, (root / 'serving').read_text().strip(), (root / 'current-release.env').read_text(), before
+
+    def test_deploy_scripts_release_or_restore_production(self):
+        for service in ['web', 'api']:
+            result, serving, manifest, before = self.deploy_script(service)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(serving, f'{service}:new')
+            other = 'API_IMAGE=api:old' if service == 'web' else 'WEB_IMAGE=web:old'
+            for line in [f'{service.upper()}_IMAGE={service}:new', f'{service.upper()}_SOURCE_REVISION=rev-new', other, 'CONSOLE_IMAGE=c:1']:
+                self.assertIn(line, manifest.splitlines())
+            self.assertNotIn(f'{service}:old', manifest)
+            for broken in ['up', 'smoke']:
+                result, serving, manifest, before = self.deploy_script(service, broken)
+                self.assertEqual(result.returncode, 1, (service, broken, result.stderr))
+                self.assertIn('rollback verified', result.stderr)
+                self.assertEqual(serving, f'{service}:old')
+                self.assertEqual(sorted(manifest.splitlines()), sorted(before.splitlines()))
+
     def test_failed_check_removes_the_candidate_and_never_deploys(self):
         calls = []
 
