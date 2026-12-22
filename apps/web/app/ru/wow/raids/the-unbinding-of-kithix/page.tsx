@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
+// Generated from app/(site)/wow/raids/the-unbinding-of-kithix/page.tsx by npm run routes:mirror — edit the English page.
 import { KithixPage } from "@/components/wow/raid/KithixPage";
-import { kithixRaid } from "@/components/wow/raid/kithixRaidData";
-import { withPageOpenGraph } from "@/lib/seo/metadata";
+import { fixedPageMetadata } from "@/lib/seo/pages";
 
-const path = "/wow/raids/the-unbinding-of-kithix";
-export const metadata: Metadata = withPageOpenGraph("ru", {
-  title: `${kithixRaid.names.ru} — WowArcana`,
-  description: kithixRaid.descriptions.ru,
-  alternates: { canonical: `/ru${path}`, languages: { en: path, ru: `/ru${path}`, "x-default": path } },
-});
+export const metadata = fixedPageMetadata("ru", "/wow/raids/the-unbinding-of-kithix");
+
 export default function Page() {
   return <KithixPage locale="ru" />;
 }

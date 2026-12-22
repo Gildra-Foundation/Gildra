@@ -3,7 +3,8 @@ import { isHiddenForMvpPath } from "@/lib/mvp";
 import { runtimeFlags } from "@/lib/flags";
 import { getTalentSpecTheme } from "@/lib/talentSpecThemes";
 import { unknownForeverRoute } from "@/lib/forever/routeGuard";
-import { unknownLibraryDataset } from "@/lib/library/routeGuard";
+import { libraryRecordAddress, unknownLibraryDataset } from "@/lib/library/routeGuard";
+import { CRAWLERS } from "@/lib/routes/crawlers";
 import { cachedViewRewrite } from "@/lib/routes/cachedViews";
 
 export async function proxy(request: NextRequest) {
@@ -25,7 +26,11 @@ export async function proxy(request: NextRequest) {
   // Dev galleries (/dev/blocks, /dev/atlas) exist only with GILDRA_DEV_GALLERY=1 in production.
   const devGalleryOff = !runtimeFlags().devGallery && /^\/dev(\/|$)/.test(request.nextUrl.pathname);
   const cachedView = cachedViewRewrite(request.nextUrl);
-  const response = devGalleryOff || isHiddenForMvpPath(request.nextUrl.pathname) || unknownTalentSpec(request.nextUrl.pathname) || await unknownForeverRoute(request.nextUrl.pathname)
+  const record = runtimeFlags().catalogPublic
+    ? await libraryRecordAddress(request.nextUrl.pathname, request.nextUrl.searchParams.get("product"), CRAWLERS.test(request.headers.get("user-agent") ?? ""))
+    : null;
+  if (record && record !== "unknown") return staging(NextResponse.redirect(new URL(record, request.nextUrl.origin), 308));
+  const response = devGalleryOff || record === "unknown" || isHiddenForMvpPath(request.nextUrl.pathname) || unknownTalentSpec(request.nextUrl.pathname) || await unknownForeverRoute(request.nextUrl.pathname)
     || (runtimeFlags().catalogPublic && await unknownLibraryDataset(request.nextUrl.pathname, request.nextUrl.searchParams.get("product"))) || cachedView === "direct"
     ? NextResponse.rewrite(Object.assign(request.nextUrl.clone(), { pathname: `${locale === "ru" ? "/ru" : ""}/_hidden-for-mvp/404` }))
     : cachedView

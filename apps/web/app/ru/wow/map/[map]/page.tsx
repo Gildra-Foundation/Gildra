@@ -1,7 +1,8 @@
 // Generated from app/(site)/wow/map/[map]/page.tsx by npm run routes:mirror — edit the English page.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { WorldMapPage, worldMapMetadata } from "@/components/wow/worldMap/WorldMapPage";
+import { WorldMapPage } from "@/components/wow/worldMap/WorldMapPage";
+import { worldMapMetadata } from "@/lib/seo/worldMapMetadata";
 import { mapPageParam } from "@/lib/wow/worldMap/bundle";
 import { worldMapPageByParam, worldMapPages } from "@/lib/wow/worldMap/data.server";
 

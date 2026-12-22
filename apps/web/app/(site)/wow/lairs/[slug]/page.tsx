@@ -1,19 +1,28 @@
+// routes:mirror — app/ru twin is generated from this page (npm run routes:mirror).
 import type { Metadata } from "next";
-import { pairedAlternates, withPageOpenGraph } from "@/lib/seo/metadata";
 import { notFound } from "next/navigation";
 import { LairBossGuide } from "@/components/wow/raid/lairs/LairBossGuide";
 import { getMidnightLairEncounter, midnightLairEncounters } from "@/lib/data/wow";
 import { getBoss } from "@/lib/lairs";
+import { familyWords } from "@/lib/seo/pageWords";
+import { pageMetadata } from "@/lib/seo/pages";
 
 // Every valid slug is prerendered; anything else is a real 404, not a 200 page that says 404.
 export const dynamicParams = false;
 
-export function generateStaticParams() { return midnightLairEncounters.map(({ slug }) => ({ slug })); }
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const encounter = getMidnightLairEncounter((await params).slug);
-  return encounter ? withPageOpenGraph("en", { title: `${encounter.name} — Midnight Season 2 — WowArcana`, description: `${encounter.name}: location, abilities, difficulty and loot — Midnight Season 2.`, alternates: pairedAlternates("en", `/wow/lairs/${encounter.slug}`) }) : {};
+type PageProps = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return midnightLairEncounters.map(({ slug }) => ({ slug }));
 }
-export default async function BossPage({ params }: { params: Promise<{ slug: string }> }) {
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const encounter = getMidnightLairEncounter((await params).slug);
+  const boss = encounter && getBoss(encounter.slug, "en");
+  return boss ? pageMetadata("en", `/wow/lairs/${boss.slug}`, familyWords.lair("en", boss.name, encounter.kind === "world-boss")) : {};
+}
+
+export default async function BossPage({ params }: PageProps) {
   const encounter = getMidnightLairEncounter((await params).slug);
   if (!encounter) notFound();
   const boss = getBoss(encounter.slug, "en");

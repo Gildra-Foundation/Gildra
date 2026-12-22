@@ -6,13 +6,15 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
+  AtlasFillGrid,
   AtlasFrame,
   AtlasHero,
-  AtlasPanel,
   AtlasLinkButton,
 } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { JsonLd } from "@/lib/seo/jsonld";
+import { clipDescription, pageOpenGraph, SITE_CARD } from "@/lib/seo/metadata";
+import { fitTitle, pageWords } from "@/lib/seo/pageWords";
 import { articles, role, candidate, origin } from "@/lib/articles/access";
 import { drafts, published } from "@/lib/articles/storage";
 import { Editor } from "./Editor";
@@ -24,7 +26,8 @@ const words = {
     name: "Статьи",
     editor: "Редактор статей",
     intro: "Гайды, разборы обновлений и советы по World of Warcraft.",
-    empty: "Пока нет опубликованных статей на русском языке.",
+    empty: "На русском статей пока нет.",
+    other: (count: number) => `Читать на английском (${count})`,
     updated: "Обновлено",
     edit: "Редактировать",
   },
@@ -32,7 +35,8 @@ const words = {
     name: "Articles",
     editor: "Article editor",
     intro: "World of Warcraft guides, patch analysis and tips.",
-    empty: "No articles have been published in English yet.",
+    empty: "No articles in English yet.",
+    other: (count: number) => `Read in Russian (${count})`,
     updated: "Updated",
     edit: "Edit",
   },
@@ -45,31 +49,30 @@ const read = cache((lang: Lang, slug?: string) => {
     db.close();
   }
 });
-const robots = origin === "https://wowarcana.com" ? { index: true, follow: true } : { index: false, follow: false };
+const closed = origin !== "https://wowarcana.com";
 export function meta(lang: Lang, slug?: string): Metadata {
-  const a = slug ? read(lang, slug)[0] : undefined;
+  const list = read(lang, slug);
+  const a = slug ? list[0] : undefined;
   if (slug && !a) notFound();
-  const title = (a?.seo || a?.title || words[lang].name) + " — WowArcana";
-  const description = a?.description || a?.summary || words[lang].intro;
-  const url = origin + p(lang, "/articles") + (slug ? "/" + slug : "");
+  const page = pageWords["/articles"][lang];
+  const title = a ? fitTitle(`${a.seo || a.title} — WowArcana`, a.seo || a.title) : page.title;
+  const description = clipDescription(a ? a.description || a.summary : page.description);
+  const path = "/articles" + (slug ? "/" + slug : "");
+  // An article is written in one language; its twin is the other language's article at the same address.
+  const other = lang === "ru" ? "en" : "ru";
+  const languages = list.length && read(other, slug).length
+    ? { en: path, ru: "/ru" + path, "x-default": path }
+    : { [lang]: p(lang, path), "x-default": p(lang, path) };
   return {
     title,
     description,
-    robots,
-    alternates: { canonical: url },
+    // A list without articles is an empty page: out of search until the first one in this language.
+    robots: closed ? { index: false, follow: false } : { index: list.length > 0, follow: true },
+    alternates: { canonical: p(lang, path), languages },
     openGraph: {
-      title,
-      description,
-      url,
-      ...(a
-        ? {
-            type: "article",
-            publishedTime: a.published,
-            modifiedTime: a.modified,
-            authors: [a.author],
-            images: a.cover ? [a.cover] : undefined,
-          }
-        : { type: "website" }),
+      ...pageOpenGraph(lang, { title, description, path: p(lang, path), type: a ? "article" : "website" }),
+      images: a?.cover ? [a.cover] : [SITE_CARD],
+      ...(a ? { publishedTime: a.published, modifiedTime: a.modified, authors: [a.author] } : {}),
     },
   };
 }
@@ -115,12 +118,9 @@ export async function Page({
     <AtlasFrame
       lang={lang}
       scene="archive"
-      still={editor}
       className={s.archive}
-      artLayer={<span className={s.light} data-still={editor} />}
     >
       <AtlasHero
-        className={s.headline}
         title={title}
         breadcrumbs={crumbs}
         lede={editor ? undefined : a?.summary || t.intro}
@@ -148,7 +148,7 @@ export async function Page({
             </div>
             {edit}
           </div>
-          <div className={s.sheet}>
+          <div>
             <JsonLd
               data={{
                 "@context": "https://schema.org",
@@ -194,9 +194,20 @@ export async function Page({
           )}
         />
       ) : (
-        <AtlasPanel>{t.empty}</AtlasPanel>
+        <Empty lang={lang} />
       )}
     </AtlasFrame>
+  );
+}
+/** No articles in this language: one line, and the way to the other language's list when it has some. */
+function Empty({ lang }: { lang: Lang }) {
+  const other = lang === "ru" ? "en" : "ru";
+  const count = read(other).length;
+  return (
+    <div className={s.none}>
+      <p>{words[lang].empty}</p>
+      {count ? <AtlasLinkButton href={p(other, "/articles")} prefetch={false}>{words[lang].other(count)}</AtlasLinkButton> : null}
+    </div>
   );
 }
 async function Writer({ lang, owner }: { lang: Lang; owner: boolean }) {
@@ -240,7 +251,7 @@ function Related({
   return (
     <nav className={s.related} aria-label={title}>
       <h2>{title}</h2>
-      {items.map((post) => (
+      <AtlasFillGrid as="ul" min={280} max={3}>{items.map((post) => (
         <a href={p(lang, "/articles/" + post.slug)} key={post.slug}>
           {post.cover && (
             <img
@@ -252,7 +263,7 @@ function Related({
           )}
           <span>{post.title}</span>
         </a>
-      ))}
+      ))}</AtlasFillGrid>
     </nav>
   );
 }

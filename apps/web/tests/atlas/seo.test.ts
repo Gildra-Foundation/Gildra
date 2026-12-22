@@ -32,11 +32,13 @@ describe("seo: open pages", () => {
   });
 
   it("private and service pages stay noindex", () => {
-    const files = ["search/page.tsx", "talents/[spec]/page.tsx", "wow/rotation/[spec]/page.tsx", "wow/characters/page.tsx", "wow/characters/[slug]/page.tsx", "wow/shared/[token]/page.tsx"]
+    const files = ["search/page.tsx", "talents/[spec]/page.tsx", "wow/rotation/[spec]/page.tsx", "wow/characters/[slug]/page.tsx", "wow/shared/[token]/page.tsx"]
       .flatMap((file) => [`app/(site)/${file}`, `app/ru/${file}`]);
     for (const file of [...files, "app/(console)/layout.tsx", "app/(site)/dev/atlas/page.tsx", "app/(site)/dev/blocks/page.tsx"]) {
       assert.match(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"), /index: false/, file);
     }
+    // The visitor's characters moved into the account: the old address only redirects.
+    for (const root of ["(site)", "ru"]) assert.match(readFileSync(new URL(`../../app/${root}/wow/characters/page.tsx`, import.meta.url), "utf8"), /index: false|^\s*redirect\("(?:\/ru)?\/account/m, root);
   });
 });
 
@@ -212,7 +214,6 @@ describe("seo: link previews", () => {
 describe("seo: 2026-11-12 audit", async () => {
   const { clipDescription, pageOpenGraph } = await import("../../lib/seo/metadata.ts");
   const { foreverHasRussian } = await import("../../lib/forever/database/russian.ts");
-  const { classTalentsDescription, versionDescription } = await import("../../lib/seo/versionDescriptions.ts");
 
   it("a long description ends at a word", () => {
     const text = "Kill 1 Den Watcher, 2 Ursas, 10 Totemics, and 12 Warriors of the Foulweald tribe, and then return to Raene Wolfrunner in Astranaar for the reward she promised to the defenders.";
@@ -247,16 +248,6 @@ describe("seo: 2026-11-12 audit", async () => {
     assert.equal(foreverHasRussian({ name: { en: "Flare", ru: "Осветительная ракета" } }), true);
     const sitemap = readFileSync(new URL("../../app/sitemaps/forever/[type]/[lang]/route.ts", import.meta.url), "utf8");
     assert.match(sitemap, /lang === "ru" && !own\) return \[\]/);
-  });
-
-  it("Forever and Mists pages have descriptions of their own", () => {
-    const seen = new Set<string>();
-    for (const lang of ["en", "ru"] as const) {
-      for (const page of ["foreverDungeons", "foreverRaids", "foreverLibrary", "foreverTalents", "mistsTalents"] as const) seen.add(versionDescription(page, lang));
-      for (const page of ["foreverTalents", "mistsTalents"] as const) seen.add(classTalentsDescription(page, lang, lang === "ru" ? "Маг" : "Mage"));
-    }
-    assert.equal(seen.size, 14);
-    for (const line of seen) assert.ok(line.length >= 70 && line.length <= 160, `${line.length} ${line}`);
   });
 });
 

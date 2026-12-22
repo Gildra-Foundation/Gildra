@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
+// routes:mirror — app/ru twin is generated from this page (npm run routes:mirror).
 import { KithixPage } from "@/components/wow/raid/KithixPage";
-import { kithixRaid } from "@/components/wow/raid/kithixRaidData";
-import { withPageOpenGraph } from "@/lib/seo/metadata";
+import { fixedPageMetadata } from "@/lib/seo/pages";
 
-const path = "/wow/raids/the-unbinding-of-kithix";
-export const metadata: Metadata = withPageOpenGraph("en", {
-  title: `${kithixRaid.names.en} — WowArcana`,
-  description: kithixRaid.descriptions.en,
-  alternates: { canonical: path, languages: { en: path, ru: `/ru${path}`, "x-default": path } },
-});
+export const metadata = fixedPageMetadata("en", "/wow/raids/the-unbinding-of-kithix");
+
 export default function Page() {
   return <KithixPage locale="en" />;
 }

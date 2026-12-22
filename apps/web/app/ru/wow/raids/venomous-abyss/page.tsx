@@ -1,15 +1,8 @@
-import type { Metadata } from "next";
+// Generated from app/(site)/wow/raids/venomous-abyss/page.tsx by npm run routes:mirror — edit the English page.
 import { VenomousGuidePage } from "@/components/wow/raid/VenomousGuidePage";
-import { withPageOpenGraph } from "@/lib/seo/metadata";
+import { fixedPageMetadata } from "@/lib/seo/pages";
 
-export const metadata: Metadata = withPageOpenGraph("ru", {
-  title: "Отравленная бездна — рейдовый гайд WowArcana",
-  description: "Все восемь боссов Отравленной бездны: понятный порядок боя, задачи вашей специализации, прислужники и прерывания на обычной и героической сложности.",
-  alternates: {
-    canonical: "/ru/wow/raids/venomous-abyss",
-    languages: { en: "/wow/raids/venomous-abyss", ru: "/ru/wow/raids/venomous-abyss", "x-default": "/wow/raids/venomous-abyss" },
-  },
-});
+export const metadata = fixedPageMetadata("ru", "/wow/raids/venomous-abyss");
 
 export default function Page() {
   return <VenomousGuidePage locale="ru" />;

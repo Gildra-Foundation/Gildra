@@ -1,6 +1,7 @@
 import path from "node:path";
 import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
+import { CRAWLERS } from "./lib/routes/crawlers";
 
 const monorepoRoot = path.join(process.cwd(), "../..");
 
@@ -59,7 +60,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/wow/characters/*": ["./data/wow/equipment-model/retail.bin.gz"],
     "/api/wow/forever/equipped": ["./data/wow/equipment-model/forever.bin.gz"],
-    "/sitemaps/forever/**/*": ["./data/wow/forever/database/*/index.json.gz"],
+    "/sitemaps/forever/**/*": ["./data/wow/forever/database/*/*.json.gz"],
     "/wow/forever/library": ["./data/wow/forever/database/**/*"],
     "/wow/forever/library/**/*": ["./data/wow/forever/database/**/*"],
     "/ru/wow/forever/library": ["./data/wow/forever/database/**/*"],
@@ -119,6 +120,8 @@ const nextConfig: NextConfig = {
     root: monorepoRoot,
   },
   poweredByHeader: false,
+  // Crawlers get a page's metadata in <head>, not in a stream behind the body.
+  htmlLimitedBots: CRAWLERS,
   // The Docker image checks types in a parallel stage (Dockerfile, typecheck),
   // which gates the image; next build then skips its own, serial pass.
   typescript: { ignoreBuildErrors: process.env.GILDRA_TYPECHECK_STAGE === "1" },
