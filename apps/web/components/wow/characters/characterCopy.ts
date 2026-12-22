@@ -1,56 +1,14 @@
 import type { Lang } from "@/lib/i18n-paths";
 /**
- * Interface copy of the account pages: sign-in, the character roster
- * (/wow/characters) and the character profile states (error, loading).
- * Game terms use original localized sources; user names are preserved.
+ * Interface copy of a character page that Battle.net could not return.
  */
 export type CharacterLocale = Lang;
-
-export type RosterCopy = {
-  searchLabel: string;
-  searchPlaceholder: string;
-  classLabel: string;
-  allClasses: string;
-  /** "{total}" and "{shown}" are replaced on the client. */
-  countFiltered: string;
-  sortLabel: string;
-  sortLevel: string;
-  sortName: string;
-  loadingRegions: string;
-  emptyTitle: string;
-  emptyText: string;
-  noMatches: string;
-  reset: string;
-  armory: string;
-  level: string;
-  stateTitle: Record<"expired" | "forbidden" | "rate-limited" | "unavailable", string>;
-  stateText: Record<"expired" | "forbidden" | "rate-limited" | "unavailable", string>;
-  retry: string;
-};
 
 const en = {
   wow: "World of Warcraft",
   characters: "Characters",
-  signIn: "Sign in",
   breadcrumbsLabel: "Breadcrumbs",
-  entry: {
-    title: "Account characters",
-    passwordNote: "Your password stays with Blizzard.",
-    expiredTitle: "Battle.net session expired",
-    expiredText: "Connect your account again to refresh access to your character list.",
-    unlocks: [
-      { title: "Equipment" },
-      { title: "Talents", href: "/wow/classes" },
-      { title: "Combat tools" },
-    ] as { title: string; href?: string }[],
-  },
-  roster: {
-    title: "Account characters",
-    signOut: "Sign out",
-  },
   profile: {
-    eyebrow: "Battle.net profile",
-    loadingTitle: "Loading the character…",
     errors: {
       expired: ["Battle.net session expired", "Reconnect your account to load this character again."],
       forbidden: ["Profile access denied", "Battle.net denied profile access. Reconnect and approve the WoW profile permission."],
@@ -58,65 +16,16 @@ const en = {
       incomplete: ["Profile is incomplete", "Battle.net did not return equipment or an active specialization. Log out of the game and refresh."],
       unavailable: ["Battle.net is temporarily unavailable", "Please try again in a minute."],
     },
-    reconnect: "Reconnect Battle.net",
     retry: "Try again",
     backToRoster: "All characters",
   },
-  rosterList: {
-    searchLabel: "Find a character",
-    searchPlaceholder: "Name, realm or class…",
-    classLabel: "Class",
-    allClasses: "All classes",
-    countFiltered: "{shown} of {total}",
-    sortLabel: "Sort",
-    sortLevel: "Level",
-    sortName: "Name",
-    loadingRegions: "Checking Battle.net regions…",
-    emptyTitle: "No characters found",
-    emptyText: "No World of Warcraft characters are available to this Battle.net account in EU, US, KR or TW.",
-    noMatches: "No characters match the selected filters.",
-    reset: "Reset filters",
-    armory: "Armory",
-    level: "Level",
-    stateTitle: {
-      expired: "Battle.net session expired",
-      forbidden: "World of Warcraft access was not granted",
-      "rate-limited": "Battle.net request limit reached",
-      unavailable: "Battle.net is temporarily unavailable",
-    },
-    stateText: {
-      expired: "Connect your account again to refresh access to your character list.",
-      forbidden: "Reconnect Battle.net and confirm access to your WoW profile. If no permission screen appears, remove Gildra from Battle.net authorized applications and connect again.",
-      "rate-limited": "The account is connected. Wait a minute and try loading the characters again.",
-      unavailable: "The account is connected, but every regional character request failed. Please try again shortly.",
-    },
-    retry: "Try again",
-  } satisfies RosterCopy,
 };
 
 const ru: typeof en = {
   wow: "World of Warcraft",
   characters: "Персонажи",
-  signIn: "Вход",
   breadcrumbsLabel: "Навигационная цепочка",
-  entry: {
-    title: "Персонажи аккаунта",
-    passwordNote: "Пароль остаётся у Blizzard.",
-    expiredTitle: "Сессия Battle.net истекла",
-    expiredText: "Подключите аккаунт заново, чтобы обновить доступ к списку персонажей.",
-    unlocks: [
-      { title: "Экипировка" },
-      { title: "Таланты", href: "/ru/wow/classes" },
-      { title: "Боевые инструменты" },
-    ],
-  },
-  roster: {
-    title: "Персонажи аккаунта",
-    signOut: "Выйти",
-  },
   profile: {
-    eyebrow: "Профиль Battle.net",
-    loadingTitle: "Загружаем персонажа…",
     errors: {
       expired: ["Сессия Battle.net истекла", "Переподключите аккаунт, чтобы снова получить профиль персонажа."],
       forbidden: ["Нет доступа к профилю", "Battle.net отклонил доступ. Переподключите аккаунт и подтвердите разрешение профиля WoW."],
@@ -124,39 +33,8 @@ const ru: typeof en = {
       incomplete: ["Профиль пока неполный", "Battle.net не вернул экипировку или активную специализацию. Выйдите персонажем из игры и обновите страницу."],
       unavailable: ["Battle.net временно недоступен", "Попробуйте снова через минуту."],
     },
-    reconnect: "Переподключить Battle.net",
     retry: "Повторить",
     backToRoster: "К списку персонажей",
-  },
-  rosterList: {
-    searchLabel: "Найти персонажа",
-    searchPlaceholder: "Имя, сервер или класс…",
-    classLabel: "Класс",
-    allClasses: "Все классы",
-    countFiltered: "{shown} из {total}",
-    sortLabel: "Сортировка",
-    sortLevel: "Уровень",
-    sortName: "Имя",
-    loadingRegions: "Проверяем регионы Battle.net…",
-    emptyTitle: "Персонажи не найдены",
-    emptyText: "На этом аккаунте Battle.net нет персонажей WoW в регионах EU, US, KR и TW.",
-    noMatches: "По выбранным фильтрам персонажи не найдены.",
-    reset: "Сбросить фильтры",
-    armory: "Арсенал",
-    level: "Уровень",
-    stateTitle: {
-      expired: "Сессия Battle.net истекла",
-      forbidden: "Доступ к персонажам WoW не выдан",
-      "rate-limited": "Battle.net ограничил число запросов",
-      unavailable: "Battle.net временно недоступен",
-    },
-    stateText: {
-      expired: "Подключите аккаунт заново, чтобы обновить доступ к списку персонажей.",
-      forbidden: "Переподключите Battle.net и подтвердите доступ к профилю WoW. Если окно разрешений не появится, удалите Gildra из списка разрешённых приложений Battle.net и подключите снова.",
-      "rate-limited": "Аккаунт подключён. Подождите минуту и попробуйте загрузить персонажей ещё раз.",
-      unavailable: "Аккаунт подключён, но запрос списка персонажей завершился ошибкой во всех регионах. Попробуйте ещё раз чуть позже.",
-    },
-    retry: "Повторить",
   },
 };
 

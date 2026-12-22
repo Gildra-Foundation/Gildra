@@ -5,8 +5,6 @@ import { AlertTriangle, Check, Link2, LoaderCircle, Shield, Sparkles, Swords, Un
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { copyText } from "@gildra/atlas-ui/clipboard";
-import { MaterialButton } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import type { CharacterRunKind, CharacterRunRecord } from "@/lib/wow/characterRunHistory";
 import { characterWorkspaceCopy, workspaceKind, workspaceLocale, workspaceNumber, workspaceRunLabel, workspaceScenarioSize, type WorkspaceLocale } from "./characterWorkspaceCopy";
 import styles from "./characterHistory.module.css";
@@ -177,12 +175,12 @@ export function CharacterHistory({ characterSlug, specializationSlug, fingerprin
 
     {state === "error" ? <div className={styles.state} role="alert">
       <p><AlertTriangle aria-hidden="true" />{t("История не загрузилась")}</p>
-      <MaterialButton kit={CHARACTERS_KIT} onClick={() => void load()}>{t("Повторить")}</MaterialButton>
+      <AtlasButton onClick={() => void load()}>{t("Повторить")}</AtlasButton>
     </div> : null}
 
     {state === "ready" && !runs.length ? <div className={styles.state}>
       <p>{t("Здесь появятся ваши расчёты талантов, ротации и экипировки")}</p>
-      <MaterialButton kit={CHARACTERS_KIT} icon={<Sparkles aria-hidden="true" />} onClick={() => { window.location.hash = "#talents"; }}>{t("Открыть таланты")}</MaterialButton>
+      <AtlasButton icon={<Sparkles aria-hidden="true" />} onClick={() => { window.location.hash = "#talents"; }}>{t("Открыть таланты")}</AtlasButton>
     </div> : null}
 
     {state !== "error" && runs.length ? <div className={styles.list}>

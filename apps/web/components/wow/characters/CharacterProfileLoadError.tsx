@@ -1,40 +1,33 @@
 import { ArrowLeft, RefreshCw } from "lucide-react";
+import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasFrame, AtlasHero } from "@/components/atlas";
-import { CharacterAtlasBackdrop } from "./CharacterAtlasBackdrop";
-import { CharacterSignInButton, FrostLinkButton } from "./CharacterActions";
+import { CharacterReconnectButton } from "./CharacterReconnectButton";
 import { characterCopy, characterCrumbs } from "./characterCopy";
-import { characterAtlasMaterial } from "./characterAtlasMaterial";
-import styles from "./characterAtlas.module.css";
+import styles from "./characterProfileLoadError.module.css";
 
 type ErrorCode = "expired" | "forbidden" | "rate_limited" | "incomplete" | "unavailable";
 
-/** A character profile that Battle.net could not return: the reference hero, what happened and the way forward. */
+/** A character profile that Battle.net could not return: what happened and the way forward. */
 export function CharacterProfileLoadError({ locale, code, retryHref }: { locale: "en" | "ru"; code: ErrorCode; retryHref: string }) {
   const copy = characterCopy[locale];
   const [title, description] = copy.profile.errors[code];
   const prefix = locale === "ru" ? "/ru" : "";
   const reconnect = code === "expired" || code === "forbidden";
   return (
-    <AtlasFrame lang={locale} still foot={false} className={styles.page} dataAttributes={{ "data-character-atlas": true, "data-roster-view": "error", "data-frost-login": true }}>
-      <CharacterAtlasBackdrop />
-      <div className={styles.material} style={characterAtlasMaterial}>
-        <div className={styles.hero}>
-          <AtlasHero
-            align="start"
-            className={styles.heroHeader}
-            breadcrumbs={characterCrumbs(locale)}
-            breadcrumbsLabel={copy.breadcrumbsLabel}
-            title={title}
-            lede={description}
-            actions={<div className={`${styles.actions} ${styles.actionRow}`}>
-              {reconnect
-                ? <CharacterSignInButton locale={locale} reconnect />
-                : <FrostLinkButton fit="stack" variant="primary" href={retryHref} prefetch={false} icon={<RefreshCw aria-hidden="true" />}>{copy.profile.retry}</FrostLinkButton>}
-              <FrostLinkButton fit="stack" href={`${prefix}/account/retail#characters`} icon={<ArrowLeft aria-hidden="true" />}>{copy.profile.backToRoster}</FrostLinkButton>
-            </div>}
-          />
-        </div>
-      </div>
+    <AtlasFrame lang={locale} dataAttributes={{ "data-character-atlas": true, "data-roster-view": "error" }}>
+      <AtlasHero
+        align="start"
+        breadcrumbs={characterCrumbs(locale)}
+        breadcrumbsLabel={copy.breadcrumbsLabel}
+        title={title}
+        lede={description}
+        actions={<div className={styles.actions}>
+          {reconnect
+            ? <CharacterReconnectButton locale={locale} />
+            : <AtlasLinkButton variant="primary" href={retryHref} prefetch={false} icon={<RefreshCw size={16} aria-hidden="true" />}>{copy.profile.retry}</AtlasLinkButton>}
+          <AtlasLinkButton href={`${prefix}/account/retail#characters`} icon={<ArrowLeft size={16} aria-hidden="true" />}>{copy.profile.backToRoster}</AtlasLinkButton>
+        </div>}
+      />
     </AtlasFrame>
   );
 }

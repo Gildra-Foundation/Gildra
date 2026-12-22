@@ -13,7 +13,8 @@
 .cell > * { min-width: 0; }
 @container (min-width: 340px) { .cell { --fill: var(--fill-1); } }
 @container (min-width: 520px) { .cell { --fill: var(--fill-2); } }
-@container (min-width: 760px) { .cell { --fill: var(--fill-3); } }
-@container (min-width: 1000px) { .cell { --fill: var(--fill-4); } }
-@container (min-width: 1240px) { .cell { --fill: var(--fill-5); } }
-@container (min-width: 1440px) { .cell { --fill: var(--fill-6); } }
+@container (min-width: 640px) { .cell { --fill: var(--fill-3); } }
+@container (min-width: 760px) { .cell { --fill: var(--fill-4); } }
+@container (min-width: 1000px) { .cell { --fill: var(--fill-5); } }
+@container (min-width: 1240px) { .cell { --fill: var(--fill-6); } }
+@container (min-width: 1440px) { .cell { --fill: var(--fill-7); } }

@@ -23,7 +23,6 @@ export async function Page({ config, lang }: { config: PageConfig; lang: Lang })
       lang={lang}
       game={config.game}
       layout={layout}
-      reveal={config.shell?.reveal}
       frame={config.shell?.frame}
     >
       <BlockRenderer blocks={blocks} ctx={ctx} registry={registry} />

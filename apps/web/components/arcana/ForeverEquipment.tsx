@@ -7,17 +7,18 @@ import type { Hero } from "@/lib/arcana/model";
 import { ForeverGear } from "./Gear";
 import { Skeleton } from "./Skeleton";
 import s from "./foreverTools.module.css";
+import { visualCopy } from "./visualCopy";
 
 const Finder = lazy(async () => ({ default: (await import("../wow/forever/ForeverPicker")).PickerForm }));
 
 export function ForeverEquipment({ hero, ru, finder }: { hero: Hero; ru: boolean; finder: boolean }) {
   return <div className={s.tools}>
-    <nav className={s.switcher} data-finder={finder} aria-label={ru ? "Экипировка" : "Gear"}>
-      <AtlasTooltip content={ru ? "Надетые предметы и модель героя" : "Equipped items and character model"}>
-        <a href="#gear" aria-current={!finder ? "page" : undefined}><Shield size={17} aria-hidden />{ru ? "Инвентарь" : "Inventory"}</a>
+    <nav className={s.switcher} data-finder={finder} aria-label={visualCopy[ru ? "ru" : "en"].gear}>
+      <AtlasTooltip content={visualCopy[ru ? "ru" : "en"].inventoryHint}>
+        <a href="#gear" aria-current={!finder ? "page" : undefined}><Shield size={17} aria-hidden />{visualCopy[ru ? "ru" : "en"].inventory}</a>
       </AtlasTooltip>
-      <AtlasTooltip content={ru ? "Аукцион, подземелья и рейды" : "Auction house, dungeons and raids"}>
-        <a href="#upgrades" aria-current={finder ? "page" : undefined}><Search size={17} aria-hidden />{ru ? "Подбор вещей" : "Gear finder"}</a>
+      <AtlasTooltip content={visualCopy[ru ? "ru" : "en"].finderHint}>
+        <a href="#upgrades" aria-current={finder ? "page" : undefined}><Search size={17} aria-hidden />{visualCopy[ru ? "ru" : "en"].finder}</a>
       </AtlasTooltip>
     </nav>
     {finder ? <section className={s.surface} data-arcana-finder={hero.id}>

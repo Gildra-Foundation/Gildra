@@ -2,11 +2,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Navigation } from "./Navigation";
 import { Skeleton } from "./Skeleton";
 import { signIn, signOut } from "next-auth/react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { materialButtonStyle } from "@/components/wow/shared/material/materialKit";
 import { accountPath, type Edition } from "@/lib/arcana/model";
 import { CalibrationPicker, useCharacterCalibration } from "@/lib/wow/gear/useAuctionCalibration";
 import { accountCharacterTab, foreverEndpoint, retailCalibration, retailEndpoint, savedCalibration } from "@/lib/wow/gear/characterCalibration";
@@ -17,7 +15,8 @@ import { Characters } from "./Characters";
 import { ForeverEquipment } from "./ForeverEquipment";
 import { RetailGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
-import { HeroPortrait, SectionIcon } from "./HeroPortrait";
+import { HeroPortrait } from "./HeroPortrait";
+import { SectionIcon } from "./SectionIcon";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { accountLink } from "./accountLink";
 import { Weekly, type RaidList } from "./Weekly";
@@ -80,51 +79,51 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
       <ForeverEquipment finder={finder} key={hero.id} hero={hero} ru={ru}/>
     </CalibrationPicker.Provider>);
   const profile=hero && [cls?.name[lang]??hero.className,hero.level,edition==="retail" && snapshot?.specialization.specName,hero.realm].filter(Boolean).join(" · ");
+  // Before the first character: what the account gives, and the one thing to press.
+  const gives = [
+    ["weekly",t("Mythic+ goals, raid kills and the Great Vault","Цели Mythic+, убитые боссы и Великое хранилище")],
+    ["alts",t("Every character's week in one list","Неделя всех персонажей одним списком")],
+    ["gear",t("Better items for each slot and where to get them","Лучшие предметы в каждую ячейку и где их взять")],
+    ["builds",t("Saved talent builds next to the active one","Сохранённые билды рядом с активным")],
+    ["history",t("How item level, rating and talents changed","Как менялись уровень предметов, рейтинг и таланты")],
+    ["favorites",t("Guides and items you saved","Сохранённые гайды и предметы")],
+  ] as const;
   const intro = (guest || firstVisit) && <div className={styles.intro}>
     <p>{edition==="retail"
-      ? t("Choose your Battle.net character to track weekly goals, compare gear and follow your alts.","Выберите героя Battle.net, чтобы следить за прогрессом недели, сравнивать экипировку и управлять альтами.")
-      : t("Import a WoWSims character to track raid victories, gear and builds across your adventures.","Импортируйте героя WoWSims, чтобы отслеживать победы в рейдах, изменения экипировки и билдов.")}</p>
+      ? t("Sign in with Battle.net to see your characters: gear, talents and weekly progress.","Войдите через Battle.net, чтобы увидеть своих персонажей: экипировку, таланты и прогресс недели.")
+      : t("Sign in and import a WoWSims character to see its gear, talents and weekly progress.","Войдите и импортируйте героя WoWSims, чтобы увидеть его экипировку, таланты и прогресс недели.")}</p>
     {guest
       ? <AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>
-      : <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")} →</a>}
+      : <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")}</a>}
+    <ul className={styles.gives}>{gives.map(([id,text])=><li key={id}><SectionIcon section={id}/><h2>{sections[id][ru?1:0]}</h2><span>{text}</span></li>)}</ul>
   </div>;
   if (!guest && !ready && status!=="error") return <Skeleton ru={ru}/>;
   if (characterId && ready && !hero) return <div className={styles.wrap}>
     <h1>{t("Character unavailable","Персонаж недоступен")}</h1>
     <a href={rosterPath}>← {sections.characters[ru?1:0]}</a>
   </div>;
-  return <div className={styles.wrap} style={materialButtonStyle(edition==="forever"?"forever":"characters")} onClick={accountLink}>
+  return <div className={styles.wrap} onClick={accountLink}>
     <header className={styles.hero}>
-      <div className={styles.top}>
-        {hero && <strong>My Arcana</strong>}
-        <Navigation active={edition} label={t("Game version","Версия игры")}>
-          {(["retail","forever"] as const).map(v=><Link key={v} href={prefix+accountPath(v)+(tab==="overview"?"":"#"+tab)} aria-current={v===edition?"page":undefined}>
-            <Image src={"/assets/wow/versions/"+v+".png"} width={26} height={26} alt=""/>{v==="retail"?"Retail":"Forever"}
-          </Link>)}
-        </Navigation>
-      </div>
       <div className={styles.identity}>
-        {hero && <HeroPortrait hero={hero} ru={ru} size={96}/>}
+        {hero && <HeroPortrait hero={hero} ru={ru} size={56}/>}
         <div>
-          <h1>{detailPath && !characterId?<a className={styles.heroName} href={detailPath}>{hero?.name}</a>:hero?.name??"My Arcana"}</h1>
+          <h1>{detailPath && !characterId?<a className={styles.heroName} href={detailPath}>{hero?.name}</a>:hero?.name??t("My characters","Мои персонажи")}</h1>
           {hero && <div className={styles.row}><span>{profile}</span>
-            <a href={characterId?rosterPath:"#characters"}>{t("Switch character","Сменить персонажа")} →</a>
-            {characterId && hero.id!==account.forever?.id && <AtlasButton disabled={status!=="ready"} onClick={()=>void updateAccount(a=>({...a,forever:hero}))}>{t("Set as main","Выбрать основным")}</AtlasButton>}
+            <a href={characterId?rosterPath:"#characters"}>{t("Switch character","Сменить персонажа")}</a>
+            {characterId && hero.id!==account.forever?.id && <AtlasButton size="sm" disabled={status!=="ready"} onClick={()=>void updateAccount(a=>({...a,forever:hero}))}>{t("Set as main","Выбрать основным")}</AtlasButton>}
           </div>}
         </div>
       </div>
-      {guest && intro}
+      <nav className={styles.versions} aria-label={t("Game version","Версия игры")}>
+        {(["retail","forever"] as const).map(v=><Link key={v} href={prefix+accountPath(v)+(tab==="overview"?"":"#"+tab)} aria-current={v===edition?"page":undefined}>
+          <Image src={"/assets/wow/versions/"+v+".png"} width={18} height={18} alt=""/>{v==="retail"?"Retail":"Forever"}
+        </Link>)}
+      </nav>
     </header>
-    {ready && <Navigation active={tab}>{Object.entries(sections).map(([key,title])=>
-      <a href={(characterId && ["characters","alts","settings"].includes(key)?prefix+accountPath(edition):"")+"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</Navigation>}
+    {ready && <nav className={styles.nav} aria-label={t("Account sections","Разделы аккаунта")}>{Object.entries(sections).map(([key,title])=>
+      <a href={(characterId && ["characters","alts","settings"].includes(key)?prefix+accountPath(edition):"")+"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</nav>}
     <div key={edition+tab} className={styles.panel}>
-      {firstVisit && intro}
-      {(guest || firstVisit) && <div className={styles.featured}>
-        {(["weekly","alts","history"] as const).map((id,i)=><section key={id} className={styles.entry}>
-          <SectionIcon section={id}/><h2>{sections[id][ru?1:0]}</h2>
-          <span>{[t("Dungeon goals and raid kills","Цели в подземельях и победы в рейдах"),t("All your characters in one roster","Все персонажи в одном списке"),t("Gear and talent changes over time","Изменения экипировки и талантов")][i]}</span>
-        </section>)}
-      </div>}
+      {intro}
       {(status==="error" || error) && <div role="alert">
         <p>{error==="size"?t("Storage full. Remove an export or use a smaller file.","Недостаточно места. Удалите импорт или выберите файл поменьше."):error==="conflict"?t("Another tab saved changes. Reload before trying again.","В другой вкладке есть изменения. Обновите данные."):t("Account sync failed.","Не удалось синхронизировать аккаунт.")}</p>
         <AtlasButton onClick={reloadAccount}>{t("Reload","Обновить")}</AtlasButton>
@@ -146,17 +145,17 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
         {tab==="overview" && hero && <>
           <div className={styles.digest}>
             <section>
-              <h2><a href="#weekly">{t("This week","Эта неделя")} →</a></h2>
+              <h2><a href="#weekly">{t("This week","Эта неделя")}</a></h2>
               <Weekly compact hero={hero} ru={ru} edition={edition} journal={journal} raids={raids[edition]}/>
             </section>
             <section>
-              <h2><a href="#history">{t("Character progress","Развитие героя")} →</a></h2>
+              <h2><a href="#history">{t("Character progress","Развитие героя")}</a></h2>
               <History compact hero={hero} edition={edition} ru={ru} journal={journal}/>
             </section>
           </div>
           <div className={styles.featured}>{actions.map(([path,title,detail])=>
-            <a key={path} href={path?.startsWith("#") ? path : prefix+path} className={styles.entry}><small>{detail}</small><h3>{title} →</h3></a>)}</div>
-          <h2><a href="#gear">{t("Gear","Экипировка")} →</a></h2>
+            <a key={path} href={path?.startsWith("#") ? path : prefix+path} className={styles.entry}><small>{detail}</small><h3>{title}</h3></a>)}</div>
+          <h2><a href="#gear">{t("Gear","Экипировка")}</a></h2>
           {gear}
           {links.length>0 && <><h2>{t("Favorites","Избранное")}</h2><div className={styles.row}>{links.slice(-3).map(item=><a key={item.href} href={item.href}>{item.title}</a>)}</div></>}
         </>}

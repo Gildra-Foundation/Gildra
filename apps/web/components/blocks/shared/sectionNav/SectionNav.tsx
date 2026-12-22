@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import "./sectionNav.css";
 
 export type SectionNavItem = { id: string; label: string; href: string };
 

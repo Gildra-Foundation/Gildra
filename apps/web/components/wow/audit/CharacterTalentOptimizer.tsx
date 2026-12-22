@@ -1,12 +1,11 @@
 "use client";
 
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, LoaderCircle, Square, TrendingUp, WandSparkles } from "lucide-react";
 import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
 import { type TalentScenarioId } from "@/lib/wow/testCharacterTalentAudit";
 import { talentText, type TalentLang } from "@/components/talents/talentLocale";
-import { MaterialButton } from "@/components/wow/shared/materialAtlas";
-import { TALENTS_KIT } from "@/lib/wow/charactersKit";
 import styles from "./characterTalentOptimizer.module.css";
 import tools from "./characterTools.module.css";
 
@@ -134,7 +133,7 @@ export function CharacterTalentOptimizer({
       <h3 className={tools.title} id="talent-optimizer-title">{talentText(lang, "Найти более сильный вариант")}</h3>
       <div className={tools.actions}>
         {running ? <button type="button" className={tools.quiet} onClick={cancel}><Square aria-hidden="true" />{talentText(lang, "Остановить")}</button> : null}
-        <MaterialButton kit={TALENTS_KIT} fit="stack" variant="primary" type="button" onClick={start} disabled={running} icon={running ? <LoaderCircle className={tools.spin} aria-hidden="true" /> : <WandSparkles aria-hidden="true" />}>{job?.status === "completed" ? talentText(lang, "Подобрать заново") : talentText(lang, "Начать подбор")}</MaterialButton>
+        <AtlasButton variant="primary" type="button" onClick={start} disabled={running} icon={running ? <LoaderCircle className={tools.spin} aria-hidden="true" /> : <WandSparkles aria-hidden="true" />}>{job?.status === "completed" ? talentText(lang, "Подобрать заново") : talentText(lang, "Начать подбор")}</AtlasButton>
       </div>
     </div>
 

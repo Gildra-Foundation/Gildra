@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_ORIGIN } from "@/lib/seo/site";
 import type { ReactNode } from "react";
-import { Alegreya, Chakra_Petch, Cinzel, Inter } from "next/font/google";
+import { Alegreya, Cinzel, Inter } from "next/font/google";
 import { CookieNoticeGate } from "@/components/CookieNoticeGate";
 import { PlausibleTracker } from "@/components/analytics/PlausibleTracker";
 import { LazyWebVitals } from "@/components/analytics/LazyAnalytics";
@@ -11,8 +11,6 @@ import { RouteTransitionGate } from "@/components/motion/RouteTransitionGate";
 import { WorkspaceNavigator } from "@/components/platform/navigation/WorkspaceNavigator";
 import { navigationPicks } from "@/components/platform/navigation/navigationPicks";
 import { motionPreferenceScript } from "@/lib/client/motionPreference";
-import { SiteTheme } from "@/components/motion/SiteTheme";
-import { siteThemeScript } from "@/components/platform/home/homeThemes";
 import { localeArrivalScript } from "@/components/platform/locale/localeArrivalScript";
 import { AtlasValyroScope } from "@gildra/atlas-ui/AtlasValyroScope";
 import { atlasRootAttributes, atlasBridgeClassName } from "@gildra/atlas-ui/atlasRoot";
@@ -21,16 +19,6 @@ import "./globals.css";
 // The site has two root layouts — English (app/(site)/layout.tsx) and Russian
 // (app/ru/layout.tsx) — so the server sends the right <html lang>. Both, and the
 // 404 of unmatched URLs (app/global-not-found.tsx), render this one document.
-
-const display = Chakra_Petch({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  // Many routes use this family, but the grimoire landing page does not.
-  // Let it load when a rendered component actually uses it instead of
-  // preloading all three weights on every route.
-  preload: false,
-});
 
 // Variable Inter: one file per script covers every weight the UI uses.
 const ui = Inter({
@@ -89,18 +77,16 @@ export const rootMetadata = rootMetadataFor("en");
 export function RootDocument({ lang, children }: { lang: "en" | "ru"; children: ReactNode }) {
   return (
     // suppressHydrationWarning: the head script may set data-motion before React hydrates.
-    <html lang={lang} className={`${display.variable} ${ui.variable} ${atlasDisplay.variable} ${atlasBrand.variable} ${atlasBridgeClassName}`} {...atlasRootAttributes} data-scroll-behavior="smooth" data-route-theme="wow" suppressHydrationWarning>
+    <html lang={lang} className={`${ui.variable} ${atlasDisplay.variable} ${atlasBrand.variable} ${atlasBridgeClassName}`} {...atlasRootAttributes} data-scroll-behavior="smooth" data-route-theme="wow" suppressHydrationWarning>
       <head>
         {/* The reader's "less motion" choice, applied before the first paint (lib/client/motionPreference.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: motionPreferenceScript + ";" + siteThemeScript + ";" + localeArrivalScript }} />
+        <script dangerouslySetInnerHTML={{ __html: motionPreferenceScript + ";" + localeArrivalScript }} />
       </head>
       <body className="atlas-shell" data-atlas-shell="dark">
-        <SiteTheme>
-          <AtlasValyroScope root locale={valyroLocale[lang]}>
-            <WorkspaceNavigator picks={navigationPicks()} />
-            <RouteTransitionGate>{children}</RouteTransitionGate>
-          </AtlasValyroScope>
-        </SiteTheme>
+        <AtlasValyroScope root locale={valyroLocale[lang]}>
+          <WorkspaceNavigator picks={navigationPicks()} />
+          <RouteTransitionGate>{children}</RouteTransitionGate>
+        </AtlasValyroScope>
         <CookieNoticeGate />
         <PlausibleTracker />
         {plausibleTracker() ? <LazyWebVitals /> : null}

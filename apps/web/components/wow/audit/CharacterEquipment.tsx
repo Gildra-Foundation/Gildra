@@ -2,11 +2,8 @@
 
 import { type CSSProperties, useState } from "react";
 import dynamic from "next/dynamic";
-import { AlertTriangle, Box, ImageIcon, Coins, Landmark } from "lucide-react";
+import { AlertTriangle, Coins, Landmark } from "lucide-react";
 import inventory from "../../arcana/equipment.module.css";
-import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
-import { MaterialPlaque, materialIconFrameStyle, materialStyles } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import { upgradeSlotOf, type UpgradeSlotType } from "@/lib/wow/upgradePlan";
 import { characterUpgradesCopy } from "./characterUpgradesCopy";
 import tools from "./characterTools.module.css";
@@ -55,7 +52,7 @@ const qualityStyle = (quality: AuditGearQuality) => {
  * marks, and the official render (or the 3D model on request) between the two columns. */
 export type GearSourceRequest = { slot: UpgradeSlotType; source: "auction" | "loot" };
 type PickSource = (request: GearSourceRequest) => void;
-export function CharacterEquipment({ snapshot, lang, modelItemsUrl, onPick, arcana = false }: { arcana?: boolean; onPick?: PickSource; snapshot: CharacterAuditSnapshot; lang: Lang; modelItemsUrl?: string }) {
+export function CharacterEquipment({ snapshot, lang, modelItemsUrl, onPick }: { onPick?: PickSource; snapshot: CharacterAuditSnapshot; lang: Lang; modelItemsUrl?: string }) {
   const copy = characterPageCopy(lang);
   const [pinned, setPinned] = useState<string | null>(null);
   const { left, right } = splitEquipment(snapshot.gear);
@@ -63,25 +60,17 @@ export function CharacterEquipment({ snapshot, lang, modelItemsUrl, onPick, arca
     <GearRow onPick={onPick} item={item} copy={copy} lang={lang} pinned={pinned === item.slot} hoverDisabled={pinned !== null && pinned !== item.slot} onToggle={() => setPinned((current) => current === item.slot ? null : item.slot)} />
   </li>;
 
-  const contents = <>
-    <StatsRow stats={snapshot.combatStats} copy={copy} lang={lang} />
-    <div className={styles.doll}>
+  return <section id="equipment" className={styles.section}>
+    <h2>{copy.equipment}</h2>
+    <div className={styles.doll} data-character-equipment>
       <ul className={styles.column} data-column="left">{left.map(row)}</ul>
-      <CharacterFigure arcana={arcana} snapshot={snapshot} copy={copy} lang={lang} modelItemsUrl={modelItemsUrl} />
+      <div className={styles.middle}>
+        <StatsRow stats={snapshot.combatStats} copy={copy} lang={lang} />
+        <CharacterFigure snapshot={snapshot} copy={copy} lang={lang} modelItemsUrl={modelItemsUrl} />
+      </div>
       <ul className={styles.column} data-column="right">{right.map(row)}</ul>
     </div>
-  </>;
-  if (arcana) return <section id="equipment" className={styles.arcana}>
-    <h2>{copy.equipment}</h2>
-    <div className={styles.plaque} data-character-equipment>{contents}</div>
   </section>;
-  return (
-    <AtlasSection id="equipment" title={copy.equipment} className={styles.section}>
-      <MaterialPlaque kit={CHARACTERS_KIT} className={styles.plaque} data-character-equipment>
-        {contents}
-      </MaterialPlaque>
-    </AtlasSection>
-  );
 }
 
 function StatsRow({ stats, copy, lang }: { stats?: CharacterAuditSnapshot["combatStats"]; copy: CharacterPageCopy; lang: Lang }) {
@@ -93,7 +82,7 @@ function StatsRow({ stats, copy, lang }: { stats?: CharacterAuditSnapshot["comba
   </dl>;
 }
 
-function CharacterFigure({ snapshot, copy, lang, modelItemsUrl, arcana }: { arcana: boolean; snapshot: CharacterAuditSnapshot; copy: CharacterPageCopy; lang: Lang; modelItemsUrl?: string }) {
+function CharacterFigure({ snapshot, copy, lang, modelItemsUrl }: { snapshot: CharacterAuditSnapshot; copy: CharacterPageCopy; lang: Lang; modelItemsUrl?: string }) {
   const [model, setModel] = useState(false);
   const [modelState, setModelState] = useState<ModelViewerStatus>("loading");
   const [failed, setFailed] = useState<string>();
@@ -107,14 +96,12 @@ function CharacterFigure({ snapshot, copy, lang, modelItemsUrl, arcana }: { arca
         : <span className={styles.emblem} aria-hidden="true"><img src={snapshot.specialization.iconUrl} alt="" loading="lazy" /></span>}
       {model ? <CharacterModelViewer lang={lang} appearance={snapshot.appearance} characterName={snapshot.character.name} characterSlug={snapshot.slug} modelItemsUrl={modelItemsUrl} onStatus={setModelState} /> : null}
     </div>
-    {arcana ? <div className={inventory.switcher} data-flat={!model} role="group" aria-label={copy.model3d}>
+    <div className={inventory.switcher} role="group" aria-label={copy.model3d}>
       <button type="button" aria-pressed={!model} onClick={() => setModel(false)}>2D</button>
       <button type="button" aria-pressed={model} onClick={() => {
         if (!model) { setModelState("loading"); setModel(true); }
       }}>3D</button>
-    </div> : <button type="button" className={styles.figureToggle} aria-pressed={model} onClick={() => { setModelState("loading"); setModel((value) => !value); }}>
-      {model && render ? <ImageIcon aria-hidden="true" /> : <Box aria-hidden="true" />}{copy.model3d}
-    </button>}
+    </div>
   </figure>;
 }
 
@@ -138,7 +125,7 @@ function GearRow({ item, copy, lang, pinned, hoverDisabled, onToggle, onPick }: 
     </div> : null}
   </>}>
     <button type="button" className={styles.item} style={qualityStyle(item.details.quality)} data-state={item.state} aria-pressed={pinned} aria-label={`${item.slot}: ${item.name}, ${copy.itemLevel.toLowerCase()} ${item.itemLevel}${marks ? `. ${marks}` : ""}`} onClick={onToggle}>
-      <span className={materialStyles.iconFrame} style={materialIconFrameStyle(CHARACTERS_KIT, 44)}>
+      <span className={styles.icon}>
         <GearIcon item={item} />
       </span>
       <span className={styles.itemCopy}>
@@ -162,7 +149,7 @@ function GearTooltip({ item, copy }: { item: AuditGearItem; copy: CharacterPageC
   const secondaries = details.secondaries.map((stat) => `${stat.value} ${stat.label}`.trim()).filter(Boolean);
   return <div className={styles.tip} style={qualityStyle(details.quality)}>
     <header>
-      <span className={materialStyles.iconFrame} style={materialIconFrameStyle(CHARACTERS_KIT, 44)}><GearIcon item={item} /></span>
+      <span className={styles.icon}><GearIcon item={item} /></span>
       <span><strong>{item.name}</strong><small>{[quality, details.category].filter(Boolean).join(" · ")}</small></span>
     </header>
     <p className={styles.tipLevel}>{copy.itemLevel} <b>{item.itemLevel}</b></p>
