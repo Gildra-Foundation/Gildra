@@ -3,6 +3,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import mdt from "@/data/wow/mythic-reviews/mdt.json";
 import combat from "@/data/wow/mythic-reviews/combat.json";
+import { graphql, rateLimit, Skip, warcraftLogsConfigured } from "./warcraftLogsClient";
 import { sourceNpcNames } from "@/lib/wow/sourceNpcNames";
 import { replayFromRaiderIo, type MapNode, type RunReplay } from "./mythicPlusReplayModel";
 import { replayFromWarcraftLogs, satedDebuffs, type WclRunRaw } from "./mythicPlusReplayWcl";
@@ -15,12 +16,8 @@ import type { RunDetail } from "./mythicPlusRunTypes";
  * output per player), Raider.IO's own log otherwise (kill times only). Warcraft Logs is read with the app's client
  * credentials (WARCRAFT_LOGS_CLIENT_ID/SECRET, server only). A report is found through the players' rankings
  * for the dungeon: the ranked run with the same clear time and end; its fight data never changes, so it is kept
- * for 30 days, the "no report" answer for 6 hours (players upload late). Every answer carries the hourly points
- * budget; past WARCRAFT_LOGS_HOURLY_POINTS of it no new lookups start until the hour resets.
+ * for 30 days, the "no report" answer for 6 hours (players upload late). The hourly points budget is the client's.
  */
-const tokenUrl = "https://www.warcraftlogs.com/oauth/token";
-const apiUrl = "https://www.warcraftlogs.com/api/v2/client";
-const timeoutMs = 8_000;
 const newLookupsPerMinute = 12;
 
 /** Warcraft Logs encounter ids of the season's dungeons (zone "Mythic+ Season 2"). */
@@ -34,53 +31,7 @@ type CombatFile = Record<string, { enemies: Array<{ npcId: number; name: { en: s
 const maps = mdt as unknown as MdtFile;
 const enemiesBySlug = combat as unknown as CombatFile;
 
-let token: { value: string; expires: number } | null = null;
-let budget = { spent: 0, limit: 3600, resetAt: 0 };
-/** Points per hour the run pages may spend: WARCRAFT_LOGS_HOURLY_POINTS (default 1000), never more than the client's hourly limit. */
-const hourlyPointsCap = () => Math.min(budget.limit, Number(process.env.WARCRAFT_LOGS_HOURLY_POINTS) || 1000);
 let windowStart = 0, windowCalls = 0;
-
-class Skip extends Error {}
-
-export const warcraftLogsConfigured = () => Boolean(process.env.WARCRAFT_LOGS_CLIENT_ID && process.env.WARCRAFT_LOGS_CLIENT_SECRET);
-
-async function accessToken() {
-  if (token && token.expires > Date.now() + 60_000) return token.value;
-  const basic = Buffer.from(`${process.env.WARCRAFT_LOGS_CLIENT_ID}:${process.env.WARCRAFT_LOGS_CLIENT_SECRET}`).toString("base64");
-  const response = await fetch(tokenUrl, {
-    method: "POST",
-    headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" },
-    body: "grant_type=client_credentials",
-    cache: "no-store",
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (!response.ok) throw new Error(`Warcraft Logs token failed (${response.status})`);
-  const data = await response.json() as { access_token?: string; expires_in?: number };
-  if (!data.access_token) throw new Error("Warcraft Logs token missing");
-  token = { value: data.access_token, expires: Date.now() + Math.min(data.expires_in ?? 3600, 30 * 86400) * 1000 };
-  return token.value;
-}
-
-const rateLimit = "rateLimitData{limitPerHour pointsSpentThisHour pointsResetIn}";
-
-async function graphql<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
-  if (Date.now() < budget.resetAt && budget.spent > hourlyPointsCap()) throw new Skip("Warcraft Logs points budget spent");
-  const response = await fetch(apiUrl, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ query, variables }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (response.status === 401) token = null;
-  if (response.status === 429) { budget = { ...budget, spent: budget.limit, resetAt: Date.now() + 10 * 60_000 }; throw new Skip("Warcraft Logs rate limit"); }
-  if (!response.ok) throw new Error(`Warcraft Logs answered ${response.status}`);
-  const payload = await response.json() as { data?: T & { rateLimitData?: { limitPerHour: number; pointsSpentThisHour: number; pointsResetIn: number } }; errors?: Array<{ message?: string }> };
-  const limits = payload.data?.rateLimitData;
-  if (limits) budget = { spent: limits.pointsSpentThisHour, limit: limits.limitPerHour, resetAt: Date.now() + limits.pointsResetIn * 1000 };
-  if (!payload.data || payload.errors?.length) throw new Error(`Warcraft Logs query failed: ${payload.errors?.[0]?.message ?? "no data"}`);
-  return payload.data;
-}
 
 type Ranking = { duration?: number; startTime?: number; report?: { code?: string; fightID?: number } };
 type Lookup = { code: string; fightId: number } | null;

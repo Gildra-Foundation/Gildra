@@ -1,0 +1,34 @@
+/* atlas:strict — a healer's rotation (/wow/rotation/<spec>): the opener, then the spells beside the cooldowns
+   and what they heal. */
+.page, .empty { margin-top: var(--atlas-space-3); }
+.profile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--atlas-space-4); }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-4); min-width: 0; }
+.block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-2); min-width: 0; }
+.block[data-wide] { grid-column: 1 / -1; }
+.block h2 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
+.heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-1) var(--atlas-space-3); }
+.heading a { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); text-underline-offset: 3px; }
+.heading a:hover { color: var(--atlas-text-strong); }
+
+.ability { display: flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; }
+.name { width: 50%; }
+.share, .castShare { width: 32%; }
+.bar { display: inline-grid; grid-template-columns: minmax(48px, 1fr) 52px; align-items: center; gap: var(--atlas-space-2); width: 100%; }
+.bar::before { content: ""; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--atlas-accent) var(--share), var(--atlas-line-soft) var(--share)); }
+
+.opener { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--atlas-space-2) var(--atlas-space-3); margin: 0; padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); list-style: none; counter-reset: cast; font: 600 var(--atlas-text-body) / 1.25 var(--atlas-font-ui); color: var(--atlas-text-strong); }
+.opener li { display: flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; counter-increment: cast; }
+.opener li::before { content: counter(cast); flex: none; width: 2ch; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .profile { grid-template-columns: minmax(0, 1fr); }
+  .opener { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .opener { padding: var(--atlas-space-3); }
+  .share, .name { width: auto; }
+  .castShare { display: none; }
+  .page .block :is(th, td) { padding-inline: var(--atlas-space-3); }
+  .bar { display: inline; }
+  .bar::before { content: none; }
+}

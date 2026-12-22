@@ -4,6 +4,8 @@ import { AtlasFrame, AtlasHero, AtlasNotice } from "@/components/atlas";
 import { midnightSpecializations } from "@/lib/data/wow";
 import type { RotationPreset } from "@/lib/platform/rotation/types";
 import type { TalentSpecTheme } from "@/lib/talentSpecThemes";
+import type { HealerLogs } from "@/lib/platform/rotation/healerLogs";
+import { HealerRotation } from "./HealerRotation";
 import { RotationLabPage } from "./RotationLabPage";
 import { RotationSpecMenu } from "./RotationSpecMenu";
 import { rotationLabCopy, type RotationLabLocale } from "./rotationLabCopy";
@@ -13,16 +15,22 @@ import { trail } from "@/lib/routes/registry";
 type Props = {
   locale: RotationLabLocale;
   theme: TalentSpecTheme;
+} & ({
   preset: Promise<RotationPreset>;
   characterSlug?: string;
   dataMode: "fixture" | "battle-net";
-};
+  healerLogs?: undefined;
+} | {
+  /** A healer: the page is built from combat logs, the simulation has none of them. */
+  healerLogs: Promise<HealerLogs | null>;
+});
+type LabProps = { locale: RotationLabLocale; preset: Promise<RotationPreset>; characterSlug?: string; dataMode: "fixture" | "battle-net" };
 
 /**
  * /wow/rotation/[spec]: the hero renders at once from the spec theme; the lab
  * streams in when the SimulationCraft preset arrives.
  */
-export function RotationLabRoute({ locale, theme, preset, characterSlug, dataMode }: Props) {
+export function RotationLabRoute({ locale, theme, ...source }: Props) {
   const copy = rotationLabCopy[locale];
   const ru = locale === "ru";
   const prefix = ru ? "/ru" : "";
@@ -42,13 +50,15 @@ export function RotationLabRoute({ locale, theme, preset, characterSlug, dataMod
         title={copy.title(specName, className)}
       />
       <Suspense fallback={<div className={styles.loading} role="status" aria-busy="true"><AtlasNotice title={copy.loading} /></div>}>
-        <RotationLabContent locale={locale} preset={preset} characterSlug={characterSlug} dataMode={dataMode} />
+        {source.healerLogs
+          ? <HealerRotation locale={locale} logs={source.healerLogs} />
+          : <RotationLabContent locale={locale} preset={source.preset} characterSlug={source.characterSlug} dataMode={source.dataMode} />}
       </Suspense>
     </AtlasFrame>
   );
 }
 
-async function RotationLabContent({ locale, preset, characterSlug, dataMode }: Omit<Props, "theme">) {
+async function RotationLabContent({ locale, preset, characterSlug, dataMode }: LabProps) {
   const resolved = await preset;
   return <RotationLabPage preset={resolved} lang={locale} characterSlug={characterSlug} dataMode={dataMode} />;
 }

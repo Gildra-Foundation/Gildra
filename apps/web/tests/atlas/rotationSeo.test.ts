@@ -43,7 +43,9 @@ describe("rotation: abilities and search engines", () => {
       assert.equal(paths.includes(`/wow/rotation/${theme.slug}`), open, theme.slug);
       for (const lang of ["en", "ru"] as const) assert.deepEqual(rotationPageMetadata(theme, lang).robots, open ? undefined : { index: false, follow: true }, theme.slug);
     }
-    assert.deepEqual(talentSpecThemes.filter(({ slug }) => !isRotationIndexable(slug)).map(({ role }) => role), Array(7).fill("healer"));
+    assert.deepEqual(talentSpecThemes.filter(({ slug }) => !isRotationIndexable(slug)), []);
+    // A healer's page without combat logs closes itself.
+    for (const theme of talentSpecThemes.filter(({ role }) => role === "healer")) assert.deepEqual(rotationPageMetadata(theme, "en", false).robots, { index: false, follow: true }, theme.slug);
     assert.equal(isRotationIndexable("no-such-spec"), false);
   });
 

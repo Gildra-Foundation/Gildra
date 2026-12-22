@@ -1,5 +1,6 @@
 import data from "@/data/wow/rotation/abilities.json";
 import { abilityIcon, wowIconUrl } from "@/lib/games/wow/assets";
+import { isHealerRotation } from "./healerLogModel";
 import { gameAbilityName } from "./abilityNames";
 import { resolveRotationAbilitySpellId } from "./spellIds";
 import type { RotationAbility, RotationPreset } from "./types";
@@ -40,9 +41,10 @@ const MAX_UNNAMED_SHARE = 0.1;
 
 /**
  * Whether /wow/rotation/<slug> is open to search engines and listed in the sitemap. The simulation has no
- * priority list for healers: their page shows the first talents of the tree, which is not a rotation.
+ * priority list for healers: their page is built from combat logs (healerLogs.ts) and closes itself without them.
  */
 export function isRotationIndexable(slug: string): boolean {
+  if (isHealerRotation(slug)) return true;
   if (!Object.hasOwn(specs, slug)) return false;
   const abilities = Object.values(specs[slug]);
   return abilities.length > 0 && abilities.filter((record) => !record).length <= abilities.length * MAX_UNNAMED_SHARE;

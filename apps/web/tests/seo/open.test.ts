@@ -107,7 +107,7 @@ describe("seo: sitemap and robots", async () => {
 
 describe("seo: closed pages stay noindex", () => {
   const closed = ["/search", "/ru/search", "/wow/characters", "/ru/wow/characters", "/wow/characters/eu--realm--name", "/wow/shared/token",
-    "/wow/rotation/holy-priest", "/ru/wow/rotation/holy-priest", "/api-console", "/dev/atlas", "/no-such-page", "/league-of-legends", "/analytics"];
+    "/api-console", "/dev/atlas", "/no-such-page", "/league-of-legends", "/analytics"];
   for (const path of closed) {
     it(path, async () => {
       const { status, body } = await get(`${base}${path}`);
