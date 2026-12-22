@@ -102,7 +102,7 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
     <section ref={stage} className={styles.stage} data-map-stage data-cookie-notice-space data-live={live ? "" : undefined} data-full={full ? "" : undefined}
       style={topOffset === null ? undefined : { ["--map-top-offset" as string]: `${topOffset}px` }} aria-labelledby="world-map-title">
       {poster ? (
-        <div className={styles.poster} aria-hidden="true">
+        <div className={styles.poster} data-worlds={mapId === homeId ? "" : undefined} aria-hidden="true">
           <div className={styles.posterArt} style={{ aspectRatio: poster.aspect, ["--poster-aspect" as string]: poster.aspect }}>
             {poster.tiles.map((tile) => (
               // Tiles overlap by a pixel: scaled, their edges would leave hairline seams.

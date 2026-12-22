@@ -50,6 +50,7 @@ export function ProfessionKnowledge({ data, lang }: { data: ProfessionData; lang
       </div> : null}
       {treasures.length ? <div className={styles.panel}>
         <table className={styles.table} data-lead="last" aria-label={c.treasuresLabel}>
+          <caption>{c.treasures}</caption>
           <thead><tr><th scope="col">{c.treasures}</th><th scope="col">{c.zone}</th><th scope="col" data-numeric>{c.points}</th></tr></thead>
           <tbody>
             {treasures.map((t) => {

@@ -131,7 +131,9 @@
 
 @media (max-width: 700px) {
   .stage { --map-side: 0px; --map-tools: 0px; --map-dock: 72px; min-height: 520px; }
-  .poster { inset: 116px 0 var(--map-dock) 0; }
+  .poster { inset: 136px 0 var(--map-dock) 0; }
+  /* The list of the worlds will stand open under the map. */
+  .poster[data-worlds] { bottom: calc(var(--map-dock) + 40dvh); }
   /* A compact header over the map: trail, name, line, then search and tools in one row. */
   .titleBar {
     inset: 0 0 auto;
