@@ -17,6 +17,7 @@ import { libraryRecordViews } from "@/components/library/libraryRecordView";
 import { getCatalogCategories, getCatalogEntity, getCatalogPage, getCatalogRelationships, type GameEntity } from "@/lib/api/client";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { withCatalogIcon } from "@/lib/games/wow/assets";
+import { encountersNamed } from "@/lib/library/encounterNames";
 import { withVariantQuality } from "@/lib/library/recordQuality";
 import { inventoryTypeName } from "@/components/database/inventoryTypes";
 import { libraryRecordPath } from "@/lib/library/recordPath";
@@ -86,8 +87,7 @@ async function bossInstances(bosses: RelatedRecord[], lang: Lang) {
 /** Boss encounters that carry the creature's exact name (the NPC "Ragnaros" and the boss "Ragnaros"). */
 async function namesakeBosses(entity: GameEntity, lang: Lang): Promise<RelatedRecord[]> {
   if (!entity.name) return [];
-  const page = await getCatalogPage({ locale: locale(lang), product: entity.product, dataset: "encounters", query: entity.name, limit: 12, timeoutMs: 4000 }).catch(() => null);
-  return (page?.data ?? []).filter((record) => sameName(record.name, entity.name)).slice(0, 4).map((record) => withCatalogIcon(record, entity.product)) as RelatedRecord[];
+  return (await encountersNamed(entity.name, locale(lang), entity.product)).slice(0, 4).map((record) => withCatalogIcon(record, entity.product)) as RelatedRecord[];
 }
 
 /**

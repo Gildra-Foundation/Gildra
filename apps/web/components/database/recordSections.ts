@@ -137,8 +137,12 @@ export function lootLookups(rows: LootRow[], limit = 40) {
 
 /** Exact-name match of a creature and boss encounters ("Ragnaros" the NPC ↔ "Ragnaros" the boss). */
 export function sameName(left: string, right: string) {
-  const normal = (value: string) => value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
-  return Boolean(left.trim()) && normal(left) === normal(right);
+  return Boolean(left.trim()) && nameKey(left) === nameKey(right);
+}
+
+/** What two names share when `sameName` holds; empty for a blank name. */
+export function nameKey(value: string) {
+  return value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 }
 
 /** Runs `task` over `values` with at most `limit` at once; a failed task yields undefined. */

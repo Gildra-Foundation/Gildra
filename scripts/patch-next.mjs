@@ -11,21 +11,36 @@
 // until the container is replaced (nginx 504 after 60 s; seen on the lair map and
 // hero art, 2026-10-13). The internal response does not need the socket: detach it.
 // Repro: apps/web/scripts/image-abort-check.mjs against a cold image cache.
+//
+// Second fix: every optimized picture is WebP, whatever the client's Accept header says. The CDN keeps one
+// copy per address (apps/web/lib/routes/optimizedImage.ts); without this a bot that sends "*/*" could leave
+// a heavy PNG or JPEG there for everyone.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const file = require.resolve("next/dist/server/image-optimizer.js");
-const marker = "mocked.res.socket = null; // gildra: scripts/patch-next.mjs";
-const anchor = "            maximumResponseBody\n        });\n        await handleRequest(mocked.req, mocked.res, (0, _url.parseReqUrl)(href));";
+const socketMarker = "mocked.res.socket = null; // gildra: scripts/patch-next.mjs";
+const socketAnchor = "            maximumResponseBody\n        });\n        await handleRequest(mocked.req, mocked.res, (0, _url.parseReqUrl)(href));";
 
-const source = readFileSync(file, "utf8");
-if (source.includes(marker)) {
-  console.log("patch-next: image optimizer already patched");
-} else if (source.split(anchor).length !== 2) {
-  console.error(`patch-next: ${file} changed (Next ${require("next/package.json").version}). Check whether fetchInternalImage still passes the client socket to the mocked response, then update or drop scripts/patch-next.mjs.`);
-  process.exit(1);
-} else {
-  writeFileSync(file, source.replace(anchor, anchor.replace("        await handleRequest", `        ${marker}\n        await handleRequest`)));
-  console.log("patch-next: image optimizer no longer ties its internal response to the client socket");
+const formatMarker = "|| (formats || [])[0] || ''; // gildra: scripts/patch-next.mjs";
+const formatAnchor = "const mimeType = getSupportedMimeType(formats || [], req.headers['accept']);";
+
+const fixes = [
+  { name: "the internal response is detached from the client socket", marker: socketMarker, anchor: socketAnchor, fixed: socketAnchor.replace("        await handleRequest", `        ${socketMarker}\n        await handleRequest`) },
+  { name: "every variant is the configured format", marker: formatMarker, anchor: formatAnchor, fixed: formatAnchor.replace(/;$/, ` ${formatMarker}`) },
+];
+
+let source = readFileSync(file, "utf8");
+for (const { name, marker, anchor, fixed } of fixes) {
+  if (source.includes(marker)) {
+    console.log(`patch-next: already done: ${name}`);
+  } else if (source.split(anchor).length !== 2) {
+    console.error(`patch-next: ${file} changed (Next ${require("next/package.json").version}). Check whether "${name}" is still needed, then update or drop scripts/patch-next.mjs.`);
+    process.exit(1);
+  } else {
+    source = source.replace(anchor, () => fixed);
+    writeFileSync(file, source);
+    console.log(`patch-next: ${name}`);
+  }
 }

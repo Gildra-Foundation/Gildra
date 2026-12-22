@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { cache as perRequest } from "react";
 import type { components } from "./schema";
 import { apiInternalUrl } from "@/lib/env";
+import { takeHandedRecord } from "@/lib/library/recordHandoff";
 
 export type AnalyticsOverview = components["schemas"]["AnalyticsOverview"];
 export type GameEntity = components["schemas"]["GameEntity"];
@@ -279,10 +280,14 @@ async function requestCatalogEntity(id: string, locale: "en_US" | "ru_RU", datas
   signal?.throwIfAborted();
   const params = new URLSearchParams({ locale });
   if (dataset) params.set("dataset", dataset);
+  const cacheOptions = fresh ? { cache: "no-store" as const } : await catalogFetchOptions(300, [`catalog-entity-${id}`]);
+  // A crawler's record was read by the proxy a moment ago (lib/library/recordHandoff.ts).
+  const handed = !dataset && cacheOptions.cache === "force-cache" ? takeHandedRecord(id, locale) : undefined;
+  if (handed) return handed;
   const response = await fetch(
     `${apiURL()}/v1/game/entities/${encodeURIComponent(id)}?${params}`,
     {
-      ...(fresh ? { cache: "no-store" as const } : await catalogFetchOptions(300, [`catalog-entity-${id}`])),
+      ...cacheOptions,
       signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(15_000)]),
     },
   );

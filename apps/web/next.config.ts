@@ -2,6 +2,7 @@ import path from "node:path";
 import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 import { CRAWLERS } from "./lib/routes/crawlers";
+import { OPTIMIZED_IMAGE_PATH } from "./lib/routes/optimizedImage";
 
 const monorepoRoot = path.join(process.cwd(), "../..");
 
@@ -74,6 +75,7 @@ const nextConfig: NextConfig = {
   // images use the disk cache, which lives in the container's bounded tmpfs.
   cacheHandler: path.join(process.cwd(), "lib/next/memoryCacheHandler.cjs"),
   images: {
+    path: OPTIMIZED_IMAGE_PATH,
     qualities: [50, 75, 90],
     // Serve small equipment icons from our origin even when the player's network blocks Blizzard.
     remotePatterns: ["eu", "us", "kr", "tw"].map(region =>
@@ -155,6 +157,8 @@ const nextConfig: NextConfig = {
       { source: "/maps/:path*", headers: publicArt },
       { source: "/platform/:path*", headers: publicArt },
       { source: "/images/:path*", headers: publicArt },
+      // Served from app/ without a version in the address: with `max-age=0` the CDN asked the origin every time.
+      { source: "/favicon.ico", headers: publicArt },
     ];
   },
   async redirects() {
@@ -189,6 +193,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const api = process.env.API_INTERNAL_URL ?? "http://api:8080";
     return [
+      { source: OPTIMIZED_IMAGE_PATH, destination: "/_next/image" },
       // IndexNow key file (/<INDEXNOW_KEY>.txt); static files and app routes such as /robots.txt win first.
       { source: "/:file([A-Za-z0-9-]{8,128}\\.txt)", destination: "/indexnow/:file" },
       { source: "/v1/media/:path*", destination: `${api}/v1/media/:path*` },

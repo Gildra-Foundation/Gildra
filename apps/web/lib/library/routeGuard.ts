@@ -1,6 +1,7 @@
 import { apiInternalUrl } from "../env.ts";
 import { LIBRARY_LOOSE_RECORDS, LIBRARY_TYPE_DATASET, libraryRecordPath } from "./recordPath.ts";
 import { libraryProduct } from "./product.ts";
+import { handOverRecord } from "./recordHandoff.ts";
 
 type Slugs = ReadonlySet<string>;
 const known = new Map<string, { slugs: Slugs; at: number }>();
@@ -68,7 +69,10 @@ export function movedRecordAddress(lang: "en" | "ru", dataset: string, slug: str
 async function readRecord(id: string, lang: "en" | "ru"): Promise<RecordAddress | null | undefined> {
   try {
     const response = await fetch(`${apiInternalUrl()}/v1/game/entities/${id}?locale=${lang === "ru" ? "ru_RU" : "en_US"}`, { signal: AbortSignal.timeout(2500), cache: "no-store" });
-    return response.status === 404 ? null : response.ok ? await response.json() as RecordAddress : undefined;
+    if (!response.ok) return response.status === 404 ? null : undefined;
+    const record = await response.json() as RecordAddress;
+    handOverRecord(id, lang === "ru" ? "ru_RU" : "en_US", record);
+    return record;
   } catch {
     return undefined;
   }

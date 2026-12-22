@@ -20,14 +20,18 @@ export type LibraryRecordSearch = Promise<{ product?: string }> | undefined;
 
 const site = { en: "WowArcana Library", ru: "Библиотека WowArcana" } as const;
 
+const HOME_DATASETS: ReadonlySet<string> = new Set(Object.values(LIBRARY_TYPE_DATASET));
+
 const locale = (lang: Lang) => (lang === "ru" ? "ru_RU" as const : "en_US" as const);
 
 /** The record of the address, or null: unknown id, another edition. */
 async function routeRecord(lang: Lang, dataset: string, id: string, product: string) {
   if (!RECORD_ID.test(id)) return null;
-  const loose = dataset === LIBRARY_LOOSE_RECORDS;
-  const entity = await getCatalogEntity(id, locale(lang), loose ? "" : dataset).then((record) => record ? catalogLocaleView(record, lang) : null);
-  if (!entity || entity.product !== product) return null;
+  // The home dataset of a type holds every record of the type, so the type alone answers whether the record is in
+  // it: the read is then the same one the page of the other language makes for its twin. A subset (weapons) is asked.
+  const home = HOME_DATASETS.has(dataset);
+  const entity = await getCatalogEntity(id, locale(lang), home || dataset === LIBRARY_LOOSE_RECORDS ? "" : dataset).then((record) => record ? catalogLocaleView(record, lang) : null);
+  if (!entity || entity.product !== product || (home && LIBRARY_TYPE_DATASET[entity.type] !== dataset)) return null;
   return entity;
 }
 

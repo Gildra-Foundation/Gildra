@@ -328,7 +328,8 @@ async function getCatalogTypesWithRecords(locale: TalentLocale) {
 async function getTalentSummariesIfAvailable(locale: TalentLocale, requestedFacet: string) {
   const types = await getCatalogTypesWithRecords(locale);
   if (!types.has("talent")) return [] as CatalogRecord[];
-  return getAllTalentSummaries(locale, requestedFacet).catch(() => [] as CatalogRecord[]);
+  return remember(talentSummaryPromises, `${locale}:${requestedFacet}`, () => getAllTalentSummaries(locale, requestedFacet), catalogRememberedForMs)
+    .catch(() => [] as CatalogRecord[]);
 }
 
 async function getTalentTreeEntity(locale: TalentLocale) {
@@ -340,35 +341,42 @@ async function getTalentTreeEntity(locale: TalentLocale) {
 
 type Remembered<T> = { value: Promise<T>; expiresAt: number };
 const rememberedForMs = 300_000;
+/** Names and texts change only with a new catalog release: complete reads are kept for an hour. */
+const catalogRememberedForMs = 3_600_000;
 
 /**
  * Per-process memo with the Raidbots snapshot's five-minute expiry, so a result
  * built while the catalog was degraded is rebuilt instead of served until the
  * server restarts. Failed loads are forgotten at once.
  */
-function remember<K, T>(store: Map<K, Remembered<T>>, key: K, load: () => Promise<T>): Promise<T> {
+function remember<K, T>(store: Map<K, Remembered<T>>, key: K, load: () => Promise<T>, keepMs = rememberedForMs): Promise<T> {
   const hit = store.get(key);
   if (hit && hit.expiresAt > Date.now()) return hit.value;
   const value = load().catch((error) => {
     if (store.get(key)?.value === value) store.delete(key);
     throw error;
   });
-  store.set(key, { value, expiresAt: Date.now() + rememberedForMs });
+  store.set(key, { value, expiresAt: Date.now() + keepMs });
   return value;
 }
 
 const allPvpTalentSummariesPromises = new Map<TalentLocale, Remembered<CatalogRecord[]>>();
-const pvpTalentSummaryPromises = new Map<string, Remembered<CatalogRecord | null>>();
+const pvpTalentSummaryPromises = new Map<string, Remembered<CatalogRecord[]>>();
+const talentSummaryPromises = new Map<string, Remembered<CatalogRecord[]>>();
 
-function getPvpTalentSummaryById(externalId: number, locale: TalentLocale) {
-  return remember(pvpTalentSummaryPromises, `${locale}:${externalId}`, () => getCatalogPage({
-    locale,
-    product: "wow",
-    type: "pvp_talent",
-    query: String(externalId),
-    limit: 1,
-    includeTotal: false,
-  }).then((page) => page.data.map((row) => catalogLocaleView(row, locale === "ru_RU" ? "ru" : "en")).find((row) => row.externalId === externalId) ?? null));
+/**
+ * The PvP talents of one specialization in one indexed read by id. (One search per talent read the whole
+ * search index each time: a third of the catalog API's work, 2026-12-22.) An incomplete answer is not kept.
+ */
+function getPvpTalentSummariesByIds(requestedSpecId: number, externalIds: number[], locale: TalentLocale) {
+  const key = `${locale}:${requestedSpecId}`;
+  return remember(pvpTalentSummaryPromises, key, async () => {
+    const page = await getCatalogPage({ locale, product: "wow", type: "pvp_talent", externalIds, limit: 100, includeTotal: false });
+    const wanted = new Set(externalIds);
+    const rows = page.data.map((row) => catalogLocaleView(row, locale === "ru_RU" ? "ru" : "en")).filter((row) => wanted.has(row.externalId));
+    if (rows.length < wanted.size) pvpTalentSummaryPromises.delete(key);
+    return rows;
+  }, catalogRememberedForMs);
 }
 
 function getAllPvpTalentSummaries(locale: TalentLocale) {
@@ -391,17 +399,7 @@ async function getPvpTalentSummariesForSpec(requestedSpecId: number, locale: Tal
   const allowed = new Set<number>(pvpTalentIdsBySpec[requestedSpecId] ?? []);
   if (allowed.size === 0) return [];
 
-  // Numeric catalog search resolves an external ID directly. Fetch just this
-  // specialization's small index concurrently instead of paging through all
-  // PvP talents before SSR can render the calculator.
-  const targeted = await mapWithConcurrency([...allowed], 12, async (externalId) => {
-    try {
-      return await getPvpTalentSummaryById(externalId, locale);
-    } catch {
-      return null;
-    }
-  });
-  const matches = targeted.filter((row): row is CatalogRecord => row !== null);
+  const matches = await getPvpTalentSummariesByIds(requestedSpecId, [...allowed], locale).catch(() => [] as CatalogRecord[]);
   if (matches.length === allowed.size) return matches;
 
   // Preserve the full-catalog path for older or partially indexed API data.

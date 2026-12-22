@@ -1,3 +1,4 @@
+import { OPTIMIZED_IMAGE_PATH } from "@/lib/routes/optimizedImage";
 import { professions as foreverProfessions } from "@/lib/forever/guides/professions";
 import { foreverClasses } from "@/lib/data/wow/foreverClasses";
 import "server-only";
@@ -26,7 +27,7 @@ export type SiteSearchGroup = "section" | "raid" | "boss" | "lair" | "dungeon" |
 export type SiteSearchEntry = { t: string; s: string; h: string; k?: string; g?: SiteSearchGroup; d?: string; i?: string };
 
 /** A small variant of a large picture through the image optimiser (two device pixels per CSS pixel of the 32 px slot). */
-const thumb = (src: string) => `/_next/image?url=${encodeURIComponent(src)}&w=64&q=50`;
+const thumb = (src: string) => `${OPTIMIZED_IMAGE_PATH}?url=${encodeURIComponent(src)}&w=64&q=50`;
 const classIcon = (slug: string) => `/assets/classes/${slug.replace(/-/g, "")}.jpg`;
 
 const label = {
