@@ -67,7 +67,7 @@ export function AtlasFrameShell({ children, art, artPosition, as: Element = "mai
   const Outer = landmark ? "div" : Element;
   return (
     <Outer className={clsx(styles.frame, className)} style={style} lang={lang} id={id} data-atlas-frame data-cookie-notice-space {...dataAttributes}>
-      {art ? <div className={styles.scene} aria-hidden="true"><FrameArt art={art} position={artPosition} /></div> : null}
+      {art ? <div className={styles.scene} aria-hidden="true" data-atlas-scene><FrameArt art={art} position={artPosition} /></div> : null}
       <div className={styles.column}>
         {landmark ? <main>{children}</main> : children}
         {footer ? <AtlasFrameFooter locale={locale} {...footer} /> : null}

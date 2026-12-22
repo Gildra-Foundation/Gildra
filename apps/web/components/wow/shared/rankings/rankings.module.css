@@ -89,10 +89,11 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
 
 /* ---------- Filters ---------- */
 .filterRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); min-width: 0; }
-.segment { display: flex; flex: none; padding: 3px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
-.segment a { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 36px; padding: 0 var(--atlas-space-3); border-radius: 6px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; }
+.segment { isolation: isolate; display: flex; flex: none; padding: 3px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
+.segment a { position: relative; flex: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 36px; padding: 0 var(--atlas-space-3); border-radius: 6px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; }
 .segment a:hover { color: var(--atlas-text-strong); }
-.segment a[aria-current] { background: var(--atlas-accent); color: var(--atlas-accent-ink); }
+.segment a[aria-current] { color: var(--atlas-accent-ink); }
+.segment a[aria-current]::before { position: absolute; z-index: -1; inset: 0; border-radius: inherit; content: ""; background: var(--atlas-accent); }
 .form { display: flex; flex: 1 1 420px; align-items: center; gap: var(--atlas-space-2); min-width: 0; }
 .form > * { flex: 0 1 200px; min-width: 0; }
 .form > :is(button, a, .link) { flex: none; }

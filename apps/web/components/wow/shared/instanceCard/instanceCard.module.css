@@ -83,7 +83,7 @@
   .card[data-framed] .framed { align-self: center; }
   /* The picture is small here: the control stands beside the name. */
   .card[data-framed] .corner { inset: var(--atlas-space-1) var(--atlas-space-1) auto auto; }
-  .card[data-framed]:has(.corner) .title { padding-inline-end: 34px; }
+  .card[data-framed]:has(.corner) .head { padding-inline-end: 52px; }
   .card[data-framed] :is(.text, .more) { padding-inline-start: calc(20px + var(--atlas-space-3)); }
 }
 @media (max-width: 400px) { .links[data-columns="2"] { gap: 0 var(--atlas-space-4); } }

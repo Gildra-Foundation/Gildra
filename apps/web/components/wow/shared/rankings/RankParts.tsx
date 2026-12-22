@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
 import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { AtlasTable, type AtlasColumn } from "@/components/atlas";
@@ -105,9 +106,9 @@ export function Sparkline({ values, label, color, width = 96, height = 26, zero 
 /** One choice out of a few that lives in the URL: plain links, the chosen one marked. */
 export function LinkSegment({ label, items }: { label: string; items: Array<{ key: string; label: string; title?: string; href: string; current: boolean }> }) {
   return (
-    <nav className={styles.segment} aria-label={label}>
+    <AtlasGlide className={styles.segment} aria-label={label}>
       {items.map((item) => <Link key={item.key} href={item.href} prefetch={false} scroll={false} title={item.title} aria-label={item.title} aria-current={item.current ? "true" : undefined}>{item.label}</Link>)}
-    </nav>
+    </AtlasGlide>
   );
 }
 

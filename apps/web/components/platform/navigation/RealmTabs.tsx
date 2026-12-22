@@ -3,11 +3,15 @@ import { memo, startTransition, useCallback, useEffect, useId, useLayoutEffect, 
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { useGlide } from "@gildra/atlas-ui/AtlasGlide";
+import { settle } from "@gildra/atlas-ui/motion";
+import { ATLAS_DURATION_FAST } from "@gildra/atlas-ui/motionTokens";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { barePathOf, currentRealm, groupsFor, linksFor, realmsFor, type NavigationRealm } from "./navigationMap";
 import type { NavigationPicks } from "./navigationPicks";
 import { pageGlyphs, pickGlyphs } from "./SiteGlyphs";
 import { warmWhenIdle, WIDE } from "./barMode";
+import { useChosen } from "./useChosen";
 import styles from "./atlasToolbar.module.css";
 
 /**
@@ -18,6 +22,9 @@ import styles from "./atlasToolbar.module.css";
 const OPEN_DELAY = 100;
 const SWITCH_DELAY = 120;
 const CLOSE_DELAY = 250;
+
+/** A click that opens the page here, not in another tab. */
+const plainClick = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /** A realm with one page and no quick links is a plain tab (a menu would only repeat it). */
 const isSingle = (realm: NavigationRealm, lang: Lang, picks: NavigationPicks) => linksFor(realm, lang).length === 1 && !picks[realm.id];
@@ -108,6 +115,17 @@ export const RealmTabs = memo(function RealmTabs({ path, lang, picks }: { path: 
   const focusOnOpen = useRef<"first" | "last" | null>(null);
   const id = useId();
   const realms = realmsFor(lang, barePath);
+  // The mark slides to the section on the click, before its page arrives.
+  const [shown, choose] = useChosen(path, currentId);
+  useGlide(list, "[data-shown]");
+  // Another game brings its own sections: the row settles once instead of flipping.
+  const game = realms[0]?.id;
+  const shownGame = useRef(game);
+  useLayoutEffect(() => {
+    if (shownGame.current === game) return;
+    shownGame.current = game;
+    if (list.current) settle(list.current, { direction: null, duration: ATLAS_DURATION_FAST });
+  }, [game]);
   // The menus whose icons are drawn: each on its first hover, focus or opening.
   const [drawn, setDrawn] = useState<ReadonlySet<string>>(() => new Set());
   const draw = (realm: string | null | undefined) => {
@@ -237,11 +255,12 @@ export const RealmTabs = memo(function RealmTabs({ path, lang, picks }: { path: 
         const isOpen = openRealm === realm.id;
         const isCurrent = currentId === realm.id;
         if (isSingle(realm, lang, picks)) return <li key={realm.id} data-realm={realm.id} {...hover(null)}>
-          <Link href={p(lang, realm.hub)} prefetch={false} className={styles.tab} onClick={close}
+          <Link href={p(lang, realm.hub)} prefetch={false} className={styles.tab} data-shown={shown === realm.id || undefined}
+            onClick={(event) => { if (plainClick(event)) choose(realm.id); close(); }}
             aria-current={barePath === realm.hub ? "page" : isCurrent ? "true" : undefined}>{realm.label[lang]}</Link>
         </li>;
         return <li key={realm.id} data-realm={realm.id} data-open={isOpen || undefined} {...hover(realm.id)}>
-          <button type="button" className={styles.tab} aria-expanded={isOpen} aria-controls={`${id}-${realm.id}`} aria-current={isCurrent ? "true" : undefined}
+          <button type="button" className={styles.tab} data-shown={shown === realm.id || undefined} aria-expanded={isOpen} aria-controls={`${id}-${realm.id}`} aria-current={isCurrent ? "true" : undefined}
             onClick={(event: MouseEvent) => {
               // A click on a menu the hover has just opened pins it instead of closing it again.
               if (isOpen && openMenu?.by === "hover" && event.detail > 0) setOpen({ ...openMenu, by: "press" });
@@ -250,7 +269,8 @@ export const RealmTabs = memo(function RealmTabs({ path, lang, picks }: { path: 
             }}>
             {realm.label[lang]}<ChevronDown className={styles.chevron} size={14} aria-hidden="true" />
           </button>
-          <div id={`${id}-${realm.id}`} className={styles.panel} data-menu-panel hidden={!isOpen}>
+          <div id={`${id}-${realm.id}`} className={styles.panel} data-menu-panel hidden={!isOpen}
+            onClick={(event) => { if (plainClick(event) && (event.target as Element).closest("a[href]")) choose(realm.id); }}>
             <RealmMenu realm={realm} picks={picks} lang={lang} barePath={barePath} drawn={isOpen || drawn.has(realm.id)} onNavigate={close} />
           </div>
         </li>;

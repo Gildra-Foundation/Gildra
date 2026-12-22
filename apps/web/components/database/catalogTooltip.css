@@ -64,8 +64,8 @@
 
 .db-tooltip-backdrop{position:fixed;z-index:94;inset:0;background:color-mix(in srgb,var(--atlas-bg) 76%,transparent);backdrop-filter:blur(2px)}
 .db-tooltip-loading{position:fixed;z-index:95;top:50%;left:50%;display:grid;grid-template-columns:20px 1fr;align-items:center;gap:12px;width:min(320px,calc(100vw - 32px));min-height:64px;padding:14px;transform:translate(-50%,-50%);border:1px solid var(--atlas-line);border-radius:var(--atlas-radius);background:var(--atlas-surface);box-shadow:0 18px 28px var(--atlas-bg);pointer-events:none}
-.db-tooltip-loading>span{width:18px;height:18px;border:2px solid var(--atlas-line);border-top-color:var(--atlas-accent);border-radius:50%;animation:db-tooltip-spin .8s linear infinite}
-.db-tooltip-loading::after{content:"";height:8px;border-radius:2px;background:linear-gradient(90deg,var(--atlas-surface-raised) 55%,var(--atlas-line) 70%,var(--atlas-surface-raised) 85%);background-size:220% 100%;animation:db-tooltip-shimmer 1.2s linear infinite}
+.db-tooltip-loading>span{width:18px;height:18px;border:2px solid var(--atlas-line);border-top-color:var(--atlas-accent);border-radius:50%;animation:db-tooltip-spin var(--atlas-duration-spin) linear infinite}
+.db-tooltip-loading::after{content:"";height:8px;border-radius:2px;background:linear-gradient(90deg,var(--atlas-surface-raised) 55%,var(--atlas-line) 70%,var(--atlas-surface-raised) 85%);background-size:220% 100%;animation:db-tooltip-shimmer var(--atlas-duration-pulse) linear infinite}
 @keyframes db-tooltip-spin{to{transform:rotate(360deg)}}
 @keyframes db-tooltip-shimmer{to{background-position:-220% 0}}
 @media(prefers-reduced-motion:reduce){.db-tooltip-loading>span,.db-tooltip-loading::after{animation:none}}

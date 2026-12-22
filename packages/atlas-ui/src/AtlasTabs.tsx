@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import clsx from "clsx";
+import { useGlide } from "./AtlasGlide";
+import { settle, stepBetween } from "./motion";
 import styles from "./AtlasTabs.module.css";
 
 export type AtlasTab = { id: string; label: ReactNode; content: ReactNode; count?: ReactNode };
@@ -11,7 +13,7 @@ export type AtlasTab = { id: string; label: ReactNode; content: ReactNode; count
  * the server and inactive ones are `hidden`, so content stays in the HTML. The
  * tab list follows the ARIA pattern: arrows / Home / End move and select,
  * one tab stop. `segmented` is the compact pill group for two–four options.
- * The new panel is in place on the press: nothing animates.
+ * The new panel is in place on the press and settles from the side of its tab; the mark slides over.
  */
 export function AtlasTabs({ tabs, label, defaultTab, value, variant = "underline", orientation = "horizontal", className, onChange }: {
   tabs: AtlasTab[];
@@ -30,6 +32,14 @@ export function AtlasTabs({ tabs, label, defaultTab, value, variant = "underline
   const [own, setActive] = useState(defaultTab && tabs.some((tab) => tab.id === defaultTab) ? defaultTab : tabs[0]?.id);
   const active = value !== undefined && tabs.some((tab) => tab.id === value) ? value : own;
   const listRef = useRef<HTMLDivElement>(null);
+  useGlide(listRef, '[aria-selected="true"]');
+  const shown = useRef(active);
+  useLayoutEffect(() => {
+    const from = shown.current;
+    shown.current = active;
+    const panel = from === active ? null : listRef.current?.parentElement?.querySelector(":scope > [role=tabpanel]:not([hidden])");
+    if (panel) settle(panel, { direction: stepBetween(tabs.map((tab) => tab.id), from, active) });
+  }, [active, tabs]);
 
   const select = (id: string, focus = false) => {
     setActive(id);

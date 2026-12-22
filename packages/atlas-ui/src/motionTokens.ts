@@ -16,7 +16,7 @@ export const ATLAS_DURATION_SLOW = 350;
 /** Artwork zoom on hover. */
 export const ATLAS_DURATION_ART = 550;
 /** Arrival of a page's hero and sections. */
-export const ATLAS_DURATION_ENTER = 620;
+export const ATLAS_DURATION_ENTER = 450;
 /** Step of an arrival cascade. */
 export const ATLAS_STAGGER = 60;
 /** One beat of a loading skeleton or a busy pulse. */

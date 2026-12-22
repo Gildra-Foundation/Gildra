@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useEffect, useState, type RefObject } from "react";
+import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
 import type { TalentKind } from "@/lib/talentCalculatorData";
 import { TALENT_KINDS } from "@/lib/talentLoadoutState";
 import { lessMotion } from "@/lib/client/motionPreference";
@@ -45,9 +46,9 @@ export const TreeTabs = memo(function TreeTabs({ copy, spent, budgets, trees, on
     if (strip && panel) strip.scrollTo({ left: panel.offsetLeft, behavior: lessMotion() ? "auto" : "smooth" });
   };
 
-  return <div className={styles.tabs} role="group" aria-label={copy.treeSwitcher}>
+  return <AtlasGlide as="div" mark="[aria-pressed=true]" className={styles.tabs} role="group" aria-label={copy.treeSwitcher}>
     {TALENT_KINDS.map((kind) => <button key={kind} type="button" aria-pressed={active === kind} data-tree-tab={kind} onClick={() => select(kind)}>
       <span>{copy.treeTabs[kind]}</span><b data-full={spent[kind] >= budgets[kind] || undefined}>{spent[kind]}/{budgets[kind]}</b>
     </button>)}
-  </div>;
+  </AtlasGlide>;
 });

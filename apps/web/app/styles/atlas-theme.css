@@ -139,7 +139,7 @@
   --atlas-duration: .2s;                /* hover, focus, colour changes */
   --atlas-duration-slow: .35s;
   --atlas-duration-art: .55s;           /* artwork zoom on hover */
-  --atlas-duration-enter: .62s;         /* arrival of a page: hero and sections */
+  --atlas-duration-enter: .45s;         /* arrival of a page: hero and sections */
   --atlas-stagger: 60ms;                /* step of an arrival cascade */
   --atlas-duration-pulse: 1.4s;         /* one beat of a loading skeleton or busy pulse */
   --atlas-duration-spin: .9s;           /* one turn of a busy spinner */

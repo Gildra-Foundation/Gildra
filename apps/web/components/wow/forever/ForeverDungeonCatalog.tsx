@@ -246,7 +246,7 @@ const DungeonTile = memo(function DungeonTile({ d, lang, first, starred, toggleS
   const text = dungeonText(lang === "ru");
   const href = p(lang, `/wow/forever/dungeons/${d.slug}`);
   const personal = d.history.length ? "✓ " + duration(bestTime(d.history)) : d.cleared ? d.cleared + " / " + d.total : "";
-  return <InstanceCard {...instanceLook(d.slug)} href={href} title={d.name} priority={first} sizes="(max-width: 640px) 112px, (max-width: 1100px) 50vw, 300px"
+  return <InstanceCard {...instanceLook(d.slug)} className={css.card} href={href} title={d.name} priority={first} sizes="(max-width: 640px) 112px, (max-width: 1100px) 50vw, 300px"
     meta={<>
       <strong className={styles.level}>{t.level} {d.min}–{d.max}</strong>
       <span><BossIcon size={15} />{bossCount(d.bosses, lang)}</span>

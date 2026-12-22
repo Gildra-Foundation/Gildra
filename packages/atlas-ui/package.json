@@ -9,7 +9,7 @@
     "./*": "./src/*.tsx",
     "./placeholders": "./src/placeholders.ts",
     "./motionPreference": "./src/motionPreference.ts",
-    "./swapMotion": "./src/swapMotion.ts",
+    "./motion": "./src/motion.ts",
     "./motionTokens": "./src/motionTokens.ts",
     "./format": "./src/format.ts",
     "./clipboard": "./src/clipboard.ts",

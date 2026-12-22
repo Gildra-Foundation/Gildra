@@ -3,7 +3,10 @@
 /* One line on every screen: a long list scrolls sideways instead of wrapping into rows. */
 .list { display: flex; gap: var(--atlas-space-1); min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .list[aria-orientation="vertical"] { flex-direction: column; overflow: visible; }
+/* The mark is the ::before of the chosen tab: it slides over from the last one (AtlasGlide). */
+.list { isolation: isolate; }
 .tab {
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -21,11 +24,14 @@
 .count { color: var(--atlas-text-subtle); font-size: var(--atlas-text-small); font-variant-numeric: lining-nums tabular-nums; }
 
 .underline .list { border-bottom: 1px solid var(--atlas-line); }
-.underline .tab[aria-selected="true"] { color: var(--atlas-text-strong); box-shadow: 0 -2px 0 var(--atlas-accent) inset; }
+.underline .tab[aria-selected="true"] { color: var(--atlas-text-strong); }
+.tab[aria-selected="true"]::before { position: absolute; z-index: -1; inset: 0; content: ""; pointer-events: none; }
+.underline .tab[aria-selected="true"]::before { inset-block-start: auto; height: 2px; background: var(--atlas-accent); }
 
 .segmented .list { justify-self: start; max-width: 100%; padding: 3px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); }
 .segmented .tab { min-height: 36px; border-radius: calc(var(--atlas-radius-control) - 3px); }
-.segmented .tab[aria-selected="true"] { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); box-shadow: 0 0 0 1px var(--atlas-line-strong) inset; }
+.segmented .tab[aria-selected="true"] { color: var(--atlas-text-strong); }
+.segmented .tab[aria-selected="true"]::before { border-radius: inherit; background: var(--atlas-surface-selected); box-shadow: 0 0 0 1px var(--atlas-line-strong) inset; }
 
 /* A grid item: without this, wide content (a scrolling table) stretches the panel and the frame clips it. */
 .panel { min-width: 0; }

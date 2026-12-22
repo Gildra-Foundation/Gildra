@@ -1,5 +1,6 @@
 /* atlas:strict — the game versions: a switch beside the brand in the bar, full width in the phone sheet. */
 .list {
+  isolation: isolate;
   display: flex;
   gap: 2px;
   height: var(--toolbar-control-height, 40px);
@@ -12,6 +13,7 @@
 }
 .list > li { display: flex; flex: none; }
 .version {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -23,8 +25,17 @@
   text-decoration: none;
 }
 .version:hover { color: var(--atlas-text-strong); }
-/* The chosen version lights up on the click, before its page arrives. */
-.version[data-shown] { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); box-shadow: 0 0 0 1px var(--atlas-line-strong) inset; }
+/* The plate slides to the chosen version on the click, before its page arrives (AtlasGlide). */
+.version[data-shown] { color: var(--atlas-text-strong); }
+.version[data-shown]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+  background: var(--atlas-surface-selected);
+  box-shadow: 0 0 0 1px var(--atlas-line-strong) inset;
+}
 .version:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
 .emblem { display: block; flex: none; width: 18px; height: 18px; }
 
