@@ -1,24 +1,26 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import type { TalentKind } from "@/lib/talentCalculatorData";
 import styles from "./TalentTreePanel.module.css";
 
-type PanelVariant = "class" | "hero" | "spec";
-
 type TalentTreePanelProps = {
-  variant: PanelVariant;
+  variant: TalentKind;
   title: string;
   iconSrc?: string;
+  /** Points spent in this tree and how many it takes. */
+  spent?: number;
+  budget?: number;
   loading?: boolean;
   children: ReactNode;
-  style?: CSSProperties;
 };
 
-/** One talent tree on its painted panel: emblem and name. The points of every tree sit together in the toolbar. */
-export function TalentTreePanel({ variant, title, iconSrc, loading = false, children, style }: TalentTreePanelProps) {
-  return <article className={`tc-panel tc-${variant}-panel ${styles.panel}`} data-panel-variant={variant} data-tree={variant} data-loading={loading || undefined} style={style}>
-    <div className={styles.header}>
-      <span className={styles.emblem} aria-hidden="true">{iconSrc ? <img src={iconSrc} alt="" width={32} height={32} loading="eager" decoding="async" draggable={false} /> : null}</span>
-      <h2 className={styles.title}>{title}</h2>
-    </div>
+/** One talent tree: its icon, name and points, then the grid. On phones the tabs above carry name and points. */
+export function TalentTreePanel({ variant, title, iconSrc, spent, budget, loading = false, children }: TalentTreePanelProps) {
+  return <article className={styles.panel} data-tree={variant} data-loading={loading || undefined}>
+    <header className={styles.header}>
+      {iconSrc ? <img src={iconSrc} alt="" width={28} height={28} decoding="async" draggable={false} /> : null}
+      <h2>{title}</h2>
+      {budget ? <span data-tree-points={variant} data-full={(spent ?? 0) >= budget || undefined}><b>{spent}<i>/{budget}</i></b></span> : null}
+    </header>
     {children}
   </article>;
 }

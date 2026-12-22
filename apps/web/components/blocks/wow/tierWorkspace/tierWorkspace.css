@@ -1,7 +1,0 @@
-/* Legacy global trend glyphs. The tier workspace itself is styled by
-   tierWorkspace.module.css; these three rules stay global because the block
-   registry loads this file on every block page and other blocks
-   (tierPreview, mythicMeta) still render `.up` / `.down` / `.flat`. */
-.up{color:var(--green);font-weight:700;font-size:11px}
-.down{color:var(--red);font-weight:700;font-size:11px}
-.flat{color:var(--ink-3)}

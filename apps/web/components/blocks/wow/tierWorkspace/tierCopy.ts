@@ -14,10 +14,9 @@ const ruPlural = (n: number, one: string, few: string, many: string) => {
 export const tierCopy = {
   ru: {
     breadcrumbsLabel: "Навигация",
-    eyebrow: "Midnight",
     title: "Тир-листы: Mythic+, рейды и арена",
     noticeTitle: "Это образец, а не текущая статистика",
-    noticeText: (count: number) => `Таблица заполнена сохранённым набором из ${count} ${ruPlural(count, "специализации", "специализаций", "специализаций")} бойцов для Mythic+, чтобы показать, как устроен рейтинг. Тиры, очки, ключи и тренды не рассчитаны по текущим боям и не обновляются; лекари, танки, рейды и срезы по подземельям и ключам появятся вместе с живыми данными.`,
+    noticeText: (count: number) => `Сохранённый набор: ${count} ${ruPlural(count, "специализация", "специализации", "специализаций")} бойцов для Mythic+.`,
     // Controls
     controlsLabel: "Параметры рейтинга",
     mode: "Режим",
@@ -58,7 +57,6 @@ export const tierCopy = {
     trendUp: (n: number) => `рост на ${n}`,
     trendDown: (n: number) => `падение на ${n}`,
     trendFlat: "без изменений",
-    loadError: "Не удалось загрузить выбранный срез. Показан общий рейтинг.",
     empty: "По выбранным фильтрам специализаций нет.",
     emptySample: "В образце есть только специализации бойцов для Mythic+.",
     rate: { dps: "Урон/с", hps: "Лечение/с" },
@@ -66,15 +64,13 @@ export const tierCopy = {
     searchLabel: "Поиск",
     popularity: "Популярность",
     popularityShort: "Попул.",
-    heroRanking: "К рейтингу",
-    heroMeta: "Мета Mythic+",
+    classesLink: "Классы и специализации",
   },
   en: {
     breadcrumbsLabel: "Breadcrumbs",
-    eyebrow: "Midnight",
     title: "Mythic+, raid and arena tier lists",
     noticeTitle: "This is a sample, not current statistics",
-    noticeText: (count: number) => `The table holds a saved set of ${count} Mythic+ DPS specializations to show how the ranking works. Tiers, scores, keys and trends are not calculated from current runs and are not updated; healers, tanks, raids and dungeon or key-range slices arrive together with live data.`,
+    noticeText: (count: number) => `A saved set of ${count} Mythic+ damage specializations.`,
     controlsLabel: "Ranking options",
     mode: "Mode",
     modes: { mythic_plus: "Mythic+", raid: "Raids", pvp: "Arena" },
@@ -112,7 +108,6 @@ export const tierCopy = {
     trendUp: (n: number) => `up ${n}`,
     trendDown: (n: number) => `down ${n}`,
     trendFlat: "no change",
-    loadError: "The selected slice could not be loaded. Showing the overall ranking.",
     empty: "No specializations match the selected filters.",
     emptySample: "The sample only holds Mythic+ DPS specializations.",
     rate: { dps: "DPS", hps: "HPS" },
@@ -120,8 +115,7 @@ export const tierCopy = {
     searchLabel: "Search",
     popularity: "Popularity",
     popularityShort: "Pop.",
-    heroRanking: "To the ranking",
-    heroMeta: "Mythic+ meta",
+    classesLink: "Classes and specializations",
   },
 } as const;
 

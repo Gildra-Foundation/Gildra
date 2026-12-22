@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Castle, ChevronDown, Columns3, LayoutGrid, List, Search, Shield, Swords } from "lucide-react";
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ChevronDown, Columns3, LayoutGrid, List, Search } from "lucide-react";
+import { DamageIcon, HealerIcon, MeleeIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
+import { MythicPlusIcon, RaidsIcon } from "@gildra/atlas-ui/icons/sections";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasSwap } from "@gildra/atlas-ui/AtlasSwap";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
@@ -19,7 +21,6 @@ import {
 } from "@/components/blocks/wow/tierWorkspace/tierSourceKeys";
 import { tierModeMeta, tierModePath } from "@/components/blocks/wow/tierWorkspace/tierModes";
 import { tierSourcesCopy } from "@/components/blocks/wow/tierWorkspace/tierSourcesCopy";
-import { MaterialPlaque, type AnyMaterialKit } from "@/components/wow/shared/materialAtlas";
 import { SIM_GEAR, SIM_TARGETS, simTierCopy, type SimGear, type SimTargets } from "@/components/blocks/wow/tierWorkspace/simTierCopy";
 import { simRows } from "@/components/blocks/wow/tierWorkspace/simTierRows";
 import { useSimTier } from "@/components/blocks/wow/tierWorkspace/useSimTier";
@@ -35,10 +36,9 @@ const KEY_RANGES: KeyRange[] = ["all", "high", "middle", "low"];
 const RAID_LEVELS = ["raid_myth", "raid_hero", "raid_normal"];
 const EMPTY_ROLES: Record<TierRole, TierEntry[]> = { dps: [], healer: [], tank: [] };
 const NO_SLICES: TierSourceSlices = {};
-const MODE_ICONS: Record<TierMode, ReactNode> = { mythic_plus: <Swords aria-hidden="true" />, raid: <Castle aria-hidden="true" />, pvp: <Shield aria-hidden="true" /> };
+const MODE_ICONS: Record<TierMode, ReactNode> = { mythic_plus: <MythicPlusIcon aria-hidden="true" />, raid: <RaidsIcon aria-hidden="true" />, pvp: <MeleeIcon aria-hidden="true" /> };
+const ROLE_ICONS: Record<TierRole, ReactNode> = { dps: <DamageIcon aria-hidden="true" />, healer: <HealerIcon aria-hidden="true" />, tank: <TankIcon aria-hidden="true" /> };
 type Layout = "tiers" | "list" | "compare";
-/** The slim Ranking Hall kit (sectionKits.ts): oxidised bronze, copper rails, ember garnet — filters and the board. */
-const KIT: AnyMaterialKit = "tier-lists";
 
 /** The numbers each tab's spec card shows, in order (the first three that the row has). */
 type Metric = "sources" | "score" | "rate" | "popularity" | "maxKey" | "rating" | "players" | "winRate" | "simDps" | "behind";
@@ -219,6 +219,15 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     }
   };
 
+  /** The one number of a board cell: the list's own leading metric. */
+  const chipMetric = (entry: BoardEntry) => {
+    for (const metric of CARD_METRICS[metricsKey] ?? []) {
+      const item = metric === "sources" || metric === "popularity" ? null : metricOf(entry, metric);
+      if (item) return item;
+    }
+    return entry.popularity !== undefined ? metricOf(entry, "popularity") : null;
+  };
+
   /** The spec card of the board (hover tooltip, tap panel): name, class, tier and rank, hero talents, the source's own numbers. */
   const tip = (entry: BoardEntry) => {
     const spec = specInfo(specNames, entry.classSlug, entry.specSlug);
@@ -336,20 +345,16 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const showModes = !sample && modes.length > 1;
   const visibleRoles = sample ? ROLES.filter((value) => (activeRoles[value]?.length ?? 0) > 0) : [...ROLES];
 
-  const select = (id: string, label: string, value: string, onChange: (value: string) => void, options: ReactNode, className = "") => (
-    <div className={`${styles.field} ${className}`}>
-      <label className={styles.label} htmlFor={id}>{label}</label>
-      <span className={styles.selectShell}>
-        <select id={id} className={styles.select} value={value} onChange={(event) => onChange(event.target.value)}>{options}</select>
-        <ChevronDown aria-hidden="true" />
-      </span>
-    </div>
+  /** One bordered control: the quiet label stands inside, before the value ("Source  WowArcana"). */
+  const select = (id: string, label: string, value: string, onChange: (value: string) => void, options: ReactNode, quiet = false) => (
+    <span className={styles.control}>
+      <label className={quiet ? styles.srOnly : styles.label} htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>{options}</select>
+      <ChevronDown aria-hidden="true" />
+    </span>
   );
-  const segmented = (id: string, label: string, value: string, onChange: (value: string) => void, options: { value: string; label: string; disabled?: boolean }[]) => (
-    <div className={styles.field}>
-      <span className={styles.label} id={id}>{label}</span>
-      <AtlasSegmented className={styles.segmentedControl} aria-labelledby={id} value={value} onValueChange={onChange} options={options} />
-    </div>
+  const segmented = (label: string, value: string, onChange: (value: string) => void, options: { value: string; label: string; icon?: ReactNode; disabled?: boolean }[]) => (
+    <AtlasSegmented className={styles.segmented} aria-label={label} value={value} onValueChange={onChange} options={options} />
   );
 
   const contentOptions = (
@@ -362,55 +367,40 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     </>
   );
 
-  /** Mode and role, the source tabs (they scroll sideways when they do not fit), then the options of the open tab. */
+  /** The options only some lists have: bracket and region, dungeon and key range, difficulty, sim targets and gear. */
+  const options = [
+    showBracket ? segmented(sourceCopy.bracket, bracket, (value) => { if (isBracket(value)) setBracket(value); }, PVP_BRACKETS.map((value) => ({ value, label: sourceCopy.brackets[value] }))) : null,
+    showRegion ? segmented(sourceCopy.region, region, (value) => { if (isRegion(value)) setRegion(value); }, PVP_REGIONS.map((value) => ({ value, label: sourceCopy.regions[value] }))) : null,
+    wowgg && mode !== "pvp" && contexts.length ? select("tier-content", copy.content, contextValue, chooseContext, contentOptions, true) : null,
+    keyRangeEnabled ? select("tier-key", copy.keyRange, keyType, (value) => setKeyType(value as KeyRange), KEY_RANGES.map((value) => <option key={value} value={value}>{copy.keys[value]}</option>), true) : null,
+    wowgg && mode === "raid" ? segmented(copy.difficulty, difficulty, setDifficulty, raidDifficulties.map((value) => ({ value, label: copy.difficulties[value] ?? value }))) : null,
+    (source === "ugg" || compare) && mode === "raid" ? segmented(copy.difficulty, sourceDifficulty, setSourceDifficulty, SOURCE_DIFFICULTIES.map((value) => ({ value, label: value === "all" ? sourceCopy.allDifficulties : copy.difficulties[value] }))) : null,
+    sim ? segmented(simCopy.targets, String(targets), (value) => { const count = Number(value); if (isTargets(count)) setTargets(count); }, SIM_TARGETS.map((count) => ({ value: String(count), label: simCopy.targetsLabel(count) }))) : null,
+    sim ? select("sim-gear", simCopy.gear, gear, (value) => { if (isGear(value)) setGear(value); }, SIM_GEAR.map((value) => <option key={value} value={value}>{simCopy.gearNames[value]}</option>)) : null,
+  ].filter(Boolean);
+
+  /** One row above the ranking: mode, role, source, class, search; the open list's own options stand under it. */
   const controls = (
-    <MaterialPlaque kit={KIT} className={styles.filters} role="group" aria-label={copy.controlsLabel}>
-      <div className={styles.segmentRow}>
-        {showModes ? (
-          <AtlasSegmented className={styles.segmentedControl} aria-label={copy.mode} value={mode} onValueChange={switchMode}
-            options={modes.map((value) => ({ value, label: copy.modes[value], icon: MODE_ICONS[value] }))} />
-        ) : null}
-        {visibleRoles.length > 1 ? (
-          <AtlasSegmented className={styles.segmentedControl} aria-label={copy.role} value={role} onValueChange={chooseRole}
-            options={visibleRoles.map((value) => ({ value, label: copy.roles[value], disabled: sim && value === "healer" }))} />
-        ) : null}
-      </div>
-      {!sample && !compare && modeTabs.length > 1 ? (
-        <AtlasSegmented className={`${styles.segmentedControl} ${styles.sourceControl}`} aria-label={sourceCopy.source} value={source} onValueChange={chooseTab}
-          options={modeTabs.map((id) => ({ value: id, label: sourceLabel(id) }))} />
-      ) : null}
-      <div className={styles.controls}>
-        {showBracket ? segmented("tier-bracket-label", sourceCopy.bracket, bracket, (value) => { if (isBracket(value)) setBracket(value); },
-          PVP_BRACKETS.map((value) => ({ value, label: sourceCopy.brackets[value] }))) : null}
-        {showRegion ? segmented("tier-region-label", sourceCopy.region, region, (value) => { if (isRegion(value)) setRegion(value); },
-          PVP_REGIONS.map((value) => ({ value, label: sourceCopy.regions[value] }))) : null}
-        {wowgg && mode !== "pvp" && contexts.length ? select("tier-content", copy.content, contextValue, chooseContext, contentOptions, `${styles.fieldGrow} ${styles.fieldWide}`) : null}
-        {keyRangeEnabled ? select("tier-key", copy.keyRange, keyType, (value) => setKeyType(value as KeyRange), KEY_RANGES.map((value) => <option key={value} value={value}>{copy.keys[value]}</option>)) : null}
-        {wowgg && mode === "raid" ? segmented("tier-difficulty-label", copy.difficulty, difficulty, setDifficulty,
-          raidDifficulties.map((value) => ({ value, label: copy.difficulties[value] ?? value }))) : null}
-        {(source === "ugg" || compare) && mode === "raid" ? segmented("tier-source-difficulty-label", copy.difficulty, sourceDifficulty, setSourceDifficulty,
-          SOURCE_DIFFICULTIES.map((value) => ({ value, label: value === "all" ? sourceCopy.allDifficulties : copy.difficulties[value] }))) : null}
-        {sim ? (
-          <>
-            {segmented("sim-targets-label", simCopy.targets, String(targets), (value) => { const count = Number(value); if (isTargets(count)) setTargets(count); },
-              SIM_TARGETS.map((count) => ({ value: String(count), label: simCopy.targetsLabel(count) })))}
-            {select("sim-gear", simCopy.gear, gear, (value) => { if (isGear(value)) setGear(value); }, SIM_GEAR.map((value) => <option key={value} value={value}>{simCopy.gearNames[value]}</option>))}
-          </>
-        ) : null}
+    <div className={styles.filters} role="group" aria-label={copy.controlsLabel}>
+      <div className={styles.filterRow}>
+        {showModes ? segmented(copy.mode, mode, switchMode, modes.map((value) => ({ value, label: copy.modes[value], icon: MODE_ICONS[value] }))) : null}
+        {visibleRoles.length > 1 ? segmented(copy.role, role, chooseRole, visibleRoles.map((value) => ({ value, label: copy.roles[value], icon: ROLE_ICONS[value], disabled: sim && value === "healer" }))) : null}
+        {!sample && !compare && modeTabs.length > 1
+          ? select("tier-source", sourceCopy.source, source, chooseTab, modeTabs.map((id) => <option key={id} value={id}>{sourceLabel(id)}</option>))
+          : null}
         {!compare && classes.length > 1
-          ? select("tier-class", copy.classLabel, cls, setCls, <><option value="all">{copy.allClasses}</option>{classes.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}</>, styles.fieldGrow)
+          ? select("tier-class", copy.classLabel, cls, setCls, <><option value="all">{copy.allClasses}</option>{classes.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}</>, true)
           : null}
         {!compare ? (
-          <div className={`${styles.field} ${styles.fieldGrow} ${styles.fieldSearch}`}>
-            <label className={styles.label} htmlFor="tier-search">{copy.searchLabel}</label>
-            <span className={styles.searchShell}>
-              <Search aria-hidden="true" />
-              <input id="tier-search" type="search" className={styles.search} placeholder={copy.searchPlaceholder} value={q} onChange={(event) => setQ(event.target.value)} />
-            </span>
-          </div>
+          <span className={`${styles.control} ${styles.searchControl}`}>
+            <label className={styles.srOnly} htmlFor="tier-search">{copy.searchLabel}</label>
+            <Search aria-hidden="true" />
+            <input id="tier-search" type="search" placeholder={copy.searchPlaceholder} value={q} onChange={(event) => setQ(event.target.value)} />
+          </span>
         ) : null}
       </div>
-    </MaterialPlaque>
+      {options.length ? <div className={styles.filterRow}>{options.map((option, index) => <Fragment key={index}>{option}</Fragment>)}</div> : null}
+    </div>
   );
 
   const emptyText = sim && simData.error ? simCopy.loadError : sample && !roleEntries.length ? copy.emptySample : sim ? simCopy.empty : copy.empty;
@@ -434,11 +424,11 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     <TierList entries={rows} labels={listLabels} href={talentsHref} busy={busy} empty={emptyText}
       format={{ compact, number: (value) => number.format(value), percent, behind }} trend={(value, change) => <Trend value={value} change={change} copy={copy} />} />
   ) : (
-    <TierBoard entries={rows} labels={{ tier: copy.tierMark, talents: copy.talents, close: copy.close }} tip={tip} href={talentsHref} busy={busy} empty={emptyText} />
+    <TierBoard entries={rows} labels={{ tier: copy.tierMark, talents: copy.talents, close: copy.close }} metric={chipMetric} tip={tip} href={talentsHref} busy={busy} empty={emptyText} />
   );
 
   const layoutToggle = (
-    <AtlasSegmented size="sm" className={styles.layoutToggle} aria-label={copy.view} value={compare ? "compare" : layout} onValueChange={(value) => setLayout(value === "list" || value === "compare" ? value : "tiers")}
+    <AtlasSegmented className={styles.segmented} aria-label={copy.view} value={compare ? "compare" : layout} onValueChange={(value) => setLayout(value === "list" || value === "compare" ? value : "tiers")}
       options={[
         { value: "tiers", label: copy.views.tiers, icon: <LayoutGrid aria-hidden="true" /> },
         { value: "list", label: copy.views.list, icon: <List aria-hidden="true" /> },
@@ -449,14 +439,10 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   return (
     <div className={styles.workspace} id={ANCHORS.tierList}>
       <AtlasSection id={ANCHORS.builds} className={styles.section} title={title}
-        aside={<div className={styles.sectionAside}>{busy ? <span className={styles.count} aria-live="polite">{sim ? simCopy.loading : copy.updating}</span> : null}{layoutToggle}</div>}>
-        <div className={styles.sectionBody}>
-          {controls}
-          <MaterialPlaque kit={KIT} className={styles.boardPlaque}>
-            {list.error || comparison.error ? <p className={styles.alert} role="status">{sourceCopy.loadError}</p> : null}
-            <AtlasSwap swapKey={held.key}>{ranking}</AtlasSwap>
-          </MaterialPlaque>
-        </div>
+        aside={<>{busy ? <span className={styles.count} aria-live="polite">{sim ? simCopy.loading : copy.updating}</span> : null}{layoutToggle}</>}>
+        {controls}
+        {list.error || comparison.error ? <p className={styles.alert} role="status">{sourceCopy.loadError}</p> : null}
+        <AtlasSwap swapKey={held.key}>{ranking}</AtlasSwap>
       </AtlasSection>
     </div>
   );

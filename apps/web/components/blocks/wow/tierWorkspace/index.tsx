@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import { defineBlock, type BlockComponentProps } from "@/lib/blocks/types";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ClassesIcon, CompsIcon, LeaderboardIcon, MetaIcon } from "@gildra/atlas-ui/icons/sections";
 import { AtlasFrame, AtlasHero, AtlasNotice } from "@/components/atlas";
-import { MaterialLinkButton, MythicHubBackdrop } from "@/components/wow/shared/materialAtlas";
-import { ANCHORS } from "@/lib/anchors";
+import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
+import { relatedCopy } from "@/components/wow/shared/relatedLinksCopy";
 import { p } from "@/lib/i18n-paths";
 import { TierSection } from "@/components/TierSection";
 import type { TierSpecNames } from "./tierBoardRows";
@@ -18,7 +18,6 @@ import { tierCopy } from "./tierCopy";
 import { tierSourcesCopy } from "./tierSourcesCopy";
 import { sampleCount, sampleRoles, usesSample } from "./tierData";
 import styles from "./tierWorkspace.module.css";
-import "./tierWorkspace.css";
 import { trail } from "@/lib/routes/registry";
 import { JsonLd } from "@/lib/seo/jsonld";
 import { tierListLd } from "@/lib/seo/itemLists";
@@ -70,28 +69,23 @@ function TierWorkspace({ lang, data, mode = "mythic_plus", bracket = "3v3" }: Bl
   const copy = tierCopy[lang];
   const sample = usesSample(data);
 
-  // The hero of the fixed reference (Mythic+ meta): the hub's gateway on the right, title, two painted buttons, the counters under them.
   return (
-    <AtlasFrame lang={lang} className={styles.frame} still foot={false} dataAttributes={{ "data-tier-workspace": true }}>
-      <MythicHubBackdrop />
+    <AtlasFrame lang={lang} scene="tierLists" className={styles.frame} dataAttributes={{ "data-tier-workspace": true }}>
       {sample ? null : <JsonLd data={tierListLd(lang, data, mode, bracket)} />}
-      <div className={styles.hero}>
-        <AtlasHero
-          align="start"
-          className={styles.heroHeader}
-          breadcrumbs={mode === "mythic_plus" || sample ? trail(lang, "tierLists") : trail(lang, "tierLists", { label: mode === "pvp" && bracket !== "3v3" ? `${copy.modes.pvp} ${tierSourcesCopy[lang].brackets[bracket]}` : copy.modes[mode] })}
-          breadcrumbsLabel={copy.breadcrumbsLabel}
-          eyebrow={copy.eyebrow}
-          title={copy.title}
-          actions={<div className={styles.heroActions}>
-            <MaterialLinkButton kit="tier-lists" fit="stack" className={styles.heroButton} href={`#${ANCHORS.builds}`} variant="primary" iconAfter={<ArrowDown aria-hidden="true" />}>{copy.heroRanking}</MaterialLinkButton>
-            <MaterialLinkButton kit="kings-rest" fit="stack" className={styles.heroButton} href={p(lang, "/wow/mythic-plus/meta")} iconAfter={<ArrowUpRight aria-hidden="true" />}>{copy.heroMeta}</MaterialLinkButton>
-          </div>}
-        />
-      </div>
+      <AtlasHero
+        breadcrumbs={mode === "mythic_plus" || sample ? trail(lang, "tierLists") : trail(lang, "tierLists", { label: mode === "pvp" && bracket !== "3v3" ? `${copy.modes.pvp} ${tierSourcesCopy[lang].brackets[bracket]}` : copy.modes[mode] })}
+        breadcrumbsLabel={copy.breadcrumbsLabel}
+        title={copy.title}
+      />
       {sample ? <AtlasNotice tone="caution" title={copy.noticeTitle} className={styles.notice}>{copy.noticeText(sampleCount)}</AtlasNotice> : null}
       <TierSection lang={lang} intelligence={data} sample={sample} sampleRoles={sample ? sampleRoles : undefined} specNames={specNames[lang]} sourceTabs={sample ? undefined : data.sourceTabs}
         initialMode={sample ? "mythic_plus" : mode} initialBracket={bracket} initialSlices={data.slices} />
+      <RelatedLinks label={relatedCopy[lang].label} links={[
+        { href: p(lang, "/wow/mythic-plus/meta"), label: relatedCopy[lang].meta, icon: <MetaIcon aria-hidden="true" /> },
+        { href: p(lang, "/wow/mythic-plus/comps"), label: relatedCopy[lang].comps, icon: <CompsIcon aria-hidden="true" /> },
+        { href: p(lang, "/wow/mythic-plus/leaderboard"), label: relatedCopy[lang].leaderboard, icon: <LeaderboardIcon aria-hidden="true" /> },
+        { href: p(lang, "/wow/classes"), label: copy.classesLink, icon: <ClassesIcon aria-hidden="true" /> },
+      ]} />
     </AtlasFrame>
   );
 }

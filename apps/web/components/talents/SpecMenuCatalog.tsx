@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Shield, Swords, WandSparkles, X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { DamageIcon, HealerIcon, MeleeIcon, RangedIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { talentSpecClasses, type TalentSpecTheme } from "@/lib/talentSpecThemes";
@@ -12,12 +13,12 @@ import { talentCalculatorCopy, talentThemeNames, type TalentCopyLang } from "./t
 import styles from "./SpecMenu.module.css";
 
 const roleIcon = {
-  tank: Shield,
-  healer: WandSparkles,
-  melee: Swords,
-  ranged: WandSparkles,
-  support: WandSparkles,
-} satisfies Record<TalentSpecTheme["role"], typeof Shield>;
+  tank: TankIcon,
+  healer: HealerIcon,
+  melee: MeleeIcon,
+  ranged: RangedIcon,
+  support: DamageIcon,
+} satisfies Record<TalentSpecTheme["role"], typeof TankIcon>;
 
 type SpecMenuCatalogProps = {
   current: TalentSpecTheme;
@@ -82,10 +83,9 @@ export function SpecMenuCatalog({ current, localePrefix, lang, rootRef, triggerR
   const className = (group: (typeof talentSpecClasses)[number]) => lang === "ru" ? group.classNameRu : group.specs[0].className;
 
   return createPortal(
-    <section ref={menuRef} className={styles.menu} id="tc-spec-menu" role="menu" aria-label={copy.menuLabel} style={menuStyle} data-atlas-scope="" lang={lang}>
+    <section ref={menuRef} className={styles.menu} id="tc-spec-menu" role="menu" aria-label={copy.menuLabel} style={menuStyle} lang={lang}>
       <header className={styles.menuHeader}>
-        <span className={styles.currentSigil} aria-hidden="true"><Image src={current.iconUrl} alt="" width={44} height={44} /></span>
-        <span><strong>{copy.heading}</strong></span>
+        <strong>{copy.heading}</strong>
         <button type="button" aria-label={copy.closeMenu} onClick={onClose}><X /></button>
       </header>
 
@@ -101,7 +101,7 @@ export function SpecMenuCatalog({ current, localePrefix, lang, rootRef, triggerR
               role="menuitemradio"
               aria-checked={active}
               onClick={() => setActiveClass(group.classKey)}
-              style={{ "--menu-class-accent": seed.accent, "--menu-class-rgb": seed.accentRgb } as CSSProperties}
+              style={{ "--menu-class-accent": seed.accent } as CSSProperties}
             >
               <Image src={seed.classIconUrl} alt="" width={26} height={26} />
               <span>{className(group)}</span>
@@ -111,10 +111,7 @@ export function SpecMenuCatalog({ current, localePrefix, lang, rootRef, triggerR
       </div>
 
       <div className={styles.specSection}>
-        <div className={styles.specHeading}>
-          <span><h2>{className(currentClass)}</h2></span>
-        </div>
-        <div className={styles.specList}>
+        <div className={styles.specList} role="group" aria-label={className(currentClass)}>
           {currentClass.specs.map((spec) => {
             const selected = spec.slug === current.slug;
             const RoleIcon = roleIcon[spec.role];
@@ -133,7 +130,7 @@ export function SpecMenuCatalog({ current, localePrefix, lang, rootRef, triggerR
                   onClose();
                   navigateTalentPage(event, href, () => router.push(href, { scroll: false }));
                 }}
-                style={{ "--menu-spec-accent": spec.accent, "--menu-spec-hot": spec.hot, "--menu-spec-rgb": spec.accentRgb } as CSSProperties}
+                style={{ "--menu-spec-accent": spec.accent } as CSSProperties}
               >
                 <span className={styles.specIcon}><Image src={spec.iconUrl} alt="" width={44} height={44} /></span>
                 <span className={styles.specCopy}><b>{specNames.spec}</b><small><RoleIcon aria-hidden="true" />{specNames.role}</small></span>
