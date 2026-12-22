@@ -102,7 +102,7 @@ function RunBody({ run, season, copy, locale, prefix, view, fallback }: BodyProp
             : season ? <AtlasSection id="route" title={copy.replay.title}><div className={styles.pending} aria-hidden="true" /></AtlasSection> : null}
       {view ? null : <RunClock run={run} copy={copy} />}
       {run.encounters.length ? (
-        <AtlasSplit weights={[2, 1]}>
+        <AtlasSplit weights={[5, 2]}>
           <Group run={run} copy={copy} locale={locale} prefix={prefix} stats={view?.replay.stats ?? []} links={links} />
           <Bosses run={run} copy={copy} locale={locale} />
         </AtlasSplit>
@@ -157,7 +157,7 @@ function RunClock({ run, copy }: { run: RunDetail; copy: CommunityCopy }) {
 function Bosses({ run, copy, locale }: { run: RunDetail; copy: CommunityCopy; locale: Locale }) {
   return (
     <AtlasSection id="bosses" title={copy.run.bosses}>
-      <ol className={`${shared.panel} ${shared.rows}`}>
+      <div className={shared.panel}><ol className={shared.rows}>
         {run.encounters.map((boss, index) => (
           <li key={`${boss.name}-${index}`} className={`${shared.row} ${styles.boss}`}>
             <span className={shared.muted} aria-hidden="true">{index + 1}</span>
@@ -166,7 +166,7 @@ function Bosses({ run, copy, locale }: { run: RunDetail; copy: CommunityCopy; lo
             <b className={shared.strong}>{clock(boss.endMs - boss.startMs)}</b>
           </li>
         ))}
-      </ol>
+      </ol></div>
     </AtlasSection>
   );
 }
@@ -180,7 +180,7 @@ function Group({ run, copy, locale, prefix, stats, links }: { run: RunDetail; co
   const columns: Array<RankColumn<RunPlayer>> = [
     { key: "player", header: copy.run.player, rowHeader: true, cell: (player) => <Player player={player} copy={copy} locale={locale} prefix={prefix} /> },
     { key: "hero", header: copy.run.heroTree, className: rankColumns.wide, cell: (player) => heroName(leaderboardSpec(player.specId), player.heroId, locale) },
-    ...(has((player) => player.itemLevel) ? [{ key: "ilvl", header: copy.run.itemLevel, numeric: true, cell: (player: RunPlayer) => (player.itemLevel ? number(player.itemLevel, locale, 1) : null) }] : []),
+    ...(has((player) => player.itemLevel) ? [{ key: "ilvl", header: copy.run.itemLevel, numeric: true, className: has(output) ? rankColumns.mid : undefined, cell: (player: RunPlayer) => (player.itemLevel ? number(player.itemLevel, locale, 1) : null) }] : []),
     ...(has(output) ? [{ key: "output", header: `${copy.run.dps} / ${copy.run.hps}`, numeric: true, cell: (player: RunPlayer) => { const value = output(player); return value === undefined ? null : <b className={shared.strong}>{compact(value, locale)}</b>; } }] : []),
     ...(has(interrupts) ? [{ key: "interrupts", header: copy.run.interrupts, numeric: true, className: rankColumns.wide, cell: (player: RunPlayer) => { const value = interrupts(player); return value === undefined ? null : number(value, locale); } }] : []),
     ...(has(deaths) ? [{ key: "deaths", header: copy.run.deaths, numeric: true, className: rankColumns.mid, cell: (player: RunPlayer) => { const value = deaths(player); return value === undefined ? null : number(value, locale); } }] : []),
