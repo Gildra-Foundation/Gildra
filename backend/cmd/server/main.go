@@ -162,8 +162,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	if err := riverClient.Start(ctx); err != nil {
-		return err
+	if cfg.BackgroundJobs {
+		if err := riverClient.Start(ctx); err != nil {
+			return err
+		}
 	}
 
 	analyticsService := analytics.NewService(clickhouseConn, postgres, redisClient, cfg.AnalyticsCacheTTL)
@@ -256,10 +258,10 @@ func run() error {
 	if err := httpServer.Shutdown(shutdownCtx); err != nil {
 		return err
 	}
-	if err := riverClient.Stop(shutdownCtx); err != nil {
-		return err
+	if !cfg.BackgroundJobs {
+		return nil
 	}
-	return nil
+	return riverClient.Stop(shutdownCtx)
 }
 
 // newPostgresPool opens a pool tagged with applicationName (visible in
