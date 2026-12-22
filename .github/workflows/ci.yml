@@ -64,6 +64,9 @@ jobs:
 
   operations:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -116,8 +119,27 @@ jobs:
         run: infra/deploy/test-deploy-immutable-release.sh
       - name: Verify web-only release contract
         run: infra/deploy/test-deploy-web-release.sh
+      # The crawler package comes from an earlier image of this repository.
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        if: ${{ !cancelled() }}
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker build -t gildra-scraper-ci ./scraper
+        if: ${{ !cancelled() }}
+      - run: docker run --rm -e SCRAPE_DO_TOKEN=TESTTOKEN gildra-scraper-ci /app/config/production.json --preflight
+        if: ${{ !cancelled() }}
+      - name: Run parser and snapshot safety tests
+        if: ${{ !cancelled() }}
+        run: >-
+          docker run --rm --entrypoint python
+          -v "$PWD:/workspace:ro" -w /workspace
+          gildra-scraper-ci -m unittest discover
+          -s scraper/tests -p 'test_*.py' -v
 
-  # The former single "frontend" job, side by side: every step is still here. The
+  # Ten jobs for a pull request: GitHub runs 20 at a time, so two pull requests never
+  # wait for each other. Short checks share a job; the long ones run side by side. The
   # tile maps (670 MB) are checked out only where something reads them.
   types:
     runs-on: ubuntu-latest
@@ -181,31 +203,21 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run blocks:contracts -- --check
         if: ${{ !cancelled() }}
-
-  auction-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/apps/web/public/maps/
-            !/docs/reports/
-      - uses: ./.github/actions/web-setup
       # The search runs on the Rust core; without it every test here fails.
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: gear
+        if: ${{ !cancelled() }}
         with:
           path: ${{ runner.temp }}/gear
           key: gear-wasm-1.96.0-${{ hashFiles('packages/gear-core/**') }}
-      - if: steps.gear.outputs.cache-hit != 'true'
+      - if: ${{ !cancelled() && steps.gear.outputs.cache-hit != 'true' }}
         env:
           RUSTUP_TOOLCHAIN: 1.96.0
         run: |
           rustup toolchain install 1.96.0 --profile minimal --target wasm32-unknown-unknown
           packages/gear-core/build.sh "$RUNNER_TEMP/gear" wasm
       - name: Verify exact auction performance contracts
+        if: ${{ !cancelled() }}
         run: node --experimental-transform-types --no-warnings --import ./tests/auction/resolve.mjs --test tests/auction/performance/*.test.mjs
         working-directory: apps/web
         env:
@@ -274,13 +286,12 @@ jobs:
         with:
           go-version: 1.26.6
           cache: false
-      # One cache per job: the shared one held only what the first job to finish had compiled.
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-checks-1.26.6-${{ hashFiles('backend/go.sum') }}
+          key: go-backend-1.26.6-${{ hashFiles('backend/go.sum') }}
       - name: Verify immutable production migrations
         run: sh ../scripts/check-production-migration-baseline.sh
       - run: go generate ./...
@@ -291,60 +302,13 @@ jobs:
       - name: Check formatting
         run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - run: go vet ./...
-
-  staticcheck:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/apps/web/public/
-            !/docs/reports/
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        with:
-          go-version: 1.26.6
-          cache: false
-      # One cache per job: the shared one held only what the first job to finish had compiled.
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: go-staticcheck-1.26.6-${{ hashFiles('backend/go.sum') }}
+        if: ${{ !cancelled() }}
       # The integration tag makes staticcheck see helpers used only by
       # integration tests, so it never reports them as unused.
       - run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.1 -tags=integration ./...
-
-  backend-tests:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/apps/web/public/
-            !/docs/reports/
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        with:
-          go-version: 1.26.6
-          cache: false
-      # One cache per job: the shared one held only what the first job to finish had compiled.
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: go-race-1.26.6-${{ hashFiles('backend/go.sum') }}
+        if: ${{ !cancelled() }}
       - run: go test -race -coverprofile=coverage.out ./...
+        if: ${{ !cancelled() }}
 
   integration:
     runs-on: ubuntu-latest
@@ -354,11 +318,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - part: upgrade
-            select: -run ^(TestPostgresProductionBaselineUpgrade)$
-            packages: ./integration
           - part: migrations
-            select: -run ^(TestPostgresAndClickHouseMigrations)$
+            select: -run ^(TestPostgresProductionBaselineUpgrade|TestPostgresAndClickHouseMigrations)$
             packages: ./integration
           - part: rest
             select: -skip ^(TestPostgresProductionBaselineUpgrade|TestPostgresAndClickHouseMigrations)$
@@ -417,31 +378,3 @@ jobs:
             echo "::error title=Integration log tail::${tail_lines}"
           fi
           exit "$status"
-
-  scraper:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/apps/web/public/
-            !/docs/reports/
-      # The crawler package comes from an earlier image of this repository.
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - run: docker build -t gildra-scraper-ci ./scraper
-      - run: docker run --rm -e SCRAPE_DO_TOKEN=TESTTOKEN gildra-scraper-ci /app/config/production.json --preflight
-      - name: Run parser and snapshot safety tests
-        run: >-
-          docker run --rm --entrypoint python
-          -v "$PWD:/workspace:ro" -w /workspace
-          gildra-scraper-ci -m unittest discover
-          -s scraper/tests -p 'test_*.py' -v
