@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { parsePullRole, pullRoleStorageKey, type PullRoleSelection } from "./pullRole";
+import { parsePullRole, pullRoleStorageKey, type PullRoleSelection } from "./pullRoleStorage";
 
 const changeEvent = "gildra:mythic:pull-role-change";
 let memoryRole: PullRoleSelection = "all";

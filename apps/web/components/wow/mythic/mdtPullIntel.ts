@@ -15,6 +15,12 @@ export type PullIntel = {
   hasConflicts: boolean;
 };
 
+/** Names a route draft uses for its enemies and abilities, for a dungeon without a combat review. */
+type DraftNames = {
+  enemies?: Record<string, { media?: { npcId?: number; identityVerified?: boolean } }>;
+  abilities?: Record<string, { source?: string }>;
+};
+
 const normalize = (value: string) => value.toLocaleLowerCase("en-US").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
 const unique = (items: string[]) => [...new Set(items)];
 
@@ -26,12 +32,12 @@ function roleFor(ability: RouteAbility): PullMechanic["role"] {
 }
 
 /** Match identities, never step numbers or coordinates: MDT and the draft have different pulls. */
-export function buildMdtPullIntel(members: MdtNode[], stops: RouteStop[], intel: DungeonCombatIntel, locale: "ru" | "en" = "ru"): PullIntel {
+export function buildMdtPullIntel(members: MdtNode[], stops: RouteStop[], intel: DungeonCombatIntel & DraftNames, locale: "ru" | "en" = "ru"): PullIntel {
   if (intel.reviewed) return buildReviewedPull(members, intel.reviewed, locale);
   const nodesByNpc = new Map(members.map(node => [node.npcId, node]));
   const aliases = new Map<string, string>(members.map(node => [normalize(node.name), node.name]));
   // Only an explicitly verified NPC identity can bridge a renamed source entity.
-  for (const [name, value] of Object.entries(intel.enemies)) {
+  for (const [name, value] of Object.entries(intel.enemies ?? {})) {
     if (value.media?.identityVerified && value.media.npcId && nodesByNpc.has(value.media.npcId)) {
       const member = nodesByNpc.get(value.media.npcId)!;
       aliases.set(normalize(name), member.name);
@@ -44,7 +50,7 @@ export function buildMdtPullIntel(members: MdtNode[], stops: RouteStop[], intel:
   const relatedAbilityNames = new Set<string>();
   let hasConflicts = false;
   for (const stop of matched) for (const ability of stop.abilities) {
-    const source = ability.source ?? intel.abilities[ability.name]?.source;
+    const source = ability.source ?? intel.abilities?.[ability.name]?.source;
     if (!source || !aliases.has(normalize(source))) continue;
     relatedAbilityNames.add(ability.name);
     if (conflictedAbility(ability.name)) { hasConflicts = true; continue; }

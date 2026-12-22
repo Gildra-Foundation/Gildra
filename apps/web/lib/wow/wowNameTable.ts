@@ -2,11 +2,7 @@ import type { Lang } from "@/lib/i18n-paths";
 
 export type WowNameRecord = { en: string; ru?: string };
 
-/**
- * Confirmed source names, as plain data. The full table (fullWowNameTable.ts)
- * is server-side; a client page receives only the slice it can display
- * (pickWowNameTable.ts), so the browser never downloads the dictionaries.
- */
+/** Confirmed source names, as plain data. The full table (fullWowNameTable.ts) is for server code only. */
 export type WowNameTable = {
   /** Exact source names → Russian, keyed with straight apostrophes. */
   source: Record<string, string>;

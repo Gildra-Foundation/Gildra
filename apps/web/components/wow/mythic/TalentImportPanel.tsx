@@ -8,7 +8,7 @@ import { playerSpecs, type PlayerProfile } from "./playerTools";
 import type { PullRole } from "./mdtPullIntel";
 import { SavedTalentBuilds } from "./SavedTalentBuilds";
 import { talentImportCopy } from "./talentImportCopy";
-import styles from "./mdtPullMap.module.css";
+import styles from "./talentBuilds.module.css";
 
 export function TalentImportPanel({ locale, profile, result, onProfileChange, onRoleChange }: { locale: "ru" | "en"; profile: PlayerProfile; result: TalentImportResult | null; onProfileChange: (profile: PlayerProfile) => void; onRoleChange: (role: PullRole) => void }) {
   const t = talentImportCopy[locale];
