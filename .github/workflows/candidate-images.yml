@@ -8,7 +8,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: candidate-images-${{ github.ref }}
+  group: candidate-images-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -53,8 +53,12 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           sbom: true
           provenance: mode=max
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          # Beside the images, not in the Actions cache: that one drops what a week
+          # did not use, so releases after a pause compiled SimulationCraft anew
+          # (12 minutes). For the web image only the layers of the image itself: its
+          # build stages are quicker to run than to upload and fetch.
+          cache-from: type=registry,ref=ghcr.io/gildra-foundation/gildra-${{ matrix.name }}:buildcache
+          cache-to: type=registry,ref=ghcr.io/gildra-foundation/gildra-${{ matrix.name }}:buildcache,mode=${{ matrix.name == 'web' && 'min' || 'max' }},compression=zstd,ignore-error=true
       - name: Record immutable image
         env:
           IMAGE_NAME: ${{ matrix.name }}
