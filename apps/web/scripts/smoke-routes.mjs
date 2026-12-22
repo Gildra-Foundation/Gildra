@@ -62,7 +62,7 @@ async function checkPublicShell(page, path, problems) {
     ...await header.locator(":scope > div a[href]").evaluateAll(links => links.map(link => link.getAttribute("href"))),
     ...await navigation.locator("a[href]").evaluateAll(links => links.map(link => link.getAttribute("href"))),
   ];
-  for (const destination of ["/", "/wow/characters", "/wow/mythic-plus", "/wow/raids", "/tier-lists"]) {
+  for (const destination of ["/", "/wow/classes", "/wow/mythic-plus", "/wow/raids", "/tier-lists"]) {
     const href = ru ? destination === "/" ? "/ru" : `/ru${destination}` : destination;
     if (!hrefs.includes(href)) problems.push(`public shell: missing navigation link ${href}`);
   }
