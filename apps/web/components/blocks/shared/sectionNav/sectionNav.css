@@ -1,0 +1,8 @@
+/* Section links of a block page: one line that scrolls sideways on a phone. */
+.secnav { position: sticky; top: var(--atlas-sticky-top, 47px); z-index: 20; border-bottom: 1px solid var(--atlas-line-soft); background: var(--atlas-bg); }
+.secnav-in { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.secnav a { display: inline-flex; flex: none; align-items: center; min-height: 44px; padding-inline: var(--atlas-space-3); color: var(--atlas-text-muted); font-weight: 600; text-decoration: none; }
+.secnav a:hover { color: var(--atlas-text-strong); }
+.secnav a.on { color: var(--atlas-text-strong); box-shadow: 0 -2px 0 var(--atlas-accent) inset; }
+.sn-season-sm { display: none; }
+@media (max-width: 720px) { .sn-season-full { display: none; } .sn-season-sm { display: inline; } }

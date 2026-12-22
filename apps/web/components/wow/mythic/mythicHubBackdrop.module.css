@@ -1,5 +1,0 @@
-/* atlas:strict — one still painting behind the page heading. */
-.backdrop { position: absolute; z-index: -1; inset: 0 0 auto; height: 420px; overflow: hidden; pointer-events: none; mask-image: linear-gradient(180deg, #000 30%, transparent); }
-.backdrop picture, .backdrop img { display: block; width: 100%; height: 100%; }
-.backdrop img { object-fit: cover; object-position: 64% 20%; opacity: .45; }
-@media (forced-colors: active) { .backdrop { display: none; } }

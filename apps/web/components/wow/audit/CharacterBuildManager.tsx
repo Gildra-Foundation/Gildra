@@ -1,12 +1,11 @@
 "use client";
 
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { useMemo, useState } from "react";
 import { FolderOpen, Plus, Save, Trash2 } from "lucide-react";
 import { type TalentScenarioId } from "@/lib/wow/testCharacterTalentAudit";
 import { useCharacterWorkspaceDocument } from "@/lib/wow/useCharacterWorkspaceDocument";
 import { talentText, localizedTalentScenarios, type TalentLang } from "@/components/talents/talentLocale";
-import { MaterialButton } from "@/components/wow/shared/materialAtlas";
-import { TALENTS_KIT } from "@/lib/wow/charactersKit";
 import styles from "./characterBuildManager.module.css";
 import tools from "./characterTools.module.css";
 
@@ -98,7 +97,7 @@ export function CharacterBuildManager({
     </div>
     <form className={styles.saveRow} onSubmit={(event) => { event.preventDefault(); save(); }}>
       <label className={tools.field} htmlFor="character-build-name"><span className={tools.srOnly}>{talentText(lang, "Название билда")}</span><input id="character-build-name" value={name} maxLength={48} onChange={(event) => setName(event.target.value)} placeholder={talentText(lang, "Название билда")} /></label>
-      <MaterialButton kit={TALENTS_KIT} fit="stack" type="submit" icon={<Save aria-hidden="true" />}>{activeId ? talentText(lang, "Обновить") : talentText(lang, "Сохранить")}</MaterialButton>
+      <AtlasButton type="submit" icon={<Save aria-hidden="true" />}>{activeId ? talentText(lang, "Обновить") : talentText(lang, "Сохранить")}</AtlasButton>
     </form>
     {builds.length ? <ul className={styles.builds} aria-label={talentText(lang, "Сохранённые билды")}>{builds.map((build) => {
       const mode = talentScenarios.find((entry) => entry.id === build.scenario);

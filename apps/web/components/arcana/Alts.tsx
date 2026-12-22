@@ -62,7 +62,7 @@ export function Alts({edition,ru,journal}:{edition:Edition;ru:boolean;journal:Jo
       <div className={s.list}>{rows?.map(({hero,name,week,ilvl,target,pinned,main})=>
         <article className={s.alt} key={hero.id} data-main={main||undefined}>
           <div className={styles.row}>
-            <HeroPortrait hero={hero} ru={ru}/>
+            <HeroPortrait hero={hero} ru={ru} size={36}/>
             <div><h3>{hero.name} {main && <Crown size={16} aria-hidden/>}</h3>
             <small>{[name,hero.level,hero.realm,ilvl?"iLvl "+ilvl:""].filter(Boolean).join(" · ")}</small></div>
           </div>

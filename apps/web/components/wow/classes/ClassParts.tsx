@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DamageIcon, HealerIcon, MeleeIcon, RangedIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
 import { LeaderboardIcon, RotationIcon, TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import { tierStyle } from "@/components/blocks/wow/tierWorkspace/tierVisuals";
+import { classColors } from "@/lib/atlas/dataPalette";
 import type { SpecBoard, SpecTier } from "@/lib/games/wow/classMeta";
 import type { TalentSpecTheme } from "@/lib/talentSpecThemes";
 import type { Lang as Locale } from "@/lib/i18n-paths";
@@ -13,12 +14,9 @@ import styles from "./classCatalog.module.css";
 export type { Locale };
 export type SpecEntry = TalentSpecTheme & { classSlug: string };
 
-/** Class colour tokens of app/styles/tokens.css (--c-*), used only on the class identity. */
-const classColorKey: Record<string, string> = {
-  deathknight: "dk", demonhunter: "dh", evoker: "evoker", mage: "mage", paladin: "pal", rogue: "rogue",
-  druid: "druid", priest: "priest", hunter: "hunter", shaman: "shaman", warlock: "lock", monk: "monk", warrior: "war",
-};
-export const classColorStyle = (classKey: string) => ({ "--class-color": `var(--c-${classColorKey[classKey]}, var(--atlas-accent))` }) as CSSProperties;
+/** The game's class colour, used only on the class identity. Keys come without a hyphen here ("deathknight"). */
+const classColorKey = (classKey: string) => classKey.replace(/^(death|demon)(knight|hunter)$/, "$1-$2") as keyof typeof classColors;
+export const classColorStyle = (classKey: string) => ({ "--class-color": classColors[classColorKey(classKey)] ?? "var(--atlas-accent)" }) as CSSProperties;
 
 export const prefixOf = (locale: Locale) => (locale === "ru" ? "/ru" : "");
 export const classHref = (locale: Locale, classSlug: string) => `${prefixOf(locale)}/wow/classes/${classSlug}`;

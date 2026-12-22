@@ -40,6 +40,6 @@ export type PageConfig = {
   /** "default" = TopNav + .app/.main + Footer; "bare" = TopNav only (404-style). */
   layout: "default" | "bare";
   /** `frame`: the blocks render their own AtlasFrame, which owns <main> (PageShell `frame`). */
-  shell?: { reveal?: boolean; frame?: boolean };
+  shell?: { frame?: boolean };
   blocks: BlockInstance[];
 };

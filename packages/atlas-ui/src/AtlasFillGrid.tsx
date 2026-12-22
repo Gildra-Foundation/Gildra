@@ -3,7 +3,7 @@ import clsx from "clsx";
 import styles from "./AtlasFillGrid.module.css";
 
 /** Container widths (px) at which the grid may take another number of columns; the CSS has the same steps. */
-const STEPS = [0, 340, 520, 760, 1000, 1240, 1440] as const;
+const STEPS = [0, 340, 520, 640, 760, 1000, 1240, 1440] as const;
 const GAPS = { sm: 8, md: 12, lg: 24 } as const;
 
 /**

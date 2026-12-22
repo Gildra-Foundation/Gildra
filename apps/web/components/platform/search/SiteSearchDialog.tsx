@@ -6,8 +6,6 @@ import { BookOpen, Castle, ChevronDown, Clock3, Compass, CornerDownLeft, History
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { knownRenderTier } from "@gildra/atlas-ui/renderTier";
-import { routeTurnDeviceAllowed, type RouteTurnDevice } from "@/components/motion/routeTurnDevice";
 import type { SiteSearchGroup } from "@/lib/search/siteIndex";
 import { knownLibraryHits, libraryQueryKey, loadLibraryHits, type LibraryHit } from "./librarySuggest";
 import { readRecentPages, readRecentQueries, rememberQuery } from "./recentPages";
@@ -35,16 +33,6 @@ const groupIcons: Partial<Record<RowIcon, ReactNode>> = {
   lair: <Skull size={16} strokeWidth={1.8} />,
   dungeon: <Castle size={16} strokeWidth={1.8} />,
 };
-
-/** The tab's render tier as the page hand-over probed it (RouteTransitionRuntime keeps it for the session). */
-function renderTier() {
-  try {
-    const saved = sessionStorage.getItem("gildra-render-tier");
-    return knownRenderTier() ?? (saved === "gpu" || saved === "cpu" ? saved : undefined);
-  } catch {
-    return knownRenderTier();
-  }
-}
 
 type IdleDeadline = { timeRemaining: () => number };
 type IdleWindow = Window & { requestIdleCallback?: (callback: (deadline: IdleDeadline) => void, options?: { timeout: number }) => number };
@@ -172,8 +160,6 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
   // and opens to its own, the contents fading in behind the edge.
   useLayoutEffect(() => {
     const panel = body.current?.closest<HTMLElement>(".ui-dialog");
-    // The blurred veil only where the page is composited on a GPU: in software every frame re-blurs the page.
-    if (panel?.parentElement && !routeTurnDeviceAllowed(navigator as Navigator & RouteTurnDevice, renderTier() ?? "cpu")) panel.parentElement.dataset.veil = "plain";
     if (!panel || !origin || lessMotion() || !window.matchMedia("(min-width: 721px)").matches) return;
     // Nothing is measured or animated from script here (either would bring the new dialog's style
     // up to date inside the opening task, before the layer's focus does it again): the field's box

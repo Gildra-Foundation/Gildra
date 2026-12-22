@@ -1,14 +1,13 @@
+import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, RefreshCw } from "lucide-react";
 import { AtlasHero, AtlasSection } from "@/components/atlas";
-import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
+import { AtlasBreadcrumbs } from "@gildra/atlas-ui/AtlasBreadcrumbs";
 import { CharacterEquipment } from "./CharacterEquipment";
-import { MaterialLinkButton, MaterialPlaque } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import { defaultTalentSpecTheme, getTalentSpecThemeById } from "@/lib/talentSpecThemes";
 import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
-import { dungeonArtDirections, dungeonBackdropSmall } from "@/lib/wow/dungeonArtDirection";
+import { dungeonBackdropSmall } from "@/lib/wow/dungeonArtDirection";
 import { dungeonRoutes } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
@@ -40,40 +39,35 @@ export function PlayerProfilePage({ locale, profile, talentData }: { locale: Loc
   const theme = getTalentSpecThemeById(profile.specId) ?? defaultTalentSpecTheme;
   const spec = leaderboardSpec(profile.specId);
   const loadout = snapshot.activeTalentLoadout;
-  const facts = [
-    { value: character.itemLevel.toLocaleString(numberLocale[locale]), label: copy.itemLevel },
-    ...profile.rating ? [{ value: <span className={styles.rating} style={{ "--rating-color": profile.rating.color } as CSSProperties}>{Math.round(profile.rating.value).toLocaleString(numberLocale[locale])}</span>, label: copy.rating }] : [],
-  ];
   return (
     <div
       className={`${auditStyles.page} ${styles.page}`}
       data-character-atlas
       data-player-profile
       style={{
-        "--spec-accent": theme.accent, "--spec-hot": theme.hot, "--spec-deep": theme.deep, "--spec-rgb": theme.accentRgb, "--spec-hot-rgb": theme.hotRgb, "--spec-ambient-rgb": theme.ambientRgb,
-        "--tc-accent": theme.accent, "--tc-hot": theme.hot, "--tc-deep": theme.deep, "--tc-accent-rgb": theme.accentRgb, "--tc-hot-rgb": theme.hotRgb, "--tc-ambient-rgb": theme.ambientRgb,
-        "--class-color": spec?.color,
+        "--spec-accent": theme.accent, "--spec-hot": theme.hot, "--spec-rgb": theme.accentRgb,
       } as CSSProperties}
     >
-      <div className={auditStyles.heroBlock} data-character-identity>
-        <AtlasHero
-          align="start"
-          className={`${auditStyles.hero} ${styles.hero}`}
-          breadcrumbs={crumbs(locale, key.region, character.name)}
-          breadcrumbsLabel={copy.breadcrumbs}
-          emblem={<img src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt="" decoding="async" />}
-          eyebrow={character.className}
-          title={character.name}
-          lede={[`${copy.level} ${character.level}`, character.race, `${profile.realmName} (${key.region.toUpperCase()})`, profile.guild ? `‹${profile.guild}›` : ""].filter(Boolean).join(" · ")}
-          actions={(
-            <p className={styles.links}>
-              <a href={profile.armoryUrl} target="_blank" rel="noreferrer">{copy.armory}<ArrowUpRight aria-hidden="true" /></a>
-              <a href={`https://raider.io/characters/${key.region}/${encodeURIComponent(key.realm)}/${encodeURIComponent(character.name)}`} target="_blank" rel="noreferrer">{copy.raiderIo}<ArrowUpRight aria-hidden="true" /></a>
-            </p>
-          )}
-        />
-        <AtlasStats className={auditStyles.facts} label={copy.summary} items={facts} />
-      </div>
+      <header className={auditStyles.head} data-character-identity>
+        <AtlasBreadcrumbs className={auditStyles.crumbs} label={copy.breadcrumbs} items={crumbs(locale, key.region, character.name)} />
+        <div className={auditStyles.who}>
+          <img className={auditStyles.avatar} src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt="" width={56} height={56} decoding="async" />
+          <div>
+            <h1>{character.name}</h1>
+            <p>{[snapshot.specialization.specName, character.className, `${copy.level} ${character.level}`, character.race, `${profile.realmName} (${key.region.toUpperCase()})`, profile.guild ? `‹${profile.guild}›` : ""].filter(Boolean).join(" · ")}</p>
+          </div>
+        </div>
+        <div className={auditStyles.side}>
+          <dl className={auditStyles.facts} aria-label={copy.summary}>
+            <div><dt>{copy.itemLevel}</dt><dd>{character.itemLevel.toLocaleString(numberLocale[locale])}</dd></div>
+            {profile.rating ? <div><dt>{copy.rating}</dt><dd style={{ color: profile.rating.color }}>{Math.round(profile.rating.value).toLocaleString(numberLocale[locale])}</dd></div> : null}
+          </dl>
+          <p className={styles.links}>
+            <a href={profile.armoryUrl} target="_blank" rel="noreferrer">{copy.armory}<ArrowUpRight aria-hidden="true" /></a>
+            <a href={`https://raider.io/characters/${key.region}/${encodeURIComponent(key.realm)}/${encodeURIComponent(character.name)}`} target="_blank" rel="noreferrer">{copy.raiderIo}<ArrowUpRight aria-hidden="true" /></a>
+          </p>
+        </div>
+      </header>
 
       <CharacterEquipment snapshot={snapshot} lang={locale} modelItemsUrl={`/api${playerProfilePath(key.region, key.realm, key.name)}/model-items`} />
 
@@ -88,8 +82,10 @@ export function PlayerProfilePage({ locale, profile, talentData }: { locale: Loc
         />
       ) : null}
 
-      {profile.runs.length ? <BestRuns runs={profile.runs} locale={locale} copy={copy} /> : null}
-      {profile.raids.length ? <RaidProgress raids={profile.raids} locale={locale} copy={copy} /> : null}
+      {profile.runs.length || profile.raids.length ? <div className={styles.season}>
+        {profile.runs.length ? <BestRuns runs={profile.runs} locale={locale} copy={copy} /> : null}
+        {profile.raids.length ? <RaidProgress raids={profile.raids} locale={locale} copy={copy} /> : null}
+      </div> : null}
     </div>
   );
 }
@@ -105,14 +101,13 @@ function BestRuns({ runs, locale, copy }: { runs: PlayerBestRun[]; locale: Local
   const date = new Intl.DateTimeFormat(numberLocale[locale], { day: "numeric", month: "short", timeZone: "UTC" });
   return (
     <AtlasSection id="mythic-plus" title={copy.mythicPlus} className={styles.section}>
-      <MaterialPlaque kit={CHARACTERS_KIT} className={styles.plaque}>
         <ol className={styles.runs}>
           {runs.map((run) => {
             const name = dungeonName(run, locale);
             const used = run.timerMs ? Math.min(100, (run.durationMs / run.timerMs) * 100) : undefined;
             const body = <>
               <span className={styles.runArt} aria-hidden="true">
-                {run.slug ? <Image src={dungeonBackdropSmall(run.slug)} alt="" fill sizes="112px" /> : null}
+                {run.slug ? <Image src={dungeonBackdropSmall(run.slug)} alt="" fill sizes="64px" /> : null}
               </span>
               <span className={styles.runKey}>
                 <b>+{run.level}</b>
@@ -130,10 +125,9 @@ function BestRuns({ runs, locale, copy }: { runs: PlayerBestRun[]; locale: Local
                 <b>{run.rating.toLocaleString(numberLocale[locale], { maximumFractionDigits: 0 })}</b>
                 <span>{copy.points}</span>
               </span>
-              {run.runId ? <ArrowRight className={styles.runArrow} aria-hidden="true" /> : <span aria-hidden="true" />}
             </>;
             return (
-              <li key={run.dungeonId} style={{ "--dungeon-accent": run.slug ? dungeonArtDirections[run.slug].accent : undefined } as CSSProperties}>
+              <li key={run.dungeonId}>
                 {run.runId
                   ? <a className={styles.run} href={runHref(prefix, run.runId)} aria-label={copy.openRun(name.name, run.level)}>{body}</a>
                   : <div className={styles.run}>{body}</div>}
@@ -141,7 +135,6 @@ function BestRuns({ runs, locale, copy }: { runs: PlayerBestRun[]; locale: Local
             );
           })}
         </ol>
-      </MaterialPlaque>
     </AtlasSection>
   );
 }
@@ -150,7 +143,6 @@ function RaidProgress({ raids, locale, copy }: { raids: PlayerRaid[]; locale: Lo
   const prefix = locale === "ru" ? "/ru" : "";
   return (
     <AtlasSection id="raids" title={copy.raids} className={styles.section}>
-      <MaterialPlaque kit={CHARACTERS_KIT} className={styles.plaque}>
         <ul className={styles.raids}>
           {raids.map((raid) => (
             <li key={raid.id} className={styles.raid}>
@@ -170,7 +162,6 @@ function RaidProgress({ raids, locale, copy }: { raids: PlayerRaid[]; locale: Lo
             </li>
           ))}
         </ul>
-      </MaterialPlaque>
     </AtlasSection>
   );
 }
@@ -182,20 +173,17 @@ export function PlayerProfileUnavailable({ locale, playerKey }: { locale: Locale
   const retryHref = playerProfilePath(region, playerKey.realm, playerKey.name, locale === "ru" ? "/ru" : "");
   return (
     <div className={`${auditStyles.page} ${styles.page}`} data-player-profile="unavailable">
-      <div className={auditStyles.heroBlock}>
         <AtlasHero
           align="start"
-          className={auditStyles.hero}
           breadcrumbs={crumbs(locale, region, copy.unavailableTitle).slice(0, -1)}
           breadcrumbsLabel={copy.breadcrumbs}
           title={copy.unavailableTitle}
           lede={copy.unavailable}
-          actions={<div className={styles.talentActions}>
-            <MaterialLinkButton kit={CHARACTERS_KIT} variant="primary" fit="stack" href={retryHref} prefetch={false} icon={<RefreshCw aria-hidden="true" />}>{copy.retry}</MaterialLinkButton>
-            <MaterialLinkButton kit={CHARACTERS_KIT} fit="stack" href={leaderboardHref(locale, region)} icon={<ArrowLeft aria-hidden="true" />}>{copy.back}</MaterialLinkButton>
+          actions={<div className={styles.actions}>
+            <AtlasLinkButton variant="primary" href={retryHref} prefetch={false} icon={<RefreshCw aria-hidden="true" />}>{copy.retry}</AtlasLinkButton>
+            <AtlasLinkButton href={leaderboardHref(locale, region)} icon={<ArrowLeft aria-hidden="true" />}>{copy.back}</AtlasLinkButton>
           </div>}
         />
-      </div>
     </div>
   );
 }

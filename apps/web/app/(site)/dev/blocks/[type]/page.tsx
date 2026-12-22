@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import { Icons } from "@/components/Icons";
 import { registry } from "@/lib/blocks/registry";
 import { assertGalleryEnabled, isBlockType } from "@/lib/blocks/gallery";
 import { notFound } from "next/navigation";
@@ -30,13 +29,10 @@ export default async function BlockPreview({
   const el = <Component {...def.demo.props} data={def.demo.data} lang={lang} game="wow" />;
 
   return (
-    <>
-      <Icons />
-      <div className="app" data-game="wow" data-block={type}>
+    <div className="app" data-game="wow" data-block={type}>
         <main className="main">
           {def.demo.layout === "full" ? el : <div className="section">{el}</div>}
         </main>
-      </div>
-    </>
+    </div>
   );
 }

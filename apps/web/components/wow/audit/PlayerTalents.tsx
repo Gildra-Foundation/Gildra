@@ -1,11 +1,10 @@
 "use client";
 
+import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Sparkles } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
-import { MaterialButton, MaterialLinkButton, MaterialPlaque } from "@/components/wow/shared/materialAtlas";
 import { TalentBuildCalculator } from "@/components/wow/shared/TalentBuildCalculator";
-import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
 import auditStyles from "./characterProfile.module.css";
 import styles from "./playerProfile.module.css";
@@ -30,16 +29,16 @@ export function PlayerTalents({ data, specSlug, loadout, calculatorHref, localeP
       id="talents"
       title={copy.talents}
       className={styles.section}
-      aside={<div className={styles.talentActions}>
-        <MaterialButton kit={CHARACTERS_KIT} onClick={() => void copyBuild()} icon={copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}>
+      aside={<div className={styles.actions}>
+        <AtlasButton onClick={() => void copyBuild()} icon={copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}>
           <span aria-live="polite">{copied ? copy.copied : copy.copyBuild}</span>
-        </MaterialButton>
-        <MaterialLinkButton kit={CHARACTERS_KIT} variant="primary" href={calculatorHref} icon={<Sparkles aria-hidden="true" />}>{copy.openCalculator}</MaterialLinkButton>
+        </AtlasButton>
+        <AtlasLinkButton variant="primary" href={calculatorHref}>{copy.openCalculator}</AtlasLinkButton>
       </div>}
     >
-      <MaterialPlaque kit={CHARACTERS_KIT} className={auditStyles.tool}>
+      <div className={auditStyles.tool}>
         <TalentBuildCalculator mode="shared" readOnly data={data} specSlug={specSlug} loadout={loadout} localePrefix={localePrefix} />
-      </MaterialPlaque>
+      </div>
     </AtlasSection>
   );
 }

@@ -1,5 +1,6 @@
 export const visualCopy = {
   "en": {
+    "overview": "My characters",
     "characters": "Switch character",
     "alts": "Alts",
     "weekly": "Weekly progress",
@@ -18,9 +19,19 @@ export const visualCopy = {
     "openItem": "Open item",
     "audit": "Equipment audit and upgrades",
     "upgrades": "Find upgrades",
-    "item": "Item "
+    "item": "Item ",
+    "inventoryHint": "Equipped items and character model",
+    "inventory": "Inventory",
+    "finderHint": "Auction house, dungeons and raids",
+    "finder": "Gear finder",
+    "talentsFailed": "Could not load talents.",
+    "retry": "Retry",
+    "fromProfile": "From profile",
+    "openCalculator": "Open in calculator",
+    "talentsMismatch": "The exported talents do not match this tree. Starting with an empty build."
   },
   "ru": {
+    "overview": "Мои персонажи",
     "characters": "Сменить персонажа",
     "alts": "Альты",
     "weekly": "Неделя",
@@ -39,6 +50,15 @@ export const visualCopy = {
     "openItem": "Открыть предмет",
     "audit": "Аудит и улучшения",
     "upgrades": "Подобрать улучшения",
-    "item": "Предмет "
+    "item": "Предмет ",
+    "inventoryHint": "Надетые предметы и модель героя",
+    "inventory": "Инвентарь",
+    "finderHint": "Аукцион, подземелья и рейды",
+    "finder": "Подбор вещей",
+    "talentsFailed": "Не удалось загрузить таланты.",
+    "retry": "Повторить",
+    "fromProfile": "Из профиля",
+    "openCalculator": "Открыть в калькуляторе",
+    "talentsMismatch": "Таланты из экспорта не подходят этому дереву. Открыт пустой билд."
   }
 } as const;

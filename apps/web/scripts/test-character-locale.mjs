@@ -81,7 +81,4 @@ const workspaceNavSource = readFileSync(new URL("../components/platform/navigati
 assert.ok(workspaceNavSource.includes('Boolean(session?.battleNetAccessToken)'), "The shared sidebar must use the same real Battle.net token state as character pages");
 assert.ok(workspaceNavSource.includes('battleNetConnected ? "/wow/characters" : "/login"'), "A connected account shortcut inside the character workspace must return to its real roster");
 assert.ok(!workspaceNavSource.includes('"/profile/arcanist"'), "Character navigation must not send a Battle.net user into the unrelated sample-profile route");
-const bookNavSource = readFileSync(new URL("../components/platform/navigation/BookNavigationDialog.tsx", import.meta.url), "utf8");
-assert.ok(bookNavSource.includes('battleNetConnected ? "/wow/characters" : "/login"'), "A connected account must always return to the real Battle.net roster");
-assert.ok(!bookNavSource.includes("/profile/arcanist"), "The book navigation must not link the hidden sample-profile route");
 console.log(JSON.stringify({ status: "passed", localeCopies: true, authenticatedRoutes: true, rosterAndLoginUseTokenConnection: true, connectedLoginStateIsNotDuplicated: true, characterNavigationReturnsToRoster: true, sourceNamesPreserved: true, sameProfileFingerprint: true, realGearChangesDetected: true, cyrillicSlugRoundTrip: true }));

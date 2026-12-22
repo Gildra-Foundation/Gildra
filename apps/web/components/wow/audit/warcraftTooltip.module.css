@@ -17,8 +17,8 @@
   border-radius: var(--atlas-radius);
   color: var(--atlas-text);
   background: var(--atlas-surface-raised);
-  box-shadow: 0 18px 42px color-mix(in srgb, #000 62%, transparent);
-  font: 13px/1.45 var(--atlas-font-ui);
+  box-shadow: var(--atlas-shadow-popover);
+  font: var(--atlas-text-small) / 1.45 var(--atlas-font-ui);
   font-variant-numeric: tabular-nums lining-nums;
   pointer-events: none;
 }
@@ -41,8 +41,8 @@
 .controls button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   margin: -6px -8px 0 0;
   border: 1px solid var(--atlas-line);
   border-radius: var(--atlas-radius);

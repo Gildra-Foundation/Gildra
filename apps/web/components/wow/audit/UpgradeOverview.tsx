@@ -2,8 +2,6 @@
 
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Gem, PackageOpen, Sparkles } from "lucide-react";
-import { materialIconFrameStyle, materialStyles } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import type { AuditGearQuality, CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
 import type { AuctionGearRecommendationGroup } from "@/lib/wow/auctionGearRecommendations";
@@ -113,7 +111,7 @@ export function UpgradeOverview({ request, snapshot, farm, auction, objective, s
             </div>
           </> : <label className={styles.choice}>
             {checkbox}
-            <span className={`${materialStyles.iconFrame} ${styles.icon}`} style={materialIconFrameStyle(CHARACTERS_KIT, 44)}>
+            <span className={styles.icon}>
               {item ? <GearIcon item={item} /> : <PackageOpen aria-hidden="true" />}
             </span>
             <span className={styles.identity} style={index === undefined ? undefined : { "--item-quality": itemQualityColors[index].text } as CSSProperties}>

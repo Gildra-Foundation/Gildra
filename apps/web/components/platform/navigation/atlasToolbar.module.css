@@ -277,13 +277,14 @@
 }
 /* Phones: the bar holds the brand, search and menu; everything else is in the sheet. */
 @media (max-width: 767px) {
-  .versions, .localeSlot, .accountSlot { display: none; }
+  .localeSlot, .accountSlot { display: none; }
 }
 /* Tablets: the sheet is a column at the right; the bar keeps search, versions, language and account. */
 @media (min-width: 768px) and (max-width: 1179px) {
   .sheet:not([hidden]) { left: auto; width: 440px; border-left: 1px solid var(--atlas-line); }
 }
 @media (max-width: 1023px) {
+  .versions { display: none; }
   .search { flex: none; }
   .search button { width: var(--atlas-control-height); min-height: var(--atlas-control-height); padding-inline: 0; justify-content: center; }
   .search button > span, .search button > kbd { display: none; }

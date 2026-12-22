@@ -16,7 +16,7 @@ export function AccountMenu({ id, lang }: {id:string;lang:"en"|"ru"}) {
   const saved = account.favorites.some(f => f.href === path && f.hero === hero?.id);
   return <div onClick={accountLink} id={id} popover="auto" className={styles.menu}>
     {hero?<a href={(edition==="forever"?base+"/characters/":(lang==="ru"?"/ru":"")+"/wow/characters/")+hero.id}><strong>{hero.name} · {hero.realm}</strong></a>:<strong>{edition==="forever"?"Forever":"Retail"}</strong>}
-    <a href={base}><SectionIcon section="overview"/>My Arcana · {edition==="forever"?"Forever":"Retail"}</a>
+    <a href={base}><SectionIcon section="overview"/>{visualCopy[lang].overview} · {edition==="forever"?"Forever":"Retail"}</a>
     <a href={base+"#characters"}><SectionIcon section="characters"/>{visualCopy[lang].characters}</a>
     <a href={base+"#alts"}><SectionIcon section="alts"/>{visualCopy[lang].alts}</a>
     {hero && <>
