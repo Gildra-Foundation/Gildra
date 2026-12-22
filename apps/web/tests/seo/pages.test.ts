@@ -23,7 +23,7 @@ const metaContent = (html: string, attribute: "name" | "property", key: string) 
 const titleOf = (html: string) => decode(head(html).match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1]);
 const canonicalOf = (html: string) => head(html).match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1];
 function jsonLdTypes(html: string) {
-  return [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap((match) => {
+  return [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].flatMap((match) => {
     const data = JSON.parse(match[1]) as unknown; // throws on invalid JSON-LD
     return (Array.isArray(data) ? data : [data]).map((thing) => (thing as { "@type": string })["@type"]);
   });
@@ -84,6 +84,99 @@ describe("seo: page metadata as crawlers read it", () => {
       const card = await get(new URL(image).pathname + new URL(image).search);
       assert.equal(card.status, 200, `${path} → ${image}`);
       assert.match(card.type, /^image\//, `${path} → ${image}`);
+    }
+  });
+});
+
+/** One page of every indexable template (without the /ru twin) and the hub lists it must describe. */
+const templates: Array<[path: string, ...types: string[]]> = [
+  ["/tier-lists"],
+  ["/tier-lists/raid"],
+  ["/tier-lists/arena/solo-shuffle"],
+  ["/wow/mythic-plus", "ItemList"],
+  ["/wow/mythic-plus/midnight-season-2/kings-rest"],
+  ["/wow/mythic-plus/leaderboard"],
+  ["/wow/mythic-plus/leaderboard/holy-priest"],
+  ["/wow/mythic-plus/meta"],
+  ["/wow/mythic-plus/comps"],
+  ["/wow/mythic-plus/stats"],
+  ["/wow/mythic-plus/routes"],
+  ["/wow/raids", "ItemList"],
+  ["/wow/raids/the-voidspire"],
+  ["/wow/raids/composition"],
+  ["/wow/lairs", "ItemList"],
+  ["/wow/lairs/luashal"],
+  ["/wow/classes", "ItemList"],
+  ["/wow/classes/priest"],
+  ["/wow/classes/priest/holy-priest"],
+  ["/wow/professions", "ItemList"],
+  ["/wow/professions/alchemy"],
+  ["/wow/auction"],
+  ["/wow/transmog"],
+  ["/wow/map"],
+  ["/wow/map/84-stormwind-city"],
+  ["/wow/midnight/season-2"],
+  ["/wow/whats-new"],
+  ["/wow/forever"],
+  ["/wow/forever/dungeons", "ItemList"],
+  ["/wow/forever/dungeons/hall-of-thanes"],
+  ["/wow/forever/raids", "ItemList"],
+  ["/wow/forever/raids/onyxias-lair"],
+  ["/wow/forever/classes", "ItemList"],
+  ["/wow/forever/classes/druid"],
+  ["/wow/forever/changes"],
+  ["/wow/forever/tier-lists"],
+  ["/wow/forever/talent-calc/warrior"],
+  ["/wow/forever/professions", "ItemList"],
+  ["/wow/forever/professions/alchemy"],
+  ["/wow/forever/library"],
+  ["/wow/mists", "ItemList"],
+  ["/wow/mists/talents/monk"],
+  ["/library"],
+  ["/library/items"],
+];
+
+const tags = (html: string, name: string): string[] => html.match(new RegExp(`<${name}\\b[^>]*>`, "gi")) ?? [];
+const attribute = (tag: string, name: string) => decode(tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1]);
+/** A page's markup without scripts and icons (an <svg> may hold a <title> of its own). */
+const markup = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "");
+
+describe("seo: every template, both languages", () => {
+  const titles = new Map<string, string>();
+  const descriptions = new Map<string, string>();
+  for (const [route, ...types] of templates) for (const lang of ["en", "ru"] as const) {
+    const path = lang === "ru" ? `/ru${route}` : route;
+    it(path, async () => {
+      const { status, body } = await get(path);
+      assert.equal(status, 200);
+      const html = markup(body);
+      const links = tags(html, "link");
+      assert.equal(attribute(tags(html, "html")[0] ?? "", "lang"), lang, "<html lang>");
+      assert.equal(tags(html, "title").length, 1, "one title");
+      assert.equal(tags(html, "h1").length, 1, "one h1");
+      const description = tags(html, "meta").filter((tag) => attribute(tag, "name") === "description").map((tag) => attribute(tag, "content") ?? "");
+      assert.equal(description.length, 1, "one description");
+      for (const [value, seen] of [[titleOf(body) ?? "", titles], [description[0] ?? "", descriptions]] as const) {
+        assert.ok(value, "no words");
+        assert.equal(seen.get(value), undefined, `same words as ${seen.get(value)}: ${value}`);
+        seen.set(value, path);
+      }
+      assert.deepEqual(links.filter((tag) => attribute(tag, "rel") === "canonical").map((tag) => attribute(tag, "href")), [`${origin}${path}`], "canonical");
+      assert.equal(metaContent(body, "property", "og:url"), `${origin}${path}`, "og:url");
+      const twins = Object.fromEntries(links.filter((tag) => attribute(tag, "hrefLang")).map((tag) => [attribute(tag, "hrefLang"), attribute(tag, "href")]));
+      assert.deepEqual(twins, { en: `${origin}${route}`, ru: `${origin}/ru${route}`, "x-default": `${origin}${route}` }, "hreflang");
+      assert.doesNotMatch(metaContent(body, "name", "robots") ?? "", /noindex/, "robots");
+      const found = jsonLdTypes(body);
+      assert.equal(found.filter((type) => type === "BreadcrumbList").length, 1, `one BreadcrumbList in [${found}]`);
+      for (const type of types) assert.ok(found.includes(type), `${type} in [${found}]`);
+    });
+  }
+});
+
+describe("seo: addresses that do not exist", () => {
+  it("unknown pages and records are a real 404 for crawlers", async () => {
+    for (const path of ["/wow/no-such", "/ru/wow/raids/no-such", "/wow/classes/priest/no-such", "/wow/mythic-plus/midnight-season-2/no-such", "/wow/forever/dungeons/no-such", "/library/no-such", "/library/items/no-such/x"]) {
+      assert.equal((await get(path)).status, 404, path);
     }
   });
 });

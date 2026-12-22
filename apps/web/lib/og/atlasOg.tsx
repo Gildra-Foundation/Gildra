@@ -8,9 +8,8 @@ import sharp from "sharp";
 /**
  * Open Graph card of an atlas page, after the "photo" block of ogimagecn
  * (https://github.com/shadcn-labs/ogimagecn): the page's scene fills the card,
- * a dark veil on the left carries the eyebrow, the title, an ornament and the
- * key facts, embers glow over the art. Rendered with next/og (Satori) at build
- * time; fonts and artwork come from public/ (copied into the image).
+ * a dark veil on the left carries the eyebrow, the title and the key
+ * facts. Rendered with next/og (Satori) at build time; fonts and artwork come from public/ (copied into the image).
  */
 export type AtlasOgSpec = {
   locale: "en" | "ru";
@@ -81,12 +80,6 @@ async function iconDataUrl(path: string) {
   return `data:image/png;base64,${buffer.toString("base64")}`;
 }
 
-// Embers over the scene: x, y, radius, opacity.
-const embers: [number, number, number, number][] = [
-  [820, 120, 3, 0.9], [905, 210, 2, 0.7], [1010, 95, 2.5, 0.8], [1090, 260, 2, 0.6], [760, 300, 2, 0.55],
-  [960, 360, 3, 0.75], [1130, 150, 2, 0.65], [870, 455, 2, 0.5], [1040, 480, 2.5, 0.6], [700, 190, 1.5, 0.5],
-];
-
 function titleSize(title: string) {
   if (title.length <= 16) return 92;
   if (title.length <= 26) return 78;
@@ -131,7 +124,7 @@ function renderer() {
     fileHash(join(process.cwd(), "../../package-lock.json")),
   ]).then((files) =>
     createHash("sha256")
-      .update(JSON.stringify({ OG_CACHE_VERSION, files, palette, embers, OG_SIZE, sharp: sharp.versions }))
+      .update(JSON.stringify({ OG_CACHE_VERSION, files, palette, OG_SIZE, sharp: sharp.versions }))
       .update([renderJpeg, renderPng, sceneDataUrl, iconDataUrl, titleSize].map(String).join("\n"))
       .digest("hex"),
   );
@@ -167,10 +160,6 @@ async function renderPng(spec: AtlasOgSpec) {
         <img src={scene} alt="" width={OG_SIZE.width} height={OG_SIZE.height} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, display: "flex", backgroundImage: "linear-gradient(90deg, rgba(4,5,6,.96) 0%, rgba(4,5,6,.84) 40%, rgba(4,5,6,.3) 72%, rgba(4,5,6,.5) 100%)" }} />
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, display: "flex", backgroundImage: "linear-gradient(180deg, rgba(4,5,6,.35) 0%, rgba(4,5,6,0) 30%, rgba(4,5,6,0) 70%, rgba(4,5,6,.6) 100%)" }} />
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, display: "flex", backgroundImage: "radial-gradient(circle at 78% 18%, rgba(230,172,77,.22), rgba(230,172,77,0) 42%)" }} />
-        {embers.map(([x, y, r, opacity]) => (
-          <div key={`${x}-${y}`} style={{ position: "absolute", left: x, top: y, width: r * 2, height: r * 2, display: "flex", borderRadius: r, background: "#ffd08a", opacity, boxShadow: `0 0 ${r * 6}px ${r * 2}px rgba(255,150,60,.55)` }} />
-        ))}
 
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", height: "100%", padding: "52px 72px 58px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -183,21 +172,16 @@ async function renderPng(spec: AtlasOgSpec) {
           <div style={{ display: "flex", alignItems: "flex-end", gap: 32, maxWidth: 860 }}>
             {emblem ? (
               // eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>
-              <img src={emblem} alt="" width={112} height={112} style={{ flexShrink: 0, borderRadius: 56, border: `3px solid ${palette.accent}`, boxShadow: "0 0 0 6px rgba(0,0,0,.7), 0 0 36px rgba(230,172,77,.35)", marginBottom: 10 }} />
+              <img src={emblem} alt="" width={112} height={112} style={{ flexShrink: 0, borderRadius: 56, border: `3px solid ${palette.accent}`, marginBottom: 10 }} />
             ) : null}
             <div style={{ display: "flex", flexDirection: "column" }}>
               {spec.eyebrow ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 14, color: palette.accent, fontSize: 20, fontWeight: 600, letterSpacing: 3.2, textTransform: "uppercase" }}>
-                  <div style={{ display: "flex", width: 34, height: 2, backgroundImage: `linear-gradient(90deg, rgba(209,162,75,0), ${palette.accent})` }} />
                   {spec.eyebrow}
                 </div>
               ) : null}
               <div style={{ display: "flex", marginTop: 14, fontFamily: "Alegreya", fontSize: titleSize(spec.title), lineHeight: 1.04, letterSpacing: -1, color: palette.text, textShadow: "0 3px 12px rgba(0,0,0,.85)" }}>
                 {spec.title}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 20 }}>
-                <div style={{ display: "flex", width: 10, height: 10, borderRadius: 5, background: palette.accentStrong, boxShadow: "0 0 12px rgba(240,181,90,.8)" }} />
-                <div style={{ display: "flex", width: 150, height: 2, backgroundImage: `linear-gradient(90deg, ${palette.accent}, rgba(209,162,75,0))` }} />
               </div>
               {spec.subtitle ? (
                 <div style={{ display: "flex", marginTop: 18, maxWidth: 760, fontSize: 26, lineHeight: 1.4, color: palette.body, lineClamp: 2 }}>{spec.subtitle}</div>
