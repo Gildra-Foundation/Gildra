@@ -12,10 +12,10 @@ reviewing" — when the user asked for a review, you deliver findings, not edits
 
 ## Ground rules
 
-- The design contract is the root [`design.md`](../../design.md). Read it fully
-  before judging anything; its principles, foundations, anti-patterns and
-  Definition of Design Done are the review criteria.
-- Executable token truth is `app/globals.css`; current patterns live in
+- The design contract is `docs/design/reference/README.md` (numbers, page templates, phone), with tokens and rules in the root
+  [`design.md`](../../design.md). Read both before judging anything; they are the review criteria. Start with
+  `npm run design:density -- <base-url> <path…>`.
+- Executable token truth is `apps/web/app/styles/atlas-theme.css`; current patterns live in
   `components/`. Flag contract/code drift explicitly instead of guessing which
   side is right.
 - Use the project's Playwright MCP server for navigation, viewport changes,
@@ -38,11 +38,10 @@ reviewing" — when the user asked for a review, you deliver findings, not edits
    menus (Esc/outside-click/focus return), search (⌘K, arrows, Enter),
    filters, toggles, anchor navigation. Verify honest states — no `href="#"`,
    no controls that only pretend to work.
-4. **Visual pass.** Hierarchy and focal points, spacing rhythm, hero/body
-   background separation, artwork crops, card density vs open layout,
-   typography roles, gold usage restraint.
+4. **Visual pass.** Is it clear in 3 seconds what the page is, what to press and where the answer is? Empty places, half-empty rows,
+   nested borders, leftover decoration, blocks in another order than on pages of the same kind.
 5. **Responsiveness.** No horizontal overflow at any matrix width; mobile
-   order rules from `design.md` §I hold; touch targets ≥ ~44px.
+   rules of the contract (§6) hold; touch targets ≥ 44 px.
 6. **Accessibility.** One h1 per route; heading order; visible focus; AA
    contrast; alt texts; `prefers-reduced-motion`; scroll-lock released after
    closing surfaces; ARIA only where behavior exists.

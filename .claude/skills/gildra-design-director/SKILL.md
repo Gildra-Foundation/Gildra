@@ -11,10 +11,8 @@ the values are. Do not duplicate the contract here.
 
 ## Workflow
 
-1. **Read the contract.** Read `docs/design/reference/README.md` (the fixed
-   reference: Mythic+, meta, raids — never restyle them) and root `design.md` in full. If the task touches
-   areas where the contract and code disagree, resolve the intent explicitly —
-   never silently pick one side (source-of-truth order is defined there, §C).
+1. **Read the contract.** `docs/design/reference/README.md` (numbers, one template per kind of page, phone) and the layout table of
+   `packages/atlas-ui/README.md`. Where the contract and the code disagree, say so and resolve it explicitly.
 
 2. **Understand the flow.** Identify the affected user flow and the existing
    components/patterns that own it. Check `git status`/`git diff` and the
@@ -32,14 +30,14 @@ the values are. Do not duplicate the contract here.
    block.
 
 4. **Implement minimally.** Smallest change that fixes the hierarchy/flow
-   problem. Respect the hard rules: artwork hero + solid body, honest states,
-   one focal point per section, no card-in-card, octagon spec identity.
+   problem. Respect the hard rules: the answer on the first screen, no
+   empty space, no painted decor, at most one border inside another, honest states.
 
-5. **Verify the render.** `npm run build` must pass (zero TS errors), then
+5. **Verify the render.** `npm run design:density -- <base-url> <path…>` exits 0 and `npm run typecheck` passes, then
    re-capture the same viewports/states and compare against the baseline.
 
 6. **Critique → fix.** Judge the screenshots, not the code: hierarchy, rhythm,
-   backgrounds separation, overflow (390/768/1280/1440 must have zero
+   a clear answer, no holes, overflow (390/768/1280/1440 must have zero
    horizontal overflow), crop of artwork, density. Fix regressions and
    re-capture. At least one full critique pass is mandatory.
 
