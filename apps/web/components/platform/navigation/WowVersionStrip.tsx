@@ -1,30 +1,32 @@
 "use client";
 import Link from "next/link";
-import { useState, type MouseEvent } from "react";
+import { useRef, type MouseEvent } from "react";
+import { useGlide } from "@gildra/atlas-ui/AtlasGlide";
 import { wowPortalFor, wowPortalHref, wowPortals, type WowPortalId } from "@/lib/games/wowPortals";
 import { useToolbarPath } from "./toolbarPath";
+import { useChosen } from "./useChosen";
 import styles from "./wowVersionStrip.module.css";
 
 /**
  * The game versions in the bar's brand row (and in the phone sheet): the live game, Forever and Mists of Pandaria Classic.
  * The address names the version; a switch keeps the reader in the same section when the version has it.
- * The chosen version lights up on the click, before its page arrives.
+ * The plate slides to the chosen version on the click, before its page arrives.
  */
 export function WowVersionStrip({ variant = "bar" }: { variant?: "bar" | "sheet" }) {
   const path = useToolbarPath();
   const lang = /^\/ru(?:\/|$)/.test(path) ? "ru" : "en";
   const current = wowPortalFor(path);
-  const [chosen, setChosen] = useState<{ id: WowPortalId; from: string } | null>(null);
-  // A choice holds until the address has moved on (or another one is made).
-  const shown = chosen && chosen.from === path ? chosen.id : current.id;
+  const [shown, setShown] = useChosen<WowPortalId>(path, current.id);
+  const list = useRef<HTMLUListElement>(null);
+  useGlide(list, "[data-shown]");
   const choose = (event: MouseEvent<HTMLAnchorElement>, id: WowPortalId) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || id === shown) return;
-    setChosen({ id, from: path });
+    setShown(id);
   };
 
   return <nav className={styles.strip} data-variant={variant} aria-label={lang === "ru" ? "Версии World of Warcraft" : "World of Warcraft versions"}
     data-atlas-scope data-wow-version-strip={variant === "bar" ? "" : undefined}>
-    <ul className={styles.list}>
+    <ul ref={list} className={styles.list}>
       {wowPortals.map(portal => <li key={portal.id}>
         <Link className={styles.version} href={wowPortalHref(lang, portal, path)} prefetch={false} data-version={portal.id}
           aria-current={portal.id === current.id ? "true" : undefined} data-shown={portal.id === shown || undefined}

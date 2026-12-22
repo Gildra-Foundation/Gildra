@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { pageTurned } from "@/components/motion/pageHandOver";
 import { lessMotion, subscribeSiteMotion } from "@gildra/atlas-ui/motionPreference";
 
 /** Frames whose page brings an arrival of its own: the home page, the Mythic+ and raid hubs. */
@@ -25,7 +26,7 @@ export function AtlasArrival() {
   useLayoutEffect(() => {
     const frame = anchor.current?.closest<HTMLElement>("[data-atlas-frame]");
     if (!frame) return;
-    if (!landing && !false) landing = frame;
+    if (!landing && !pageTurned()) landing = frame;
     if (frame !== landing) frame.dataset.atlasArrival = "skip";
     return () => { delete frame.dataset.atlasArrival; };
   }, []);
@@ -41,7 +42,7 @@ export function AtlasArrival() {
     const reduced = () => lessMotion() || preferences.some(query => query.matches) || !!frame.closest('[data-ui-motion="reduce"], [data-transparency="reduced"]');
     const style = getComputedStyle(frame);
     const easing = style.getPropertyValue("--atlas-ease").trim() || "ease-out";
-    const duration = milliseconds(style.getPropertyValue("--atlas-duration-enter"), 620);
+    const duration = milliseconds(style.getPropertyValue("--atlas-duration-enter"), 450);
     const stagger = milliseconds(style.getPropertyValue("--atlas-stagger"), 60);
     const shift = Number.parseFloat(style.getPropertyValue("--atlas-reveal-shift")) || 14;
     const running = new Set<Animation>();

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -39,10 +40,10 @@ const sum = (sources: ProfessionData["knowledge"]["weekly"]) => sources.reduce((
 
 function RegionSwitch({ lang, slug, region, anchor }: { lang: Lang; slug: string; region: ProfessionRegion; anchor: string }) {
   const c = professionsCopy[lang];
-  return <nav className={styles.regions} aria-label={c.region}>
+  return <AtlasGlide className={styles.regions} aria-label={c.region}>
     {PROFESSION_REGIONS.map((code) => <Link key={code} href={`${path(lang, slug)}${code === "eu" ? "" : `?region=${code}`}#${anchor}`} className={styles.region}
       aria-current={code === region ? "true" : undefined} scroll={false} prefetch={false}>{c.regions[code]}</Link>)}
-  </nav>;
+  </AtlasGlide>;
 }
 
 /** /wow/professions/<slug>: leveling at live prices, profitable crafts, trainer and knowledge, specializations. */

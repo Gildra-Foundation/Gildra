@@ -30,17 +30,19 @@ try {
   const page = await open();
   await page.goto(origin + "/ru/wow", { waitUntil: "networkidle", timeout: 60000 });
   const documentId = await page.evaluate(() => window.routeQA.id);
-  assert.equal(await page.locator("[data-book-route-scene]").count(), 0, "No overlay scene is drawn");
 
   // A normal link: leaving → idle, same document, the new page is shown at once.
-  await page.locator('a[href="/ru/wow/raids"]').first().click();
+  await page.locator('main a[href="/ru/wow/raids"]').first().click();
   await page.waitForURL(origin + "/ru/wow/raids");
   await idle(page);
   assert.equal(await page.evaluate(() => window.routeQA.id), documentId, "Navigation must keep the app shell");
   assert.ok((await states(page)).includes("leaving"), "The leaving state must be set on click");
   const handOver = await page.evaluate(() => window.routeQA);
   assert.equal(handOver.viewTransitions, 0, "Atlas pages hand over without a document View Transition");
-  assert.equal(await page.locator("[data-book-route-frame]").evaluate((frame) => frame.getAnimations({ subtree: true }).filter((animation) => animation.effect?.getTiming().iterations !== Infinity && animation.effect?.target === frame).length), 0, "The new content never waits for an animation");
+  assert.equal(await page.locator("[data-book-route-frame]").evaluate((frame) => frame.getAnimations({ subtree: true }).filter((animation) => animation.effect?.getTiming().iterations !== Infinity && animation.effect?.target === frame).length), 0, "The frame itself never moves");
+  // The old painting fades out over the new one and leaves nothing behind; the content settles once.
+  await page.waitForFunction(() => !document.querySelector("[data-atlas-scene-ghost]"), null, { timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector("[data-book-route-frame] main").getAnimations().some((animation) => animation.playState === "running"), null, { timeout: 2000 });
 
   // Query and hash changes on the same page do not transition.
   const before = (await states(page)).length;
@@ -69,13 +71,26 @@ try {
   await idle(page);
   assert.equal(new URL(page.url()).pathname, "/ru/wow/raids");
 
+  // The game switch: the plate moves on the click, and Back brings the mark of the page's own game.
+  const shownGame = () => page.locator("header [data-wow-version-strip] [data-shown]").getAttribute("data-version");
+  const own = await shownGame();
+  await page.locator('header [data-wow-version-strip] a[data-version="forever"]').click();
+  assert.equal(await shownGame(), "forever", "The choice shows before its page arrives");
+  await page.waitForURL(/\/ru\/wow\/forever/);
+  await idle(page);
+  await page.goBack();
+  await page.waitForURL(origin + "/ru/wow/raids");
+  await idle(page);
+  assert.equal(await shownGame(), own, "Back restores the game of the page");
+
   // Reduced motion.
   const reduced = await open({ reducedMotion: "reduce" });
   await reduced.goto(origin + "/ru/wow", { waitUntil: "networkidle" });
-  await reduced.locator('a[href="/ru/wow/lairs"]').first().click();
-  await reduced.waitForURL(origin + "/ru/wow/lairs");
+  await reduced.locator('main a[href="/ru/wow/raids"]').first().click();
+  await reduced.waitForURL(origin + "/ru/wow/raids");
   await idle(reduced);
-  assert.equal(await reduced.evaluate(() => document.querySelector("[data-book-route-frame]").getAnimations().length), 0);
+  assert.equal(await reduced.evaluate(() => document.querySelector("[data-book-route-frame]").getAnimations({ subtree: true }).filter((animation) => animation.id.startsWith("atlas-")).length), 0);
+  assert.equal(await reduced.locator("[data-atlas-scene-ghost]").count(), 0, "Less motion: the painting changes at once");
 
   // Narrow screen.
   const mobile = await open({ viewport: { width: 390, height: 844 } });
@@ -87,7 +102,7 @@ try {
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
 
   assert.deepEqual(errors, []);
-  console.log("PASS route transition: shell kept, content shown at once, leaving/progress, query+hash stable, slow route, history, reduced motion, mobile, no page errors.");
+  console.log("PASS route transition: shell kept, content shown at once, painting fades out, game switch and Back, leaving/progress, query+hash stable, slow route, history, reduced motion, mobile, no page errors.");
 } finally {
   await browser.close();
 }

@@ -33,10 +33,14 @@ test("shared stylesheets take their durations from the motion tokens", () => {
     ...readdirSync(new URL("components/layout/", web)).filter((file) => file.endsWith(".css")).map((file): [URL, string] => [web, `components/layout/${file}`]),
     [web, "components/atlas/AtlasFrame.module.css"],
     [web, "components/platform/navigation/atlasToolbar.module.css"],
+    [web, "components/platform/navigation/wowVersionStrip.module.css"],
+    [web, "components/platform/locale/localeSwitch.module.css"],
+    [web, "components/database/catalogTooltip.css"],
+    [web, "components/arcana/navigation.module.css"],
     [web, "components/motion/routeTransition.module.css"],
   ];
   // Not a motion of the UI: the progress crawl.
-  const allowed = [/route-progress 2\.4s/];
+  const allowed = [/(route|locale)-progress 2\.4s/];
   const literal: string[] = [];
   for (const [base, path] of files) {
     const css = read(base, path).replace(/\/\*[\s\S]*?\*\//g, "");
@@ -49,9 +53,24 @@ test("shared stylesheets take their durations from the motion tokens", () => {
   assert.deepEqual(literal, []);
 });
 
-test("a page change swaps the content at once: nothing hides it", () => {
-  const runtime = read(web, "components/motion/RouteTransitionRuntime.tsx");
-  assert.doesNotMatch(runtime, /ViewTransition|\.animate\(|opacity/);
+test("a page change swaps the content at once and softens it with the compositor only", () => {
   const css = read(web, "components/motion/routeTransition.module.css");
   assert.doesNotMatch(css.slice(css.indexOf(".frame"), css.indexOf(".progress")), /opacity|animation|transition/);
+  const handOver = read(web, "components/motion/pageHandOver.ts");
+  for (const source of [handOver, read(web, "components/motion/RouteTransitionRuntime.tsx"), read(kit, "motion.ts")]) {
+    assert.doesNotMatch(source, /ViewTransition/, "no snapshot of the page is taken");
+    // Animated properties: opacity, translate and transform; a size or a filter would lay out or repaint every frame.
+    for (const [, frames] of source.matchAll(/\.animate\(\s*([\s\S]*?)\],\s*\{/g)) assert.doesNotMatch(frames, /\b(width|height|top|left|filter|clipPath|margin):/);
+  }
+  assert.match(handOver, /ATLAS_DURATION_SLOW/);
+  // Content is readable in its first frame, however long a busy page holds it.
+  assert.ok(Number(read(kit, "motion.ts").match(/const DIM = ([\d.]+)/)?.[1]) >= 0.4);
+});
+
+test("every switch slides its mark with the one shared movement", () => {
+  const using = ["components/platform/navigation/WowVersionStrip.tsx", "components/platform/navigation/RealmTabs.tsx", "components/arcana/Navigation.tsx",
+    "components/wow/shared/rankings/RankParts.tsx", "components/wow/professions/ProfessionPage.tsx", "components/wow/forever/shared/ForeverTabs.tsx",
+    "components/talents/TreeTabs.tsx", "components/TalentCalculator.tsx"];
+  for (const path of using) assert.match(read(web, path), /AtlasGlide|useGlide/, path);
+  assert.match(read(kit, "AtlasTabs.tsx"), /useGlide/);
 });

@@ -5,12 +5,13 @@
 .toolbar { position: relative; z-index: 20; margin-top: var(--atlas-space-3); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2) var(--atlas-space-4); }
 .pick, .actions { display: flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; }
 
-.heroSwitch { display: inline-grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; min-width: 0; padding: 2px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); }
-.heroSwitch a { display: flex; align-items: center; justify-content: center; gap: var(--atlas-space-2); min-width: 0; min-height: 38px; padding: 0 var(--atlas-space-3) 0 var(--atlas-space-2); border-radius: calc(var(--atlas-radius) - 2px); color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1.15 var(--atlas-font-ui); text-decoration: none; white-space: nowrap; }
+.heroSwitch { isolation: isolate; display: inline-grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; min-width: 0; padding: 2px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); }
+.heroSwitch a { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--atlas-space-2); min-width: 0; min-height: 38px; padding: 0 var(--atlas-space-3) 0 var(--atlas-space-2); border-radius: calc(var(--atlas-radius) - 2px); color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1.15 var(--atlas-font-ui); text-decoration: none; white-space: nowrap; }
 .heroSwitch a span { overflow: hidden; text-overflow: ellipsis; }
 .heroSwitch a img { flex: none; width: 24px; height: 24px; border-radius: 50%; opacity: .6; }
 .heroSwitch a:hover { color: var(--atlas-text-strong); }
-.heroSwitch a[aria-current="page"] { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
+.heroSwitch a[aria-current="page"], .tabs button[aria-pressed="true"] { color: var(--atlas-text-strong); }
+:is(.heroSwitch a[aria-current="page"], .tabs button[aria-pressed="true"])::before { position: absolute; z-index: -1; inset: 0; border-radius: inherit; content: ""; background: var(--atlas-surface-selected); }
 .heroSwitch a[aria-current="page"] img { opacity: 1; }
 
 .iconButton, .copy, .save {
@@ -108,10 +109,10 @@
 /* ---------- Phones: the trees in a sideways strip, one per screen; tabs and swipes move it ---------- */
 @media (max-width: 900px) {
   .tabs { position: sticky; z-index: 15; top: var(--atlas-sticky-top, 0px); display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: 2px; margin-top: var(--atlas-space-3); padding: 2px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); }
-  .tabs button { display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 0; min-height: 46px; padding: var(--atlas-space-1); border: 0; border-radius: calc(var(--atlas-radius) - 2px); background: transparent; color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1.1 var(--atlas-font-ui); cursor: pointer; }
+  .tabs button { position: relative; display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 0; min-height: 46px; padding: var(--atlas-space-1); border: 0; border-radius: calc(var(--atlas-radius) - 2px); background: transparent; color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1.1 var(--atlas-font-ui); cursor: pointer; }
   .tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tabs button b { font: 600 var(--atlas-text-meta) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
-  .tabs button[aria-pressed="true"] { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
+  .tabs button[aria-pressed="true"] { color: var(--atlas-text-strong); }
   .tabs button b[data-full] { color: var(--tc-spec-hot, var(--atlas-accent-strong)); }
 
   .workspace { display: block; margin-top: var(--atlas-space-2); }

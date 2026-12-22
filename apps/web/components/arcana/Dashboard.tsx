@@ -115,13 +115,13 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
           </div>}
         </div>
       </div>
-      <Navigation versions active={edition} label={t("Game version","Версия игры")}>
+      <Navigation versions label={t("Game version","Версия игры")}>
         {(["retail","forever"] as const).map(v=><Link key={v} href={prefix+accountPath(v)+(tab==="overview"?"":"#"+tab)} aria-current={v===edition?"page":undefined}>
           <Image src={"/assets/wow/versions/"+v+".png"} width={26} height={26} alt=""/>{v==="retail"?"Retail":"Forever"}
         </Link>)}
       </Navigation>
     </header>
-    {ready && <Navigation active={tab} label={t("Account sections","Разделы аккаунта")}>{Object.entries(sections).map(([key,title])=>
+    {ready && <Navigation label={t("Account sections","Разделы аккаунта")}>{Object.entries(sections).map(([key,title])=>
       <a href={(characterId && ["characters","alts","settings"].includes(key)?prefix+accountPath(edition):"")+"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</Navigation>}
     <div key={edition+tab} className={styles.panel}>
       {intro}

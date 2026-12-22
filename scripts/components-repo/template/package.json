@@ -17,7 +17,7 @@
     "./motionPreference": "./src/motionPreference.ts",
     "./motionTokens": "./src/motionTokens.ts",
     "./placeholders": "./src/placeholders.ts",
-    "./swapMotion": "./src/swapMotion.ts",
+    "./motion": "./src/motion.ts",
     "./toast": "./src/toast.ts",
     "./*.module.css": "./src/*.module.css",
     "./*": "./src/*.tsx"

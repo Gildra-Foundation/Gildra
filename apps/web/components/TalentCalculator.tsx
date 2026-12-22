@@ -1,5 +1,6 @@
 "use client";
 
+import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Check, ChevronDown, ClipboardCopy, Link2, Plus, RotateCcw, Save, Search, Trash2, Upload, X } from "lucide-react";
@@ -675,13 +676,13 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
   const sheetRank = sheetNode ? ranks.get(sheetNode.id) ?? 0 : 0;
   const sheetLock = sheetNode ? nodeAvailability(sheetNode, sheetKind, ranks, rankByTree[sheetKind], nodeCatalog, copy) : null;
   const heroIcon = (id: number) => id === data.heroSubtreeId ? heroPanelIcon : data.heroPaths?.find((path) => path.id === id)?.iconUrl;
-  const heroSwitch = <nav className={bench.heroSwitch} aria-label={copy.heroPathsLabel}>{theme.heroPaths.map((hero) => {
+  const heroSwitch = <AtlasGlide className={bench.heroSwitch} aria-label={copy.heroPathsLabel}>{theme.heroPaths.map((hero) => {
     const active = hero.id === data.heroSubtreeId;
     const icon = heroIcon(hero.id);
     return <Link key={hero.id} href={`${localePrefix}/talents/${theme.slug}?hero=${hero.id}`} prefetch={false} scroll={false} data-route-scroll="keep" aria-current={active ? "page" : undefined} onClick={(event) => switchHero(event, hero.id)}>
       {icon ? <img src={icon} alt="" width={24} height={24} decoding="async" /> : null}<span>{heroPathName(hero, lang)}</span>
     </Link>;
-  })}</nav>;
+  })}</AtlasGlide>;
   const importOtherSpec = importState.kind === "other-spec" ? talentSpecThemes.find((entry) => entry.specId === importState.specId) : undefined;
   const importMessage = importState.kind === "empty" ? copy.importEmpty
     : importState.kind === "damaged" ? copy.importDamaged

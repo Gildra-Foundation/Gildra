@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect } from "react";
+import { pageTurned } from "@/components/motion/pageHandOver";
 import { lessMotion, subscribeSiteMotion } from "@gildra/atlas-ui/motionPreference";
 
 /** The first screen arrives once per visit (CSS, from the first paint); a return to the page lands as it is. */
@@ -17,7 +18,7 @@ export function HomeMotion() {
   useLayoutEffect(() => {
     const root = document.querySelector<HTMLElement>("[data-wow-atlas]");
     if (!root) return;
-    if (arrived) root.dataset.homeArrival = "skip";
+    if (arrived || pageTurned()) root.dataset.homeArrival = "skip";
     arrived = true;
     return () => { delete root.dataset.homeArrival; };
   }, []);
@@ -34,7 +35,7 @@ export function HomeMotion() {
     const style = getComputedStyle(root);
     const spring = style.getPropertyValue("--ui-spring-smooth").trim();
     const easing = spring && CSS.supports("animation-timing-function", spring) ? spring : style.getPropertyValue("--atlas-ease").trim() || "ease-out";
-    const duration = milliseconds(style.getPropertyValue("--atlas-duration-enter"), 620);
+    const duration = milliseconds(style.getPropertyValue("--atlas-duration-enter"), 450);
     const stagger = milliseconds(style.getPropertyValue("--atlas-stagger"), 60);
     const shift = Number.parseFloat(style.getPropertyValue("--atlas-reveal-shift")) || 14;
     const running = new Set<Animation>();
