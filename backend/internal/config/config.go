@@ -44,6 +44,9 @@ type Config struct {
 	CatalogAccessMode      string
 	CatalogRecoveryPolicy  string
 	CatalogMediaDirectory  string
+	// BackgroundJobs is off (GILDRA_API_JOBS=off) in a second copy of the API that runs
+	// beside production, a release candidate or the bridge of a switch: requests only.
+	BackgroundJobs bool
 }
 
 func Load() (Config, error) {
@@ -120,6 +123,7 @@ func Load() (Config, error) {
 		CatalogAccessMode:      envOr("CATALOG_ACCESS_MODE", "public"),
 		CatalogRecoveryPolicy:  recoveryPolicy,
 		CatalogMediaDirectory:  os.Getenv("CATALOG_MEDIA_DIRECTORY"),
+		BackgroundJobs:         os.Getenv("GILDRA_API_JOBS") != "off",
 	}
 
 	if cfg.DatabaseURL == "" {
