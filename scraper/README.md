@@ -2,6 +2,8 @@
 
 ParsesUnix 0.10.0 is pinned to commit
 `6eb5e5fe5ca2676751aca993a30aaa6604f77bd9` for reproducible builds.
+Its repository is no longer reachable, so the Dockerfile takes the package from an
+earlier crawler image, by digest. Do not delete that image from the registry.
 
 The paid provider order is Scrape.do, Bright Data Web Unlocker, ZenRows,
 Zyte, then Firecrawl. Credentials alone never enable a crawl: a source profile,

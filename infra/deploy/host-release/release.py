@@ -392,7 +392,9 @@ def unlock():
 
 def identity(row):
     host = {k: row['HostConfig'].get(k) for k in ['ReadonlyRootfs', 'Memory', 'NanoCpus', 'CapDrop', 'SecurityOpt', 'Tmpfs', 'PortBindings']}
-    return {'env': sha(json.dumps(sorted(row['Config']['Env'])).encode()), 'mounts': row['Mounts'], 'host': host,
+    # Docker lists the same mounts in a different order after a container is recreated.
+    mounts = sorted(row['Mounts'], key=lambda mount: json.dumps(mount, sort_keys=True))
+    return {'env': sha(json.dumps(sorted(row['Config']['Env'])).encode()), 'mounts': mounts, 'host': host,
             'networks': sorted(row['NetworkSettings']['Networks'])}
 
 
@@ -439,6 +441,7 @@ def verify():
 
 def observe(checked=lambda: None):
     """checked() is called when the site check is over and only the quiet watching remains."""
+    claim()  # renews the locks of deploy, or takes them when the step runs on its own
     with ThreadPoolExecutor(1) as pool:
         shots = pool.submit(site_check, 'https://wowarcana.com', STATE / 'production-check', GATE[1], '0')
         shots.add_done_callback(lambda done: done.exception() or checked())
