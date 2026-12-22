@@ -616,6 +616,10 @@ export const sourceSpellNames: Record<number, { en: string; ru?: string }> = {
     "en": "Bountiful",
     "ru": "Много добычи"
   },
+  "465051": {
+    "en": "Xal'atath's Bargain: Devour",
+    "ru": "Сделка с Ксал'атат: пожирание"
+  },
   "466498": {
     "en": "Rallying Cry",
     "ru": "Ободряющий клич"
@@ -1271,6 +1275,14 @@ export const sourceSpellNames: Record<number, { en: string; ru?: string }> = {
   "1272784": {
     "en": "Venomous Ascension",
     "ru": "Ядовитое вознесение"
+  },
+  "1272894": {
+    "en": "Xal'atath's Bargain: Pulsar",
+    "ru": "Сделка с Ксал'атат: пульсар"
+  },
+  "1272895": {
+    "en": "Xal'atath's Bargain: Voidbound",
+    "ru": "Сделка с Ксал'атат: слуга Бездны"
   },
   "1272937": {
     "en": "Primordial Power",

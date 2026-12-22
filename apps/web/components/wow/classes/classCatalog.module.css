@@ -142,9 +142,17 @@
 :is(.className, .rowLinks, .specCardHead, .heroSpecs, .itemText, .linkRow) a:focus-visible, .specName:focus-visible, .action:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
 @media (max-width: 480px) {
-  .specRow { flex-wrap: wrap; gap: 0 10px; padding-block: 6px 0; }
-  .rowLinks { flex-basis: 100%; gap: var(--atlas-space-4); margin: -2px 0 0 46px; }
+  /* Two lines a row: the name with its tier and score, then the role beside the links. */
+  .specRow { display: grid; grid-template: "icon name tier score" auto "icon role links links" auto / 36px minmax(0, 1fr) auto auto; gap: 0 10px; min-height: 0; padding-block: 8px 0; }
+  .specRow > .specIcon { grid-area: icon; align-self: start; }
+  .specRow > .specMain { display: contents; }
+  .specRow .specName { grid-area: name; align-self: center; }
+  .specRow .role { grid-area: role; }
+  .specRow > .tier { grid-area: tier; }
+  .specRow > .score { grid-area: score; }
+  .rowLinks { grid-area: links; justify-self: end; gap: var(--atlas-space-4); margin: 0; }
   .rowLinks a { padding-inline: 0; }
+  .specRow > .score > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .linkRow > li { flex: 1 1 auto; }
   .linkRow a { width: 100%; }
   .itemText a, .players li > span { white-space: normal; overflow-wrap: anywhere; }

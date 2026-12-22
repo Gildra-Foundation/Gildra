@@ -9,6 +9,13 @@
 /* Hub and the strip of other professions. */
 .hubGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
 .hubGrid > li { display: grid; }
+/* No row ends with a hole: eight crafts stand four by four, the two secondary ones share a row. */
+@media (min-width: 1240px) {
+  .hubGrid:has(> li:nth-child(8)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hubGrid:has(> li:nth-child(8)) .hubCard { column-gap: var(--atlas-space-3); padding: 26px 26px 28px; }
+}
+@media (min-width: 800px) { .hubGrid:not(:has(> li:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .hubGrid { gap: var(--atlas-space-2); } .hubGrid .hubCard { padding: 20px 26px 22px; } }
 .hubCard { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: center; gap: var(--atlas-space-3) var(--atlas-space-5); padding: 28px 32px 30px; }
 .hubCard::after {
   content: ""; position: absolute; z-index: -1; inset: 18px; pointer-events: none;

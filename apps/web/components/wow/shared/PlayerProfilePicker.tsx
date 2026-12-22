@@ -15,14 +15,6 @@ import type { PullRoleSelection } from "../mythic/pullRole";
 import styles from "./playerProfilePicker.module.css";
 
 // These existing specialization portraits replace the calculator's class-icon fallbacks.
-const specPortraits: Record<number, string> = {
-  103: "feral-druid", 104: "guardian-druid", 105: "restoration-druid",
-  1468: "preservation-evoker", 256: "discipline-priest", 257: "holy-priest",
-  250: "blood-dk", 255: "survival-hunter", 65: "holy-paladin", 66: "prot-paladin",
-  73: "prot-warrior", 267: "destro-lock", 268: "brewmaster-monk",
-  270: "mistweaver-monk", 581: "vengeance-dh", 1480: "devourer-dh",
-};
-
 function portrait(src: string | undefined, kind: "class" | "spec") {
   const fallback = kind === "class" ? <UserRound aria-hidden="true" /> : <Sparkles aria-hidden="true" />;
   return <span className={styles.portrait} data-player-icon={kind} aria-hidden="true">
@@ -46,7 +38,7 @@ export function PlayerProfilePicker({ locale, themeClassName, profile, onProfile
   }))];
   const specOptions = [{ value: "", label: copy.noSpec, icon: portrait(undefined, "spec") }, ...playerSpecs.filter(entry => entry.classId === profile.classId).map(entry => ({
     value: String(entry.id), label: entry.name[locale], description: roles[entry.role],
-    icon: portrait(specPortraits[entry.id] ? `/assets/specs/${specPortraits[entry.id]}.jpg` : talentSpecThemes.find(theme => theme.specId === entry.id)?.iconUrl, "spec"),
+    icon: portrait(talentSpecThemes.find(theme => theme.specId === entry.id)?.iconUrl, "spec"),
   }))];
 
   return <PortalContainerContext.Provider value={container}>

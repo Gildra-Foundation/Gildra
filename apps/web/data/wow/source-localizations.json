@@ -6509,6 +6509,36 @@
       "aliases": []
     },
     {
+      "en": "Xal'atath's Bargain: Voidbound",
+      "ru": "Сделка с Ксал'атат: слуга Бездны",
+      "type": "spell",
+      "id": 1272895,
+      "entityId": "be22d308-ff90-4b51-9b2d-6d2f199e5c53",
+      "buildId": 1608,
+      "sourceUrl": "https://api.wowarcana.com/v1/game/entities/be22d308-ff90-4b51-9b2d-6d2f199e5c53?locale=ru_RU",
+      "aliases": []
+    },
+    {
+      "en": "Xal'atath's Bargain: Devour",
+      "ru": "Сделка с Ксал'атат: пожирание",
+      "type": "spell",
+      "id": 465051,
+      "entityId": "ad5e9f5e-e252-4332-9c7c-e461acb4f6b6",
+      "buildId": 1608,
+      "sourceUrl": "https://api.wowarcana.com/v1/game/entities/ad5e9f5e-e252-4332-9c7c-e461acb4f6b6?locale=ru_RU",
+      "aliases": []
+    },
+    {
+      "en": "Xal'atath's Bargain: Pulsar",
+      "ru": "Сделка с Ксал'атат: пульсар",
+      "type": "spell",
+      "id": 1272894,
+      "entityId": "51ca41b2-3b50-48d0-8430-2ce9670b4453",
+      "buildId": 1608,
+      "sourceUrl": "https://api.wowarcana.com/v1/game/entities/51ca41b2-3b50-48d0-8430-2ce9670b4453?locale=ru_RU",
+      "aliases": []
+    },
+    {
       "en": "Lindormi's Guidance",
       "ru": "Наставление Линдорми",
       "type": "spell",
