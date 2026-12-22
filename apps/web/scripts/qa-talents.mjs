@@ -59,6 +59,8 @@ try {
         await node.hover();
         const tip = page.locator("[data-talent-tip]");
         await tip.waitFor({ state: "visible", timeout: 3_000 });
+        // The description may arrive a moment later and grow the tooltip: measure it once it is in.
+        await tip.locator('[data-description-state="loading"]').first().waitFor({ state: "detached", timeout: 6_000 }).catch(() => {});
         await page.waitForTimeout(150);
         const [tipBox, nodeBox] = [await tip.boundingBox(), await node.boundingBox()];
         check(tipBox && nodeBox && !overlap(tipBox, nodeBox), `${spec}: tooltip covers ${tree} node ${index}`);

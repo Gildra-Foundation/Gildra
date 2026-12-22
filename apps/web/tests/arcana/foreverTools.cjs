@@ -31,7 +31,7 @@ async function check(browser, ru) {
       submissions.push(r.request().postDataJSON());
       return r.fulfill({ status: 400, json: { error: "fixture" } });
     }
-    return r.fulfill({ json: { houses: [{id:111,faction:1,name:"Alliance"}], profiles: [],
+    return r.fulfill({ json: { houses: [{id:113,faction:2,name:"Horde"}], profiles: [],
       locations: [{id:"ragefire-chasm",name:"Ragefire Chasm",kind:"dungeon",count:12}] } });
   });
   const path = (ru ? "/ru" : "") + "/account/forever/characters/" + alt.id;
