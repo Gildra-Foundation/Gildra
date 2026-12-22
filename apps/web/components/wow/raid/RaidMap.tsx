@@ -9,6 +9,7 @@ import { useRaidGuide } from "./RaidGuideShell";
 import { readMapPreference, saveMapPreference, sketchPoints, subscribeMapPreferences } from "./raidMapPreferences";
 import type { RaidGuideFloor } from "./raidGuideTypes";
 import type { RaidMapImage, RaidMapPin } from "./raidPullTypes";
+import plate from "@/components/wow/shared/frames/plate.module.css";
 import styles from "./raidMap.module.css";
 
 type Point = { x: number; y: number };
@@ -42,26 +43,28 @@ export function RaidMap({ image, alt, sketchKey, tools = false, pins = [], route
   const hasWay = Boolean(route && (route.path || route.links.length));
 
   return <div className={className} data-raid-map={image.id}>
-    <div className={styles.viewport} tabIndex={zoom > 1 ? 0 : undefined} role={zoom > 1 ? "group" : undefined} aria-label={zoom > 1 ? t.pan : undefined}>
-      <div className={styles.canvas} style={{ "--map-zoom": zoom, aspectRatio: `${image.width} / ${image.height}` } as CSSProperties} data-grid={grid || undefined}>
-        <Image src={image.src} alt={alt} width={image.width} height={image.height} sizes={sizes} unoptimized={zoom > 1} draggable={false} />
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {way && route?.path ? <path className={styles.way} d={route.path} /> : null}
-          {way ? route?.links.map(({ id, from, to }) => <path key={id} className={styles.way} d={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} />) : null}
-          {points.length > 1 ? <polyline className={styles.own} points={points.map((point) => `${point.x},${point.y}`).join(" ")} /> : null}
-        </svg>
-        {route?.markers.map((marker) => <a key={marker.pull} className={styles.pull} style={{ left: `${marker.x}%`, top: `${marker.y}%` }} href={`#raid-pull=${marker.pull}`}
-          aria-label={`${raidGuideCopy[locale].pulls}: ${marker.index + 1}`} aria-current={selection.pull === marker.pull ? "true" : undefined}>{marker.index + 1}</a>)}
-        {pins.map((pin) => {
-          const index = bosses.findIndex((boss) => boss.id === pin.bossSlug);
-          const boss = bosses[index];
-          return boss ? <a key={boss.id} className={styles.boss} style={{ left: `${pin.x}%`, top: `${pin.y}%` }} href={`#boss=${boss.id}`} title={boss.name}
-            aria-label={`${raidGuideCopy[locale].bossNumber} ${index + 1}: ${boss.name}`} aria-current={selection.boss === boss.id ? "true" : undefined} data-raid-boss-pin={boss.id}>
-            {boss.image ? <Image src={boss.image} alt="" width={36} height={36} /> : null}<b>{index + 1}</b>
-          </a> : null;
-        })}
-        {points.map((point, index) => <span key={index} className={styles.point} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-hidden="true" data-raid-sketch-point>{index + 1}</span>)}
-        {drawing ? <DrawLayer label={t.drawing} help={t.help} onPoint={(point) => { if (points.length < 40) save([...points, point]); }} onFinish={() => setDrawing(false)} /> : null}
+    <div className={plate.rim}>
+      <div className={styles.viewport} tabIndex={zoom > 1 ? 0 : undefined} role={zoom > 1 ? "group" : undefined} aria-label={zoom > 1 ? t.pan : undefined}>
+        <div className={styles.canvas} style={{ "--map-zoom": zoom, aspectRatio: `${image.width} / ${image.height}` } as CSSProperties} data-grid={grid || undefined}>
+          <Image src={image.src} alt={alt} width={image.width} height={image.height} sizes={sizes} unoptimized={zoom > 1} draggable={false} />
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {way && route?.path ? <path className={styles.way} d={route.path} /> : null}
+            {way ? route?.links.map(({ id, from, to }) => <path key={id} className={styles.way} d={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} />) : null}
+            {points.length > 1 ? <polyline className={styles.own} points={points.map((point) => `${point.x},${point.y}`).join(" ")} /> : null}
+          </svg>
+          {route?.markers.map((marker) => <a key={marker.pull} className={styles.pull} style={{ left: `${marker.x}%`, top: `${marker.y}%` }} href={`#raid-pull=${marker.pull}`}
+            aria-label={`${raidGuideCopy[locale].pulls}: ${marker.index + 1}`} aria-current={selection.pull === marker.pull ? "true" : undefined}>{marker.index + 1}</a>)}
+          {pins.map((pin) => {
+            const index = bosses.findIndex((boss) => boss.id === pin.bossSlug);
+            const boss = bosses[index];
+            return boss ? <a key={boss.id} className={styles.boss} style={{ left: `${pin.x}%`, top: `${pin.y}%` }} href={`#boss=${boss.id}`} title={boss.name}
+              aria-label={`${raidGuideCopy[locale].bossNumber} ${index + 1}: ${boss.name}`} aria-current={selection.boss === boss.id ? "true" : undefined} data-raid-boss-pin={boss.id}>
+              {boss.image ? <Image src={boss.image} alt="" width={36} height={36} /> : null}<b>{index + 1}</b>
+            </a> : null;
+          })}
+          {points.map((point, index) => <span key={index} className={styles.point} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-hidden="true" data-raid-sketch-point>{index + 1}</span>)}
+          {drawing ? <DrawLayer label={t.drawing} help={t.help} onPoint={(point) => { if (points.length < 40) save([...points, point]); }} onFinish={() => setDrawing(false)} /> : null}
+        </div>
       </div>
     </div>
     {tools ? <div className={styles.tools} data-raid-map-tools>

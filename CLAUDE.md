@@ -69,9 +69,9 @@ economy (model/effort, quiet builds, reading map, brief template):
 
 ## Hard design rules
 
-- **Design contract (21 Dec 2026): flat, dense tool pages** (owner exception, 22 Dec 2026: the home page, the professions hub, the Forever hub and the profile section switcher keep the classic painted look — `components/classic`, do not flatten them) — [docs/design/reference/README.md](docs/design/reference/README.md) is the first
-  read for any UI task: density and first-screen numbers, one template per kind of page, phone rules. No painted frames, ornaments or
-  empty space. Check with `npm run design:density -- <base-url> <path…>` (exit 0).
+- **Design contract (21 Dec 2026): dense tool pages with one thin painted frame on the key block** (22 Dec 2026: frames are the site's signature, never remove them all; owner exception: the home page, the professions hub, the Forever hub and the profile section switcher keep the classic painted look — `components/classic`, do not flatten them) — [docs/design/reference/README.md](docs/design/reference/README.md) is the first
+  read for any UI task: density and first-screen numbers, one template per kind of page, phone rules, where a frame goes (§3.1). No frames on rows,
+  tables, filters or buttons, no frame inside a frame, no empty space. Check with `npm run design:density -- <base-url> <path…>` (exit 0).
 - **Kit:** components, "which layout when" and a full page example are in [packages/atlas-ui/README.md](packages/atlas-ui/README.md).
 - **Brand kit:** logo, colours, type, icons and voice in one place — [docs/brand/BRANDKIT.md](docs/brand/BRANDKIT.md).
 - **Clean UI:** no junk text (data provenance, explanations, service words, repeats) — follow

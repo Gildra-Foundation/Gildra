@@ -4,6 +4,7 @@ import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasSection } from "@/components
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
 import { InstanceCard, InstanceLinks } from "@/components/wow/shared/instanceCard/InstanceCard";
 import { raidCardThemes, raidHubEntries } from "@/components/wow/shared/instanceCard/seasonRaids";
+import { instanceFrame } from "@/components/wow/shared/frames/paintedFrames";
 import hub from "@/components/wow/shared/instanceCard/instanceCard.module.css";
 import { midnightLairEncounters } from "@/lib/data/wow";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
@@ -24,7 +25,7 @@ export function SeasonTwoHub({ locale }: { locale: "ru" | "en" }) {
   const raidCard = (raid: (typeof raids)[number], layout: "tile" | "row" = "tile") => {
     const href = `${prefix}/wow/raids/${raid.slug}`;
     return (
-      <InstanceCard key={raid.slug} layout={layout} href={href} title={raid.names[locale]} image={raid.artwork} alt={raid.names[locale]} accent={raidCardThemes[raid.material].accent}
+      <InstanceCard key={raid.slug} layout={layout} href={href} title={raid.names[locale]} image={raid.artwork} alt={raid.names[locale]} frame={instanceFrame(raid.material)} accent={raidCardThemes[raid.material].accent}
         meta={<span>{copy.raid}</span>} text={raid.bosses.length < 3 ? raid.descriptions?.[locale] : undefined}>
         <InstanceLinks ordered label={copy.bosses} items={raid.bosses.map((boss) => ({ href: `${href}#${boss.anchor ?? `boss=${boss.slug}`}`, label: boss.names[locale] }))} />
       </InstanceCard>
