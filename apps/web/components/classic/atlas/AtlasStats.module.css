@@ -1,0 +1,7 @@
+/* Counters set on the painting: the number over its label, a dark halo keeps the label readable. */
+.stats { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--atlas-space-3) var(--atlas-space-6); margin: 0; }
+.stats > div { display: flex; flex-direction: column-reverse; gap: 6px; min-width: 0; max-width: 100%; }
+.stats > div + div { padding-left: var(--atlas-space-6); border-left: 1px solid var(--atlas-line-soft); }
+.stats dd { margin: 0; color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: var(--atlas-text-stat); font-weight: var(--atlas-weight-display); font-variant-numeric: lining-nums tabular-nums; line-height: 1; text-shadow: var(--atlas-text-shadow-art); }
+.stats dt { color: var(--atlas-text); font-size: var(--atlas-text-label); font-weight: 600; letter-spacing: var(--atlas-tracking-label); line-height: 1.2; text-shadow: 0 1px 2px var(--atlas-bg), 0 0 10px var(--atlas-bg); text-transform: uppercase; }
+@media (max-width: 720px) { .stats { gap: var(--atlas-space-3) var(--atlas-space-5); } .stats > div + div { padding-left: var(--atlas-space-5); } }

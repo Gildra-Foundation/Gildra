@@ -1,9 +1,0 @@
-/* atlas:strict — the Forever hub: cards and link lists on the shared parts. */
-.more { display: inline-flex; align-items: center; gap: var(--atlas-space-1); min-height: 44px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; }
-.more:hover { text-decoration: underline; text-underline-offset: 5px; }
-.more svg { width: 16px; height: 16px; }
-.subtitle { margin: 0 0 var(--atlas-space-2); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); }
-.links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-4); margin: 0; padding: 0; list-style: none; }
-.links a { display: flex; align-items: center; gap: var(--atlas-space-3); min-height: 44px; border-bottom: 1px solid var(--atlas-line-soft); color: var(--atlas-text); font-size: var(--atlas-text-body); text-decoration: none; }
-.links a:hover { color: var(--atlas-text-strong); border-bottom-color: var(--atlas-line-strong); }
-.links img { flex: none; border-radius: 6px; }

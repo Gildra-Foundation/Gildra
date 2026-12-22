@@ -1,8 +1,2 @@
 /* atlas:strict — the parts of the dungeon and raid cards that the shared InstanceCard does not have. */
 .level { color: var(--instance-light, var(--atlas-text-strong)); font-variant-numeric: tabular-nums; }
-/* Names with a level range: columns by width, a line under each. */
-.names { columns: 260px 4; column-gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
-.names li { break-inside: avoid; }
-.names a { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); min-height: 44px; border-bottom: 1px solid var(--atlas-line-soft); color: var(--atlas-text); font-size: var(--atlas-text-body); text-decoration: none; }
-.names a:hover { color: var(--atlas-text-strong); border-bottom-color: var(--atlas-line-strong); }
-.names span { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
