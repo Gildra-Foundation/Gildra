@@ -38,8 +38,11 @@ async function accessToken() {
 /** Asked for in every query: the answer carries the hour's points. */
 export const rateLimit = "rateLimitData{limitPerHour pointsSpentThisHour pointsResetIn}";
 
+/** Whether less than this part of the hour's points is spent: background work leaves the rest to the visitors. */
+export const warcraftLogsRoom = (share = 1) => Date.now() >= budget.resetAt || budget.spent <= hourlyPointsCap() * share;
+
 export async function graphql<T>(query: string, variables: Record<string, unknown> = {}, timeout = timeoutMs): Promise<T> {
-  if (Date.now() < budget.resetAt && budget.spent > hourlyPointsCap()) throw new Skip("Warcraft Logs points budget spent");
+  if (!warcraftLogsRoom()) throw new Skip("Warcraft Logs points budget spent");
   const response = await fetch(apiUrl, {
     method: "POST",
     headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json", Accept: "application/json" },

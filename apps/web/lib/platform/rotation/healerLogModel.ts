@@ -69,26 +69,38 @@ export type FightLog = {
 };
 export type LogAbility = { gameID?: number; name?: string; icon?: string };
 
-/** Not a healer's choice of an ability: the weapon swing, potions and stones. */
-const ignored = (name: string) => /^(melee|auto attack|shoot|attack)$|potion|healthstone|flask|phial/i.test(name);
-const openerLength = 12;
+/** Not a healer's choice of an ability: the weapon swing, potions and stones, forms, raid buffs, a free fall. */
+const ignored = (name: string) => /^(melee|auto attack|shoot|attack|light's potential|liquid luster|glide|prowl|shadowmeld|(cat|bear|travel|moonkin) form|mark of the wild|power word: fortitude|blessing of the bronze|skyfury)$|potion|healthstone|flask|phial/i.test(name);
+/** One button under two names in a log. */
+const sameButton: Readonly<Record<string, string>> = { "Rejuvenation (Germination)": "Rejuvenation" };
+/** Channels that log every tick as a cast: seconds of one press. */
+const channels: Readonly<Record<string, number>> = { Tranquility: 8, "Divine Hymn": 8 };
+/** It casts by itself for this many seconds: those are not presses. */
+const convoke = { name: "Convoke the Spirits", sure: 3.1, longest: 4.3, gap: 0.4 };
+const openerLength = 16;
 
 /** A fight's events and healing table cut down to what the page counts. Abilities of one name are one ability. */
 export function summarizeFight(fight: RankedFight, times: { startTime: number; endTime: number }, abilities: readonly LogAbility[], events: unknown, healingTable: unknown): FightLog | null {
   const seconds = (times.endTime - times.startTime) / 1000;
   if (!(seconds > 30)) return null;
-  const known = new Map(abilities.flatMap((ability) => (ability.gameID && ability.name ? [[ability.gameID, { name: ability.name, icon: iconName(ability.icon) }] as const] : [])));
+  const known = new Map(abilities.flatMap((ability) => (ability.gameID && ability.name ? [[ability.gameID, { name: sameButton[ability.name] ?? ability.name, icon: iconName(ability.icon) }] as const] : [])));
   const casts = new Map<string, { icon: string; ids: Map<number, number>; count: number; at: number }>();
   const opener: string[] = [];
   const ordered = list(events).filter((event) => event.type === "cast" && positive(event.timestamp) && positive(event.abilityGameID))
     .sort((a, b) => Number(a.timestamp) - Number(b.timestamp));
-  let last = { name: "", at: -1 };
+  let last = { name: "", at: -1 }, convoked = -Infinity;
+  const pressed = new Map<string, number>();
   for (const event of ordered) {
     const id = Number(event.abilityGameID), ability = known.get(id), at = Number(event.timestamp);
     if (!ability || ignored(ability.name)) continue;
     // One press can log several spells of its name at the same moment.
     if (ability.name === last.name && at - last.at < 100) continue;
+    const sinceConvoke = (at - convoked) / 1000, own = sinceConvoke < convoke.sure || (sinceConvoke < convoke.longest && at - last.at < convoke.gap * 1000);
     last = { name: ability.name, at };
+    if (own) continue;
+    if (ability.name === convoke.name) convoked = at;
+    if (at - (pressed.get(ability.name) ?? -Infinity) < (channels[ability.name] ?? 0) * 1000) continue;
+    pressed.set(ability.name, at);
     const entry = casts.get(ability.name) ?? { icon: ability.icon, ids: new Map<number, number>(), count: 0, at: Math.max(0, (at - times.startTime) / 1000) };
     entry.count += 1;
     entry.ids.set(id, (entry.ids.get(id) ?? 0) + 1);
@@ -134,14 +146,24 @@ export type HealerProfile = {
 export const minimumFights = 3;
 /** Used less often than this an ability is a cooldown, not a part of the cycle. */
 const cooldownSeconds = 40;
+/** Used less often than this it is an answer to a rare accident. */
+const rareSeconds = 400, cooldownRows = 14;
 const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b), middle = sorted.length >> 1;
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
-/** The average of the fights: every fight weighs the same, an ability must be used in half of them. */
-export function healerProfile(fights: readonly FightLog[]): HealerProfile | null {
-  if (fights.length < minimumFights) return null;
+/** A passive talent whose name is also the button it changes: pressed by hand. */
+const pressedPassives = new Set(["Shadow Mend", "Merithra's Blessing", "Stormstream Totem"]);
+
+/**
+ * The average of the fights: every fight weighs the same, an ability must be used in half of them.
+ * `passive`: names of the specialization's passive talents; a log writes what they do by themselves as casts.
+ */
+export function healerProfile(logs: readonly FightLog[], passive: ReadonlySet<string> = new Set()): HealerProfile | null {
+  if (logs.length < minimumFights) return null;
+  const fights = logs.map((fight) => ({ ...fight, casts: fight.casts.filter(({ name }) => !passive.has(name) || pressedPassives.has(name)) })).filter((fight) => fight.casts.length);
+  if (!fights.length) return null;
   const names = new Set(fights.flatMap((fight) => fight.casts.map((cast) => cast.name)));
   const rows = [...names].flatMap((name): CastRow[] => {
     const used = fights.flatMap((fight) => {
@@ -173,7 +195,7 @@ export function healerProfile(fights: readonly FightLog[]): HealerProfile | null
   const first = fights[0], opening = first.opener.flatMap((name) => byName.get(name) ?? []).slice(0, 10).map(({ name, spellId, icon }) => ({ name, spellId, icon }));
   return {
     casts: rows.filter((row) => row.every < cooldownSeconds).sort((a, b) => b.perMinute - a.perMinute),
-    cooldowns: rows.filter((row) => row.every >= cooldownSeconds).sort((a, b) => a.every - b.every),
+    cooldowns: rows.filter((row) => row.every >= cooldownSeconds && row.every <= rareSeconds).sort((a, b) => a.every - b.every).slice(0, cooldownRows),
     healing: [...healed.values()].filter((row) => row.share >= 0.01).sort((a, b) => b.share - a.share).slice(0, 12),
     ...(opening.length >= 4 ? { opener: { abilities: opening, player: first.player, encounterId: first.encounterId, code: first.code, fightId: first.fightId } } : {}),
   };

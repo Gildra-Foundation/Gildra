@@ -1,6 +1,10 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { graphql, rateLimit, Skip, warcraftLogsConfigured } from "@/lib/games/wow/warcraftLogsClient";
+import { after } from "next/server";
+import snapshot from "@/data/wow/rotation/healers.json";
+import { graphql, rateLimit, Skip, warcraftLogsConfigured, warcraftLogsRoom } from "@/lib/games/wow/warcraftLogsClient";
+import { getMidnightTalentData } from "@/lib/talentCalculatorData";
+import { getTalentSpecTheme } from "@/lib/talentSpecThemes";
 import {
   chooseFights, healerEncounters, healerLogSpecs, healerProfile, rankedFights, summarizeFight,
   type FightLog, type HealerProfile, type LogAbility, type LogMode, type RankedFight,
@@ -8,13 +12,16 @@ import {
 
 /**
  * The healers' rotation from the logs of their best players: the simulation has no healers. The best ranked fight of
- * each dungeon and raid boss of the season is read once (a finished fight never changes) and kept for 30 days; the
- * specialization's average lives in memory for a day and is renewed behind the visitor's back.
+ * each dungeon and raid boss of the season is read once (a finished fight never changes) and kept for 30 days. A
+ * visitor gets the committed answer (data/wow/rotation/healers.json, written by scripts/snapshot-healer-rotations.mjs)
+ * at once; when it is older than three days a new one is read after the response and lives in memory.
  */
 export type HealerLogs = Partial<Record<LogMode, HealerProfile>>;
 
 const timeoutMs = 15_000, parallel = 4;
-const day = 24 * 60 * 60_000, retry = 10 * 60_000;
+/** Renewing an answer nobody waits for leaves half of the hour's points to the run pages. */
+const backgroundShare = 0.5;
+const fresh = 3 * 24 * 60 * 60_000, retry = 60 * 60_000;
 
 async function rankings(slug: string, mode: LogMode): Promise<RankedFight[]> {
   const spec = healerLogSpecs[slug], encounters = healerEncounters[mode];
@@ -49,46 +56,71 @@ const readFight = unstable_cache(async (fight: RankedFight, className: string): 
   if (!times || !actor) return null;
   const body = (await graphql<{ reportData: { report: { casts?: { data?: unknown }; healing?: unknown } | null } }>(castsQuery, { ...variables, s: actor.id }, timeoutMs)).reportData.report;
   return summarizeFight(fight, times, head?.masterData?.abilities ?? [], body?.casts?.data, body?.healing);
-}, ["healer-rotation-fight", "v1"], { revalidate: 30 * 24 * 60 * 60, tags: ["healer-rotation"] });
+}, ["healer-rotation-fight", "v2"], { revalidate: 30 * 24 * 60 * 60, tags: ["healer-rotation"] });
 
-async function readMode(slug: string, mode: LogMode): Promise<{ profile: HealerProfile | null; complete: boolean }> {
+/** English names of the passive talents, both hero trees. */
+async function passiveTalents(slug: string): Promise<Set<string>> {
+  const theme = getTalentSpecTheme(slug), active = new Set<string>(), passive = new Set<string>();
+  for (const path of theme?.heroPaths ?? []) {
+    const { trees } = await getMidnightTalentData(slug, path.id, "en");
+    for (const choice of Object.values(trees).flatMap((tree) => tree.nodes).flatMap((node) => node.choices)) (choice.talentType === "passive" ? passive : active).add(choice.name);
+  }
+  for (const name of active) passive.delete(name);
+  return passive;
+}
+
+async function readMode(slug: string, mode: LogMode, passive: ReadonlySet<string>, share: number): Promise<{ profile: HealerProfile | null; complete: boolean }> {
   const log = (error: unknown) => { if (!(error instanceof Skip)) console.error(`Healer logs unavailable (${slug}, ${mode})`, error); };
   let chosen: RankedFight[];
-  try { chosen = await rankings(slug, mode); } catch (error) { log(error); return { profile: null, complete: false }; }
+  const room = () => { if (!warcraftLogsRoom(share)) throw new Skip("Warcraft Logs points left to the visitors"); };
+  try { room(); chosen = await rankings(slug, mode); } catch (error) { log(error); return { profile: null, complete: false }; }
   const fights = new Array<FightLog | null>(chosen.length).fill(null);
   let cursor = 0, complete = true;
   await Promise.all(Array.from({ length: parallel }, async () => {
     while (cursor < chosen.length) {
       const index = cursor++;
-      try { fights[index] = await readFight(chosen[index], healerLogSpecs[slug].className); } catch (error) { log(error); complete = false; }
+      try { room(); fights[index] = await readFight(chosen[index], healerLogSpecs[slug].className); } catch (error) { log(error); complete = false; }
     }
   }));
-  return { profile: healerProfile(fights.filter((fight): fight is FightLog => Boolean(fight))), complete };
+  return { profile: healerProfile(fights.filter((fight): fight is FightLog => Boolean(fight)), passive), complete };
 }
 
-type Entry = { value: HealerLogs | null; expires: number };
-const known = new Map<string, Entry>();
+type Entry = { value: HealerLogs | null; readAt: number; expires: number };
+type Snapshot = Record<string, { readAt: string; logs: HealerLogs }>;
+const known = new Map<string, Entry>(Object.entries(snapshot as unknown as Snapshot).map(([slug, { readAt, logs }]) => [slug, { value: logs, readAt: Date.parse(readAt), expires: Date.parse(readAt) + fresh }]));
 const running = new Map<string, Promise<HealerLogs | null>>();
 
 async function refresh(slug: string): Promise<HealerLogs | null> {
-  const [dungeons, raid] = [await readMode(slug, "mythic-plus"), await readMode(slug, "raid")];
-  const fresh: HealerLogs = { ...(dungeons.profile ? { "mythic-plus": dungeons.profile } : {}), ...(raid.profile ? { raid: raid.profile } : {}) };
-  // What failed this time keeps its last answer.
-  const value = { ...known.get(slug)?.value, ...fresh };
-  const answer = Object.keys(value).length ? value : null;
-  known.set(slug, { value: answer, expires: Date.now() + (dungeons.complete && raid.complete ? day : retry) });
+  const old = known.get(slug);
+  let answer = old?.value ?? null, complete = false;
+  try {
+    const passive = await passiveTalents(slug), share = old?.value ? backgroundShare : 1;
+    const dungeons = await readMode(slug, "mythic-plus", passive, share), raid = await readMode(slug, "raid", passive, share);
+    complete = dungeons.complete && raid.complete;
+    // What failed this time keeps its last answer.
+    if (dungeons.profile || raid.profile) answer = { ...answer, ...(dungeons.profile ? { "mythic-plus": dungeons.profile } : {}), ...(raid.profile ? { raid: raid.profile } : {}) };
+  } catch (error) { console.error(`Healer logs unavailable (${slug})`, error); }
+  known.set(slug, { value: answer, readAt: complete ? Date.now() : old?.readAt ?? 0, expires: Date.now() + (complete ? fresh : retry) });
   return answer;
+}
+function refreshOnce(slug: string) {
+  const request = running.get(slug) ?? refresh(slug).finally(() => running.delete(slug));
+  running.set(slug, request);
+  return request;
 }
 
 /** Whether the page has something to show: closed to search engines without the logs. Never waits for them. */
-export const healerLogsOpen = (slug: string) => warcraftLogsConfigured() && known.get(slug)?.value !== null;
+export const healerLogsOpen = (slug: string) => (known.has(slug) ? known.get(slug)!.value !== null : warcraftLogsConfigured());
 
-/** The specialization's casts from real fights, or null when no log can be read. */
+/** The specialization's casts from real fights, or null when there is no log to read. */
 export async function loadHealerLogs(slug: string): Promise<HealerLogs | null> {
-  if (!Object.hasOwn(healerLogSpecs, slug) || !warcraftLogsConfigured()) return null;
+  if (!Object.hasOwn(healerLogSpecs, slug)) return null;
   const entry = known.get(slug);
-  if (entry && entry.expires > Date.now()) return entry.value;
-  const request = running.get(slug) ?? refresh(slug).finally(() => running.delete(slug));
-  running.set(slug, request);
-  return entry?.value ?? request;
+  if (!warcraftLogsConfigured() || (entry && entry.expires > Date.now())) return entry?.value ?? null;
+  if (!entry?.value) return refreshOnce(slug);
+  after(() => refreshOnce(slug));
+  return entry.value;
 }
+
+/** Every complete answer this server has: the source of the committed file. */
+export const knownHealerLogs = (): Snapshot => Object.fromEntries([...known].flatMap(([slug, { value, readAt }]) => (value && readAt ? [[slug, { readAt: new Date(readAt).toISOString(), logs: value }]] : [])));

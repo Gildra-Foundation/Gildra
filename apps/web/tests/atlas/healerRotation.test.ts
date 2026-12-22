@@ -46,6 +46,21 @@ describe("healer rotation from combat logs", () => {
     assert.equal(summarizeFight(fight, { startTime: 0, endTime: 60_000 }, abilities, undefined, undefined), null);
   });
 
+  it("counts a channel once and leaves out what Convoke the Spirits casts by itself", () => {
+    const named = [...abilities, { gameID: 391528, name: "Convoke the Spirits", icon: "c.jpg" }, { gameID: 155777, name: "Rejuvenation (Germination)", icon: "g.jpg" }];
+    const events = [cast(2000, 740), cast(3000, 740), cast(5000, 740), cast(20_000, 391528), cast(20_250, 774), cast(20_500, 155777), cast(23_000, 774), cast(23_300, 774), cast(24_200, 774), cast(30_000, 155777)];
+    const result = summarizeFight(fight, { startTime: 1000, endTime: 61_000 }, named, events, null);
+    assert.deepEqual(result?.casts.map(({ name, count }) => [name, count]), [["Tranquility", 1], ["Convoke the Spirits", 1], ["Rejuvenation", 2]]);
+  });
+
+  it("leaves out passive talents, but not the button a passive talent changes", () => {
+    const fights = ["Ann", "Bob", "Cid"].map((name) => log(name, [["Reclamation", 160], ["Holy Shock", 60], ["Shadow Mend", 20], ["Judgment", 20], ["Smite", 20]]));
+    const profile = healerProfile(fights, new Set(["Reclamation", "Shadow Mend"]));
+    assert.deepEqual(profile?.casts.map(({ name }) => name), ["Holy Shock", "Shadow Mend", "Judgment", "Smite"]);
+    assert.equal(profile?.casts[0].share, 0.5);
+    assert.ok(!profile?.opener?.abilities.some(({ name }) => name === "Reclamation"));
+  });
+
   it("averages the fights and tells the cycle from the cooldowns", () => {
     const profile = healerProfile([log("Ann", [["Rejuvenation", 50], ["Tranquility", 2], ["Swiftmend", 10], ["Lifebloom", 8]]), log("Bob", [["Rejuvenation", 30], ["Tranquility", 2], ["Racial", 1]]), log("Cid", [["Rejuvenation", 40], ["Swiftmend", 10], ["Lifebloom", 8]])]);
     assert.deepEqual(profile?.casts.map(({ name }) => name), ["Rejuvenation", "Swiftmend", "Lifebloom"]);
