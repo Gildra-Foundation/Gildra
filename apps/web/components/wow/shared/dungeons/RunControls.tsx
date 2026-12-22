@@ -60,11 +60,10 @@ export function RunControls({ progressAfterStart, groupLabel, clearLabel, visibl
   return <div className={styles.bar}>
     <dialog id="run-summary" ref={summary} className={styles.modal} aria-labelledby="run-title">
       <div className={styles.result}>
-        <span aria-hidden />
         <small>{dungeonText(ru).dungeonComplete}</small>
         <h2 id="run-title">{title}</h2>
         {!!history.length && <small>{dungeonText(ru).personalBest} · {duration(bestTime(history))}</small>}
-        <strong>{groupLabel ?? dungeonText(ru).pulls} · {total}　{dungeonText(ru).bossEncounters} · {bosses}</strong>
+        <strong>{groupLabel ?? dungeonText(ru).pulls} · {total} · {dungeonText(ru).bossEncounters} · {bosses}</strong>
         {run.started && run.finished && <Elapsed start={run.started} end={run.finished} />}
         <AtlasButton onClick={() => summary.current?.close()}>{dungeonText(ru).close}</AtlasButton>
       </div>

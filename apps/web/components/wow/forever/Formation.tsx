@@ -1,5 +1,5 @@
 "use client";
-import { MapPinned } from "lucide-react";
+import { StackIcon } from "@gildra/atlas-ui/icons/game";
 import { useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
@@ -55,7 +55,7 @@ export function Formation({ lang, layout, note }: { lang: Lang; layout: [Layout,
   const actors = [...new Set(chart.spots.map(([actor]) => actor))];
   const langIndex = lang === "ru" ? 1 : 0;
   return <details className={s.root}>
-    <summary><MapPinned size={15} aria-hidden="true" /> {c.title}</summary>
+    <summary><StackIcon size={16} />{c.title}</summary>
     {options.length > 1 && <div role="group" aria-label={c.phase} className={s.options}>
       {options.map((phase,i) => <AtlasButton size="sm" key={phase[1]} aria-pressed={i === index}
         onClick={() => select(i)}>{phase[lang === "ru" ? 2 : 1]}</AtlasButton>)}
@@ -77,6 +77,5 @@ export function Formation({ lang, layout, note }: { lang: Lang; layout: [Layout,
       {chart.path && <span>┄ {c.move}</span>}{chart.wall && <span>━ {c.wall}</span>}
     </div>
     <p aria-live="polite">{!index && note ? note : patterns[current][langIndex]}</p>
-    <small>{c.pattern}</small>
   </details>;
 }

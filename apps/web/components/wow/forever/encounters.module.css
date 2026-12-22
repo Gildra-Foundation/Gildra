@@ -1,0 +1,50 @@
+/* atlas:strict — bosses and enemies of every Forever dungeon and raid: rows of who, what to do, what drops. */
+.bosses { display: grid; margin: 0; padding: 0; list-style: none; }
+.boss { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); align-items: start; gap: var(--atlas-space-3) var(--atlas-space-5); padding-block: var(--atlas-space-5); border-top: 1px solid var(--atlas-line-soft); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
+.boss[data-loot] { grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(220px, 300px); }
+.boss:first-child { padding-top: 0; border-top: 0; }
+.boss:target { border-top-color: var(--atlas-accent); }
+.who { display: flex; gap: var(--atlas-space-3); min-width: 0; }
+.who > div { display: grid; align-content: start; gap: var(--atlas-space-1); min-width: 0; }
+.who h3 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); overflow-wrap: break-word; }
+.who small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.stats { display: flex; flex-wrap: wrap; gap: 2px var(--atlas-space-3); margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; line-height: var(--atlas-leading-snug); }
+.stats strong { flex-basis: 100%; color: var(--atlas-text); font-weight: 600; }
+.stats > span { display: inline-flex; align-items: center; gap: var(--atlas-space-1); }
+.stats svg { width: 14px; height: 14px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--atlas-space-3); }
+.links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; text-underline-offset: 4px; }
+.what { display: grid; gap: var(--atlas-space-3); min-width: 0; max-width: 68ch; }
+.what p { margin: 0; font-size: var(--atlas-text-body); line-height: 1.5; }
+.skills { display: grid; gap: var(--atlas-space-3); margin: 0; }
+[data-party="tank"] .skills > [data-for]:not([data-for="tank"]), [data-party="healer"] .skills > [data-for]:not([data-for="healer"]), [data-party="dps"] .skills > [data-for]:not([data-for="dps"]) { display: none; }
+.skills > [id] { scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
+.skills dt { display: flex; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; line-height: var(--atlas-leading-snug); }
+.skills dt img { flex: none; border-radius: 6px; }
+.skills dt svg { flex: none; color: var(--atlas-accent-strong); }
+.skills dd { margin: 2px 0 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.5; }
+.skills dt:has(img) + dd { padding-inline-start: 36px; }
+.loot { min-width: 0; }
+.loot h4 { margin: 0 0 var(--atlas-space-1); color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1.4 var(--atlas-font-ui); }
+.items { margin: 0; padding: 0; list-style: none; }
+.items li > * { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-2); min-height: 36px; font-size: var(--atlas-text-small); line-height: 1.2; text-decoration: none; }
+.items a:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.items img { border-radius: 6px; }
+.items small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
+.loot summary { min-height: 36px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; line-height: 36px; cursor: pointer; }
+
+.enemies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-6); margin: 0; padding: 0; list-style: none; }
+.enemies > li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: var(--atlas-space-3); padding-block: var(--atlas-space-4); border-top: 1px solid var(--atlas-line-soft); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
+.enemies > li > div { display: grid; gap: var(--atlas-space-2); min-width: 0; }
+.enemies h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--atlas-space-3); margin: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .boss[data-loot] { grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); }
+  .loot { grid-column: 2; }
+}
+@media (max-width: 760px) {
+  .boss, .boss[data-loot], .enemies { grid-template-columns: minmax(0, 1fr); }
+  .loot { grid-column: auto; }
+  .links a, .items li > *, .loot summary { min-height: 44px; }
+  .loot summary { line-height: 44px; }
+}

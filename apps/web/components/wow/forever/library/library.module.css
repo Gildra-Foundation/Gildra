@@ -1,110 +1,29 @@
-/* atlas:strict — the Forever library: the search on the panel in the heading, the five record types as plates,
-   record cards on glass and the record page with the in-game tooltip beside the title. Layout and tokens only;
-   materials, fields and motion come from the shared Forever parts (docs/forever/DESIGN.md). */
+/* atlas:strict — the Forever library: the record types with their shortest ways in, the lists, the related records. */
+.types { margin-top: var(--atlas-space-5); }
+.type { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; align-items: center; gap: 0 var(--atlas-space-3); height: 100%; padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
+.type > img { grid-row: span 2; border-radius: 8px; }
+.type h2 { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-h3) / 1.2 var(--atlas-font-display); }
+.type h2 a { color: var(--atlas-text-strong); text-decoration: none; }
+.type a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.type > span { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
+.type p { grid-column: 2 / -1; margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
+.type ul { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-4); margin: var(--atlas-space-2) 0 0; padding: 0; list-style: none; }
+.type li a { display: inline-flex; align-items: center; min-height: 32px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-body); font-variant-numeric: tabular-nums; text-decoration: none; }
 
-/* ---------- First page: the search and the record types ---------- */
-.searchPanel { width: min(100%, 980px); }
+.items th a { display: inline-flex; align-items: center; gap: var(--atlas-space-3); text-decoration: none; }
+.items th a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.items th img { border-radius: 6px; }
+.records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-6); }
 
-.types { margin-top: var(--atlas-space-4); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
-.types > li { display: grid; min-width: 0; }
-.type { display: grid; grid-template-rows: auto auto 1fr auto; text-align: center; }
-.sign { display: grid; place-items: center; height: 106px; border-bottom: 1px solid var(--metal); }
-.sign > span:first-child { height: 106px; border-radius: 5px 5px 0 0; }
-.sign::after {
-  content: "";
-  position: absolute;
-  top: 100px;
-  width: 10px;
-  height: 10px;
-  rotate: 45deg;
-  background: linear-gradient(135deg, var(--gilt), var(--metal));
-  border: 2px solid var(--atlas-bg);
-}
-.types .type h2 { margin: var(--atlas-space-4) var(--atlas-space-2) var(--atlas-space-2); }
-.typeNote { margin: 0; padding: 0 var(--atlas-space-3) var(--atlas-space-4); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); text-wrap: balance; }
-.typeCount {
-  margin: 0 var(--atlas-space-3);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--atlas-space-2);
-  padding: var(--atlas-space-3) 0;
-  background: var(--hall-rule) center top / 100% 1px no-repeat;
-  color: var(--gilt);
-  font: var(--atlas-weight-display) var(--atlas-text-h3)/1.2 var(--atlas-font-display);
-  font-variant-numeric: tabular-nums;
-}
-.searchPanel { padding: clamp(12px, 2vw, 22px); }
-.searchPanel.searchPanel form button[type="submit"]:global(.ui-button) {
-  width: 100%;
-  min-width: 120px;
-  min-height: 48px;
-  border-radius: 4px;
-  border: 1px solid var(--gilt);
-  color: var(--atlas-bg);
-  background: linear-gradient(var(--gilt), var(--atlas-caution));
-  font-family: var(--atlas-font-display);
-  box-shadow: inset 0 0 0 2px var(--metal);
-}
-.searchPanel.searchPanel form button[type="submit"]:global(.ui-button):is(:hover, :focus-visible) {
-  box-shadow: inset 0 0 18px var(--gilt), 0 0 14px var(--metal);
-}
-
-/* ---------- A record type: cards on glass under the filter panel ---------- */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
-/* A card without the footer centres its two lines against the icon. */
-.cards > li { min-height: 0; align-items: center; padding-bottom: var(--atlas-space-4); }
-
-/* ---------- Record: its heading is the library's (components/database/entityDetail.module.css); here — related records ---------- */
-.related { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--atlas-space-4); }
-.related[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.rowIcon { display: block; flex: none; }
-.rowName { font-weight: inherit; }
-
-@media (max-width: 1180px) {
-  .types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 900px) {
-  .related[data-count="2"] { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 700px) {
-  /* Phones: a two-column shelf of types, the last one across. */
-  .types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-2); }
-  .types > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .types .type h2, .typeCount { font-size: clamp(16px, 4vw, 21px); }
-  .typeNote { display: none; }
-  .type { grid-template-rows: auto 1fr auto; }
-}
-
-.categories.categories a {
-  flex: none;
-  min-height: 44px;
-  padding-inline: var(--atlas-space-4);
-  border-color: var(--guide-edge);
-  color: var(--guide-gold);
-}
-.categories.categories a[aria-current] {
-  background: linear-gradient(var(--guide-gold), var(--atlas-caution));
-  color: var(--atlas-bg);
-  border-color: var(--guide-gold);
-}
-.categories.categories a[aria-current] span { color: inherit; }
-.cards > li[data-hover-preview] {
-  border-radius: 6px;
-  border-color: var(--guide-edge);
-  background: linear-gradient(110deg, var(--record-tint), transparent 62%), linear-gradient(155deg, var(--guide-ink), var(--atlas-bg));
-}
-.cards > li[data-hover-preview]:is(:hover,:focus-within) {
-  border-color: var(--guide-gold);
-  box-shadow: inset 0 0 24px var(--record-tint), var(--atlas-glass-depth);
-}
-.record.record > span:last-child { font-size: clamp(24px, 3.2vw, 46px); }
-.record.record > span:last-child[data-long] { font-size: clamp(21px, 2.4vw, 36px); }
-.related section h3 { color: var(--guide-gold); }
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :global(html:not([data-motion="reduced"])) .cards > li[data-hover-preview] {
-    transition: transform var(--atlas-duration) var(--atlas-ease), box-shadow var(--atlas-duration) var(--atlas-ease), border-color var(--atlas-duration) var(--atlas-ease);
-    & img { transition: scale var(--atlas-duration) var(--atlas-ease); }
-    &:is(:hover,:focus-within) img { scale: 1.08; }
-  }
+/* Lists of one record side by side; a single list spreads its rows over both columns. */
+.related { columns: 2; column-gap: var(--atlas-space-6); }
+.related > section { break-inside: avoid; margin-bottom: var(--atlas-space-5); }
+.related h3 { margin: 0 0 var(--atlas-space-1); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.3 var(--atlas-font-display); }
+.related[data-single] { columns: auto; }
+.related[data-single] ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-6); }
+@media (max-width: 760px) {
+  .records, .related[data-single] ul { grid-template-columns: minmax(0, 1fr); }
+  .related { columns: auto; }
+  .wide { display: none; }
+  .type li a { min-height: 44px; }
 }

@@ -1,32 +1,8 @@
-/* atlas:strict — the Forever dungeon catalogue and raid journal. */
-/* The hub's nine new dungeons stand in one row of doors (five and four on a tablet; a swipe row on a phone). */
-@media (min-width: 1101px) { .nine.nine { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
-@media (min-width: 701px) and (max-width: 1100px) { .nine.nine { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-/* A phone shows two doors and the edge of the third. */
-@media (max-width: 700px) { .nine.nine > li { flex-basis: 43%; } }
-
-
-/* Catalogue: the search panel above the cards. */
-.catalog { display: grid; gap: var(--atlas-space-5); min-width: 0; }
-
-/* Keep the counters on the shaded side of the pass, clear of the carved gateway. */
-.gateHero > div:has(h1) { grid-template-columns: minmax(0, 1fr); align-content: center; }
-@media (min-width: 900px) {
-  .gateHero { width: min(57%, 760px); min-height: clamp(350px, 44lvh, 510px); align-content: center; }
-}
-
-.catalog {
-  --gate-stone: color-mix(in srgb, var(--atlas-info) 12%, var(--atlas-dungeon-entrance-base));
-  --gate-light: color-mix(in srgb, var(--atlas-ruby-gold) 55%, var(--atlas-ruby-strong));
-  --gate-brass: color-mix(in srgb, var(--atlas-ruby-gold) 42%, transparent);
-}
-.catalog, .catalog article[data-instance-frame], .catalog > :first-child {
-  --material-light: var(--gate-light);
-  --material-line: var(--gate-brass);
-  --material-base: var(--gate-stone);
-}
-.catalog article[data-instance-frame]::before {
-  background: linear-gradient(155deg, var(--gate-stone), var(--atlas-dungeon-entrance-base));
-}
-.gateHero h1 { color: var(--atlas-ruby-strong); }
-.gateHero [role="listitem"] { color: var(--atlas-dungeon-nalorakk-accent-strong); }
+/* atlas:strict — the parts of the dungeon and raid cards that the shared InstanceCard does not have. */
+.level { color: var(--instance-light, var(--atlas-text-strong)); font-variant-numeric: tabular-nums; }
+/* Names with a level range: columns by width, a line under each. */
+.names { columns: 260px 4; column-gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
+.names li { break-inside: avoid; }
+.names a { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); min-height: 44px; border-bottom: 1px solid var(--atlas-line-soft); color: var(--atlas-text); font-size: var(--atlas-text-body); text-decoration: none; }
+.names a:hover { color: var(--atlas-text-strong); border-bottom-color: var(--atlas-line-strong); }
+.names span { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }

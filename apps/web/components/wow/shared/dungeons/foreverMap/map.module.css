@@ -1,276 +1,80 @@
-/* atlas:strict — map viewport, its toolbar and route navigation. */
-.root { min-width: 0; }
-/* Toolbar: zoom on the left, links on the right; every control is a labelled 40 px button (44 px under a finger). */
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); margin-block-end: var(--atlas-space-3); }
-.controls :is(button, a), .status button { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--material-line, var(--atlas-line)); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 55%, transparent); color: var(--atlas-text-strong); cursor: pointer; text-decoration: none; }
-.controls svg { width: 18px; height: 18px; }
+/* atlas:strict — a floor plan with its toolbar, the pulls on it and the panel of the open pull. */
+.root { display: grid; gap: var(--atlas-space-2); min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
+.controls :is(button, a), .status button { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text-strong); text-decoration: none; cursor: pointer; }
+.controls :is(button, a):not(:disabled):hover { border-color: var(--atlas-line-strong); }
+.controls button[aria-pressed="true"] { border-color: var(--atlas-accent); color: var(--atlas-accent-strong); }
 .controls button:disabled { opacity: .4; cursor: default; }
-.zoom { display: flex; align-items: center; border: 1px solid var(--material-line, var(--atlas-line)); border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 55%, transparent); }
+.controls svg { width: 18px; height: 18px; }
+.zoom { display: flex; align-items: center; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
 .zoom button { border: 0; background: none; }
-.zoom output { min-width: 3.4em; color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; text-align: center; }
+.zoom output { min-width: 3.4em; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: center; }
 .spacer { flex: 1; }
-.status button { width: auto; padding-inline: var(--atlas-space-3); font-size: var(--atlas-text-small); }
-.frameSpace { container-type: inline-size; }
-.frame { position: relative; aspect-ratio: var(--dungeon-ratio); isolation: isolate; }
-.artwork { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.artwork::before {
-  content: ""; position: absolute; inset: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
-}
-.crest { position: absolute; left: 46%; top: var(--crest-top); width: 8%; aspect-ratio: 1; background: var(--dungeon-crest) center / contain no-repeat; filter: drop-shadow(0 3px 3px #000); }
-.viewport {
-  outline: 1px solid var(--metal); outline-offset: -1px;
-  position: absolute; inset: var(--dungeon-window);
-  overflow: auto; scrollbar-width: none; border-radius: 1%;
-  background: var(--atlas-surface-sunken); overscroll-behavior: contain; scroll-behavior: auto; cursor: grab;
-}
-.controls button[aria-pressed=true] { border-color: var(--atlas-accent); color: var(--atlas-accent); }
+.status { padding: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.status button { width: auto; padding-inline: var(--atlas-space-3); }
+
+.viewport { overflow: auto; min-width: 0; width: 100%; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); scrollbar-width: none; overscroll-behavior: contain; cursor: grab; }
 .viewport:active { cursor: grabbing; }
-.canvas { transform-origin: top left; position: relative; margin-inline: auto; }
-.canvas > img, .canvas > svg { display: block; width: 100%; height: auto; user-select: none; }
-.canvas img { max-width: none; }
-.controls :focus-visible, .status button:focus-visible, .viewport:focus-visible, .pin:focus-visible, .step a:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
-.status { padding: var(--atlas-space-3); color: var(--atlas-text-muted); }
-.step { scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
-.step h4 a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
-@media (pointer: coarse) { .controls :is(button, a) { width: 44px; height: 44px; } }
-@media (hover: hover) and (pointer: fine) {
-  .controls > :is(button, a):not(:disabled):hover { border-color: var(--material-light, var(--atlas-accent)); color: var(--material-light, var(--atlas-accent)); }
-  .zoom button:not(:disabled):hover { color: var(--material-light, var(--atlas-accent)); }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) :is(.controls button, .controls a, .pin) { transition: border-color var(--atlas-duration) var(--atlas-ease), color var(--atlas-duration) var(--atlas-ease), scale var(--atlas-duration) var(--atlas-ease); }
-  :global(html:not([data-motion="reduced"])) .pin:hover { scale: 1.1; }
-}
-@media (forced-colors: active) { .pin[aria-pressed="true"] { outline: 3px solid Highlight; } }
+.canvas { position: relative; transform-origin: top left; }
+.canvas > img { display: block; width: 100%; max-width: none; height: auto; user-select: none; }
 .path { position: absolute; inset: 0; pointer-events: none; fill: none; stroke: var(--atlas-bg); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-.path polyline + polyline { stroke: var(--material-light, var(--atlas-accent)); stroke-width: 3; stroke-dasharray: 6 6; }
-.pin:is(:hover, :focus-visible) { z-index: 2; }
+.path polyline + polyline { stroke: var(--atlas-accent); stroke-width: 3; stroke-dasharray: 6 6; }
+.path [data-patrol] polyline + polyline { stroke: var(--atlas-positive); stroke-dasharray: none; }
+
+/* A pull: its number, under it how many enemies stand there, a skull for a boss, a tick when it is cleared. */
 .markers, .markers > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.markers line { stroke: var(--atlas-dungeon-route-ink); stroke-width: 1.5; }
-.markers .pin { pointer-events: auto; }
-.atlas { --pull: var(--atlas-accent); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: var(--atlas-space-5); }
-.strip { position: relative; display: flex; gap: var(--atlas-space-3); overflow-x: auto; padding: 7px 7px var(--atlas-space-3); scroll-padding-inline: 7px; margin-bottom: var(--atlas-space-2); scrollbar-width: thin; }
-.strip button, .head button { display: flex; flex: none; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: var(--atlas-space-2); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: var(--atlas-surface-sunken); cursor: pointer; font: inherit; font-size: var(--atlas-text-small); }
-.strip button:is(:hover,[aria-pressed=true]), .head button:hover { border-color: var(--pull); background: color-mix(in srgb, var(--pull) 12%, var(--atlas-bg)); }
-
-.strip button > span:last-child { max-width: 15ch; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
-.atlas button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
-.panel { display: grid; gap: var(--atlas-space-3); min-width: 0; color: var(--atlas-text); }
-.head { display: flex; align-items: center; gap: var(--atlas-space-2); }
-.head h3 { margin: 0 auto 0 0; color: var(--pull); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); font-variant-numeric: lining-nums; }
-.head button { justify-content: center; width: 44px; }
-.head button:disabled { opacity: .4; cursor: default; }
-.details { max-height: 58vh; overflow-y: auto; scrollbar-width: thin; padding-right: var(--atlas-space-2); }
-.details small { color: var(--atlas-text-muted); }
-.panel p { margin: var(--atlas-space-1) 0; font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); }
-.details h4, .skill strong { display: flex; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-strong); }
-.details h4 { border-top: 1px solid var(--material-line); padding-top: var(--atlas-space-3); margin: var(--atlas-space-3) 0; font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
-.details h4, .skill strong, .panel p { min-width: 0; overflow-wrap: anywhere; }
-.details a { display: inline-flex; padding-block: var(--atlas-space-3); color: var(--material-light); }
-.skill { margin-block: var(--atlas-space-3); }
-.skill[data-match=true] { border-inline-start: 2px solid var(--pull); padding-left: var(--atlas-space-2); }
-.pin, .strip b {
-  display: grid; place-items: center; flex: none; border-radius: 50%;
-  color: var(--atlas-dungeon-pin-text); background: var(--pull-medallion) center / contain no-repeat;
-  font: bold 18px/1 var(--atlas-font-dungeon-pin); font-variant-numeric: lining-nums tabular-nums;
-  text-shadow: 0 1px 2px #000; filter: drop-shadow(0 2px 2px var(--atlas-dungeon-pin-shadow));
-}
-.pin {
-  position: absolute; transform: translate(-50%, -50%);
-  margin: 0; padding: 0; border: 0; cursor: pointer;
-}
+.markers line { stroke: var(--atlas-bg); stroke-width: 1.5; }
+.pin { position: absolute; display: grid; place-items: center; margin: 0; padding: 0; translate: -50% -50%; border: 2px solid var(--atlas-text-strong); border-radius: 50%; background: var(--atlas-bg); color: var(--atlas-text-strong); font: 700 16px / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; pointer-events: auto; cursor: pointer; }
 .pin strong { font: inherit; }
-.pin span {
-  position: absolute; top: calc(100% - 4px); display: grid; place-items: center;
-  min-width: 23px; height: 17px; padding-inline: 3px; box-sizing: border-box;
-  background: linear-gradient(var(--atlas-dungeon-pin-top), var(--atlas-dungeon-pin-bottom)); border: 1px solid var(--metal);
-  border-radius: 3px 3px 7px 7px; font: bold 12px/1 var(--atlas-font-ui);
-}
-.pin[aria-pressed=true] {
-  z-index: 3; color: var(--atlas-accent-strong);
-  filter: drop-shadow(0 0 2px var(--atlas-dungeon-pin-glow-base)) drop-shadow(0 0 4px var(--pull));
-}
-.pin[aria-pressed=true]::before {
-  content: ""; position: absolute; inset: -2px; border-radius: 50%;
-  border: 2px solid var(--atlas-accent-strong); box-shadow: 0 0 0 1px var(--atlas-dungeon-pin-outline);
-}
-.pin[aria-pressed=true] span { background: var(--atlas-accent-strong); color: var(--atlas-dungeon-pin-ink); border-color: var(--atlas-dungeon-pin-ink); text-shadow: none; }
-.markers[data-compact=true] .pin { font-size: 12px; }
-.markers[data-compact=true] .pin span { top: calc(100% - 3px); height: 12px; min-width: 16px; padding-inline: 1px; font-size: var(--atlas-text-label); }
-.markers[data-compact=true] .pin span svg { width: 9px; height: 9px; }
-.strip b { width: 36px; height: 36px; font-size: 15px; }
-@media (max-width: 900px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
-  .details { max-height: none; overflow: visible; }
-  .strip button > span:last-child { max-width: 10ch; }
-}
-.parchment { background: url("/assets/wow/ui-textures/character/map-parchment-tile-optimized.webp") repeat; }
+.pin span { position: absolute; top: calc(100% - 5px); display: grid; place-items: center; min-width: 24px; height: 17px; padding-inline: 3px; box-sizing: border-box; border-radius: 6px; background: var(--atlas-bg); color: var(--atlas-text); font: 600 12px / 1 var(--atlas-font-ui); }
+.pin:is(:hover, :focus-visible) { z-index: 2; border-color: var(--atlas-accent-strong); }
+.pin[data-boss] { border-color: var(--atlas-accent); }
+.pin[data-danger="true"]:not([data-cleared="true"]) span { color: var(--atlas-warning); }
+.pin[data-cleared="true"] span { color: var(--atlas-positive); }
+.pin[aria-pressed="true"] { z-index: 3; border-color: var(--atlas-bg); outline: 2px solid var(--atlas-accent); background: var(--atlas-accent); color: var(--atlas-bg); }
+.markers[data-compact="true"] .pin { border-width: 1px; font-size: 12px; }
+.markers[data-compact="true"] .pin span { top: calc(100% - 3px); min-width: 16px; height: 12px; padding-inline: 1px; font-size: 11px; }
+.markers[data-compact="true"] .pin span svg { width: 9px; height: 9px; }
+:is(.controls, .status, .layers, .strip, .head) :focus-visible, .viewport:focus-visible, .pin:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
-@media (max-width: 470px) {
-  .controls { gap: 3px; }
-  .controls :is(button, a) { width: 38px; }
-  .zoom output { min-width: 3em; }
-}
+/* ---------- The workbench: pulls above, the plan and the open pull side by side ---------- */
+.atlas { display: grid; gap: var(--atlas-space-3); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
+.layers { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
+.layers button { min-height: 40px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.layers button:hover { border-color: var(--atlas-line-strong); }
+.layers button[aria-pressed="true"] { border-color: var(--atlas-accent); color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
+.strip { position: relative; display: flex; gap: var(--atlas-space-2); overflow-x: auto; padding-bottom: var(--atlas-space-2); scrollbar-width: thin; }
+.strip button { display: flex; flex: none; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: 400 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); cursor: pointer; }
+.strip button:hover { border-color: var(--atlas-line-strong); }
+.strip button[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-surface-raised); color: var(--atlas-text-strong); }
+.strip b { color: var(--atlas-accent-strong); font-variant-numeric: tabular-nums; }
+.strip button[data-cleared="true"] b { color: var(--atlas-positive); }
+.strip button > span { overflow: hidden; max-width: 18ch; text-overflow: ellipsis; white-space: nowrap; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: var(--atlas-space-5); }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); min-width: 0; padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); color: var(--atlas-text); scroll-margin-block-start: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-5)); }
+.panel p { margin: 0; font-size: var(--atlas-text-body); line-height: 1.5; }
+.head { display: flex; align-items: center; gap: var(--atlas-space-2); }
+.head h3 { margin: 0 auto 0 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); font-variant-numeric: lining-nums tabular-nums; }
+.head button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: none; color: var(--atlas-text-strong); cursor: pointer; }
+.head button:not(:disabled):hover { border-color: var(--atlas-line-strong); }
+.head button:disabled { opacity: .4; cursor: default; }
+.details { display: grid; gap: var(--atlas-space-3); }
+.note { padding-inline-start: var(--atlas-space-3); border-inline-start: 2px solid var(--atlas-positive); }
+.extra > summary { min-height: 44px; padding-block: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); font-weight: 600; cursor: pointer; }
+.floor { display: inline-flex; align-items: center; gap: var(--atlas-space-2); font-size: var(--atlas-text-small); }
+.floor select { min-width: 0; max-width: 220px; height: 40px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: inherit; }
 
-/* Smaller castings of the dungeon frame around the pull selector and combat details. */
-.strip button, .panel {
-  position: relative; isolation: isolate; border: 0; border-radius: 5px;
-  background: linear-gradient(120deg, var(--material-base), color-mix(in srgb, var(--dungeon-shadow) 42%, var(--atlas-dungeon-pull-base)) 75%);
-}
-.strip button { padding: 6px 14px 6px 8px; gap: 6px; }
-.strip button::before, .panel::before {
-  content: ""; position: absolute; inset: -3px; pointer-events: none; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card);
-}
-.strip button:is(:hover, [aria-pressed=true])::before { filter: drop-shadow(0 0 3px var(--atlas-accent-glow)); }
-.strip button[aria-pressed=true] { color: var(--atlas-accent-strong); box-shadow: inset 0 0 16px var(--atlas-accent-glow); }
-.panel { padding: 18px; }
-.panel::before { inset: -7px; border-width: 32px 42px; filter: saturate(.9); }
-.details h4 [data-portrait] { border-width: 2px; }
-.skill strong { flex-wrap: wrap; }
-.skill strong > span:last-child { flex: 1 1 8ch; min-width: 0; }
-@media (min-width: 901px) { .workspace { grid-template-columns: minmax(0, 1fr) 348px; } }
-@media (forced-colors: active) {
-  .strip button, .panel, .pin { border: 1px solid ButtonText; }
-  .strip button::before, .panel::before { display: none; }
-}
+.atlas[data-expanded="true"] { position: fixed; inset: 0; z-index: 9999; box-sizing: border-box; align-content: start; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(12px, 2vw, 32px); border: 0; background: var(--atlas-bg); color: var(--atlas-text); }
 
-/* The thin painted rails can fall between device pixels at fractional zoom.
-   Keep the continuous stroke above the artwork, including on selected pulls. */
-.strip button::after, .panel::after {
-  content: ""; position: absolute; inset: 1px; pointer-events: none;
-  border: 1px solid var(--metal); border-radius: 3px; opacity: .8;
+@media (min-width: 1001px) {
+  .workspace > .root { position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
 }
-.strip button[aria-pressed=true]::after { opacity: 1; }
-.panel::after { inset: 5px; opacity: .6; }
-@media (forced-colors: active) {
-  .strip button::after, .panel::after { display: none; }
+@media (max-width: 1000px) { .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); } }
+@media (max-width: 700px) {
+  .layers { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .layers button { flex: none; min-height: 44px; }
+  .panel { padding: var(--atlas-space-3); }
+  .floor select { max-width: 150px; }
 }
-
-@keyframes pullIn {
-  from { opacity: .35; translate: 0 7px; }
-}
-@keyframes markerIn {
-  from { opacity: .4; scale: .84; }
-}
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :global(html:not([data-motion="reduced"])) .atlas {
-    & .details, & .path, & .frameSpace { animation: pullIn var(--atlas-duration) var(--atlas-ease); }
-    & .pin[aria-pressed=true]::before { animation: markerIn var(--atlas-duration) var(--atlas-ease); }
-    & .strip button::before, & .strip button::after, & .pin span, & .skill {
-      transition: opacity var(--atlas-duration-fast), filter var(--atlas-duration), color var(--atlas-duration-fast), background-color var(--atlas-duration), border-color var(--atlas-duration-fast);
-    }
-    & .skill[data-match=true] { background-color: var(--atlas-accent-wash); }
-    & .strip button b, & .head button svg, & .controls svg {
-      transition: scale var(--atlas-duration) var(--atlas-ease), translate var(--atlas-duration) var(--atlas-ease);
-    }
-    & .strip button[aria-pressed=true] b { scale: 1.09; }
-    @media (hover: hover) and (pointer: fine) {
-      & .head button:enabled:hover svg { translate: 2px 0; }
-      & .head button:first-of-type:enabled:hover svg { translate: -2px 0; }
-      & .controls :is(a, button:enabled):hover svg { scale: 1.1; }
-    }
-  }
-}
-
-.atlas[data-expanded=true] {
-  position: fixed; inset: 0; z-index: 9999; box-sizing: border-box;
-  width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0;
-  overflow: auto; overscroll-behavior: contain; padding: clamp(12px, 2vw, 36px);
-  border: none; background: var(--dungeon-shadow); color: var(--atlas-text);
-}
-.atlas[data-expanded=true] .workspace { max-width: max(1100px, 145vh); margin-inline: auto; }
-.strip button[data-cleared=true] b, .pin[data-cleared=true] span { color: var(--atlas-positive); }
-.strip button[data-cleared=true] b::after {
-  content: "✓"; position: absolute; right: 0; bottom: 0; border-radius: 50%; background: var(--atlas-bg);
-}
-.strip b { position: relative; }
-.glowLayer { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
-.spot {
-  position: absolute; pointer-events: none; width: clamp(70px, 15%, 180px); aspect-ratio: 1;
-  translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(circle, var(--atlas-accent-strong), transparent 70%);
-  transition: left var(--atlas-duration), top var(--atlas-duration);
-}
-@keyframes routeFlow { to { stroke-dashoffset: -24; } }
-@media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .path polyline + polyline { animation: routeFlow var(--atlas-duration-draw) linear 3; }
-}
-@media (prefers-reduced-motion: reduce) { .spot { transition: none; } }
-
-.panel { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
-@container (max-width: 280px) {
-  .atlas .panel :global([data-full-width] .ui-segmented-control__item) { min-width: 0; padding-inline: 3px; flex: 1 1 auto; }
-  .atlas .panel :global([data-full-width] .ui-segmented-control__label) { font-size: 12px; }
-  .panel .head h3 { font-size: var(--atlas-text-body); }
-}
-:global(html[data-motion="reduced"]) .spot { transition: none; }
-.layers { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 10px; }
-.layers button { cursor: pointer; color: var(--atlas-text); padding: 8px 12px; background: var(--atlas-bg); border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control); }
-.layers button:is(:hover,[aria-pressed=true]) { color: var(--atlas-accent-strong); border-color: var(--atlas-accent); background: var(--atlas-accent-wash); }
-.pin[data-danger=true]:not([data-cleared=true]) span { color: var(--atlas-dungeon-pin-warning); }
-@keyframes floorReveal {
-  from { opacity: .42; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .root [role="tabpanel"]:not([hidden]) {
-    animation: floorReveal var(--atlas-dungeon-floor-duration) var(--atlas-ease) backwards;
-  }
-  :global(html:not([data-motion="reduced"])) .layers button {
-    transition: color var(--atlas-duration-fast), background-color var(--atlas-duration-fast), border-color var(--atlas-duration-fast);
-  }
-}
-.details h4 { flex-wrap: wrap; }
-
-.path [data-patrol] polyline + polyline {
-  stroke: var(--atlas-positive);
-  stroke-dasharray: none;
-}
-.patrolNote {
-  border-inline-start: 3px solid var(--atlas-positive);
-  padding-inline-start: var(--atlas-space-3);
-}
-
-.observations {
-  margin-block: var(--atlas-space-2);
-  font-size: var(--atlas-text-small);
-  overflow-wrap: anywhere;
-}
-.observations .controls { margin-block-end: var(--atlas-space-1); }
-.controls button.inspect {
-  display: inline-flex; gap: var(--atlas-space-2); width: auto; min-height: 44px; height: auto;
-  max-width: 100%; padding: var(--atlas-space-2) var(--atlas-space-3);
-}
-.reading { display: block; font-variant-numeric: tabular-nums; color: var(--atlas-text-strong); }
-.sighting {
-  position: absolute; translate: -50% -50%; border-radius: 50%;
-  width: 9px; height: 9px; background: var(--atlas-text-strong);
-  box-shadow: 0 0 0 2px var(--atlas-bg);
-}
-.sighting[data-selected=true] {
-  z-index: 1; background: var(--atlas-accent-strong);
-  box-shadow: 0 0 0 2px var(--atlas-bg), 0 0 0 3px var(--atlas-accent-strong);
-}
-.sighting[data-selected=true]::after {
-  content: ""; position: absolute; inset: -10px; border-radius: inherit;
-  border: 2px solid var(--atlas-accent-strong); outline: 1px solid var(--atlas-bg);
-}
-@media (forced-colors: active) {
-  .sighting { outline: 2px solid CanvasText; }
-  .sighting[data-selected=true]::after { border-color: Highlight; }
-}
-
-.extra { min-width: 0; overflow-wrap: anywhere; border-block-end: 1px solid var(--atlas-line-soft); }
-.extra > summary { cursor: pointer; color: var(--material-light); padding-block: var(--atlas-space-3); font-weight: var(--atlas-weight-display); }
-.extra > summary:hover, .extra > summary:focus-visible { color: var(--atlas-text-strong); }
-.panel, .extra { scroll-margin-block-start: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-5)); }
-
-.mapMeta { display: flex; align-items: start; flex-wrap: wrap; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
-.mapMeta label, .evidence > summary { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 36px; cursor: pointer; }
-.mapMeta select { min-width: 0; max-width: 100%; color: var(--atlas-text); background: var(--atlas-bg); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); padding: var(--atlas-space-1); }
-.mapMeta label, .evidence { min-width: 0; max-width: 100%; }
-.evidence[open] { flex-basis: 100%; }
-.evidence > summary { list-style: none; }
-.evidence > summary::-webkit-details-marker { display: none; }
-.evidence > summary:hover, .evidence[open] > summary { color: var(--material-light); }
+@media (pointer: coarse) { .controls :is(button, a), .floor select { height: 44px; } .controls :is(button, a) { width: 44px; } }
+@media (forced-colors: active) { .pin, .strip button, .panel { border: 1px solid ButtonText; } .pin[aria-pressed="true"] { outline: 3px solid Highlight; } }

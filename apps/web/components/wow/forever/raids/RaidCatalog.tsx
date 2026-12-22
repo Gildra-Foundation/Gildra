@@ -1,12 +1,9 @@
-import hall from "../shared/forever.module.css";
 import previews from "./spellPreview.json";
 import { accessCopy } from "./accessCopy";
-import { previewCopy } from "./previewCopy";
 import records from "./combatLog.json";
 import { packs } from "./packs";
 import timeline from "./timeline.json";
 import { RaidReset } from "./RaidReset";
-import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverFrame } from "../ForeverFrame";
@@ -16,10 +13,9 @@ import { foreverRaids } from "../instanceData";
 import { instanceCopy } from "../instanceCopy";
 import { instanceArt } from "../instanceArt";
 import { instanceName } from "../instanceLocalization";
-import { chapter } from "../ChapterTitle";
-import { RaidCards } from "./RaidCards";
+import { FavoriteRaidCards } from "./FavoriteRaidCards";
 import { RaidFinder, type RaidResult } from "./RaidFinder";
-import { RaidPreparation } from "./RaidPreparation";
+import { RaidComparison } from "./RaidComparison";
 import { raidLoot } from "./raidLoot";
 import { raidPath } from "./raidInfo";
 import { tactics } from "./tactics";
@@ -42,10 +38,10 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     const observations: RaidResult[] = [];
     for (const actor of records.filter(row => row.raid === raid.id)) {
       const href = path + "#npc-" + actor.id;
-      observations.push({ name: actor.name, npc: actor.id, note: title + " · NPC #" + actor.id, href, icon: entry.icon });
+      observations.push({ name: actor.name, npc: actor.id, note: title, href, icon: entry.icon });
       for (const cast of actor.casts) {
         observations.push({
-          name: cast.name, spell: cast.id, note: title + " · " + actor.name[lang] + " · #" + cast.id,
+          name: cast.name, spell: cast.id, note: title + " · " + actor.name[lang],
           href: href + "-spell-" + cast.id, icon: entry.icon,
         });
       }
@@ -78,32 +74,28 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       for (const skill of preview?.skills ?? []) {
         skills.push({
           name: skill.name, spell: skill.id, icon: skill.icon,
-          note: name[lang] + " · " + previewCopy[lang].short,
+          note: name[lang] + " · " + accessCopy[lang].gated,
           href: url + "#preview-" + skill.id,
         });
       }
       return { result: { name, note: preview ? title + " · " + accessCopy[lang].gated : title, href, icon, encounter: encounterId, npc: npcId ?? undefined }, drops, skills };
     });
-    return { title, id: raid.id, roster, entry, enemies, observations };
-  }));
-  const guides = groups.map(({title, id, roster}) => ({
-    title, id, encounters: roster.map(({ result, drops, skills }) => {
+    for (const { result, drops, skills } of roster) {
       bosses.push(result);
       loot.push(...drops);
       abilities.push(...skills);
-      return { name: result.name[lang], href: result.href, icon: result.icon };
-    }),
+    }
+    return { entry, enemies, observations };
   }));
-  return <ForeverFrame lang={lang} page="raids" className={`${s.catalog} ${hall.catalog}`}>
-    <ForeverHero lang={lang} trail={[{ label: t.raids }]} title={t.raids}
-      actions={<div className={s.tools}>
-        <AtlasStats items={[{ value: groups.length, label: t.raids }, { value: bosses.length, label: t.bosses }, { value: 60, label: t.level }]} />
+  return <ForeverFrame lang={lang} page="raids">
+    <ForeverHero lang={lang} trail={[{ label: t.raids }]} title={t.raids} lede={t.raidLede} actions={<RaidReset lang={lang} />} />
+    <AtlasSection>
+      <div className={s.catalog}>
         <RaidFinder lang={lang} entries={[...groups.map(g => g.entry), ...bosses, ...groups.flatMap(g => g.enemies), ...abilities, ...groups.flatMap(g => g.observations), ...loot]} />
-        <RaidReset lang={lang} />
-      </div>} />
-    <AtlasSection><RaidCards lang={lang} /></AtlasSection>
-    <AtlasSection id="prepare" title={chapter("prepare", catalogCopy[lang].prepare)}>
-      <RaidPreparation lang={lang} guides={guides} />
+        <h2 className="sr-only">{t.raids}</h2>
+        <FavoriteRaidCards lang={lang} />
+      </div>
     </AtlasSection>
+    <AtlasSection id="prepare" title={catalogCopy[lang].prepare}><RaidComparison lang={lang} /></AtlasSection>
   </ForeverFrame>;
 }

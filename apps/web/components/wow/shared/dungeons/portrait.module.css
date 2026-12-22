@@ -1,14 +1,4 @@
-.window {
-  position: relative; display: block; flex: none; overflow: hidden;
-  box-sizing: border-box; background: var(--atlas-surface-sunken);
-}
-.window[data-portrait="framed"] {
-  position: absolute; z-index: 1;
-  inset: 0% 0% 0% 0%;
-}
-.window[data-portrait="circle"] { border-radius: 50%; border: 1px solid var(--metal); }
-.window[data-portrait="square"] { border-radius: 3px; }
-.window > img {
-  display: block; position: absolute; width: auto; max-width: none; max-height: none;
-  border: none; border-radius: 0; margin: 0;
-}
+/* atlas:strict — a face cut out of a model render or of journal art. */
+.window { position: relative; display: block; flex: none; overflow: hidden; box-sizing: border-box; border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); }
+.window[data-portrait="circle"] { border-radius: 50%; }
+.window > img { position: absolute; display: block; width: auto; max-width: none; max-height: none; margin: 0; }

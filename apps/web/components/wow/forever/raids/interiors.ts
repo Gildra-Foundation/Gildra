@@ -1,4 +1,5 @@
 import type { RaidId } from "./raidInfo";
+import { raidEncounters } from "../instanceData.ts";
 
 type Floor = { art: string; overlay?: number; en: string; ru: string };
 export const floors: Record<RaidId, Floor[]> = {
@@ -26,3 +27,9 @@ export const stops: Record<RaidId, Stop[]> = {
 };
 type Link = [floor: number, x: number, y: number, destination: number];
 export const connections: Link[] = [[0,52.4,36.3,1],[1,29.9,28,0],[2,86.8,54.7,0]];
+
+/** Journal indexes in the order the bosses are met; bosses without a confirmed place come last. */
+export function bossOrder(raid: RaidId): number[] {
+  const met = stops[raid].map(([index]) => index);
+  return [...met, ...raidEncounters[raid].map((_, index) => index).filter(index => !met.includes(index))];
+}
