@@ -1,36 +1,22 @@
 import { unstable_cache } from "next/cache";
-import type { CSSProperties } from "react";
-import { ArrowUpRight, HeartPulse, Shield, Swords } from "lucide-react";
-import {
-  AtlasEmpty, AtlasError, AtlasFrame, AtlasHero, AtlasSection,
-} from "@/components/atlas";
-import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
-import {
-  MythicHubBackdrop, MythicHubLinkButton as AtlasLinkButton, mythicHubButtonLayout, mythicHubControlLayout,
-} from "@/components/wow/shared/materialAtlas";
-import { dungeonArtDirections } from "@/lib/wow/dungeonArtDirection";
-import type { DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
+import { AtlasEmpty, AtlasError } from "@/components/atlas";
+import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
+import { Change, MeterValue, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecMark, Sparkline, type RankColumn } from "@/components/wow/shared/rankings/RankParts";
 import { loadMythicPlusMeta } from "@/lib/games/wow/mythicPlusMeta";
-import { metaRoles, mythicPlusMetaView, type MetaRole, type MetaSpec, type MythicPlusMetaView } from "@/lib/games/wow/mythicPlusMetaView";
+import { metaRoles, mythicPlusMetaView, type MetaRole, type MetaSpec } from "@/lib/games/wow/mythicPlusMetaView";
 import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import { loadSpecBoards, type SpecBoard } from "@/lib/games/wow/classMeta";
-import { trail, trailLabel } from "@/lib/routes/registry";
-import { Delta, formatPresence, PresenceBar, SpecIdentity, Sparkline, trendLabel } from "./MetaParts";
+import { trail } from "@/lib/routes/registry";
+import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { mythicMetaCopy, type MythicMetaCopy } from "./mythicMetaCopy";
+import { RoleView } from "./RoleView";
 import styles from "./mythicMeta.module.css";
 
 type Locale = "en" | "ru";
 
-const themeFor = (spec: MetaSpec) => {
-  const slug = spec.key.split(":").reverse().join("-");
-  return talentSpecThemes.find(theme => theme.slug === slug);
-};
-/** Painted materials of the Mythic+ kit: one dungeon set per role plaque, Voidscar for the page itself (as on the hub's meta link). */
-const pageKit: DungeonSlug = "voidscar-arena";
-const roleKits: Record<MetaRole, DungeonSlug> = { tank: "den-of-nalorakk", healer: "the-blinding-vale", dps: "ruby-life-pools" };
-const roleIcons = { tank: Shield, healer: HeartPulse, dps: Swords } satisfies Record<MetaRole, unknown>;
-const kitStyle = (slug: DungeonSlug) => ({ ...mythicHubControlLayout(slug), "--meta-kit-accent": dungeonArtDirections[slug].accent } as CSSProperties);
-const number = (value: number, locale: Locale, digits = 0) => value.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+const themes = new Map(talentSpecThemes.map((theme) => [theme.slug, theme]));
+const themeFor = (spec: MetaSpec) => themes.get(spec.key.split(":").reverse().join("-") as (typeof talentSpecThemes)[number]["slug"]);
+const percent = (value: number, locale: Locale, digits = 1) => `${value.toLocaleString(locale, { maximumFractionDigits: digits })}%`;
 
 type TopHeroes = Record<string, SpecBoard["heroes"][number]>;
 
@@ -49,111 +35,105 @@ const topHeroes = unstable_cache(async (slugs: string[]): Promise<TopHeroes> => 
   tags: ["mythic-plus-leaderboard", "mythic-plus-meta"],
 });
 
-/** Weekly key presence, grouped by role. Hero choices are a separate leaderboard sample. */
+/** Weekly share of the top keys, one ranking per role. Hero choices are a separate leaderboard sample. */
 export async function MythicMetaPage({ locale }: { locale: Locale }) {
   const copy = mythicMetaCopy[locale];
   const result = await loadMythicPlusMeta();
   const view = result.state === "ready" ? mythicPlusMetaView(result.meta.data) : null;
-  const crumbs = trail(locale, "mythicPlus", { label: copy.breadcrumb });
+  const page = { locale, current: "meta", breadcrumbs: trail(locale, "mythicPlus", { label: copy.breadcrumb }), title: copy.title, lede: copy.lede } as const;
 
-  if (result.state !== "ready" || !view) {
+  if (!view) {
     return (
-      <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
-        <MythicHubBackdrop />
-        <div className={styles.hero}>
-          <AtlasHero align="start" className={styles.heroHeader} breadcrumbsLabel={trailLabel(locale)} breadcrumbs={crumbs} title={copy.title} lede={copy.lede} />
-        </div>
-        <div className={styles.statePlaque} style={kitStyle(pageKit)}>
-          {result.state === "error"
-            ? <AtlasError title={copy.errorTitle}>{copy.error}</AtlasError>
-            : <AtlasEmpty title={copy.emptyTitle}>{copy.empty}</AtlasEmpty>}
-        </div>
-      </AtlasFrame>
+      <RankingsPage {...page}>
+        {result.state === "error"
+          ? <AtlasError title={copy.errorTitle}>{copy.error}</AtlasError>
+          : <AtlasEmpty title={copy.emptyTitle}>{copy.empty}</AtlasEmpty>}
+      </RankingsPage>
     );
   }
 
-  const season = copy.season(view.season.number, view.season.label);
-  const eyebrow = `${season} · ${copy.week(view.week.week)}`;
-  const stats = [
-    { value: number(view.week.averageKey, locale, 1), label: copy.averageKey },
-    ...(view.period ? [
-      { value: number(view.period.keys, locale), label: copy.keys },
-      { value: number(view.period.unique_characters, locale), label: copy.characters },
-    ] : []),
-  ];
-  const themes = metaRoles.flatMap((role) => view.roles[role]).flatMap((spec) => { const theme = themeFor(spec); return theme ? [theme] : []; });
-  const heroes = await topHeroes(themes.map(theme => theme.slug).sort());
-  const ctx = { view, copy, locale };
+  const slugs = metaRoles.flatMap((role) => view.roles[role]).flatMap((spec) => themeFor(spec)?.slug ?? []);
+  const heroes = await topHeroes(slugs.sort());
+  const affixes = view.period?.affixes ?? [];
+  const tables = { copy, locale, heroes };
 
   return (
-    <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
-      <MythicHubBackdrop />
-      <div className={styles.hero} data-hub-hero>
-        <AtlasHero
-          align="start"
-          className={styles.heroHeader}
-          breadcrumbsLabel={trailLabel(locale)} breadcrumbs={crumbs}
-          eyebrow={eyebrow}
-          title={copy.title}
-          lede={copy.lede}
-          actions={<nav className={styles.actions} aria-label={copy.rolesLabel} data-hub-actions>
-            {metaRoles.map((role) => { const Icon = roleIcons[role]; return <span key={role} className={styles.actionSlot} style={mythicHubButtonLayout(roleKits[role])}><AtlasLinkButton className={styles.assetButton} href={`#${role}`} icon={<Icon aria-hidden="true" />}>{copy.roles[role]}</AtlasLinkButton></span>; })}
-          </nav>}
-        />
-        <div className={styles.weekFacts}>
-          <AtlasStats label={copy.statsLabel} items={stats} />
-          {view.period?.affixes.length ? (
-            <ul className={styles.affixes} aria-label={copy.affixes}>
-              {view.period.affixes.map((affix) => <li key={affix} lang="en">{affix}</li>)}
-            </ul>
-          ) : null}
+    <RankingsPage
+      {...page}
+      eyebrow={`${copy.season(view.season.number, view.season.label)} · ${copy.week(view.week.week)}`}
+      facts={[
+        { key: "average", value: `+${view.week.averageKey.toLocaleString(locale, { maximumFractionDigits: 1 })}`, label: copy.averageKey },
+        ...(view.period ? [{ key: "characters", value: view.period.unique_characters.toLocaleString(locale), label: copy.characters }] : []),
+      ]}
+      note={affixes.length ? (
+        <p className={shared.note}>
+          <b>{copy.affixes}:</b>{" "}
+          {affixes.map((affix, index) => <span key={affix}>{index ? " · " : ""}<span lang={wowSourceNameLang(affix, locale)}>{wowSourceName(affix, locale)}</span></span>)}
+        </p>
+      ) : undefined}
+    >
+      <RoleView label={copy.rolesLabel} options={[{ value: "all", label: copy.allRoles }, ...metaRoles.map((role) => ({ value: role, label: copy.roles[role] }))]}>
+        <div className={styles.stack}>
+          {(["tank", "healer"] as const).map((role) => <Role key={role} role={role} parts={[view.roles[role]]} {...tables} />)}
         </div>
-      </div>
-      {metaRoles.map((role) => <div key={role} data-hub-reveal><RoleSection role={role} heroes={heroes} {...ctx} /></div>)}
-    </AtlasFrame>
+        <Role role="dps" parts={halves(view.roles.dps)} {...tables} />
+      </RoleView>
+    </RankingsPage>
   );
 }
 
-type Ctx = { view: MythicPlusMetaView; copy: MythicMetaCopy; locale: Locale };
+const halves = (specs: MetaSpec[]) => {
+  const middle = Math.ceil(specs.length / 2);
+  return [specs.slice(0, middle), specs.slice(middle)].filter((part) => part.length);
+};
 
-function RoleSection({ role, view, copy, locale, heroes }: Ctx & { role: MetaRole; heroes: TopHeroes }) {
+function Role({ role, parts, copy, locale, heroes }: { role: MetaRole; parts: MetaSpec[][]; copy: MythicMetaCopy; locale: Locale; heroes: TopHeroes }) {
   const Icon = roleIcons[role];
   const prefix = locale === "ru" ? "/ru" : "";
-  const cards = view.roles[role].map((spec) => {
+  // Bars compare the specs of one role: the leader's bar is full.
+  const top = Math.max(...parts.flat().map((spec) => spec.presence), 1);
+  const names = (spec: MetaSpec) => {
     const theme = themeFor(spec);
-    const hero = theme ? heroes[theme.slug] : undefined;
-    const heroLabel = theme?.heroPaths.find((path) => path.id === hero?.id);
-    return (
-      <li key={spec.key} className={styles.specCard} data-leader={spec.rank === 1 || undefined} style={{ "--class-color": spec.color } as CSSProperties}>
-        <div className={styles.cardHead}>
-          <span className={styles.rank}>{String(spec.rank).padStart(2, "0")}</span>
-          {theme ? <a className={styles.specLink} href={`${prefix}/wow/classes/${spec.classSlug}/${theme.slug}`}><SpecIdentity spec={spec} /></a> : <SpecIdentity spec={spec} />}
-        </div>
-        <div className={styles.cardNumbers}>
-          <b aria-label={`${copy.presence}: ${formatPresence(spec.presence, locale)}`}>{formatPresence(spec.presence, locale)}</b>
-          <span title={copy.change}><Delta value={spec.delta} copy={copy} locale={locale} /></span>
-          <Sparkline values={spec.trend} label={trendLabel(spec, copy, locale)} width={88} />
-        </div>
-        <PresenceBar value={spec.presence} max={100} />
-        {hero && theme ? <a className={styles.heroTree} href={`${prefix}/talents/${theme.slug}?hero=${hero.id}`} title={copy.heroSample}>
-          <span>{heroLabel ? (locale === "ru" ? heroLabel.nameRu : heroLabel.name) : hero.name}</span><b>{formatPresence(hero.share * 100, locale)}</b>
-        </a> : null}
-        {theme ? <nav className={styles.specActions} aria-label={`${spec.specName} ${spec.className}`}>
-          <a href={`${prefix}/talents/${theme.slug}`}>{copy.talents}<ArrowUpRight aria-hidden="true" /></a>
-          <a href={`${prefix}/wow/classes/${spec.classSlug}/${theme.slug}`}>{copy.spec}<ArrowUpRight aria-hidden="true" /></a>
-          <a href={`${prefix}/wow/mythic-plus/leaderboard/${theme.slug}`}>{copy.leaderboard}<ArrowUpRight aria-hidden="true" /></a>
-        </nav> : null}
-      </li>
-    );
-  });
-  const fold = role === "dps" && cards.length > 9;
+    return theme && locale === "ru" ? { specName: theme.specNameRu, className: theme.classNameRu } : { specName: spec.specName, className: spec.className };
+  };
+  const columns: RankColumn<MetaSpec>[] = [
+    { key: "rank", header: copy.rank, className: rankColumns.rank, cell: (spec) => spec.rank },
+    {
+      key: "spec", header: copy.spec, rowHeader: true, cell: (spec) => {
+        const theme = themeFor(spec);
+        return <SpecMark spec={{ ...spec, ...names(spec) }} href={theme ? `${prefix}/wow/classes/${spec.classSlug}/${theme.slug}` : undefined} />;
+      },
+    },
+    { key: "share", header: copy.presence, className: styles.shareCol, cell: (spec) => <MeterValue value={spec.presence} max={top} color={spec.color}>{percent(spec.presence, locale)}</MeterValue> },
+    { key: "change", header: copy.change, numeric: true, className: styles.changeCol, cell: (spec) => spec.delta === null ? copy.newEntry : <Change value={spec.delta} locale={locale} digits={1} hint={copy.changeHint} /> },
+    { key: "trend", header: copy.trend, className: rankColumns.wide, cell: (spec) => <Sparkline zero values={spec.trend} color={spec.color} label={`${names(spec).specName}: ${spec.trend.map((value, index) => `${copy.week(index + 1)} ${value === null ? "—" : percent(value, locale)}`).join(", ")}`} /> },
+    ...(Object.keys(heroes).length ? [{
+      key: "hero", header: copy.hero, className: `${rankColumns.wide} ${styles.heroCol}`, cell: (spec: MetaSpec) => {
+        const theme = themeFor(spec);
+        const hero = theme ? heroes[theme.slug] : undefined;
+        if (!theme || !hero) return null;
+        const path = theme.heroPaths.find((item) => item.id === hero.id);
+        return <a className={styles.heroLink} href={`${prefix}/talents/${theme.slug}?hero=${hero.id}`}><span>{(locale === "ru" ? path?.nameRu : path?.name) ?? hero.name}</span><b>{percent(hero.share * 100, locale, 0)}</b></a>;
+      },
+    }] : []),
+    {
+      key: "links", header: <span className={shared.srOnly}>{copy.links}</span>, label: copy.links, className: rankColumns.extra, cell: (spec) => {
+        const theme = themeFor(spec);
+        return theme ? (
+          <span className={styles.links}>
+            <a className={shared.link} href={`${prefix}/talents/${theme.slug}`}>{copy.talents}</a>
+            <a className={shared.link} href={`${prefix}/wow/mythic-plus/leaderboard/${theme.slug}`}>{copy.leaderboard}</a>
+          </span>
+        ) : null;
+      },
+    },
+  ];
   return (
-    <AtlasSection id={role} className={styles.section} title={copy.roles[role]}>
-      <div data-defer-panel={role === "tank" ? undefined : "mythic"} className={styles.rolePlaque} style={kitStyle(roleKits[role])}>
-        <div className={styles.roleLegend}><Icon aria-hidden="true" /><span>{copy.presence}</span><span>{copy.change}</span><span>{copy.trend}</span></div>
-        <ol className={styles.specGrid}>{fold ? cards.slice(0, 6) : cards}</ol>
-        {fold ? <details className={styles.moreSpecs}><summary>{copy.moreSpecs}</summary><ol start={7} className={styles.specGrid}>{cards.slice(6)}</ol></details> : null}
+    <section className={styles.role} data-for={role} aria-labelledby={role}>
+      <h2 id={role} className={styles.title}><Icon aria-hidden="true" />{copy.roles[role]}</h2>
+      <div className={parts.length > 1 ? styles.halves : undefined}>
+        {parts.map((part) => <RankTable key={part[0].key} label={`${copy.roles[role]}: ${part[0].rank}–${part[part.length - 1].rank}`} rows={part} rowKey={(spec) => spec.key} columns={columns} />)}
       </div>
-    </AtlasSection>
+    </section>
   );
 }

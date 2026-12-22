@@ -1,141 +1,91 @@
-import type { CSSProperties } from "react";
-import { ArrowDown, ChartNoAxesColumn, HeartPulse, LayoutGrid, Shield, Swords, Users } from "lucide-react";
-import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
-import { AtlasFrame, AtlasHero, AtlasNotice, AtlasSection } from "@/components/atlas";
-import { MaterialLinkButton, MaterialPlaque, MythicHubBackdrop } from "@/components/wow/shared/materialAtlas";
+import Link from "next/link";
+import { AtlasNotice, AtlasSection } from "@/components/atlas";
+import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
+import { rankingsStyles as shared, roleIcons, SpecIcon } from "@/components/wow/shared/rankings/RankParts";
 import { loadMythicPlusLeaderboard } from "@/lib/games/wow/mplusLeaderboard";
 import { loadMythicPlusStats } from "@/lib/games/wow/mythicPlusRuns";
-import type { RegionCutoffs } from "@/lib/games/wow/mythicPlusRunsTypes";
-import {
-  leaderboardRoles, leaderboardSearch, leaderboardSpec, parseLeaderboardQuery,
-  type LeaderboardPage, type LeaderboardRole,
-} from "@/lib/games/wow/mplusLeaderboardView";
-import { trail, trailLabel } from "@/lib/routes/registry";
-import { leaderboardCopy, type LeaderboardCopy } from "./leaderboardCopy";
-import {
-  LeaderboardFilters, LeaderboardPager, LeaderboardState, LeaderboardTable, PlayerName, RegionSwitch, SpecDirectory, SpecIcon,
-  formatScore, pageKit, roleKits, type Locale,
-} from "./LeaderboardParts";
-import styles from "./leaderboard.module.css";
+import { leaderboardRoles, leaderboardSearch, leaderboardSpec, parseLeaderboardQuery, realmName, type LeaderboardPage } from "@/lib/games/wow/mplusLeaderboardView";
+import { trail } from "@/lib/routes/registry";
 import { JsonLd } from "@/lib/seo/jsonld";
 import { leaderboardLd } from "@/lib/seo/itemLists";
+import { leaderboardCopy, type LeaderboardCopy } from "./leaderboardCopy";
+import { LeaderboardFilters, LeaderboardPager, LeaderboardState, LeaderboardTable, PlayerName, SpecDirectory, className, formatScore, specName, type Locale } from "./LeaderboardParts";
+import styles from "./leaderboard.module.css";
 
-const roleIcons = { tank: Shield, healer: HeartPulse, dps: Swords } satisfies Record<LeaderboardRole, unknown>;
 type Params = Record<string, string | string[] | undefined>;
 
-/** /wow/mythic-plus/leaderboard: leaders by role, the ranked list with filters, every specialization's board. */
+/** /wow/mythic-plus/leaderboard: the best three of every role, the ranked list with filters, every specialization's board. */
 export async function MythicLeaderboardPage({ locale, searchParams }: { locale: Locale; searchParams: Promise<Params> }) {
   const copy = leaderboardCopy[locale];
   const prefix = locale === "ru" ? "/ru" : "";
   const action = `${prefix}/wow/mythic-plus/leaderboard`;
   const query = parseLeaderboardQuery(await searchParams);
   const [result, stats] = await Promise.all([loadMythicPlusLeaderboard(query), loadMythicPlusStats({ region: query.region })]);
-  const cutoffs = stats.state === "ready" ? stats.data.cutoffs[query.region] : undefined;
-  const crumbs = trail(locale, "mythicPlusLeaderboard");
   const page = result.state === "ready" ? result.page : null;
-  const eyebrow = page ? copy.eyebrow(page.season.name, copy.regions[page.region]) : copy.regions[query.region];
+  const crumbs = trail(locale, "mythicPlusLeaderboard");
+  const tiers = stats.state === "ready" ? stats.data.cutoffs[query.region]?.tiers ?? [] : [];
+  const cutoff = (key: string, label: string) => {
+    const tier = tiers.find((item) => item.key === key);
+    return tier ? [{ key, value: Math.round(tier.score).toLocaleString(locale), label }] : [];
+  };
+  const filters = <LeaderboardFilters page={page} query={query} action={action} locale={locale} copy={copy} />;
 
   return (
-    <AtlasFrame lang={locale} className={styles.page} still foot={false} dataAttributes={{ "data-mythic-hub": true }}>
-      {page?.entries.length ? <JsonLd data={leaderboardLd(crumbs[crumbs.length - 1].label, page.entries, locale)} /> : null}
-      <MythicHubBackdrop />
-      <div className={styles.hero} data-hub-hero>
-        <AtlasHero
-          align="start"
-          className={styles.heroHeader}
-          breadcrumbsLabel={trailLabel(locale)} breadcrumbs={crumbs}
-          eyebrow={eyebrow}
-          title={copy.title}
-          lede={copy.lede}
-          actions={page ? (
-            <div className={styles.actions} data-hub-actions>
-              <MaterialLinkButton kit={pageKit} fit="stack" href="#list" variant="primary" iconAfter={<ArrowDown aria-hidden="true" />}>{copy.toList}</MaterialLinkButton>
-              <MaterialLinkButton kit="kings-rest" fit="stack" href="#specs" icon={<LayoutGrid aria-hidden="true" />}>{copy.toSpecs}</MaterialLinkButton>
-            </div>
-          ) : undefined}
-        />
-        <RegionSwitch current={query.region} copy={copy} href={(region) => `${action}${leaderboardSearch({ ...query, region, realm: undefined, page: undefined })}`} />
-        <HeroFacts page={page} cutoffs={cutoffs} locale={locale} />
-      </div>
-
-      {!page ? (
-        <>
-          <MaterialPlaque kit={pageKit} className={styles.statePlaque}>
-            <LeaderboardState state={result.state === "error" ? "error" : "empty"} copy={copy} />
-          </MaterialPlaque>
-          <div className={styles.stateActions}>
-            <MaterialLinkButton kit={pageKit} fit="stack" href={`${prefix}/wow/mythic-plus/stats${query.region !== "eu" ? `?region=${query.region}` : ""}#cutoffs`} icon={<ChartNoAxesColumn aria-hidden="true" />}>{copy.toStats}</MaterialLinkButton>
-            <MaterialLinkButton kit="den-of-nalorakk" fit="stack" href={`${prefix}/wow/mythic-plus/comps`} icon={<Users aria-hidden="true" />}>{copy.toComps}</MaterialLinkButton>
-          </div>
-        </>
-      ) : (
-        <>
-          {page.status === "stale" ? <AtlasNotice tone="caution">{copy.stale}</AtlasNotice> : null}
-          {page.leaders ? <div data-hub-reveal><Leaders page={page} locale={locale} copy={copy} /></div> : null}
-          <div data-hub-reveal>
-            <AtlasSection id="list" className={styles.section} title={page.depth < 500 || query.role || query.classId || query.specId ? copy.listTitleFiltered(page.depth) : copy.listTitle}>
-              <MaterialPlaque kit={pageKit} className={styles.tablePlaque}>
-                <LeaderboardFilters page={page} query={query} action={action} locale={locale} copy={copy} />
-                <LeaderboardTable page={page} locale={locale} copy={copy} prefix={prefix} />
-                <LeaderboardPager page={page} query={query} action={action} copy={copy} />
-              </MaterialPlaque>
-            </AtlasSection>
-          </div>
-          <div data-hub-reveal>
-            <AtlasSection id="specs" className={styles.section} title={copy.specsTitle}>
-              <SpecDirectory region={query.region} locale={locale} copy={copy} prefix={prefix} />
-            </AtlasSection>
-          </div>
-        </>
-      )}
-    </AtlasFrame>
+    <RankingsPage
+      locale={locale}
+      current="leaderboard"
+      breadcrumbs={crumbs}
+      eyebrow={page ? copy.eyebrow(page.season.name, copy.regions[page.region]) : copy.regions[query.region]}
+      title={copy.title}
+      facts={[...cutoff("p999", copy.top01), ...cutoff("p990", copy.top1)]}
+      before={page?.entries.length ? <JsonLd data={leaderboardLd(crumbs[crumbs.length - 1].label, page.entries, locale)} /> : undefined}
+    >
+      {page?.status === "stale" ? <AtlasNotice tone="caution">{copy.stale}</AtlasNotice> : null}
+      {page?.leaders ? <Leaders page={page} locale={locale} copy={copy} action={action} /> : null}
+      <AtlasSection id="list" title={page ? copy.listTitle : undefined}>
+        <div className={styles.list}>
+          {filters}
+          {page ? (
+            <>
+              <LeaderboardTable page={page} locale={locale} copy={copy} prefix={prefix} />
+              <LeaderboardPager page={page} query={query} action={action} copy={copy} />
+            </>
+          ) : <LeaderboardState state={result.state === "error" ? "error" : "empty"} copy={copy} />}
+        </div>
+      </AtlasSection>
+      <AtlasSection id="specs" title={copy.specsTitle}>
+        <SpecDirectory region={query.region} locale={locale} copy={copy} prefix={prefix} />
+      </AtlasSection>
+    </RankingsPage>
   );
 }
 
-/** Rating that makes the region's top 0.1% and 1%, and the leader's rating: the numbers a player measures against. */
-function HeroFacts({ page, cutoffs, locale }: { page: LeaderboardPage | null; cutoffs: RegionCutoffs | undefined; locale: Locale }) {
-  const copy = leaderboardCopy[locale];
-  const tier = (key: string) => cutoffs?.tiers.find((item) => item.key === key);
-  const leader = page?.entries[0]?.rank === 1 ? page.entries[0] : undefined;
-  const items = [
-    ...(leader ? [{ value: formatScore(leader.score, locale), label: copy.leaderRating }] : []),
-    ...(tier("p999") ? [{ value: Math.round(tier("p999")!.score).toLocaleString(locale), label: copy.top01 }] : []),
-    ...(tier("p990") ? [{ value: Math.round(tier("p990")!.score).toLocaleString(locale), label: copy.top1 }] : []),
-  ];
-  return items.length ? <div className={styles.heroFacts}><AtlasStats items={items} /></div> : null;
-}
-
-function Leaders({ page, locale, copy }: { page: LeaderboardPage; locale: Locale; copy: LeaderboardCopy }) {
+/** The best three tanks, healers and damage dealers side by side; a phone keeps the first of each role. */
+function Leaders({ page, locale, copy, action }: { page: LeaderboardPage; locale: Locale; copy: LeaderboardCopy; action: string }) {
   return (
-    <AtlasSection id="leaders" className={styles.section} title={copy.leadersTitle}>
-      <div className={styles.podium}>
+    <AtlasSection id="leaders" title={copy.leadersTitle}>
+      <div className={styles.leaders}>
         {leaderboardRoles.map((role) => {
           const Icon = roleIcons[role];
-          const [leader, ...rest] = page.leaders?.[role] ?? [];
-          const leaderSpec = leader ? leaderboardSpec(leader.specId) : null;
           return (
-            <MaterialPlaque key={role} as="section" kit={roleKits[role]} className={styles.rolePlaque} aria-labelledby={`leaders-${role}`}>
-              <h3 id={`leaders-${role}`} className={styles.roleTitle}><Icon aria-hidden="true" />{copy.roles[role]}</h3>
-              <ol className={styles.podiumList}>
-                {leader && leaderSpec ? (
-                  <li className={styles.leader} style={{ "--class-color": leaderSpec.color } as CSSProperties}>
-                    <span className={styles.podiumRank}>1</span>
-                    <span className={styles.podiumWho}><SpecIcon spec={leaderSpec} size={56} /><PlayerName entry={leader} locale={locale} profile={page.region} /></span>
-                    <b className={styles.leaderScore}>{formatScore(leader.score, locale)}</b>
-                  </li>
-                ) : null}
-                {rest.map((entry) => {
+            <section key={role} className={`${shared.panel} ${styles.role}`} aria-labelledby={`leaders-${role}`}>
+              <h3 id={`leaders-${role}`} className={shared.panelTitle}>
+                <Icon aria-hidden="true" />
+                <Link className={styles.roleLink} href={`${action}${leaderboardSearch({ region: page.region, role })}#list`} prefetch={false}>{copy.roles[role]}</Link>
+              </h3>
+              <ol className={shared.rows}>
+                {(page.leaders?.[role] ?? []).map((entry) => {
                   const spec = leaderboardSpec(entry.specId);
                   return spec ? (
-                    <li key={`${entry.realm.slug}:${entry.name}`} className={styles.podiumItem}>
-                      <span className={styles.podiumRank}>{entry.rank}</span>
-                      <span className={styles.podiumWho}><SpecIcon spec={spec} size={36} /><PlayerName entry={entry} locale={locale} profile={page.region} /></span>
-                      <b className={styles.podiumScore}>{formatScore(entry.score, locale)}</b>
+                    <li key={`${entry.realm.slug}:${entry.name}`} className={`${shared.row} ${styles.leader}`}>
+                      <SpecIcon spec={spec} size={32} label={`${specName(spec, locale)}, ${className(spec, locale)}`} />
+                      <span className={styles.who}><PlayerName entry={entry} locale={locale} region={page.region} /><span className={shared.muted}>{realmName(entry.realm, locale)}</span></span>
+                      <b className={shared.strong}>{formatScore(entry.score, locale)}</b>
                     </li>
                   ) : null;
                 })}
               </ol>
-            </MaterialPlaque>
+            </section>
           );
         })}
       </div>
