@@ -1,0 +1,71 @@
+/* atlas:strict — rotation training: the ability to press now, what comes next, the bar with your keys and the score. */
+.trainer { display: grid; gap: var(--atlas-space-3); outline: none; }
+.trainer > header { margin-bottom: 0; }
+.validation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2) var(--atlas-space-3); padding: var(--atlas-space-2) var(--atlas-space-3); border: 1px solid var(--atlas-caution); border-radius: var(--atlas-radius); }
+
+.stage { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr); gap: var(--atlas-space-4); align-items: center; }
+.target { display: grid; gap: var(--atlas-space-1); min-height: 104px; align-content: center; padding: var(--atlas-space-3); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); }
+.target > span, .queue > span { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.target > span::first-letter { text-transform: uppercase; }
+.target > div { display: flex; align-items: center; gap: var(--atlas-space-3); }
+.target > div > strong { color: var(--atlas-text-strong); font-size: 1.25rem; }
+.target kbd { min-width: 36px; margin-inline-start: auto; padding: 6px 8px; border: 1px solid var(--atlas-line-strong); border-radius: 6px; color: var(--atlas-text-strong); font: 650 var(--atlas-text-title) / 1 var(--atlas-font-ui); text-align: center; }
+.target > small { color: var(--atlas-positive); font-size: var(--atlas-text-small); }
+.target > small[data-miss] { color: var(--atlas-caution); }
+.countdown { color: var(--atlas-text-strong); font: 650 2.5rem / 48px var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
+.queue { display: grid; gap: var(--atlas-space-2); min-width: 0; }
+.queue ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
+.queue li { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; text-align: center; }
+.queue li > span:last-child { max-width: 100%; color: var(--atlas-text); font-size: var(--atlas-text-small); line-height: 1.2; overflow-wrap: anywhere; }
+
+.bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: var(--atlas-space-2); }
+.trainerSkill { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; min-height: 112px; padding: var(--atlas-space-2) 4px; border: 2px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text); font: 500 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); cursor: pointer; }
+.trainer .trainerSkill:disabled { opacity: .8; }
+.trainerSkill kbd { color: var(--atlas-text-strong); font: 650 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); }
+.trainerSkill > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
+.trainerSkill[data-pressed="hit"] { border-color: var(--atlas-positive); }
+.trainerSkill[data-pressed="miss"] { border-color: var(--atlas-caution); }
+.trainerSkillTarget.trainerSkillTarget { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); }
+
+.sessionSummary { padding: var(--atlas-space-3); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); }
+.sessionSummary p { margin: 4px 0 0; color: var(--atlas-text); }
+
+/* ---------- Bar setup ---------- */
+.dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); color: var(--atlas-text); }
+.dialog::backdrop { background: color-mix(in srgb, var(--atlas-bg) 78%, transparent); }
+.dialog > div { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100dvh - 34px); }
+.dialog header, .dialog footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); padding: var(--atlas-space-2) var(--atlas-space-4); }
+.dialog header { justify-content: space-between; }
+.dialog footer > span { flex: 1 1 200px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.dialog ol { margin: 0; padding: 0 var(--atlas-space-4); overflow-y: auto; border-block: 1px solid var(--atlas-line-soft); list-style: none; }
+.dialog li { display: grid; grid-template-columns: 24px 32px minmax(0, 1fr) minmax(110px, auto) 40px auto; align-items: center; gap: var(--atlas-space-2); min-height: 52px; }
+.dialog li + li { border-top: 1px solid var(--atlas-line-soft); }
+.dialog li > b { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
+.dialog li select { width: 100%; }
+.dialog button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; min-height: 40px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.1 var(--atlas-font-ui); cursor: pointer; }
+.dialog button svg { width: 16px; height: 16px; }
+.dialog :is(header, li) button:not(.key) { padding: 0; border: 0; background: transparent; color: var(--atlas-text-muted); }
+.dialog header button { width: 44px; height: 44px; }
+.dialog .key { justify-content: space-between; }
+.key > span { color: var(--atlas-text-muted); font-weight: 500; }
+.key[data-capturing] { border-color: var(--atlas-accent); }
+.slotActions { display: flex; }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
+  .queue ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .queue li:nth-child(n + 5) { display: none; }
+  .bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .trainer > header > div { width: 100%; }
+  .trainer > header label { flex: 1 1 140px; }
+  .trainer > header label select { flex: 1 1 auto; }
+  .trainer > header button { flex: 1 1 auto; }
+  .dialog header, .dialog footer { padding-inline: var(--atlas-space-3); }
+  .dialog ol { padding-inline: var(--atlas-space-3); }
+  .dialog li { grid-template-columns: 32px minmax(0, 1fr) auto; padding-block: var(--atlas-space-2); }
+  .dialog li > b { display: none; }
+  .dialog li .key { grid-column: 1 / 3; }
+  .slotActions { grid-column: 3; grid-row: 1; }
+}
+@media (pointer: coarse) { .dialog button { min-height: 44px; } }
+@media (forced-colors: active) { .trainerSkillTarget { outline: 3px solid Highlight; } }

@@ -8,7 +8,7 @@ import type { RotationAbility } from "@/lib/platform/rotation/types";
 import { AbilityIcon } from "./AbilityIcon";
 import { actionBindingLabel, bindingFromKeyboardEvent, bindingFromMouseEvent, bindingFromWheelEvent, isRiskyActionBinding, normalizeActionBinding } from "./actionBarBindings";
 import { ACTION_BAR_SLOT_COUNT, type TrainerSlot } from "./actionBarLayout";
-import styles from "./rotationLab.module.css";
+import styles from "./rotationTrainer.module.css";
 import { trainerBarConfigCopy } from "./trainerBarConfigCopy";
 
 export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, onClose, onUpdateSlot, onMoveSlot, onRemoveSlot, onAddSlot, onReset }: {
@@ -88,11 +88,11 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
   };
 
   return (
-    <dialog ref={dialogRef} className={styles.trainerConfigDialog} onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={onClose} aria-labelledby="trainer-config-title">
-      <div className={styles.trainerConfig} data-binding-editor>
-        <header className={styles.trainerConfigTitle}>
-          <div><strong id="trainer-config-title">{tr("Action bar setup")}</strong><small>{tr("Choose abilities and assign your real in-game keys.")} {trainerBarConfigCopy[lang].clickABindingThen}</small></div>
-          <div><button onClick={restoreDefaults}><RotateCcw /> {trainerBarConfigCopy[lang].defaultLayout}</button><button ref={closeRef} className={styles.trainerConfigClose} onClick={onClose} aria-label={tr("Close action bar setup")}><X /></button></div>
+    <dialog ref={dialogRef} className={styles.dialog} onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={onClose} aria-labelledby="trainer-config-title">
+      <div data-binding-editor>
+        <header>
+          <h2 id="trainer-config-title">{tr("Action bar setup")}</h2>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label={tr("Close action bar setup")}><X /></button>
         </header>
         <ol>
           {slots.map((slot, index) => {
@@ -101,10 +101,10 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
               <li key={`${slot.abilityId}-${index}`}>
                 <b>{slot.position + 1}</b>
                 <AbilityIcon ability={ability} size="sm" />
-                <label><span>{tr("Ability")}</span><select value={slot.abilityId} onChange={(event) => onUpdateSlot(index, { abilityId: event.target.value })}>{abilities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-                <button type="button" data-binding-capture-index={index} className={`${styles.trainerKeyInput} ${capturingSlot === index ? styles.trainerKeyCapturing : ""}`} aria-label={`${tr("Bind key")}: ${ability.name}`} aria-pressed={capturingSlot === index} onClick={() => { capturedMouseSlot.current = null; setCapturingSlot(index); setBindingNotice(""); }} onKeyDown={(event) => captureBinding(event, index)} onMouseDown={(event) => captureMouseBinding(event, index)} onContextMenu={(event) => { if (capturingSlot === index || capturedMouseSlot.current === index) event.preventDefault(); }} onAuxClick={(event) => { if (capturingSlot === index || capturedMouseSlot.current === index) event.preventDefault(); }} onBlur={() => { setCapturingSlot(null); capturedMouseSlot.current = null; }}><span>{capturingSlot === index ? tr("Press any key") : tr("Key")}</span><kbd title={slot.key}>{actionBindingLabel(slot.key)}</kbd></button>
-                <button className={styles.trainerClearKey} disabled={!slot.key} aria-label={`${tr("Clear key")}: ${ability.name}`} onClick={() => onUpdateSlot(index, { key: "" })}><X /></button>
-                <div className={styles.trainerSlotActions}>
+                <label><span className="sr-only">{tr("Ability")}</span><select value={slot.abilityId} onChange={(event) => onUpdateSlot(index, { abilityId: event.target.value })}>{abilities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                <button type="button" data-binding-capture-index={index} className={styles.key} data-capturing={capturingSlot === index || undefined} aria-label={`${tr("Bind key")}: ${ability.name}`} aria-pressed={capturingSlot === index} onClick={() => { capturedMouseSlot.current = null; setCapturingSlot(index); setBindingNotice(""); }} onKeyDown={(event) => captureBinding(event, index)} onMouseDown={(event) => captureMouseBinding(event, index)} onContextMenu={(event) => { if (capturingSlot === index || capturedMouseSlot.current === index) event.preventDefault(); }} onAuxClick={(event) => { if (capturingSlot === index || capturedMouseSlot.current === index) event.preventDefault(); }} onBlur={() => { setCapturingSlot(null); capturedMouseSlot.current = null; }}><span>{capturingSlot === index ? tr("Press any key") : tr("Key")}</span><kbd title={slot.key}>{actionBindingLabel(slot.key)}</kbd></button>
+                <button type="button" disabled={!slot.key} aria-label={`${tr("Clear key")}: ${ability.name}`} onClick={() => onUpdateSlot(index, { key: "" })}><X /></button>
+                <div className={styles.slotActions}>
                   <button disabled={index === 0} aria-label={`${tr("Move up")}: ${ability.name}`} onClick={() => onMoveSlot(index, -1)}><ChevronUp /></button>
                   <button disabled={index === slots.length - 1} aria-label={`${tr("Move down")}: ${ability.name}`} onClick={() => onMoveSlot(index, 1)}><ChevronDown /></button>
                   <button disabled={slots.length <= 4} aria-label={`${tr("Remove")}: ${ability.name}`} onClick={() => onRemoveSlot(index)}><Trash2 /></button>
@@ -113,11 +113,11 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
             );
           })}
         </ol>
-        <footer className={styles.trainerConfigFooter}>
-          <button className={styles.trainerAddSlot} disabled={slots.length >= ACTION_BAR_SLOT_COUNT || slots.length >= abilities.length} onClick={onAddSlot}><Plus /> {tr("Add skill slot")}</button>
-          <button className={styles.trainerResetLayoutMobile} onClick={restoreDefaults}><RotateCcw /> {trainerBarConfigCopy[lang].defaultLayout2}</button>
+        <footer>
           <span role="status" aria-live="polite">{bindingNotice || storageLabel}</span>
-          <button className={styles.trainerConfigDone} onClick={onClose}>{tr("Done")}</button>
+          <button type="button" disabled={slots.length >= ACTION_BAR_SLOT_COUNT || slots.length >= abilities.length} onClick={onAddSlot}><Plus aria-hidden="true" />{tr("Add skill slot")}</button>
+          <button type="button" onClick={restoreDefaults}><RotateCcw aria-hidden="true" />{trainerBarConfigCopy[lang].defaultLayout}</button>
+          <button type="button" data-primary="" onClick={onClose}>{tr("Done")}</button>
         </footer>
       </div>
     </dialog>

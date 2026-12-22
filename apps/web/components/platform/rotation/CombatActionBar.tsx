@@ -1,29 +1,23 @@
 "use client";
 
-import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent } from "react";
 import dynamic from "next/dynamic";
-import { BookOpen, Gauge, Keyboard, ListOrdered, Pause, Play, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { Keyboard, ListOrdered, Pause, Play, Plus, RotateCcw, X } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import type { RotationAbility, RotationCast, RotationCooldownWindow, RotationSimulationResult } from "@/lib/platform/rotation/types";
 import { AbilityIcon } from "./AbilityIcon";
 import { ACTION_BAR_COLUMNS, ACTION_BAR_ROWS, actionBarKeyLabel } from "./actionBarLayout";
 import { useActionBarLayout } from "./useActionBarLayout";
 import { RotationCursorValueContext, useRotationCursorRef } from "./rotationCursorContext";
-import styles from "./rotationLab.module.css";
-import deferredLabStyles from "./rotationLabDeferred.module.css";
-import folio from "./rotationManuscript.module.css";
-import bindingStyles from "./actionBarBinding.module.css";
-import spread from "./rotationBookSpread.module.css";
-import motion from "./rotationMotion.module.css";
-import shell from "./rotationLabShell.module.css";
-import { AtlasDisclosure } from "@gildra/atlas-ui/AtlasDisclosure";
+import lab from "./rotationLab.module.css";
+import styles from "./rotationBar.module.css";
 import { combatActionBarCopy } from "./combatActionBarCopy";
 
 const ActionBarBindingEditor = dynamic(
   () => import("./ActionBarBindingEditor").then((module) => module.ActionBarBindingEditor),
 );
-const SpellbookDrawer = dynamic(
-  () => import("./SpellbookDrawer").then((module) => module.SpellbookDrawer),
+const AbilityCatalog = dynamic(
+  () => import("./AbilityCatalog").then((module) => module.AbilityCatalog),
 );
 
 const stamp = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
@@ -88,7 +82,7 @@ function cooldownAt(cooldown: RotationCooldownWindow | undefined, cursor: number
   if (useIndex < 0) return null;
   const lastUse = cooldown.uses[useIndex];
   const remaining = Math.max(0, cooldown.duration - (cursor - lastUse));
-  return remaining > .05 ? { remaining, percent: Math.min(100, remaining / cooldown.duration * 100) } : null;
+  return remaining > .05 ? { remaining } : null;
 }
 
 type ActionBarSlotProps = {
@@ -96,7 +90,6 @@ type ActionBarSlotProps = {
   ability?: RotationAbility;
   cooldownRemaining: string | null;
   cooldownExact: string | null;
-  cooldownAngle: number | null;
   binding: string;
   recommended: boolean;
   justCast: boolean;
@@ -104,10 +97,9 @@ type ActionBarSlotProps = {
   bindingLabel: string;
   bindingMode: boolean;
   bindingSelected: boolean;
-  spellbookOpen: boolean;
+  catalogOpen: boolean;
   actionBarReady: boolean;
-  manuscript: boolean;
-  ru: boolean;
+  copy: (typeof combatActionBarCopy)["en"];
   slotRef: (node: HTMLButtonElement | null) => void;
   onDragStart: (event: DragEvent<HTMLButtonElement>, abilityId: string) => void;
   onDrop: (event: DragEvent<HTMLDivElement>, position: number) => void;
@@ -116,26 +108,29 @@ type ActionBarSlotProps = {
 };
 
 const ActionBarSlot = memo(function ActionBarSlot({
-  position, ability, cooldownRemaining, cooldownExact, cooldownAngle, binding, recommended, justCast, keyLabel, bindingLabel,
-  bindingMode, bindingSelected, spellbookOpen, actionBarReady, manuscript, ru, slotRef, onDragStart, onDrop, onSelect, onRemove,
+  position, ability, cooldownRemaining, cooldownExact, binding, recommended, justCast, keyLabel, bindingLabel,
+  bindingMode, bindingSelected, catalogOpen, actionBarReady, copy, slotRef, onDragStart, onDrop, onSelect, onRemove,
 }: ActionBarSlotProps) {
   return (
-    <div className={`${styles.wowActionCell} ${folio.cell} ${bindingStyles.cell} ${manuscript ? motion.abilityCell : ""}`} data-empty={!ability || undefined} data-binding-mode={bindingMode || undefined} data-binding-selected={bindingSelected || undefined} onDragOver={(event) => { if (!bindingMode) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; } }} onDrop={(event) => { if (!bindingMode) onDrop(event, position); }}>
+    <div className={styles.cell} data-binding-selected={bindingSelected || undefined} onDragOver={(event) => { if (!bindingMode) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; } }} onDrop={(event) => { if (!bindingMode) onDrop(event, position); }}>
       {ability ? <>
-        <button ref={slotRef} type="button" draggable={!bindingMode && actionBarReady} onDragStart={(event) => onDragStart(event, ability.id)} className={`${styles.wowActionSlot} ${manuscript ? motion.slotInput : ""} ${recommended ? styles.wowActionRecommended : ""} ${justCast ? deferredLabStyles.wowActionCast : ""}`} data-cooldown={cooldownRemaining !== null || undefined} onClick={() => onSelect(position, ability.id)} title={`${ability.name} · ${binding || combatActionBarCopy[ru ? "ru" : "en"].unbound}${ability.hint ? ` — ${ability.hint}` : ""}`} aria-label={bindingMode ? bindingLabel : `${ability.name}, ${keyLabel}${cooldownExact ? `, ${cooldownExact} ${combatActionBarCopy[ru ? "ru" : "en"].unitS}` : ""}`}>
-          <kbd>{keyLabel}</kbd>
+        <button ref={slotRef} type="button" className={styles.slot} draggable={!bindingMode && actionBarReady} data-recommended={recommended || undefined} data-cast={justCast || undefined} data-cooldown={cooldownRemaining !== null || undefined}
+          onDragStart={(event) => onDragStart(event, ability.id)} onClick={() => onSelect(position, ability.id)}
+          title={`${ability.name} · ${binding || copy.unbound}${ability.hint ? ` — ${ability.hint}` : ""}`}
+          aria-label={bindingMode ? bindingLabel : `${ability.name}, ${keyLabel}${cooldownExact ? `, ${cooldownExact} ${copy.unitS}` : ""}`}>
           <AbilityIcon ability={ability} size="lg" />
-          {cooldownAngle !== null && <i className={deferredLabStyles.wowCooldownSweep} style={{ "--cooldown-angle": `${cooldownAngle}deg` } as CSSProperties}><strong>{cooldownRemaining}</strong></i>}
+          {cooldownRemaining !== null ? <strong>{cooldownRemaining}</strong> : null}
+          <kbd>{keyLabel}</kbd>
         </button>
-        {spellbookOpen && <button type="button" className={deferredLabStyles.wowSlotRemove} onClick={() => onRemove(position)} aria-label={`${combatActionBarCopy[ru ? "ru" : "en"].removeFromBar}: ${ability.name}`}><Trash2 /></button>}
-      </> : <button ref={slotRef} type="button" disabled={!actionBarReady} className={`${styles.wowEmptySlot} ${manuscript ? motion.slotInput : ""}`} data-key-label={keyLabel} onClick={() => onSelect(position)} title={binding || combatActionBarCopy[ru ? "ru" : "en"].unbound} aria-label={bindingMode ? bindingLabel : `${combatActionBarCopy[ru ? "ru" : "en"].addAbilityToSlot} ${position + 1}`} />}
+        {catalogOpen ? <button type="button" className={styles.remove} onClick={() => onRemove(position)} aria-label={`${copy.removeFromBar}: ${ability.name}`}><X /></button> : null}
+      </> : <button ref={slotRef} type="button" className={styles.slot} data-empty="" disabled={!actionBarReady} onClick={() => onSelect(position)} title={binding || copy.unbound} aria-label={bindingMode ? bindingLabel : `${copy.addAbilityToSlot} ${position + 1}`}><Plus aria-hidden="true" /><kbd>{keyLabel}</kbd></button>}
     </div>
   );
 });
 
 export function CombatActionBar({
   abilities, rules, result, fightLength, lang, stale, slug, storageScope, characterSlug, dataMode,
-  onCursor, manuscript = false,
+  onCursor,
 }: {
   abilities: RotationAbility[];
   rules: string[];
@@ -147,14 +142,13 @@ export function CombatActionBar({
   storageScope: string;
   characterSlug?: string;
   dataMode: "fixture" | "battle-net";
-  manuscript?: boolean;
   onCursor: (value: number) => void;
 }) {
   const ru = lang === "ru";
+  const copy = combatActionBarCopy[lang];
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(2);
-  const [spellbookOpen, setSpellbookOpen] = useState(false);
-  const [mobileBookPage, setMobileBookPage] = useState<"index" | "abilities">("index");
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const [preferredSlot, setPreferredSlot] = useState<number | undefined>();
   const [bindingMode, setBindingMode] = useState(false);
   const [bindingPosition, setBindingPosition] = useState<number | null>(null);
@@ -162,9 +156,9 @@ export function CombatActionBar({
   const bindingToggleRef = useRef<HTMLButtonElement>(null);
   const slotRefs = useRef(new Map<number, HTMLButtonElement>());
   const slotRefCallbacks = useRef(new Map<number, (node: HTMLButtonElement | null) => void>());
-  const spellbookId = useId();
-  const spellbookToggleRef = useRef<HTMLButtonElement>(null);
-  const closeSpellbook = useCallback(() => { setSpellbookOpen(false); setPreferredSlot(undefined); spellbookToggleRef.current?.focus({ preventScroll: true }); }, []);
+  const catalogId = useId();
+  const catalogToggleRef = useRef<HTMLButtonElement>(null);
+  const closeCatalog = useCallback(() => { setCatalogOpen(false); setPreferredSlot(undefined); catalogToggleRef.current?.focus({ preventScroll: true }); }, []);
   const actionBar = useActionBarLayout({ abilities, rules, slug, storageScope, characterSlug, dataMode });
   const actionBarRef = useRef(actionBar);
   actionBarRef.current = actionBar;
@@ -199,12 +193,12 @@ export function CombatActionBar({
 
   const byId = useMemo(() => new Map(abilities.map((ability) => [ability.id, ability])), [abilities]);
   const slotsByPosition = useMemo(() => new Map(actionBar.slots.map((slot) => [slot.position, slot])), [actionBar.slots]);
-  // Rows without abilities are only drop targets: they appear while the spellbook
-  // or key binding is open (and always in the manuscript), never as empty strips.
+  // Rows without abilities are only drop targets: they appear while the ability list
+  // or key binding is open, never as empty strips.
   const visibleRows = useMemo(() => Array.from({ length: ACTION_BAR_ROWS }, (_, rowIndex) => rowIndex).filter((rowIndex) => (
-    rowIndex === 0 || manuscript || spellbookOpen || bindingMode
+    rowIndex === 0 || catalogOpen || bindingMode
     || Array.from({ length: ACTION_BAR_COLUMNS }, (_, columnIndex) => slotsByPosition.get(rowIndex * ACTION_BAR_COLUMNS + columnIndex)).some((slot) => slot && byId.has(slot.abilityId))
-  )), [bindingMode, byId, manuscript, slotsByPosition, spellbookOpen]);
+  )), [bindingMode, byId, slotsByPosition, catalogOpen]);
   const casts = useMemo(() => [...(result?.casts ?? [])].filter((cast) => cast.lane !== "proc").sort((left, right) => left.time - right.time), [result?.casts]);
   const cooldownsByAbility = useMemo(() => new Map((result?.cooldowns ?? []).map((cooldown) => [cooldown.abilityId, cooldown])), [result?.cooldowns]);
   const labelAt = (position: number) => byId.get(slotsByPosition.get(position)?.abilityId ?? "")?.name ?? combatActionBarCopy[lang].emptySlot;
@@ -215,16 +209,15 @@ export function CombatActionBar({
       ?? casts.find((cast) => cast.abilityId === abilityId);
     if (next) onCursor(next.time);
   }, [casts, cursorRef, onCursor, result]);
-  const openSpellbook = useCallback((position?: number) => {
+  const openCatalog = useCallback((position?: number) => {
     setPreferredSlot(position);
-    setMobileBookPage(position === undefined ? "index" : "abilities");
-    setSpellbookOpen(true);
+    setCatalogOpen(true);
   }, []);
   const selectActionBarSlot = useCallback((position: number, abilityId?: string) => {
     if (bindingMode) setBindingPosition(position);
     else if (abilityId) jumpToAbility(abilityId);
-    else openSpellbook(position);
-  }, [bindingMode, jumpToAbility, openSpellbook]);
+    else openCatalog(position);
+  }, [bindingMode, jumpToAbility, openCatalog]);
   const dragAbility = useCallback((event: DragEvent<HTMLButtonElement>, abilityId: string) => {
     event.dataTransfer.effectAllowed = "copyMove";
     event.dataTransfer.setData("application/x-gildra-ability", abilityId);
@@ -247,103 +240,70 @@ export function CombatActionBar({
     closeBinding();
   };
 
-  const addFromSpellbook = (abilityId: string) => { actionBar.placeAbility(abilityId, preferredSlot); setPreferredSlot(undefined); };
+  const addFromCatalog = (abilityId: string) => { actionBar.placeAbility(abilityId, preferredSlot); setPreferredSlot(undefined); };
+
+  const saveState = !actionBar.ready ? copy.loadingLayout : actionBar.syncState === "saving" ? copy.saving : actionBar.syncState === "offline" ? copy.savedLocally : null;
 
   return (
-    <section className={`${styles.combatDeck} ${manuscript ? folio.manuscript : ""}`} aria-labelledby="combat-deck-title">
+    <section className={`${lab.panel} ${styles.deck}`} aria-labelledby="action-bar-title" onKeyDown={(event) => {
+      if (bindingMode && bindingPosition === null && event.key === "Escape") { event.preventDefault(); setBindingMode(false); bindingToggleRef.current?.focus(); }
+    }}>
+      <header className={lab.panelHeader}>
+        <h2 id="action-bar-title">{copy.characterActionBar}</h2>
+        {saveState ? <span className={lab.muted} role="status">{saveState}</span> : null}
+        <div className={lab.buttonRow}>
+          <button ref={bindingToggleRef} type="button" aria-pressed={bindingMode} disabled={!actionBar.ready} onClick={() => { setBindingMode(!bindingMode); setBindingPosition(null); setBindingNotice(""); setCatalogOpen(false); setPlaying(false); }}><Keyboard aria-hidden="true" />{bindingMode ? copy.doneBinding : copy.keyBindings}</button>
+          <button type="button" disabled={bindingMode || !actionBar.ready} onClick={actionBar.organize} title={copy.compactAbilitiesBindingsStay}><ListOrdered aria-hidden="true" />{copy.arrange}</button>
+          <button type="button" disabled={bindingMode || !actionBar.ready} onClick={actionBar.reset} title={copy.restoreDefaultAbilitiesAnd}><RotateCcw aria-hidden="true" />{copy.reset}</button>
+          <button ref={catalogToggleRef} type="button" disabled={bindingMode || !actionBar.ready} aria-expanded={catalogOpen} aria-controls={catalogOpen ? catalogId : undefined} onClick={() => catalogOpen ? closeCatalog() : openCatalog()}><Plus aria-hidden="true" />{catalogOpen ? copy.hideAbilities : copy.addAbilities}</button>
+        </div>
+      </header>
 
-      {result ? <RotationCursorValueContext.Consumer>{(cursor) => {
-        const { next: nextCast } = castsAt(casts, cursor);
+      {bindingMode ? <p className={lab.muted} role="status">{bindingNotice} {copy.selectAnySlotBelow}</p> : null}
+      {bindingMode && bindingPosition !== null ? <ActionBarBindingEditor key={bindingPosition} position={bindingPosition} label={labelAt(bindingPosition)} bindings={actionBar.bindings} labelAt={labelAt} ru={ru} onApply={saveBinding} onClose={closeBinding} /> : null}
+
+      <RotationCursorValueContext.Consumer>{(cursor) => {
+        const { next: nextCast, last: lastCast } = castsAt(casts, cursor);
         const activeProcs = (result?.procs ?? []).filter((proc) => cursor >= proc.time && cursor <= proc.time + proc.duration);
         const resource = result ? resourceAt(result, cursor) : null;
-        return <div className={`${styles.combatDeckReadout} ${manuscript ? spread.readout : ""}`}>
-        <div className={deferredLabStyles.combatResource} style={{ "--resource-fill": `${resource?.percent ?? 0}%` } as CSSProperties}>
-          <Gauge />
-          <span><small>{resource?.label ?? combatActionBarCopy[lang].resource}</small><strong>{resource ? `${resource.current} / ${resource.maximum}` : "—"}</strong></span>
-          <i><b /></i>
-        </div>
-        <div className={deferredLabStyles.combatProcRail} aria-live="polite">
-          <Sparkles />
-          <span><small>{combatActionBarCopy[lang].activeProcsBuffs}</small>{activeProcs.length ? <strong>{activeProcs.map((proc) => proc.name).join(" · ")}</strong> : <strong>{combatActionBarCopy[lang].noActiveWindowsNow}</strong>}</span>
-        </div>
-        <div className={deferredLabStyles.combatNextCast}>
-          <small>{combatActionBarCopy[lang].nextAction}</small>
-          <strong>{nextCast ? byId.get(nextCast.abilityId)?.name ?? nextCast.abilityId : "—"}</strong>
-        </div>
-        </div>;
-      }}</RotationCursorValueContext.Consumer> : null}
-
-      <div className={styles.actionBarWorkbench} data-book-open={spellbookOpen || undefined} onKeyDown={(event) => {
-        if (bindingMode && bindingPosition === null && event.key === "Escape") {
-          event.preventDefault(); setBindingMode(false); bindingToggleRef.current?.focus();
-        }
-      }}>
-        <div className={`${styles.actionBarPanel} ${manuscript ? spread.barSheet : ""}`} data-book-surface={manuscript ? "foldout" : undefined}>
-          <div className={`${styles.actionBarToolbar} ${bindingStyles.toolbar}`} data-binding-mode={bindingMode || undefined}>
-            <div><strong>{combatActionBarCopy[lang].characterActionBar}</strong></div>
-            <span className={styles.actionBarSaveState} data-state={actionBar.syncState}>{!actionBar.ready ? combatActionBarCopy[lang].loadingLayout : actionBar.syncState === "saving" ? combatActionBarCopy[lang].saving : actionBar.syncState === "offline" ? combatActionBarCopy[lang].savedLocally : actionBar.syncState === "synced" ? combatActionBarCopy[lang].synced : combatActionBarCopy[lang].autosave}</span>
-            <button ref={bindingToggleRef} type="button" className={`${styles.actionBarUtility} ${bindingStyles.toggle}`} aria-pressed={bindingMode} disabled={!actionBar.ready} onClick={() => { setBindingMode(!bindingMode); setBindingPosition(null); setBindingNotice(""); setSpellbookOpen(false); setPlaying(false); }}><Keyboard /><span>{bindingMode ? combatActionBarCopy[lang].doneBinding : combatActionBarCopy[lang].keyBindings}</span></button>
-            <button type="button" className={styles.actionBarUtility} disabled={bindingMode || !actionBar.ready} onClick={actionBar.organize} title={combatActionBarCopy[lang].compactAbilitiesBindingsStay}><ListOrdered /> <span>{combatActionBarCopy[lang].arrange}</span></button>
-            <button type="button" className={styles.actionBarUtility} disabled={bindingMode || !actionBar.ready} onClick={actionBar.reset} title={combatActionBarCopy[lang].restoreDefaultAbilitiesAnd}><RotateCcw /> <span>{combatActionBarCopy[lang].reset}</span></button>
-            <button ref={spellbookToggleRef} type="button" className={styles.spellbookToggle} disabled={bindingMode || !actionBar.ready} aria-expanded={spellbookOpen} aria-controls={spellbookOpen ? spellbookId : undefined} onClick={() => spellbookOpen ? closeSpellbook() : openSpellbook()}><BookOpen /> {manuscript ? (spellbookOpen ? combatActionBarCopy[lang].hideAbilities : combatActionBarCopy[lang].addAbilities) : (spellbookOpen ? combatActionBarCopy[lang].closeBook : combatActionBarCopy[lang].spellbook)}</button>
+        return <>
+          <div className={styles.bar} data-binding-mode={bindingMode || undefined}>
+            {visibleRows.map((rowIndex) => <div className={styles.row} key={rowIndex} role="group" aria-label={copy.barRow(rowIndex + 1)}>
+              {Array.from({ length: ACTION_BAR_COLUMNS }, (_, columnIndex) => {
+                const position = rowIndex * ACTION_BAR_COLUMNS + columnIndex;
+                const slot = slotsByPosition.get(position);
+                const ability = slot ? byId.get(slot.abilityId) : undefined;
+                const cooldown = ability && result ? cooldownAt(cooldownsByAbility.get(ability.id), cursor) : null;
+                return <ActionBarSlot key={position} position={position} ability={ability}
+                  cooldownRemaining={cooldown ? cooldown.remaining >= 10 ? String(Math.ceil(cooldown.remaining)) : cooldown.remaining.toFixed(1) : null}
+                  cooldownExact={cooldown ? cooldown.remaining.toFixed(1) : null}
+                  binding={actionBar.bindings[position] ?? ""} keyLabel={actionBarKeyLabel(actionBar.bindings[position] ?? "") || "—"}
+                  recommended={Boolean(ability && nextCast?.abilityId === ability.id)} justCast={Boolean(ability && lastCast?.abilityId === ability.id && cursor - lastCast.time < .42)}
+                  bindingLabel={`${copy.bindKey}: ${labelAt(position)} (${position + 1})`} bindingMode={bindingMode} bindingSelected={bindingPosition === position}
+                  catalogOpen={catalogOpen} actionBarReady={actionBar.ready} copy={copy} slotRef={slotRefForPosition(position)}
+                  onDragStart={dragAbility} onDrop={dropAbility} onSelect={selectActionBarSlot} onRemove={removeFromActionBar} />;
+              })}
+            </div>)}
           </div>
-          {bindingMode && <p className={bindingStyles.modeHint} role="status">{bindingNotice} {combatActionBarCopy[lang].selectAnySlotBelow}</p>}
-          {bindingMode && bindingPosition !== null && <ActionBarBindingEditor key={bindingPosition} position={bindingPosition} label={labelAt(bindingPosition)} bindings={actionBar.bindings} labelAt={labelAt} ru={ru} manuscript={manuscript} onApply={saveBinding} onClose={closeBinding} />}
-          <div className={`${styles.wowBarFrame} ${folio.barViewport}`} role="region" tabIndex={0} aria-label={combatActionBarCopy[lang].actionBarScrollsSideways}>
-            <div className={`${styles.wowBarAssembly} ${folio.assembly}`}>
-              <div className={styles.wowBarEndcap} aria-hidden="true" />
-              <div className={`${styles.wowBarPlate} ${folio.plate}`}>
-                <RotationCursorValueContext.Consumer>{(cursor) => {
-                  const { next: nextCast, last: lastCast } = castsAt(casts, cursor);
-                  return <div className={`${styles.wowActionRows} ${folio.rows}`}>
-                  {visibleRows.map((rowIndex) => <div className={`${deferredLabStyles.actionBarLane} ${folio.lane}`} key={rowIndex}>
-                    {manuscript && <span className={folio.rowLabel} aria-hidden="true"><b>{["I", "II", "III"][rowIndex]}</b><small>{combatActionBarCopy[lang].row}</small></span>}
-                    <div className={`${styles.wowActionBar} ${folio.actionRow}`} role="group" aria-label={ru ? `Панель ${rowIndex + 1}: 12 ячеек` : `Action bar ${rowIndex + 1}: 12 slots`}>
-                      {Array.from({ length: ACTION_BAR_COLUMNS }, (_, columnIndex) => {
-                        const position = rowIndex * ACTION_BAR_COLUMNS + columnIndex;
-                        const slot = slotsByPosition.get(position);
-                        const ability = slot ? byId.get(slot.abilityId) : undefined;
-                        const cooldown = ability && result ? cooldownAt(cooldownsByAbility.get(ability.id), cursor) : null;
-                        const recommended = Boolean(ability && nextCast?.abilityId === ability.id);
-                        const justCast = Boolean(ability && lastCast?.abilityId === ability.id && cursor - lastCast.time < .42);
-                        const keyLabel = actionBarKeyLabel(actionBar.bindings[position] ?? "") || "—";
-                        const bindingLabel = `${combatActionBarCopy[lang].bindKey}: ${labelAt(position)} (${position + 1})`;
-                        const cooldownRemaining = cooldown ? cooldown.remaining >= 10 ? String(Math.ceil(cooldown.remaining)) : cooldown.remaining.toFixed(1) : null;
-                        return <ActionBarSlot key={position} position={position} ability={ability} cooldownRemaining={cooldownRemaining} cooldownExact={cooldown ? cooldown.remaining.toFixed(1) : null} cooldownAngle={cooldown ? Math.round(cooldown.percent * 3.6) : null} binding={actionBar.bindings[position] ?? ""} recommended={recommended} justCast={justCast} keyLabel={keyLabel} bindingLabel={bindingLabel} bindingMode={bindingMode} bindingSelected={bindingPosition === position} spellbookOpen={spellbookOpen} actionBarReady={actionBar.ready} manuscript={manuscript} ru={ru} slotRef={slotRefForPosition(position)} onDragStart={dragAbility} onDrop={dropAbility} onSelect={selectActionBarSlot} onRemove={removeFromActionBar} />;
-                      })}
-                    </div>
-                  </div>)}
-                  </div>;
-                }}</RotationCursorValueContext.Consumer>
-              </div>
-              <div className={`${styles.wowBarEndcap} ${deferredLabStyles.wowBarEndcapRight}`} aria-hidden="true" />
-            </div>
-          </div>
-          <p className={styles.actionBarHint}>{manuscript ? combatActionBarCopy[lang].chooseAnEmptySlot : spellbookOpen ? combatActionBarCopy[lang].dragAnAbilityFrom : combatActionBarCopy[lang].openTheSpellbookTo}</p>
-        </div>
-        {spellbookOpen && <div id={spellbookId} className={`${styles.spellbookViewport} ${folio.catalogViewport} ${manuscript ? motion.catalogReveal : ""}`} role="region" aria-label={manuscript ? combatActionBarCopy[lang].abilityCatalogue : combatActionBarCopy[lang].spellbook} data-mobile-page={mobileBookPage}>
-          {!manuscript && <nav className={styles.spellbookMobileNav} aria-label={combatActionBarCopy[lang].bookPages}>
-            <button type="button" aria-pressed={mobileBookPage === "index"} onClick={() => setMobileBookPage("index")}>{combatActionBarCopy[lang].contents}</button>
-            <button type="button" aria-pressed={mobileBookPage === "abilities"} onClick={() => setMobileBookPage("abilities")}>{combatActionBarCopy[lang].abilities}</button>
-          </nav>}
-          <SpellbookDrawer abilities={abilities} assignedIds={actionBar.assignedIds} lang={lang} presentation={manuscript ? "catalog" : "book"} onClose={closeSpellbook} onAdd={addFromSpellbook} />
-        </div>}
-      </div>
+          {result ? <>
+            <dl className={styles.readout}>
+              <div><dt>{copy.nextAction}</dt><dd>{nextCast ? byId.get(nextCast.abilityId)?.name ?? nextCast.abilityId : "—"}</dd></div>
+              <div><dt>{resource?.label ?? copy.resource}</dt><dd>{resource ? `${resource.current} / ${resource.maximum}` : "—"}</dd></div>
+              <div><dt>{copy.activeProcsBuffs}</dt><dd>{activeProcs.length ? activeProcs.map((proc) => proc.name).join(" · ") : "—"}</dd></div>
+            </dl>
+            <footer className={styles.playback}>
+              <button type="button" disabled={stale} onClick={() => { if (cursor >= duration) onCursor(0); setPlaying((value) => !value); }} aria-label={playing ? copy.pause : copy.play}>{playing ? <Pause /> : <Play />}</button>
+              <button type="button" onClick={() => { setPlaying(false); onCursor(0); }} aria-label={copy.restart}><RotateCcw /></button>
+              <select value={speed} onChange={(event) => setSpeed(Number(event.target.value))} aria-label={copy.playbackSpeed}><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+              <time>{stamp(cursor)}</time>
+              <input type="range" aria-label={copy.simulationPosition} min="0" max={duration} step="0.1" value={Math.min(cursor, duration)} onChange={(event) => { setPlaying(false); onCursor(Number(event.target.value)); }} />
+              <time>{stamp(duration)}</time>
+            </footer>
+          </> : null}
+        </>;
+      }}</RotationCursorValueContext.Consumer>
 
-      {result ? <RotationCursorValueContext.Consumer>{(cursor) => <footer className={`${styles.combatPlayback} ${manuscript ? `${spread.foldout} ${spread.playbackSheet}` : ""}`} data-book-surface={manuscript ? "foldout" : undefined}>
-        <div>
-          <button type="button" disabled={stale} onClick={() => { if (cursor >= duration) onCursor(0); setPlaying((value) => !value); }} aria-label={playing ? combatActionBarCopy[lang].pause : combatActionBarCopy[lang].play}>{playing ? <Pause /> : <Play />}</button>
-          <button type="button" onClick={() => { setPlaying(false); onCursor(0); }} aria-label={combatActionBarCopy[lang].restart}><RotateCcw /></button>
-          <select value={speed} onChange={(event) => setSpeed(Number(event.target.value))} aria-label={combatActionBarCopy[lang].playbackSpeed}><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
-        </div>
-        <label><span>{stamp(cursor)}</span><input type="range" aria-label={combatActionBarCopy[lang].simulationPosition} min="0" max={duration} step="0.1" value={Math.min(cursor, duration)} onChange={(event) => { setPlaying(false); onCursor(Number(event.target.value)); }} /><span>{stamp(duration)}</span></label>
-      </footer>}</RotationCursorValueContext.Consumer> : null}
-
-      <div className={`${shell.footnote} ${manuscript ? spread.leafNotes : ""}`} data-atlas-ui>
-        <AtlasDisclosure summary={combatActionBarCopy[lang].howThePanelIs}>
-          <p>{combatActionBarCopy[lang].aoeShowsTotalDps}</p>
-        </AtlasDisclosure>
-      </div>
+      {catalogOpen ? <div id={catalogId}><AbilityCatalog abilities={abilities} assignedIds={actionBar.assignedIds} lang={lang} onClose={closeCatalog} onAdd={addFromCatalog} /></div> : null}
     </section>
   );
 }

@@ -9,7 +9,6 @@ export type RotationLabLocale = "en" | "ru";
 export const rotationLabCopy = {
   en: {
     breadcrumbsLabel: "Breadcrumbs",
-    wow: "World of Warcraft",
     crumb: "Rotation lab",
     title: (spec: string) => `${spec} Rotation Lab`,
     loading: "Loading the rotation lab…",
@@ -17,16 +16,10 @@ export const rotationLabCopy = {
     modeLabel: "Lab mode",
     modeSimulation: "Simulation",
     modeTraining: "Training",
-    itemLevelUnit: "ilvl",
     buildTitle: "Build and encounter",
-    panelTitle: "Rotation panel and DPS",
-    trainingTitle: "Training",
-    currentDrill: "Current drill",
-    practiceRotation: (spec: string) => `${spec} practice rotation`,
   },
   ru: {
     breadcrumbsLabel: "Навигационная цепочка",
-    wow: "World of Warcraft",
     crumb: "Лаборатория ротации",
     title: (spec: string) => `Тренер ротации «${spec}»`,
     loading: "Загружаем лабораторию ротации…",
@@ -34,11 +27,6 @@ export const rotationLabCopy = {
     modeLabel: "Режим лаборатории",
     modeSimulation: "Расчёт",
     modeTraining: "Тренировка",
-    itemLevelUnit: "ур. предметов",
     buildTitle: "Билд и условия боя",
-    panelTitle: "Панель ротации и DPS",
-    trainingTitle: "Тренировка",
-    currentDrill: "Сейчас тренируем",
-    practiceRotation: (spec: string) => `Учебная ротация: ${spec}`,
   },
 } satisfies Record<RotationLabLocale, Record<string, unknown>>;
