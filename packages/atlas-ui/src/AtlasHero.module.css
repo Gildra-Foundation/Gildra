@@ -31,8 +31,9 @@
 }
 
 .withEmblem { grid-template-columns: auto minmax(0, 1fr); }
-.withSide { grid-template-columns: minmax(0, 1fr) auto; }
-.withEmblem.withSide { grid-template-columns: auto minmax(0, 1fr) auto; }
+/* A wide aside (a tooltip, a long list of facts) takes half of the heading at most: the name always keeps its room. */
+.withSide { grid-template-columns: minmax(0, 1fr) fit-content(50%); }
+.withEmblem.withSide { grid-template-columns: auto minmax(0, 1fr) fit-content(50%); }
 
 .copy { min-width: 0; }
 

@@ -114,7 +114,7 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
       </ForeverFilters>
       {/* The filter bar above already offers «Reset». */}
       {result.records.length === 0 ? <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty> : type === "item"
-        ? <AtlasTable label={t.types.item} rows={result.records} rowKey={record => String(record.id)} className={styles.items} columns={[
+        ? <AtlasTable layout="rows" label={t.types.item} rows={result.records} rowKey={record => String(record.id)} className={styles.items} columns={[
           { key: "name", header: t.search, rowHeader: true, cell: record => <Link href={foreverRecordPath(record.type, record.id, lang)} prefetch={false} style={{ color: qualityColour(record.quality)?.text }}>
             {record.icon ? <Image src={foreverIconUrl(record.icon)!} alt="" width={36} height={36} unoptimized loading="lazy" /> : null}{shownName(record, lang)}</Link> },
           { key: "slot", header: t.slot, cell: record => record.slotId ? slotNames[lang][record.slotId] ?? "—" : "—" },

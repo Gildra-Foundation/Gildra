@@ -65,6 +65,19 @@
   .cards .table tbody th { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Long lists on phones: a row is the name and one line of its facts; nothing scrolls sideways. */
+@media (max-width: 600px) {
+  .rows { overflow: visible; border: 0; border-radius: 0; background: none; }
+  .rows .table, .rows .table tbody { display: block; }
+  .rows .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rows .table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--atlas-space-3); padding: var(--atlas-space-1) 0 var(--atlas-space-2) var(--atlas-row-indent, 0px); border-bottom: 1px solid var(--atlas-line-soft); }
+  .rows .table tbody tr > * { padding: 0; border: 0; }
+  .rows .table tbody th { flex: 1 1 calc(100% + var(--atlas-row-indent, 0px)); max-width: calc(100% + var(--atlas-row-indent, 0px)); margin-left: calc(var(--atlas-row-indent, 0px) * -1); }
+  .rows .table tbody td { margin-top: -6px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
+  .rows .table tbody td[data-empty] { display: none; }
+  .rows .table tbody td.numeric[data-label]::before { content: attr(data-label) " "; }
+}
+
 /* Phones: links in cells (item names, sources) are 44 px touch targets. */
 @media (max-width: 720px) {
   .table td a,

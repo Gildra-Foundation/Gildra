@@ -77,7 +77,7 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
         <ForeverSelect name="camp" label={c.camp} defaultValue={filters.camp ?? 'all'} options={[{ value: 'all', label: c.any }, { value: 'yes', label: c.onlyCamp }]} />
         <div className={styles.check}><AtlasCheckbox name="fresh" value="yes" defaultChecked={filters.fresh === 'yes'} label={c.fresh} /></div>
       </ForeverFilters>
-      {recipes.length ? <AtlasTable className={styles.recipes} label={c.recipes} rows={recipes} rowKey={recipe => String(recipe.id)} columns={[
+      {recipes.length ? <AtlasTable layout="rows" className={styles.recipes} label={c.recipes} rows={recipes} rowKey={recipe => String(recipe.id)} columns={[
         { key: 'name', header: c.recipeName, rowHeader: true, cell: recipe => <Link className={styles.name} href={path(lang, `${slug}/${recipe.id}`)} prefetch={false}>
           <Image src={professionIcon(recipe.icon)} alt="" width={36} height={36} unoptimized loading="lazy" /><span>{recipe.name[lang]}{recipe.new ? <> <small>{c.freshShort}</small></> : null}</span></Link> },
         { key: 'skill', header: c.skillShort, numeric: true, cell: recipe => recipe.requiredSkill ?? '—' },

@@ -127,7 +127,7 @@ a.listRow:hover { background: var(--atlas-surface-raised); color: var(--atlas-te
 /* ---------- Narrow screens ---------- */
 @media (max-width: 1000px) { .crests { grid-template-columns: repeat(var(--forever-half, 5), minmax(0, 1fr)); } }
 @media (max-width: 700px) {
-  /* A phone reads the bar top to bottom: the search, the fields, then the button across the panel. */
+  /* A phone reads the bar top to bottom, two fields in a row. */
   .filters, .filters:not([data-lead]), .filters[data-inline] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   .filters > *, .filters:not([data-lead]) > .filterFields, .filters[data-inline] > .filterFields { order: 0; grid-column: 1 / -1; }
   .filterFields, .filters[data-inline] > .filterFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -138,6 +138,12 @@ a.listRow:hover { background: var(--atlas-surface-raised); color: var(--atlas-te
   /* A list with a long choice takes the whole row, and so does a field left alone before it. */
   .filterFields > [data-wide], .filterFields > :nth-child(odd):has(+ [data-wide]) { grid-column: 1 / -1; }
   .filterAction button[type=submit] { width: 100%; }
+  /* With a search the button keeps its place beside it: the first row finds, the fields under it narrow. */
+  .filters.filters[data-lead]:has(> .filterAction) { grid-template-columns: minmax(0, 1fr) auto; }
+  .filters.filters[data-lead]:has(> .filterAction) > .filterLead { grid-column: 1; }
+  .filters.filters[data-lead] > .filterAction { order: 0; grid-column: 2; }
+  .filters.filters[data-lead] > .filterFields { order: 1; }
+  .filters.filters[data-lead] > .filterReset { order: 2; }
   .tabs, .chips[data-strip] { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .tabs a { flex: none; padding: 0 var(--atlas-space-3); }
   .chips[data-strip] > li { flex: none; }
