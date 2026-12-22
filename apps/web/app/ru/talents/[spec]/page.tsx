@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TalentCalculatorWithLocalization } from "@/components/talents/TalentCalculatorWithLocalization";
 import { TalentCalculatorSkeleton } from "@/components/TalentCalculatorSkeleton";
+import { talentPageMetadata } from "@/lib/talentPageMetadata";
 import { loadTalentPage } from "@/lib/talentPageLoad";
 import { getTalentSpecTheme, talentSpecThemes } from "@/lib/talentSpecThemes";
-import { pairedAlternates } from "@/lib/seo/metadata";
 
 // Only the known specs exist: any other slug is a 404 before the loading screen streams.
 export const dynamicParams = false;
@@ -15,13 +15,7 @@ type PageProps = { params: Promise<{ spec: string }>; searchParams: Promise<Reco
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const theme = getTalentSpecTheme((await params).spec);
-  if (!theme) return {};
-  return {
-    title: `Таланты ${theme.specNameRu} — WowArcana`,
-    description: `Калькулятор талантов «${theme.specNameRu}» (${theme.classNameRu}) для Midnight: деревья класса, героя и специализации, импорт и экспорт строки из игры.`,
-    alternates: pairedAlternates("ru", `/talents/${theme.slug}`),
-    robots: { index: false, follow: true },
-  };
+  return theme ? talentPageMetadata(theme, "ru") : {};
 }
 
 export default async function RussianTalentSpecPage({ params, searchParams }: PageProps) {
