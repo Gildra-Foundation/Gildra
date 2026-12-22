@@ -31,6 +31,33 @@ export const tierModePaths = (): string[] => [
 
 const bracketNames: Record<PvpBracket, string> = { "3v3": "3v3", "2v2": "2v2", shuffle: "Solo Shuffle", blitz: "Blitz", rbg: "RBG" };
 
+/** The mode an address names, with or without the /ru prefix; null for any other page. */
+export function tierModeOfPath(pathname: string | null): { mode: TierMode; bracket: PvpBracket } | null {
+  const path = (pathname ?? "").replace(/^\/ru(?=\/)/, "").replace(/\/$/, "");
+  if (path === tierModePath("mythic_plus")) return { mode: "mythic_plus", bracket: "3v3" };
+  if (path === tierModePath("raid")) return { mode: "raid", bracket: "3v3" };
+  const bracket = PVP_BRACKETS.find((value) => tierModePath("pvp", value) === path);
+  return bracket ? { mode: "pvp", bracket } : null;
+}
+
+/** The heading of a mode's page. */
+export function tierModeHeading(lang: Lang, mode: TierMode, bracket: PvpBracket = "3v3"): string {
+  const name = bracketNames[bracket];
+  const pvp = bracket === "rbg" || bracket === "blitz";
+  if (lang === "ru") return mode === "raid" ? "Тир-лист рейдов" : mode === "pvp" ? `Тир-лист ${pvp ? "PvP" : "арены"} ${name}` : "Тир-лист Mythic+";
+  return mode === "raid" ? "Raid tier list" : mode === "pvp" ? `${name} ${pvp ? "PvP" : "arena"} tier list` : "Mythic+ tier list";
+}
+
+/** Id of the page's h1: the workspace renames it together with the address when the mode changes. */
+export const TIER_HEADING_ID = "tier-list-heading";
+
+/** The one heading of a mode's page. */
+export function tierModeHeading(lang: Lang, mode: TierMode, bracket: PvpBracket = "3v3") {
+  const battleground = bracket === "rbg" || bracket === "blitz";
+  if (lang === "ru") return mode === "raid" ? "Тир-лист рейдов" : mode === "pvp" ? `Тир-лист ${battleground ? "PvP" : "арены"} ${bracketNames[bracket]}` : "Тир-лист Mythic+";
+  return mode === "raid" ? "Raid tier list" : mode === "pvp" ? `${bracketNames[bracket]} ${battleground ? "PvP" : "arena"} tier list` : "Mythic+ tier list";
+}
+
 /** Title and description of a mode's page. */
 export function tierModeMeta(lang: Lang, mode: TierMode, bracket: PvpBracket = "3v3"): { title: string; description: string } {
   const name = bracketNames[bracket];
