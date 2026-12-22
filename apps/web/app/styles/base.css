@@ -45,6 +45,8 @@ button { color: inherit; font-family: inherit; cursor: pointer; }
   outline: 2px solid var(--atlas-accent-strong);
   outline-offset: 3px;
 }
+/* A kit text field draws the ring around its whole box. */
+.workspace-content.gildra-atlas .ui-field .ui-field__input:focus-visible { outline: none; }
 
 /* Page column of block pages without an AtlasFrame (components/layout/PageShell.tsx).
    A query container: blocks adapt to the column they live in, not to the viewport. */
