@@ -1,10 +1,8 @@
 "use client";
 
-export type RaidMapBackground = "map" | "arena" | "grid" | "art";
 export type RaidSketchPoint = { x: number; y: number };
 const event = "gildra:raid-map-preference";
 const memory = new Map<string, string>();
-export const backgroundKey = "gildra:raid-map-background:v1";
 export function subscribeMapPreferences(callback: () => void) {
   const storage = (change: StorageEvent) => { if (change.key) memory.delete(change.key); else memory.clear(); callback(); };
   window.addEventListener(event, callback);
@@ -19,9 +17,6 @@ export function saveMapPreference(key: string, value: string) {
   memory.set(key, value);
   try { window.localStorage.setItem(key, value); memory.delete(key); } catch { /* Memory keeps the control usable when storage is blocked. */ }
   window.dispatchEvent(new Event(event));
-}
-export function mapBackground(value: string): RaidMapBackground {
-  return ["map", "arena", "grid", "art"].includes(value) ? value as RaidMapBackground : "map";
 }
 export function sketchPoints(value: string): RaidSketchPoint[] {
   try {

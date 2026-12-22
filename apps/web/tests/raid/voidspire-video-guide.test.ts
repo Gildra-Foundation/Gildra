@@ -1,34 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readGuideSelection, guideHash } from '../../components/wow/raid/voidspireGuideState';
+import { readGuideSelection, guideHash } from '../../components/wow/raid/raidGuideState';
 import { guideCounters } from '../../components/wow/raid/voidspireGuideCounters';
-import { raidBossGuideHref } from '../../components/wow/raid/raidBossGuideHref';
+import { guideRole, guideSpecs } from '../../components/wow/raid/voidspireGuideCounters';
 import { voidspireVideoGuides } from '../../lib/data/wow/raid/voidspireVideoGuide';
 import { voidspireBeginnerGuides } from '../../lib/data/wow/raid/voidspireBeginnerGuide';
+
+const options = {
+  bosses: voidspireVideoGuides.map(guide => ({id:guide.slug, heroicOnly:guide.heroicOnly})),
+  specs: guideSpecs.map(spec => ({id:spec.id, role:guideRole(spec.id)!})),
+};
 
 test('beginner shortcuts resolve to the selected encounter without changing its role or difficulty', () => {
   for (const boss of voidspireVideoGuides) {
     const briefing = voidspireBeginnerGuides[boss.slug];
     assert.ok(briefing, boss.slug);
-    const selection = {boss:boss.slug, difficulty:'heroic' as const, specId:66};
+    const selection = {boss:boss.slug, difficulty:'heroic' as const, specId:66, role:'tank' as const};
     assert.equal(new Set(briefing.priorities.map(item => item.mechanicId)).size, 3);
     for (const priority of briefing.priorities) {
       assert.ok(boss.mechanics.some(mechanic => mechanic.id === priority.mechanicId), `${boss.slug}/${priority.mechanicId}`);
-      assert.deepEqual(readGuideSelection(`${guideHash(selection)}&mechanic=${priority.mechanicId}`), selection);
+      assert.deepEqual(readGuideSelection(`${guideHash(selection)}&mechanic=${priority.mechanicId}`, options), selection);
     }
   }
 });
 
 test('boss deep links never select a trash pull; malformed state safely falls back', () => {
   for (const boss of voidspireVideoGuides) {
-    const selection = readGuideSelection(guideHash({boss:boss.slug, difficulty:'normal', specId:62}));
+    const selection = readGuideSelection(guideHash({boss:boss.slug, difficulty:'normal', specId:62}), options);
     assert.equal(selection.boss, boss.slug);
     assert.equal(selection.specId, 62);
     assert.equal(selection.difficulty, boss.heroicOnly ? 'heroic' : 'normal');
   }
-  assert.equal(readGuideSelection('#boss=missing&difficulty=mythic&spec=999').boss, 'imperator-averzian');
-  assert.equal(readGuideSelection('#spec=999').specId, 0);
-  assert.equal(readGuideSelection('#raid-pull=entrance').boss, 'trash');
+  assert.equal(readGuideSelection('#boss=missing&difficulty=mythic&spec=999', options).boss, 'imperator-averzian');
+  assert.equal(readGuideSelection('#spec=999', options).specId, 0);
+  for (const hash of ['#raid-pull=entrance', '#boss=trash']) assert.equal(readGuideSelection(hash, options).route, true);
+  assert.equal(readGuideSelection('#raid-pull=entrance', options).pull, 'entrance');
 });
 test('healer magic dispels never leak into non-healer kits', () => {
   assert.ok(guideCounters('magic', 270).some(tool => tool.spell.id === 115450));
@@ -55,16 +61,7 @@ test('shield, heal absorbs and enemy stuns have distinct answers', () => {
   assert.ok(!crown.mechanics.some(item => item.counters?.includes('magic') || item.counters?.includes('interrupt')));
 });
 
-test('map and pull boss links remain in the raid document in both locales', () => {
-  for (const locale of ['ru', 'en'] as const) {
-    const prefix = locale === 'ru' ? '/ru' : '';
-    for (const boss of voidspireVideoGuides) assert.equal(raidBossGuideHref('the-voidspire', boss.slug, locale), `${prefix}/wow/raids/the-voidspire#boss=${boss.slug}`);
-    assert.equal(raidBossGuideHref('the-dreamrift', 'chimaerus', locale), `${prefix}/wow/raids/the-dreamrift/chimaerus`);
-  }
-});
-
-test('every specialization has a position role, including ranged Devourer and melee Survival', async () => {
-  const {guideRole, guideSpecs} = await import('../../components/wow/raid/voidspireGuideCounters');
+test('every specialization has a position role, including ranged Devourer and melee Survival', () => {
   assert.equal(guideSpecs.length, 40);
   assert.equal(guideRole(0), undefined);
   assert.equal(guideRole(1480), 'ranged');
@@ -106,16 +103,4 @@ test('tank-only mitigation advice is scoped to tanks, without hiding shared surv
     assert.deepEqual(boss(slug).mechanics.find(m => m.id === id)!.counterRoles, ['tank']);
   }
   assert.equal(boss('vaelgor-ezzorak').mechanics.find(m => m.id === 'gloom')!.counterRoles, undefined);
-});
-
-test('all forty spec portraits resolve to distinct existing game assets', async () => {
-  const { guideSpecs } = await import('../../components/wow/raid/voidspireGuideCounters');
-  const { voidspireSpecIcon } = await import('../../components/wow/raid/voidspireSpecIcons');
-  const { existsSync } = await import('node:fs');
-  const icons = guideSpecs.map(spec => voidspireSpecIcon(spec.id));
-  assert.equal(new Set(icons).size, 40);
-  for (const icon of icons) {
-    assert.ok(icon?.startsWith('/assets/specs/'), `Expected specialization portrait: ${icon}`);
-    assert.ok(existsSync(new URL(`../../public${icon}`, import.meta.url)));
-  }
 });

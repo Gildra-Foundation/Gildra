@@ -1,116 +1,46 @@
-/* atlas:strict — real raid cartography, painted controls and an optional planning grid. */
-.studio { position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); display: grid; align-content: start; gap: var(--atlas-space-3); min-width: 0; }
-.backgrounds { min-width: 0; }
-.materialModes.materialModes { width: 100%; height: auto; min-height: 48px; background: transparent; box-shadow: none; }
-.materialModes :global(.ui-segmented-control__thumb) { display: none; }
-.materialModes :global(.ui-segmented-control__viewport) { padding: 0; gap: var(--atlas-space-1); }
-.materialModes :global([role="radio"]) { position: relative; isolation: isolate; min-height: 48px; padding: var(--atlas-space-2) var(--atlas-space-3); color: var(--atlas-text-muted); text-shadow: 0 1px 3px var(--atlas-bg); }
-.materialModes :global([role="radio"])::before, .tool.tool::before, .assetSelect.assetSelect::before { position: absolute; z-index: -1; inset: 0; width: auto; height: auto; translate: none; pointer-events: none; content: ""; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); }
-.materialModes :global([role="radio"][aria-checked="true"]) { color: var(--raid-pull-light); box-shadow: inset 0 -2px var(--raid-pull-light); }
-.materialModes :global([role="radio"]):hover { color: var(--atlas-text-strong); }
-.selectors { display: flex; align-items: end; flex-wrap: wrap; gap: var(--atlas-space-3); min-width: 0; }
-.field { flex: 1 1 160px; min-width: 0; display: grid; gap: var(--atlas-space-1); }
-.field > span { display: flex; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-.assetSelect.assetSelect { position: relative; isolation: isolate; width: 100%; min-width: 0; min-height: 48px; height: auto; padding: var(--atlas-space-3) 14px; border: 0; background: transparent; color: var(--atlas-text-strong); font-size: var(--atlas-text-small); text-shadow: 0 1px 3px var(--atlas-bg); }
-.assetSelect.assetSelect::after { pointer-events: none; }
-.figure { min-width: 0; margin: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
-.caption { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); padding: var(--atlas-space-2) var(--atlas-space-2) var(--atlas-space-3); color: var(--raid-pull-light); }
-.caption > div { display: grid; gap: var(--atlas-space-1); min-width: 0; }
-.caption span { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: var(--atlas-text-title); }
-.caption small { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-.tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--atlas-space-2); padding-bottom: var(--atlas-space-2); }
-.tools > div { display: flex; flex-wrap: wrap; gap: var(--atlas-space-1); }
-.tool.tool { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-1); min-width: 44px; min-height: 44px; padding: var(--atlas-space-2) var(--atlas-space-3); border: 1px solid transparent; background: transparent; color: var(--atlas-text-strong); font-size: var(--atlas-text-meta); text-shadow: 0 1px 3px var(--atlas-bg); transition: transform var(--atlas-duration-fast) var(--atlas-ease), border-color var(--atlas-duration-fast); }
-.tool.tool[aria-pressed="true"] { color: var(--raid-pull-light); border-color: var(--raid-pull-light); }
-.tool.tool:disabled { opacity: .45; }
-.tool.tool:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--raid-pull-light); }
-.tool.tool:active:not(:disabled) { transform: translateY(1px); }
-.viewport { max-width: 100%; overflow: auto; border: 1px solid var(--atlas-line); background: var(--atlas-bg); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--raid-pull-light) var(--atlas-bg); }
-.canvas { position: relative; isolation: isolate; width: calc(100% * var(--map-zoom)); overflow: hidden; }
-.cartography { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: fill; user-select: none; }
-.gridLayer { position: absolute; z-index: -1; inset: 0; opacity: 0; pointer-events: none; background-image: linear-gradient(var(--atlas-line) 1px, transparent 1px), linear-gradient(90deg, var(--atlas-line) 1px, transparent 1px); background-size: 10% 10%; transition: opacity var(--atlas-duration-fast); }
-.canvas[data-grid="true"] .gridLayer { opacity: .9; }
-.canvas[data-editing="true"] { cursor: crosshair; }
-.routeLayer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.encounterRoute { fill: none; stroke: var(--atlas-accent-strong); stroke-width: .65; stroke-dasharray: 1.2 1; stroke-linecap: round; filter: drop-shadow(0 1px 2px var(--atlas-bg)); }
-.ownRoute { fill: none; stroke: var(--raid-pull-light); stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 1px 2px var(--atlas-bg)); }
-.bossPin { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 2px; transform: translate(-50%, -50%); border: 2px solid var(--raid-pull-light); border-radius: 50%; background: var(--atlas-bg); color: var(--atlas-text-strong); box-shadow: 0 2px 8px var(--atlas-bg); cursor: pointer; }
-.bossPin img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-.bossPin b { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; min-width: 21px; min-height: 21px; padding: 2px; border: 1px solid var(--raid-pull-light); border-radius: 50%; background: var(--atlas-bg); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums; }
-.bossPin[data-active="true"] { outline: 3px solid var(--atlas-accent-strong); outline-offset: 4px; }
-.bossPin:hover { box-shadow: 0 0 0 5px color-mix(in srgb, var(--raid-card-accent) 28%, transparent), 0 2px 8px var(--atlas-bg); }
-.sketchPoint { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; transform: translate(-50%, -50%); border: 1px solid var(--atlas-bg); border-radius: 50%; background: var(--raid-pull-light); color: var(--atlas-bg); font-size: var(--atlas-text-meta); font-weight: 700; pointer-events: none; }
-.drawCursor { position: absolute; width: 24px; height: 24px; border: 1px dashed var(--atlas-text-strong); transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; pointer-events: none; }
-.canvas:focus-visible .drawCursor { opacity: 1; }
-.mapFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2); padding-top: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); line-height: var(--atlas-leading-body); }
-.mapFooter > span { flex: 1 1 200px; }
-.mapFooter > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--raid-pull-light); }
-.sketchTools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--atlas-space-1); }
-.drawHelp { margin: var(--atlas-space-2) 0 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); }
-.progression { min-width: 0; padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); background: var(--atlas-glass-sheen), var(--atlas-glass-fill); }
-.progression h4 { display: flex; align-items: center; gap: var(--atlas-space-2); margin: 0 0 var(--atlas-space-2); color: var(--raid-pull-light); font-family: var(--atlas-font-display); font-size: var(--atlas-text-title); }
-.progression > p { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); }
-.bossRail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-1); margin: var(--atlas-space-3) 0 0; padding: 0; list-style: none; }
-.bossRail li { min-width: 0; }
-.railChoice { display: flex; align-items: center; gap: var(--atlas-space-2); width: 100%; height: 100%; min-height: 44px; padding: var(--atlas-space-2); border: 1px solid transparent; background: transparent; color: var(--atlas-text-muted); font: inherit; font-size: var(--atlas-text-meta); cursor: pointer; text-align: left; }
-.railChoice b { flex: 0 0 24px; display: grid; place-items: center; min-height: 24px; border: 1px solid var(--atlas-line); border-radius: 50%; color: var(--raid-pull-light); }
-.railChoice[data-active="true"] { border-color: var(--raid-pull-light); background: var(--raid-pull-base); color: var(--atlas-text-strong); }
-.lieutenants { margin-top: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); }
-.lieutenants summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--raid-pull-light); }
-.lieutenants ul { display: grid; gap: var(--atlas-space-2); margin: var(--atlas-space-2) 0 0; padding-left: var(--atlas-space-4); }
-.lieutenants li > a { display: inline-flex; align-items: center; gap: var(--atlas-space-1); min-height: 44px; color: var(--atlas-text-strong); }
-.lieutenants li > span { display: block; }
-.attribution { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2); margin: 0; color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); }
-.attribution a { display: inline-flex; align-items: center; gap: var(--atlas-space-1); min-height: 44px; color: var(--atlas-text-muted); }
-.studio button:focus-visible, .studio a:focus-visible, .viewport:focus-visible, .canvas:focus-visible { outline: 3px solid var(--atlas-accent-strong); outline-offset: 3px; }
-.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (prefers-reduced-motion: no-preference) { .cartography { animation: unfold var(--atlas-duration-art) var(--atlas-ease) both; } .bossPin[data-active="true"]::after { position: absolute; inset: -9px; border: 1px solid var(--raid-pull-light); border-radius: 50%; content: ""; pointer-events: none; animation: beacon var(--atlas-duration-pulse) var(--atlas-ease) 2; } }
-@keyframes unfold { from { opacity: .4; } to { opacity: 1; } }
-@keyframes beacon { from { opacity: .8; transform: scale(.85); } to { opacity: 0; transform: scale(1.2); } }
-@media (max-width: 1100px) { .tool.tool { padding-inline: var(--atlas-space-2); } }
-@media (max-width: 900px) { .studio { position: static; } }
-@media (max-width: 480px) { .tools { flex-direction: column; } .tools > div { justify-content: space-between; } .materialModes :global([role="radio"]) { padding-inline: var(--atlas-space-2); font-size: var(--atlas-text-meta); } .bossPin { width: 36px; height: 36px; } .bossPin::before { position: absolute; inset: -4px; content: ""; } .bossRail { grid-template-columns: minmax(0, 1fr); } }
-/* Match the selected-state animation selector so OS preferences win the cascade. */
-@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) { .cartography, .bossPin[data-active="true"]::after { animation: none; } .tool.tool, .gridLayer { transition: none; } .progression { background: var(--atlas-surface); } }
-:global([data-motion="reduced"]) .cartography, :global([data-motion="reduced"]) .bossPin::after, :global([data-transparency="reduced"]) .cartography, :global([data-transparency="reduced"]) .bossPin::after { animation: none; }
-:global([data-transparency="reduced"]) .progression { background: var(--atlas-surface); }
-@media (forced-colors: active) { .materialModes :global([role="radio"])::before, .tool.tool::before, .assetSelect.assetSelect::before, .cartography, .gridLayer, .bossPin img { display: none; } .figure { border: 1px solid CanvasText; border-image: none; background: Canvas; } .viewport, .progression { background: Canvas; border-color: CanvasText; } .materialModes :global([role="radio"]), .tool.tool, .assetSelect.assetSelect, .bossPin, .sketchPoint { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; } .bossPin[data-active="true"], .railChoice[data-active="true"] { outline-color: Highlight; } .encounterRoute, .ownRoute { stroke: CanvasText; filter: none; } .cartography, .bossPin[data-active="true"]::after { animation: none; } }
-:global([data-ui-motion="reduce"]) .cartography, :global([data-ui-motion="reduce"]) .bossPin::after { animation: none; }
-:global([data-motion="reduced"]) .tool.tool:hover, :global([data-motion="reduced"]) .tool.tool:active, :global([data-ui-motion="reduce"]) .tool.tool:hover, :global([data-ui-motion="reduce"]) .tool.tool:active, :global([data-transparency="reduced"]) .tool.tool:hover, :global([data-transparency="reduced"]) .tool.tool:active { transform: none; }
-@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active) { .tool.tool:hover:not(:disabled), .tool.tool:active:not(:disabled) { transform: none; } }
-/* Small map tools use the panel's measured corners; long button endcaps need more width. */
-.tool.tool::before { border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
-.viewport { max-height: min(65vh, 650px); }
-/* Explicit nonnegative layers keep cartography above the viewport's opaque surface. */
-.cartography { z-index: 0; }
-.gridLayer { z-index: 1; }
-.routeLayer { z-index: 2; }
-.bossPin, .sketchPoint, .drawCursor { z-index: 3; }
-.drawCapture { position: absolute; z-index: 4; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; cursor: crosshair; touch-action: manipulation; }
-.drawCursor { z-index: 5; }
-/* Pull locations are authored gathering points, with full-size touch targets. */
-.pullRouteHint { margin: 0 0 var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); }
-.canvas[data-pull-route="true"] { min-width: 480px; }
-.pullRouteLine { fill: none; stroke: var(--raid-pull-light); stroke-width: .65; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px var(--atlas-bg)); }
-.pullPin { position: absolute; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; transform: translate(-50%, -50%); border: 2px solid var(--raid-pull-light); border-radius: 50%; background: var(--atlas-surface); color: var(--atlas-text-strong); font: 700 var(--atlas-text-title) var(--atlas-font-ui); cursor: pointer; }
-.pullPin[aria-pressed="true"] { background: var(--raid-pull-light); color: var(--atlas-bg); outline: 2px solid var(--atlas-text-strong); outline-offset: 2px; }
-.pullPin:hover, .pullPin:focus-visible { outline: 3px solid var(--atlas-accent); outline-offset: 3px; }
-@media (forced-colors: active) { .pullPin { color: ButtonText; background: ButtonFace; border-color: ButtonText; } .pullPin[aria-pressed="true"] { outline-color: Highlight; } .pullRouteLine { stroke: CanvasText; } }
+.viewport { overflow: auto; border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); overscroll-behavior: contain; }
+.canvas { position: relative; width: calc(100% * var(--map-zoom, 1)); }
+.canvas > img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.canvas > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.canvas[data-grid]::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(var(--atlas-line) 1px, transparent 1px) 0 0 / 100% 10%, linear-gradient(90deg, var(--atlas-line) 1px, transparent 1px) 0 0 / 10% 100%;
+  pointer-events: none;
+}
 
-.canvas[data-pull-route="true"] .bossPin { width: 32px; height: 32px; }
-.canvas[data-pull-route="true"] .bossPin b { display: none; }
+.way,
+.own { fill: none; stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.way { stroke: var(--raid-accent, var(--atlas-accent)); stroke-dasharray: 2 7; }
+.own { stroke: var(--atlas-text-strong); }
 
-.bossPin, .railChoice { text-decoration: none; }
-.bossPin:focus-visible, .railChoice:focus-visible { outline: 3px solid var(--atlas-accent); outline-offset: 3px; }
-.railChoice > span { flex: 1; }
+.boss,
+.pull,
+.point { position: absolute; z-index: 1; display: grid; place-items: center; translate: -50% -50%; font-size: var(--atlas-text-small); font-weight: 700; line-height: 1; text-decoration: none; }
+.boss { width: 36px; height: 36px; border: 2px solid var(--atlas-line-strong); border-radius: 50%; color: var(--atlas-text-strong); background: var(--atlas-surface); }
+.boss img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.boss img + b { position: absolute; right: -8px; bottom: -6px; min-width: 18px; padding: 2px 4px; border-radius: 9px; background: var(--atlas-surface); font-size: var(--atlas-text-meta); text-align: center; }
+.boss[aria-current] { z-index: 2; border-color: var(--raid-accent, var(--atlas-accent)); outline: 3px solid var(--atlas-surface); }
+.pull { width: 26px; height: 26px; border-radius: 6px; color: var(--atlas-surface); background: var(--raid-accent, var(--atlas-accent)); }
+.pull[aria-current] { z-index: 2; outline: 3px solid var(--atlas-text-strong); }
+/* The mark stays small on the map, the finger gets 44 px. */
+.boss::after,
+.pull::after { position: absolute; width: 44px; height: 44px; content: ""; }
+.point { width: 20px; height: 20px; border-radius: 50%; color: var(--atlas-surface); background: var(--atlas-text-strong); font-size: var(--atlas-text-meta); pointer-events: none; }
 
-/* Compact glass choices fit within the arena's existing painted frame. */
-.arenaFields { align-items: stretch; gap: var(--atlas-space-2); margin-bottom: var(--atlas-space-2); }
-.arenaFields .field { flex-basis: 100%; }
-.arenaFields .assetSelect.assetSelect { min-height: 48px; padding: var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-glass-sheen), var(--atlas-glass-fill); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); text-shadow: none; }
-.arenaFields .assetSelect.assetSelect::before { display: none; }
-.arenaFields .assetSelect:hover { border-color: var(--raid-pull-light); }
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) { .arenaFields .assetSelect.assetSelect { background: var(--atlas-surface); } }
-:global([data-transparency="reduced"]) .arenaFields .assetSelect.assetSelect { background: var(--atlas-surface); }
+.draw { position: absolute; inset: 0; z-index: 3; padding: 0; border: 0; background: transparent; cursor: crosshair; }
+.cursor { position: absolute; z-index: 3; width: 14px; height: 14px; border: 2px solid var(--atlas-text-strong); border-radius: 50%; translate: -50% -50%; pointer-events: none; }
+.help { position: absolute; right: 0; bottom: 0; left: 0; z-index: 3; padding: var(--atlas-space-2) var(--atlas-space-3); color: var(--atlas-text); background: color-mix(in srgb, var(--atlas-surface) 88%, transparent); font-size: var(--atlas-text-small); pointer-events: none; }
 
-@media (forced-colors: active) { .arenaFields .assetSelect.assetSelect { background: ButtonFace; color: ButtonText; border-color: ButtonText; } }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: var(--atlas-space-1); }
+.tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--atlas-radius-control); color: var(--atlas-text-muted); background: transparent; font: inherit; font-size: var(--atlas-text-small); cursor: pointer; }
+.tools button:hover:not(:disabled) { color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
+.tools button[aria-pressed="true"] { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); }
+.tools button:disabled { opacity: .4; cursor: default; }
+.tools svg { width: 18px; height: 18px; }
+.status { margin-left: auto; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+
+@media (max-width: 720px) {
+  .tools button { min-width: 44px; min-height: 44px; }
+}
