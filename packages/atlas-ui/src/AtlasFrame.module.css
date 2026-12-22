@@ -12,6 +12,8 @@
   font-family: var(--atlas-font-ui);
   isolation: isolate;
 }
+/* A block of the page opened to the full screen (position: fixed) covers the sticky site header too. */
+.frame:has([data-expanded="true"]) { z-index: 85; }
 
 .scene {
   position: absolute;
