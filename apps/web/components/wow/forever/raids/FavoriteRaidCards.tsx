@@ -1,7 +1,6 @@
 "use client";
 import { Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
 import type { Lang } from "@/lib/i18n-paths";
 import { dungeonText } from "../../shared/dungeons/dungeonCopy";
 import { useDungeonStars } from "../../shared/dungeons/useDungeonSave";
@@ -26,10 +25,10 @@ export function FavoriteRaidCards({ lang }: { lang: Lang }) {
       <AtlasButton size="sm" aria-pressed={!only} onClick={() => updateGuide({ favorites: "" })}>{c.all}</AtlasButton>
       <AtlasButton size="sm" aria-pressed={only} onClick={() => updateGuide({ favorites: "1" })}>{c.favorites} · {stars.length}</AtlasButton>
     </div>}
-    <AtlasFillGrid as="ul" min={480} max={2} label={instanceCopy[lang].raids}>
-      {raids.filter(raid => !only || stars.includes(raid.id)).map((raid, index) => <RaidListCard key={raid.id} raid={raid} lang={lang} priority={!index}
+    <ul className={s.raids} aria-label={instanceCopy[lang].raids}>
+      {raids.filter(raid => !only || stars.includes(raid.id)).map((raid, index) => <li key={raid.id}><RaidListCard raid={raid} lang={lang} priority={!index}
         corner={<button type="button" className={css.star} aria-pressed={stars.includes(raid.id)} onClick={() => toggle(raid.id)}
-          aria-label={dungeonText(lang === "ru").favorite + instanceName(raid.name, lang)}><Star size={18} fill={stars.includes(raid.id) ? "currentColor" : "none"} /></button>} />)}
-    </AtlasFillGrid>
+          aria-label={dungeonText(lang === "ru").favorite + instanceName(raid.name, lang)}><Star size={18} fill={stars.includes(raid.id) ? "currentColor" : "none"} /></button>} /></li>)}
+    </ul>
   </>;
 }

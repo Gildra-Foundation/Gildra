@@ -2,6 +2,12 @@
 /* The hubs of these cards keep their sections close. */
 .hub { --atlas-section-gap: var(--atlas-space-6); }
 /* Two small cards in one cell beside a tall one. */
+/* A raid of many bosses takes the wider share of the row. */
+.lead { display: grid; gap: var(--atlas-space-3); margin-bottom: var(--atlas-space-3); }
+.lead:last-child { margin-bottom: 0; }
+@media (min-width: 1100px) { .lead[data-pair] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.trio { display: grid; gap: var(--atlas-space-3); }
+@media (min-width: 641px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .stack { display: grid; grid-auto-rows: 1fr; gap: var(--atlas-space-3); min-width: 0; }
 .card {
   --instance-light: color-mix(in srgb, var(--instance-accent, var(--atlas-accent)) 60%, var(--atlas-text-strong));
@@ -45,10 +51,12 @@
 .card[data-framed]:not([data-layout="row"]) :is(.head, .text, .more) { margin-inline: 3%; }
 .card[data-framed]:not([data-layout="row"]) .head { padding-top: var(--atlas-space-1); }
 .card[data-framed][data-layout="row"] { grid-template-columns: minmax(0, min(50%, 340px)) minmax(0, 1fr); padding-block: var(--atlas-space-2); }
-.card[data-framed][data-layout="row"]::before { inset: 0 0 0 4%; }
+.card[data-framed][data-layout="row"]::before { inset: 0 0 0 24px; }
+/* The name keeps clear of the control. */
+@media (min-width: 641px) { .card[data-framed][data-layout="row"]:has(.corner) .head { padding-inline-end: 80px; } }
 /* Inside the frame's opening, clear of its painted corner. */
 .card[data-framed] .corner { inset: 26px 22px auto auto; }
-.card[data-framed][data-layout="row"] .framed { align-self: start; }
+.card[data-framed][data-layout="row"] .framed { align-self: center; }
 
 @media (hover: hover) and (pointer: fine) {
   .card[data-framed]:hover::before { border-color: color-mix(in srgb, var(--instance-light) 55%, transparent); }
@@ -57,11 +65,19 @@
 
 .links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
 .links[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.links[data-columns="3"] { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .links li { min-width: 0; }
 .links a { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 36px; margin-inline: calc(-1 * var(--atlas-space-2)); padding: var(--atlas-space-1) var(--atlas-space-2); color: var(--atlas-text); border-radius: var(--atlas-radius-control); font-size: var(--atlas-text-body); line-height: 1.2; text-decoration: none; }
 .links a:hover { color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
 .links a:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
-.links img { flex: none; border-radius: 6px; object-fit: cover; }
+.links img { flex: none; border-radius: 6px; background: color-mix(in srgb, var(--instance-light) 16%, transparent); object-fit: cover; }
+/* The boss's painting beside the name. */
+.boss { position: relative; flex: none; overflow: hidden; width: 88px; aspect-ratio: 16 / 10; border-radius: 6px; background: var(--atlas-surface-sunken); }
+.boss img { border-radius: 0; }
+/* Side by side the painting stands over the name. */
+.links[data-art][data-columns="2"] a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: var(--atlas-space-1) var(--atlas-space-2); height: 100%; }
+.links[data-art][data-columns="2"] .boss { grid-column: 1 / -1; order: -1; width: auto; height: 76px; aspect-ratio: auto; }
+.links[data-art][data-columns="1"] .boss { width: clamp(72px, 9vw, 128px); }
 .order { flex: none; min-width: 1.2em; color: var(--instance-light); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: end; }
 .label { min-width: 0; overflow-wrap: anywhere; }
 .aside { margin-inline-start: auto; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -85,6 +101,13 @@
   .card[data-framed] .corner { inset: var(--atlas-space-1) var(--atlas-space-1) auto auto; }
   .card[data-framed]:has(.corner) .head { padding-inline-end: 52px; }
   .card[data-framed] :is(.text, .more) { padding-inline-start: calc(20px + var(--atlas-space-3)); }
+}
+@media (max-width: 640px) {
+  .links[data-columns="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Two narrow columns: the names matter more than thumbnails. */
+  .links:is([data-columns="2"], [data-columns="3"]) a > img { display: none; }
+  .links[data-art][data-columns="3"] a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: var(--atlas-space-1) var(--atlas-space-2); height: 100%; }
+  .links[data-art][data-columns="3"] .boss { grid-column: 1 / -1; order: -1; width: auto; height: 76px; aspect-ratio: auto; }
 }
 @media (max-width: 400px) { .links[data-columns="2"] { gap: 0 var(--atlas-space-4); } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }

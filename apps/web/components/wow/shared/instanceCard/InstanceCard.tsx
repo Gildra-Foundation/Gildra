@@ -53,18 +53,19 @@ export function InstanceCard({ href, title, titleLang, image, imagePosition, ima
   );
 }
 
-export type InstanceLink = { href: string; label: string; lang?: string; image?: string; aside?: ReactNode; data?: Record<`data-${string}`, string> };
+export type InstanceLink = { href: string; label: string; lang?: string; image?: string; /** A wide painting of the boss in place of the small picture. */ art?: string; aside?: ReactNode; data?: Record<`data-${string}`, string> };
 
 /** The bosses (or dungeons) of a card as a compact list of links; `ordered` numbers them in the order they are met. */
-export function InstanceLinks({ items, label, ordered = false, columns = 1 }: { items: readonly InstanceLink[]; label: string; ordered?: boolean; columns?: 1 | 2 }) {
+export function InstanceLinks({ items, label, ordered = false, columns = 1 }: { items: readonly InstanceLink[]; label: string; ordered?: boolean; columns?: 1 | 2 | 3 }) {
   const List = ordered ? "ol" : "ul";
   return (
-    <List className={styles.links} aria-label={label} data-columns={items.length > 1 ? columns : 1}>
+    <List className={styles.links} aria-label={label} data-columns={items.length > 1 ? columns : 1} data-art={items.some((item) => item.art) ? "" : undefined}>
       {items.map((item, index) => (
         <li key={item.href}>
           <Link href={item.href} prefetch={false} {...item.data}>
             {ordered ? <span className={styles.order} aria-hidden="true">{index + 1}</span> : null}
-            {item.image ? <Image src={item.image} alt="" width={28} height={28} /> : null}
+            {item.art ? <span className={styles.boss}><Image src={item.art} alt="" fill sizes="180px" /></span> : null}
+            {item.image ? <Image src={item.image} alt="" width={36} height={36} /> : null}
             <span className={styles.label} lang={item.lang}>{item.label}</span>
             {item.aside ? <span className={styles.aside}>{item.aside}</span> : null}
           </Link>

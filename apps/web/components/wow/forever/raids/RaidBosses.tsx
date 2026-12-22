@@ -9,7 +9,7 @@ import { fightLayouts } from "../formationCopy";
 import { raidEncounters } from "../instanceData";
 import type { LootItem } from "../InstanceLootTable";
 import { countsOnly, lootFrequency } from "../lootFrequency";
-import { modelAppearance, modelThumbnail } from "../modelAppearance";
+import { modelAppearance } from "../modelAppearance";
 import { Supplies } from "../Supplies";
 import { supplyCopy } from "../supplyCopy";
 import { accessCopy } from "./accessCopy";
@@ -19,6 +19,7 @@ import { previewCopy, rolePreview } from "./previewCopy";
 import { RaidChanges } from "./RaidChanges";
 import type { RaidId } from "./raidInfo";
 import { raidModels } from "./raidModels";
+import { raidPortrait } from "./raidPortrait";
 import { RaidTimeline } from "./RaidTimeline";
 import { RaidKill, RaidWeek } from "./RaidWeek";
 import { routeCopy } from "./routeCopy";
@@ -52,7 +53,7 @@ export function RaidBosses({ slug, lang, items }: { slug: RaidId; lang: Lang; it
     const { ru, notes } = tactics[boss];
     const name = lang === "ru" ? ru : boss;
     const skills = bossSkills(boss, slug, lang);
-    const portrait = notes ? `/images/wow/forever/raids/${boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-")}.webp` : modelThumbnail(raidModels[boss][0]);
+    const portrait = raidPortrait(boss);
     return <EncounterRow key={boss} id={`boss-${index + 1}`} order={i + 1} lang={lang} name={name} alias={lang === "ru" ? boss : undefined} portrait={portrait}
       facts={<>
         {!notes && <small>{accessCopy[lang].gated} · {previewCopy[lang].status}</small>}

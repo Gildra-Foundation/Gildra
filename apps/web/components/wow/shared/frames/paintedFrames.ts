@@ -14,9 +14,15 @@ export type PaintedFrameKit =
 
 type Picture = { src: string; window: readonly number[]; clip: string };
 
+/**
+ * March on Quel'Danas wears the blood elf kit of Murder Row: slim gold blades and a ruby on dark crimson.
+ * Its own phoenix frame was as bright as the night painting inside it and hid a third of it.
+ */
+const worn: Record<string, string> = { "march-on-queldanas": "murder-row" };
+
 /** Frame of a Midnight raid or Mythic+ dungeon by its slug. */
 export function instanceFrame(slug: string): PaintedFrameKit | undefined {
-  const frame = (painted as Record<string, Picture>)[slug];
+  const frame = (painted as Record<string, Picture>)[worn[slug] ?? slug];
   if (!frame) return;
   return { kind: "picture", src: frame.src, style: { "--frame-window": frame.window.map((side) => `${side}%`).join(" "), "--frame-clip": `polygon(${frame.clip})` } as CSSProperties };
 }
@@ -48,7 +54,7 @@ type Plate = { src: string; slice: number[]; rail: number[]; carved?: boolean };
  * Carved rails repeat their pattern; plain ones stretch without a seam.
  */
 export function plateStyle(kit: string, scale = .14): CSSProperties | undefined {
-  const plate = (plates as Record<string, Plate>)[kit];
+  const plate = (plates as Record<string, Plate>)[worn[kit] ?? kit];
   if (!plate) return;
   const sides = ["top", "right", "bottom", "left"] as const;
   return {

@@ -14,3 +14,11 @@
 .role { display: inline-flex; align-items: center; gap: 6px; }
 .access { display: block; max-width: 48ch; }
 @media (max-width: 900px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+
+/* The largest raid takes the whole row; the two smaller share the next one. */
+.raids { display: grid; gap: var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
+.raids > li { display: grid; min-width: 0; }
+@media (min-width: 1100px) {
+  .raids { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .raids > li:is(:first-child, :nth-child(2):last-child) { grid-column: 1 / -1; }
+}

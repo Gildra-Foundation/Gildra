@@ -10,6 +10,7 @@ import { bossCount, instanceCopy, playerCount } from "../instanceCopy";
 import { foreverRaids, raidEncounters } from "../instanceData";
 import { bossOrder } from "./interiors";
 import { raidPath, type RaidId } from "./raidInfo";
+import { raidPortrait } from "./raidPortrait";
 import { tactics } from "./tactics";
 
 type Raid = typeof foreverRaids[number];
@@ -31,10 +32,10 @@ export function RaidCards({ lang, except }: { lang: Lang; except?: RaidId }) {
 export function RaidListCard({ raid, lang, corner, priority }: { raid: Raid; lang: Lang; corner?: ReactNode; priority?: boolean }) {
   const href = p(lang, raidPath(raid.id));
   return <InstanceCard {...instanceLook(raid.id)} layout="row" href={href} title={instanceName(raid.name, lang)} priority={priority} corner={corner}
-    sizes="(max-width: 640px) 112px, (max-width: 1100px) 38vw, 280px" meta={raidMeta(raid, lang)} text={raid.bosses < 3 ? raid.text[lang] : undefined}>
-    <InstanceLinks ordered columns={2} label={instanceCopy[lang].bosses} items={bossOrder(raid.id).map(index => {
+    sizes="(max-width: 640px) 112px, (max-width: 1100px) 38vw, 340px" meta={raidMeta(raid, lang)} text={raid.bosses < 3 ? raid.text[lang] : undefined}>
+    <InstanceLinks ordered columns={raid.bosses > 8 ? 3 : 2} label={instanceCopy[lang].bosses} items={bossOrder(raid.id).map(index => {
       const boss = raidEncounters[raid.id][index];
-      return { href: `${href}?boss=${index + 1}#bosses`, label: lang === "ru" ? tactics[boss].ru : boss };
+      return { href: `${href}?boss=${index + 1}#bosses`, label: lang === "ru" ? tactics[boss].ru : boss, image: raidPortrait(boss) };
     })} />
   </InstanceCard>;
 }

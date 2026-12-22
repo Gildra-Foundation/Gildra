@@ -2,7 +2,6 @@
  "venomous-abyss": {"src": "/assets/wow/raids/hub/controls/panels/venomous-abyss.webp", "slice": [168, 144, 144, 144], "rail": [88, 73, 77, 73], "carved": true},
  "the-voidspire": {"src": "/assets/wow/raids/hub/controls/panels/the-voidspire.webp", "slice": [136, 112, 136, 112], "rail": [57, 52, 53, 51], "carved": true},
  "the-dreamrift": {"src": "/assets/wow/raids/hub/controls/panels/the-dreamrift.webp", "slice": [160, 128, 160, 128], "rail": [64, 66, 64, 67], "carved": true},
- "march-on-queldanas": {"src": "/assets/wow/raids/hub/controls/panels/march-on-queldanas.webp", "slice": [160, 144, 160, 144], "rail": [79, 65, 73, 66], "carved": true},
  "sporefall": {"src": "/assets/wow/raids/hub/controls/panels/sporefall.webp", "slice": [136, 128, 136, 128], "rail": [72, 62, 61, 64], "carved": true},
  "the-unbinding-of-kithix": {"src": "/assets/wow/raids/hub/controls/panels/kithix-organic.webp", "slice": [256, 256, 256, 240], "rail": [99, 97, 84, 70], "carved": true},
  "ruby-life-pools": {"src": "/assets/wow/mythic/hub/controls/panels/ruby-life-pools.webp", "slice": [160, 152, 160, 152], "rail": [65, 53, 60, 53]},

@@ -7,6 +7,9 @@
 .difficulties span { color: var(--atlas-text); font-size: var(--atlas-text-small); }
 .difficulties small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 
+/* The journal shot has round marks in its corner: they stay outside the crop. */
+.world img { transform-origin: 60% 45%; }
+
 /* ---------- Boss page ---------- */
 .portrait { position: relative; width: 320px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); }
 .portrait img { object-fit: cover; object-position: center 24%; }

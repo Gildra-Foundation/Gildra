@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasSection, AtlasTable } from "@/components/atlas";
 import { InstanceCard } from "@/components/wow/shared/instanceCard/InstanceCard";
+import { instanceFrame } from "@/components/wow/shared/frames/paintedFrames";
 import hub from "@/components/wow/shared/instanceCard/instanceCard.module.css";
 import { midnightLairEncounters } from "@/lib/data/wow";
 import { getBoss, type Boss } from "@/lib/lairs";
@@ -24,7 +25,7 @@ export function LairsHub({ locale = "ru" }: { locale?: LairsLocale }) {
 
       {lair ? (
         <AtlasSection id="lair" title={copy.lairSection}>
-          <InstanceCard layout="row" href={`${base}/${lair.slug}`} title={lair.name} image={lair.portrait} imagePosition="center 30%" alt={lair.name} priority
+          <InstanceCard layout="row" href={`${base}/${lair.slug}`} title={lair.name} image={lair.portrait} imagePosition="center 30%" alt={lair.name} priority frame={instanceFrame("altar-of-fangs")}
             sizes="(max-width: 640px) 200px, 480px" meta={zone(lair)} text={lair.summary}>
             <ul className={styles.difficulties} aria-label={copy.difficultyTitle}>
               {lair.difficulties.map((difficulty) => (
@@ -38,7 +39,7 @@ export function LairsHub({ locale = "ru" }: { locale?: LairsLocale }) {
       <AtlasSection id="world-bosses" title={copy.worldSection} description={world?.difficulties[0]?.note}>
         <AtlasFillGrid min={240} max={4}>
           {worldBosses.map((boss) => (
-            <InstanceCard key={boss.slug} href={`${base}/${boss.slug}`} title={boss.name} image={boss.portrait} imagePosition="center 24%" alt={boss.name} meta={zone(boss)} text={boss.summary} />
+            <InstanceCard key={boss.slug} className={styles.world} imageZoom={1.36} href={`${base}/${boss.slug}`} title={boss.name} image={boss.portrait} imagePosition="center 24%" alt={boss.name} meta={zone(boss)} text={boss.summary} />
           ))}
         </AtlasFillGrid>
       </AtlasSection>
