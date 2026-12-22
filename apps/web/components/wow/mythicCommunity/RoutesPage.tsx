@@ -50,7 +50,7 @@ function SpecPicker({ query, copy, base, specs }: Ctx) {
   const chosen = [...(query.specs ?? [])].flatMap((id) => specs.get(id) ?? []).sort((a, b) => runsRoles.indexOf(a.role) - runsRoles.indexOf(b.role));
   const open = runsRoles.filter((role) => chosen.filter((spec) => spec.role === role).length < roleSize[role]);
   return (
-    <section className={`${shared.panel} ${styles.picker}`} aria-labelledby="routes-specs">
+    <section className={shared.panel} aria-labelledby="routes-specs">
       <h2 id="routes-specs" className={shared.panelTitle}>{copy.routes.specsLabel}</h2>
       {chosen.length ? (
         <ul className={styles.chosen}>

@@ -4,8 +4,8 @@ import { MaterialPlaque } from "@/components/classic/material/MaterialPlaque";
 import styles from "./forever.module.css";
 
 /** The painted Forever plaque around live HTML; panels are never nested. */
-export function ForeverPanel({ className, ...plaque }: Omit<ComponentProps<typeof MaterialPlaque>, "kit">) {
-  return <MaterialPlaque className={className ? `${styles.surface} ${className}` : styles.surface} kit={FOREVER_KIT} {...plaque} />;
+export function ForeverPanel(plaque: Omit<ComponentProps<typeof MaterialPlaque>, "kit">) {
+  return <MaterialPlaque kit={FOREVER_KIT} {...plaque} />;
 }
 
 /** The blocks of one section one under another with the section's step. */

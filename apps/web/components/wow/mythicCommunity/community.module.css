@@ -60,6 +60,3 @@
   .pairs { grid-template-columns: minmax(0, 1fr); }
   .pairs > li:nth-last-child(2) { border-bottom: 1px solid var(--atlas-line-soft); }
 }
-
-/* The class and the share stay on one line under the name of the specialization. */
-.standout { min-width: 210px; }

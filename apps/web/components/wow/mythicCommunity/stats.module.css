@@ -59,3 +59,6 @@
   .stack > span { border-inline-end: 1px solid CanvasText; background: Canvas; }
   .chartLine { stroke: CanvasText; }
 }
+
+/* The class and the share stay on one line under the name of the specialization. */
+.standout { min-width: 210px; }
