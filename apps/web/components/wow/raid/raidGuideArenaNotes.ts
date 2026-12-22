@@ -2,18 +2,7 @@ import type { GuideText } from "@/lib/data/wow/raid/voidspireVideoGuide";
 
 const t = (ru: string, en: string): GuideText => ({ ru, en });
 
-/** Who stands where, as relations rather than measured coordinates. */
-export const raidArenaRelations: Record<string, GuideText> = {
-  "nekzali-the-soulcoiler": t("Скелеты → Перехват → Колодец", "Skeletons → Intercept → Well"),
-  "entombed-sentinels": t("Зелёная группа ↔ Красная группа", "Green group ↔ Red group"),
-  "the-lost-explorers": t("Группа 1 · Группа 2 · Группа 3 — каждая в своём круге", "Group 1 · Group 2 · Group 3, each in its own circle"),
-  "vashnik-the-malignant": t("Источники → Слизни → Воронка", "Fountains → Slimes → Cavity"),
-  sszorak: t("Ветер → Рейд → Киста", "Wind → Raid → Cyst"),
-  "the-twin-fangs": t("Танк 1 ↔ Танк 2", "Tank 1 ↔ Tank 2"),
-  "the-coiled-altar": t("Безопасный тыл — Босс — Конус танка", "Safe rear — Boss — Tank cone"),
-  ulatek: t("Ближний бой ↔ Дальний бой", "Melee ↔ Ranged"),
-};
-
+/** Who stands where, in words rather than measured coordinates. */
 export const raidArenaNotes: Record<string, { text: GuideText; heroicOnly?: boolean }[]> = {
   "imperator-averzian": [{ text: t("Весь рейд внутри круга танка, центр — на выбранном враге.", "Whole raid inside the tank’s circle, centred on the chosen enemy.") }],
   vorasius: [

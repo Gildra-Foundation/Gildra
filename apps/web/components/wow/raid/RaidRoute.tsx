@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { AtlasSection } from "@/components/atlas";
-import { RaidPullItem } from "./RaidGuideShell";
+import { RaidBossList, RaidPullItem } from "./RaidGuideShell";
 import { RaidRouteMap } from "./RaidRouteMap";
 import { HeroicNote, recordLink } from "./RaidEncounter";
 import { raidGuideCopy } from "./raidGuideCopy";
@@ -10,35 +10,51 @@ import type { RaidGuideBoss, RaidGuideRoute, RaidLocale } from "./raidGuideTypes
 import type { RaidPull, RaidPullAbility } from "./raidPullTypes";
 import styles from "./raidGuide.module.css";
 
-/** The way through the raid: its map beside the order of the bosses, then the packs between them. */
+const numberedBosses = (bosses: RaidGuideBoss[], locale: RaidLocale) => bosses.map((boss, index) => ({ id: boss.id, name: boss.name[locale], number: index + 1 }));
+
+/** Bosses whose list has room for their goals beside the map. */
+const FEW = 6;
+
+/** The raid at a glance: its map beside its bosses in order. A press on a boss opens the boss. */
 export function RaidRoute({ raid, route, bosses, locale }: { raid: string; route: RaidGuideRoute; bosses: RaidGuideBoss[]; locale: RaidLocale }) {
   const t = raidGuideCopy[locale];
-  const numbered = bosses.map((boss, index) => ({ id: boss.id, name: boss.name[locale], number: index + 1 }));
+  const floorOf = (id: string) => route.floors.findIndex((floor) => floor.pins.some((pin) => pin.bossSlug === id));
   return <AtlasSection id="pulls" title={t.raidMap}>
     <div className={styles.route}>
       <RaidRouteMap raid={raid} floors={route.floors} />
-      <div className={styles.side}>
-        <section data-raid-block="order">
-          <h3>{t.order}</h3>
-          {route.note ? <p>{route.note[locale]}</p> : null}
-          <dl className={styles.floorList}>{route.floors.map((floor) => <div key={floor.id}>
-            <dt>{floor.name[locale]}</dt>
-            {numbered.filter((boss) => floor.pins.some((pin) => pin.bossSlug === boss.id)).map((boss) => <dd key={boss.id}><a href={`#boss=${boss.id}`}><b>{boss.number}</b>{boss.name}</a></dd>)}
-          </div>)}</dl>
-        </section>
-        {route.lieutenants.length ? <section data-raid-block="lieutenants">
+      <div data-raid-block="order">
+        <RaidBossList label={t.bosses} items={bosses.map((boss, index) => {
+          const floor = floorOf(boss.id);
+          return { id: boss.id, content: <>
+            <b>{index + 1}</b>
+            {boss.image ? <Image src={boss.image} alt="" width={44} height={44} /> : null}
+            <span><strong>{boss.name[locale]}</strong>
+              {floor >= 0 && route.floors.length > 1 ? <small>{`${t.floor} ${floor + 1} · ${route.floors[floor].name[locale]}`}</small> : null}
+              {bosses.length <= FEW ? <small>{boss.goal[locale]}</small> : null}</span>
+          </> };
+        })} />
+        {route.note ? <p className={styles.orderNote}>{route.note[locale]}</p> : null}
+        {route.lieutenants.length && !route.pulls.length ? <section className={styles.lieutenants} data-raid-block="lieutenants">
           <h3>{t.lieutenants}</h3>
-          <ul className={styles.lieutenants}>{route.lieutenants.map((enemy) => <li key={enemy.npcId}><a {...recordLink(npcHref(enemy.npcId, locale))}>{enemy.name[locale]}</a><p>{enemy.note[locale]}</p></li>)}</ul>
+          <ul>{route.lieutenants.map((enemy) => <li key={enemy.npcId}><a {...recordLink(npcHref(enemy.npcId, locale))}>{enemy.name[locale]}</a><p>{enemy.note[locale]}</p></li>)}</ul>
         </section> : null}
       </div>
     </div>
-    {route.pulls.length ? <section className={styles.pulls} data-raid-block="pulls">
-      <h3>{t.pulls}</h3>
-      {route.pulls.map((pull, index) => <RaidPullItem key={pull.id} id={pull.id} open={index === 0}
+  </AtlasSection>;
+}
+
+/** The enemies between the bosses, in order. */
+export function RaidTrash({ route, bosses, locale }: { route: RaidGuideRoute; bosses: RaidGuideBoss[]; locale: RaidLocale }) {
+  const t = raidGuideCopy[locale];
+  const numbered = numberedBosses(bosses, locale);
+  if (!route.pulls.length) return null;
+  return <AtlasSection id="trash" title={t.pulls}>
+    <div className={styles.pulls} data-raid-block="pulls">
+      {route.pulls.map((pull, index) => <RaidPullItem key={pull.id} id={pull.id}
         summary={<><b>{index + 1}</b><span>{pull.title[locale]}</span>{pull.area ? <small>{pull.area[locale]}</small> : null}</>}>
         <Pull pull={pull} boss={numbered.find((boss) => boss.id === pull.bossSlug)} locale={locale} />
       </RaidPullItem>)}
-    </section> : null}
+    </div>
   </AtlasSection>;
 }
 
@@ -71,7 +87,7 @@ function PullAbility({ ability, locale }: { ability: RaidPullAbility; locale: Ra
     <div>
       <p><strong>{ability.spellId ? <a {...recordLink(spellHref(ability.spellId, locale))}>{ability.name[locale]}</a> : ability.name[locale]}</strong>{Icon && ability.action ? <span className={styles.tag}><Icon size={16} />{t.pullActions[ability.action]}</span> : null}</p>
       {ability.response ? <p>{ability.response[locale]}</p> : null}
-      {ability.effect ? <p className={styles.signal}>{ability.effect[locale]}</p> : null}
+      {ability.effect ? <p className={styles.quiet}>{ability.effect[locale]}</p> : null}
       <HeroicNote text={ability.heroic} locale={locale} />
     </div>
   </div>;

@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { raidGuideCopy } from "./raidGuideCopy";
 import { useRaidGuide } from "./RaidGuideShell";
-import { RaidMap } from "./RaidMap";
+import { RaidPicture } from "./RaidPicture";
 import type { RaidGuideFloor } from "./raidGuideTypes";
 import styles from "./raidGuide.module.css";
 
-/** The raid's floors. It opens on the floor of the chosen boss or pull; another floor is one choice away. */
+/** The raid's floors. It opens on the floor of the chosen boss or pull; another floor is one press away. */
 export function RaidRouteMap({ raid, floors }: { raid: string; floors: RaidGuideFloor[] }) {
   const { locale, selection } = useRaidGuide();
   const t = raidGuideCopy[locale];
@@ -18,9 +18,16 @@ export function RaidRouteMap({ raid, floors }: { raid: string; floors: RaidGuide
   // A floor picked by hand holds until another boss or pull is chosen.
   const floor = (picked?.place === place && floors.find((item) => item.id === picked.floor)) || home;
   return <div className={styles.routeMap}>
-    {floors.length > 1 ? <AtlasSelect className={styles.floors} aria-label={t.floor} value={floor.id} onChange={(event) => setPicked({ floor: event.target.value, place })}>
-      {floors.map((item, index) => <option key={item.id} value={item.id}>{`${index + 1}. ${item.name[locale]}`}</option>)}
-    </AtlasSelect> : null}
-    <RaidMap key={floor.id} image={floor} alt={t.mapAlt(floor.name[locale])} pins={floor.pins} route={floor} tools sketchKey={`gildra:raid-sketch:v1:${raid}:map:${floor.id}`} sizes="(max-width: 1099px) 100vw, 780px" />
+    <RaidPicture key={floor.id} framed sizes="(max-width: 1099px) 100vw, 780px" view={{
+      image: floor, alt: t.mapAlt(floor.name[locale]), pins: floor.pins, route: floor, sketchKey: `gildra:raid-sketch:v1:${raid}:map:${floor.id}`,
+    }}>
+      {floors.length > 1 ? <div className={styles.floors}>
+        <span>{t.floor}</span>
+        <AtlasSegmented size="sm" aria-label={t.floor} value={floor.id} onValueChange={(next) => setPicked({ floor: next, place })}
+          options={floors.map((item, index) => ({ value: item.id, label: String(index + 1), ariaLabel: `${t.floor} ${index + 1}: ${item.name[locale]}` }))} />
+        <b>{floor.name[locale]}</b>
+      </div> : null}
+      {floor.markers.length ? <a className={styles.mapKey} href="#trash"><i>1</i>{t.pulls}</a> : null}
+    </RaidPicture>
   </div>;
 }

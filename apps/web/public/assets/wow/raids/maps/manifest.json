@@ -1202,6 +1202,95 @@
           "url": "https://raidplan.io/about"
         }
       ]
+    },
+    "the-unbinding-of-kithix": {
+      "floors": [
+        {
+          "id": "17059-0",
+          "name": {
+            "ru": "Гробница Ула'тек",
+            "en": "The Tomb of Ula'tek"
+          },
+          "src": "/assets/wow/raids/maps/floors/the-unbinding-of-kithix/17059-0.webp",
+          "width": 1024,
+          "height": 683,
+          "sha256": "7135fa815f10ed236cca92341b277ccddee20c41c8e1d0a29337363b369ca457",
+          "nativeSha256": "feee6b336824bfbf12221001c51b127151cb202699d1ec6b625f17ae2fd3ff84",
+          "bytes": 110496,
+          "sourceURL": "https://wow.zamimg.com/images/wow/maps/enus/original/17059-0.jpg",
+          "sourcePageURL": "https://www.wowhead.com/zone=17059/the-unbinding-of-kithix",
+          "pins": []
+        },
+        {
+          "id": "17059-1",
+          "name": {
+            "ru": "Острог Кит'икса",
+            "en": "Kith'ix's Prison"
+          },
+          "src": "/assets/wow/raids/maps/floors/the-unbinding-of-kithix/17059-1.webp",
+          "width": 1024,
+          "height": 683,
+          "sha256": "648091c750368b8a8efbbf33182bd42e2ed6d459b3b12dd40435f2576571cc76",
+          "nativeSha256": "635f917dcc72f90f91476c7ca032f3741fb0d025b82d2a752ea73a70631a3fef",
+          "bytes": 103352,
+          "sourceURL": "https://wow.zamimg.com/images/wow/maps/enus/original/17059-1.jpg",
+          "sourcePageURL": "https://www.wowhead.com/zone=17059/the-unbinding-of-kithix",
+          "pins": [
+            {
+              "bossSlug": "kithix",
+              "x": 48.4,
+              "y": 26.6,
+              "sourceURL": "https://www.wowhead.com/zone=17059/the-unbinding-of-kithix",
+              "npcId": 267861,
+              "coordinateKind": "observedNpcSample",
+              "sourceName": "Kith'ix"
+            }
+          ]
+        }
+      ],
+      "arenas": {
+        "kithix": [
+          {
+            "id": "ort-v176",
+            "name": {
+              "ru": "Арена",
+              "en": "Arena"
+            },
+            "src": "/assets/wow/raids/maps/arenas/the-unbinding-of-kithix/01.kithix-ort-v176.webp",
+            "width": 1600,
+            "height": 895,
+            "sha256": "898bfd028c2994b5b3130c69f2d8e7a4cf9a62b5bbd24a30ee56011a7f1dd195",
+            "nativeSha256": "bec8ae386550ffc4d4f51e55109963f26ffa94c94ce43d33bda87662e5b2371b",
+            "bytes": 110026,
+            "sourceURL": "https://cdn.raidplan.io/raid/wow.kithix/map/01.kithix-ort-v176.jpg",
+            "raidPlanBossId": "01.kithix",
+            "dungeonEncounterId": 3513,
+            "primary": true,
+            "yards": 130,
+            "world": {
+              "mapId": 3095,
+              "x": 1830.626,
+              "y": 2.884,
+              "yaw": 0,
+              "height": 130
+            }
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": "RaidPlan.io encounter backgrounds",
+          "url": "https://raidplan.io/plan/create?raid=wow.midnight.kithix"
+        },
+        {
+          "title": "Wowhead game map and boss locations",
+          "url": "https://www.wowhead.com/zone=17059/the-unbinding-of-kithix"
+        },
+        {
+          "title": "RaidPlan.io attribution",
+          "url": "https://raidplan.io/about"
+        }
+      ]
     }
   },
   "provenance": {

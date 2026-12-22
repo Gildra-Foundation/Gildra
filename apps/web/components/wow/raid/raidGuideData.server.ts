@@ -13,7 +13,7 @@ import { voidspireVideoGuides } from "@/lib/data/wow/raid/voidspireVideoGuide";
 import mapManifest from "../../../public/assets/wow/raids/maps/manifest.json";
 import { kithixEnemies, kithixGuideText, kithixMechanics, kithixPhases } from "./kithixGuideData";
 import { kithixRaid } from "./kithixRaidData";
-import { raidArenaNotes, raidArenaRelations } from "./raidGuideArenaNotes";
+import { raidArenaNotes } from "./raidGuideArenaNotes";
 import { tagsFor } from "./raidGuideTags";
 import type { GuideRole, GuideText, RaidGuideArena, RaidGuideArenaView, RaidGuideBoss, RaidGuideData, RaidGuideRoute } from "./raidGuideTypes";
 import { raidHubEntries, type RaidHubSlug } from "./raidHubData";
@@ -32,9 +32,9 @@ function arenaViews(slug: RaidHubSlug, boss: string): RaidGuideArenaView[] {
   const atlas = atlases[slug];
   if (!atlas) return [];
   const arenas = (atlas.arenas[boss] ?? []).map((view): RaidGuideArenaView => ({ ...view, kind: "arena", pins: [] }));
-  // A raid of one encounter has no route section: its floor stands beside the arena.
-  const floor = Object.keys(atlas.arenas).length === 1 ? atlas.floors.find((item) => item.pins.some((pin) => pin.bossSlug === boss)) : undefined;
-  return floor ? [...arenas, { ...floor, kind: "map" }] : arenas;
+  // A raid of one encounter has no map section: its floors stand beside the arena.
+  const floors = Object.keys(atlas.arenas).length === 1 ? atlas.floors : [];
+  return [...arenas, ...floors.map((floor): RaidGuideArenaView => ({ ...floor, kind: "map" }))];
 }
 
 type JournalBoss = Omit<SporefallGuide, "mechanics" | "diagram"> & {
@@ -56,7 +56,6 @@ function journalBoss(slug: RaidHubSlug, id: string, guide: JournalBoss, extra: {
     arena: {
       title: guide.diagram.title ?? { ru: "Где стоять", en: "Where to stand" },
       views: arenaViews(slug, id),
-      relation: raidArenaRelations[id],
       steps: guide.diagram.steps.map((step, index) => ({ ...step, id: step.id ?? String(index) })),
       notes: raidArenaNotes[id] ?? [],
       caption: guide.diagram.caption,
@@ -108,7 +107,7 @@ function kithixBoss(): RaidGuideBoss {
   const stage = (id: string) => kithixPhases.find((item) => item.id === id)!.title;
   const priority = (id: string) => { const item = kithixMechanics.find((entry) => entry.id === id)!; return { title: item.name, body: item.response, mechanic: id }; };
   return {
-    id: "kithix", name: kithixRaid.bosses[0].names, goal: kithixGuideText.goal, before: kithixGuideText.preparation,
+    id: "kithix", name: kithixRaid.bosses[0].names, image: kithixRaid.bosses[0].portrait, goal: kithixGuideText.goal, before: kithixGuideText.preparation,
     priorities: [priority("extinguish"), priority("negation"), priority("eclipse")],
     mechanics: kithixMechanics.map((item) => ({ ...item, tags: tagsFor("kithix", item.id), stages: item.phases.map(stage), counters: [], counterRoles: [] })),
     flow: kithixPhases.map((item) => ({ id: `phase-${item.id}`, title: item.title, when: item.trigger, body: item.call, heroic: item.heroic, next: item.next })),
@@ -117,7 +116,7 @@ function kithixBoss(): RaidGuideBoss {
       actions: kithixPhases.map((item) => ({ ru: `${item.title.ru}: ${item.roles[role].ru}`, en: `${item.title.en}: ${item.roles[role].en}` })),
     })),
     arena: {
-      title: { ru: "Расстановка", en: "Positioning" }, views: [],
+      title: { ru: "Расстановка", en: "Positioning" }, views: arenaViews("the-unbinding-of-kithix", "kithix"),
       steps: kithixPhases.map((item) => ({ id: item.id, title: item.title, body: kithixGuideText.positions[item.id] })),
       notes: [{ text: kithixGuideText.fragmentPath, heroicOnly: true }],
     },
@@ -140,7 +139,7 @@ function bossesOf(slug: RaidHubSlug): RaidGuideBoss[] {
     }
     case "march-on-queldanas": return queldanasGuide.bosses.map((boss) => journalBoss(slug, boss.id, boss, { image: boss.image }));
     case "sporefall": return [journalBoss(slug, "rotmire", sporefallGuide, { image: "/assets/wow/raids/sporefall/rotmire-journal.png" })];
-    case "venomous-abyss": return venomousGuide.bosses.map((boss) => journalBoss(slug, boss.id, boss, { image: boss.image }));
+    case "venomous-abyss": return venomousGuide.bosses.map((boss) => journalBoss(slug, boss.id, boss, { image: raidHubEntries.find((entry) => entry.slug === slug)!.bosses.find((item) => item.slug === boss.id)?.portrait }));
     case "the-unbinding-of-kithix": return [kithixBoss()];
   }
 }

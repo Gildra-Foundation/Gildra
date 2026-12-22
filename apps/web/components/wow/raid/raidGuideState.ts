@@ -17,6 +17,8 @@ export type GuideOptions = {
   specs: readonly { id: number; role: GuideRole }[];
 };
 
+/** Tab of the abilities: links to a mechanic open it. */
+export const ABILITIES = "abilities";
 const KEYS = ["boss", "difficulty", "spec", "role", "mechanic", "raid-pull", "phase"];
 const ROLES: Record<string, GuideRole> = { tank: "tank", healer: "healer", melee: "melee", ranged: "ranged", dps: "melee" };
 const paramsOf = (hash: string) => new URLSearchParams(hash.replace(/^#/, ""));

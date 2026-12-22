@@ -38,8 +38,6 @@ export type RaidGuideArena = {
   title: GuideText;
   views: RaidGuideArenaView[];
   intro?: GuideText;
-  /** A relation of places or groups in one line: "Skeletons → Intercept → Well". */
-  relation?: GuideText;
   steps: { id: string; title: GuideText; body: GuideText }[];
   notes: { text: GuideText; heroicOnly?: boolean }[];
   caption?: GuideText;

@@ -21,6 +21,7 @@ Source pages:
 - [March on Quel'Danas, zone 16342](https://www.wowhead.com/zone=16342/isle-of-queldanas): floor 0 March on Quel'Danas, floor 1 The Darkwell.
 - [The Venomous Abyss, zone 16915](https://www.wowhead.com/zone=16915/the-venomous-abyss): floor 0 The Soulcoil Well, floor 1 Pit of Fangs, floor 2 The Vile Crypt, floor 3 Crypt of the Soulcoilers, floor 4 The Coiled Altar.
 - [Sporefall, zone 16279](https://www.wowhead.com/zone=16279/sporefall): single map.
+- [The Unbinding of Kith'ix, zone 17059](https://www.wowhead.com/zone=17059/the-unbinding-of-kithix): floor 0 The Tomb of Ula'tek, floor 1 Kith'ix's Prison. Added 2026-12-22 together with the arena `01.kithix-ort-v176` from the RaidPlan catalog (`wow.midnight.kithix`); same delivery settings. The boss pin is Wowhead's sample for NPC 267861; Wowhead gives no floor with it, and it stands on the prison floor, where the encounter takes place. Russian floor names are Wowhead's Russian ones.
 
 Floor identities/names come from Wowhead's public live `nether.wowhead.com/data/zones` (`Mapper.multiLevelZones`, `g_zone_areas`). The public Mapper client constructs image URLs under `https://wow.zamimg.com/images/wow/maps/enus/original/`. All 12 originals returned HTTP 200 and are 1024 × 683. Sporefall uses `16279.jpg`; the other maps use `{zoneId}-{floor}.jpg`. RU floor labels are interface translations, not a claim of verified Blizzard localization.
 
