@@ -2,11 +2,12 @@
 import { notFound } from "next/navigation";
 import { SpecPage } from "@/components/wow/classes/SpecPage";
 import { specMetadata } from "@/components/wow/classes/classMetadata";
-import { getMidnightClassSpec, midnightSpecializations } from "@/lib/data/wow";
+import { getMidnightClassSpec } from "@/lib/data/wow";
 
-export const dynamicParams = false;
-export const revalidate = 900;
-export const generateStaticParams = () => midnightSpecializations.map((spec) => ({ class: spec.classSlug, spec: spec.slug }));
+// Rendered on the first visit, then again at most every 5 minutes: the build has no API, and a page
+// prerendered there would stand without tiers, builds and scores after every release.
+export const dynamic = "force-static";
+export const revalidate = 300;
 
 type Props = { params: Promise<{ class: string; spec: string }> };
 
