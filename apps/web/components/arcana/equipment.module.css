@@ -32,6 +32,7 @@ button.item:is(:hover, :focus-visible, [aria-expanded="true"]) { border-color: v
 @media (max-width: 760px) {
   /* Every slot with its name, the character below: icons alone say nothing on a phone. */
   .inventory { grid-template-columns: minmax(0, 1fr); padding: var(--atlas-space-2); }
-  .stage { order: 1; min-height: 300px; }
+  .stage { order: 1; min-height: 360px; }
+  .stage[data-empty] { display: none; }
   .weapons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
