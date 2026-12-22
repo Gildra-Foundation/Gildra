@@ -19,7 +19,7 @@ import {
   isBracket, isRegion, isTierMode, isTierSource,
   type ListQuery, type PvpBracket, type PvpRegion, type TierMode, type TierSourceId, type TierSourceInfo, type TierSourceSlices, type TierSourceTabs,
 } from "@/components/blocks/wow/tierWorkspace/tierSourceKeys";
-import { tierModeMeta, tierModePath } from "@/components/blocks/wow/tierWorkspace/tierModes";
+import { TIER_HEADING_ID, tierModeHeading, tierModeMeta, tierModePath } from "@/components/blocks/wow/tierWorkspace/tierModes";
 import { tierSourcesCopy } from "@/components/blocks/wow/tierWorkspace/tierSourcesCopy";
 import { SIM_GEAR, SIM_TARGETS, simTierCopy, type SimGear, type SimTargets } from "@/components/blocks/wow/tierWorkspace/simTierCopy";
 import { simRows } from "@/components/blocks/wow/tierWorkspace/simTierRows";
@@ -294,6 +294,8 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     if (url.href === window.location.href) return;
     window.history.replaceState(window.history.state, "", url);
     document.title = tierModeMeta(lang, mode, bracket).title;
+    const heading = document.getElementById(TIER_HEADING_ID);
+    if (heading) heading.textContent = tierModeHeading(lang, mode, bracket);
   }, [urlRead, lang, source, compare, mode, role, sourceDifficulty, difficulty, bracket, region, showRegion, layout, sim, targets, gear]);
 
   const switchMode = (value: string) => {
@@ -340,7 +342,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   if (!busy && (held.key !== viewKey || held.rows !== filtered || held.comparison !== comparison.data)) setHeld({ key: viewKey, rows: filtered, comparison: comparison.data });
   const rows = busy && !filtered.length ? held.rows : filtered;
   const comparisonShown = comparison.data ?? (busy ? held.comparison : undefined);
-  const title = compare ? sourceCopy.compareTitle : sim ? simCopy.title : mode === "mythic_plus" ? copy.resultsMythic : mode === "raid" ? copy.resultsRaid : copy.resultsArena;
+  const title = compare ? sourceCopy.compareTitle : sim ? simCopy.title : copy.roles[role];
   // The sample has no slices and only Mythic+ DPS rows: controls that could only lead to an empty board are not rendered.
   const showModes = !sample && modes.length > 1;
   const visibleRoles = sample ? ROLES.filter((value) => (activeRoles[value]?.length ?? 0) > 0) : [...ROLES];
@@ -405,7 +407,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
 
   const emptyText = sim && simData.error ? simCopy.loadError : sample && !roleEntries.length ? copy.emptySample : sim ? simCopy.empty : copy.empty;
   const listLabels = {
-    caption: `${title}: ${copy.roles[role]}`, rank: copy.rank, spec: copy.spec, tier: copy.tier, score: copy.score, rate: rateLabel,
+    caption: `${tierModeHeading(lang, mode, bracket)}: ${copy.roles[role]}`, rank: copy.rank, spec: copy.spec, tier: copy.tier, score: copy.score, rate: rateLabel,
     maxKey: copy.maxKey, trend: copy.trend, popularity: metricsKey === "ladder" ? sourceCopy.share : copy.popularity, popularityShort: metricsKey === "ladder" ? sourceCopy.share : copy.popularityShort,
     dps: simCopy.dps, behind: simCopy.behind, rating: sourceCopy.rating, players: sourceCopy.players, winRate: sourceCopy.winRate,
   };
@@ -443,6 +445,16 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
         {controls}
         {list.error || comparison.error ? <p className={styles.alert} role="status">{sourceCopy.loadError}</p> : null}
         <AtlasSwap swapKey={held.key}>{ranking}</AtlasSwap>
+        {/* The lists behind the role switch are part of the page's HTML, like any closed tab. */}
+        {sample || sim || compare ? null : ROLES.filter((value) => value !== role && activeRoles[value]?.length).map((value) => (
+          <div key={value} hidden>
+            <h3>{copy.roles[value]}</h3>
+            <ol>{entriesFor(value).map((entry) => {
+              const spec = specInfo(specNames, entry.classSlug, entry.specSlug);
+              return <li key={`${entry.classSlug}/${entry.specSlug}`}><a href={talentsHref(entry)}>{spec?.specName ?? entry.specName} · {spec?.className ?? entry.className}</a> {entry.tier}</li>;
+            })}</ol>
+          </div>
+        ))}
       </AtlasSection>
     </div>
   );

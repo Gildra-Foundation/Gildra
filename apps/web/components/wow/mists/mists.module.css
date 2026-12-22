@@ -56,7 +56,8 @@
 
 .calculator { display: grid; gap: var(--atlas-space-3); }
 .specs { display: flex; flex-wrap: wrap; gap: 6px; }
-.reset { margin-inline-start: auto; padding-inline: var(--atlas-space-3); }
+.share { display: inline-flex; align-items: center; margin-inline: auto var(--atlas-space-2); }
+.reset { padding-inline: var(--atlas-space-3); }
 .reset svg { width: 15px; height: 15px; }
 .reset:disabled { color: var(--atlas-text-muted); opacity: .5; cursor: default; }
 
@@ -102,12 +103,12 @@
   .inlineDetail { display: grid; }
 }
 @media (max-width: 560px) {
-  .classPick { flex: 1 0 44px; min-height: 44px; padding: 0; }
+  .classPick { flex: 1 0 14%; min-height: 44px; padding: 0; }
   .classPick img { width: 30px; height: 30px; }
   .classPick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .classPick[aria-current] { flex-grow: 1; }
   .specs > * { flex: 1 1 auto; min-height: 44px; }
-  .reset { margin-inline-start: 0; }
+  .share { justify-content: center; margin-inline: 0; }
   .tierRow { grid-template-columns: 22px repeat(3, minmax(0, 1fr)); gap: 4px; }
   .tierLevel { font-size: var(--atlas-text-small); }
   .talent { flex-direction: column; justify-content: flex-start; gap: 5px; padding: 7px 4px; text-align: center; font-size: var(--atlas-text-small); hyphens: auto; }
