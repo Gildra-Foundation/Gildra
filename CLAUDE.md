@@ -69,7 +69,7 @@ economy (model/effort, quiet builds, reading map, brief template):
 
 ## Hard design rules
 
-- **Design contract (21 Dec 2026): flat, dense tool pages** — [docs/design/reference/README.md](docs/design/reference/README.md) is the first
+- **Design contract (21 Dec 2026): flat, dense tool pages** (owner exception, 22 Dec 2026: the home page, the professions hub, the Forever hub and the profile section switcher keep the classic painted look — `components/classic`, do not flatten them) — [docs/design/reference/README.md](docs/design/reference/README.md) is the first
   read for any UI task: density and first-screen numbers, one template per kind of page, phone rules. No painted frames, ornaments or
   empty space. Check with `npm run design:density -- <base-url> <path…>` (exit 0).
 - **Kit:** components, "which layout when" and a full page example are in [packages/atlas-ui/README.md](packages/atlas-ui/README.md).

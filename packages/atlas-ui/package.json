@@ -16,6 +16,7 @@
     "./toast": "./src/toast.ts",
     "./valyroParts": "./src/valyroParts.ts",
     "./atlasRoot": "./src/atlasRoot.ts",
+    "./useSpringValue": "./src/valyro-ui/primitives/useSpringValue.ts",
     "./*.module.css": "./src/*.module.css"
   },
   "sideEffects": [

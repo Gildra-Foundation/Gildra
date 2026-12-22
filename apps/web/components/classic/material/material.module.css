@@ -1,0 +1,86 @@
+/* atlas:strict — the painted material of one kit around live HTML (gildra-wow-material-design design.md §0, §4):
+   a nine-slice plaque, a nine-slice button and an icon frame. Geometry comes from the kit manifests
+   (materialKit.ts); colours from the kit accent (data) and the atlas tokens (shell). Shared by every area. */
+
+/* ---------- Plaque (design.md §4.2) ---------- */
+.plaque {
+  --material-light: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 65%, var(--atlas-text-strong));
+  --material-base: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 12%, var(--atlas-bg));
+  --material-line: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 28%, transparent);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 36px 40px 40px;
+  color: var(--atlas-text);
+}
+.plaque::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 28px solid transparent;
+  border-image-source: var(--mythic-panel-image);
+  border-image-slice: var(--mythic-panel-slice) fill;
+  border-width: var(--mythic-panel-width);
+  border-image-width: 1;
+  border-image-repeat: stretch;
+  filter: contrast(.88) saturate(.84) brightness(.92);
+  background: var(--material-base);
+  background-clip: padding-box;
+  content: "";
+  pointer-events: none;
+}
+.plaqueTitle {
+  margin: 0 0 var(--atlas-space-4);
+  color: var(--atlas-text-strong);
+  font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display);
+  text-shadow: 0 1px 3px var(--atlas-bg);
+}
+.plaqueText { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-body); }
+
+@media (max-width: 760px) {
+  .plaque { padding: 28px; }
+  .plaque::before { border-width: var(--mythic-panel-width-mobile); }
+}
+@media (max-width: 360px) { .plaque { padding-inline: 20px; } }
+
+/* ---------- Icon frame (game icon inside the kit's painted square frame) ---------- */
+.iconFrame { position: relative; display: block; flex: none; width: var(--material-icon-size, 52px); height: var(--material-icon-size, 52px); }
+.iconFrame::before {
+  position: absolute;
+  inset: var(--material-frame-top) var(--material-frame-right) var(--material-frame-bottom) var(--material-frame-left);
+  border-radius: 3px;
+  background: var(--atlas-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--material-icon-edge, var(--atlas-line));
+  content: "";
+}
+.iconFrame > img, .iconFrame > svg {
+  position: absolute;
+  z-index: 1;
+  inset: var(--material-frame-top) var(--material-frame-right) var(--material-frame-bottom) var(--material-frame-left);
+  width: calc(100% - var(--material-frame-left) - var(--material-frame-right));
+  height: calc(100% - var(--material-frame-top) - var(--material-frame-bottom));
+  clip-path: var(--material-frame-clip);
+}
+.iconFrame > img { display: block; object-fit: cover; }
+.iconFrame::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: var(--material-frame-image) center / contain no-repeat;
+  filter: contrast(.9) saturate(.8);
+  content: "";
+  pointer-events: none;
+}
+
+/* ---------- Preferences (design.md §5) ---------- */
+@media (forced-colors: active) {
+  .plaque::before, .iconFrame::after { display: none; }
+  .plaque { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .iconFrame::before { border: 1px solid CanvasText; }
+}
+
+/* Touch: a plaque title that is a link gets a 44 px tall target without moving the line. */
+@media (pointer: coarse) {
+  .plaqueTitle > a { position: relative; }
+  .plaqueTitle > a::after { position: absolute; inset: 50% 0 auto; height: 44px; content: ""; translate: 0 -50%; }
+}
