@@ -88,7 +88,7 @@ export function ForeverLevel({ label, id, min = 1, max = 60, className, ...input
 export type ForeverOption = { value: string | number; label: string };
 
 /** Longer than this, a choice does not fit half of a phone's row: the list takes the whole row there. */
-const WIDE_OPTION = 14;
+const WIDE_OPTION = 28;
 
 /** A list of choices; the first option is the page's «All» / «Any». `width` (px) fits a list of short values (a level, a count). */
 export function ForeverSelect({ label, options, width, id, className, ...select }: Omit<ComponentProps<"select">, "children"> & { label: ReactNode; options: readonly ForeverOption[]; width?: number }) {

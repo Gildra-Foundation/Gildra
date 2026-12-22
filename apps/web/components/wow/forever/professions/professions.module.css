@@ -1,6 +1,6 @@
 /* atlas:strict — Forever professions: the recipe table, skill ranks, trainers. */
 .check { display: flex; align-items: center; min-height: var(--atlas-control-height); }
-.recipes { margin-top: var(--atlas-space-4); }
+.recipes { --atlas-row-indent: 48px; margin-top: var(--atlas-space-4); }
 .name { display: flex; min-height: 36px; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-text-strong); text-decoration: none; }
 .name img { border-radius: 6px; }
 .name small { color: var(--atlas-positive); font-size: var(--atlas-text-small); }
@@ -21,6 +21,5 @@
 .trainers small { grid-row: 1; grid-column: 2; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 @media (max-width: 760px) {
   .trainers { grid-template-columns: minmax(0, 1fr); }
-  .sourceCell { display: none; }
-  .reagentsCell { min-width: 200px; }
+  .recipes .reagentsCell { order: 1; flex: 1 1 100%; }
 }
