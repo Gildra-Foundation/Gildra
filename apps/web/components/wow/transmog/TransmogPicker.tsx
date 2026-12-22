@@ -175,7 +175,7 @@ export function ItemPicker({ lang, slot, cls, current, hidden, onPick, onPreview
           {current ? <TransmogIcon name={current.iconName} itemId={current.itemId} size={44} eager fallback={<SlotGlyph slot={slot} />} /> : <SlotGlyph slot={slot} />}
         </span>
         <div className={styles.slotHeaderText}>
-          <h3 className={styles.slotTitle}>{c.slots[slot]}</h3>
+          <h2 className={styles.slotTitle}>{c.slots[slot]}</h2>
           <p className={styles.slotNow}>{current ? current.name : c.empty}{hidden ? ` · ${c.hiddenTag}` : ""}</p>
         </div>
         <div className={styles.slotActions}>

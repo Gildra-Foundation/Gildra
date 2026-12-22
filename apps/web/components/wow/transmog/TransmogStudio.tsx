@@ -4,7 +4,6 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSPrope
 import { preconnect } from "react-dom";
 import { Dices, Download, Eraser, EyeOff, Link2, LocateFixed, Pause, Play, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { MaterialPlaque } from "@/components/wow/shared/materialAtlas";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import {
@@ -29,7 +28,6 @@ import styles from "./transmog.module.css";
 
 type Lang = "ru" | "en";
 /** The studio wears the slim Library kit: gilded wardrobe plaque and buttons (see transmog.module.css). */
-const KIT = "library";
 
 /** Approximate first download of a mannequin (skeleton + model + textures, brotli), MB; shown only before a manual start. */
 function mannequinWeight(race: TransmogRace, gender: TransmogGender) {
@@ -386,11 +384,6 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
   const frameSettings: FrameSettings = { format: state.format, background: state.background, pose: state.pose, ...light, title: state.title, subtitle: state.subtitle, mark: state.mark, ...output };
   const downloadLabel = output.type === "image/webp" ? "WebP" : "PNG";
 
-  // The scene of the frame continues, dimmed, around the stage: the wardrobe reads as one room.
-  const surround: CSSProperties = backgroundDef.kind === "scene" ? { "--doll-surround": `url(${backgroundDef.src})`, "--doll-surround-position": backgroundDef.position } as CSSProperties
-    : backgroundDef.kind === "color" ? { "--doll-surround": backgroundDef.color } as CSSProperties
-      : backgroundDef.kind === "gradient" ? { "--doll-surround": `linear-gradient(${backgroundDef.angle}deg, ${backgroundDef.stops[0]}, ${backgroundDef.stops[1]})` } as CSSProperties
-        : {};
   return (
     <section className={styles.studio} aria-label={c.title} data-transmog-ready={ready || undefined} data-sheet-open={sheetOpen || undefined}
       data-footer-in-view={footerInView || undefined}>
@@ -435,8 +428,8 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
       </div>
       <p className={styles.notice} role="status" aria-live="polite">{notice || exportMessage}</p>
 
-      <MaterialPlaque kit={KIT} className={styles.wardrobe} style={{ "--stage-aspect": String(format.width / format.height) } as CSSProperties}>
-        <div className={styles.dollPane} style={surround} data-surround={backgroundDef.kind}>
+      <div className={styles.wardrobe} style={{ "--stage-aspect": String(format.width / format.height) } as CSSProperties}>
+        <div className={styles.dollPane}>
           <div className={styles.doll}>
             <div className={styles.dollColumn}>{dollLeft.map((slot) => slotButton(slot))}</div>
             <div className={styles.stageColumn} ref={stageColumnRef}>
@@ -513,7 +506,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
               }} /> },
           ]} />
         </div>
-      </MaterialPlaque>
+      </div>
     </section>
   );
 }
