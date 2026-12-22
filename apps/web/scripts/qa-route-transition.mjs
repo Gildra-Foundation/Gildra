@@ -79,7 +79,7 @@ try {
   await page.waitForURL(/\/ru\/wow\/forever/);
   await idle(page);
   await page.goBack();
-  await page.waitForURL(origin + "/ru/wow/raids");
+  await page.waitForURL((url) => url.pathname === "/ru/wow/raids");
   await idle(page);
   assert.equal(await shownGame(), own, "Back restores the game of the page");
 

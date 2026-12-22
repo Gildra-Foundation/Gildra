@@ -12,9 +12,6 @@ import tokens from "./tokens.module.css";
 /** The painting is up to 880 px tall here, so a portrait screen shows a crop of it 0.9 as wide. */
 const PORTRAIT_MEDIA = "(max-width: 792px) and (max-aspect-ratio: 99/100)", PORTRAIT_SIZES = "792px";
 
-/** Light of the scene at the foot of the page. */
-const horizons: Partial<Record<AtlasSceneId, string>> = { wow: "rgba(220, 170, 90, .18)", articles: "rgba(230, 170, 90, .16)" };
-
 /** The painting behind the top of the page; a phone loads its own crop, nothing is downloaded twice. */
 function Painting({ art, position }: { art: string; position: string }) {
   const common = { alt: "", fill: true, quality: 50 } as const;
@@ -55,18 +52,12 @@ export function ClassicFrame({ lang, children, scene, painting, className, dataA
   const { art, position } = atlasScenes[scene];
   return (
     <div className={clsx(tokens.classic, styles.frame, className)} lang={lang} data-atlas-frame data-cookie-notice-space {...dataAttributes}
-      style={{ "--atlas-frame-horizon": horizons[scene], "--atlas-frame-art-position": position } as CSSProperties}>
-      <div className={styles.atmosphere} aria-hidden="true">
-        <div className={styles.scene} data-atlas-scene>
+      style={{ "--atlas-frame-art-position": position } as CSSProperties}>
+      <div className={styles.atmosphere} aria-hidden="true" data-atlas-scene>
+        <div className={styles.scene}>
           {painting ? <div className={styles.artLayer}>{painting}</div> : <Painting art={art} position={position} />}
           <span className={styles.embers} />
         </div>
-      </div>
-      {/* The horizon at the foot: the scene's light, mist, a seal of runes and sparks (CSS only). */}
-      <div className={styles.foot} aria-hidden="true">
-        <span className={styles.footMist} />
-        <span className={styles.footSeal} />
-        <span className={styles.footEmbers} />
       </div>
       <AtlasArrival />
       <div className={styles.column}>
