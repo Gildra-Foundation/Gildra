@@ -1,10 +1,11 @@
+import type { Metadata } from "next";
 import { atlasScenes } from "@/lib/atlas/scenes";
 import { instanceArt } from "@/components/wow/forever/instanceArt";
-import type { Metadata } from "next";
 import type { Lang } from "@/lib/i18n-paths";
-import { newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
+import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
 import { instanceName } from "@/components/wow/forever/instanceLocalization";
 import { pairedAlternates, pageOpenGraph } from "./metadata";
+import { familyWords, type PageWords } from "./pageWords";
 
 export function dungeonPreview(lang: Lang, title: string, description: string, path: string, slug?: string): Metadata {
   const scene = slug && instanceArt(slug);
@@ -17,17 +18,20 @@ export function dungeonPreview(lang: Lang, title: string, description: string, p
   };
 }
 
+/** A guide of the section: its words, canonical pair and the picture of the place itself. */
+function guideMetadata(lang: Lang, words: PageWords, path: string, slug: string): Metadata {
+  const alternates = pairedAlternates(lang, path);
+  return { ...words, alternates, ...dungeonPreview(lang, words.title, words.description, String(alternates.canonical), slug) };
+}
+
 /** Describe the existing guide and its published level band, in the reader's language. */
 export function foreverDungeonMetadata(lang: Lang, slug: string): Metadata {
   const dungeon = [...newDungeons, ...returningDungeonDetails].find((entry) => entry.slug === slug);
   if (!dungeon) return {};
-  const name = instanceName(dungeon.name, lang);
-  const title = lang === "ru"
-    ? `${name}: гайд по подземелью — WoW Forever | WowArcana`
-    : `${name} Dungeon Guide — WoW Forever | WowArcana`;
-  const description = lang === "ru"
-    ? `${name} в WoW Forever: вход, карта и тактика боссов подземелья для уровней ${dungeon.min}–${dungeon.max}.`
-    : `${name} in WoW Forever: entrance, map and dungeon boss tactics for levels ${dungeon.min}–${dungeon.max}.`;
-  const alternates = pairedAlternates(lang, `/wow/forever/dungeons/${slug}`);
-  return { title, description, alternates, ...dungeonPreview(lang, title, description, String(alternates.canonical), slug) };
+  return guideMetadata(lang, familyWords.foreverDungeon(lang, instanceName(dungeon.name, lang), dungeon), `/wow/forever/dungeons/${slug}`, slug);
+}
+
+export function foreverRaidMetadata(lang: Lang, id: (typeof foreverRaids)[number]["id"]): Metadata {
+  const raid = foreverRaids.find((entry) => entry.id === id)!;
+  return guideMetadata(lang, familyWords.foreverRaid(lang, instanceName(raid.name, lang), raid), `/wow/forever/raids/${id}`, id);
 }

@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+// Generated from app/(site)/wow/raids/sporefall/page.tsx by npm run routes:mirror — edit the English page.
 import { SporefallPage } from "@/components/wow/raid/SporefallPage";
-import { withPageOpenGraph } from "@/lib/seo/metadata";
+import { fixedPageMetadata } from "@/lib/seo/pages";
 
-const path = "/ru/wow/raids/sporefall";
-export const metadata: Metadata = withPageOpenGraph("ru", {
-  title: "Споропад: Гнилотоп — тактика рейда — WowArcana",
-  description: "Гнилотоп: понятная тактика обычного и героического Споропада. Позиции по ролям, прислужники, прерывания и способности вашего класса.",
-  alternates: { canonical: path, languages: { en: "/wow/raids/sporefall", ru: path, "x-default": "/wow/raids/sporefall" } },
-});
+export const metadata = fixedPageMetadata("ru", "/wow/raids/sporefall");
+
 export default function Page() {
   return <SporefallPage locale="ru" />;
 }

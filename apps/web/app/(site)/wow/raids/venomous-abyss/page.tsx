@@ -1,15 +1,8 @@
-import type { Metadata } from "next";
+// routes:mirror — app/ru twin is generated from this page (npm run routes:mirror).
 import { VenomousGuidePage } from "@/components/wow/raid/VenomousGuidePage";
-import { withPageOpenGraph } from "@/lib/seo/metadata";
+import { fixedPageMetadata } from "@/lib/seo/pages";
 
-export const metadata: Metadata = withPageOpenGraph("en", {
-  title: "The Venomous Abyss Raid Guide — WowArcana",
-  description: "All eight Venomous Abyss bosses: encounter flow, positioning, adds and responses for your specialization on Normal and Heroic.",
-  alternates: {
-    canonical: "/wow/raids/venomous-abyss",
-    languages: { en: "/wow/raids/venomous-abyss", ru: "/ru/wow/raids/venomous-abyss", "x-default": "/wow/raids/venomous-abyss" },
-  },
-});
+export const metadata = fixedPageMetadata("en", "/wow/raids/venomous-abyss");
 
 export default function Page() {
   return <VenomousGuidePage locale="en" />;

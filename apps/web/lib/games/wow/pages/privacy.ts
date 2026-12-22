@@ -1,4 +1,5 @@
 import { definePage } from "@/lib/pages/definePage";
+import { pageWords } from "@/lib/seo/pageWords";
 import type { LegalProps } from "@/components/blocks/shared/legal";
 
 const EN: LegalProps = {
@@ -49,16 +50,7 @@ const RU: LegalProps = {
 export const privacyPage = definePage({
   game: "wow",
   path: () => "/privacy",
-  meta: ({ lang }) =>
-    lang === "ru"
-      ? {
-          title: "Политика конфиденциальности — WowArcana",
-          description: "Политика конфиденциальности WowArcana: что сайт хранит в вашем браузере, какие данные собирает и как ими распоряжаться.",
-        }
-      : {
-          title: "Privacy Policy — WowArcana",
-          description: "WowArcana privacy policy: what the site stores in your browser, which data it collects and how you control it.",
-        },
+  meta: ({ lang }) => pageWords["/privacy"][lang],
   page: ({ lang }) => ({
     id: "wow/privacy",
     game: "wow",

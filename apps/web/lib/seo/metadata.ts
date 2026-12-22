@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { Lang as Locale } from "@/lib/i18n-paths";
 
-
 /**
  * Open Graph of one page: its own title, description, canonical URL and
  * language. A page's `openGraph` replaces the layout's whole object, so the
@@ -28,7 +27,7 @@ export function pageOpenGraph(locale: Locale, page: { title: string; description
  * so only these paths get one.
  */
 const CARDLESS = /^(?:\/ru)?\/wow\/(?:(?:forever|mists|map|players)\/.|mythic-plus\/routes\/.)/;
-const SITE_CARD = { url: "/brand/og-card.png", width: 1200, height: 630, alt: "WowArcana — World of Warcraft", type: "image/png" };
+export const SITE_CARD = { url: "/brand/og-card.png", width: 1200, height: 630, alt: "WowArcana — World of Warcraft", type: "image/png" };
 
 /** Canonical + hreflang of a page that exists at `path` and `/ru${path}`. */
 export function pairedAlternates(locale: Locale, path: string): NonNullable<Metadata["alternates"]> {

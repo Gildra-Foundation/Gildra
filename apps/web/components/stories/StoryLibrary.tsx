@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { AtlasLegalFooter } from "@/components/atlas";
+import { pageOpenGraph, SITE_CARD } from "@/lib/seo/metadata";
 import { storyLibraryCopy as copy } from "./storyLibraryCopy";
 import styles from "./storyLibrary.module.css";
 
 export function storyLibraryMetadata(): Metadata {
+  const { title, description } = copy;
   return {
-    title: copy.title,
-    description: copy.description,
+    title,
+    description,
     // The manuscript exists only in Russian (lib/routes/registry.ts `only`); the English URL redirects here.
-    alternates: { canonical: "/ru/wow/stories" },
+    alternates: { canonical: "/ru/wow/stories", languages: { ru: "/ru/wow/stories" } },
+    openGraph: { ...pageOpenGraph("ru", { title, description, path: "/ru/wow/stories" }), images: [SITE_CARD] },
   };
 }
 
