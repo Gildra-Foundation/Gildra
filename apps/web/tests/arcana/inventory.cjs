@@ -50,7 +50,8 @@ async function check(browser,edition) {
   });
   const modelRequests = [];
   if (classic) {
-    await page.addInitScript(()=>localStorage.setItem("arcana-view-forever","2D"));
+    // Only the page itself: a blank helper frame shares the storage and would reset the choice.
+    await page.addInitScript(()=>{ if(window===top) localStorage.setItem("arcana-view-forever","2D"); });
     page.on("request",r=>{if(r.url().includes("/api/wow-model/")) modelRequests.push(r.url());});
   }
   await page.goto(base+(classic?"":"/ru")+"/account/"+edition+"#gear",{waitUntil:"domcontentloaded",timeout:90000});
