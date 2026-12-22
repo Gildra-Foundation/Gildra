@@ -39,7 +39,7 @@ export function RotationLabRoute({ locale, theme, preset, characterSlug, dataMod
         breadcrumbsLabel={copy.breadcrumbsLabel}
         toolbar={<RotationSpecMenu activeSlug={theme.slug} lang={locale} copy={copy.specMenu} />}
         emblem={<Image src={theme.iconUrl} alt="" width={56} height={56} unoptimized priority />}
-        title={copy.title(specName)}
+        title={copy.title(specName, className)}
       />
       <Suspense fallback={<div className={styles.loading} role="status" aria-busy="true"><AtlasNotice title={copy.loading} /></div>}>
         <RotationLabContent locale={locale} preset={preset} characterSlug={characterSlug} dataMode={dataMode} />

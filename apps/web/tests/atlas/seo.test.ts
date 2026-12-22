@@ -24,7 +24,7 @@ describe("seo: open pages", () => {
     const files = [
       "lib/games/wow/pages/tier-lists.ts",
       ...["(site)", "ru"].flatMap((root) => [
-        "library/page.tsx", "library/[dataset]/page.tsx", "wow/lairs/[slug]/page.tsx", "wow/mythic-plus/[season]/[dungeon]/page.tsx",
+        "library/page.tsx", "library/[dataset]/page.tsx", "talents/[spec]/page.tsx", "wow/rotation/[spec]/page.tsx", "wow/lairs/[slug]/page.tsx", "wow/mythic-plus/[season]/[dungeon]/page.tsx",
         "wow/raids/[raid]/page.tsx", "wow/raids/sporefall/page.tsx", "wow/raids/venomous-abyss/page.tsx", "wow/raids/the-unbinding-of-kithix/page.tsx",
       ].map((file) => `app/${root}/${file}`)),
     ];
@@ -32,7 +32,7 @@ describe("seo: open pages", () => {
   });
 
   it("private and service pages stay noindex", () => {
-    const files = ["search/page.tsx", "talents/[spec]/page.tsx", "wow/rotation/[spec]/page.tsx", "account/[[...edition]]/page.tsx", "articles/editor/page.tsx", "wow/characters/[slug]/page.tsx", "wow/shared/[token]/page.tsx"]
+    const files = ["search/page.tsx", "account/[[...edition]]/page.tsx", "articles/editor/page.tsx", "wow/characters/[slug]/page.tsx", "wow/shared/[token]/page.tsx"]
       .flatMap((file) => [`app/(site)/${file}`, `app/ru/${file}`]);
     for (const file of [...files, "app/(console)/layout.tsx", "app/(site)/dev/atlas/page.tsx", "app/(site)/dev/blocks/page.tsx"]) {
       assert.match(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"), /index: false/, file);

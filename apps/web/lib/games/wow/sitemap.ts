@@ -8,6 +8,7 @@ import { midnightClasses, midnightLairEncounters, midnightSpecializations } from
 import { raidHubEntries } from "@/components/wow/raid/raidHubData";
 import professions from "@/data/wow/professions/index.json";
 import mistsClasses from "@/data/wow/mists/classes.json";
+import { isRotationIndexable } from "@/lib/platform/rotation/abilityRecords";
 import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import { tierModePaths } from "@/components/blocks/wow/tierWorkspace/tierModes";
 import { mapPagePath } from "@/lib/wow/worldMap/bundle";
@@ -24,7 +25,7 @@ const UNLISTED_SECTIONS: ReadonlySet<SectionId> = new Set(["dungeons", "characte
  * Game-relative static paths listed in /sitemaps/static (both locales, or the
  * one language of a single-language section). Built from the same data as the
  * pages: the route registry, the raid hub, the Mythic+ dungeon routes, the
- * lair encounters, the professions and the class and specialization pages. Boss pages are not listed: each answers 308 to its raid page.
+ * lair encounters, the professions, the class and specialization pages, the talent calculators and the rotations. Boss pages are not listed: each answers 308 to its raid page.
  */
 export const staticPaths = ({ catalogPublic = false }: { catalogPublic?: boolean } = {}): string[] => [
   ...(Object.keys(routeSections) as SectionId[]).filter((id) => !UNLISTED_SECTIONS.has(id)).map((id) => routeSections[id].path),
@@ -42,6 +43,8 @@ export const staticPaths = ({ catalogPublic = false }: { catalogPublic?: boolean
   "/wow/mists", "/wow/mists/talents",
   ...mistsClasses.classes.map(({ slug }) => `/wow/mists/talents/${slug}`),
   ...talentSpecThemes.map(({ slug }) => `/wow/mythic-plus/leaderboard/${slug}`),
+  ...talentSpecThemes.map(({ slug }) => `/talents/${slug}`),
+  ...talentSpecThemes.filter(({ slug }) => isRotationIndexable(slug)).map(({ slug }) => `/wow/rotation/${slug}`),
   ...midnightClasses.map(({ slug }) => `/wow/classes/${slug}`),
   ...midnightSpecializations.map((spec) => `/wow/classes/${spec.classSlug}/${spec.slug}`),
   ...worldMapPages().map(mapPagePath),
