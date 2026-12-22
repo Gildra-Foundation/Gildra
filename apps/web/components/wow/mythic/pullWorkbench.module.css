@@ -1,6 +1,6 @@
 /* atlas:strict — the route of a dungeon: pull strip, map with numbered pins, the selected pull. */
 .workbench { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--atlas-space-3); scroll-margin-top: calc(var(--atlas-sticky-top) + 56px); outline: none; }
-.workbench[data-expanded] { position: fixed; z-index: 85; inset: 0; overflow: auto; align-content: start; padding: var(--atlas-space-3) var(--atlas-gutter); background: var(--atlas-bg); }
+.workbench[data-expanded] { position: fixed; z-index: 1; inset: 0; overflow: auto; align-content: start; padding: var(--atlas-space-3) var(--atlas-gutter) calc(var(--atlas-space-3) + var(--cookie-notice-space, 0px)); background: var(--atlas-bg); }
 
 .workbench > :not(.bar, .view) { grid-column: 1 / -1; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); }
