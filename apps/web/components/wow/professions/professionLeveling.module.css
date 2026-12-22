@@ -45,7 +45,7 @@
 .shopTable { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: left; }
 .shopTable tbody th, .shopTable td { padding: 3px 0 3px 8px; border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; }
 .shopTable tbody th { padding-inline-start: 0; }
-.shopTable tbody th > span { overflow-wrap: anywhere; hyphens: auto; }
+.shopTable tbody th > span { overflow-wrap: break-word; hyphens: none; }
 .shopTable td[data-numeric] { white-space: nowrap; }
 .shopTable tbody .groupRow > * { padding-block: 6px 4px; border-color: var(--atlas-line); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
 .shopTable tbody:last-child tr:last-child > * { border-bottom: 0; }
@@ -119,6 +119,7 @@
   .route { grid-column: 1; grid-row: 1; }
   .shopScroll { min-height: 9rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 }
+@media (min-width: 1280px) { .leveling { grid-template-columns: minmax(0, 1fr) 460px; } }
 /* One column: the list opens under the controls, so the road starts on the first screen. */
 @media (max-width: 1099px) {
   .listToggle { display: grid; width: 44px; height: 44px; margin-block: -4px; }
@@ -136,7 +137,7 @@
   .have { width: 3rem; }
   .shopTable tbody th, .shopTable td { padding-inline-start: 6px; }
   .shopTable tbody th { padding-inline-start: 0; }
-  .shopTable tbody th > span { overflow-wrap: anywhere; hyphens: auto; }
+  .shopTable tbody th > span { overflow-wrap: break-word; hyphens: none; }
   .shopTable .needCell { display: none; }
   .qty { display: inline; color: var(--atlas-text-strong); font-weight: 650; }
 }

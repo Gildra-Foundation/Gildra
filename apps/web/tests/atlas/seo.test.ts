@@ -45,7 +45,7 @@ describe("seo: static sitemap paths", () => {
   const paths = staticPaths({ catalogPublic: true });
   it("lists every open section, dungeon and raid once", () => {
     assert.equal(new Set(paths).size, paths.length);
-    for (const path of ["/", "/wow/whats-new", "/wow/mythic-plus", "/wow/mythic-plus/meta", "/wow/raids", "/wow/auction", "/wow/transmog", "/tier-lists", "/wow/classes", "/library", "/privacy",
+    for (const path of ["/", "/wow/mythic-plus", "/wow/mythic-plus/meta", "/wow/raids", "/wow/auction", "/wow/transmog", "/tier-lists", "/wow/classes", "/library", "/privacy",
       "/wow/raids/the-voidspire", "/wow/raids/sporefall", "/wow/raids/venomous-abyss", "/wow/raids/the-unbinding-of-kithix"]) assert.ok(paths.includes(path), path);
     for (const slug of dungeonSlugs) assert.ok(paths.includes(`/wow/mythic-plus/midnight-season-2/${slug}`), slug);
   });
@@ -200,7 +200,7 @@ describe("seo: link previews", () => {
     const routes = ["wow", "wow/mythic-plus", "wow/mythic-plus/comps", "wow/mythic-plus/stats", "wow/mythic-plus/routes", "wow/mythic-plus/meta", "wow/mythic-plus/leaderboard",
       "wow/mythic-plus/leaderboard/[spec]", "wow/mythic-plus/[season]/[dungeon]", "wow/raids", "wow/raids/[raid]", "wow/raids/composition",
       "wow/classes", "wow/classes/[class]", "wow/classes/[class]/[spec]", "wow/professions", "wow/professions/[slug]", "wow/transmog", "wow/auction",
-      "wow/whats-new", "tier-lists", "library", "library/[dataset]", "wow/raids/the-unbinding-of-kithix", "privacy", "wow/forever", "wow/mists", "wow/map",
+      "tier-lists", "library", "library/[dataset]", "wow/raids/the-unbinding-of-kithix", "privacy", "wow/forever", "wow/mists", "wow/map",
       "wow/mythic-plus/cached/[page]", "wow/mythic-plus/cached/leaderboard/[spec]", "wow/professions/[slug]/region/[region]"];
     for (const root of ["(site)", "ru"]) for (const route of routes) {
       const dir = new URL(`../../app/${root}/${route}/`, import.meta.url);

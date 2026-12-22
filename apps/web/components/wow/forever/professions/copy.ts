@@ -7,7 +7,7 @@ export const copy = {
     trainers: 'Trainers', alliance: 'Alliance', horde: 'Horde', neutral: 'Both factions' },
   ru: { title: 'Профессии Forever', crumb: 'Профессии', lede: 'Выберите две основные профессии; кулинарию, рыбную ловлю и первую помощь можно изучить дополнительно.', kinds: { crafting: 'Ремесло', gathering: 'Собирательство', secondary: 'Вторичные' },
     recipes: 'Рецепты', fresh: 'Новое в Forever', freshShort: 'Новое', recipeCount: (count: number) => `${count} ${{ one: 'рецепт', few: 'рецепта' }[new Intl.PluralRules('ru').select(count) as 'one' | 'few'] ?? 'рецептов'}`, skillShort: 'Навык', recipeName: 'Рецепт',
-    search: 'Рецепт или реагент', hint: 'Эликсир, сребролист, слиток…', skill: 'Ваш навык', source: 'Изучение', all: 'Все', trainer: 'Учитель', recipe: 'Предмет с рецептом', automatic: 'Изучается автоматически', camp: 'Лагерь', any: 'Все рецепты', onlyCamp: 'Рецепты лагеря', find: 'Найти',
+    search: 'Рецепт или реагент', hint: 'Эликсир, сребролист, слиток…', skill: 'Ваш навык', source: 'Изучение', all: 'Все', trainer: 'Учитель', recipe: 'Предмет с рецептом', automatic: 'Сразу', camp: 'Лагерь', any: 'Все рецепты', onlyCamp: 'Рецепты лагеря', find: 'Найти',
     materials: 'Реагенты', crafts: 'Количество изготовлений', output: 'Результат', required: 'Навык для изучения', yellow: 'Становится жёлтым', grey: 'Становится серым', station: 'Место изготовления', tools: 'Инструменты', acquisition: 'Изучение рецепта',
     ranks: 'Уровни мастерства', rankNames: { Apprentice: 'Ученик', Journeyman: 'Подмастерье', Expert: 'Умелец', Artisan: 'Искусник' }, specializations: 'Специализации',
     trainers: 'Учителя', alliance: 'Альянс', horde: 'Орда', neutral: 'Обе фракции' },

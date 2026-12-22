@@ -34,7 +34,7 @@ const templates = [
   ["mythic-route", /^\/wow\/mythic-plus\/(?!seasons\/|meta$)[^/]+\/[^/]+$/],
   ["raids", /^\/wow\/raids$/], ["raid-composition", /^\/wow\/raids\/composition$/], ["raid", /^\/wow\/raids\/(?!composition$)[^/]+$/], ["raid-boss", /^\/wow\/raids\/[^/]+\/[^/]+$/],
   ["rotation", /^\/wow\/rotation\/[^/]+$/], ["shared", /^\/wow\/shared\/[^/]+$/], ["stories", /^\/wow\/stories$/],
-  ["transmog", /^\/wow\/transmog$/], ["whats-new", /^\/wow\/whats-new$/],
+  ["transmog", /^\/wow\/transmog$/],
   ["world-map", /^\/wow\/map$/], ["world-map-zone", /^\/wow\/map\/[^/]+$/], ["professions", /^\/wow\/professions$/], ["profession", /^\/wow\/professions\/[^/]+$/],
 ];
 // Extra fixed samples so every template family has more than one example where it matters.
@@ -49,7 +49,7 @@ function classify(p) { for (const [id, re] of templates) if (re.test(p)) return 
 async function discover() {
   const seeds = ["/", "/wow", "/wow/raids", "/wow/mythic-plus", "/wow/classes", "/wow/delves", "/wow/dungeons",
     "/library", "/library/items", "/library/spells", "/database", "/genshin", "/league-of-legends", "/blueprints", "/wow/stories",
-    "/tier-lists", "/wow/characters", "/diablo", "/wow/mythic", "/wow/mythic-plus/meta", "/wow/whats-new", "/patches", "/wow/classes/warrior",
+    "/tier-lists", "/wow/characters", "/diablo", "/wow/mythic", "/wow/mythic-plus/meta", "/patches", "/wow/classes/warrior",
     "/wow/raids/the-voidspire", "/dev/atlas", "/wow/gear", "/compare", "/analytics", "/search"];
   const found = new Map();
   const seen = new Set();

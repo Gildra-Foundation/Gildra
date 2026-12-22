@@ -13,11 +13,14 @@ import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { FOREVER_TYPES, foreverIconUrl, foreverRecordPath, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverRelation, type ForeverSummary, type ForeverType } from "@/lib/forever/database/contract";
+import { withRussianEffects } from "@/lib/forever/database/effects";
 import { foreverRecord, foreverSearch, foreverTotals, type ForeverQuery } from "@/lib/forever/database/server";
+import { spellRank, spellSchool } from "@/lib/forever/database/spellFacts";
 import { professionBySlug } from "@/lib/forever/guides/professions";
 import { FOREVER_UI_TEXTURES } from "@/lib/games/wow/assets";
 import { p } from "@/lib/i18n-paths";
 import { ForeverFrame } from "../ForeverFrame";
+import { instanceName } from "../instanceLocalization";
 import { ForeverEmpty, ForeverFilters, ForeverHero, ForeverIcon, ForeverLevel, ForeverList, ForeverListRow, ForeverPager, ForeverPanel, ForeverSearch, ForeverSelect, ForeverStack, ForeverTabs, foreverIconFrame, foreverPanelStyles, sharedCopy } from "../shared";
 import { libraryCopy } from "./libraryCopy";
 import { RecordTooltip, hasTooltip, typeSymbol } from "./RecordTooltip";
@@ -171,7 +174,7 @@ async function similarItems(record: ForeverRecord): Promise<ForeverSummary[]> {
 /** One related record as a line: its icon, the name in the quality colour, where it is or what it asks, the amount. */
 function RelatedRow({ target, edge, lang }: { target: ForeverRecord; edge: ForeverRelation; lang: ForeverLocale }) {
   const colour = qualityColour(target.quality);
-  const note = target.type === "npc" && target.locations?.length ? [target.locations[0], target.level ? libraryCopy[lang].level(target.level) : null]
+  const note = target.type === "npc" && target.locations?.length ? [instanceName(target.locations[0], lang), target.level ? libraryCopy[lang].level(target.level) : null]
     : [target.type === "item" && target.level ? libraryCardCopy[lang].levelShort(target.level) : null, ...recordLine(target, lang)];
   const line = note.filter(Boolean).join(" · ");
   const amount = edge.quantityRange ? edge.quantityRange.join("–") : edge.quantity;
@@ -183,8 +186,9 @@ function RelatedRow({ target, edge, lang }: { target: ForeverRecord; edge: Forev
 
 export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocale; type: string; id: string }) {
   if (!isForeverType(type) || !/^[1-9]\d{0,9}$/.test(id)) notFound();
-  const record = await foreverRecord(type, Number(id));
-  if (!record) notFound();
+  const found = await foreverRecord(type, Number(id));
+  if (!found) notFound();
+  const record = lang === "ru" ? withRussianEffects(found) : found;
   const t = libraryCopy[lang];
   const name = shownName(record, lang);
   const groups = await Promise.all(relatedGroups(record, lang).map(async group => ({
@@ -202,8 +206,8 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
     lang === "ru" && record.name.editorial ? <span key="translation">Перевод WowArcana · <span lang="en">{record.name.en}</span></span> : null,
     colour && record.quality !== undefined ? <span key="quality" className={detail.qualityValue} style={{ "--record-quality-text": colour.text } as CSSProperties}>{t.qualities[record.quality]}</span> : null,
     record.type === "item" && record.slotId ? slotNames[lang][record.slotId] : null,
-    record.type === "spell" ? text("rank") : null,
-    record.type === "spell" ? text("school") : null,
+    record.type === "spell" ? spellRank(text("rank"), lang) : null,
+    record.type === "spell" ? spellSchool(text("school"), lang) : null,
     record.type === "npc" || record.type === "quest" ? (record.level ? t.level(record.level) : null) : null,
     record.type === "recipe" && record.category ? t.professions[record.category as keyof typeof t.professions] : null,
   ].filter(Boolean);

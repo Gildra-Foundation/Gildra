@@ -101,7 +101,7 @@ export const leaderboardCopy = {
     itemLevelLabel: "Уровень предметов",
     links: "Профили",
     talents: "Таланты",
-    openBuild: "Открыть в калькуляторе",
+    openBuild: "В калькулятор",
     openTalents: (name: string) => `Таланты ${name} в калькуляторе`,
     openRaiderIo: (name: string) => `${name} на Raider.IO`,
     tableLabel: "Персонажи по рейтингу Mythic+",

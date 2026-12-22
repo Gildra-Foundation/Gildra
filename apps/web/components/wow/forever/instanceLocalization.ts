@@ -5,6 +5,13 @@ import type { Lang } from "@/lib/i18n-paths";
 // Alterac: map/eras.json; Sunken Temple: Blizzard ru-ru/news/23739169.
 const names: Record<string, string> = {
   "Winterspring": "Зимние Ключи",
+  "The Barrens": "Степи", "Durotar": "Дуротар", "Elwynn Forest": "Элвиннский лес", "Westfall": "Западный край",
+  "Zephras Isle": "Остров Зефрис", "Duskwood": "Сумеречный лес", "Redridge Mountains": "Красногорье",
+  "Teldrassil": "Тельдрассил", "Mulgore": "Мулгор", "Ashenvale": "Ясеневый лес", "Silverpine Forest": "Серебряный бор",
+  "Stormwind City": "Штормград", "Stonetalon Mountains": "Когтистые горы", "Darkshore": "Темные берега",
+  "Loch Modan": "Лок Модан", "Orgrimmar": "Оргриммар", "Undercity": "Подгород", "Hillsbrad Foothills": "Предгорья Хилсбрада",
+  "Thunder Bluff": "Громовой Утес", "Darnassus": "Дарнас", "Moonglade": "Лунная поляна", "Thousand Needles": "Тысяча Игл",
+  "Kalimdor": "Калимдор", "Eastern Kingdoms": "Восточные королевства", "Arathi Highlands": "Нагорье Арати",
   "The Barrow Deeps": "Глубины узилища", "Hyjal Summit": "Вершина Хиджала", "Onyxia’s Lair": "Логово Ониксии",
   "Mount Hyjal": "Гора Хиджал", "Nordrassil": "Нордрассил",
   "Wailing Caverns": "Пещеры Стенаний",

@@ -4,7 +4,6 @@ export const ATLAS_FOOTER_LINKS = [
   { href: "/wow/raids", en: "Raids", ru: "Рейды" },
   { href: "/tier-lists", en: "Tier lists", ru: "Тир-листы" },
   { href: "/library", en: "Library", ru: "Библиотека" },
-  { href: "/wow/whats-new", en: "What's new", ru: "Что нового" },
   { href: "/privacy", en: "Privacy", ru: "Конфиденциальность" },
 ] as const;
 
@@ -33,7 +32,7 @@ export function footerGroups(locale: Lang) {
     { id: "economy", title: footerCopy[locale].economy, links: select(["auction", "professions"]) },
     { id: "world", title: footerCopy[locale].world, links: select(["library", "map", "stories"]) },
     { id: "versions", title: footerCopy[locale].versions, links: wowPortals.map(portal => ({ href: portal.path, label: portal.label })) },
-    { id: "site", title: "WowArcana", links: [...select(["news"]), { href: "/privacy", label: { en: "Privacy", ru: "Конфиденциальность" } }] },
+    { id: "site", title: "WowArcana", links: [{ href: "/privacy", label: { en: "Privacy", ru: "Конфиденциальность" } }] },
   ];
   const used = new Set(groups.flatMap(group => group.links.map(link => link.href)));
   groups.find(group => group.id === "world")!.links.push(...all.filter(link => !used.has(link.href)));

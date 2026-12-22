@@ -49,7 +49,6 @@ export const routeSections = {
   classes: { path: "/wow/classes", parent: "wow", title: { en: "Classes and specializations", ru: "Классы и специализации" }, scene: "classes", search: { keywords: "specs спеки" } },
   tierLists: { path: "/tier-lists", parent: "wow", title: { en: "Tier lists", ru: "Тир-листы" }, scene: "tierLists", search: { keywords: "tier list рейтинг" } },
   characters: { path: "/wow/characters", parent: "wow", title: { en: "Characters", ru: "Персонажи" }, search: { keywords: "battle.net armory оружейная" } },
-  whatsNew: { path: "/wow/whats-new", parent: "wow", title: { en: "What's new", ru: "Что нового" }, scene: "articles", search: { keywords: "changelog news updates обновления новости изменения" } },
   library: { path: "/library", title: { en: "Library", ru: "Библиотека" }, scene: "library", search: { keywords: "datasets наборы данных" } },
   // The Anduin manuscript exists only in Russian: the section is Russian-only until it is translated.
   stories: { path: "/wow/stories", parent: "wow", only: "ru", title: { en: "Story Library", ru: "Библиотека историй" }, scene: "library", search: { keywords: "lore books Azeroth Anduin Wrynn истории книги хроники Азерот Андуин Ринн" } },

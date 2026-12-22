@@ -37,7 +37,6 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
     <RaidAnchor />
     <ForeverHero lang={lang} title={name} eyebrow={instanceName(raid.location, lang)}
       trail={[{ label: t.raids, href: p(lang, "/wow/forever/raids") }, { label: name }]} lede={slug === "barrow-deeps" ? raid.text[lang] + " " + accessCopy[lang][slug].gate : raid.text[lang]}
-      actions={<RaidReset lang={lang} />}
       stats={[{ value: 60, label: t.level }, { value: raid.bosses, label: raid.bosses === 1 ? t.boss : t.bosses }, { value: raid.players, label: c.players }]} />
     <AtlasAnchorNav label={g.sections} items={[
       { href: "#route", label: g.map },
@@ -50,7 +49,7 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
       <RaidRoute slug={slug} lang={lang} />
       {slug === "onyxias-lair" ? null : <p className={s.credit}><a href="https://github.com/Checkov23/ForeverDungeonRoutes" rel="noreferrer" target="_blank">ForeverDungeonRoutes</a>, <a href="/images/wow/forever/raids/interior/source.zip" download>GPL v3+</a></p>}
     </AtlasSection>
-    <AtlasSection id="bosses" title={g.bosses}><RaidBosses slug={slug} lang={lang} items={items} /></AtlasSection>
+    <AtlasSection id="bosses" title={g.bosses} aside={<RaidReset lang={lang} />}><RaidBosses slug={slug} lang={lang} items={items} /></AtlasSection>
     <AtlasSection id="enemies" title={routeCopy[lang].packs}><RaidEnemies slug={slug} lang={lang} /></AtlasSection>
     <RaidLootTable slug={slug} lang={lang} items={items} />
     <AtlasSection id="map" title={c.entrance}><RaidApproach slug={slug} lang={lang} /></AtlasSection>

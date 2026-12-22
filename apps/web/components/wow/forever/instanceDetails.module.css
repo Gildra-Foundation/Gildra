@@ -11,12 +11,12 @@
 /* A phone: the name on its own line, then chance, slot, level and enemy in one line under it. */
 @media (max-width: 760px) {
   .loot thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .loot tbody tr { display: block; padding-block: var(--atlas-space-1) var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
+  .loot tbody tr { display: block; padding: var(--atlas-space-1) 0 var(--atlas-space-2) calc(36px + var(--atlas-space-3)); border-bottom: 1px solid var(--atlas-line-soft); }
   .loot tbody :is(th, td) { padding: 0; border: 0; }
-  .loot tbody th { display: block; }
+  .loot tbody th { display: block; margin-inline-start: calc(-36px - var(--atlas-space-3)); }
   .loot tbody td { display: inline; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); white-space: normal; }
   .loot tbody td + td::before { content: " · "; }
-  .loot tbody th + td { margin-inline-start: calc(36px + var(--atlas-space-3)); }
+  .loot td small::before { content: " · "; }
   .loot td :is(small, .rate) { display: inline; }
   .tools > * { width: 100%; }
 }

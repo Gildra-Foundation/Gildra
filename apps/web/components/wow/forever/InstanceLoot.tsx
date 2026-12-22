@@ -5,6 +5,7 @@ import extraRates from "./dungeonRates.json";
 import itemNames from "./dungeonItemRu.json";
 import type { Lang } from "@/lib/i18n-paths";
 import { foreverRecordPath } from "@/lib/forever/database/contract";
+import { withRussianEffects } from "@/lib/forever/database/effects";
 import { foreverRecord } from "@/lib/forever/database/server";
 import { foreverDropRates } from "@/lib/data/wow/foreverDropRates";
 import { frequency } from "@/lib/wow/gear/dropFrequency";
@@ -44,7 +45,7 @@ export async function guideItems(slug: string, lang: Lang): Promise<LootItem[]> 
   const loot = dungeonDrops(slug);
   return Promise.all(loot.map(async item => {
     const record = await foreverRecord("item", item.id).catch(() => null);
-    return record ? { ...item, record: { ...record, name: item.name, relations: [] }, quality: record.quality,
+    return record ? { ...item, record: { ...withRussianEffects(record), name: item.name, relations: [] }, quality: record.quality,
       url: foreverRecordPath("item", item.id, lang), external: false } : { ...item, external: true };
   }));
 }

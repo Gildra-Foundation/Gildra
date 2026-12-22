@@ -1,7 +1,7 @@
 import type { AtlasIconComponent } from "@gildra/atlas-ui/icons/AtlasIcon";
 import {
   AchievementsIcon, ArticlesIcon, AuctionIcon, CharactersIcon, ClassesIcon, CompsIcon, LeaderboardIcon, LibraryIcon,
-  MetaIcon, MythicPlusIcon, NewsIcon, ProfessionsIcon, QuestsIcon, RaidsIcon, RotationIcon,
+  MetaIcon, MythicPlusIcon, ProfessionsIcon, QuestsIcon, RaidsIcon, RotationIcon,
   TalentsIcon, TierListIcon, TransmogIcon, WorldMapIcon,
 } from "@gildra/atlas-ui/icons/sections";
 import { RouteIcon } from "@gildra/atlas-ui/icons/game";
@@ -13,7 +13,7 @@ export type SiteGlyph = AtlasIconComponent;
 export const pageGlyphs: Record<NavigationIcon, SiteGlyph> = {
   characters: CharactersIcon, classes: ClassesIcon, talents: TalentsIcon,
   atlas: MythicPlusIcon, guide: QuestsIcon, meta: MetaIcon, comps: CompsIcon, stats: AchievementsIcon, leaderboard: LeaderboardIcon, routes: RouteIcon,
-  tiers: TierListIcon, map: WorldMapIcon, changes: RotationIcon, news: NewsIcon,
+  tiers: TierListIcon, map: WorldMapIcon, changes: RotationIcon,
   journal: RaidsIcon, raidComp: CompsIcon,
   auction: AuctionIcon, professions: ProfessionsIcon, transmog: TransmogIcon,
   library: LibraryIcon, stories: ArticlesIcon,
@@ -22,7 +22,7 @@ export const pageGlyphs: Record<NavigationIcon, SiteGlyph> = {
 /** Sections by realm id. */
 export const realmGlyphs: Record<string, SiteGlyph> = {
   classes: ClassesIcon, mythic: MythicPlusIcon, raids: RaidsIcon, meta: TierListIcon, tools: AuctionIcon, library: LibraryIcon,
-  articles: ArticlesIcon, chronicle: NewsIcon,
+  articles: ArticlesIcon,
   "forever-classes": ClassesIcon, "forever-talent-calc": TalentsIcon, "forever-dungeons": MythicPlusIcon, "forever-raids": RaidsIcon,
   "forever-tier-lists": TierListIcon, "forever-professions": ProfessionsIcon, "forever-library": LibraryIcon,
 };

@@ -7,6 +7,7 @@ import { AtlasCheckbox, AtlasSection } from '@/components/atlas';
 import { itemQualityColors } from '@/lib/atlas/dataPalette';
 import { foreverItemPath } from '@/lib/forever/guides/links';
 import { professions, professionBySlug, filterRecipes, pageNumber, type RecipeFilters, type Profession, type Recipe } from '@/lib/forever/guides/professions';
+import { gearName, trainerName, trainerPlace } from '@/lib/forever/guides/professionNames';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { ForeverFrame } from '../ForeverFrame';
 import { ForeverEmpty, ForeverFilters, ForeverHero, ForeverIcon, ForeverLevel, ForeverList, ForeverListRow, ForeverPager, ForeverRow, ForeverRows, ForeverSearch, ForeverSelect, sharedCopy } from '../shared';
@@ -94,15 +95,12 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
       </AtlasSection>
       {prof.trainers.length > 0 && <AtlasSection id="trainers" title={c.trainers}>
         <ul className={styles.trainers}>{prof.trainers.map(trainer => <li key={trainer.id}>
-          <strong>{trainer.name}</strong><span>{trainerPlace(trainer)}</span><small>{trainer.faction === 'Alliance' ? c.alliance : trainer.faction === 'Horde' ? c.horde : c.neutral}</small>
+          <strong>{trainerName(trainer, lang)}</strong><span>{trainerPlace(trainer, lang)}</span><small>{trainer.faction === 'Alliance' ? c.alliance : trainer.faction === 'Horde' ? c.horde : c.neutral}</small>
         </li>)}</ul>
       </AtlasSection>}
     </AtlasSplit>
   </ForeverFrame>;
 }
-
-/** The zone of a trainer and the point to walk to. */
-const trainerPlace = (trainer?: Profession['trainers'][number]) => trainer?.zone ? `${trainer.zone}${trainer.x !== null && trainer.y !== null ? ` · ${trainer.x}, ${trainer.y}` : ''}` : undefined;
 
 export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string; recipeId: string }) {
   const prof = professionBySlug(slug);
@@ -125,8 +123,8 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
           return { id: reagent.id, quantity: reagent.quantity, name: item.name[lang], icon: professionIcon(item.icon), quality: item.quality, href: foreverItemPath(reagent.id, lang) };
         })} />
         {recipe.tools.length > 0 || recipe.station ? <dl className={styles.facts}>
-          {recipe.tools.length > 0 && <div><dt>{c.tools}</dt><dd>{recipe.tools.join(', ')}</dd></div>}
-          {recipe.station && <div><dt>{c.station}</dt><dd>{recipe.station}</dd></div>}
+          {recipe.tools.length > 0 && <div><dt>{c.tools}</dt><dd>{recipe.tools.map(tool => gearName(tool, lang)).join(', ')}</dd></div>}
+          {recipe.station && <div><dt>{c.station}</dt><dd>{gearName(recipe.station, lang)}</dd></div>}
         </dl> : null}
       </AtlasSection>
       {output || learned ? <div>
@@ -139,7 +137,10 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
         {learned && <AtlasSection id="learn" title={c.acquisition}>
           <ForeverList label={c.acquisition}>
             {recipe.auto ? <ForeverListRow title={c.automatic} /> : null}
-            {recipe.trainers.map(name => <ForeverListRow key={name} title={name} note={trainerPlace(prof.trainers.find(entry => entry.name === name))} values={c.trainer} />)}
+            {recipe.trainers.map(name => {
+              const trainer = prof.trainers.find(entry => entry.name === name);
+              return <ForeverListRow key={name} title={trainer ? trainerName(trainer, lang) : name} note={trainer && trainerPlace(trainer, lang)} values={c.trainer} />;
+            })}
             {recipe.sourceItems.map(id => {
               const source = itemLook(prof, id);
               return <ForeverListRow key={id} href={foreverItemPath(id, lang)} icon={<ForeverIcon src={professionIcon(source.item.icon)} size={36} />}

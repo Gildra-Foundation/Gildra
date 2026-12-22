@@ -9,7 +9,7 @@ import type { Lang } from "@/lib/i18n-paths";
  */
 type Words = { en: string; ru: string };
 export type NavigationIcon =
-  | "characters" | "classes" | "talents" | "changes" | "tiers" | "map" | "news"
+  | "characters" | "classes" | "talents" | "changes" | "tiers" | "map"
   | "atlas" | "guide" | "meta" | "comps" | "stats" | "leaderboard" | "routes"
   | "journal" | "raidComp"
   | "auction" | "professions" | "transmog"
@@ -135,12 +135,6 @@ export const navigationRealms: readonly NavigationRealm[] = [
     }],
   },
   ...articleTabs,
-  {
-    id: "chronicle",
-    label: { en: "What's new", ru: "Что нового" },
-    hub: "/wow/whats-new",
-    groups: [{ links: [{ href: "/wow/whats-new", icon: "news", label: { en: "What's new", ru: "Что нового" } }] }],
-  },
 ];
 
 const inLang = (lang: Lang) => (link: NavigationLink) => !link.langs || link.langs.includes(lang);

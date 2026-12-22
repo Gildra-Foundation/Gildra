@@ -80,10 +80,6 @@ export const pageWords = {
     en: { title: "WoW Classes and Specs: Roles, Tiers, Builds — WowArcana", description: "All 13 World of Warcraft classes and 40 specializations in Midnight: role, Mythic+ tier, hero talent trees and the builds that top players use." },
     ru: { title: "Классы и специализации WoW: роли, тиры, билды — WowArcana", description: "Все 13 классов и 40 специализаций World of Warcraft в Midnight: роль, тир в Mythic+, деревья героических талантов и билды, с которыми играют лучшие." },
   },
-  "/wow/whats-new": {
-    en: { title: "What's New on WowArcana — World of Warcraft Tools", description: "New pages, tools and game data on WowArcana for World of Warcraft players, newest first: Mythic+ routes, raid guides, talents, auction and library changes." },
-    ru: { title: "Что нового на WowArcana — инструменты World of Warcraft", description: "Новые страницы, инструменты и игровые данные WowArcana для игроков World of Warcraft, сначала свежее: маршруты Mythic+, рейды, таланты, аукцион, библиотека." },
-  },
   "/library": {
     en: { title: "WoW Database: Items, Spells, NPCs, Quests — WowArcana", description: "World of Warcraft database for Midnight: items, spells, NPCs, quests, mounts, recipes and achievements with in-game tooltips, icons and links between records." },
     ru: { title: "База данных WoW: предметы, заклинания, NPC — WowArcana", description: "База данных World of Warcraft для Midnight: предметы, заклинания, NPC, задания, транспорт, рецепты и достижения с игровыми подсказками, иконками и связями." },

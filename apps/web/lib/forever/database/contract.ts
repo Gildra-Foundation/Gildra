@@ -25,6 +25,8 @@ export interface ForeverRecord {
   slotId?: number;
   locations?: string[];
   effects?: string[];
+  /** The same lines in Russian (lib/forever/database/effects.ts); null where the game has none. */
+  effectsRu?: (string | null)[];
   facts: Record<string, string | number>;
   relations: ForeverRelation[];
 }

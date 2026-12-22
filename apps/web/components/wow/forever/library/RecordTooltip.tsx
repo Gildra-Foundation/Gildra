@@ -4,6 +4,8 @@ import { CatalogGlyph, TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
 import { tooltipContentCopy } from "@/components/database/tooltipContentCopy";
 import "@/components/database/catalogTooltip.css";
 import { foreverIconUrl, type ForeverLocale, type ForeverRecord, type ForeverType } from "@/lib/forever/database/contract";
+import { spellCost, spellRank } from "@/lib/forever/database/spellFacts";
+import { instanceName } from "../instanceLocalization";
 import { libraryCopy } from "./libraryCopy";
 import { slotNames } from "./slotNames";
 
@@ -59,7 +61,10 @@ function tooltipLines(record: ForeverRecord, lang: ForeverLocale): ReactNode[] {
     if (record.attributes?.length) lines.push(<div key="attributes" className="db-tooltip-stats">
       {record.attributes.map((attribute, index) => <div key={index}><span>{attribute.value > 0 ? "+" : ""}{attribute.value} {attributeName(attribute.name, lang)}</span></div>)}
     </div>);
-    record.effects?.forEach((effect, index) => add(`effect-${index}`, effect, "db-tooltip-effect"));
+    record.effects?.forEach((effect, index) => {
+      const own = lang === "ru" ? record.effectsRu?.[index] : effect;
+      add(`effect-${index}`, own ?? <span lang="en">{effect}</span>, "db-tooltip-effect");
+    });
     if (record.requiredLevel && record.requiredLevel > 1) add("required", `${copy.requiresLevel} ${record.requiredLevel}`);
     if (description) add("description", description, "db-tooltip-description");
     const sell = fact("sell");
@@ -68,7 +73,7 @@ function tooltipLines(record: ForeverRecord, lang: ForeverLocale): ReactNode[] {
   }
 
   if (record.type === "spell") {
-    const rank = text("rank"), cost = text("cost"), range = text("range"), cast = fact("castTime"), cooldown = fact("cooldown"), duration = fact("duration");
+    const rank = spellRank(text("rank"), lang), cost = spellCost(text("cost"), lang), range = text("range"), cast = fact("castTime"), cooldown = fact("cooldown"), duration = fact("duration");
     if (rank) add("rank", rank, "db-tooltip-subtext");
     const pair = (key: string, left?: string, right?: string) => { if (left || right) lines.push(<div key={key} className="db-tooltip-stats"><div>{left ? <span>{left}</span> : null}{right ? <span>{right}</span> : null}</div></div>); };
     pair("cost", cost, range ? t.range(range) : undefined);
@@ -92,7 +97,7 @@ function tooltipLines(record: ForeverRecord, lang: ForeverLocale): ReactNode[] {
   if (record.level) add("level", t.level(record.level), "db-tooltip-level");
   if (record.requiredLevel && record.requiredLevel > 1) add("required", `${copy.requiresLevel} ${record.requiredLevel}`);
   if (description) add("description", description, "db-tooltip-spell-description");
-  record.locations?.forEach((location, index) => add(`location-${index}`, location, "db-tooltip-muted"));
+  record.locations?.forEach((location, index) => add(`location-${index}`, instanceName(location, lang), "db-tooltip-muted"));
   const reward = fact("rewardMoney");
   if (reward) add("reward", <span>{t.reward}: {money(reward, lang)}</span>, "db-tooltip-price");
   return lines;

@@ -112,7 +112,6 @@ const templates: Array<[path: string, ...types: string[]]> = [
   ["/wow/transmog"],
   ["/wow/map"],
   ["/wow/map/84-stormwind-city"],
-  ["/wow/whats-new"],
   ["/wow/forever"],
   ["/wow/forever/dungeons", "ItemList"],
   ["/wow/forever/dungeons/hall-of-thanes"],

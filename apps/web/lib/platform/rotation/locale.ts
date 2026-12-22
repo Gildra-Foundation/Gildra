@@ -1,3 +1,4 @@
+import buffs from "@/data/wow/rotation/buffs-ru.json";
 import { emptyWowNameTable, sourceName, type WowNameTable } from "@/lib/wow/wowNameTable";
 import type { Lang } from "@/lib/i18n";
 import { rotationT as t } from "./rotationDictionary";
@@ -42,6 +43,8 @@ export function mergeRotationAbility(existing: RotationAbility | undefined, inco
 /** Match localized ability records by spell identity; never translate an action token or infer a spell name. */
 export function localizeRotationCatalog(preset: RotationPreset, localized: ReadonlyMap<number, { name: string; description: string }>, lang: Lang): RotationPreset {
   const gameLabels: Record<string, string> = {};
+  // Effects a priority list checks and never casts: the game's own names (SpellName of the live build).
+  if (lang === "ru") for (const [token, name] of Object.entries(buffs)) if (preset.aplOptions?.buffs.includes(token)) gameLabels[rotationLabelKey(token)] = name;
   const abilities = preset.abilities.map((ability) => {
     const local = ability.spellId ? localized.get(ability.spellId) : undefined;
     // Without a confirmed Russian name the original English name stays, as everywhere else on the site.

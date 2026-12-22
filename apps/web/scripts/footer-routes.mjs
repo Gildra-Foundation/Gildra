@@ -118,6 +118,5 @@ export const footerRoutes = [
   { template: "/wow/shared/[token]", path: "/wow/shared/x" },
   { template: "/wow/stories", path: "/wow/stories", only: "ru" },
   { template: "/wow/transmog", path: "/wow/transmog" },
-  { template: "/wow/whats-new", path: "/wow/whats-new" },
   { template: "404", path: "/footer-check-missing-page", status: 404 },
 ];

@@ -183,12 +183,13 @@ const nextConfig: NextConfig = {
         { source: `/wow/lairs/${slug}`, destination: `/wow/${destination}`, permanent: true },
         { source: `/ru/wow/lairs/${slug}`, destination: `/ru/wow/${destination}`, permanent: true },
       ]),
-      // The season guide, the lairs and the Prey stub were removed by the owner (22 Dec 2026).
+      // The season guide, the lairs, the Prey stub and the site news were removed by the owner (22 Dec 2026).
       ...["", "/ru"].flatMap((lang) => [
         { source: `${lang}/wow/midnight/season-2`, destination: `${lang}/wow/mythic-plus`, permanent: true },
         { source: `${lang}/wow/prey`, destination: `${lang}/wow/mythic-plus`, permanent: true },
         { source: `${lang}/wow/lairs`, destination: `${lang}/wow/raids`, permanent: true },
         { source: `${lang}/wow/lairs/:boss`, destination: `${lang}/wow/raids`, permanent: true },
+        { source: `${lang}/wow/whats-new`, destination: lang || "/", permanent: true },
         // The calculator's list of classes repeated the Mists hub.
         { source: `${lang}/wow/mists/talents`, destination: `${lang}/wow/mists`, permanent: true },
       ]),

@@ -49,7 +49,6 @@ const expected: Record<string, string | null> = {
   "/library/items/00004a86-3321-43ac-983d-9d73d79d11ae/legguards": "library",
   "/search": "library",
   "/wow/stories": "library",
-  "/wow/whats-new": "chronicle",
 };
 
 describe("navigation: the tab each page lights", () => {

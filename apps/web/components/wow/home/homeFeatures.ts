@@ -18,7 +18,7 @@ export const homeGroups = [
   { id: "raids", call: { en: "Prepare for the boss", ru: "Подготовьтесь к боссу" }, title: { en: "Raids and bosses", ru: "Рейды и боссы" }, short: { en: "Raids", ru: "Рейды" }, lead: feature("/wow/raids"), tools: [feature("/wow/raids/composition")] },
   { id: "economy", call: { en: "Trade and craft", ru: "Торгуйте и создавайте" }, title: { en: "Auction House and professions", ru: "Аукцион и профессии" }, short: { en: "Economy", ru: "Экономика" }, lead: feature("/wow/auction"), tools: [feature("/wow/professions")] },
   { id: "world", call: { en: "Explore Azeroth", ru: "Исследуйте Азерот" }, title: { en: "World map and library", ru: "Карта мира и библиотека" }, short: { en: "World & library", ru: "Мир и знания" }, lead: feature("/wow/map"), tools: [
-    feature("/library"), feature("/wow/stories"), feature("/wow/whats-new", { en: "New guides and tools for your next session", ru: "Новые гайды и инструменты для игры" }),
+    feature("/library"), feature("/wow/stories"),
   ] },
 ] as const;
 export const homeVersions = wowPortals.map(portal => ({ ...portal, href: portal.id === "retail" ? "#mythic" : portal.path }));

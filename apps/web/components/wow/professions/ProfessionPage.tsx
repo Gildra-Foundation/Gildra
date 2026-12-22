@@ -53,7 +53,9 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
   const c = professionsCopy[lang];
   const region = professionRegion(regionCode);
   const crafts = data.kind !== "gathering" && data.recipes.length > 3;
-  const [{ prices }, records] = await Promise.all([loadProfessionPrices(data, region), crafts ? loadProfessionRecords(data, lang) : Promise.resolve({})]);
+  // Fishing has recipes, but none of them gives a skill point: no road to show, only what the crafts are worth.
+  const levels = crafts && data.recipes.some((recipe) => recipe.grey > 1);
+  const [{ prices }, records] = await Promise.all([loadProfessionPrices(data, region), levels ? loadProfessionRecords(data, lang) : Promise.resolve({})]);
   const weekly = sum(data.knowledge.weekly.filter((s) => s.kind !== "gathering" && s.kind !== "disenchanting"));
   const oneTime = sum(data.knowledge.oneTime) + data.knowledge.treasures.reduce((t, x) => t + x.points, 0);
   const stats = [
@@ -64,19 +66,20 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
   const hasKnowledge = data.knowledge.weekly.length + data.knowledge.oneTime.length + data.knowledge.treasures.length > 0;
   const others = professionList.filter((p) => p.slug !== slug);
 
+  const profits = crafts && Object.keys(prices).length > 0 ? <ProfessionProfits lang={lang} recipes={data.recipes} items={data.items} prices={prices} /> : null;
+
   return <AtlasFrame lang={lang} scene="articles" dataAttributes={{ "data-profession": data.slug }}>
-    <AtlasHero className={styles.hero} title={data.name[lang]} lede={c.lede[data.kind]}
+    <AtlasHero className={styles.hero} title={data.name[lang]} lede={c.lede[crafts && !levels ? "gathering" : data.kind]}
       emblem={<span className={styles.emblem}><Image src={professionIconUrl(data.icon) ?? ""} alt="" width={56} height={56} unoptimized priority /></span>}
       stats={stats} breadcrumbs={trail(lang, "professions", { label: data.name[lang] })} breadcrumbsLabel={trailLabel(lang)} />
 
-    {crafts ? <AtlasSection id="leveling" title={c.leveling} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="leveling" />}>
+    {levels ? <AtlasSection id="leveling" title={c.leveling} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="leveling" />}>
       <ProfessionLeveling lang={lang} slug={slug} recipes={data.recipes} items={data.items} prices={prices} maxSkill={data.maxSkill} trainer={data.trainer}
         unlocks={specializationUnlocks(data.specializations)} currencies={data.currencies ?? {}} records={records} libraryOpen={runtimeFlags().catalogPublic}>
-        {Object.keys(prices).length ? <AtlasSection id="profit" title={c.profit} className={styles.profits}>
-          <ProfessionProfits lang={lang} recipes={data.recipes} items={data.items} prices={prices} />
-        </AtlasSection> : null}
+        {profits ? <AtlasSection id="profit" title={c.profit} className={styles.profits}>{profits}</AtlasSection> : null}
       </ProfessionLeveling>
     </AtlasSection> : null}
+    {profits && !levels ? <AtlasSection id="profit" title={c.profit} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="profit" />}>{profits}</AtlasSection> : null}
 
     {gathered.length ? <AtlasSection id="gathered" title={c.gathered} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="gathered" />}>
       <ProfessionGathered lang={lang} ids={gathered} items={data.items} prices={prices} plaque={!crafts} />

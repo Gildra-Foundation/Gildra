@@ -43,16 +43,18 @@ export function EncounterSkills({ skills }: { skills: EncounterSkill[] }) {
   </div>)}</dl>;
 }
 
-/** What a boss drops: the first six, the rest folded. */
-export function EncounterLoot({ items, lang }: { items: EncounterItem[]; lang: Lang }) {
+/** What a boss drops: the first of it, the rest folded. */
+export function EncounterLoot({ items, lang, visible = VISIBLE_ITEMS }: { items: EncounterItem[]; lang: Lang; visible?: number }) {
   const copy = dungeonGuideCopy[lang];
   if (!items.length) return null;
+  // One more item takes the room of the line that would hide it.
+  const shown = items.length > visible + 1 ? visible : items.length;
   return <div className={styles.loot}>
     <h4>{copy.loot}</h4>
-    <Items items={items.slice(0, VISIBLE_ITEMS)} />
-    {items.length > VISIBLE_ITEMS ? <details>
-      <summary>{copy.moreLoot} · {items.length - VISIBLE_ITEMS}</summary>
-      <Items items={items.slice(VISIBLE_ITEMS)} />
+    <Items items={items.slice(0, shown)} />
+    {items.length > shown ? <details>
+      <summary>{copy.moreLoot} · {items.length - shown}</summary>
+      <Items items={items.slice(shown)} />
     </details> : null}
   </div>;
 }
@@ -91,7 +93,7 @@ export function EncounterRow({ id, order, name, alias, portrait, facts, links, n
       {skills.length ? <EncounterSkills skills={skills} /> : null}
       {tools}
     </div>
-    <EncounterLoot items={items} lang={lang} />
+    <EncounterLoot items={items} lang={lang} visible={4} />
   </li>;
 }
 

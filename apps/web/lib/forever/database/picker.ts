@@ -2,6 +2,7 @@ import "server-only";
 import raidTooltips from "@/data/wow/forever/raid-tooltips.json";
 import media from "@/data/wow/forever/picker-media.json";
 import type {ForeverRecord} from "./contract";
+import {withRussianEffects} from "./effects";
 import {foreverRecord} from "./server";
 
 type Extra=[string,number|string|null,number|null,number|null,number|null,number|null,Record<string,number>,{speed:number;damage:string}?];
@@ -25,7 +26,8 @@ export async function pickerRecord(id:number):Promise<ForeverRecord|null>{
     recent.set(id, cached);
     return cached;
   }
-  const record = await readPickerRecord(id);
+  const found = await readPickerRecord(id);
+  const record = found && withRussianEffects(found);
   if (record) {
     recent.set(id, record);
     if (recent.size > maxRecords) recent.delete(recent.keys().next().value!);

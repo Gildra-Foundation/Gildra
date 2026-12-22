@@ -6,6 +6,7 @@ import { plainGameText } from "@/lib/library/recordSeo";
 import { clipDescription, pageOpenGraph } from "@/lib/seo/metadata";
 import { fitTitle, joinDescription, type PageWords } from "@/lib/seo/pageWords";
 import { foreverRecordPath, isForeverType, type ForeverLocale, type ForeverRecord } from "./contract";
+import { withRussianEffects } from "./effects";
 import { foreverHasRussian } from "./russian";
 import { foreverRecord } from "./server";
 import { foreverThin } from "./thin";
@@ -66,7 +67,7 @@ export function foreverRecordWords(record: ForeverRecord, lang: ForeverLocale): 
     zone,
   ].filter(Boolean).join(", ");
   const about = `${w.about(name, lang === "en" && kind !== "NPC" ? kind.toLowerCase() : kind)}${facts ? ` (${facts})` : ""}.`;
-  const text = plainGameText(record.description?.[lang] || record.description?.en || record.effects?.[0] || "");
+  const text = plainGameText(record.description?.[lang] || record.description?.en || (lang === "ru" && withRussianEffects(record).effectsRu?.[0]) || record.effects?.[0] || "");
   const ways = [...new Set(record.relations.map((relation) => w.ways[relation.kind as keyof typeof w.ways]).filter(Boolean))].slice(0, 3).join(", ");
   const known = joinDescription(clipDescription(text ? `${about} ${text}` : about), ways && `${ways[0].toUpperCase()}${ways.slice(1)}.`);
   const description = known.length < 110 ? joinDescription(known, w.more.find((line) => known.length + line.length < 160) ?? "") : known;
