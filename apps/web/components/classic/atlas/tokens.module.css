@@ -1,0 +1,45 @@
+/* Values of the theme tokens in the classic look: the home page, the professions hub and the Forever hub keep
+   the look the owner asked to bring back (2026-12-22). Scoped to their frame; the rest of the site reads
+   app/styles/atlas-theme.css. */
+:where(.classic) {
+  --atlas-glass-fill: color-mix(in srgb, var(--atlas-surface) 75%, transparent);
+  --atlas-glass-raised: color-mix(in srgb, var(--atlas-surface-raised) 65%, transparent);
+  --atlas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .075 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --atlas-seal: url("/brand/gildra-seal.svg");
+  --atlas-glass-sheen: linear-gradient(135deg, color-mix(in srgb, var(--atlas-text-strong) 7%, transparent), transparent 55%), var(--atlas-grain);
+  --atlas-section-gap: clamp(var(--atlas-space-6), 2.4rem + 2vw, var(--atlas-space-8));
+  --atlas-glass-edge: color-mix(in srgb, var(--atlas-accent) 38%, transparent);
+  --atlas-glass-inset: inset 0 1px 0 color-mix(in srgb, var(--atlas-text-strong) 12%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--atlas-text-strong) 4%, transparent);
+  --atlas-glass-depth: 0 16px 40px color-mix(in srgb, var(--atlas-bg) 34%, transparent);
+  --atlas-ember: var(--atlas-accent-strong);
+  --atlas-ember-halo: color-mix(in srgb, var(--atlas-accent) 20%, transparent);
+  --atlas-text-hero: clamp(2.5rem, 1.6rem + 3.4vw, 4.75rem);
+  --atlas-text-h2: clamp(1.625rem, 1.25rem + 1.3vw, 2.375rem);
+  --atlas-text-h3: clamp(1.25rem, 1.1rem + .5vw, 1.5rem);
+  --atlas-text-title: 1.125rem;
+  --atlas-text-meta: .75rem;
+  --atlas-text-label: .6875rem;
+  --atlas-text-stat: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --atlas-tracking-label: .14em;
+  --atlas-container: 1540px;
+  --atlas-radius: 2px;
+  --atlas-radius-control: 10px;
+  --atlas-shadow-panel: var(--atlas-glass-inset), var(--atlas-glass-depth);
+  --atlas-shadow-lift: var(--atlas-glass-inset), var(--atlas-glass-depth), var(--atlas-glow-sm);
+  --atlas-glow-sm: 0 0 12px var(--atlas-accent-glow);
+  --atlas-glow-lg: 0 0 28px var(--atlas-accent-glow);
+  --atlas-text-shadow-art: 0 1px 2px #000, 0 0 18px rgba(0, 0, 0, .6);
+  --atlas-text-shadow-hero: 0 2px 2px #000, 0 0 24px var(--atlas-accent-glow);
+  --atlas-text-halo: 0 0 2px #000, 0 0 6px rgba(0, 0, 0, .95), 0 0 14px rgba(0, 0, 0, .8), 0 0 24px rgba(0, 0, 0, .5);
+  --atlas-duration-sweep: .9s;
+  --atlas-duration-draw: 1.2s;
+  --atlas-reveal-shift: 14px;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :where(.classic) {
+    --atlas-glass-fill: var(--atlas-surface);
+    --atlas-glass-raised: var(--atlas-surface-raised);
+    --atlas-glass-sheen: linear-gradient(transparent, transparent);
+  }
+}

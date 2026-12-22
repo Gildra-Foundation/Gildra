@@ -32,7 +32,7 @@
 .table tbody .groupRow th, .shopTable .groupRow > * { padding-top: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
 .table caption { display: none; }
 .table tbody .profit { color: var(--atlas-positive); font-weight: 650; }
-.profit [data-money], .hubFacts [data-money] { color: inherit; }
+.profit [data-money] { color: inherit; }
 .tableFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2) var(--atlas-space-4); padding: var(--atlas-space-2); }
 .textButton { min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--atlas-accent); font: inherit; font-size: var(--atlas-text-body); font-weight: 600; cursor: pointer; }
 .textButton:hover { text-decoration: underline; text-underline-offset: .2em; }
@@ -151,19 +151,6 @@
 .specChildren { display: grid; gap: var(--atlas-space-2); }
 
 /* ---------- Hub and the strip of other professions ---------- */
-.hubCard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
-.hubCard:hover { border-color: var(--atlas-line-strong); background: var(--atlas-surface-raised); }
-.hubCard:focus-within { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
-.hubName { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); }
-.hubName a { color: var(--atlas-text-strong); text-decoration: none; outline: none; }
-.hubName a::after { position: absolute; inset: 0; content: ""; }
-.hubPair { margin-top: var(--atlas-space-5); }
-.hubFacts { display: grid; grid-column: 1 / -1; gap: 4px; margin: 0; font-size: var(--atlas-text-small); }
-.hubFacts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-3); }
-.hubFacts dt { min-width: 0; color: var(--atlas-text-muted); }
-.hubFacts dt span { color: var(--atlas-text); }
-.hubFacts dd { flex: none; margin: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-variant-numeric: tabular-nums; }
-.hubFacts dd[data-profit] { color: var(--atlas-positive); }
 .others { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-4); }
 .otherLink { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); text-decoration: none; }
 .otherLink img { border-radius: 5px; }

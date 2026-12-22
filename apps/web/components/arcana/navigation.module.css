@@ -1,0 +1,49 @@
+/* The game version and the sections of the account: a glass bar whose lit plate glides to the open section. */
+.versions, .nav {
+  --plate: color-mix(in srgb, var(--atlas-accent-2) 22%, transparent);
+  --glass-edge: color-mix(in srgb, var(--atlas-accent) 38%, transparent);
+  position: relative; isolation: isolate; display: flex; align-items: stretch; gap: .3rem;
+  padding: .38rem; border: 1px solid var(--plate); border-radius: 1.15rem;
+  background: linear-gradient(115deg, var(--glass-edge), transparent 30%), color-mix(in srgb, var(--atlas-surface) 75%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--atlas-text-strong) 12%, transparent), 0 16px 40px color-mix(in srgb, var(--atlas-bg) 34%, transparent);
+}
+.nav { z-index: 1; justify-content: space-between; margin-bottom: var(--atlas-space-5); }
+.nav.nav a, .versions.versions a {
+  display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 46px; padding: .55rem 1.15rem;
+  border-radius: .8rem; color: var(--atlas-text); font-weight: 600; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.nav.nav a { flex: auto; min-height: 3.35rem; padding-inline: clamp(.3rem, .65vw, .9rem); font-size: clamp(.82rem, 1.04vw, 1.02rem); white-space: nowrap; }
+.nav svg { flex: none; color: var(--atlas-accent); }
+.marker {
+  position: absolute; z-index: -1; top: 0; left: 0; width: 0; height: 0; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--atlas-accent-2) 62%, transparent); border-radius: .8rem;
+  background: linear-gradient(160deg, var(--plate), transparent), color-mix(in srgb, var(--atlas-accent-2) 13%, var(--atlas-surface));
+  box-shadow: inset 0 1px var(--glass-edge), inset 0 -8px 18px var(--plate), 0 0 18px var(--plate);
+}
+.nav.nav a[aria-current], .versions.versions a[aria-current], .nav.nav a[aria-current] svg { color: var(--atlas-accent-2); }
+.nav.nav a:active, .versions.versions a:active { background-color: var(--plate); }
+@media (hover: hover) and (pointer: fine) {
+  .nav.nav a:not([aria-current]):hover, .versions.versions a:not([aria-current]):hover { background: var(--glass-edge); color: var(--atlas-text-strong); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduced"])) .marker[data-marker="moving"] { transition: transform var(--atlas-duration-slow) var(--atlas-ease), width var(--atlas-duration-slow) var(--atlas-ease), height var(--atlas-duration-slow) var(--atlas-ease); }
+  :global(html:not([data-motion="reduced"])) :is(.nav, .versions) a { transition: color var(--atlas-duration), background-color var(--atlas-duration); }
+  :global(html:not([data-motion="reduced"])) :is(.nav, .versions) :is(img, svg) { transition: transform var(--atlas-duration) var(--atlas-ease), color var(--atlas-duration), filter var(--atlas-duration); }
+  :global(html:not([data-motion="reduced"])) :is(.nav, .versions) a:active :is(img, svg) { transform: scale(.9); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :global(html:not([data-motion="reduced"])) :is(.nav, .versions) a:not(:active):hover :is(img, svg) { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 6px var(--atlas-accent-2)); }
+}
+
+@media (max-width: 1200px) { .nav.nav a { flex-direction: column; padding: .75rem .2rem; font-size: .8rem; } }
+@media (max-width: 900px) {
+  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  .nav.nav a { flex-direction: row; min-height: 3rem; }
+}
+@media (max-width: 600px) {
+  .versions.versions a { gap: .25rem; padding-inline: .55rem; font-size: .875rem; }
+  .versions img { width: 20px; height: 20px; }
+  .nav.nav a { flex-direction: column; gap: .25rem; padding: .45rem .1rem; text-align: center; white-space: normal; }
+}
+@media (forced-colors: active) { .marker { border: 2px solid Highlight; background: none; } }
