@@ -3,6 +3,13 @@
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type RefObject } from "react";
 import { glide } from "./motion";
 
+/** A row that scrolls sideways on a phone opens with its chosen option in sight. */
+function reveal(row: HTMLElement | null, now: Element | null) {
+  if (!row || !now || row.scrollWidth <= row.clientWidth) return;
+  const box = row.getBoundingClientRect(), option = now.getBoundingClientRect();
+  if (option.left < box.left || option.right > box.right) row.scrollLeft += option.left + option.width / 2 - (box.left + box.width / 2);
+}
+
 /**
  * Lets the mark of a switch slide to the new choice. `list` holds the options, `mark` is the selector of the
  * chosen one, whose `::before` draws the mark. The first render stays still; a list that is not shown, too.
@@ -14,6 +21,7 @@ export function useGlide(list: RefObject<HTMLElement | null>, mark: string) {
     const now = list.current?.querySelector(mark) ?? null;
     const from = last.current;
     last.current = now;
+    if (now !== from) reveal(list.current, now);
     if (now && from && now !== from && from.isConnected) glide(now, from);
   });
 }

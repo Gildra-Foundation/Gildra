@@ -42,7 +42,7 @@
 /* ---------- Changes: two columns of folded rows ---------- */
 .changes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 var(--atlas-space-6); margin: 0; padding: 0; list-style: none; }
 .changes > li { min-width: 0; border-bottom: 1px solid var(--atlas-line-soft); }
-.change > summary { display: flex; align-items: center; gap: var(--atlas-space-3); min-height: 52px; list-style: none; cursor: pointer; }
+.change > summary { display: flex; align-items: center; gap: var(--atlas-space-3); min-height: 52px; padding-block: var(--atlas-space-2); list-style: none; cursor: pointer; }
 .change > summary::-webkit-details-marker { display: none; }
 .changeText { display: grid; flex: 1; min-width: 0; }
 .changeText h3 { margin: 0; color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.25 var(--atlas-font-ui); overflow-wrap: break-word; }

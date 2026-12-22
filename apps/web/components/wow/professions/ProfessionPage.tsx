@@ -81,7 +81,7 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
     </AtlasSection> : null}
     {profits && !levels ? <AtlasSection id="profit" title={c.profit} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="profit" />}>{profits}</AtlasSection> : null}
 
-    {gathered.length ? <AtlasSection id="gathered" title={c.gathered} aside={<RegionSwitch lang={lang} slug={slug} region={region} anchor="gathered" />}>
+    {gathered.length ? <AtlasSection id="gathered" title={c.gathered} aside={profits && !levels ? undefined : <RegionSwitch lang={lang} slug={slug} region={region} anchor="gathered" />}>
       <ProfessionGathered lang={lang} ids={gathered} items={data.items} prices={prices} plaque={!crafts} />
     </AtlasSection> : null}
 

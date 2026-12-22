@@ -128,7 +128,7 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
         ]} />
         : <ForeverList label={t.types[type]} className={styles.records}>
           {result.records.map(record => <ForeverListRow key={record.id} href={foreverRecordPath(record.type, record.id, lang)} title={shownName(record, lang)}
-            icon={record.icon ? <ForeverIcon src={foreverIconUrl(record.icon)!} size={36} /> : undefined} values={recordLine(record, lang).filter(Boolean).join(" · ") || undefined} />)}
+            icon={record.icon ? <ForeverIcon src={foreverIconUrl(record.icon)!} size={36} /> : undefined} values={type === "recipe" && query.category ? undefined : recordLine(record, lang).filter(Boolean).join(" · ") || undefined} />)}
         </ForeverList>}
       <ForeverPager lang={lang} label={t.types[type]} page={result.page} pages={result.pages}
         prev={result.page > 1 ? pageUrl(result.page - 1) : undefined} next={result.page < result.pages ? pageUrl(result.page + 1) : undefined} />
@@ -228,7 +228,7 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
       </span>}
       actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined} />
     <div className={styles.record}>
-    {hasTooltip(record, lang) ? <ForeverPanel className={clsx(detail.tooltipPlaque, styles.tooltip)} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
+    {hasTooltip(record, lang) ? <ForeverPanel data-answer className={clsx(detail.tooltipPlaque, styles.tooltip)} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
     {shown.length + similar.length > 0 && <div className={styles.lists}>
     {shown.length > 0 && <AtlasSection id="related" title={t.related}>
       <div className={styles.related} data-single={shown.length === 1 ? "" : undefined}>

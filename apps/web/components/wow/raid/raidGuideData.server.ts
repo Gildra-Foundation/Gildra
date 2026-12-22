@@ -109,7 +109,7 @@ function kithixBoss(): RaidGuideBoss {
   return {
     id: "kithix", name: kithixRaid.bosses[0].names, image: kithixRaid.bosses[0].portrait, goal: kithixGuideText.goal, before: kithixGuideText.preparation,
     priorities: [priority("extinguish"), priority("negation"), priority("eclipse")],
-    mechanics: kithixMechanics.map((item) => ({ ...item, tags: tagsFor("kithix", item.id), stages: item.phases.map(stage), counters: [], counterRoles: [] })),
+    mechanics: kithixMechanics.map((item) => ({ ...item, icon: `/assets/wow/raids/kithix/mechanics/${item.id}.jpg`, tags: tagsFor("kithix", item.id), stages: item.phases.map(stage), counters: [], counterRoles: [] })),
     flow: kithixPhases.map((item) => ({ id: `phase-${item.id}`, title: item.title, when: item.trigger, body: item.call, heroic: item.heroic, next: item.next })),
     roles: (["tank", "healer", "dps"] as const).map((role) => ({
       label: role, roles: role === "dps" ? ["melee", "ranged"] : [role],

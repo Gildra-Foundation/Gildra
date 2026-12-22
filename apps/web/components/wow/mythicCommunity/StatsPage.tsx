@@ -299,7 +299,7 @@ function Dungeons({ data, copy, text, locale, specs, query, prefix }: Ctx) {
             ) : null,
           },
           {
-            key: "standout", header: text.standout, className: rankColumns.wide, cell: (row) => {
+            key: "standout", header: text.standout, className: `${rankColumns.wide} ${styles.standout}`, cell: (row) => {
               const spec = row.standout ? specs.get(row.standout.spec) : undefined;
               return spec && row.standout ? <span title={text.standoutHint(specLabel(spec), percent(row.standout.presence, locale), percent(row.standout.overall, locale))}><SpecMark spec={spec} below={<> · {percent(row.standout.presence, locale)}</>} /></span> : null;
             },

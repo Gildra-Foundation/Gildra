@@ -16,6 +16,8 @@
 .className { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; color: color-mix(in srgb, var(--class-color) 75%, var(--atlas-text-strong)); font-size: var(--atlas-text-small); font-weight: 600; line-height: 1.2; }
 .classIcon { flex: none; border-radius: 50%; }
 .classSpecs { display: flex; flex: none; gap: 2px; }
+/* Four specializations beside a long class name: smaller tiles keep the row inside the panel. */
+@media (min-width: 861px) { .paletteSpec.paletteSpec { width: 34px; height: 34px; } }
 .paletteSpec { display: grid; place-items: center; width: 40px; height: 40px; padding: 2px; border: 0; border-radius: var(--atlas-radius-control); background: transparent; cursor: pointer; }
 .paletteSpec:hover { background: var(--class-color); }
 .paletteSpec:focus-visible { outline: 2px solid var(--atlas-accent-strong); }

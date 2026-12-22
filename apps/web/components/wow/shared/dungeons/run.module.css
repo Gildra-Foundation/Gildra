@@ -21,4 +21,7 @@
 .sync summary { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; color: var(--atlas-accent-strong); cursor: pointer; }
 .sync p { margin: 0 0 var(--atlas-space-2); }
 .tileError { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: var(--atlas-space-2); background: var(--atlas-bg); color: var(--atlas-text); }
-@media (max-width: 520px) { .zoneTitle { flex-basis: 100%; } }
+@media (max-width: 520px) {
+  .zoneTitle { flex-basis: 100%; }
+  .track { flex-basis: 8rem; }
+}

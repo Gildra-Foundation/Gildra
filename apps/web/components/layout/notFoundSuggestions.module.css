@@ -13,8 +13,9 @@
 .link:hover { background: var(--atlas-surface-raised); }
 .link:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 
-.title { flex: 1; min-width: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); }
-.kind { color: var(--atlas-text-subtle); font-size: var(--atlas-text-small); }
+.title { flex: none; max-width: 70%; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); }
+.title + .arrow { margin-inline-start: auto; }
+.kind { min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--atlas-text-subtle); font-size: var(--atlas-text-small); }
 .arrow { width: 18px; height: 18px; flex: none; color: var(--atlas-accent); }
 
 @media (max-width: 960px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

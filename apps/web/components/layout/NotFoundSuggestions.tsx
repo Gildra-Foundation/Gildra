@@ -48,7 +48,11 @@ export function NotFoundSuggestions() {
       const tries = [last, ...last.split(" "), ...all.split(" ")].filter((word, position, list) => word.length > 3 && list.indexOf(word) === position && !/^(wow|ru)$/.test(word));
       const found = new Map<string, SiteSearchHit>();
       for (const query of tries) {
-        for (const hit of searchIndex(entries, query, 6)) if (!found.has(hit.h) && !heroPages.has(hit.h)) found.set(hit.h, hit);
+        for (const hit of searchIndex(entries, query, 6)) {
+          // Two zones of one name (Draenor and Outland) read as the same line twice.
+          const twin = [...found.values()].some((other) => other.t === hit.t && other.s === hit.s);
+          if (!found.has(hit.h) && !twin && !heroPages.has(hit.h)) found.set(hit.h, hit);
+        }
         if (found.size >= 6) break;
       }
       setHits([...found.values()].slice(0, 6));

@@ -88,7 +88,7 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
       ]} /> : <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty>}
       <ForeverPager lang={lang} label={c.recipes} page={page} pages={pages} prev={page > 1 ? pageHref(page - 1) : undefined} next={page < pages ? pageHref(page + 1) : undefined} />
     </AtlasSection>
-    <AtlasSplit weights={prof.trainers.length ? [1, 2] : undefined}>
+    <AtlasSplit className={styles.about} weights={prof.trainers.length ? [1, 2] : undefined}>
       <AtlasSection id="ranks" title={c.ranks}>
         <dl className={styles.facts}>{prof.ranks.map((rank, index) => <div key={rank.name}><dt>{c.rankNames[rank.name as keyof typeof c.rankNames]}</dt><dd>{index ? prof.ranks[index - 1].maxSkill : 1}–{rank.maxSkill}</dd></div>)}</dl>
         {specializations[slug] ? <><h3 className={styles.sub}>{c.specializations}</h3><p className={styles.text}>{specializations[slug][lang]}</p></> : null}

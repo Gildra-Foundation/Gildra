@@ -123,7 +123,8 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
                   {crumb.href && !last
                     ? <a href={crumb.href} onClick={(event) => crumbClick(event, crumb)}>{crumb.label}</a>
                     : <span aria-current={last ? "page" : undefined}>{crumb.label}</span>}
-                  {last ? null : <ChevronRight aria-hidden="true" />}
+                  {/* The open place is the heading below, not a step of the row: no arrow points at it. */}
+                  {index < trail.length - 2 ? <ChevronRight aria-hidden="true" /> : null}
                 </li>
               );
             })}

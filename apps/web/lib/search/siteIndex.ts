@@ -2,7 +2,9 @@ import { OPTIMIZED_IMAGE_PATH } from "@/lib/routes/optimizedImage";
 import { professions as foreverProfessions } from "@/lib/forever/guides/professions";
 import { foreverClasses } from "@/lib/data/wow/foreverClasses";
 import "server-only";
-import { newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
+import { foreverRaids, newDungeons, raidEncounters, returningDungeonDetails } from "@/components/wow/forever/instanceData";
+import { instanceName } from "@/components/wow/forever/instanceLocalization";
+import { tactics } from "@/components/wow/forever/raids/tactics";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { getMidnightRaid, raidSlugs } from "@/lib/data/wow/raid/midnightRaidData";
 import { contentManifest } from "@gildra/game-data";
@@ -68,7 +70,13 @@ function entries(locale: Locale): SiteSearchEntry[] {
   }
 
   for (const dungeon of [...newDungeons, ...returningDungeonDetails]) {
-    list.push({ t: dungeon.name, s: label.foreverDungeon[locale], h: `/wow/forever/dungeons/${dungeon.slug}`, g: "dungeon" });
+    list.push({ t: instanceName(dungeon.name, locale), s: label.foreverDungeon[locale], h: `/wow/forever/dungeons/${dungeon.slug}`, k: instanceName(dungeon.name, other), g: "dungeon" });
+  }
+
+  // A raid of Forever is one page: the name of any of its bosses finds it.
+  for (const raid of foreverRaids) {
+    const bosses = raidEncounters[raid.id].flatMap((boss) => [boss, tactics[boss].ru]);
+    list.push({ t: instanceName(raid.name, locale), s: label.raid[locale], h: `/wow/forever/raids/${raid.id}`, k: [instanceName(raid.name, other), ...bosses].join(" "), g: "raid", d: "Forever" });
   }
 
   for (const slug of raidSlugs) {
