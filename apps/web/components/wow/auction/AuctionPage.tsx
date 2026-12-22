@@ -25,7 +25,7 @@ export function auctionMetadata(lang: "ru" | "en"): Metadata {
 /** /wow/auction: the search and the categories in a rail, the prices beside them. */
 export function AuctionPage({ lang }: { lang: "ru" | "en" }) {
   const c = auctionCopy[lang];
-  return <AtlasFrame lang={lang} art="/assets/wow/auction/hall-orgrimmar-20261106.webp" still foot={false} dataAttributes={{ "data-auction-hub": true }}>
+  return <AtlasFrame lang={lang} art="/assets/wow/auction/hall-orgrimmar-20261106.webp" dataAttributes={{ "data-auction-hub": true }}>
     <AtlasHero align="start" title={c.title} lede={c.lede} breadcrumbs={trail(lang, "auction")} breadcrumbsLabel={trailLabel(lang)} />
     {/* The view lives in the address, so the tool starts in the browser; its frame and the links to every category come with the page. */}
     <Suspense fallback={<AtlasWorkbench width={264} className={styles.browser} rail={<div className={styles.rail}>

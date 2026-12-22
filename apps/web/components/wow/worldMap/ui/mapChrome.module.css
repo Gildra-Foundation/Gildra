@@ -1,24 +1,5 @@
-/* The chrome around the map that is not the map: the timeline and the overview inset.
-   They wear the map's painted kit (ui/mapKit.ts writes it on the stage). */
-
-/* ---------- The painted kit: the nine-slice plaque of the panels ---------- */
-.timeline, .hint, .peek, .locator {
-  --map-panel-base: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 9%, var(--atlas-bg));
-  isolation: isolate;
-  color: var(--atlas-text);
-  text-shadow: 0 1px 3px var(--atlas-bg);
-}
-.timeline::before, .hint::before, .peek::before, .locator::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  /* The site's dimming of painted layers (design.md §4.1). */
-  pointer-events: none;
-  border: 1px solid var(--atlas-line-soft);
-  border-radius: var(--atlas-radius-card);
-  background: var(--atlas-surface);
-}
+/* The chrome around the map that is not the map: the timeline and the overview inset, on the same flat surface as its panels. */
+.timeline, .hint, .peek, .locator { border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); }
 
 @keyframes chromeEnter { from { opacity: 0; transform: translateY(6px); } }
 @keyframes chromeFade { from { opacity: 0; } }
@@ -32,7 +13,7 @@
   position: relative;
   display: grid;
   gap: 2px;
-  padding: 8px 16px 10px;
+  padding: 6px var(--atlas-space-3) var(--atlas-space-2);
   animation: chromeEnter var(--atlas-duration-slow) var(--atlas-ease) both;
 }
 .head { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 38px; }
@@ -41,10 +22,8 @@
   width: 12px;
   height: 12px;
   margin-left: 4px;
-  transform: rotate(45deg);
-  border: 1.5px solid color-mix(in srgb, var(--era-accent) 70%, var(--atlas-text-strong));
+  border-radius: 3px;
   background: var(--era-accent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--era-accent) 60%, transparent);
   transition: background-color var(--atlas-duration) var(--atlas-ease), border-color var(--atlas-duration) var(--atlas-ease), box-shadow var(--atlas-duration) var(--atlas-ease);
 }
 .now { display: flex; flex: 1; align-items: baseline; gap: var(--atlas-space-3); min-width: 0; margin: 0 var(--atlas-space-1); overflow: hidden; }
@@ -57,14 +36,14 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--atlas-accent) 30%, transparent);
   border-radius: var(--atlas-radius-control);
   background: color-mix(in srgb, var(--atlas-bg) 55%, transparent);
   color: var(--atlas-text);
   cursor: pointer;
   transition: border-color var(--atlas-duration) var(--atlas-ease), color var(--atlas-duration) var(--atlas-ease), background-color var(--atlas-duration) var(--atlas-ease);
 }
-.step button:hover:not(:disabled), .toggle:hover, .compareButton:hover { border-color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 65%, transparent); color: var(--atlas-text-strong); }
+.step button:hover:not(:disabled), .toggle:hover, .compareButton:hover { border-color: color-mix(in srgb, var(--atlas-accent) 65%, transparent); color: var(--atlas-text-strong); }
 .step button:active:not(:disabled), .compareButton:active { transform: scale(.96); }
 .step button:disabled { opacity: .35; cursor: default; }
 .step svg, .toggle svg { width: 17px; height: 17px; }
@@ -79,7 +58,7 @@
   text-shadow: inherit;
 }
 .compareButton svg { width: 15px; height: 15px; }
-.compareButton[aria-pressed="true"] { border-color: color-mix(in srgb, var(--era-accent) 75%, transparent); background: color-mix(in srgb, var(--era-accent) 26%, var(--atlas-bg)); color: var(--atlas-text-strong); box-shadow: 0 0 10px color-mix(in srgb, var(--era-accent) 35%, transparent); }
+.compareButton[aria-pressed="true"] { border-color: color-mix(in srgb, var(--era-accent) 75%, transparent); background: color-mix(in srgb, var(--era-accent) 26%, var(--atlas-bg)); color: var(--atlas-text-strong); }
 
 .scroller { position: relative; }
 /* The bands sit 10 px down: the runes ride their top edge, the patch marks their bottom. */
@@ -95,20 +74,18 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--era-accent) 34%, transparent);
   border-radius: 3px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--era-accent) 20%, var(--atlas-bg)), color-mix(in srgb, var(--era-accent) 9%, var(--atlas-bg)));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--atlas-text-strong) 9%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--atlas-bg) 70%, transparent);
+  background: color-mix(in srgb, var(--era-accent) 12%, var(--atlas-bg));
   color: color-mix(in srgb, var(--era-accent) 28%, var(--atlas-text));
   transition: background-color var(--atlas-duration) var(--atlas-ease), border-color var(--atlas-duration) var(--atlas-ease), color var(--atlas-duration) var(--atlas-ease), box-shadow var(--atlas-duration) var(--atlas-ease);
 }
-.band[data-past] { background: linear-gradient(180deg, color-mix(in srgb, var(--era-accent) 30%, var(--atlas-bg)), color-mix(in srgb, var(--era-accent) 15%, var(--atlas-bg))); }
+.band[data-past] { background: color-mix(in srgb, var(--era-accent) 22%, var(--atlas-bg)); }
 .band[data-hover] { border-color: color-mix(in srgb, var(--era-accent) 70%, transparent); color: var(--atlas-text-strong); }
 .band:is([data-active], [data-left]) {
   border-color: color-mix(in srgb, var(--era-accent) 85%, var(--atlas-text-strong));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--era-accent) 62%, var(--atlas-bg)), color-mix(in srgb, var(--era-accent) 34%, var(--atlas-bg)));
+  background: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-bg));
   color: var(--atlas-text-strong);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--atlas-text-strong) 22%, transparent), 0 0 14px color-mix(in srgb, var(--era-accent) 45%, transparent);
 }
-.band[data-left]:not([data-active]) { background: linear-gradient(180deg, color-mix(in srgb, var(--era-accent) 36%, var(--atlas-bg)), color-mix(in srgb, var(--era-accent) 18%, var(--atlas-bg))); }
+.band[data-left]:not([data-active]) { background: color-mix(in srgb, var(--era-accent) 28%, var(--atlas-bg)); }
 /* One line, never broken: the timeline picks the full name or the short one by the band's width. */
 .bandLabel {
   max-width: 100%;
@@ -139,7 +116,7 @@
   transition: background-color var(--atlas-duration) var(--atlas-ease), height var(--atlas-duration) var(--atlas-ease);
 }
 .notch[data-on] { background: color-mix(in srgb, var(--era-accent) 30%, var(--atlas-text-strong)); }
-.notch[data-here] { height: 11px; background: var(--atlas-text-strong); box-shadow: 0 0 6px var(--era-accent); }
+.notch[data-here] { height: 11px; background: var(--atlas-text-strong); }
 .rune {
   --era-accent: var(--atlas-accent-2);
   position: absolute;
@@ -158,20 +135,19 @@
 .rune span {
   position: absolute;
   inset: 1px;
-  transform: rotate(45deg);
   border: 1.5px solid color-mix(in srgb, var(--era-accent) 80%, var(--atlas-text-strong));
+  border-radius: 50%;
   background: color-mix(in srgb, var(--era-accent) 30%, var(--atlas-bg));
   transition: background-color var(--atlas-duration-fast) var(--atlas-ease), transform var(--atlas-duration-fast) var(--atlas-ease);
 }
-.rune:hover span, .rune[data-active] span { background: var(--era-accent); transform: rotate(45deg) scale(1.35); }
-.rune[data-active] span { box-shadow: 0 0 8px var(--era-accent); }
-/* A rune of several events: a second diamond behind the first. */
-.rune[data-many] span { box-shadow: 3px -3px 0 -1px color-mix(in srgb, var(--era-accent) 55%, var(--atlas-bg)); }
+.rune:hover span, .rune[data-active] span { background: var(--era-accent); transform: scale(1.35); }
+/* Several events of one moment: a second dot behind the first. */
+.rune[data-many] span { box-shadow: 3px 0 0 -1px color-mix(in srgb, var(--era-accent) 55%, var(--atlas-bg)); }
 
 /* The thumbs ride lanes as wide as the track: they glide by transform alone. */
 .thumbLane { position: absolute; z-index: 2; inset: 0; pointer-events: none; will-change: transform; transition: transform var(--atlas-duration-slow) var(--atlas-ease); }
 .thumbLane[data-moving] { transition: none; }
-/* The needle across the band, a gem on the runes' line; the box is the grip. */
+/* The needle across the band, a knob on the events' line; the box is the grip. */
 .thumb {
   position: absolute;
   left: 0;
@@ -192,7 +168,6 @@
   width: 3px;
   border-radius: 2px;
   background: var(--atlas-text-strong);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-bg) 70%, transparent), 0 0 10px color-mix(in srgb, var(--era-accent) 80%, transparent);
   translate: -50% 0;
 }
 .thumb::after {
@@ -203,16 +178,15 @@
   width: 15px;
   height: 15px;
   border: 2px solid var(--atlas-text-strong);
-  border-radius: 2px;
+  border-radius: 50%;
   background: var(--era-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--atlas-bg) 60%, transparent), 0 0 14px color-mix(in srgb, var(--era-accent) 75%, transparent);
-  transform: translate(-50%, -50%) rotate(45deg);
-  transition: background-color var(--atlas-duration) var(--atlas-ease), box-shadow var(--atlas-duration) var(--atlas-ease), scale var(--atlas-duration-fast) var(--atlas-ease);
+  transform: translate(-50%, -50%);
+  transition: background-color var(--atlas-duration) var(--atlas-ease), scale var(--atlas-duration-fast) var(--atlas-ease);
 }
 .thumb:hover::after, .timeline[data-dragging] .thumb::after { scale: 1.18; }
 .timeline[data-dragging], .timeline[data-dragging] .thumb { cursor: grabbing; }
 .thumb:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 0; border-radius: var(--atlas-radius); }
-/* The moment on the left of the divider: a hollow gem and a thinner needle in its era's colour. */
+/* The moment on the left of the divider: a hollow knob and a thinner needle in its era's colour. */
 .thumbLane[data-side="left"] .thumb::before { width: 2px; background: var(--era-accent); }
 .thumbLane[data-side="left"] .thumb::after { width: 13px; height: 13px; border-color: var(--era-accent); background: var(--atlas-bg); }
 
@@ -237,8 +211,8 @@
 /* A bridge down to the rune: the pointer reaches the tooltip without it closing. */
 .peek::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 60px; }
 .peekEvent { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-2); }
-.peekRune { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; border: 1.5px solid color-mix(in srgb, var(--era-accent) 80%, var(--atlas-text-strong)); background: color-mix(in srgb, var(--era-accent) 35%, var(--atlas-bg)); color: var(--atlas-text-strong); transform: rotate(45deg) scale(.82); }
-.peekRune svg { width: 12px; height: 12px; transform: rotate(-45deg); }
+.peekRune { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--era-accent); color: var(--atlas-text-strong); }
+.peekRune svg { width: 12px; height: 12px; }
 .peekText { display: grid; min-width: 0; }
 .peekText strong { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: 1rem; font-weight: var(--atlas-weight-display); line-height: 1.2; }
 .peekMeta { color: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-text-muted)); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; }
@@ -253,49 +227,29 @@
 .locatorDock {
   position: absolute;
   z-index: 5;
-  right: var(--atlas-gutter);
-  bottom: calc(var(--atlas-space-4) + var(--map-timeline-h, 70px) + var(--atlas-space-3));
+  right: var(--atlas-space-3);
+  bottom: calc(var(--atlas-space-3) + var(--map-timeline-h, 70px) + var(--atlas-space-3));
   display: flex;
   align-items: flex-end;
   gap: 6px;
   transform: translateY(calc(-1 * var(--map-cookie, 0px)));
   animation: chromeFade var(--atlas-duration-slow) var(--atlas-ease) both;
 }
-.locator { position: relative; display: block; padding: 8px; border: 0; background: none; cursor: pointer; animation: chromeEnter var(--atlas-duration) var(--atlas-ease) both; }
+.locator { position: relative; display: block; padding: 4px; cursor: pointer; animation: chromeEnter var(--atlas-duration) var(--atlas-ease) both; }
 .locatorArt { position: relative; display: block; width: 148px; overflow: hidden; border-radius: 2px; background: var(--atlas-surface-sunken); }
-.locatorArt img { position: absolute; display: block; max-width: none; filter: saturate(.85) brightness(.9); pointer-events: none; }
+.locatorArt img { position: absolute; display: block; max-width: none; pointer-events: none; }
 .locatorMarks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .locatorHere { fill: color-mix(in srgb, var(--atlas-accent-2) 24%, transparent); stroke: color-mix(in srgb, var(--atlas-accent-2) 80%, var(--atlas-text-strong)); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.locatorView { fill: none; stroke: var(--atlas-text-strong); stroke-width: 1.5px; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 2px var(--atlas-bg)); }
-.locator:hover .locatorArt img { filter: saturate(1) brightness(1); }
+.locatorView { fill: none; stroke: var(--atlas-text-strong); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .locator:focus-visible, .locatorToggle:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
-/* The fold button wears the tools' square frame. */
-.locatorToggle {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--atlas-radius-control);
-  background: none;
-  color: var(--atlas-text);
-  cursor: pointer;
-  isolation: isolate;
-}
-.locatorToggle::before { content: ""; position: absolute; z-index: -2; inset: 5px; border-radius: 3px; background: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 9%, var(--atlas-bg)); }
-.locatorToggle::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--map-frame-image, none) center / contain no-repeat; filter: contrast(.88) saturate(.84) brightness(.95); }
-.locatorToggle:hover { color: var(--atlas-text-strong); }
-.locatorToggle:hover::after { filter: contrast(.92) saturate(.9) brightness(1.08); }
-.locatorToggle[aria-expanded="true"]::before { background: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 30%, var(--atlas-bg)); }
-.locatorToggle svg { width: 17px; height: 17px; filter: drop-shadow(0 1px 2px var(--atlas-bg)); }
+.locatorToggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); cursor: pointer; }
+.locatorToggle:hover, .locatorToggle[aria-expanded="true"] { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
+.locatorToggle svg { width: 18px; height: 18px; }
 @media (max-width: 1100px), (max-height: 720px) { .locatorDock { display: none; } }
 
 /* ---------- Phones: one row, the bands open as a sideways strip ---------- */
 @media (max-width: 700px) {
-  .timeline { gap: 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); }
-  .timeline::before { border-bottom-width: 0; }
+  .timeline { gap: 0; padding: 4px 12px calc(4px + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 0; }
   .head { min-height: 48px; }
   .now { flex-direction: column; align-items: flex-start; gap: 0; }
   .name { font-size: 1.0625rem; }
@@ -325,7 +279,6 @@
 @media (pointer: coarse) {
   .step button, .toggle, .compareButton { width: 44px; height: 44px; }
   .compareButton { width: auto; }
-  .locatorToggle { width: 44px; height: 44px; }
 }
 @media (pointer: coarse) and (max-width: 700px) { .compareButton { width: 44px; } }
 
@@ -333,11 +286,7 @@
   .timeline, .name, .meta, .hint, .peek, .scroller, .locatorDock, .locator { animation: none !important; }
   .thumbLane, .thumb::after, .band, .notch, .rune span, .swatch, .toggle svg { transition: none !important; }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .band[data-active], .thumb::before, .thumb::after, .swatch { box-shadow: none; }
-}
 @media (forced-colors: active) {
-  .timeline::before, .hint::before, .peek::before, .locator::before, .locatorToggle::before, .locatorToggle::after { display: none; }
   .timeline, .hint, .peek, .locator, .locatorToggle { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   .band { border-color: CanvasText; background: Canvas; color: CanvasText; }
   .band[data-active] { background: Highlight; color: HighlightText; }
