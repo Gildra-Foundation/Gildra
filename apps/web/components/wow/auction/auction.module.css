@@ -88,7 +88,7 @@
 /* ---------- Answer: the list, and the open item beside it ---------- */
 .answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-4); align-items: start; min-width: 0; }
 .answer[data-item] { grid-template-columns: minmax(0, 1fr) 360px; }
-.results { container-type: inline-size; min-width: 0; min-height: 420px; padding: var(--atlas-space-3) var(--atlas-space-4) var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
+.results { container-type: inline-size; min-width: 0; padding: var(--atlas-space-3) var(--atlas-space-4) var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .resultsHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); min-height: 40px; margin-bottom: var(--atlas-space-2); }
 .resultsTitle { flex: 1 1 auto; margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); overflow-wrap: anywhere; }
 .segmented { flex: none; }
@@ -178,7 +178,8 @@
 
 /* ---------- The comparison: one table, a row per item ---------- */
 .compare { display: grid; gap: var(--atlas-space-3); min-width: 0; }
-.compareToolbar { display: none; }
+.compareToolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--atlas-space-3) var(--atlas-space-5); }
+.compareSort { display: none; }
 .compareScroll { max-width: 100%; overflow-x: auto; }
 .compareTable tbody th, .compareTable td { padding-block: 6px; }
 .compareTable td[data-best] { color: var(--atlas-accent); font-weight: 700; }
@@ -189,8 +190,6 @@
 .compareRow[data-grouped]:not([data-group-end]) > * { border-bottom-color: transparent; }
 .compareRow[data-absent], .absentCell, .muted { color: var(--atlas-text-muted); }
 .compareItem { min-width: 180px; }
-.costHead .qty { margin: 2px 0 6px; }
-.costHead .qtyRow { justify-content: flex-end; }
 .metric { display: inline-grid; justify-items: end; gap: 4px; min-width: 5.75rem; }
 .metricValue { display: inline-flex; align-items: center; gap: 4px; }
 .bestMark { flex: none; }
@@ -218,7 +217,6 @@ td[data-best] .metricTrack > span { background: var(--atlas-accent); }
 
 /* Without room for seven columns every item is a stacked row: name, three values, then the cost and the difference. */
 @container (max-width: 880px) {
-  .compareToolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--atlas-space-3) var(--atlas-space-5); }
   .compareSort { display: block; flex: 1 1 12rem; max-width: 260px; }
   .compareTable thead { display: none; }
   .compareTable, .compareTable tbody { display: block; }

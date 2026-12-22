@@ -6,12 +6,12 @@ import { auctionCopy } from "./auctionCopy";
 import styles from "./auction.module.css";
 
 /** Units to buy: common amounts in one tap, any other amount typed. Shared by the comparison and the item. */
-export function AuctionQuantity({ id, value, onChange, lang, showLabel, className }: {
-  id: string; value: number; onChange: (value: number) => void; lang: "ru" | "en"; showLabel?: boolean; className?: string;
+export function AuctionQuantity({ id, value, onChange, lang, className }: {
+  id: string; value: number; onChange: (value: number) => void; lang: "ru" | "en"; className?: string;
 }) {
   const c = auctionCopy[lang], [text, setText] = useState<string | null>(null);
   return <div className={clsx(styles.qty, className)} role="group" aria-labelledby={`${id}-label`}>
-    <span id={`${id}-label`} className={showLabel ? styles.fieldLabel : styles.srOnly}>{c.buyQuantity}</span>
+    <span id={`${id}-label`} className={styles.fieldLabel}>{c.buyQuantity}</span>
     <div className={styles.qtyRow}>
       {COMPARE_QUANTITY_PRESETS.map(preset => <button key={preset} type="button" className={styles.qtyPreset} aria-pressed={value === preset}
         onClick={() => { setText(null); onChange(preset); }}>{preset.toLocaleString(lang)}</button>)}

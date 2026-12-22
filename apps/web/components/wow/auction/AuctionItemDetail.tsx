@@ -80,7 +80,7 @@ export function AuctionItemDetail({ beside, itemId, market, region, realm, lang,
         : <>
           {/* Gear lots differ from each other, so only the region's commodities get the quantity tools. */}
           {market === "commodities" ? <>
-            <div className={styles.buyRow}><AuctionQuantity id={`auction-buy-${itemId}`} value={quantity} onChange={setQuantity} lang={lang} showLabel /><BuyCost ladder={item.ladder} quantity={quantity} lang={lang} /></div>
+            <div className={styles.buyRow}><AuctionQuantity id={`auction-buy-${itemId}`} value={quantity} onChange={setQuantity} lang={lang} /><BuyCost ladder={item.ladder} quantity={quantity} lang={lang} /></div>
             <AuctionDepthChart ladder={item.ladder} median={item.medianPrice} lang={lang} marker={quantity} />
             <Ladder ladder={item.ladder} lang={lang} />
           </> : null}
