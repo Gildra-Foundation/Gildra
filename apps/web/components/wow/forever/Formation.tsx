@@ -44,7 +44,8 @@ const charts: Record<Layout,Diagram> = {
 };
 const marks = {boss: "☠", tank: "T", healer: "+", dps: "D", marked: "!"};
 
-export function Formation({ lang, layout, note }: { lang: Lang; layout: [Layout, ...Stage[]]; note?: string }) {
+/** Where everyone stands. Folded in a list of enemies, `open` in a tab of its own. */
+export function Formation({ lang, layout, note, open }: { lang: Lang; layout: [Layout, ...Stage[]]; note?: string; open?: boolean }) {
   const [index, select] = useState(0);
   const [role] = usePartyRole();
   const c = formationCopy[lang];
@@ -54,8 +55,7 @@ export function Formation({ lang, layout, note }: { lang: Lang; layout: [Layout,
   const chart = charts[current];
   const actors = [...new Set(chart.spots.map(([actor]) => actor))];
   const langIndex = lang === "ru" ? 1 : 0;
-  return <details className={s.root}>
-    <summary><StackIcon size={16} />{c.title}</summary>
+  const plan = <>
     {options.length > 1 && <div role="group" aria-label={c.phase} className={s.options}>
       {options.map((phase,i) => <AtlasButton size="sm" key={phase[1]} aria-pressed={i === index}
         onClick={() => select(i)}>{phase[lang === "ru" ? 2 : 1]}</AtlasButton>)}
@@ -77,5 +77,10 @@ export function Formation({ lang, layout, note }: { lang: Lang; layout: [Layout,
       {chart.path && <span>┄ {c.move}</span>}{chart.wall && <span>━ {c.wall}</span>}
     </div>
     <p aria-live="polite">{!index && note ? note : patterns[current][langIndex]}</p>
+  </>;
+  if (open) return <div className={s.root}>{plan}</div>;
+  return <details className={s.root}>
+    <summary><StackIcon size={16} />{c.title}</summary>
+    {plan}
   </details>;
 }

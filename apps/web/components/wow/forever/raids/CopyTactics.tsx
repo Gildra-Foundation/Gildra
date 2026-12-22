@@ -20,7 +20,7 @@ export function CopyTactics({ lang, title, lines }: { lang: Lang; title: string;
         await navigator.clipboard.writeText(text);
         set({ text, ok: true });
       } catch { set({ text, ok: false }); }
-    }}><span aria-live="polite">{copied ? c.copied : c.copy}</span></AtlasButton>
+    }}><span aria-live="polite" data-copy="">{copied ? c.copied : c.copy}</span></AtlasButton>
     {status?.text === text && !status.ok && <label className={s.fallback}>{c.fallback}
       <textarea readOnly value={text} rows={5} onFocus={event => event.currentTarget.select()} /></label>}
   </>;

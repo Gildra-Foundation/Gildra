@@ -46,17 +46,7 @@
 .views { width: 280px; }
 .orderNote { margin-top: var(--atlas-space-3); padding-inline: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: .875rem; }
 
-/* The strip of bosses stays under the site header while its boss is read. */
 .encounters { margin-top: var(--atlas-space-5); scroll-margin-top: var(--atlas-sticky-top); }
-.nav { position: sticky; top: var(--atlas-sticky-top); z-index: 5; border-bottom: 1px solid var(--atlas-line); background: var(--atlas-surface); }
-.nav ol { display: flex; overflow-x: auto; scrollbar-width: none; }
-.nav li { flex: 1 1 auto; }
-.nav a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 9px; border-bottom: 2px solid transparent; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); line-height: 1.2; text-decoration: none; }
-.nav a:hover { color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
-.nav a[aria-current] { border-bottom-color: var(--raid-accent); color: var(--atlas-text-strong); background: var(--atlas-surface-selected); }
-.nav a:focus-visible { outline-offset: -2px; }
-.nav b { color: inherit; font-variant-numeric: tabular-nums; }
-.nav .navMap { flex: none; border-left: 1px solid var(--atlas-line); }
 
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-4); margin-block: var(--atlas-space-3); }
 .roleChoice { max-width: 100%; }
@@ -174,8 +164,6 @@
 .pullAbility > div:only-child { grid-column: 1 / -1; }
 
 @media (max-width: 1099px) {
-  .nav li { flex: 1 0 auto; }
-  .nav a { white-space: nowrap; }
   .route,
   .brief.brief { grid-template-columns: minmax(0, 1fr); }
   .brief.brief { grid-template-rows: none; }
@@ -189,7 +177,6 @@
 }
 
 @media (max-width: 720px) {
-  .nav { margin-inline: calc(-1 * var(--atlas-gutter)); }
   .roleChoice svg { display: none; }
   .roleChoice :global(.ui-segmented-control__item) { flex: 1 1 auto; padding-inline: 6px; }
   .roleChoice :global(.ui-segmented-control__icon) { display: none; }

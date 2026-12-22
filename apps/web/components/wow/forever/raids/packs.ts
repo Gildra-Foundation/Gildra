@@ -31,7 +31,7 @@ export const packs: Record<RaidId, Pack[]> = {
   "hyjal-summit": [
     {
       displays: [1461],
-      ru: ["Древень со стальной корой", "Вытяните на край поляны. Танк стоит один у ствола, остальные держатся за пределами удара по земле. Назначьте мага или чернокнижника на огонь.", "Огнём ослабьте кору, которая поглощает урон. Затем подключается весь рейд. На Smash ближний бой отходит, возвращается только после удара."],
+      ru: ["Древень со стальной корой", "Вытяните на край поляны. Танк стоит один у ствола, остальные держатся за пределами удара по земле. Назначьте мага или чернокнижника на огонь.", "Огнём ослабьте кору, которая поглощает урон. Затем подключается весь рейд. На «Разбивание» ближний бой отходит, возвращается только после удара."],
       en: ["Steelbark Ancient", "Pull to the edge of the clearing. Only the tank stands at the trunk. Assign a mage or warlock to open with fire.", "Strip the protective bark with fire before committing raid cooldowns. Melee step out for Smash and return after the hit."],
     },
     {
@@ -41,12 +41,12 @@ export const packs: Record<RaidId, Pack[]> = {
     },
     {
       displays: [480],
-      ru: ["Подземная роща · противники в тумане", "Встаньте перед изгибом прохода. Танк выводит врагов из-за угла к лекарям. Сначала найдите источник тумана Seeping Wretch и отметьте его.", "Убейте его первым. Туман скрывает игроков от лекарей, пока по группе проходит залп тьмы. Если танк пропал из виду, он отходит по зачищенному пути к рейду."],
+      ru: ["Подземная роща · противники в тумане", "Встаньте перед изгибом прохода. Танк выводит врагов из-за угла к лекарям. Сначала найдите источник тумана и отметьте его.", "Убейте его первым. Туман скрывает игроков от лекарей, пока по группе проходит залп тьмы. Если танк пропал из виду, он отходит по зачищенному пути к рейду."],
       en: ["Undergrove · Seeping Wretch", "Wait on the near side of a bend. Bring enemies back into healer sight. Identify and mark the Wretch creating the mist.", "Kill it first. The mist obscures players while Shadow Bolt Volley hits the group. If healers lose the tank, retreat along the cleared path toward the raid."],
     },
     {
       displays: [{ retail: 40543 }],
-      ru: ["Подземная роща · разоритель", "Подтяните разорителя к группе на прямом участке прохода. Если рядом источник тумана, сначала уберите его. Лекари заранее делят группы для наблюдения за Mistrot.", "Отметьте всех поражённых гнилью. Урон от тьмы продолжается до минуты, в том числе после смерти врага. Перед следующим пулом проверьте здоровье этих игроков и запас маны."],
+      ru: ["Подземная роща · разоритель", "Подтяните разорителя к группе на прямом участке прохода. Если рядом источник тумана, сначала уберите его. Лекари заранее делят группы для наблюдения за «Гниющим туманом».", "Отметьте всех поражённых гнилью. Урон от тьмы продолжается до минуты, в том числе после смерти врага. Перед следующим пулом проверьте здоровье этих игроков и запас маны."],
       en: ["Undergrove · Mistborn Ravager", "Pull the Ravager back on a straight stretch. Clear any mist source first. Divide Mistrot coverage between healers by group.", "Track every affected player. Shadow damage can persist for a minute, even after the kill. Check their health and healer mana before the next pull."],
     },
     {

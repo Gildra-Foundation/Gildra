@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { flushSync } from "react-dom";
-import { Map as MapIcon } from "lucide-react";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
@@ -13,6 +12,7 @@ import { ABILITIES, guideHash, isGuideHash, readGuideSelection, type GuideSelect
 import type { RaidPlayers } from "./raidGuideTools.server";
 import { roleIcons } from "./raidMechanicIcons";
 import type { CounterKind, GuideRole, RaidLocale } from "./raidGuideTypes";
+import { BossStrip } from "@/components/wow/shared/BossStrip";
 import { plateStyle } from "@/components/wow/shared/frames/paintedFrames";
 import styles from "./raidGuide.module.css";
 
@@ -149,26 +149,13 @@ export function RaidBossTabs({ label, tabs }: { label: string; tabs: AtlasTab[] 
   return <AtlasTabs label={label} tabs={tabs} value={tabs.some((item) => item.id === tab) ? tab : tabs[0].id} onChange={setTab} />;
 }
 
-/** The raid's bosses, always one press away: the strip stays under the site header. */
+/** The raid's bosses, always one press away. */
 export function RaidBossNav({ map }: { map: boolean }) {
   const { locale, bosses, selection } = useRaidGuide();
   const t = raidGuideCopy[locale];
-  const list = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    const strip = list.current;
-    const active = strip?.querySelector<HTMLElement>("[aria-current]");
-    if (strip && active) strip.scrollLeft = active.offsetLeft - strip.offsetLeft - (strip.clientWidth - active.clientWidth) / 2;
-  }, [selection.boss]);
-  return <nav className={styles.nav} aria-label={t.bosses} data-raid-boss-nav>
-    <ol ref={list}>
-      {bosses.map((boss, index) => <li key={boss.id}>
-        <a href={`#boss=${boss.id}`} aria-current={boss.id === selection.boss ? "true" : undefined}>
-          <b>{index + 1}</b><span>{boss.name}</span>
-        </a>
-      </li>)}
-      {map ? <li className={styles.navMap}><a href="#pulls" aria-label={t.raidMap} title={t.raidMap}><MapIcon size={20} aria-hidden="true" /></a></li> : null}
-    </ol>
-  </nav>;
+  return <BossStrip label={t.bosses} accent="var(--raid-accent)" current={selection.boss}
+    items={bosses.map((boss) => ({ id: boss.id, name: boss.name, href: `#boss=${boss.id}` }))}
+    map={map ? { href: "#pulls", label: t.raidMap } : undefined} />;
 }
 
 /** One boss of the guide. The others stay in the page's HTML, out of sight. */

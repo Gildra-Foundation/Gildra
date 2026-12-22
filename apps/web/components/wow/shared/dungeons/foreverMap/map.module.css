@@ -75,7 +75,8 @@
   .layers { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .layers button { flex: none; min-height: 44px; }
   .panel { padding: var(--atlas-space-3); }
-  .floor select { max-width: 150px; }
+  .floor select { max-width: 138px; }
+  .zoom output, .floor > svg { display: none; }
 }
 @media (pointer: coarse) { .controls :is(button, a), .floor select { height: 44px; } .controls :is(button, a) { width: 44px; } }
 @media (forced-colors: active) { .pin, .strip button, .panel { border: 1px solid ButtonText; } .pin[aria-pressed="true"] { outline: 3px solid Highlight; } }

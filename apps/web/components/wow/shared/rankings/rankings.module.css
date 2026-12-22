@@ -116,10 +116,11 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
   .pageLink, .segment a, .link { min-height: 44px; }
   .segment { flex: 1 1 100%; }
   .pageLink[aria-current] { order: -1; }
-  /* One strip: the fields scroll sideways instead of taking a line each. */
-  .form { flex: 1 1 100%; overflow-x: auto; margin-inline: calc(-1 * var(--atlas-gutter)); padding: 3px var(--atlas-gutter); scrollbar-width: none; }
-  .form > * { flex: 0 0 auto; }
-  .form :is(select, input[type="search"]) { width: auto; max-width: 210px; font-size: 1rem; }
+  /* The fields two in a row: every choice is in sight and none is cut by the edge. */
+  .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 100%; }
+  .form > * { width: 100%; }
+  .form > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .form :is(select, input[type="search"]) { width: 100%; font-size: 1rem; }
 }
 @media (forced-colors: active) {
   .segment a[aria-current], .pageLink[aria-current] { outline: 2px solid Highlight; }

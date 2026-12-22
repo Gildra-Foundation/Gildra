@@ -72,7 +72,7 @@ export function ForeverHome({ lang }: { lang: Lang }) {
           <ForeverCrests label={copy.chapters.classes.short} count={foreverClasses.length}>
             {foreverClasses.map(entry => <ForeverCrest key={entry.slug} href={p(lang, `/wow/forever/classes/${entry.slug}`)} icon={classIcon(entry.icon)!} label={entry.name[lang]} color={classColors[entry.slug]} />)}
           </ForeverCrests>
-          <ForeverRows label={copy.chapters.classes.title}>
+          <ForeverRows label={copy.chapters.classes.title} columns={foreverAuctionUrl() ? 4 : 3}>
             {foreverAuctionUrl() && <ForeverRow href={p(lang,"/wow/forever/auction")} sign={<ArrowRight />} title={copy.auction.title} note={copy.auction.note} />}
             {classTools.map(({ link, Sign }) => <ForeverRow key={link.href} href={p(lang, link.href)} sign={<Sign />} title={link.label[lang]} note={link.note?.[lang]} />)}
           </ForeverRows>

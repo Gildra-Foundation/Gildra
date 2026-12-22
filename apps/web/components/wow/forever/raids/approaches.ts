@@ -5,13 +5,13 @@ import type { Lang } from "@/lib/i18n-paths";
 export const approaches: Record<string, Record<Lang, [string, string]>> = {
   "Khalith the Dreadspinner": {
     ru: ["На карте путь начинается у юго-западного входа из Зимних Ключей. Идите на север через Мерцающую пещеру, мимо подъёма к Колодцу скорби. В Грибном лесу сверните на восток и спуститесь по извилистой тропе в круглое гнездо.",
-      "Оставьте рейд за последним поворотом. Танк стреляет в ближайшую группу пауков и отходит за угол. Первой убейте прядильщицу Deepfrost Webspinner из-за ядовитых брызг. Второй танк держит матриарха боком к группе. После её рывка снимите яд. Не начинайте бой с боссом, пока не освободили круг для погони."],
+      "Оставьте рейд за последним поворотом. Танк стреляет в ближайшую группу пауков и отходит за угол. Первой убейте прядильщицу из-за ядовитых брызг. Второй танк держит матриарха боком к группе. После её рывка снимите яд. Не начинайте бой с боссом, пока не освободили круг для погони."],
     en: ["This route starts at the southwest Winterspring entrance. Head north through the Shimmering Cavern, past the climb to the Well. Turn east in the Fungi Forest and follow the winding descent into the round nest.",
       "Leave the raid behind the last bend. Shoot the closest spider group and step out of sight. Focus the Deepfrost Webspinner to stop repeated Poison Sprays. The second tank holds the Matriarch away from the stack. Cleanse after her charge. Clear the entire kite lane before engaging the pair."],
   },
   "Amethrax": {
     ru: ["Выйдите из гнезда по той же тропе. Держитесь верхней дороги на восток до большого зала над тюрьмой. Внизу видны ворота, но проход к боссу идёт поверху.",
-      "По одной группе вытягивайте противников с края зала в уже пустой коридор. Если среди них есть громила Deepscar Brute, разверните его в стену. Второй танк стоит сбоку, чтобы не получить рассекающий удар. Перед пулом освободите два соседних участка стены для смены позиции после выброса кристаллов."],
+      "По одной группе вытягивайте противников с края зала в уже пустой коридор. Если среди них есть громила Глубокого Шрама, разверните его в стену. Второй танк стоит сбоку, чтобы не получить рассекающий удар. Перед пулом освободите два соседних участка стены для смены позиции после выброса кристаллов."],
     en: ["Backtrack out of the nest. Stay on the high eastern path into the great hall above the prison. The gate below is on a different level.",
       "Bring one group at a time from the lip of the hall into the cleared passage. Face any Deepscar Brute into the wall. The spare tank stays on the flank to avoid Cleave. Clear two adjacent stretches of wall so both tanks can move the boss after crystal expulsions."],
   },
@@ -47,7 +47,7 @@ export const approaches: Record<string, Record<Lang, [string, string]>> = {
   },
   "Sonya Darkhallow": {
     ru: ["Соня находится в закрытой части тюрьмы. После «Уважения» купите у Неланны в лагере Стражей филигрань за 200 золотых для продолжения задания.",
-      "Подготовьте два арканитовых слитка и одну великую вечную субстанцию. Вернитесь с материалами к Тере, затем с брошью к воротам. После победы воскресите Соню, чтобы открыть дополнительный бой с Умбринотом (Umbrinoth). Для прохождения восьми основных боссов этот бой не требуется."],
+      "Подготовьте два арканитовых слитка и одну великую вечную субстанцию. Вернитесь с материалами к Тере, затем с брошью к воротам. После победы воскресите Соню, чтобы открыть дополнительный бой с Умбринотом. Для прохождения восьми основных боссов этот бой не требуется."],
     en: ["Sonya is in the sealed prison. At Honored buy the Intricate Filigree for 200 gold from Nelanna in the Watchers camp to advance the quest.",
       "Bring two Arcanite Bars and one Greater Eternal Essence to Thera, then return to the gate with the brooch. After defeating Sonya, resurrect her to unlock Umbrinoth. This optional fight is separate from the eight main encounters."],
   },

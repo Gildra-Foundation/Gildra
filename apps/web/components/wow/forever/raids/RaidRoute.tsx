@@ -3,18 +3,20 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Layers, LockKeyhole } from "lucide-react";
 import { EntranceIcon, RouteIcon } from "@gildra/atlas-ui/icons/game";
 import type { Lang } from "@/lib/i18n-paths";
+import { DungeonPortrait } from "../../shared/dungeons/DungeonPortrait";
 import { MapViewport } from "../../shared/dungeons/foreverMap/MapViewport";
 import { foreverFrame } from "../../shared/frames/paintedFrames";
 import { mapCopy } from "../../shared/dungeons/foreverMap/mapCopy";
 import { pinMetrics, positionPins } from "../../shared/dungeons/foreverMap/positionPins";
 import map from "../../shared/dungeons/foreverMap/map.module.css";
-import { updateGuide, useGuideQuery } from "../guideQuery";
+import { updateGuide } from "../guideQuery";
 import { raidEncounters } from "../instanceData";
 import { approaches } from "./approaches";
 import { bossOrder, connections, floors, stops } from "./interiors";
+import { openRaidBoss, raidBossName, useRaidBoss } from "./RaidFight";
 import type { RaidId } from "./raidInfo";
+import { raidPortrait } from "./raidPortrait";
 import { routeCopy } from "./routeCopy";
-import { tactics } from "./tactics";
 import s from "./raid.module.css";
 
 const base = "/images/wow/forever/raids/interior/";
@@ -26,19 +28,18 @@ const doors: Record<RaidId, [floor: number, x: number, y: number][]> = {
 };
 type Pin = { x: number; y: number; label: string; sign: ReactNode; boss?: boolean; active?: boolean; go?: () => void };
 
-/** The floor plan with the bosses in walking order; the chosen one opens its way in and its first pull. */
+/** The floor plan with the bosses in walking order beside it: a press on either opens the boss below. */
 export function RaidRoute({ slug, lang }: { slug: RaidId; lang: Lang }) {
   const c = routeCopy[lang];
   const order = bossOrder(slug);
-  const requested = Number(useGuideQuery().get("boss")) - 1;
-  const index = raidEncounters[slug][requested] ? requested : order[0];
+  const index = useRaidBoss(slug);
   const stop = stops[slug].find(([boss]) => boss === index);
   const [lines, trace] = useState(true);
   const floor = stop?.[1] ?? 0;
   const page = floors[slug][floor];
-  const label = (boss: number) => lang === "ru" ? tactics[raidEncounters[slug][boss]].ru : raidEncounters[slug][boss];
-  const select = (boss: number) => updateGuide({ boss: String(boss + 1) }, "route");
-  const change = (to: number) => select(stops[slug].find(([, at]) => at === to)![0]);
+  const label = (boss: number) => raidBossName(raidEncounters[slug][boss], lang);
+  const select = (boss: number) => openRaidBoss(boss, true);
+  const change = (to: number) => updateGuide({ boss: String(1 + stops[slug].find(([, at]) => at === to)![0]) }, "route");
   const gated = order.filter(boss => !stops[slug].some(([at]) => at === boss));
   const pins: Pin[] = [
     ...stops[slug].flatMap(([boss, at, x, y]) => at === floor ? [{ x, y, label: label(boss), sign: order.indexOf(boss) + 1, boss: true, active: boss === index, go: () => select(boss) }] : []),
@@ -60,19 +61,12 @@ export function RaidRoute({ slug, lang }: { slug: RaidId; lang: Lang }) {
       {lines && page.overlay && <span className={s.lines} style={{ backgroundImage: `url(${base + page.overlay}.svg)` }} />}
       <Markers pins={pins} />
     </MapViewport>
-    <ol className={s.stops}>{order.map((boss, i) => {
-      const [where, pull] = approaches[raidEncounters[slug][boss]][lang];
-      const open = boss === index;
-      return <li key={boss} data-open={open}>
-        <button type="button" aria-expanded={open} aria-controls={`stop-${boss + 1}`} onClick={() => select(boss)}>
-          <b>{i + 1}</b>{label(boss)}{gated.includes(boss) && <LockKeyhole size={16} aria-label={c.gate} />}
-        </button>
-        <div id={`stop-${boss + 1}`} hidden={!open}>
-          <p>{where}</p><p>{pull}</p>
-          <a href={`#boss-${boss + 1}`}>{c.tactics}</a>
-        </div>
-      </li>;
-    })}</ol>
+    {order.length > 1 ? <ol className={s.stops}>{order.map((boss, i) => <li key={boss}>
+      <button type="button" aria-pressed={boss === index} onClick={() => select(boss)}>
+        <b>{i + 1}</b><DungeonPortrait src={raidPortrait(raidEncounters[slug][boss])} size={order.length > 8 ? 34 : 44} shape="square" />
+        {label(boss)}{gated.includes(boss) && <LockKeyhole size={16} aria-label={c.gate} />}
+      </button>
+    </li>)}</ol> : <dl className={s.lone}>{approaches[raidEncounters[slug][index]][lang].map((text, i) => <div key={text}><dt>{i ? c.first : c.way}</dt><dd>{text}</dd></div>)}</dl>}
   </div>;
 }
 

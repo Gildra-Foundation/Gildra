@@ -74,11 +74,11 @@ const dec16 = (en: string, ru: string) => ({
 export const latestChanges: Record<string, ReturnType<typeof dec16>> = {
   "barrow-deeps": dec16(
     "Outside encounters, enemies have 15% less health and deal 10% less melee damage. Crystal Revenants resist all crowd control. Neither Fear nor Subjugate works on Hungering Felhounds. Interrupt Fire Nova even after its 45% damage reduction.",
-    "У противников вне боёв с боссами на 15% меньше здоровья, урон в ближнем бою снижен на 10%. Crystal Revenant невосприимчив к контролю. На Hungering Felhound не действуют страх и подчинение. Прерывайте кольцо огня даже после снижения урона на 45%.",
+    "У противников вне боёв с боссами на 15% меньше здоровья, урон в ближнем бою снижен на 10%. Кристальный призрак невосприимчив к контролю. На голодных гончих Скверны не действуют страх и подчинение. Прерывайте кольцо огня даже после снижения урона на 45%.",
   ),
   "hyjal-summit": dec16(
     "Outside encounters, enemies have 15% less health and deal 10% less melee damage. Underdusk Frenzies also received a separate melee reduction on December 14.",
-    "У противников вне боёв с боссами на 15% меньше здоровья, урон в ближнем бою снижен на 10%. Удары Underdusk Frenzy дополнительно ослабили 14 декабря.",
+    "У противников вне боёв с боссами на 15% меньше здоровья, урон в ближнем бою снижен на 10%. Удары в исступлении дополнительно ослабили 14 декабря.",
   ),
   "Chillhowl": dec16(
     "Health fell 14% and Blizzard damage fell 20%. Keep moving out of the storm.",
@@ -86,19 +86,19 @@ export const latestChanges: Record<string, ReturnType<typeof dec16>> = {
   ),
   "Khalith the Dreadspinner": dec16(
     "Khalith moves more slowly. Both spiders lost 10% health. Ruinous Blight ticks deal 25% less damage.",
-    "Калит движется медленнее. У обоих пауков на 10% меньше здоровья. Периодический урон Ruinous Blight снижен на 25%.",
+    "Калит движется медленнее. У обоих пауков на 10% меньше здоровья. Периодический урон «Губительной заразы» снижен на 25%.",
   ),
   "Amethrax": dec16(
     "Jagged Wounds lasts 15s. Health and melee damage fell 20% each. Keep swapping tanks after Crystal Breaker.",
-    "Кровотечение длится 15 с. Здоровье и урон в ближнем бою снижены на 20%. Сохраняйте смену танков после Crystal Breaker.",
+    "Кровотечение длится 15 с. Здоровье и урон в ближнем бою снижены на 20%. Сохраняйте смену танков после «Дробления кристалла».",
   ),
   "Elder Tangleclaw": dec16(
     "Totems and Crushing Waters lost 20% health. Chain Lightning deals 20% less damage.",
-    "У тотемов и Crushing Waters на 20% меньше здоровья. Цепная молния наносит на 20% меньше урона.",
+    "У тотемов и сокрушающих вод на 20% меньше здоровья. Цепная молния наносит на 20% меньше урона.",
   ),
   "Well of Sorrow": dec16(
     "Enrage comes 60s later. Corrupted Tears lost 10% health. Since December 14, Clearcasting and Power Overwhelming no longer block casting together.",
-    "До берсерка добавлена минута. У осквернённых слёз на 10% меньше здоровья. С 14 декабря одновременные эффекты Clearcasting и Power Overwhelming не мешают применять заклинания.",
+    "До берсерка добавлена минута. У осквернённых слёз на 10% меньше здоровья. С 14 декабря одновременные эффекты «Ясность мысли» и «Переполняющая мощь» не мешают применять заклинания.",
   ),
   "Ravus and Darlissa": dec16(
     "Both bosses lost 40% health and melee damage. Charmed players gain 25% less bonus health.",
@@ -118,19 +118,19 @@ export const latestChanges: Record<string, ReturnType<typeof dec16>> = {
   ),
   "Time-Lost Battalion": dec16(
     "Fel Kindling targets five. Prismatic Aegis absorbs 40% less damage.",
-    "Fel Kindling выбирает пять целей. Призматический щит поглощает на 40% меньше урона.",
+    "Розжиг Скверны выбирает пять целей. Призматический щит поглощает на 40% меньше урона.",
   ),
   "Old Gloomlurker": dec16(
     "Writhing Agony ticks every 3s. Horrors lost 30% health.",
-    "Writhing Agony наносит урон каждые 3 с. У ужасов на 30% меньше здоровья.",
+    "«Жуткая агония» наносит урон каждые 3 с. У ужасов на 30% меньше здоровья.",
   ),
   "Kathris the Haunted": dec16(
     "Tortured Mind hits five players. Shrouding Bolt lasts 15s. Fragmented Souls lost 80% health.",
-    "Tortured Mind поражает пятерых. Shrouding Bolt действует 15 с. У осколков души на 80% меньше здоровья.",
+    "«Измученный разум» поражает пятерых. «Окутывающая стрела» действует 15 с. У осколков души на 80% меньше здоровья.",
   ),
   "Elder Minderel": dec16(
     "Wither and Bloom each affect four players. Glaives bounce to two targets. Stuck enemies can teleport to players.",
-    "Wither и Bloom выбирают по четыре цели. Глефы отскакивают к двум целям. Застрявшие противники могут телепортироваться к игрокам.",
+    "Увядание и цветение выбирают по четыре цели. Глефы отскакивают к двум целям. Застрявшие противники могут телепортироваться к игрокам.",
   ),
   "Council of Thorns": dec16(
     "Do not hide from Lady Starsong behind terrain. Mass Insect Swarm hits five players. Hurricane ticks every 3s.",
@@ -142,7 +142,7 @@ export const latestChanges: Record<string, ReturnType<typeof dec16>> = {
   ),
   "Sylvestris Dusksong": dec16(
     "Ruination targets five players for 15s every 30–35s. Assign curse removal by group.",
-    "Ruination накладывается на пятерых на 15 с каждые 30–35 с. Распределите снятие проклятий по группам.",
+    "«Разорение» накладывается на пятерых на 15 с каждые 30–35 с. Распределите снятие проклятий по группам.",
   ),
   "Gharalis the Abyssal": dec16(
     "Reeking Miasma ticks every 2s. Vicious Bite deals 50% less periodic damage.",
@@ -154,7 +154,7 @@ export const latestChanges: Record<string, ReturnType<typeof dec16>> = {
   ),
   "Tracker Stillwind": dec16(
     "Serrated Barb hits five players. The first cast comes 5s later. Biting Chill and Thrash are gone.",
-    "Serrated Barb поражает пятерых, первое применение сдвинуто на 5 с. Босс больше не использует Biting Chill и Thrash.",
+    "«Зазубренный шип» поражает пятерых, первое применение сдвинуто на 5 с. Босс больше не использует «Жгучий холод» и «Взбучку».",
   ),
   "Nythus the Dreambound": dec16(
     "Crushing Embrace takes 25s to cast. Brambles cannot be stunned. Kill them immediately.",

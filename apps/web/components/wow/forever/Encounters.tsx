@@ -43,8 +43,22 @@ export function EncounterSkills({ skills }: { skills: EncounterSkill[] }) {
   </div>)}</dl>;
 }
 
+/** What a boss drops: the first six, the rest folded. */
+export function EncounterLoot({ items, lang }: { items: EncounterItem[]; lang: Lang }) {
+  const copy = dungeonGuideCopy[lang];
+  if (!items.length) return null;
+  return <div className={styles.loot}>
+    <h4>{copy.loot}</h4>
+    <Items items={items.slice(0, VISIBLE_ITEMS)} />
+    {items.length > VISIBLE_ITEMS ? <details>
+      <summary>{copy.moreLoot} · {items.length - VISIBLE_ITEMS}</summary>
+      <Items items={items.slice(VISIBLE_ITEMS)} />
+    </details> : null}
+  </div>;
+}
+
 /**
- * One boss of a dungeon or a raid, the same on every page: who it is, what to do, what it drops.
+ * One boss of a dungeon, the same on every page: who it is, what to do, what it drops.
  * Everything is in the server HTML; `tools` are the client parts (progress, 3D, timeline).
  */
 export function EncounterRow({ id, order, name, alias, portrait, facts, links, notes = [], skills, items = [], tools, lang }: {
@@ -62,7 +76,6 @@ export function EncounterRow({ id, order, name, alias, portrait, facts, links, n
   tools?: ReactNode;
   lang: Lang;
 }) {
-  const copy = dungeonGuideCopy[lang];
   return <li id={id} className={styles.boss} data-loot={items.length ? "" : undefined}>
     <div className={styles.who}>
       {portrait ? <DungeonPortrait src={portrait} size={72} shape="square" /> : null}
@@ -78,14 +91,7 @@ export function EncounterRow({ id, order, name, alias, portrait, facts, links, n
       {skills.length ? <EncounterSkills skills={skills} /> : null}
       {tools}
     </div>
-    {items.length ? <div className={styles.loot}>
-      <h4>{copy.loot}</h4>
-      <Items items={items.slice(0, VISIBLE_ITEMS)} />
-      {items.length > VISIBLE_ITEMS ? <details>
-        <summary>{copy.moreLoot} · {items.length - VISIBLE_ITEMS}</summary>
-        <Items items={items.slice(VISIBLE_ITEMS)} />
-      </details> : null}
-    </div> : null}
+    <EncounterLoot items={items} lang={lang} />
   </li>;
 }
 
@@ -102,9 +108,8 @@ export function EnemyRow({ id, name, portrait, facts, links, skills }: { id?: st
   return <li id={id}>
     {portrait ? <DungeonPortrait src={portrait} size={44} shape="square" /> : <span />}
     <div>
-      <h3>{name}</h3>
+      <header><h3>{name}</h3>{links ? <div className={styles.links}>{links}</div> : null}</header>
       {facts}
-      {links ? <div className={styles.links}>{links}</div> : null}
       {skills.length ? <EncounterSkills skills={skills} /> : null}
     </div>
   </li>;

@@ -16,18 +16,17 @@ function SpellFacts({ spell, lang }: { spell: Spell; lang: Lang }) {
   </small>;
 }
 
-/** When the boss does what, and the answer to it. `row` is the id of the boss row: links open `<row>-ability-2`. */
+/** When the boss does what, and the answer to it. `row` is the id of the boss: links open `<row>-ability-2`. */
 export function RaidTimeline({ boss, row, lang }: { boss: string; row: string; lang: Lang }) {
   const block = timeline[boss as keyof typeof timeline];
   if (!block) return null;
   const c = timelineCopy[lang];
-  return <details className={s.fold}>
-    <summary>{c.title}</summary>
-    <p>{c[block.base as Exclude<keyof typeof c, "damage">]}.{boss === "Anara Chillwind" ? " " + anaraTiming[lang] : null}</p>
+  return <>
+    <p className={s.clock}>{c[block.base as Exclude<keyof typeof c, "damage">]}{boss === "Anara Chillwind" ? ". " + anaraTiming[lang] : null}</p>
     <ol className={s.events}>{block.events.map((event, i) => <li id={`${row}-ability-${i + 1}`} key={i}>
       <b>{event.at}</b>
       <div>
-        <strong>{event.name[lang]}</strong> {event.action[lang]}
+        <strong>{event.name[lang]}</strong>
         {"spell" in event && event.spell && <>
           {"aura" in event && event.aura ? <>
             <small data-raid-spell={event.spell.id}>{c.bossCast} · {event.spell.cast.toLocaleString(lang)} {c.seconds}</small>
@@ -35,6 +34,9 @@ export function RaidTimeline({ boss, row, lang }: { boss: string; row: string; l
           </> : <SpellFacts spell={event.spell} lang={lang} />}
           <SpellCategory id={event.spell.id} lang={lang} />
         </>}
+      </div>
+      <div>
+        <p>{event.action[lang]}</p>
         {"related" in event && event.related?.map(skill => <div key={skill.spell.id} id={`${row}-ability-${i + 1}-${skill.spell.id}`}>
           <strong>{skill.name[lang]}</strong> {skill.action[lang]}
           <SpellFacts spell={skill.spell} lang={lang} />
@@ -42,5 +44,5 @@ export function RaidTimeline({ boss, row, lang }: { boss: string; row: string; l
         </div>)}
       </div>
     </li>)}</ol>
-  </details>;
+  </>;
 }

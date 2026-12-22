@@ -45,6 +45,8 @@
 .shopTable { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: left; }
 .shopTable tbody th, .shopTable td { padding: 3px 0 3px 8px; border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; }
 .shopTable tbody th { padding-inline-start: 0; }
+.shopTable tbody th > span { overflow-wrap: anywhere; hyphens: auto; }
+.shopTable td[data-numeric] { white-space: nowrap; }
 .shopTable tbody .groupRow > * { padding-block: 6px 4px; border-color: var(--atlas-line); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
 .shopTable tbody:last-child tr:last-child > * { border-bottom: 0; }
 .shopTable tr[data-done] { opacity: .5; }

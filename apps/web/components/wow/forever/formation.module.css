@@ -3,6 +3,11 @@
 .root summary { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; cursor: pointer; }
 .root > svg { display: block; width: min(100%, 470px); margin-block: var(--atlas-space-2); border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); }
 .root > p { margin: var(--atlas-space-2) 0 0; font-size: var(--atlas-text-body); line-height: 1.5; }
+/* In a tab of its own: the plan on the left, what it says beside it. */
+div.root { display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: var(--atlas-space-2) var(--atlas-space-6); }
+div.root > svg { grid-row: 1 / 4; margin: 0; }
+div.root > :not(svg) { grid-column: 2; margin: 0; }
+@media (max-width: 760px) { div.root { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } div.root > svg { grid-row: auto; } div.root > :not(svg) { grid-column: 1; } }
 .ring { fill: none; stroke: var(--atlas-line); stroke-dasharray: 4 3; }
 .root circle { fill: var(--atlas-bg); stroke: currentColor; stroke-width: 1.5; }
 .root .focus { fill: none; stroke-width: 2; }

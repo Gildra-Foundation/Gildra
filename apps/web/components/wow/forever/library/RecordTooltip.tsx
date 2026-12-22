@@ -12,6 +12,14 @@ export const typeSymbol = (type: ForeverType) => TYPE_SYMBOLS[type === "npc" ? "
 
 const number = (value: number, lang: ForeverLocale, digits = 0) => value.toLocaleString(tooltipContentCopy[lang].numberLocale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
+const resistances: Record<string, string> = {
+  "Fire Resistance": "к сопротивлению огню", "Nature Resistance": "к сопротивлению силам природы", "Frost Resistance": "к сопротивлению магии льда",
+  "Shadow Resistance": "к сопротивлению темной магии", "Arcane Resistance": "к сопротивлению тайной магии", "Holy Resistance": "к сопротивлению светлой магии",
+};
+/** The snapshot names some attributes in English only. */
+const attributeName = (name: { en: string; ru?: string }, lang: ForeverLocale) =>
+  lang === "ru" && (!name.ru || name.ru === name.en) ? resistances[name.en] ?? name.en : name[lang] || name.en;
+
 /** «3 min», «1.5 sec» — the way the game prints a span of time. */
 function span(milliseconds: number, lang: ForeverLocale) {
   const copy = tooltipContentCopy[lang], seconds = milliseconds / 1000;
@@ -49,7 +57,7 @@ function tooltipLines(record: ForeverRecord, lang: ForeverLocale): ReactNode[] {
     const armor = fact("armor");
     if (armor) add("armor", lang === "ru" ? `${copy.armor}: ${armor}` : `${armor} ${copy.armor}`);
     if (record.attributes?.length) lines.push(<div key="attributes" className="db-tooltip-stats">
-      {record.attributes.map((attribute, index) => <div key={index}><span>{attribute.value > 0 ? "+" : ""}{attribute.value} {attribute.name[lang] || attribute.name.en}</span></div>)}
+      {record.attributes.map((attribute, index) => <div key={index}><span>{attribute.value > 0 ? "+" : ""}{attribute.value} {attributeName(attribute.name, lang)}</span></div>)}
     </div>);
     record.effects?.forEach((effect, index) => add(`effect-${index}`, effect, "db-tooltip-effect"));
     if (record.requiredLevel && record.requiredLevel > 1) add("required", `${copy.requiresLevel} ${record.requiredLevel}`);

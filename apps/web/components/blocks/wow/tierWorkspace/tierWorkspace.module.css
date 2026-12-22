@@ -158,7 +158,8 @@
   .tierSpecs { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 2px; }
   .tierSpecs .chip { gap: 4px; padding: 6px 1px; }
   .chip .specIcon { width: 48px; height: 48px; }
-  .chipName { font-size: .75rem; }
+  .tierSpecs .chip { padding-inline: 0; }
+  .chipName { font-size: .75rem; letter-spacing: -.03em; }
   .specInner { gap: var(--atlas-space-2); }
   .specInner .specIcon { width: 32px; height: 32px; }
   .wideOnly, .table .colRank { display: none; }

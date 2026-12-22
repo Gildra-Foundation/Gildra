@@ -32,5 +32,5 @@ export function RaidComparison({ lang }: { lang: Lang }) {
     { key: "access", header: c.access, cell: raid => <span className={s.access}>{accessCopy[lang][raid.id].gate}</span> },
     { key: "entrance", header: raidCopy[lang].gate, cell: raid => <EntranceLink slug={raid.id} lang={lang} /> },
   ];
-  return <AtlasTable columns={columns} rows={foreverRaids} rowKey={raid => raid.id} label={c.prepare} layout="cards" />;
+  return <AtlasTable columns={columns} rows={foreverRaids} rowKey={raid => raid.id} label={c.prepare} layout="rows" />;
 }

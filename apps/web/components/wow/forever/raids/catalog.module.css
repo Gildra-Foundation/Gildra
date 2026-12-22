@@ -13,6 +13,7 @@
 .raid { color: var(--atlas-text-strong); font-weight: 600; text-underline-offset: 4px; }
 .role { display: inline-flex; align-items: center; gap: 6px; }
 .access { display: block; max-width: 48ch; }
+@media (max-width: 720px) { .access { max-width: none; margin-block: var(--atlas-space-2); } }
 @media (max-width: 900px) { .fields { grid-template-columns: minmax(0, 1fr); } }
 
 /* The largest raid takes the whole row; the two smaller share the next one. */

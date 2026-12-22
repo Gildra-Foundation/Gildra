@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -151,6 +152,22 @@ function relatedGroups(record: ForeverRecord, lang: ForeverLocale) {
 
 const RELATED_SHOWN = 20;
 
+/** What else fits the slot at about the same level: the next step from an item with no records of its own. */
+async function similarItems(record: ForeverRecord): Promise<ForeverSummary[]> {
+  const { type, slotId, level, quality = 0 } = record;
+  if (type !== "item" || !slotId || !level) return [];
+  const away = (item: ForeverSummary) => Math.abs((item.level ?? 0) - level);
+  const ofQuality = async (wanted: number) => {
+    const query = { type: "item", quality: String(wanted), minLevel: String(Math.max(0, level - 10)), maxLevel: String(level + 10) };
+    const first = await foreverSearch(query);
+    const rest = await Promise.all(Array.from({ length: Math.min(first.pages, 8) - 1 }, (_, i) => foreverSearch({ ...query, page: String(i + 2) })));
+    return [first, ...rest].flatMap(page => page.records).filter(item => item.id !== record.id && item.slotId === slotId).sort((a, b) => away(a) - away(b));
+  };
+  const same = await ofQuality(quality);
+  // A legendary item has hardly any peers: the epic ones stand beside it.
+  return (same.length < 6 && quality > 0 ? [...same, ...await ofQuality(quality - 1)] : same).slice(0, 12);
+}
+
 /** One related record as a line: its icon, the name in the quality colour, where it is or what it asks, the amount. */
 function RelatedRow({ target, edge, lang }: { target: ForeverRecord; edge: ForeverRelation; lang: ForeverLocale }) {
   const colour = qualityColour(target.quality);
@@ -175,6 +192,9 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
     records: (await Promise.all(group.edges.slice(0, RELATED_SHOWN).map(async edge => ({ edge, target: await foreverRecord(edge.type, edge.id) })))).filter((row): row is { edge: ForeverRelation; target: ForeverRecord } => Boolean(row.target)),
   })));
   const shown = groups.filter(group => group.records.length > 0);
+  // A record with a link or two still leaves the reader somewhere to go.
+  const few = shown.reduce((sum, group) => sum + group.records.length, 0) < 5;
+  const similar = few ? await similarItems(record) : [];
   const colour = qualityColour(record.quality);
   const text = (key: string) => (record.facts[key] ? String(record.facts[key]) : undefined);
   // The label line: quality in its colour and the slot of an item, rank and school of a spell, the level, the profession.
@@ -202,10 +222,10 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
         </span>
         <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
       </span>}
-      actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined}
-      aside={hasTooltip(record, lang) ? <div className={detail.heroSide} data-side="tooltip">
-        <ForeverPanel className={detail.tooltipPlaque} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel>
-      </div> : undefined} />
+      actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined} />
+    <div className={styles.record}>
+    {hasTooltip(record, lang) ? <ForeverPanel className={clsx(detail.tooltipPlaque, styles.tooltip)} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
+    {shown.length + similar.length > 0 && <div className={styles.lists}>
     {shown.length > 0 && <AtlasSection id="related" title={t.related}>
       <div className={styles.related} data-single={shown.length === 1 ? "" : undefined}>
         {shown.map(group => {
@@ -219,5 +239,13 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
         })}
       </div>
     </AtlasSection>}
+    {similar.length > 0 && <AtlasSection id="similar" title={t.similar}>
+      <ForeverList label={t.similar} className={styles.similar}>{similar.map(item => <ForeverListRow key={item.id} href={foreverRecordPath(item.type, item.id, lang)}
+        icon={item.icon ? <ForeverIcon src={foreverIconUrl(item.icon)!} size={36} /> : undefined}
+        title={<span style={{ color: qualityColour(item.quality)?.text }}>{shownName(item, lang)}</span>}
+        note={[item.level ? libraryCardCopy[lang].levelShort(item.level) : null, ...recordLine(item, lang)].filter(Boolean).join(" · ")} />)}</ForeverList>
+    </AtlasSection>}
+    </div>}
+    </div>
   </ForeverFrame>;
 }

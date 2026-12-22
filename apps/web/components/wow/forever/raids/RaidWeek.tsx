@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { Check, Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
+import { AtlasTabs, type AtlasTab } from "@gildra/atlas-ui/AtlasTabs";
 import { regionOf, toggleKill, weekOf } from "@/lib/arcana/progress";
 import { useArcana } from "@/lib/arcana/store";
 import { useJournal, useWeekClock } from "@/lib/arcana/useJournal";
@@ -79,18 +80,19 @@ function useRaidWeek(slug: RaidId) {
   };
 }
 
-const Week = createContext<ReturnType<typeof useRaidWeek> | null>(null);
+const Week = createContext<(ReturnType<typeof useRaidWeek> & { tab: string; open: (tab: string) => void }) | null>(null);
 
 /** The boss list with the choices that apply to all of it: the reader's role and this week's kills. */
 export function RaidWeek({ slug, lang, children, roles = true }: { slug: RaidId; lang: Lang; children: ReactNode; roles?: boolean }) {
   const week = useRaidWeek(slug);
   const [stars, toggle] = useDungeonStars("forever:raids");
   const [role, change] = usePartyRole();
+  const [tab, open] = useState("");
   const c = progressCopy[lang];
   const t = dungeonGuideCopy[lang];
   const roster = raidEncounters[slug];
   const favorite = stars.includes(slug);
-  return <Week.Provider value={week}>
+  return <Week.Provider value={{ ...week, tab, open }}>
     <div className={s.week}>
       {roles && <AtlasSegmented aria-label={t.role} size="sm" value={role} onValueChange={change}
         options={(["all", "tank", "healer", "dps"] as const).map(value => ({ value, label: t[value] }))} />}
@@ -111,4 +113,10 @@ export function RaidKill({ boss, lang }: { boss: string; lang: Lang }) {
   const week = useContext(Week);
   const done = Boolean(week?.kills.includes(boss));
   return <AtlasButton size="sm" disabled={!week || week.busy} icon={<Check />} aria-pressed={done} onClick={() => week?.mark(boss)}>{progressCopy[lang][done ? "done" : "add"]}</AtlasButton>;
+}
+
+/** The details of a boss. The open tab stays open on the next boss. */
+export function RaidDetails({ label, tabs }: { label: string; tabs: AtlasTab[] }) {
+  const week = useContext(Week);
+  return <AtlasTabs className={s.details} label={label} tabs={tabs} value={tabs.some(item => item.id === week?.tab) ? week?.tab : tabs[0].id} onChange={week?.open} />;
 }

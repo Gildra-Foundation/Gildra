@@ -1,4 +1,7 @@
 import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
+import { AtlasRelatedLinks } from "@gildra/atlas-ui/AtlasRelatedLinks";
+import { BossIcon } from "@gildra/atlas-ui/icons/game";
+import { TierListIcon } from "@gildra/atlas-ui/icons/sections";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverFrame } from "../ForeverFrame";
 import { dungeonGuideCopy } from "../dungeonGuideCopy";
@@ -11,10 +14,9 @@ import { accessCopy } from "./accessCopy";
 import { RaidAnchor } from "./RaidAnchor";
 import { RaidApproach } from "./RaidApproach";
 import { RaidBosses } from "./RaidBosses";
-import { RaidCards } from "./RaidCards";
 import { raidCopy } from "./raidCopy";
 import { RaidEnemies } from "./RaidEnemies";
-import type { RaidId } from "./raidInfo";
+import { raidPath, type RaidId } from "./raidInfo";
 import { raidLoot } from "./raidLoot";
 import { RaidLootTable } from "./RaidLootTable";
 import { RaidReset } from "./RaidReset";
@@ -52,6 +54,9 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
     <AtlasSection id="enemies" title={routeCopy[lang].packs}><RaidEnemies slug={slug} lang={lang} /></AtlasSection>
     <RaidLootTable slug={slug} lang={lang} items={items} />
     <AtlasSection id="map" title={c.entrance}><RaidApproach slug={slug} lang={lang} /></AtlasSection>
-    <AtlasSection id="next" title={c.next}><RaidCards lang={lang} except={slug} /></AtlasSection>
+    <AtlasRelatedLinks className={s.related} label={c.next} links={[
+      ...foreverRaids.filter(r => r.id !== slug).map(r => ({ href: p(lang, raidPath(r.id)), label: instanceName(r.name, lang), icon: <BossIcon size={18} /> })),
+      { href: p(lang, "/wow/forever/tier-lists"), label: c.tiers, icon: <TierListIcon /> },
+    ]} />
   </ForeverFrame>;
 }
