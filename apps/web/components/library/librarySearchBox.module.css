@@ -2,6 +2,9 @@
 
 .box { position: relative; min-width: 0; }
 
+/* The field draws the ring around its whole box; the site-wide outline would add a second one inside it. */
+@media (forced-colors: none) { .box input:focus-visible { outline: none !important; } }
+
 .list {
   position: absolute;
   z-index: 40;
