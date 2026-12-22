@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
+import type { AtlasIconComponent } from "@gildra/atlas-ui/icons/AtlasIcon";
+import { BossIcon } from "@gildra/atlas-ui/icons/game";
+import { AchievementsIcon, MythicPlusIcon, NpcsIcon, QuestsIcon, RecipesIcon, TransmogIcon, ZonesIcon } from "@gildra/atlas-ui/icons/sections";
 import type { NavigationPickGlyph } from "./navigationPicks";
 
-/** Signs of the menus' quick links without a picture of their own (tier list modes, library collections): one stroke weight, a soft fill for the body. */
+/** Signs of the menus' quick links without a picture of their own (library collections): one stroke weight, a soft fill for the body. */
 type GlyphProps = { size?: number; strokeWidth?: number; className?: string };
 const soft = { fill: "currentColor", fillOpacity: 0.16, stroke: "none" } as const;
 const solid = { fill: "currentColor", fillOpacity: 0.9, stroke: "none" } as const;
@@ -70,45 +73,8 @@ const collections = {
   </>),
 };
 
-const keep = "M4 20.5v-16h3.5v3H10v-3h4v3h2.5v-3H20v16z";
-const swordRight = "M20.5 3.5l-1 2.6-9.7 9.7-1.6-1.6 9.7-9.7z";
-const swordLeft = "M3.5 3.5l1 2.6 9.7 9.7 1.6-1.6-9.7-9.7z";
-const daggerLeft = "M10.4 3.2l.2 2.7-3.8 8.8-2.4-1 3.8-8.8z";
-const daggerRight = "M13.6 3.2l-.2 2.7 3.8 8.8 2.4-1-3.8-8.8z";
-const bolt = "M13.5 2.5L5 13.5h5.5l-1 8L19 10h-6z";
-
-const raid = glyph(<>
-  <path d={keep} {...soft} />
-  <path d={keep} />
-  <path d="M9.5 20.5v-5a2.5 2.5 0 0 1 5 0v5z" {...solid} />
-</>);
-const arena = glyph(<>
-  <path d={swordRight} {...soft} />
-  <path d={swordLeft} {...soft} />
-  <path d={swordRight} />
-  <path d={swordLeft} />
-  <path d="M6.6 12.6l4.8 4.8M9 15l-3.2 3.2M17.4 12.6l-4.8 4.8M15 15l3.2 3.2" />
-  <circle cx="4.9" cy="19.1" r="1.4" {...solid} />
-  <circle cx="19.1" cy="19.1" r="1.4" {...solid} />
-</>);
-const duel = glyph(<>
-  <path d={daggerLeft} {...soft} />
-  <path d={daggerRight} {...soft} />
-  <path d={daggerLeft} />
-  <path d={daggerRight} />
-  <path d="M3 13.1l5.2 2.2M5.6 14.2l-1.3 3M21 13.1l-5.2 2.2M18.4 14.2l1.3 3" />
-  <circle cx="3.8" cy="18.4" r="1.4" {...solid} />
-  <circle cx="20.2" cy="18.4" r="1.4" {...solid} />
-  <path d="M12 11.2l.8 1.5 1.5.8-1.5.8-.8 1.5-.8-1.5-1.5-.8 1.5-.8z" {...solid} />
-</>);
-const shuffle = glyph(<>
-  <path d="M3 7.5h3c2.6 0 4 1.5 5.5 4.5s2.9 4.5 5.5 4.5h1.2M3 16.5h3c1.5 0 2.6-.5 3.6-1.6M13.9 9.1c1-1.1 2.1-1.6 3.6-1.6h.7" />
-  <path d="M18.2 13.8l3.3 2.7-3.3 2.7zM18.2 4.8l3.3 2.7-3.3 2.7z" {...solid} />
-</>);
-const blitz = glyph(<>
-  <path d={bolt} {...soft} />
-  <path d={bolt} />
-  <path d="M5.5 3.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7L3 6l1.7-.8zM18.5 15l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z" {...solid} />
-</>);
-
-export const pickGlyphs: Record<NavigationPickGlyph, ReturnType<typeof glyph>> = { raid, arena, duel, shuffle, blitz, ...collections };
+/** The rest wear the site's own section signs. */
+export const pickGlyphs: Record<NavigationPickGlyph, ReturnType<typeof glyph> | AtlasIconComponent> = {
+  ...collections, quests: QuestsIcon, npcs: NpcsIcon, achievements: AchievementsIcon, zones: ZonesIcon, recipes: RecipesIcon,
+  sets: TransmogIcon, instances: MythicPlusIcon, bosses: BossIcon,
+};

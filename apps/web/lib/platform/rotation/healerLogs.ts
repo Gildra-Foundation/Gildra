@@ -93,7 +93,9 @@ async function readMode(slug: string, mode: LogMode, passive: ReadonlySet<string
 
 type Entry = { value: HealerLogs | null; readAt: number; expires: number };
 type Snapshot = Record<string, { readAt: string; logs: HealerLogs }>;
-const known = new Map<string, Entry>(Object.entries(snapshot as unknown as Snapshot).map(([slug, { readAt, logs }]) => [slug, { value: logs, readAt: Date.parse(readAt), expires: Date.parse(readAt) + fresh }]));
+// One store for the process: the pages and the API route are separate bundles, each with its own copy of this module.
+const shared = globalThis as { healerLogsKnown?: Map<string, Entry> };
+const known = shared.healerLogsKnown ??= new Map<string, Entry>(Object.entries(snapshot as unknown as Snapshot).map(([slug, { readAt, logs }]) => [slug, { value: logs, readAt: Date.parse(readAt), expires: Date.parse(readAt) + fresh }]));
 const running = new Map<string, Promise<HealerLogs | null>>();
 
 async function refresh(slug: string): Promise<HealerLogs | null> {

@@ -153,6 +153,13 @@ const median = (values: number[]) => {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
+/** Buttons without a cooldown: pressed rarely they are a filler, not a cooldown. */
+const withoutCooldown = new Set([
+  "Smite", "Holy Nova", "Shadow Word: Pain", "Flash Heal", "Plea", "Lightning Bolt", "Chain Lightning", "Chain Heal", "Healing Wave", "Earth Shield", "Ghost Wolf",
+  "Wrath", "Starfire", "Moonfire", "Sunfire", "Regrowth", "Rejuvenation", "Holy Light", "Flash of Light", "Living Flame", "Disintegrate",
+  "Vivify", "Enveloping Mist", "Soothing Mist", "Tiger Palm", "Spinning Crane Kick",
+]);
+
 /** A passive talent whose name is also the button it changes: pressed by hand. */
 const pressedPassives = new Set(["Shadow Mend", "Merithra's Blessing", "Stormstream Totem"]);
 
@@ -195,7 +202,7 @@ export function healerProfile(logs: readonly FightLog[], passive: ReadonlySet<st
   const first = fights[0], opening = first.opener.flatMap((name) => byName.get(name) ?? []).slice(0, 10).map(({ name, spellId, icon }) => ({ name, spellId, icon }));
   return {
     casts: rows.filter((row) => row.every < cooldownSeconds).sort((a, b) => b.perMinute - a.perMinute),
-    cooldowns: rows.filter((row) => row.every >= cooldownSeconds && row.every <= rareSeconds).sort((a, b) => a.every - b.every).slice(0, cooldownRows),
+    cooldowns: rows.filter((row) => row.every >= cooldownSeconds && row.every <= rareSeconds && !withoutCooldown.has(row.name)).sort((a, b) => a.every - b.every).slice(0, cooldownRows),
     healing: [...healed.values()].filter((row) => row.share >= 0.01).sort((a, b) => b.share - a.share).slice(0, 12),
     ...(opening.length >= 4 ? { opener: { abilities: opening, player: first.player, encounterId: first.encounterId, code: first.code, fightId: first.fightId } } : {}),
   };

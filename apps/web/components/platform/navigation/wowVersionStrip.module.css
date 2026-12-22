@@ -51,11 +51,8 @@
   .full { display: none; }
   .short { display: inline; }
 }
-/* The phone sheet: three equal versions across. */
+/* The phone sheet: the versions share the row by their names, so the longest keeps its edges. */
 .strip[data-variant="sheet"] .list { height: 52px; }
-.strip[data-variant="sheet"] .list > li { flex: 1 1 0; min-width: 0; }
+.strip[data-variant="sheet"] .list > li { flex: 1 1 auto; min-width: 0; }
 .strip[data-variant="sheet"] .version { justify-content: center; width: 100%; padding-inline: 6px; }
-@media (max-width: 360px) {
-  .strip[data-variant="sheet"] .list > li { flex: 1 1 auto; }
-}
 @media (forced-colors: active) { .version[data-shown] { outline: 1px solid Highlight; } }
