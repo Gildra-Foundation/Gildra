@@ -8,7 +8,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: candidate-images-${{ github.ref }}
+  group: candidate-images-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -32,6 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+        with:
+          # The runner is thrown away after the job: tidying it took 40 s of the web image.
+          cleanup: false
       - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
           registry: ghcr.io
@@ -53,8 +56,12 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           sbom: true
           provenance: mode=max
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          # Beside the images, not in the Actions cache: that one drops what a week
+          # did not use, so releases after a pause compiled SimulationCraft anew
+          # (12 minutes). For the web image only the layers of the image itself: its
+          # build stages are quicker to run than to upload and fetch.
+          cache-from: type=registry,ref=ghcr.io/gildra-foundation/gildra-${{ matrix.name }}:buildcache
+          cache-to: type=registry,ref=ghcr.io/gildra-foundation/gildra-${{ matrix.name }}:buildcache,mode=${{ matrix.name == 'web' && 'min' || 'max' }},compression=zstd,ignore-error=true
       - name: Record immutable image
         env:
           IMAGE_NAME: ${{ matrix.name }}
