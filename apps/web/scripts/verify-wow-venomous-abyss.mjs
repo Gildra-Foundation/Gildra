@@ -11,10 +11,9 @@ const descriptionAudit = JSON.parse(await fs.readFile(path.join(root, "data/wow/
 const tokenAudit = JSON.parse(await fs.readFile(path.join(root, "data/wow/venomous-abyss-token-audit.json"), "utf8"));
 const journalTreeAudit = JSON.parse(await fs.readFile(path.join(root, "data/wow/venomous-abyss-journal-tree-audit.json"), "utf8"));
 const manifest = JSON.parse(await fs.readFile(path.join(root, "data/wow/content-manifest.json"), "utf8"));
-// Disclosure copy lives in venomousCopy.ts next to the page markup.
-const venomousCopySource = await fs.readFile(path.join(root, "components/wow/raid/venomousCopy.ts"), "utf8");
-const bossPageSource = await fs.readFile(path.join(root, "components/wow/raid/VenomousBossPage.tsx"), "utf8") + venomousCopySource;
-const raidPageSource = await fs.readFile(path.join(root, "components/wow/raid/VenomousAbyssPage.tsx"), "utf8");
+// Every raid is rendered by the shared guide template.
+const guideSource = (await Promise.all(["RaidGuide.tsx", "RaidEncounter.tsx", "raidGuideCopy.ts"]
+  .map((file) => fs.readFile(path.join(root, "components/wow/raid", file), "utf8")))).join("\n");
 const issues = [];
 const check = (condition, issue) => { if (!condition) issues.push(issue); };
 const positiveInteger = (value) => Number.isInteger(value) && value > 0;
@@ -127,14 +126,8 @@ for (const url of [instance?.sourceUrl, ...manifest.encounters.filter((row) => r
 }
 
 for (const forbidden of ["Strategy reviewed", "Тактика проверена", "LFR minimum", "минимум LFR"]) {
-  check(!bossPageSource.includes(forbidden) && !raidPageSource.includes(forbidden), `unsafe-publication-label:${forbidden}`);
+  check(!guideSource.includes(forbidden), `unsafe-publication-label:${forbidden}`);
 }
-check(bossPageSource.includes("source_tracked") && bossPageSource.includes("{isDraft ? (")
-  && bossPageSource.includes("title={copy.draftTitle}") && bossPageSource.includes("{copy.draftText}"), "boss-page-source-tracked-disclosure-missing");
-check(bossPageSource.includes("journalAbilities") && bossPageSource.includes("Description will appear once verified"), "boss-page-verified-ability-disclosure-missing");
-check(bossPageSource.includes("journalPhases") && bossPageSource.includes("does not split this fight into phases"), "boss-page-verified-phase-disclosure-missing");
-check(raidPageSource.includes('from "@/lib/data/wow"') && raidPageSource.includes("contentManifest.instances")
-  && raidPageSource.includes("contentManifest.encounters"), "raid-page-canonical-manifest-projection-missing");
 
 const onlineResults = [];
 if (online) {

@@ -40,6 +40,7 @@ export const raidGuideCopy = {
     pullPriority: { critical: "Убить первым", high: "Следующая цель", normal: "После опасных", boss: "Босс" },
     pullRoles: { tank: "Танки", healer: "Целители", dps: "Бойцы" },
     noEnemies: "Точка сбора перед боссом.", nextBoss: "Следующий босс", close: "Закрыть",
+    related: "Ещё для рейда", composition: "Планировщик состава", tierList: "Тир-лист рейдов",
     map: {
       zoomIn: "Приблизить", zoomOut: "Отдалить", fit: "Вписать", grid: "Сетка", route: "Маршрут", draw: "Наметить путь", finish: "Закончить",
       undo: "Убрать последнюю точку", clear: "Очистить свой путь", pan: "Карту можно прокручивать", drawing: "Добавляйте точки на карте", point: "Точка",
@@ -69,6 +70,7 @@ export const raidGuideCopy = {
     pullPriority: { critical: "Kill first", high: "Next target", normal: "Lower priority", boss: "Boss" },
     pullRoles: { tank: "Tanks", healer: "Healers", dps: "Damage" },
     noEnemies: "Rally point before the boss.", nextBoss: "Next boss", close: "Close",
+    related: "More for your raid", composition: "Composition planner", tierList: "Raid tier list",
     map: {
       zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit", grid: "Grid", route: "Route", draw: "Sketch a path", finish: "Finish",
       undo: "Remove last point", clear: "Clear your path", pan: "The map can be scrolled", drawing: "Add points on the map", point: "Point",
