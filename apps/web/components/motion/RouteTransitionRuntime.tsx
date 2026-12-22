@@ -5,12 +5,14 @@ import { preconnect } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { isBookPagePath, isCharacterAuthRedirect, routeTransitionKind } from "./routeTransitionPolicy";
 import { RouteThemeController } from "./RouteThemeController";
+import { crossFadePainting, holdPainting, settlePage, type HeldPainting } from "./pageHandOver";
 import styles from "./routeTransition.module.css";
 
 /**
  * Persistent navigation shell. A click navigates at once and the next page
  * replaces the old one in one frame: no effect stands between the reader and
- * the content. While a page is on its way, a thin line runs over the top bar
+ * the content. The change itself is soft (pageHandOver.ts): the old painting
+ * fades out over the new one and the content settles. While a page is on its way, a thin line runs over the top bar
  * after 150 ms. Link intent (hover, press, focus) prefetches the route, plain
  * anchors navigate inside the app, and back/forward land on their old place.
  */
@@ -78,21 +80,29 @@ export function RouteTransitionRuntime({ children }: { children: ReactNode }) {
   const committedPath = useRef(pathname);
   const expectedPath = useRef(pathname);
   const quietPath = useRef<string | null>(null);
+  const held = useRef<HeldPainting | null>(null);
+  const returning = useRef(false);
   const watchdog = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [state, setState] = useState<RouteState>("idle");
 
   const settle = useCallback(() => {
     clearTimeout(watchdog.current);
+    held.current = null;
     setState("idle");
   }, []);
 
   /** A loading.tsx skeleton marked data-book-route-loading commits first; the line runs on until the real page is in. */
   const enterWhenLoaded = useCallback(() => {
-    if (frameRef.current?.querySelector("[data-book-route-loading]")) setState("loading");
+    const frame = frameRef.current;
+    if (!frame) return;
+    // A page without a painting (a bare skeleton) leaves the held one to the page that follows.
+    if (crossFadePainting(frame, held.current)) held.current = null;
+    if (!returning.current) settlePage(frame);
+    if (frame.querySelector("[data-book-route-loading]")) setState("loading");
     else settle();
   }, [settle]);
 
-  const begin = useCallback((destination: string) => {
+  const begin = useCallback((destination: string, back = false) => {
     if (routeTransitionKind(committedPath.current, destination) === "still") {
       expectedPath.current = committedPath.current;
       settle();
@@ -100,6 +110,8 @@ export function RouteTransitionRuntime({ children }: { children: ReactNode }) {
     }
     expectedPath.current = destination;
     quietPath.current = null;
+    returning.current = back;
+    held.current = frameRef.current ? holdPainting(frameRef.current) : null;
     setState("leaving");
     clearTimeout(watchdog.current);
     watchdog.current = setTimeout(settle, WATCHDOG_MS);
@@ -117,7 +129,9 @@ export function RouteTransitionRuntime({ children }: { children: ReactNode }) {
   // Skeleton → page: the loading marker disappears from the frame.
   useEffect(() => {
     if (state !== "loading" || !frameRef.current) return;
-    const observer = new MutationObserver(enterWhenLoaded);
+    const observer = new MutationObserver(() => {
+      if (!frameRef.current?.querySelector("[data-book-route-loading]")) enterWhenLoaded();
+    });
     observer.observe(frameRef.current, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-book-route-loading"] });
     return () => observer.disconnect();
   }, [state, enterWhenLoaded]);
@@ -166,7 +180,7 @@ export function RouteTransitionRuntime({ children }: { children: ReactNode }) {
     };
     const history = () => {
       holdInstantScroll();
-      begin(window.location.pathname);
+      begin(window.location.pathname, true);
     };
     let prefetchTimer: ReturnType<typeof setTimeout> | undefined;
     const warm = (event: PointerEvent | FocusEvent) => {

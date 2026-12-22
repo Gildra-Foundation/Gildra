@@ -1,0 +1,26 @@
+"use client";
+
+import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type RefObject } from "react";
+import { glide } from "./motion";
+
+/**
+ * Lets the mark of a switch slide to the new choice. `list` holds the options, `mark` is the selector of the
+ * chosen one, whose `::before` draws the mark. The first render stays still; a list that is not shown, too.
+ */
+export function useGlide(list: RefObject<HTMLElement | null>, mark: string) {
+  const last = useRef<Element | null>(null);
+  // Every render: the choice may come from the address, a prop or a refreshed server page.
+  useLayoutEffect(() => {
+    const now = list.current?.querySelector(mark) ?? null;
+    const from = last.current;
+    last.current = now;
+    if (now && from && now !== from && from.isConnected) glide(now, from);
+  });
+}
+
+/** A row of links rendered on the server whose mark slides when the choice changes. */
+export function AtlasGlide({ as: Element = "nav", mark = "[aria-current]", ...props }: ComponentPropsWithoutRef<"nav"> & { as?: "nav" | "div"; mark?: string }) {
+  const list = useRef<HTMLElement>(null);
+  useGlide(list, mark);
+  return <Element {...props} ref={list as RefObject<HTMLDivElement | null>} />;
+}

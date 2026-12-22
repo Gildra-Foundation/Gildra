@@ -57,7 +57,7 @@ export function ClassicFrame({ lang, children, scene, painting, className, dataA
     <div className={clsx(tokens.classic, styles.frame, className)} lang={lang} data-atlas-frame data-cookie-notice-space {...dataAttributes}
       style={{ "--atlas-frame-horizon": horizons[scene], "--atlas-frame-art-position": position } as CSSProperties}>
       <div className={styles.atmosphere} aria-hidden="true">
-        <div className={styles.scene}>
+        <div className={styles.scene} data-atlas-scene>
           {painting ? <div className={styles.artLayer}>{painting}</div> : <Painting art={art} position={position} />}
           <span className={styles.embers} />
         </div>

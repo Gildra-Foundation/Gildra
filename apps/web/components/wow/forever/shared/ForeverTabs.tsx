@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
 import styles from "./forever.module.css";
 
 export type ForeverTab = { href: string; label: ReactNode; current?: boolean; count?: number };
 
 /** Views of one page as links (record types, modes): the open one is underlined; the row scrolls on a phone. */
 export function ForeverTabs({ label, tabs, className }: { label: string; tabs: readonly ForeverTab[]; className?: string }) {
-  return <nav className={className ? `${styles.tabs} ${className}` : styles.tabs} aria-label={label}>
+  return <AtlasGlide className={className ? `${styles.tabs} ${className}` : styles.tabs} aria-label={label}>
     {tabs.map(tab => <Link key={tab.href} href={tab.href} prefetch={false} aria-current={tab.current ? "page" : undefined}>
       {tab.label}{tab.count !== undefined ? <span className={styles.tabCount}>{tab.count}</span> : null}
     </Link>)}
-  </nav>;
+  </AtlasGlide>;
 }
 
 export type ForeverChip = {

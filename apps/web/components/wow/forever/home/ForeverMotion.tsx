@@ -25,7 +25,7 @@ export function ForeverMotion() {
     const reduced = () => lessMotion() || preferences.some(query => query.matches) || !!root.closest('[data-ui-motion="reduce"], [data-transparency="reduced"]');
     const style = getComputedStyle(root);
     const easing = style.getPropertyValue("--atlas-ease").trim() || "ease-out";
-    const duration = milliseconds(style.getPropertyValue("--atlas-duration-enter"), 620);
+    const duration = milliseconds(style.getPropertyValue("--atlas-duration-enter"), 450);
     const reveal = milliseconds(style.getPropertyValue("--atlas-duration-slow"), 350);
     const stagger = milliseconds(style.getPropertyValue("--atlas-stagger"), 60);
     const shift = Number.parseFloat(style.getPropertyValue("--atlas-reveal-shift")) || 14;

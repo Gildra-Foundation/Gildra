@@ -42,5 +42,6 @@ export { AtlasPagination } from "./AtlasPagination";
 export { AtlasChart, type AtlasChartDatum } from "./AtlasChart";
 export { artPlaceholder, configureArtPlaceholders } from "./placeholders";
 export { AtlasSwap } from "./AtlasSwap";
-export { playSwap, swapDirection, SWAP_MS } from "./swapMotion";
+export { AtlasGlide, useGlide } from "./AtlasGlide";
+export { glide, motionAllowed, settle, stepBetween } from "./motion";
 export { lessMotion, motionPreferenceScript, setSiteMotionReduced, siteMotionReduced, subscribeSiteMotion, MOTION_STORAGE_KEY } from "./motionPreference";

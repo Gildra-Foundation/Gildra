@@ -178,7 +178,8 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 | --- | --- |
 | `AtlasEmpty`, `AtlasError`, `AtlasSkeleton` | Nothing found, a failure with an action, loading in the shape of the coming content |
 | `AtlasNotice` | One line the player must know before acting |
-| `AtlasSwap`, `playSwap` | Content replaced in place (a filtered list) with a short fade |
+| `AtlasSwap`, `settle` | Content replaced in place (a filtered list, a panel): it brightens and rises 8 px in 200 ms |
+| `AtlasGlide`, `useGlide` | The mark of a switch (tabs, segments, versions) slides to the new choice; the mark is the `::before` of the chosen option |
 | `AtlasMotionToggle`, `lessMotion`, `subscribeSiteMotion` | The reader's "less motion" setting |
 | `AtlasValyroScope`, `atlasRootAttributes`, `atlasBridgeClassName` | Theme scope: once around the app; attributes and class on `<html>` |
 | `formatAtlasDate`, `formatSeason`, `pluralRu` | Dates, season names, Russian plurals |
