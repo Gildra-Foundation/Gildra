@@ -5,7 +5,8 @@ import { lessMotion } from "./motionPreference";
 import styles from "./AtlasAnchorNav.module.css";
 
 // Mark the outermost scope once per strip instead of asking the style engine
-// to search the entire page for a strip on every DOM change.
+// to search the entire page for a strip on every DOM change. The mark restyles
+// the whole page, so it waits for the first key press: only keyboard focus uses it.
 const strips = new WeakMap<Element, number>();
 function trackStrip(nav: Element) {
   let scope: Element | null = null;
@@ -15,8 +16,10 @@ function trackStrip(nav: Element) {
   if (!scope) return;
   const host = scope;
   strips.set(host, (strips.get(host) ?? 0) + 1);
-  host.classList.add(styles.withStrip);
+  const mark = () => host.classList.add(styles.withStrip);
+  window.addEventListener("keydown", mark, { capture: true, once: true });
   return () => {
+    window.removeEventListener("keydown", mark, { capture: true });
     const count = (strips.get(host) ?? 1) - 1;
     if (count) strips.set(host, count);
     else {
@@ -67,7 +70,7 @@ export function AtlasAnchorSpy() {
       }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
