@@ -65,8 +65,6 @@ const nextConfig: NextConfig = {
     "/wow/forever/library/**/*": ["./data/wow/forever/database/**/*"],
     "/ru/wow/forever/library": ["./data/wow/forever/database/**/*"],
     "/ru/wow/forever/library/**/*": ["./data/wow/forever/database/**/*"],
-    "/talents/[spec]": ["./app/styles/talents/specs/**/*.css"],
-    "/ru/talents/[spec]": ["./app/styles/talents/specs/**/*.css"],
   },
   // The link-preview routes read fonts and art from public/ (lib/og/atlasOg.tsx), so
   // tracing would copy public/ into .next/standalone and the image would hold it
