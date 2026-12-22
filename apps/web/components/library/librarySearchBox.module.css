@@ -37,10 +37,8 @@
 .group {
   padding: var(--atlas-space-1) var(--atlas-space-3) 2px;
   color: var(--atlas-text-subtle);
-  font-size: var(--atlas-text-label);
-  font-weight: 650;
-  letter-spacing: var(--atlas-tracking-label);
-  text-transform: uppercase;
+  font-size: var(--atlas-text-small);
+  font-weight: 600;
 }
 
 .link,
@@ -90,7 +88,7 @@
 .meta {
   overflow: hidden;
   color: var(--atlas-text-subtle);
-  font-size: var(--atlas-text-meta);
+  font-size: var(--atlas-text-small);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

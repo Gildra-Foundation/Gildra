@@ -51,7 +51,7 @@ export function LibraryLanding({ lang, datasets, products, samples, selectedProd
           <nav className={styles.editions} aria-label={copy.editions}>
             {products.map((entry) => (
               <Link key={entry.slug} href={`${prefix}/library${entry.slug === "wow" ? "" : `?product=${encodeURIComponent(entry.slug)}`}`} prefetch={false}
-                aria-current={entry.slug === selectedProduct ? "page" : undefined}>{entry.name}</Link>
+                aria-current={entry.slug === selectedProduct ? "page" : undefined}>{entry.name.replace(/^World of Warcraft (?=\S)/, "")}</Link>
             ))}
           </nav>
         ) : null}

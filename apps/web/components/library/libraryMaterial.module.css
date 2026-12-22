@@ -1,8 +1,0 @@
-/* atlas:strict — paging of the Forever lists (components/wow/forever/shared/ForeverPager.tsx). */
-
-.painted :global(.ui-button) { min-height: 44px; }
-
-@media (max-width: 600px) {
-  .pager > nav > :global(.ui-button) { flex: 1 1 100%; }
-  .pager > nav > span:empty { display: none; }
-}
