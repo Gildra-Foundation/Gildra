@@ -125,3 +125,17 @@ func TestLoadDatabaseLimits(t *testing.T) {
 		t.Fatal("negative DATABASE_MAX_CONNS was accepted")
 	}
 }
+
+func TestLoadBackgroundJobs(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://gildra:test@localhost:5432/gildra")
+	t.Setenv("CLICKHOUSE_PASSWORD", "test")
+	t.Setenv("INDEXNOW_KEY", "00000000000000000000000000000000")
+
+	if cfg, err := Load(); err != nil || !cfg.BackgroundJobs {
+		t.Fatalf("jobs must run by default: %v, %v", cfg.BackgroundJobs, err)
+	}
+	t.Setenv("GILDRA_API_JOBS", "off")
+	if cfg, err := Load(); err != nil || cfg.BackgroundJobs {
+		t.Fatalf("GILDRA_API_JOBS=off must stop jobs: %v, %v", cfg.BackgroundJobs, err)
+	}
+}

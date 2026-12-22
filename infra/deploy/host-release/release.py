@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Web-only release of one revision to wowarcana.com, end to end, without questions.
+"""Release of one revision to wowarcana.com, web or API, end to end, without questions.
 
     python3 release.py <label> <worktree> <rev> <step>
 
-steps: build | candidate | check | remove_candidate | deploy | observe | all | dev
+steps: prepare | all | build | candidate | check | remove_candidate | deploy | observe | dev | api-prepare | api
   build      disk >= 25 GB, <rev> into the shared build checkout, pinned node image, docker build,
              build cache kept warm (no per-release prune); fails on a file pattern that makes
              later builds slow (see broad_patterns)
@@ -15,6 +15,15 @@ steps: build | candidate | check | remove_candidate | deploy | observe | all | d
   all        build, candidate, check, remove_candidate, deploy, observe; one release at a time:
              a second `all` waits for the first and then checks that it still contains LIVE. It
              may build while the first is only being observed, and deploys after that observation
+  prepare    build, candidate, check, remove_candidate ahead of the release, production untouched.
+             Start it as soon as the release branch is committed: `all` of the same label and
+             revision then only deploys and observes, as long as LIVE is still the same, the
+             markers and the checker did not change, and the check is under 12 h old
+  api-prepare  the API image of <rev>, go vet and go test beside it, then a candidate: the same
+             answers as the live API and the whole-site check of the live web on top of it.
+             Refuses a revision that touches migrations or the goose/river versions: the
+             database is not part of this path
+  api        api-prepare unless it is done, deploy-api.sh (no gap, auto-rollback), verify, observe
   dev        build <rev> for dev.wowarcana.com from the same checkout and cache and switch its web
              container; the previous image comes back if the new one does not become healthy
 
@@ -312,6 +321,35 @@ def build():
         print(f"slow compile: {phases['compile']:.0f} s (usual 12-40 s), see {STATE}/build.log")
 
 
+PREPARED_HOURS = 12
+
+
+def checker():
+    """What the candidate was checked with: the gate, the markers of the release, the checker itself."""
+    markers = STATE / 'checks.tsv'
+    return {'gate': GATE[0], 'markers': sha(markers.read_bytes()) if markers.exists() else '',
+            'checker': sha((HERE / 'site-check.cjs').read_bytes())}
+
+
+def fresh(name, image_id):
+    """<name> records a clean check of exactly this image with today's checker, not long ago."""
+    if not (STATE / name).exists():
+        return False
+    record = read(name)
+    age = datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(record['at'])
+    return record['image_id'] == image_id and record['checker'] == checker() and age.total_seconds() < PREPARED_HOURS * 3600
+
+
+def prepared():
+    """`prepare` of this label already built and checked what is about to be released."""
+    if not (STATE / 'checked.json').exists():
+        return False
+    rev = git('rev-parse', rev_arg)
+    live, _ = live_base(rev)
+    _, key = build_key(rev, live)
+    return reuse_candidate(rev, live, key) and fresh('checked.json', read('candidate.json')['image_id'])
+
+
 def free_port():
     s = socket.socket()
     s.bind(('127.0.0.1', 0))
@@ -320,30 +358,39 @@ def free_port():
     return port
 
 
-def candidate():
-    info = read('candidate.json')
-    live = inspect('gildra-web-1')
+def run_web_candidate(live, image, api=None):
+    """<image> as a second web container on 127.0.0.1:<port>, reading the production API or <api>."""
     port = free_port()
     allowed = {'API_INTERNAL_URL', 'CATALOG_ACCESS_MODE', 'WOW_META_API_ENABLED'}
     env = {k: v for i in live['Config']['Env'] for k, v in [i.split('=', 1)] if k in allowed}
     env.update(SITE_PUBLIC_ORIGIN=f'http://127.0.0.1:{port}', AUTH_SECRET=secrets.token_urlsafe(48), AUTH_URL=f'http://127.0.0.1:{port}',
                BATTLENET_CLIENT_ID='local-verification', BATTLENET_CLIENT_SECRET='local-verification', SENTRY_TRACES_SAMPLE_RATE='0',
                PLAUSIBLE_SCRIPT_URL='', PLAUSIBLE_API_URL='', PLAUSIBLE_SITE_DOMAIN='')
+    if api:
+        env['API_INTERNAL_URL'] = api
     subprocess.run(['sudo', '-n', 'docker', 'rm', '-f', CANDIDATE], capture_output=True)
     docker('run', '-d', '--name', CANDIDATE, '--label', 'net.gildra.owner=' + SESSION, '--network', 'gildra_default', '--read-only',
            '--cap-drop=ALL', '--security-opt', 'no-new-privileges:true', '--memory', '2g', '--cpus', '4',
            '--tmpfs', '/tmp:rw,nosuid,nodev,size=64m', '--tmpfs', '/app/.next/cache:rw,nosuid,nodev,size=128m',
-           '--env-file', '/dev/stdin', '-p', f'127.0.0.1:{port}:3000', info['image'],
+           '--env-file', '/dev/stdin', '-p', f'127.0.0.1:{port}:3000', image,
            input='\n'.join(f'{k}={v}' for k, v in env.items()) + '\n')
-    for _ in range(60):
-        if subprocess.run(['curl', '-sf', '-o', '/dev/null', f'http://127.0.0.1:{port}/ru'], timeout=30).returncode == 0:
-            break
-        time.sleep(3)
-    else:
-        sys.exit('candidate did not answer /ru in 180 s: ' + docker('logs', '--tail', '40', CANDIDATE, stderr=subprocess.STDOUT))
-    info['candidate_port'] = port
+    wait_for(f'http://127.0.0.1:{port}/ru', CANDIDATE)
+    return port
+
+
+def wait_for(url, name):
+    deadline = time.monotonic() + 180
+    while time.monotonic() < deadline:
+        if subprocess.run(['curl', '-sf', '--max-time', '20', '-o', '/dev/null', url], timeout=30).returncode == 0:
+            return
+        time.sleep(0.5)
+    sys.exit(f'{name} did not answer {url} in 180 s: ' + docker('logs', '--tail', '40', name, stderr=subprocess.STDOUT))
+
+
+def candidate():
+    info = read('candidate.json')
+    info['candidate_port'] = run_web_candidate(inspect('gildra-web-1'), info['image'])
     save('candidate.json', info)
-    print(f'candidate on http://127.0.0.1:{port}')
 
 
 def marker_check(base, curl_extra=()):
@@ -363,22 +410,28 @@ def check():
     # Pictures only of the pages with a problem: a third of the check was spent on the rest.
     # SHOTS=1 pictures every page (a visual review of the candidate).
     site_check(base, STATE / 'candidate-check', GATE[0], os.environ.get('SHOTS', 'problems'))
+    save('checked.json', {'image_id': info['image_id'], 'checker': checker(), 'at': utc()})
 
 
-def remove_candidate():
-    row = inspect(CANDIDATE)
+def remove_candidate(name=CANDIDATE):
+    row = inspect(name)
     assert row['Config']['Labels'].get('net.gildra.owner') == SESSION
-    docker('rm', '-f', CANDIDATE)
+    docker('rm', '-f', name)
     print('candidate removed')
 
 
-LOCKS = ['prod:production', 'service:web', 'service:nginx']
+SERVICE = 'api' if step.startswith('api') else 'web'
+LOCKS = ['prod:production', 'service:' + SERVICE, 'service:nginx']
+LIVE = f'gildra-{SERVICE}-1'
+PREFIX = SERVICE.upper() + '_'
+RECORD = 'candidate.json' if SERVICE == 'web' else 'api-candidate.json'
+PLAN = 'deploy-plan.json' if SERVICE == 'web' else 'api-deploy-plan.json'
 
 
 def claim():
-    team('register', '--session', SESSION, '--branch', git('rev-parse', '--abbrev-ref', 'HEAD'), '--scope', 'web-only release ' + label, '--ttl', '7200')
+    team('register', '--session', SESSION, '--branch', git('rev-parse', '--abbrev-ref', 'HEAD'), '--scope', f'{SERVICE}-only release {label}', '--ttl', '7200')
     for r in LOCKS:
-        res = team('claim', '--session', SESSION, '--resource', r, '--reason', 'web-only release ' + label, '--ttl', '3600')
+        res = team('claim', '--session', SESSION, '--resource', r, '--reason', f'{SERVICE}-only release {label}', '--ttl', '3600')
         if res.returncode:
             unlock()
             sys.exit(f'{r} is held by someone else, try later:\n{res.stdout}{res.stderr}')
@@ -399,12 +452,12 @@ def identity(row):
 
 
 def deploy():
-    info = read('candidate.json')
+    info = read(RECORD)
     claim()
     try:
-        live = inspect('gildra-web-1')
-        assert live['State']['Health']['Status'] == 'healthy', 'production web is not healthy'
-        prev = re.findall(r'^WEB_IMAGE=(.+)$', manifest(), re.M)
+        live = inspect(LIVE)
+        assert live['State']['Health']['Status'] == 'healthy', f'production {SERVICE} is not healthy'
+        prev = re.findall(rf'^{PREFIX}IMAGE=(.+)$', manifest(), re.M)
         assert len(prev) == 1
         assert json.loads(docker('image', 'inspect', prev[0]))[0]['Id'] == live['Image'] == info['previous_image'], \
             'LIVE changed since this image was built: rebase on the new LIVE and run build again'
@@ -412,9 +465,10 @@ def deploy():
         assert subprocess.run(['sudo', '-n', 'test', '-e', backup]).returncode != 0, f'{backup} exists: label already released, pick a new label'
         plan = {'image': info, 'previous_ref': prev[0], 'runtime_identity': identity(live), 'manifest_sha256': sha(manifest().encode()),
                 'backup': backup, 'at': utc()}
-        save('deploy-plan.json', plan)
+        save(PLAN, plan)
         tsv = STATE / 'checks.tsv'
-        subprocess.run(['sudo', '-n', 'bash', str(HERE / 'deploy-web.sh'), info['image'], label, prev[0], str(tsv) if tsv.exists() else '/dev/null'],
+        markers = [str(tsv) if tsv.exists() else '/dev/null'] if SERVICE == 'web' else []
+        subprocess.run(['sudo', '-n', 'bash', str(HERE / f'deploy-{SERVICE}.sh'), info['image'], label, prev[0], *markers],
                        check=True, timeout=900)
         verify()
     except BaseException:
@@ -424,17 +478,17 @@ def deploy():
 
 
 def verify():
-    plan = read('deploy-plan.json')
-    info = read('candidate.json')
-    live = inspect('gildra-web-1')
+    plan = read(PLAN)
+    info = read(RECORD)
+    live = inspect(LIVE)
     assert live['Image'] == info['image_id'] and live['State']['Health']['Status'] == 'healthy' and live['RestartCount'] == 0
-    assert identity(live) == plan['runtime_identity'], 'web runtime config changed'
+    assert identity(live) == plan['runtime_identity'], f'{SERVICE} runtime config changed'
     before = run(['sudo', '-n', 'cat', plan['backup']]).splitlines()
     after = manifest().splitlines()
-    assert [x for x in before if not x.startswith('WEB_')] == [x for x in after if not x.startswith('WEB_')], 'non-web manifest lines changed'
+    assert [x for x in before if not x.startswith(PREFIX)] == [x for x in after if not x.startswith(PREFIX)], 'manifest lines of other services changed'
     bad = marker_check('https://wowarcana.com', ['--cacert', str(HERE / 'origin-ca.pem'), '--resolve', 'wowarcana.com:443:127.0.0.1'])
     assert not bad, bad
-    logs = docker('logs', '--since', live['State']['StartedAt'], '--tail', '500', 'gildra-web-1', stderr=subprocess.STDOUT)
+    logs = docker('logs', '--since', live['State']['StartedAt'], '--tail', '500', LIVE, stderr=subprocess.STDOUT)
     fatal = {p: logs.count(p) for p in ['FATAL', 'panic:', 'Uncaught', 'UnhandledPromiseRejection', 'TypeError:']}
     assert sum(fatal.values()) == 0, fatal
 
@@ -455,7 +509,7 @@ def observe(checked=lambda: None):
         finally:
             unlock()
         shots.result()
-    save('released.json', {**read('candidate.json'), 'released_at': utc(), 'rollback': read('deploy-plan.json')['backup']})
+    save('released.json' if SERVICE == 'web' else 'api-released.json', {**read(RECORD), 'released_at': utc(), 'rollback': read(PLAN)['backup']})
 
 
 def timed(fn, name=None):
@@ -485,13 +539,27 @@ def queue(name='release.lock'):
     return lock
 
 
-def all_steps():
-    held = timed(queue)
+def prepare_web():
     timed(build); timed(candidate)
     try:
         timed(check)
     finally:
         remove_candidate()
+
+
+def prepare():
+    """Build and check ahead: one release at a time, so a release started meanwhile waits for it."""
+    timed(queue)
+    prepare_web()
+    print(f'{label} is ready: `all` now only deploys it')
+
+
+def release(is_ready, get_ready):
+    held = timed(queue)
+    if is_ready():
+        print('built and checked ahead: deploying', flush=True)
+    else:
+        get_ready()
     production = queue('production.lock')  # the previous release may still be observed; both end with the process
     timed(deploy)
 
@@ -499,6 +567,10 @@ def all_steps():
         observe(held.close)
     timed(observe_and_let_the_next_build, 'observe')
     production.close()
+
+
+def all_steps():
+    release(prepared, prepare_web)
 
 
 DEV = '/opt/wowarcana-dev'
@@ -530,5 +602,166 @@ def dev():
     print(json.dumps({'image': image, 'revision': rev, **phases}, indent=1))
 
 
+API_CANDIDATE = CANDIDATE + '-api'
+GO = os.path.expanduser('~/.local/go1.26.6/bin')
+# What the site reads from the API, without a parameter taken from the data.
+API_PATHS = [
+    '/livez', '/readyz', '/v1/game/products', '/v1/game/entity-types', '/v1/game/coverage',
+    '/v1/game/source-policies', '/v1/game/relation-types', '/v1/library/datasets', '/v1/game/entities?limit=5',
+    '/v1/game/entity-summaries?limit=5', '/v1/meta/wow/tier-list', '/v1/meta/wow/tier-list/sim',
+    '/v1/meta/wow/tier-list/contexts', '/v1/meta/wow/tier-list/sources', '/v1/meta/wow/mythic-plus/meta',
+    '/v1/meta/wow/mythic-plus/stats', '/v1/meta/wow/mythic-plus/comps', '/v1/meta/wow/mythic-plus/leaderboard',
+    '/v1/meta/wow/mythic-plus/runs', '/v1/platform/home', '/v1/wow/transmog/sets/3871',
+    '/genshin-impact/v1/status', '/league-of-legends/v1/status',
+]
+
+
+# Answers the API keeps in memory: a fresh container gives 503 until they are loaded. deploy-api.sh
+# waits for the same path before production relies on the new container.
+API_WARM = '/v1/wow/transmog/sets?limit=1'
+
+
+def api_base(rev):
+    """The live API; the release must contain it and must not need anything from the database."""
+    live = inspect('gildra-api-1')
+    live_rev = live['Config']['Labels'].get('org.opencontainers.image.revision', '')
+    assert live_rev and subprocess.run(['git', '-C', worktree, 'merge-base', '--is-ancestor', live_rev, rev]).returncode == 0, \
+        f'{rev[:8]} does not contain the LIVE API {live_rev[:8]}: rebase on it first'
+    schema = git('diff', '--name-only', live_rev, rev, '--', 'backend/migrations', 'backend/entrypoint.sh')
+    assert not schema, 'changes the database, use the full release:\n' + schema
+    versions = [sorted(re.findall(r'github\.com/(?:pressly/goose|riverqueue)/\S+ v\S+', git('show', f'{r}:backend/go.mod'))) for r in (live_rev, rev)]
+    assert versions[0] == versions[1], 'goose or river changed and may migrate the database: use the full release'
+    assert 'GILDRA_API_JOBS' in git('show', rev + ':backend/internal/config/config.go'), 'a second copy of this API would run background jobs'
+    return live, live_rev
+
+
+def api_prepared():
+    rev = git('rev-parse', rev_arg)
+    live, _ = api_base(rev)
+    if not (STATE / 'api-candidate.json').exists():
+        return False
+    info = read('api-candidate.json')
+    known = subprocess.run(['sudo', '-n', 'docker', 'image', 'inspect', '--format', '{{.Id}}', info['image']], capture_output=True, text=True).stdout.strip()
+    return (info['revision'] == rev and info['previous_image'] == live['Image'] and known == info['image_id']
+            and fresh('api-checked.json', info['image_id']))
+
+
+def api_tests():
+    """go vet and every unit test of <rev>; the host's Go cache reruns only what the change touches."""
+    env = {**os.environ, 'PATH': GO + ':' + os.environ['PATH']}
+    with open(STATE / 'api-test.log', 'w') as log:
+        for command in (['go', 'vet', './...'], ['go', 'test', './...']):
+            subprocess.run(command, cwd=SRC / 'backend', env=env, check=True, timeout=1200, stdout=log, stderr=subprocess.STDOUT)
+
+
+def api_build():
+    rev = git('rev-parse', rev_arg)
+    assert free_gb() >= MIN_FREE_GB, f'{free_gb():.1f} GB free < {MIN_FREE_GB}'
+    assert not git('status', '--porcelain', '--untracked-files=no'), 'worktree has uncommitted changes: commit first'
+    lock, _ = build_lock()
+    live, live_rev = api_base(rev)
+    checkout(rev)
+    image = f'gildra-api:{label}-{rev[:12]}'
+    with ThreadPoolExecutor(1) as pool:
+        tests = pool.submit(timed, api_tests)
+        with open(STATE / 'api-build.log', 'w') as log:
+            subprocess.run(['sudo', '-n', 'docker', 'build', '--progress=plain', '-t', image, '--label', 'org.opencontainers.image.revision=' + rev,
+                            '--label', 'net.gildra.patch=' + label, str(SRC / 'backend')], check=True, timeout=1800, stdout=log, stderr=subprocess.STDOUT)
+        tests.result()
+    lock.close()
+    save('api-candidate.json', {'image': image, 'image_id': json.loads(docker('image', 'inspect', image))[0]['Id'], 'revision': rev,
+                                'previous_image': live['Image'], 'previous_revision': live_rev, 'built_at': utc()})
+
+
+def api_candidate():
+    """The new API beside production: same settings and data, no background jobs, no admin bootstrap."""
+    info, live = read('api-candidate.json'), inspect('gildra-api-1')
+    env = dict(item.split('=', 1) for item in live['Config']['Env'])
+    env.update(GILDRA_API_JOBS='off', SENTRY_DSN='', ADMIN_BOOTSTRAP_EMAIL='', ADMIN_BOOTSTRAP_PASSWORD='', DATABASE_MAX_CONNS='8')
+    port = free_port()
+    subprocess.run(['sudo', '-n', 'docker', 'rm', '-f', API_CANDIDATE], capture_output=True)
+    mounts = [f"type=volume,src={m['Name']},dst={m['Destination']},readonly" for m in live['Mounts'] if m['Type'] == 'volume']
+    docker('run', '-d', '--name', API_CANDIDATE, '--label', 'net.gildra.owner=' + SESSION, '--network', 'gildra_default', '--read-only', '--init',
+           '--user', live['Config']['User'], '--security-opt', 'no-new-privileges:true', '--memory', '2g', '--cpus', '4',
+           '--tmpfs', '/tmp:size=64m,mode=1777', *[x for m in mounts for x in ('--mount', m)],
+           '--env-file', '/dev/stdin', '-p', f'127.0.0.1:{port}:8080', info['image'], input='\n'.join(f'{k}={v}' for k, v in env.items()) + '\n')
+    wait_for(f'http://127.0.0.1:{port}/readyz', API_CANDIDATE)
+    timed(lambda: wait_for(f'http://127.0.0.1:{port}{API_WARM}', API_CANDIDATE), 'api_warm')
+    save('api-candidate.json', {**info, 'candidate_port': port})
+
+
+def shape(value, path=''):
+    """Every field of a JSON answer as path:type; the elements of a list count as one, null as unknown."""
+    if isinstance(value, dict):
+        return {path + ':object'}.union(*(shape(v, f'{path}.{k}') for k, v in value.items()))
+    if isinstance(value, list):
+        return {path + ':list'}.union(*(shape(v, path + '[]') for v in value))
+    if value is None:
+        return set()
+    return {path + ':' + ('number' if type(value) in (int, float) else type(value).__name__)}
+
+
+def api_differences(live, new):
+    """Statuses that changed and fields of the live answers that the new ones lack; {path: (status, body)}."""
+    problems = []
+    for path, (status, body) in live.items():
+        new_status, new_body = new[path]
+        if new_status != status:
+            problems.append(f'{path}: {status} on production, {new_status} on the candidate')
+        elif status == 200:
+            lost = shape(json.loads(body)) - shape(json.loads(new_body))
+            problems += [f'{path}: lost {field}' for field in sorted(lost)[:10]]
+    return problems
+
+
+def api_answers(base):
+    def get(path):
+        out = subprocess.run(['curl', '-s', '--max-time', '30', '-w', '\n%{http_code}', base + path], capture_output=True, text=True).stdout
+        body, _, status = out.rpartition('\n')
+        return path, (int(status), body)
+    with ThreadPoolExecutor(4) as pool:
+        return dict(pool.map(get, API_PATHS))
+
+
+def api_check():
+    info, live = read('api-candidate.json'), inspect('gildra-api-1')
+    address = live['NetworkSettings']['Networks']['gildra_default']['IPAddress']
+    before = api_answers(f'http://{address}:8080')
+    problems = api_differences(before, api_answers(f"http://127.0.0.1:{info['candidate_port']}"))
+    working = sum(status == 200 for status, _ in before.values())
+    assert working >= len(API_PATHS) * 0.8, f'only {working} of {len(API_PATHS)} sample paths answer on production: fix API_PATHS'
+    print(f'{len(before)} API answers compared, {len(problems)} differences')
+    if problems and os.environ.get('ALLOW_API_CHANGES') != '1':
+        sys.exit('\n'.join(problems) + '\nIntended? Repeat with ALLOW_API_CHANGES=1')
+    # The site as it is now on top of the new API.
+    web = inspect('gildra-web-1')
+    port = run_web_candidate(web, web['Config']['Image'], f'http://{API_CANDIDATE}:8080')
+    try:
+        site_check(f'http://127.0.0.1:{port}', STATE / 'api-check', GATE[0], os.environ.get('SHOTS', 'problems'))
+    finally:
+        remove_candidate()
+    save('api-checked.json', {'image_id': info['image_id'], 'checker': checker(), 'at': utc()})
+
+
+def prepare_api():
+    api_base(git('rev-parse', rev_arg))  # refuse before the build
+    timed(api_build)
+    try:
+        timed(api_candidate); timed(api_check)
+    finally:
+        remove_candidate(API_CANDIDATE)
+
+
+def api_prepare():
+    timed(queue)
+    prepare_api()
+    print(f'{label} is ready: `api` now only deploys it')
+
+
+def api():
+    release(api_prepared, prepare_api)
+
+
 timed({'build': build, 'candidate': candidate, 'check': check, 'remove_candidate': remove_candidate,
-       'deploy': deploy, 'verify': verify, 'observe': observe, 'all': all_steps, 'dev': dev}[step])
+       'deploy': deploy, 'verify': verify, 'observe': observe, 'prepare': prepare, 'all': all_steps, 'dev': dev,
+       'api-prepare': api_prepare, 'api': api}[step])

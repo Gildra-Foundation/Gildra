@@ -103,12 +103,13 @@ async function renderJpeg(spec: AtlasOgSpec) {
 /**
  * A card is a pure function of its spec, art, fonts and this renderer (two
  * builds draw byte-identical cards), yet drawing one costs ~1.6 CPU-seconds
- * (Satori blurs, mozjpeg): the 322 cards were ~80 % of `next build`. During the
- * build each card is kept in .next/cache/og under a hash of all of that, so a
- * rebuild draws only cards whose inputs changed (the Docker build keeps
- * .next/cache in a cache mount). Bump the version to discard every card.
+ * (Satori blurs, mozjpeg). During the build each card is kept in
+ * .next/cache/og under a hash of all of that, so a rebuild draws only cards
+ * whose inputs changed (the Docker build keeps .next/cache in a cache mount).
+ * The renderer is identified by this source file, not by its compiled
+ * functions: their text carries bundler module ids, which move with unrelated
+ * edits and redrew ~200 cards a release.
  */
-const OG_CACHE_VERSION = 2;
 const buildCacheDir =
   process.env.NEXT_PHASE === "phase-production-build" ? join(process.cwd(), ".next/cache/og") : null;
 
@@ -118,16 +119,11 @@ const fileHash = (path: string) => readFile(/* turbopackIgnore: true */ path).th
 let rendererHash: Promise<string> | undefined;
 function renderer() {
   rendererHash ??= Promise.all([
-    ...["/assets/og/fonts/alegreya-500.ttf", "/assets/og/fonts/inter-400.ttf", "/assets/og/fonts/inter-600.ttf"].map((font) => fileHash(publicFile(font))),
-    fileHash(publicFile("/brand/wowarcana-logo.png")),
-    // Satori/resvg ship inside next and the encoders inside sharp: any dependency change redraws every card.
-    fileHash(join(process.cwd(), "../../package-lock.json")),
-  ]).then((files) =>
-    createHash("sha256")
-      .update(JSON.stringify({ OG_CACHE_VERSION, files, palette, OG_SIZE, sharp: sharp.versions }))
-      .update([renderJpeg, renderPng, sceneDataUrl, iconDataUrl, titleSize].map(String).join("\n"))
-      .digest("hex"),
-  );
+    ...["/assets/og/fonts/alegreya-500.ttf", "/assets/og/fonts/inter-400.ttf", "/assets/og/fonts/inter-600.ttf", "/brand/wowarcana-logo.png"].map((file) => fileHash(publicFile(file))),
+    fileHash(join(/* turbopackIgnore: true */ process.cwd(), "lib/og/atlasOg.tsx")),
+    // Satori and resvg ship inside next, the encoders inside sharp.
+    fileHash(join(/* turbopackIgnore: true */ process.cwd(), "../../node_modules/next/package.json")),
+  ]).then((files) => createHash("sha256").update(JSON.stringify({ files, sharp: sharp.versions })).digest("hex"));
   return rendererHash;
 }
 
