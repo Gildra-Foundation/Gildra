@@ -4,10 +4,10 @@
 #   probe       path that answers when it is up   prefix manifest prefix (WEB | API)
 #   patch       release label                     bridge_env  extra `compose run` arguments (array)
 ca=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/origin-ca.pem
-root=/opt/gildra
+root=${GILDRA_ROOT:-/opt/gildra}  # set by the tests; sudo drops it
 manifest=$root/current-release.env
 backup=$root/$patch-previous.env
-lock=/run/lock/gildra-deploy.lock
+lock=${GILDRA_LOCK:-/run/lock/gildra-deploy.lock}
 bridge=gildra-$service-bridge
 armed=false
 smoke_pids=()
