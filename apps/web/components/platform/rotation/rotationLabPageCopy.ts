@@ -1,21 +1,25 @@
-/** Strings of RotationLabPage.tsx in both languages (roadmap item 76). */
+/** Strings of RotationLabPage.tsx and MetricCards.tsx in both languages. */
 export const rotationLabPageCopy = {
   en: {
-    healersRequireADedicated: "Healers require a dedicated HPS and healing-priority model. We do not show fake DPS here.",
+    healersRequireADedicated: "Healing rotations cannot be simulated yet: there is no HPS model.",
     rotation: "Rotation",
     optimizedRotation: "Optimized rotation",
-    rotationAndDamage: "Rotation and damage",
-    simulationcraftCalculatedDpsCooldowns: "SimulationCraft calculated DPS, cooldowns, resources, and procs from this character's latest Battle.net snapshot.",
-    simulationcraftCalculatedMechanicsOn: "SimulationCraft calculated mechanics on the specialization reference profile. Connect a character for personal DPS.",
-    noExactResultIs: "No exact result is available; a simplified estimate is never presented as SimulationCraft.",
+    dpsPersonal: "DPS in your gear",
+    dpsReference: "DPS in reference gear",
+    dpsEstimate: "Estimated DPS",
+    showMainFinding: "Show main finding",
+    goToTraining: "Go to training",
+    unitS: "s",
   },
   ru: {
-    healersRequireADedicated: "Для лекарей нужен отдельный расчёт HPS и приоритетов лечения. Поддельный DPS здесь не показываем.",
+    healersRequireADedicated: "Ротации лекарей пока не рассчитываются: модели HPS нет.",
     rotation: "Ротация",
     optimizedRotation: "Оптимизированная ротация",
-    rotationAndDamage: "Ротация и урон",
-    simulationcraftCalculatedDpsCooldowns: "SimulationCraft рассчитал DPS, кулдауны, ресурсы и проки по последнему снимку этого персонажа из Battle.net.",
-    simulationcraftCalculatedMechanicsOn: "SimulationCraft рассчитал механику на эталонном профиле специализации. Подключите персонажа для персонального DPS.",
-    noExactResultIs: "Точного результата нет: упрощённую оценку не выдаём за SimulationCraft.",
+    dpsPersonal: "DPS в вашей экипировке",
+    dpsReference: "DPS в эталонной экипировке",
+    dpsEstimate: "Оценка DPS",
+    showMainFinding: "Показать главную ошибку",
+    goToTraining: "Перейти к тренировке",
+    unitS: "с",
   },
 };

@@ -1,62 +1,48 @@
-import { CheckCircle2, Clock3, DatabaseZap } from "lucide-react";
+import { Crosshair, Dumbbell } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { rotationT as t } from "@/lib/platform/rotation/rotationDictionary";
-import type { RotationSimulationResult } from "@/lib/platform/rotation/types";
+import type { RotationAbility, RotationSimulationResult } from "@/lib/platform/rotation/types";
+import { AbilityIcon } from "./AbilityIcon";
+import { rotationLabPageCopy } from "./rotationLabPageCopy";
 import styles from "./rotationLab.module.css";
-import deferredLabStyles from "./rotationLabDeferred.module.css";
-import { metricCardsCopy } from "./metricCardsCopy";
 
-function compactDps(value: number) {
-  return value >= 1_000_000 ? `${(value / 1_000_000).toFixed(2)}M` : `${Math.round(value / 1000)}K`;
-}
+const compactDps = (value: number) => value >= 1_000_000 ? `${(value / 1_000_000).toFixed(2)}M` : `${Math.round(value / 1000)}K`;
 
-function Sparkline({ values }: { values: number[] }) {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = Math.max(1, max - min);
-  const points = values.map((value, index) => `${(index / (values.length - 1)) * 100},${38 - ((value - min) / range) * 34}`).join(" ");
-  return <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points={points} /></svg>;
-}
-
-export function MetricCards({ result, lang, stale = false, lastRunAt }: {
+/** The result of a run: DPS first, then the engine's metrics, the opening sequence and what to do next. */
+export function MetricCards({ result, opener, lang, stale = false, onFinding, onTraining }: {
   result: RotationSimulationResult;
+  opener: RotationAbility[];
   lang: Lang;
   stale?: boolean;
-  lastRunAt?: number | null;
+  onFinding: (time: number) => void;
+  onTraining: () => void;
 }) {
   const tr = t(lang);
-  const liveSimC = result.engine.startsWith("SimulationCraft");
-  const labels = {
-    "single-target": tr("Single-target simulation"),
-    aoe: tr("AoE Simulation"),
-    execute: tr("Execute simulation"),
-  };
+  const copy = rotationLabPageCopy[lang];
+  const title = { "single-target": tr("Single-target simulation"), aoe: tr("AoE Simulation"), execute: tr("Execute simulation") }[result.scenario];
+  // Whose gear the number belongs to decides how to read it, so it is the number's label.
+  const dpsLabel = !result.engine.startsWith("SimulationCraft") ? copy.dpsEstimate : result.accuracy?.mode === "simulationcraft-armory" ? copy.dpsPersonal : copy.dpsReference;
+  const firstFinding = result.findings[0];
   return (
-    <section className={styles.metricGrid} aria-label={tr("Simulation metrics")}>
-      <article className={styles.metricCard}>
-        <header>
-          <span>{labels[result.scenario]}</span>
-          <span className={deferredLabStyles.metricBadges}>
-            <small>{result.baselineIncluded === false ? metricCardsCopy[lang].candidateScore : result.baselineDelta === 0 ? tr("Baseline") : `${result.baselineDelta > 0 ? "+" : ""}${result.baselineDelta}%`}</small>
-            <small className={stale ? deferredLabStyles.metricStale : deferredLabStyles.metricLive}><CheckCircle2 /> {stale ? tr("Outdated result") : tr("Live result")}</small>
-          </span>
-        </header>
-        <div className={styles.metricPrimary}><strong>{compactDps(result.dps)}</strong><span>DPS</span><Sparkline values={result.dpsSeries} /></div>
-        <div className={styles.metricRows}>{result.metrics.map((metric) => <span key={metric.label}><strong>{metric.value}</strong><small>{tr(metric.label)}</small></span>)}</div>
-      </article>
-      <article className={styles.detailCard}>
-        <header><span>{tr("Simulation details")}</span><small><DatabaseZap /> {liveSimC ? "SIMULATIONCRAFT" : metricCardsCopy[lang].localCalculation}</small></header>
-        <dl>
-          <div><dt>{tr("Fight length")}</dt><dd>{result.fightLengthSeconds} {metricCardsCopy[lang].unitS}</dd></div>
-          <div><dt>{tr("Targets")}</dt><dd>{result.targets}</dd></div>
-          <div><dt>{tr("Iterations")}</dt><dd>{result.iterations.toLocaleString(metricCardsCopy[lang].numberLocale)}</dd></div>
-          <div><dt>{tr("Engine")}</dt><dd>{liveSimC ? result.engine : metricCardsCopy[lang].gildraBuiltInModel}</dd></div>
-        </dl>
-        <div className={deferredLabStyles.detailFooter}>
-          <div className={deferredLabStyles.confidence}><strong>{result.confidence}%</strong><span>{tr("Confidence")}</span></div>
-          {lastRunAt && <time dateTime={new Date(lastRunAt).toISOString()}><Clock3 /> {tr("Calculated just now")}</time>}
+    <section id="rotation-result" className={`${styles.panel} ${styles.result}`} data-stale={stale || undefined} aria-labelledby="rotation-result-title">
+      <header className={styles.panelHeader}>
+        <h2 id="rotation-result-title">{title}</h2>
+        {stale ? <span className={styles.stale}>{tr("Previous successful result")}</span> : null}
+        <div className={styles.buttonRow}>
+          {firstFinding ? <button type="button" onClick={() => onFinding(firstFinding.time)}><Crosshair aria-hidden="true" />{copy.showMainFinding}</button> : null}
+          <button type="button" onClick={onTraining}><Dumbbell aria-hidden="true" />{copy.goToTraining}</button>
         </div>
-      </article>
+      </header>
+      <dl className={styles.metrics}>
+        <div data-lead=""><dt>{dpsLabel}</dt><dd>{compactDps(result.dps)}{result.baselineIncluded !== false && result.baselineDelta ? <small data-tone={result.baselineDelta > 0 ? "up" : "down"}>{result.baselineDelta > 0 ? "+" : ""}{result.baselineDelta}%</small> : null}</dd></div>
+        {result.metrics.map((metric) => <div key={metric.label}><dt>{tr(metric.label)}</dt><dd>{metric.value}</dd></div>)}
+        <div><dt>{tr("Fight length")}</dt><dd>{result.fightLengthSeconds} {copy.unitS}</dd></div>
+        <div><dt>{tr("Targets")}</dt><dd>{result.targets}</dd></div>
+      </dl>
+      {opener.length ? <>
+        <h3>{tr("Opening sequence")}</h3>
+        <ol className={styles.sequence}>{opener.map((ability, index) => <li key={`${ability.id}-${index}`}><b>{index + 1}</b><AbilityIcon ability={ability} size="sm" /><span>{ability.name}</span></li>)}</ol>
+      </> : null}
     </section>
   );
 }

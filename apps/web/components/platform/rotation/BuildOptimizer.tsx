@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type SetStateAction } from "react";
-import { Anvil, ArrowDown, ArrowUp, Check, ChevronDown, CircleCheckBig, ClipboardPaste, Crosshair, Edit3, LibraryBig, Network, Play, Plus, Save, Share2, Skull, Swords, Trash2, UsersRound, X, Zap } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode, type SetStateAction } from "react";
+import { ArrowDown, ArrowUp, ClipboardPaste, Dumbbell, Edit3, Play, Plus, RotateCcw, Save, Search, Share2, Trash2, X } from "lucide-react";
+import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import type { Lang } from "@/lib/i18n";
 import type { RotationAbility, RotationAplRule, RotationBuildProfile, RotationScenario, RotationSimulationResult, SavedRotationCombo } from "@/lib/platform/rotation/types";
 import { AbilityIcon } from "./AbilityIcon";
-import { RotationAbilitySigil } from "./RotationAbilitySigil";
-import { rotationAbilityVisual, rotationVisualStyle } from "./rotationVisualTheme";
 import styles from "./rotationLab.module.css";
-import shell from "./rotationLabShell.module.css";
-import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
+import Link from "next/link";
 import { AtlasNotice } from "@gildra/atlas-ui/AtlasNotice";
-import { MaterialButton, MaterialPlaque } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import { FURY_REFERENCE_LOADOUT, TALENT_HANDOFF_STORAGE_KEY } from "@/lib/wowTalentLoadout";
 import { characterStorageScope, withCharacterContext } from "@/lib/platform/rotation/characterRequestContext";
 import { validateAplRules } from "@/lib/platform/rotation/apl";
@@ -84,7 +80,7 @@ function validStudio(value: unknown): StoredStudio {
   return { builds, combos, selectedBuildId: typeof parsed.selectedBuildId === "string" ? parsed.selectedBuildId : undefined };
 }
 
-export function BuildOptimizer({ slug, specialization, lang, abilities, scenario, fightLength, targets, rules, aplRules, characterSlug, dataMode, connectedTalentLoadout, embedded = false, currentResult, resultMatchesCurrent, sectionTitle, onScenarioChange, onFightLengthChange, onTargetsChange, onTalentLoadoutChange, onOptimized, onUseCombo, onSimulate, simulateLabel, simulating = false }: {
+export function BuildOptimizer({ slug, specialization, lang, abilities, scenario, fightLength, targets, rules, aplRules, characterSlug, dataMode, connectedTalentLoadout, currentResult, resultMatchesCurrent, sectionTitle, onScenarioChange, onFightLengthChange, onTargetsChange, onTalentLoadoutChange, onOptimized, onUseCombo, onSimulate, onReset, simulateLabel, simulating = false, children }: {
   slug: string;
   specialization: string;
   lang: Lang;
@@ -97,7 +93,6 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   characterSlug?: string;
   dataMode: "fixture" | "battle-net";
   connectedTalentLoadout?: string;
-  embedded?: boolean;
   currentResult: RotationSimulationResult | null;
   resultMatchesCurrent: boolean;
   sectionTitle: string;
@@ -108,11 +103,15 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   onOptimized: (result: RotationSimulationResult, combo: SavedRotationCombo) => void;
   onUseCombo: (combo: SavedRotationCombo) => void;
   /** The one main action of the form: simulate the current build, encounter and priority. */
-  onSimulate?: () => void;
-  simulateLabel?: string;
+  onSimulate: () => void;
+  onReset: () => void;
+  simulateLabel: string;
   simulating?: boolean;
+  /** The result and the action bar: they sit between the fresh combo and the saved ones. */
+  children?: ReactNode;
 }) {
   const ru = lang === "ru";
+  const copy = buildOptimizerCopy[lang];
   const baselineBuild = useMemo(() => {
     const fallback = referenceBuild(slug, specialization, ru);
     return characterSlug
@@ -193,7 +192,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
       params.delete("talentBuildName");
       try { window.sessionStorage.removeItem(TALENT_HANDOFF_STORAGE_KEY); } catch { /* no-op */ }
       window.history.replaceState({}, "", `${window.location.pathname}${params.size ? `?${params}` : ""}${window.location.hash}`);
-      setNotice(buildOptimizerCopy[lang].calculatorBuildConnectedNow);
+      setNotice(copy.calculatorBuildConnectedNow);
     }
   }, [hydrated, ru, slug, specialization]);
   useEffect(() => {
@@ -215,7 +214,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   const openNewBuild = () => { setBuildName(ru ? `Мой билд: ${specialization}` : `My ${specialization} build`); setTalentLoadout(""); setBuildEditor("new"); setError(""); };
   const openBuildEdit = () => {
     if (!selectedBuild) return;
-    setBuildName(selectedBuild.source === "reference" ? `${selectedBuild.name} · ${buildOptimizerCopy[lang].copy}` : selectedBuild.name);
+    setBuildName(selectedBuild.source === "reference" ? `${selectedBuild.name} · ${copy.copy}` : selectedBuild.name);
     setTalentLoadout(selectedBuild.talentLoadout);
     setBuildEditor(selectedBuild.source === "reference" ? "new" : "edit");
     setError("");
@@ -223,8 +222,8 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   const saveBuild = () => {
     const name = buildName.trim();
     const loadout = talentLoadout.trim();
-    if (name.length < 2) return setError(buildOptimizerCopy[lang].giveTheBuildA);
-    if (!validLoadout(loadout)) return setError(buildOptimizerCopy[lang].pasteACompleteWow);
+    if (name.length < 2) return setError(copy.giveTheBuildA);
+    if (!validLoadout(loadout)) return setError(copy.pasteACompleteWow);
     const timestamp = now();
     if (buildEditor === "edit" && selectedBuild?.source === "custom") {
       setBuilds((current) => current.map((build) => build.id === selectedBuild.id ? { ...build, name, talentLoadout: loadout, updatedAt: timestamp } : build));
@@ -235,7 +234,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
       setSelectedBuildId(build.id);
     }
     setBuildEditor(null);
-    setNotice(buildOptimizerCopy[lang].buildSavedInThis);
+    setNotice(copy.buildSavedInThis);
   };
   const deleteBuild = () => {
     if (!selectedBuild || selectedBuild.source === "reference") return;
@@ -243,7 +242,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     setCombos((current) => current.filter((combo) => combo.buildId !== selectedBuild.id));
     setSelectedBuildId(referenceBuildId);
     setBuildEditor(null);
-    setNotice(buildOptimizerCopy[lang].buildAndItsCombos);
+    setNotice(copy.buildAndItsCombos);
   };
 
   const optimize = async () => {
@@ -307,10 +306,10 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
       };
       setCombos((current) => existing ? current.map((item) => item.id === existing.id ? combo : item) : [combo, ...current]);
       setReadyComboId(combo.id);
-      setNotice(buildOptimizerCopy[lang].theWinnerWasVerified);
+      setNotice(copy.theWinnerWasVerified);
       onOptimized(winner.result, combo);
     } catch (reason) {
-      setError(reason instanceof Error && !(reason instanceof TypeError) ? reason.message : buildOptimizerCopy[lang].couldNotFinishThe);
+      setError(reason instanceof Error && !(reason instanceof TypeError) ? reason.message : copy.couldNotFinishThe);
     } finally {
       setOptimizing(false);
     }
@@ -321,16 +320,16 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     if (!editingComboId || !comboName.trim() || !comboSequence.length) return;
     setCombos((current) => current.map((combo) => combo.id === editingComboId ? { ...combo, name: comboName.trim(), nameSource: "custom", sequence: [...comboSequence], sequenceSource: "custom-apl", updatedAt: now() } : combo));
     setEditingComboId(null);
-    setNotice(buildOptimizerCopy[lang].comboUpdated);
+    setNotice(copy.comboUpdated);
   };
   const exportCombo = async (combo: SavedRotationCombo) => {
     const tag = encodeShareTag({ v: 1, spec: slug, name: comboLabel(combo), scenario: combo.scenario, targetCount: combo.targetCount, rules: combo.rules, aplRules: combo.aplRules, sequence: combo.sequence });
     setShareTag(tag);
     try {
       await copyText(tag);
-      setNotice(buildOptimizerCopy[lang].rotationTagCopiedSend);
+      setNotice(copy.rotationTagCopiedSend);
     } catch {
-      setNotice(buildOptimizerCopy[lang].theTagIsReady);
+      setNotice(copy.theTagIsReady);
     }
   };
   const importCombo = () => {
@@ -346,7 +345,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
         && payload.aplRules.length === payload.rules.length
         && payload.aplRules.every((rule, index) => rule.abilityId === payload.rules[index])));
     if (!valid || !selectedBuild) {
-      setError(buildOptimizerCopy[lang].theTagIsInvalid);
+      setError(copy.theTagIsInvalid);
       return;
     }
     const timestamp = now();
@@ -359,7 +358,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     setReadyComboId(combo.id);
     setShareTag("");
     setError("");
-    setNotice(buildOptimizerCopy[lang].rotationImportedRunA);
+    setNotice(copy.rotationImportedRunA);
   };
   const saveCurrentPriority = () => {
     if (!selectedBuild) return;
@@ -385,7 +384,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     };
     setCombos((current) => [combo, ...current]);
     setReadyComboId(combo.id);
-    setNotice(measured ? buildOptimizerCopy[lang].rotationAndSimulatedDps : buildOptimizerCopy[lang].panelSavedRunSimulationcraft);
+    setNotice(measured ? copy.rotationAndSimulatedDps : copy.panelSavedRunSimulationcraft);
   };
   const moveComboStep = (index: number, direction: -1 | 1) => setComboSequence((current) => {
     const target = index + direction;
@@ -408,96 +407,90 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
 
   return (
     <>
-    <section className={shell.section} aria-labelledby="build-studio-title">
-      <header className={shell.sectionHeader} data-atlas-ui>
-        <div><h2 id="build-studio-title">{sectionTitle}</h2></div>
-      </header>
+      <section className={`${styles.panel} ${styles.settings}`} aria-labelledby="build-studio-title">
+        <header className={styles.panelHeader}>
+          <h2 id="build-studio-title">{sectionTitle}</h2>
+          <button type="button" className={styles.quiet} onClick={onReset} disabled={simulating || optimizing}><RotateCcw aria-hidden="true" />{copy.reset}</button>
+        </header>
 
-      <MaterialPlaque kit={CHARACTERS_KIT} className={shell.forge} data-atlas-ui>
-        <fieldset className={shell.group}>
-          <legend>{buildOptimizerCopy[lang].build}</legend>
-          <label className={shell.field}><span>{buildOptimizerCopy[lang].talentLoadout}</span><select value={selectedBuildId} disabled={optimizing || buildEditor !== null} onChange={(event) => { setSelectedBuildId(event.target.value); setScores([]); setReadyComboId(null); setError(""); }}>{builds.map((build) => <option key={build.id} value={build.id}>{build.name}</option>)}</select></label>
-          {!buildEditor && selectedBuild ? <>
-            {selectedBuild.source !== "reference" || (characterSlug && dataMode === "battle-net") ? <p className={shell.status}><Check aria-hidden="true" />{selectedBuild.source === "reference" ? buildOptimizerCopy[lang].gearAndActiveTalents : buildOptimizerCopy[lang].yourTalentsAreConnected}</p> : null}
-            <div className={shell.editorButtons}>
-              {embedded ? <AtlasLinkButton size="sm" href="#live-talents-heading" icon={<Network aria-hidden="true" />}>{buildOptimizerCopy[lang].changeTalentsAbove}</AtlasLinkButton> : <AtlasLinkButton size="sm" href={talentCalculatorHref} prefetch={false} icon={<Network aria-hidden="true" />}>{buildOptimizerCopy[lang].chooseTalents}</AtlasLinkButton>}
-              <AtlasButton size="sm" icon={selectedBuild.source === "reference" ? <ClipboardPaste aria-hidden="true" /> : <Edit3 aria-hidden="true" />} onClick={selectedBuild.source === "reference" ? openNewBuild : openBuildEdit}>{buildOptimizerCopy[lang].pasteString}</AtlasButton>
-            </div>
-          </> : null}
-          {buildEditor ? <>
-            <label className={shell.field}><span>{buildOptimizerCopy[lang].buildName}</span><input value={buildName} maxLength={48} autoFocus onChange={(event) => setBuildName(event.target.value)} /></label>
-            <label className={shell.field}><span>{buildOptimizerCopy[lang].wowTalentImportString}</span><textarea value={talentLoadout} spellCheck={false} rows={4} onChange={(event) => setTalentLoadout(event.target.value.replace(/\s/g, ""))} placeholder={slug === "fury-warrior" ? `${FURY_REFERENCE_LOADOUT.slice(0, 28)}…` : buildOptimizerCopy[lang].pasteAnImportString} /></label>
-            <p className={shell.help}>{buildOptimizerCopy[lang].inWowTalentsLoadout}</p>
-            <div className={shell.editorButtons}>
-              <AtlasButton size="sm" variant="primary" icon={<Save aria-hidden="true" />} onClick={saveBuild}>{buildOptimizerCopy[lang].saveBuild}</AtlasButton>
-              <AtlasButton size="sm" icon={<X aria-hidden="true" />} onClick={() => { setBuildEditor(null); setError(""); }}>{buildOptimizerCopy[lang].cancel}</AtlasButton>
-              {buildEditor === "edit" ? <AtlasButton size="sm" variant="ghost" icon={<Trash2 aria-hidden="true" />} onClick={deleteBuild}>{buildOptimizerCopy[lang].delete}</AtlasButton> : null}
-            </div>
-          </> : null}
-        </fieldset>
-
-        <fieldset className={shell.group}>
-          <legend>{buildOptimizerCopy[lang].encounter}</legend>
-          <div className={shell.choices} role="radiogroup" aria-label={buildOptimizerCopy[lang].encounterType}>
-            {(["single-target", "aoe", "execute"] as const).map((item) => (
-              <button key={item} type="button" role="radio" aria-checked={scenario === item} onClick={() => { setScores([]); setReadyComboId(null); onScenarioChange(item); }} disabled={optimizing}>
-                <strong>{item === "single-target" ? buildOptimizerCopy[lang].singleTarget : item === "aoe" ? buildOptimizerCopy[lang].aoe : buildOptimizerCopy[lang].execute}</strong>
-              </button>
-            ))}
+        <label className={styles.field}><span>{copy.talentLoadout}</span><select value={selectedBuildId} disabled={optimizing || buildEditor !== null} onChange={(event) => { setSelectedBuildId(event.target.value); setScores([]); setReadyComboId(null); setError(""); }}>{builds.map((build) => <option key={build.id} value={build.id}>{build.name}</option>)}</select></label>
+        {!buildEditor && selectedBuild ? <div className={styles.buttonRow}>
+          <Link href={talentCalculatorHref} prefetch={false}><TalentsIcon aria-hidden="true" />{copy.chooseTalents}</Link>
+          <button type="button" onClick={selectedBuild.source === "reference" ? openNewBuild : openBuildEdit}>{selectedBuild.source === "reference" ? <ClipboardPaste aria-hidden="true" /> : <Edit3 aria-hidden="true" />}{copy.pasteString}</button>
+        </div> : null}
+        {buildEditor ? <>
+          <label className={styles.field}><span>{copy.buildName}</span><input value={buildName} maxLength={48} autoFocus onChange={(event) => setBuildName(event.target.value)} /></label>
+          <label className={styles.field}><span>{copy.wowTalentImportString}</span><textarea value={talentLoadout} spellCheck={false} rows={3} onChange={(event) => setTalentLoadout(event.target.value.replace(/\s/g, ""))} placeholder={slug === "fury-warrior" ? `${FURY_REFERENCE_LOADOUT.slice(0, 28)}…` : copy.pasteAnImportString} /></label>
+          <div className={styles.buttonRow}>
+            <button type="button" data-primary="" onClick={saveBuild}><Save aria-hidden="true" />{copy.saveBuild}</button>
+            <button type="button" onClick={() => { setBuildEditor(null); setError(""); }}>{copy.cancel}</button>
+            {buildEditor === "edit" ? <button type="button" onClick={deleteBuild}><Trash2 aria-hidden="true" />{copy.delete}</button> : null}
           </div>
-          <div className={shell.pair}>
-            <label className={shell.field}><span>{buildOptimizerCopy[lang].duration}</span><select value={fightLength} disabled={optimizing} onChange={(event) => { setScores([]); setReadyComboId(null); onFightLengthChange(Number(event.target.value)); }}><option value="60">1:00</option><option value="120">2:00</option><option value="180">3:00</option><option value="300">5:00</option></select></label>
-            <label className={shell.field}><span>{buildOptimizerCopy[lang].targets}</span><select value={targetCount} disabled={optimizing || scenario !== "aoe"} onChange={(event) => { setScores([]); setReadyComboId(null); onTargetsChange(Number(event.target.value)); }}>{(scenario === "aoe" ? [2, 3, 5, 8] : [1]).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+        </> : null}
+
+        <div className={styles.segments} role="radiogroup" aria-label={copy.encounterType}>
+          {(["single-target", "aoe", "execute"] as const).map((item) => <button key={item} type="button" role="radio" aria-checked={scenario === item} onClick={() => { setScores([]); setReadyComboId(null); onScenarioChange(item); }} disabled={optimizing}>{item === "single-target" ? copy.singleTarget : item === "aoe" ? copy.aoe : copy.execute}</button>)}
+        </div>
+        <div className={styles.pair}>
+          <label className={styles.field}><span>{copy.duration}</span><select value={fightLength} disabled={optimizing} onChange={(event) => { setScores([]); setReadyComboId(null); onFightLengthChange(Number(event.target.value)); }}><option value="60">1:00</option><option value="120">2:00</option><option value="180">3:00</option><option value="300">5:00</option></select></label>
+          <label className={styles.field}><span>{copy.targets}</span><select value={targetCount} disabled={optimizing || scenario !== "aoe"} onChange={(event) => { setScores([]); setReadyComboId(null); onTargetsChange(Number(event.target.value)); }}>{(scenario === "aoe" ? [2, 3, 5, 8] : [1]).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+        </div>
+
+        <div className={styles.run}>
+          <button type="button" data-primary="" onClick={onSimulate} disabled={simulating || optimizing || buildEditor !== null} aria-busy={simulating || undefined}><Play aria-hidden="true" />{simulateLabel}</button>
+          <button type="button" onClick={() => void optimize()} disabled={optimizing || buildEditor !== null}><Search aria-hidden="true" />{optimizing ? copy.variant(optimizerStep, optimizerTotal) : copy.findBestCombo}</button>
+          {optimizing ? <progress aria-label={copy.findingTheBestCombo} max={optimizerTotal || 1} value={optimizerStep} /> : null}
+        </div>
+      </section>
+
+      {(notice || error || workspace.message || workspace.syncState === "saving") ? <div className={styles.wide} role={error ? "alert" : "status"}><AtlasNotice tone={error ? "caution" : "info"}>{error || notice || workspace.message || copy.savingToAccount}</AtlasNotice></div> : null}
+
+      {latestCombo && !optimizing ? <section className={`${styles.panel} ${styles.wide}`} aria-labelledby="ready-combo-title">
+        <header className={styles.panelHeader}>
+          <h2 id="ready-combo-title">{copy.comboReady}{latestCombo.dps > 0 ? `: ${compactDps(latestCombo.dps)} DPS` : ""}</h2>
+          <div className={styles.buttonRow}>
+            <button type="button" onClick={() => editCombo(latestCombo)}><Edit3 aria-hidden="true" />{copy.editOrder}</button>
+            <button type="button" data-primary="" onClick={() => onUseCombo(trainingCombo(latestCombo))}><Dumbbell aria-hidden="true" />{copy.startA30Second}</button>
           </div>
-        </fieldset>
+        </header>
+        <ol className={styles.sequence} aria-label={copy.readySequence}>{latestCombo.sequence.map((abilityId, index) => {
+          const ability = byId.get(abilityId);
+          return ability ? <li key={`${abilityId}-${index}`} className={styles.readyComboStep}><b>{index + 1}</b><AbilityIcon ability={ability} size="sm" /><span className={styles.readyComboName}>{ability.name}</span></li> : null;
+        })}</ol>
+      </section> : null}
 
-        <div className={shell.run} data-busy={optimizing || undefined}>
-          {onSimulate ? <MaterialButton kit={CHARACTERS_KIT} fit="block" variant="primary" icon={<Play aria-hidden="true" />} onClick={onSimulate} disabled={simulating || optimizing || buildEditor !== null}>{simulateLabel}</MaterialButton> : null}
-          <AtlasButton icon={<Zap aria-hidden="true" />} onClick={() => void optimize()} disabled={optimizing || buildEditor !== null}>{optimizing ? (ru ? `Вариант ${optimizerStep} из ${optimizerTotal}…` : `Variant ${optimizerStep} of ${optimizerTotal}…`) : buildOptimizerCopy[lang].findBestCombo}</AtlasButton>
-          {optimizing ? <div className={shell.progress} data-value role="progressbar" aria-label={buildOptimizerCopy[lang].findingTheBestCombo} aria-valuemin={0} aria-valuemax={optimizerTotal} aria-valuenow={optimizerStep} style={{ "--progress": `${optimizerTotal ? (optimizerStep / optimizerTotal) * 100 : 0}%` } as CSSProperties}><span /></div> : null}
-          <p className={shell.runNote}>{scenarioName} · {Math.floor(fightLength / 60)}:{String(fightLength % 60).padStart(2, "0")} · {selectedBuild?.name}</p>
+      {scores.length > 0 && !optimizing ? <details className={`${styles.panel} ${styles.wide} ${styles.optimizerDetails}`} open>
+        <summary>{copy.whyWasThisOption}</summary>
+        <p>{copy.testedVariants(scores.length, searchSpace?.considered ?? scores.length, scenarioName)}</p>
+        <ol className={styles.rows}>{scores.map((score, index) => <li key={JSON.stringify(score.aplRules)}><div>
+          <span><strong>{scoreTitle(score)}</strong><small>{scoreReason(score)} · {score.rules.slice(0, 3).map((rule) => byId.get(rule)?.name ?? rule).join(" → ")}</small></span>
+          <b>{compactDps(score.dps)}{index === 0 ? <small>{score.verified ? (ru ? `проверен · Δ ${Math.round(score.verificationDelta ?? 0)} · ±${Math.ceil(score.result.dpsError ?? 0)}` : `verified · Δ ${Math.round(score.verificationDelta ?? 0)} · ±${Math.ceil(score.result.dpsError ?? 0)}`) : copy.selected}</small> : null}</b>
+        </div></li>)}</ol>
+      </details> : null}
+
+      {children}
+
+      <details className={`${styles.panel} ${styles.wide} ${styles.comboLibrary}`} open={Boolean(editingComboId) || buildCombos.length > 0}>
+        <summary>{copy.comboArsenal}{buildCombos.length ? ` (${buildCombos.length})` : ""}</summary>
+        <div className={styles.libraryTools}>
+          <button type="button" onClick={saveCurrentPriority}><Save aria-hidden="true" />{copy.saveRotation}</button>
+          <div className={styles.inlineForm}><input aria-label={copy.rotationTag} value={shareTag} onChange={(event) => setShareTag(event.target.value)} placeholder={copy.pasteAGld1Tag} /><button type="button" disabled={!shareTag.trim()} onClick={importCombo}><ClipboardPaste aria-hidden="true" />{copy.import}</button></div>
         </div>
-      </MaterialPlaque>
-
-      {(notice || error || workspace.message || workspace.syncState === "saving") ? <div className={shell.stack} data-atlas-ui role={error ? "alert" : "status"}><AtlasNotice tone={error ? "caution" : "info"}>{error || notice || workspace.message || buildOptimizerCopy[lang].savingToAccount}</AtlasNotice></div> : null}
-
-      {latestCombo && !optimizing && <section className={styles.readyCombo} aria-labelledby="ready-combo-title">
-        <header><CircleCheckBig /><div><span>{buildOptimizerCopy[lang].comboReady}</span><h3 id="ready-combo-title">{buildOptimizerCopy[lang].pressAbilitiesFromLeft}</h3><p>{buildOptimizerCopy[lang].theTrainerHighlightsEvery}</p></div><strong>{compactDps(latestCombo.dps)} <small>DPS</small></strong></header>
-        <div className={styles.readyComboTrack}>
-          <ol aria-label={buildOptimizerCopy[lang].readySequence}>{latestCombo.sequence.map((abilityId, index) => {
-            const ability = byId.get(abilityId);
-            if (!ability) return null;
-            const visual = rotationAbilityVisual(ability.id, slug);
-            const style = { ...rotationVisualStyle(visual), "--rt-ready-index": index } as CSSProperties;
-            return <li key={`${abilityId}-${index}`} className={styles.readyComboStep} data-material={visual.material} style={style}><b><small>{buildOptimizerCopy[lang].step}</small>{index + 1}</b><span className={styles.readyComboArt}><RotationAbilitySigil visual={visual} className={styles.readyComboSigil} /><AbilityIcon ability={ability} /></span><span className={styles.readyComboName} title={ability.name}>{ability.name}</span>{index < latestCombo.sequence.length - 1 && <i aria-hidden="true">›</i>}</li>;
-          })}</ol>
-        </div>
-        <footer><span><b>{latestCombo.sequence.length}</b> {buildOptimizerCopy[lang].actionsInThisCombo}</span><button type="button" className={styles.readyTrain} onClick={() => onUseCombo(trainingCombo(latestCombo))}><Play /> {buildOptimizerCopy[lang].startA30Second}</button><button type="button" onClick={() => editCombo(latestCombo)}><Edit3 /> {buildOptimizerCopy[lang].editOrder}</button></footer>
-      </section>}
-
-      {scores.length > 0 && !optimizing && <details className={styles.optimizerDetails} open>
-        <summary>{buildOptimizerCopy[lang].whyWasThisOption}<ChevronDown /></summary>
-        <p>{ru ? `Проверено ${scores.length} из ${searchSpace?.considered ?? scores.length} валидных соседей APL для режима «${scenarioName}». Поиск ограничен ${searchSpace?.limit ?? 8} вариантами: исходный вариант, соседние перестановки, ближайшие пороги и состояния. Это локальный поиск, а не доказательство глобального максимума.` : `Tested ${scores.length} of ${searchSpace?.considered ?? scores.length} valid APL neighbors for ${scenarioName}. Search is capped at ${searchSpace?.limit ?? 8}: baseline, adjacent swaps, nearby thresholds, and states. This is a local search, not proof of a global maximum.`}</p>
-        <ol className={styles.optimizerScores}>{scores.map((score, index) => <li key={JSON.stringify(score.aplRules)} className={index === 0 ? styles.optimizerWinner : ""}><b>{index + 1}</b><span><strong>{scoreTitle(score)}</strong><small>{scoreReason(score)} · {score.rules.slice(0, 3).map((rule) => byId.get(rule)?.name ?? rule).join(" → ")}</small></span><em>{compactDps(score.dps)}</em>{index === 0 && <i><Check /> {score.verified ? (ru ? `проверен · Δ ${Math.round(score.verificationDelta ?? 0)} · ±${Math.ceil(score.result.dpsError ?? 0)}` : `verified · Δ ${Math.round(score.verificationDelta ?? 0)} · ±${Math.ceil(score.result.dpsError ?? 0)}`) : buildOptimizerCopy[lang].selected}</i>}</li>)}</ol>
-      </details>}
-    </section>
-
-      <details className={styles.comboLibrary} open={Boolean(editingComboId) || buildCombos.length > 0}>
-        <summary><LibraryBig /><span>{buildOptimizerCopy[lang].comboArsenal}</span><b><strong>{buildCombos.length}</strong><small>{buildOptimizerCopy[lang].saved}</small></b><ChevronDown /></summary>
-        <div className={styles.comboSection}>
-          <div className={styles.rotationSaveBar}><span><b>{buildOptimizerCopy[lang].currentPanel}</b><small>{rules.map((rule) => byId.get(rule)?.name ?? rule).slice(0, 4).join(" → ")}{rules.length > 4 ? "…" : ""}</small></span><button type="button" onClick={saveCurrentPriority}><Save /> {buildOptimizerCopy[lang].saveRotation}</button></div>
-          <div className={styles.rotationShare}><label><span>{buildOptimizerCopy[lang].rotationTag}</span><input value={shareTag} onChange={(event) => setShareTag(event.target.value)} placeholder={buildOptimizerCopy[lang].pasteAGld1Tag} /></label><button type="button" disabled={!shareTag.trim()} onClick={importCombo}><ClipboardPaste /> {buildOptimizerCopy[lang].import}</button><small>{buildOptimizerCopy[lang].theTagContainsAbility}</small></div>
-          {!buildCombos.length ? <div className={styles.comboEmpty}><Anvil /><span><strong>{buildOptimizerCopy[lang].theFirstArsenalSlot}</strong><small>{characterSlug && dataMode === "battle-net" ? buildOptimizerCopy[lang].calculateAComboAnd : buildOptimizerCopy[lang].calculateAComboAnd2}</small></span></div> : <div className={styles.comboList}>{buildCombos.map((combo, comboIndex) => editingComboId === combo.id ? <article key={combo.id} className={styles.comboEditor}>
-            <label><span>{buildOptimizerCopy[lang].comboName}</span><input value={comboName} maxLength={64} onChange={(event) => setComboName(event.target.value)} /></label>
-            <ol>{comboSequence.map((abilityId, index) => { const ability = byId.get(abilityId); return ability ? <li key={`${abilityId}-${index}`}><b>{index + 1}</b><AbilityIcon ability={ability} size="sm" /><span>{ability.name}</span><button type="button" aria-label={`${buildOptimizerCopy[lang].moveUp}: ${ability.name}`} disabled={index === 0} onClick={() => moveComboStep(index, -1)}><ArrowUp /></button><button type="button" aria-label={`${buildOptimizerCopy[lang].moveDown}: ${ability.name}`} disabled={index === comboSequence.length - 1} onClick={() => moveComboStep(index, 1)}><ArrowDown /></button><button type="button" aria-label={`${buildOptimizerCopy[lang].remove}: ${ability.name}`} disabled={comboSequence.length <= 1} onClick={() => setComboSequence((current) => current.filter((_, step) => step !== index))}><X /></button></li> : null; })}</ol>
-            <div className={styles.comboAdd}><select aria-label={buildOptimizerCopy[lang].abilityToAdd} value={addAbility} onChange={(event) => setAddAbility(event.target.value)}>{abilities.filter((ability) => ability.id !== "bloodlust").map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</select><button type="button" onClick={() => addAbility && setComboSequence((current) => [...current, addAbility])}><Plus /> {buildOptimizerCopy[lang].addStep}</button></div>
-            <footer><button type="button" className={styles.primaryMini} onClick={saveCombo}><Save /> {buildOptimizerCopy[lang].saveChanges}</button><button type="button" onClick={() => setEditingComboId(null)}><X /> {buildOptimizerCopy[lang].cancel}</button></footer>
-          </article> : <article key={combo.id} className={styles.comboCard} style={{ "--combo-index": comboIndex } as CSSProperties}>
-            <div className={styles.comboMeta}><span>{combo.scenario === "single-target" ? <Crosshair /> : combo.scenario === "aoe" ? <UsersRound /> : <Skull />}<small>{combo.scenario === "single-target" ? "ST" : combo.scenario === "aoe" ? (combo.targetCount === 2 ? "CL" : `A${combo.targetCount ?? 3}`) : "EX"}</small></span><div><strong>{comboLabel(combo)}</strong><small><em>{combo.dps > 0 ? `${compactDps(combo.dps)} DPS` : buildOptimizerCopy[lang].dpsNotSimulated}</em>{combo.verified && <><i />✓ {buildOptimizerCopy[lang].verified}</>}<i />{combo.sequence.length} {buildOptimizerCopy[lang].actions}<i />{new Date(combo.updatedAt).toLocaleDateString(buildOptimizerCopy[lang].numberLocale)}</small></div></div>
-            <ol aria-label={buildOptimizerCopy[lang].abilitySequence}>{combo.sequence.slice(0, 10).map((abilityId, index) => { const ability = byId.get(abilityId); return ability ? <li key={`${abilityId}-${index}`} title={`${index + 1}. ${ability.name}`}><AbilityIcon ability={ability} size="sm" /></li> : null; })}{combo.sequence.length > 10 && <li className={styles.comboMore}>+{combo.sequence.length - 10}</li>}</ol>
-            <div className={styles.comboActions}><button type="button" className={styles.comboUse} onClick={() => onUseCombo(trainingCombo(combo))}><Swords /> {buildOptimizerCopy[lang].trainNow}</button><button type="button" title={buildOptimizerCopy[lang].shareTag} aria-label={`${buildOptimizerCopy[lang].share}: ${comboLabel(combo)}`} onClick={() => void exportCombo(combo)}><Share2 /></button><button type="button" title={buildOptimizerCopy[lang].editOrder} aria-label={`${buildOptimizerCopy[lang].edit}: ${comboLabel(combo)}`} onClick={() => editCombo(combo)}><Edit3 /></button><button type="button" title={buildOptimizerCopy[lang].delete} aria-label={`${buildOptimizerCopy[lang].delete}: ${comboLabel(combo)}`} onClick={() => setCombos((current) => current.filter((item) => item.id !== combo.id))}><Trash2 /></button></div>
-          </article>)}</div>}
-        </div>
+        {buildCombos.length ? <ul className={styles.combos}>{buildCombos.map((combo) => editingComboId === combo.id ? <li key={combo.id} className={styles.comboEditor}>
+          <label className={styles.field}><span>{copy.comboName}</span><input value={comboName} maxLength={64} onChange={(event) => setComboName(event.target.value)} /></label>
+          <ol>{comboSequence.map((abilityId, index) => { const ability = byId.get(abilityId); return ability ? <li key={`${abilityId}-${index}`}><b>{index + 1}</b><AbilityIcon ability={ability} size="sm" /><span>{ability.name}</span><span className={styles.rowActions}><button type="button" aria-label={`${copy.moveUp}: ${ability.name}`} disabled={index === 0} onClick={() => moveComboStep(index, -1)}><ArrowUp /></button><button type="button" aria-label={`${copy.moveDown}: ${ability.name}`} disabled={index === comboSequence.length - 1} onClick={() => moveComboStep(index, 1)}><ArrowDown /></button><button type="button" aria-label={`${copy.remove}: ${ability.name}`} disabled={comboSequence.length <= 1} onClick={() => setComboSequence((current) => current.filter((_, step) => step !== index))}><X /></button></span></li> : null; })}</ol>
+          <div className={styles.inlineForm}><select aria-label={copy.abilityToAdd} value={addAbility} onChange={(event) => setAddAbility(event.target.value)}>{abilities.filter((ability) => ability.id !== "bloodlust").map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</select><button type="button" onClick={() => addAbility && setComboSequence((current) => [...current, addAbility])}><Plus aria-hidden="true" />{copy.addStep}</button></div>
+          <div className={styles.buttonRow}><button type="button" data-primary="" onClick={saveCombo}><Save aria-hidden="true" />{copy.saveChanges}</button><button type="button" onClick={() => setEditingComboId(null)}>{copy.cancel}</button></div>
+        </li> : <li key={combo.id} className={styles.comboCard}>
+          <div><strong>{comboLabel(combo)}</strong><small>{combo.dps > 0 ? `${compactDps(combo.dps)} DPS` : copy.dpsNotSimulated}{combo.verified ? ` · ${copy.verified}` : ""} · {rotationScenarioLabel(combo.scenario, lang, combo.targetCount)} · {new Date(combo.updatedAt).toLocaleDateString(copy.numberLocale)}</small></div>
+          <ol aria-label={copy.abilitySequence}>{combo.sequence.slice(0, 10).map((abilityId, index) => { const ability = byId.get(abilityId); return ability ? <li key={`${abilityId}-${index}`}><AbilityIcon ability={ability} size="sm" /></li> : null; })}{combo.sequence.length > 10 ? <li>+{combo.sequence.length - 10}</li> : null}</ol>
+          <div className={styles.buttonRow}>
+            <button type="button" onClick={() => onUseCombo(trainingCombo(combo))}><Dumbbell aria-hidden="true" />{copy.trainNow}</button>
+            <button type="button" aria-label={`${copy.share}: ${comboLabel(combo)}`} onClick={() => void exportCombo(combo)}><Share2 aria-hidden="true" />{copy.share}</button>
+            <button type="button" aria-label={`${copy.edit}: ${comboLabel(combo)}`} onClick={() => editCombo(combo)}><Edit3 aria-hidden="true" />{copy.edit}</button>
+            <button type="button" aria-label={`${copy.delete}: ${comboLabel(combo)}`} onClick={() => setCombos((current) => current.filter((item) => item.id !== combo.id))}><Trash2 aria-hidden="true" />{copy.delete}</button>
+          </div>
+        </li>)}</ul> : null}
       </details>
     </>
   );
