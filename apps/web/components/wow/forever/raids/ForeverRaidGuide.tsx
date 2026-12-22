@@ -34,9 +34,9 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
   return <ForeverFrame lang={lang} page="raids" dungeon={slug} art={art?.src} artPosition={art?.position}>
     <RaidAnchor />
     <ForeverHero lang={lang} title={name} eyebrow={instanceName(raid.location, lang)}
-      trail={[{ label: t.raids, href: p(lang, "/wow/forever/raids") }, { label: name }]} lede={slug === "hyjal-summit" ? raid.text[lang] : raid.text[lang] + " " + accessCopy[lang][slug].gate}
+      trail={[{ label: t.raids, href: p(lang, "/wow/forever/raids") }, { label: name }]} lede={slug === "barrow-deeps" ? raid.text[lang] + " " + accessCopy[lang][slug].gate : raid.text[lang]}
       actions={<RaidReset lang={lang} />}
-      stats={[{ value: 60, label: t.level }, { value: raid.bosses, label: t.bosses }, { value: raid.players, label: c.players }]} />
+      stats={[{ value: 60, label: t.level }, { value: raid.bosses, label: raid.bosses === 1 ? t.boss : t.bosses }, { value: raid.players, label: c.players }]} />
     <AtlasAnchorNav label={g.sections} items={[
       { href: "#route", label: g.map },
       { href: "#bosses", label: g.bosses },

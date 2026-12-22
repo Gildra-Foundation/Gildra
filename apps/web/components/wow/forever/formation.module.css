@@ -16,4 +16,4 @@
 .tank { color: var(--atlas-accent-strong); }
 .healer { color: var(--atlas-positive); }
 .dps { color: var(--atlas-text-strong); }
-.marked { color: var(--atlas-warning); }
+.marked { color: var(--atlas-caution); }

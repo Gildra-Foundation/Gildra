@@ -2,7 +2,7 @@
 .facts { display: grid; gap: var(--atlas-space-3); min-width: 0; }
 .facts p { margin: 0; }
 .facts .melee { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
-.danger { display: flex; flex-wrap: wrap; gap: var(--atlas-space-1) var(--atlas-space-3); color: var(--atlas-warning); font-size: var(--atlas-text-small); font-weight: 600; }
+.danger { display: flex; flex-wrap: wrap; gap: var(--atlas-space-1) var(--atlas-space-3); color: var(--atlas-caution); font-size: var(--atlas-text-small); font-weight: 600; }
 .ability { display: grid; gap: var(--atlas-space-1); min-width: 0; }
 .ability[data-match] { padding-inline-start: var(--atlas-space-3); border-inline-start: 2px solid var(--atlas-accent); }
 .spell { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 40px; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; line-height: var(--atlas-leading-snug); }
