@@ -24,6 +24,7 @@ export function raidPlayers(locale: RaidLocale): RaidPlayers {
   const specs = guideSpecs.map((spec) => ({
     id: spec.id, classId: spec.classId, className: spec.className[locale], name: spec.name[locale], role: guideRole(spec.id)!,
     tools: Object.fromEntries(kinds.map((kind) => [kind, guideCounters(kind, spec.id).map(toolIndex)])) as Record<CounterKind, number[]>,
-  }));
+  // By class name here, not in the browser: its first locale-aware comparison costs a phone a long task.
+  })).sort((a, b) => a.className.localeCompare(b.className, locale));
   return { specs, tools };
 }

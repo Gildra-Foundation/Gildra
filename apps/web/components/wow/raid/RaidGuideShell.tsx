@@ -92,7 +92,7 @@ export function RaidGuideControls() {
   const { locale, bosses, players, selection, select } = useRaidGuide();
   const t = raidGuideCopy[locale];
   const heroicOnly = bosses.find((boss) => boss.id === selection.boss)?.heroicOnly;
-  const classes = [...new Map(players.specs.map((spec) => [spec.classId, spec.className])).entries()].sort((a, b) => a[1].localeCompare(b[1], locale));
+  const classes = [...new Map(players.specs.map((spec) => [spec.classId, spec.className])).entries()];
   const value = selection.specId ? String(selection.specId) : selection.role ?? "";
   const choose = (next: string) => select(Number(next) ? { specId: Number(next), role: undefined } : { specId: 0, role: (next || undefined) as GuideRole | undefined });
   return <div className={styles.controls} data-raid-controls>
