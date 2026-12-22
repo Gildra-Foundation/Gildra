@@ -44,7 +44,7 @@ export async function SpecPage({ locale, spec }: { locale: Locale; spec: SpecEnt
 
         <div className={styles.blocks}>
           <AtlasSplit weights={[1, 1]}>
-            <section className={styles.panel} id="overview" aria-labelledby="spec-facts">
+            <section className={`${styles.panel} ${styles.overview}`} id="overview" aria-labelledby="spec-facts">
               <h2 id="spec-facts" className={styles.panelTitle}>{copy.overview}</h2>
               <dl className={styles.facts}>
                 <dt>{copy.role}</dt><dd><RoleBadge role={spec.role} copy={copy} /></dd>
