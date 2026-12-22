@@ -1,154 +1,78 @@
-import { formatAtlasDate, pluralRu } from "@gildra/atlas-ui/format";
-import type { RaidAudience } from "@/lib/data/wow/raid/midnightRaidData";
-import type { VoidspireMechanicTag } from "@/lib/data/wow/raid/voidspireMechanicGuide";
-import type { Lang } from "@/lib/i18n-paths";
+import { pluralRu } from "@gildra/atlas-ui/format";
+import type { RaidMechanicTag } from "./raidGuideTags";
+import type { CounterKind, GuideRole } from "./raidGuideTypes";
+import type { RouteAction } from "./midnightRaidRoutes";
+import type { RaidPullEnemy } from "./raidPullTypes";
 
-export type RaidLocale = Lang;
+type GuideCopy = {
+  bossCount: (count: number) => string;
+  roles: Record<GuideRole | "dps", string>;
+  tags: Record<RaidMechanicTag, string>;
+  counters: Record<CounterKind, string>;
+  noTool: Record<CounterKind, string>;
+  pullActions: Record<RouteAction, string>;
+  pullPriority: Record<RaidPullEnemy["priority"], string>;
+  [key: string]: unknown;
+};
 
-/**
- * Interface copy of the raid pages (Midnight raid overviews, boss guides,
- * Sporefall). Game terms — raid, boss, spell and zone names — use original localized sources and
- * come from the data files, never from here.
- */
+/** Every visible word of the raid guides. Game terms (raids, bosses, spells, places) come from the data files. */
 export const raidGuideCopy = {
   ru: {
-    breadcrumbsLabel: "Навигация",
-    wow: "World of Warcraft",
-    raids: "Рейды",
-    season: (season: number) => `Midnight · Сезон ${season}`,
-    patch: (patch: string) => `Патч ${patch}`,
-    encounterOf: (order: number, total: number) => `Встреча ${order} из ${total}`,
-    encountersLabel: "Встречи рейда",
-    pagerLabel: "К следующей встрече",
-
-    // Raid overview
-    bossesTitle: "Боссы",
-    bossesText: "План боя по фазам и что делать с каждой механикой — на странице встречи.",
-    bossesTextPending: "На страницах встреч — описание босса и способности с подтверждённым описанием.",
-    openGuide: "Открыть гайд",
-    mechanicCount: (count: number) => `${count} ${pluralRu(count, "механика", "механики", "механик")}`,
-
-    // Battle plan
-    planTitle: "Что делать",
-    planText: "Главное по каждой фазе боя. Порядок действий, цели и схема арены — под фазой.",
-    planMore: "Порядок, цели и схема арены",
-    steps: "Порядок действий",
-    priorities: "Приоритет целей",
-    dangers: "Чего избегать",
-    arenaLabel: (phase: string) => `Схема арены: ${phase}`,
-    arenaNorth: "Босс — вверху схемы",
-    zoneKinds: { safe: "безопасно", soak: "замачивание", danger: "опасно", wall: "стена" },
-    strategyPendingTitle: "Тактика готовится",
-    strategyPendingText: "План боя и разбор механик появятся, когда мы проверим источники и сверим способности с игровыми данными.",
-
-    // Mechanics
-    mechanicsTitle: "Механики",
-    mechanicsText: "Кто отвечает и что делать. Где стоять, когда, цена ошибки и отличия сложностей — в «Подробнее».",
-    mechanicsJournalText: "Способности босса из журнала приключений.",
-    who: "Кто",
-    doThis: "Что делать",
-    more: "Подробнее",
-    position: "Где стоять",
-    timing: "Когда",
-    failure: "Цена ошибки",
-    difficulty: "Сложности",
-    journal: "Журнал приключений",
-    wowheadLink: "Способность на Wowhead ↗",
-    roles: { raid: "Весь рейд", tank: "Танки", healer: "Лекари", dps: "Бойцы" } satisfies Record<RaidAudience, string>,
+    bossCount: (count: number) => `${count} ${pluralRu(count, "босс", "босса", "боссов")}`,
+    bosses: "Боссы", bossNumber: "Босс", raidMap: "Карта рейда",
+    difficulty: "Сложность", normal: "Обычный", heroic: "Героический",
+    player: "Роль или специализация", wholeRaid: "Весь рейд", anyRole: "Роль",
+    priorities: "Как не умереть рейдом", abilities: "Способности", phases: "Ход боя", roleTitle: "Кто за что отвечает", enemies: "Враги в бою",
+    before: "До боя", video: "Видеоразбор",
+    roles: { tank: "Танк", healer: "Целитель", melee: "Ближний бой", ranged: "Дальний бой", dps: "Бойцы" },
+    evokerRange: "Не отходите дальше радиуса действия своих заклинаний.",
+    interruptTarget: "Кого прерывать", nextPhase: "Дальше", spells: "Способности",
+    counters: { interrupt: "Ваше прерывание", stun: "Оглушить врагов", magic: "Снять магию", defend: "Личная защита", aoe: "Защита от массового урона" },
+    noTool: { interrupt: "Прервать должен другой игрок.", stun: "Оглушить должен другой игрок.", magic: "Снять магию должен целитель.", defend: "Договоритесь с целителем о защите.", aoe: "Договоритесь с целителем о защите группы." },
+    talent: "талант",
     tags: {
-      DODGE: "Уклонение",
-      INTERRUPT: "Прерывание",
-      STOP: "Сбить каст",
-      PURGE: "Развеивание",
-      DISPEL_MAGIC: "Снятие магии",
-      SOAK: "Замачивание",
-      SPREAD: "Разойтись",
-      STACK: "Собраться",
-      MOVE: "Перемещение",
-      TANK_SWAP: "Смена танков",
-      DEFENSIVE: "Защита",
-      HARD_CC: "Контроль",
-      TARGET_PRIORITY: "Приоритет целей",
-    } satisfies Record<VoidspireMechanicTag, string>,
-
-    // Pager
-    allBosses: (raid: string) => `Все боссы: ${raid}`,
-    nextBoss: "Следующий босс",
-
-    // Sporefall
-    pendingTitle: "Подробности позже",
-    sporefallLede: "Рейд из одной встречи. Названия рейда и босса подтверждены Blizzard.",
-    rotmireLede: "Единственный босс рейда Споропад. Имя подтверждено Blizzard.",
-    pendingText: "Описание, портреты, способности и тактика появятся после проверки данных.",
-    pendingBoss: "Босс · подробности позже",
-    // formatAtlasDate already ends with "г.", so no extra full stop here.
-    verifiedOn: (date: string) => `Проверено ${formatAtlasDate(date, "ru")}`,
+      interrupt: "Прервать", stun: "Оглушить", dispel: "Рассеять", dodge: "Увернуться", spread: "Разойтись", moveOut: "Унести от группы", soak: "Разделить урон", stack: "Собраться",
+      position: "Позиция", adds: "Убить врагов", tank: "Танк", swap: "Смена танков", frontal: "Удар перед боссом", heal: "Лечение", defensive: "Защита", burst: "Максимум урона",
+    },
+    arenaView: "Вид арены", otherAngle: "Другой ракурс", arenaAlt: (boss: string) => `Арена: ${boss}`, enlarge: "Увеличить и наметить путь",
+    floor: "Этаж", mapAlt: (floor: string) => `Карта: ${floor}`, order: "Боссы по этажам", lieutenants: "По дороге", pulls: "Враги между боссами",
+    pullActions: { interrupt: "Прервать", stop: "Остановить контролем", dispel: "Снять усиление или эффект", move: "Выйти из опасной зоны", defensive: "Подготовить защиту", focus: "Сменить цель" },
+    pullPriority: { critical: "Убить первым", high: "Следующая цель", normal: "После опасных", boss: "Босс" },
+    pullRoles: { tank: "Танки", healer: "Целители", dps: "Бойцы" },
+    noEnemies: "Точка сбора перед боссом.", nextBoss: "Следующий босс", close: "Закрыть",
+    map: {
+      zoomIn: "Приблизить", zoomOut: "Отдалить", fit: "Вписать", grid: "Сетка", route: "Маршрут", draw: "Наметить путь", finish: "Закончить",
+      undo: "Убрать последнюю точку", clear: "Очистить свой путь", pan: "Карту можно прокручивать", drawing: "Добавляйте точки на карте", point: "Точка",
+      help: "Коснитесь карты, чтобы добавить точку. С клавиатуры: стрелки — прицел, Enter — точка, Escape — закончить.",
+    },
   },
   en: {
-    breadcrumbsLabel: "Breadcrumbs",
-    wow: "World of Warcraft",
-    raids: "Raids",
-    season: (season: number) => `Midnight · Season ${season}`,
-    patch: (patch: string) => `Patch ${patch}`,
-    encounterOf: (order: number, total: number) => `Encounter ${order} of ${total}`,
-    encountersLabel: "Raid encounters",
-    pagerLabel: "On to the next encounter",
-
-    bossesTitle: "Bosses",
-    bossesText: "Each encounter page has the phase-by-phase plan and what to do with every mechanic.",
-    bossesTextPending: "Encounter pages show the boss description and the abilities with a verified description.",
-    openGuide: "Open guide",
-    mechanicCount: (count: number) => `${count} ${count === 1 ? "mechanic" : "mechanics"}`,
-
-    planTitle: "What to do",
-    planText: "The key call for each phase. Step order, targets and the arena plan sit under the phase.",
-    planMore: "Steps, targets and arena plan",
-    steps: "Step order",
-    priorities: "Target priority",
-    dangers: "What to avoid",
-    arenaLabel: (phase: string) => `Arena plan: ${phase}`,
-    arenaNorth: "Boss at the top of the plan",
-    zoneKinds: { safe: "safe", soak: "soak", danger: "danger", wall: "wall" },
-    strategyPendingTitle: "Strategy in preparation",
-    strategyPendingText: "The battle plan and mechanic breakdown will appear once we have verified the sources and matched the abilities to the game data.",
-
-    mechanicsTitle: "Mechanics",
-    mechanicsText: "Who handles it and what to do. Positioning, timing, the cost of failure and difficulty notes are under “More”.",
-    mechanicsJournalText: "The boss's abilities from the Adventure Guide.",
-    who: "Who",
-    doThis: "Do this",
-    more: "More",
-    position: "Position",
-    timing: "When",
-    failure: "If failed",
-    difficulty: "Difficulty",
-    journal: "Adventure Guide",
-    wowheadLink: "Spell on Wowhead ↗",
-    roles: { raid: "All players", tank: "Tanks", healer: "Healers", dps: "Damage" } satisfies Record<RaidAudience, string>,
+    bossCount: (count: number) => `${count} ${count === 1 ? "boss" : "bosses"}`,
+    bosses: "Bosses", bossNumber: "Boss", raidMap: "Raid map",
+    difficulty: "Difficulty", normal: "Normal", heroic: "Heroic",
+    player: "Role or specialization", wholeRaid: "Whole raid", anyRole: "Role",
+    priorities: "How not to wipe", abilities: "Abilities", phases: "Fight order", roleTitle: "Who does what", enemies: "Enemies in the fight",
+    before: "Before the pull", video: "Video guide",
+    roles: { tank: "Tank", healer: "Healer", melee: "Melee", ranged: "Ranged", dps: "Damage" },
+    evokerRange: "Stay within range of your spells.",
+    interruptTarget: "Interrupt", nextPhase: "Next", spells: "Abilities",
+    counters: { interrupt: "Your interrupt", stun: "Stun adds", magic: "Dispel magic", defend: "Personal defensive", aoe: "AoE defensive" },
+    noTool: { interrupt: "Assign the interrupt to another player.", stun: "Assign the stun to another player.", magic: "Assign the magic dispel to a healer.", defend: "Coordinate protection with a healer.", aoe: "Coordinate group protection with a healer." },
+    talent: "talent",
     tags: {
-      DODGE: "Dodge",
-      INTERRUPT: "Interrupt",
-      STOP: "Stop cast",
-      PURGE: "Purge",
-      DISPEL_MAGIC: "Dispel",
-      SOAK: "Soak",
-      SPREAD: "Spread",
-      STACK: "Stack",
-      MOVE: "Move",
-      TANK_SWAP: "Tank swap",
-      DEFENSIVE: "Defensive",
-      HARD_CC: "Crowd control",
-      TARGET_PRIORITY: "Target priority",
-    } satisfies Record<VoidspireMechanicTag, string>,
-
-    allBosses: (raid: string) => `All bosses: ${raid}`,
-    nextBoss: "Next boss",
-
-    pendingTitle: "Details coming later",
-    sporefallLede: "A one-encounter raid. The raid and boss names are confirmed by Blizzard.",
-    rotmireLede: "The only boss of Sporefall. The name is confirmed by Blizzard.",
-    pendingText: "Description, portraits, abilities and strategy will appear once the data is verified.",
-    pendingBoss: "Boss · details coming later",
-    verifiedOn: (date: string) => `Checked ${formatAtlasDate(date, "en")}.`,
+      interrupt: "Interrupt", stun: "Stun", dispel: "Dispel", dodge: "Dodge", spread: "Spread", moveOut: "Take it out", soak: "Soak", stack: "Stack",
+      position: "Position", adds: "Kill adds", tank: "Tank", swap: "Tank swap", frontal: "Frontal", heal: "Healing", defensive: "Defensive", burst: "Burst",
+    },
+    arenaView: "Arena view", otherAngle: "Another angle", arenaAlt: (boss: string) => `${boss} arena`, enlarge: "Enlarge and sketch a path",
+    floor: "Floor", mapAlt: (floor: string) => `Map: ${floor}`, order: "Bosses by floor", lieutenants: "Along the way", pulls: "Trash pulls",
+    pullActions: { interrupt: "Interrupt", stop: "Crowd control", dispel: "Remove buff or debuff", move: "Leave danger", defensive: "Prepare mitigation", focus: "Switch target" },
+    pullPriority: { critical: "Kill first", high: "Next target", normal: "Lower priority", boss: "Boss" },
+    pullRoles: { tank: "Tanks", healer: "Healers", dps: "Damage" },
+    noEnemies: "Rally point before the boss.", nextBoss: "Next boss", close: "Close",
+    map: {
+      zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit", grid: "Grid", route: "Route", draw: "Sketch a path", finish: "Finish",
+      undo: "Remove last point", clear: "Clear your path", pan: "The map can be scrolled", drawing: "Add points on the map", point: "Point",
+      help: "Tap the map to add a point. Keyboard: arrows move the cursor, Enter adds a point, Escape finishes.",
+    },
   },
-} as const;
+} satisfies Record<"ru" | "en", GuideCopy>;
