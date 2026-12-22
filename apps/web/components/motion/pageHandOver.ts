@@ -10,9 +10,11 @@ import { ATLAS_DURATION_SLOW, ATLAS_EASE } from "@gildra/atlas-ui/motionTokens";
 /** How long the old painting may wait for the new one to be decoded. */
 const DECODE_MS = 500;
 const SCENE = "[data-atlas-scene]";
+/** What a scene takes from its frame: it is carried along when the scene moves into another one. */
+const INHERITED = ["--atlas-frame-art-position", "--atlas-frame-tint", "--atlas-bg"];
 
 /** The painting of the page being left, measured while that page is still in the document. */
-export type HeldPainting = { node: Element; source: string; position: string; height: number };
+export type HeldPainting = { scene: HTMLElement; source: string; height: number; style: [string, string][] };
 
 let turned = false;
 /** Whether this visit has already moved between pages: a page's own first-load arrival then stays out. */
@@ -30,11 +32,12 @@ export function holdPainting(frame: ParentNode): HeldPainting | null {
   const shown = painting(frame);
   // Nothing to keep of a painting that has not arrived or is scrolled away.
   if (!shown || !shown.image.complete || shown.scene.getBoundingClientRect().bottom <= 0) return null;
+  const style = getComputedStyle(shown.scene);
   return {
-    node: shown.image.closest("picture") ?? shown.image,
+    scene: shown.scene,
     source: sourceOf(shown.image),
-    position: getComputedStyle(shown.image).objectPosition,
     height: shown.scene.offsetHeight,
+    style: INHERITED.map((name) => [name, style.getPropertyValue(name)]),
   };
 }
 
@@ -42,17 +45,16 @@ export function holdPainting(frame: ParentNode): HeldPainting | null {
 export function crossFadePainting(frame: ParentNode, held: HeldPainting | null) {
   const shown = painting(frame);
   if (!shown) return false;
-  if (!held || held.node.isConnected || !motionAllowed(shown.scene) || held.source === sourceOf(shown.image)) return true;
-  const ghost = document.createElement("div");
+  if (!held || held.scene.isConnected || !motionAllowed(shown.scene) || held.source === sourceOf(shown.image)) return true;
+  // The very layer of the old page, veil and all: its picture is already decoded, so it never blinks,
+  // and the new scene under it is painted once, as if nothing lay on it.
+  const ghost = held.scene;
+  ghost.removeAttribute("data-atlas-scene");
   ghost.setAttribute("data-atlas-scene-ghost", "");
-  ghost.style.cssText = `position:absolute;inset:0 0 auto;height:${held.height}px`;
+  for (const [name, value] of held.style) ghost.style.setProperty(name, value);
   // A shorter band over a taller one ends softly, not with an edge.
   if (held.height < shown.scene.offsetHeight) ghost.style.maskImage = "linear-gradient(#000 45%, transparent)";
-  const image = held.node instanceof HTMLImageElement ? held.node : held.node.querySelector("img");
-  if (image) image.style.objectPosition = held.position;
-  // The very node of the old page: its picture is already decoded, so it never blinks.
-  ghost.append(held.node);
-  shown.scene.append(ghost);
+  shown.scene.after(ghost);
   const fade = () => {
     if (!ghost.isConnected) return;
     const animation = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ATLAS_DURATION_SLOW, easing: ATLAS_EASE, fill: "forwards" });
