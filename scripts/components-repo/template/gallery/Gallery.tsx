@@ -2,8 +2,8 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import {
   AtlasAnchorNav, AtlasBadge, AtlasBreadcrumbs, AtlasButton, AtlasCard, AtlasChart, AtlasCheckbox, AtlasDialog, AtlasDisclosure, AtlasEmblem,
-  AtlasEmpty, AtlasError, AtlasField, AtlasFillGrid, AtlasFrameShell, AtlasGlide, AtlasGrid, AtlasHero, AtlasInput, AtlasInstanceCard, AtlasInstanceLinks, AtlasLinkButton, AtlasMetaList,
-  AtlasMoney, AtlasNotice, AtlasPagination, AtlasPanel, AtlasRange, AtlasRelatedLinks, AtlasSection, AtlasSegmented, AtlasSelect,
+  AtlasEmpty, AtlasError, AtlasField, AtlasFillGrid, AtlasFrameRail, AtlasFrameShell, AtlasGlide, AtlasGrid, AtlasHero, AtlasInput, AtlasInstanceCard, AtlasInstanceLinks, AtlasLinkButton, AtlasMetaList,
+  AtlasMoney, AtlasNotice, AtlasPagination, AtlasPanel, AtlasPictureFrame, AtlasRange, AtlasRelatedLinks, AtlasSection, AtlasSegmented, AtlasSelect,
   AtlasShareButton, AtlasSkeleton, AtlasSplit, AtlasStats, AtlasSwap, AtlasSwitch, AtlasTable, AtlasTabs, AtlasTile, AtlasTimeline,
   AtlasTooltip, AtlasWorkbench, notify, type AtlasFrameKit,
 } from "../src";
@@ -151,7 +151,13 @@ export function Gallery() {
               <AtlasCard key={title} href="#layout" title={title} eyebrow="Route" image={{ src: picture(200 + index * 32), alt: "" }} meta={[{ icon: <gameIcons.TimerIcon size={16} />, label: `${28 + index}:00` }, { icon: <gameIcons.BossIcon size={16} />, label: `${3 + (index % 2)} bosses` }]} />
             ))}</AtlasFillGrid>
           </Demo>
-          <Demo name="AtlasInstanceCard, AtlasInstanceLinks, AtlasPictureFrame">
+          <Demo name="AtlasPictureFrame, AtlasFrameRail">
+            <AtlasGrid min={220} fit>
+              <AtlasPictureFrame frame={goldRail} sizes="320px" className="framed"><img src={picture(210)} alt="" /></AtlasPictureFrame>
+              <div className="framed"><img src={picture(150)} alt="" /><AtlasFrameRail frame={goldRail} /></div>
+            </AtlasGrid>
+          </Demo>
+          <Demo name="AtlasInstanceCard, AtlasInstanceLinks">
             <AtlasInstanceCard layout="row" href="#layout" title="Red tower" image={picture(12)} accent="#d9a441" frame={goldRail} meta={<span><gameIcons.BossIcon size={15} />4 bosses</span>}>
               <AtlasInstanceLinks ordered columns={2} label="Bosses" items={["Gatekeeper", "Warden", "Twin bells", "Tower keeper"].map((label, index) => ({ href: "#layout", label, art: picture(40 + index * 50) }))} />
             </AtlasInstanceCard>

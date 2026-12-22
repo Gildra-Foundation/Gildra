@@ -20,3 +20,5 @@ body { margin: 0; background: var(--atlas-bg); }
 .glide button { position: relative; min-height: 36px; padding: 0 var(--atlas-space-3); border: 0; border-radius: 6px; background: none; color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
 .glide button[aria-pressed="true"] { color: var(--atlas-text-strong); }
 .glide button[aria-pressed="true"]::before { position: absolute; z-index: -1; inset: 0; border-radius: inherit; content: ""; background: var(--atlas-surface-selected); }
+.framed { position: relative; aspect-ratio: 16 / 9; }
+.framed img { width: 100%; height: 100%; object-fit: cover; }
