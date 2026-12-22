@@ -2,31 +2,36 @@ FROM golang:1.26.6-alpine AS builder
 WORKDIR /src
 RUN apk add --no-cache ca-certificates git
 COPY go.mod go.sum ./
-RUN go mod download
+RUN --mount=type=cache,id=gildra-go-mod,target=/go/pkg/mod go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ./cmd/server \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/genshin-import ./cmd/genshin-import \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/lol-import ./cmd/lol-import \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-import ./cmd/catalog-import \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/att-import ./cmd/att-import \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/att-resolve ./cmd/att-resolve \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/raidbots-import ./cmd/raidbots-import \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-index ./cmd/catalog-index \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-audit ./cmd/catalog-audit \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/db2-import ./cmd/db2-import \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/item-reference-import ./cmd/item-reference-import \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/listfile-import ./cmd/listfile-import \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-pipeline ./cmd/catalog-pipeline \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-retry-executor ./cmd/catalog-retry-executor \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-build-check ./cmd/catalog-build-check \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-completeness ./cmd/catalog-completeness \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-backup ./cmd/catalog-backup \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-media-cache ./cmd/catalog-media-cache \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-load-check ./cmd/catalog-load-check \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog-artifact-proof ./cmd/catalog-artifact-proof \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/midnight-acceptance-audit ./cmd/midnight-acceptance-audit \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/goose github.com/pressly/goose/v3/cmd/goose \
- && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/river github.com/riverqueue/river/cmd/river \
+# One go build links every command at once; the cache mounts keep modules and compiled
+# packages between builds, so a rebuild compiles only what the change touches.
+RUN --mount=type=cache,id=gildra-go-mod,target=/go/pkg/mod \
+    --mount=type=cache,id=gildra-go-build,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ \
+      ./cmd/server \
+      ./cmd/genshin-import \
+      ./cmd/lol-import \
+      ./cmd/catalog-import \
+      ./cmd/att-import \
+      ./cmd/att-resolve \
+      ./cmd/raidbots-import \
+      ./cmd/catalog-index \
+      ./cmd/catalog-audit \
+      ./cmd/db2-import \
+      ./cmd/item-reference-import \
+      ./cmd/listfile-import \
+      ./cmd/catalog-pipeline \
+      ./cmd/catalog-retry-executor \
+      ./cmd/catalog-build-check \
+      ./cmd/catalog-completeness \
+      ./cmd/catalog-backup \
+      ./cmd/catalog-media-cache \
+      ./cmd/catalog-load-check \
+      ./cmd/catalog-artifact-proof \
+      ./cmd/midnight-acceptance-audit \
+      github.com/pressly/goose/v3/cmd/goose \
+      github.com/riverqueue/river/cmd/river \
  && sed -n 's/^const MinimumSchemaVersion int64 = \([0-9][0-9]*\)$/\1/p' internal/catalogbackup/types.go > /out/minimum-catalog-schema-version \
  && test -s /out/minimum-catalog-schema-version
 
@@ -38,7 +43,9 @@ COPY migrations /app/migrations
 COPY --from=builder /out/minimum-catalog-schema-version /app/migrations/postgres/.minimum-catalog-schema-version
 COPY THIRD_PARTY_NOTICES.txt /app/THIRD_PARTY_NOTICES.txt
 COPY entrypoint.sh /app/entrypoint.sh
-RUN chmod +x /app/entrypoint.sh \
+# Readable by the unprivileged user whatever umask the checkout was made with.
+RUN chmod -R a+rX /app \
+ && chmod 0755 /app/entrypoint.sh \
  && install -d -o 65532 -g 65532 -m 0750 /var/lib/gildra/catalog-media \
  && install -d -o 65532 -g 65532 -m 0700 /var/lib/gildra/catalog-backups
 EXPOSE 8080
