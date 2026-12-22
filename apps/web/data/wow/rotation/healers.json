@@ -1,1 +1,4160 @@
-{}
+{
+ "discipline-priest": {
+  "readAt": "2026-12-22T19:19:40.268Z",
+  "logs": {
+   "mythic-plus": {
+    "casts": [
+     {
+      "name": "Smite",
+      "spellId": 585,
+      "icon": "spell_holy_holysmite",
+      "perMinute": 9.6867,
+      "share": 0.2121,
+      "every": 6.167,
+      "first": 32.436
+     },
+     {
+      "name": "Penance",
+      "spellId": 47540,
+      "icon": "spell_holy_penance",
+      "perMinute": 8.8606,
+      "share": 0.196,
+      "every": 6.7819,
+      "first": 16.569
+     },
+     {
+      "name": "Shadow Mend",
+      "spellId": 186263,
+      "icon": "spell_shadow_shadowmend",
+      "perMinute": 5.7993,
+      "share": 0.1301,
+      "every": 10.3906,
+      "first": 27.85
+     },
+     {
+      "name": "Void Shield",
+      "spellId": 1253593,
+      "icon": "inv12_apextalent_priest_voidshield",
+      "perMinute": 5.0669,
+      "share": 0.1118,
+      "every": 11.8612,
+      "first": 23.6285
+     },
+     {
+      "name": "Power Word: Shield",
+      "spellId": 17,
+      "icon": "spell_holy_powerwordshield",
+      "perMinute": 2.9044,
+      "share": 0.0639,
+      "every": 20.6138,
+      "first": 24.683
+     },
+     {
+      "name": "Mind Blast",
+      "spellId": 8092,
+      "icon": "spell_shadow_unholyfrenzy",
+      "perMinute": 2.894,
+      "share": 0.0637,
+      "every": 20.7658,
+      "first": 23.464
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Shadow Word: Death",
+      "spellId": 32379,
+      "icon": "spell_shadow_demonicfortitude",
+      "perMinute": 1.424,
+      "share": 0.031,
+      "every": 42.6643,
+      "first": 68.0535
+     },
+     {
+      "name": "Fade",
+      "spellId": 586,
+      "icon": "spell_magic_lesserinvisibilty",
+      "perMinute": 1.1403,
+      "share": 0.0246,
+      "every": 52.9294,
+      "first": 24.1125
+     },
+     {
+      "name": "Angelic Feather",
+      "spellId": 121536,
+      "icon": "ability_priest_angelicfeather",
+      "perMinute": 1.0459,
+      "share": 0.0229,
+      "every": 57.2326,
+      "first": 10.9275
+     },
+     {
+      "name": "Power Word: Radiance",
+      "spellId": 194509,
+      "icon": "spell_priest_power-word",
+      "perMinute": 0.6538,
+      "share": 0.0144,
+      "every": 92.021,
+      "first": 26.6165
+     },
+     {
+      "name": "Evangelism",
+      "spellId": 472433,
+      "icon": "spell_holy_divineillumination",
+      "perMinute": 0.4608,
+      "share": 0.0102,
+      "every": 130.3631,
+      "first": 26.629
+     },
+     {
+      "name": "Purify",
+      "spellId": 527,
+      "icon": "spell_holy_dispelmagic",
+      "perMinute": 0.4616,
+      "share": 0.0101,
+      "every": 135.3771,
+      "first": 256.533
+     },
+     {
+      "name": "Power Infusion",
+      "spellId": 10060,
+      "icon": "spell_holy_powerinfusion",
+      "perMinute": 0.4313,
+      "share": 0.0096,
+      "every": 139.3982,
+      "first": 28.752
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.395,
+      "share": 0.0077,
+      "every": 152.409,
+      "first": 20.016
+     },
+     {
+      "name": "Desperate Prayer",
+      "spellId": 19236,
+      "icon": "spell_holy_testoffaith",
+      "perMinute": 0.3838,
+      "share": 0.0084,
+      "every": 156.4357,
+      "first": 74.8045
+     },
+     {
+      "name": "Pain Suppression",
+      "spellId": 33206,
+      "icon": "spell_holy_painsupression",
+      "perMinute": 0.301,
+      "share": 0.0067,
+      "every": 201.1317,
+      "first": 107.9505
+     },
+     {
+      "name": "Drink",
+      "spellId": 1291791,
+      "icon": "inv_12_profession_cooking_tea_blue",
+      "perMinute": 0.2149,
+      "share": 0.0024,
+      "every": 276.8092,
+      "first": 96.9675
+     }
+    ],
+    "healing": [
+     {
+      "name": "Atonement",
+      "spellId": 81751,
+      "icon": "spell_holy_circleofrenewal",
+      "share": 0.2377
+     },
+     {
+      "name": "Void Shield",
+      "spellId": 1253593,
+      "icon": "inv12_apextalent_priest_voidshield",
+      "share": 0.2293
+     },
+     {
+      "name": "Shadow Mend",
+      "spellId": 186263,
+      "icon": "spell_shadow_shadowmend",
+      "share": 0.1226
+     },
+     {
+      "name": "Penance",
+      "spellId": 47540,
+      "icon": "spell_holy_penance",
+      "share": 0.0917
+     },
+     {
+      "name": "Divine Aegis",
+      "spellId": 47753,
+      "icon": "spell_holy_devineaegis",
+      "share": 0.0644
+     },
+     {
+      "name": "Piety",
+      "spellId": 443126,
+      "icon": "inv_ability_oraclepriest_premonitionpiety",
+      "share": 0.0469
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0395
+     },
+     {
+      "name": "Power Word: Shield",
+      "spellId": 17,
+      "icon": "spell_holy_powerwordshield",
+      "share": 0.0376
+     },
+     {
+      "name": "Prayer of Mending",
+      "spellId": 33110,
+      "icon": "spell_holy_prayerofmendingtga",
+      "share": 0.0173
+     },
+     {
+      "name": "Flash Heal",
+      "spellId": 2061,
+      "icon": "spell_holy_flashheal",
+      "share": 0.0168
+     },
+     {
+      "name": "Leech",
+      "spellId": 143924,
+      "icon": "spell_shadow_lifedrain02",
+      "share": 0.0131
+     },
+     {
+      "name": "Preternatural Antivenom",
+      "spellId": 1305921,
+      "icon": "inv_11_0_dungeon_tentaclevial_green",
+      "share": 0.0117
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Power Word: Radiance",
+       "spellId": 194509,
+       "icon": "spell_priest_power-word"
+      },
+      {
+       "name": "Void Shield",
+       "spellId": 1253593,
+       "icon": "inv12_apextalent_priest_voidshield"
+      },
+      {
+       "name": "Penance",
+       "spellId": 47540,
+       "icon": "spell_holy_penance"
+      },
+      {
+       "name": "Penance",
+       "spellId": 47540,
+       "icon": "spell_holy_penance"
+      },
+      {
+       "name": "Void Shield",
+       "spellId": 1253593,
+       "icon": "inv12_apextalent_priest_voidshield"
+      },
+      {
+       "name": "Plea",
+       "spellId": 200829,
+       "icon": "spell_priest_plea_yellow"
+      },
+      {
+       "name": "Angelic Feather",
+       "spellId": 121536,
+       "icon": "ability_priest_angelicfeather"
+      },
+      {
+       "name": "Soulcoiler Ritual Vessel",
+       "spellId": 1291894,
+       "icon": "inv_121_trinket_raid_ulatek_ritualvessel"
+      },
+      {
+       "name": "Shadow Word: Pain",
+       "spellId": 589,
+       "icon": "spell_shadow_shadowwordpain"
+      },
+      {
+       "name": "Penance",
+       "spellId": 47540,
+       "icon": "spell_holy_penance"
+      }
+     ],
+     "player": "无信者阿比斯",
+     "encounterId": 12993,
+     "code": "Trjm7atGXfN4dzZk",
+     "fightId": 15
+    }
+   },
+   "raid": {
+    "casts": [
+     {
+      "name": "Void Blast",
+      "spellId": 450215,
+      "icon": "inv_cosmicvoid_missile",
+      "perMinute": 23.5288,
+      "share": 0.3765,
+      "every": 2.5563,
+      "first": 4.509
+     },
+     {
+      "name": "Penance",
+      "spellId": 47540,
+      "icon": "spell_holy_penance",
+      "perMinute": 8.9013,
+      "share": 0.1421,
+      "every": 6.7536,
+      "first": 2.341
+     },
+     {
+      "name": "Void Shield",
+      "spellId": 1253593,
+      "icon": "inv12_apextalent_priest_voidshield",
+      "perMinute": 6.5929,
+      "share": 0.1054,
+      "every": 9.1478,
+      "first": 3.6005
+     },
+     {
+      "name": "Mind Blast",
+      "spellId": 8092,
+      "icon": "spell_shadow_unholyfrenzy",
+      "perMinute": 4.3495,
+      "share": 0.0696,
+      "every": 13.8843,
+      "first": 1.274
+     },
+     {
+      "name": "Power Word: Radiance",
+      "spellId": 194509,
+      "icon": "spell_priest_power-word",
+      "perMinute": 4.0701,
+      "share": 0.0651,
+      "every": 14.7849,
+      "first": 8.069
+     },
+     {
+      "name": "Flash Heal",
+      "spellId": 2061,
+      "icon": "spell_holy_flashheal",
+      "perMinute": 3.5188,
+      "share": 0.0568,
+      "every": 16.6781,
+      "first": 51.801
+     },
+     {
+      "name": "Smite",
+      "spellId": 585,
+      "icon": "spell_holy_holysmite",
+      "perMinute": 3.2937,
+      "share": 0.0528,
+      "every": 17.9948,
+      "first": 52.878
+     },
+     {
+      "name": "Power Word: Shield",
+      "spellId": 17,
+      "icon": "spell_holy_powerwordshield",
+      "perMinute": 2.3576,
+      "share": 0.0376,
+      "every": 25.0936,
+      "first": 20.9485
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Fade",
+      "spellId": 586,
+      "icon": "spell_magic_lesserinvisibilty",
+      "perMinute": 0.889,
+      "share": 0.0141,
+      "every": 66.7124,
+      "first": 41.6975
+     },
+     {
+      "name": "Angelic Feather",
+      "spellId": 121536,
+      "icon": "ability_priest_angelicfeather",
+      "perMinute": 0.8182,
+      "share": 0.0099,
+      "every": 71.2928,
+      "first": 61.5605
+     },
+     {
+      "name": "Shadow Word: Death",
+      "spellId": 32379,
+      "icon": "spell_shadow_demonicfortitude",
+      "perMinute": 0.7735,
+      "share": 0.0093,
+      "every": 82.8474,
+      "first": 114.4115
+     },
+     {
+      "name": "Evangelism",
+      "spellId": 472433,
+      "icon": "spell_holy_divineillumination",
+      "perMinute": 0.6612,
+      "share": 0.0106,
+      "every": 91.1736,
+      "first": 11.9715
+     },
+     {
+      "name": "Power Infusion",
+      "spellId": 10060,
+      "icon": "spell_holy_powerinfusion",
+      "perMinute": 0.6025,
+      "share": 0.0096,
+      "every": 101.304,
+      "first": 3.2005
+     },
+     {
+      "name": "Desperate Prayer",
+      "spellId": 19236,
+      "icon": "spell_holy_testoffaith",
+      "perMinute": 0.3991,
+      "share": 0.0055,
+      "every": 145.4231,
+      "first": 123.708
+     },
+     {
+      "name": "Ultimate Penitence",
+      "spellId": 421453,
+      "icon": "ability_priest_ascendance",
+      "perMinute": 0.242,
+      "share": 0.0039,
+      "every": 248.6552,
+      "first": 87.4785
+     }
+    ],
+    "healing": [
+     {
+      "name": "Atonement",
+      "spellId": 81751,
+      "icon": "spell_holy_circleofrenewal",
+      "share": 0.7564
+     },
+     {
+      "name": "Void Shield",
+      "spellId": 1253593,
+      "icon": "inv12_apextalent_priest_voidshield",
+      "share": 0.1161
+     },
+     {
+      "name": "Leech",
+      "spellId": 143924,
+      "icon": "spell_shadow_lifedrain02",
+      "share": 0.0399
+     },
+     {
+      "name": "Power Word: Radiance",
+      "spellId": 194509,
+      "icon": "spell_priest_power-word",
+      "share": 0.0301
+     },
+     {
+      "name": "Flash Heal",
+      "spellId": 2061,
+      "icon": "spell_holy_flashheal",
+      "share": 0.0168
+     },
+     {
+      "name": "Power Word: Shield",
+      "spellId": 17,
+      "icon": "spell_holy_powerwordshield",
+      "share": 0.0114
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Shadow Word: Pain",
+       "spellId": 589,
+       "icon": "spell_shadow_shadowwordpain"
+      },
+      {
+       "name": "Power Infusion",
+       "spellId": 10060,
+       "icon": "spell_holy_powerinfusion"
+      },
+      {
+       "name": "Power Word: Radiance",
+       "spellId": 194509,
+       "icon": "spell_priest_power-word"
+      },
+      {
+       "name": "Evangelism",
+       "spellId": 472433,
+       "icon": "spell_holy_divineillumination"
+      },
+      {
+       "name": "Power Word: Radiance",
+       "spellId": 194509,
+       "icon": "spell_priest_power-word"
+      },
+      {
+       "name": "Power Word: Radiance",
+       "spellId": 194509,
+       "icon": "spell_priest_power-word"
+      },
+      {
+       "name": "Mind Blast",
+       "spellId": 8092,
+       "icon": "spell_shadow_unholyfrenzy"
+      },
+      {
+       "name": "Penance",
+       "spellId": 47540,
+       "icon": "spell_holy_penance"
+      },
+      {
+       "name": "Void Blast",
+       "spellId": 450215,
+       "icon": "inv_cosmicvoid_missile"
+      },
+      {
+       "name": "Void Blast",
+       "spellId": 450215,
+       "icon": "inv_cosmicvoid_missile"
+      }
+     ],
+     "player": "Linweth",
+     "encounterId": 3470,
+     "code": "gGzK7nVtZcTJ18pa",
+     "fightId": 5
+    }
+   }
+  }
+ },
+ "holy-paladin": {
+  "readAt": "2026-12-22T19:19:52.606Z",
+  "logs": {
+   "mythic-plus": {
+    "casts": [
+     {
+      "name": "Shield of the Righteous",
+      "spellId": 415091,
+      "icon": "ability_paladin_shieldofvengeance",
+      "perMinute": 9.8797,
+      "share": 0.2134,
+      "every": 6.0676,
+      "first": 25.861
+     },
+     {
+      "name": "Flash of Light",
+      "spellId": 19750,
+      "icon": "spell_holy_flashheal",
+      "perMinute": 8.7801,
+      "share": 0.1901,
+      "every": 6.8659,
+      "first": 24.8025
+     },
+     {
+      "name": "Judgment",
+      "spellId": 275773,
+      "icon": "spell_holy_righteousfury",
+      "perMinute": 6.3954,
+      "share": 0.1381,
+      "every": 9.3558,
+      "first": 21.9965
+     },
+     {
+      "name": "Holy Shock",
+      "spellId": 20473,
+      "icon": "spell_holy_searinglight",
+      "perMinute": 5.5849,
+      "share": 0.1208,
+      "every": 10.6809,
+      "first": 27.988
+     },
+     {
+      "name": "Word of Glory",
+      "spellId": 85673,
+      "icon": "inv_helmet_96",
+      "perMinute": 5.5792,
+      "share": 0.1206,
+      "every": 10.7985,
+      "first": 45.0225
+     },
+     {
+      "name": "Holy Light",
+      "spellId": 82326,
+      "icon": "spell_holy_surgeoflight",
+      "perMinute": 3.1922,
+      "share": 0.0693,
+      "every": 18.8789,
+      "first": 39.3655
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Holy Bulwark",
+      "spellId": 432459,
+      "icon": "inv_ability_lightsmithpaladin_holybulwark",
+      "perMinute": 1.0941,
+      "share": 0.0237,
+      "every": 54.8998,
+      "first": 23.2585
+     },
+     {
+      "name": "Sacred Weapon",
+      "spellId": 432472,
+      "icon": "inv_ability_lightsmithpaladin_sacredweapon",
+      "perMinute": 1.08,
+      "share": 0.0234,
+      "every": 55.5666,
+      "first": 22.5825
+     },
+     {
+      "name": "Divine Protection",
+      "spellId": 498,
+      "icon": "spell_holy_divineprotection",
+      "perMinute": 0.6911,
+      "share": 0.015,
+      "every": 86.8667,
+      "first": 45.7165
+     },
+     {
+      "name": "Cleanse",
+      "spellId": 4987,
+      "icon": "spell_holy_purify",
+      "perMinute": 0.6662,
+      "share": 0.0144,
+      "every": 92.1137,
+      "first": 232.4765
+     },
+     {
+      "name": "Avenging Wrath",
+      "spellId": 31884,
+      "icon": "spell_holy_avenginewrath",
+      "perMinute": 0.5867,
+      "share": 0.0127,
+      "every": 102.4249,
+      "first": 26.789
+     },
+     {
+      "name": "Divine Steed",
+      "spellId": 190784,
+      "icon": "ability_paladin_divinesteed",
+      "perMinute": 0.546,
+      "share": 0.0119,
+      "every": 108.0704,
+      "first": 72.2785
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.3705,
+      "share": 0.0049,
+      "every": 162.3473,
+      "first": 27.077
+     },
+     {
+      "name": "Blessing of Freedom",
+      "spellId": 1044,
+      "icon": "spell_holy_sealofvalor",
+      "perMinute": 0.2722,
+      "share": 0.0059,
+      "every": 221.37,
+      "first": 141.035
+     },
+     {
+      "name": "Blessing of Sacrifice",
+      "spellId": 6940,
+      "icon": "spell_holy_sealofsacrifice",
+      "perMinute": 0.2358,
+      "share": 0.0051,
+      "every": 254.1656,
+      "first": 96.4855
+     },
+     {
+      "name": "Aura Mastery",
+      "spellId": 31821,
+      "icon": "spell_holy_auramastery",
+      "perMinute": 0.2193,
+      "share": 0.0048,
+      "every": 274.4988,
+      "first": 96.2805
+     },
+     {
+      "name": "Divine Shield",
+      "spellId": 642,
+      "icon": "spell_holy_divineshield",
+      "perMinute": 0.1664,
+      "share": 0.0036,
+      "every": 361.1826,
+      "first": 176.765
+     }
+    ],
+    "healing": [
+     {
+      "name": "Flash of Light",
+      "spellId": 19750,
+      "icon": "spell_holy_flashheal",
+      "share": 0.1866
+     },
+     {
+      "name": "Word of Glory",
+      "spellId": 85673,
+      "icon": "inv_helmet_96",
+      "share": 0.1245
+     },
+     {
+      "name": "Holy Bulwark",
+      "spellId": 432607,
+      "icon": "spell_holy_greaterblessingofsanctuary",
+      "share": 0.1225
+     },
+     {
+      "name": "Beacon of Light",
+      "spellId": 53652,
+      "icon": "ability_paladin_beaconoflight",
+      "share": 0.1009
+     },
+     {
+      "name": "Preternatural Antivenom",
+      "spellId": 1305921,
+      "icon": "inv_11_0_dungeon_tentaclevial_green",
+      "share": 0.0792
+     },
+     {
+      "name": "Holy Light",
+      "spellId": 82326,
+      "icon": "spell_holy_surgeoflight",
+      "share": 0.0688
+     },
+     {
+      "name": "Judgment",
+      "spellId": 275773,
+      "icon": "spell_holy_righteousfury",
+      "share": 0.0376
+     },
+     {
+      "name": "Omnium Folio",
+      "spellId": 1302265,
+      "icon": "inv_12_profession_mining_miningspecializations_overloded",
+      "share": 0.0338
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0314
+     },
+     {
+      "name": "Divine Guidance",
+      "spellId": 1310389,
+      "icon": "spell_holy_lightsgrace",
+      "share": 0.031
+     },
+     {
+      "name": "Glistening Radiance",
+      "spellId": 1241866,
+      "icon": "spell_paladin_divinecircle",
+      "share": 0.0298
+     },
+     {
+      "name": "Beacon of the Savior",
+      "spellId": 1245369,
+      "icon": "inv12_apextalent_paladin_beaconofthesavior",
+      "share": 0.0219
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Blessing of Freedom",
+       "spellId": 1044,
+       "icon": "spell_holy_sealofvalor"
+      },
+      {
+       "name": "Judgment",
+       "spellId": 275773,
+       "icon": "spell_holy_righteousfury"
+      },
+      {
+       "name": "Holy Light",
+       "spellId": 82326,
+       "icon": "spell_holy_surgeoflight"
+      },
+      {
+       "name": "Flash of Light",
+       "spellId": 19750,
+       "icon": "spell_holy_flashheal"
+      },
+      {
+       "name": "Avenging Wrath",
+       "spellId": 31884,
+       "icon": "spell_holy_avenginewrath"
+      },
+      {
+       "name": "Shield of the Righteous",
+       "spellId": 415091,
+       "icon": "ability_paladin_shieldofvengeance"
+      },
+      {
+       "name": "Holy Bulwark",
+       "spellId": 432459,
+       "icon": "inv_ability_lightsmithpaladin_holybulwark"
+      },
+      {
+       "name": "Shield of the Righteous",
+       "spellId": 415091,
+       "icon": "ability_paladin_shieldofvengeance"
+      },
+      {
+       "name": "Holy Shock",
+       "spellId": 20473,
+       "icon": "spell_holy_searinglight"
+      },
+      {
+       "name": "Shield of the Righteous",
+       "spellId": 415091,
+       "icon": "ability_paladin_shieldofvengeance"
+      }
+     ],
+     "player": "河豚制氧仪",
+     "encounterId": 12993,
+     "code": "ntyjrDGB1AqzJXK3",
+     "fightId": 9
+    }
+   },
+   "raid": {
+    "casts": [
+     {
+      "name": "Holy Shock",
+      "spellId": 20473,
+      "icon": "spell_holy_searinglight",
+      "perMinute": 13.2425,
+      "share": 0.2613,
+      "every": 4.4782,
+      "first": 2.2865
+     },
+     {
+      "name": "Eternal Flame",
+      "spellId": 156322,
+      "icon": "inv_torch_thrown",
+      "perMinute": 12.9178,
+      "share": 0.255,
+      "every": 4.7703,
+      "first": 16.5955
+     },
+     {
+      "name": "Flash of Light",
+      "spellId": 19750,
+      "icon": "spell_holy_flashheal",
+      "perMinute": 9.9023,
+      "share": 0.1956,
+      "every": 5.9679,
+      "first": 11.2195
+     },
+     {
+      "name": "Beacon of Virtue",
+      "spellId": 200025,
+      "icon": "ability_paladin_beaconofinsight",
+      "perMinute": 3.4313,
+      "share": 0.0679,
+      "every": 17.2887,
+      "first": 10.2025
+     },
+     {
+      "name": "Judgment",
+      "spellId": 275773,
+      "icon": "spell_holy_righteousfury",
+      "perMinute": 2.4216,
+      "share": 0.0484,
+      "every": 26.4134,
+      "first": 2.1695
+     },
+     {
+      "name": "Light of Dawn",
+      "spellId": 85222,
+      "icon": "spell_paladin_lightofdawn",
+      "perMinute": 2.1794,
+      "share": 0.0434,
+      "every": 25.0232,
+      "first": 12.774
+     },
+     {
+      "name": "Divine Toll",
+      "spellId": 375576,
+      "icon": "inv_ability_paladin_divinetoll",
+      "perMinute": 1.6805,
+      "share": 0.0332,
+      "every": 35.2178,
+      "first": 16.664
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Divine Protection",
+      "spellId": 498,
+      "icon": "spell_holy_divineprotection",
+      "perMinute": 0.7525,
+      "share": 0.0148,
+      "every": 81.5041,
+      "first": 67.536
+     },
+     {
+      "name": "Divine Steed",
+      "spellId": 190784,
+      "icon": "ability_paladin_divinesteed",
+      "perMinute": 0.6272,
+      "share": 0.0123,
+      "every": 92.0207,
+      "first": 88.1705
+     },
+     {
+      "name": "Cleanse",
+      "spellId": 4987,
+      "icon": "spell_holy_purify",
+      "perMinute": 0.7067,
+      "share": 0.0086,
+      "every": 100.3214,
+      "first": 46.432
+     },
+     {
+      "name": "Avenging Wrath",
+      "spellId": 31884,
+      "icon": "spell_holy_avenginewrath",
+      "perMinute": 0.524,
+      "share": 0.0103,
+      "every": 114.1057,
+      "first": 22.4755
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.5281,
+      "share": 0.0078,
+      "every": 114.4464,
+      "first": 15.3325
+     },
+     {
+      "name": "Shield of the Righteous",
+      "spellId": 415091,
+      "icon": "ability_paladin_shieldofvengeance",
+      "perMinute": 0.4075,
+      "share": 0.005,
+      "every": 159.6875,
+      "first": 88.056
+     },
+     {
+      "name": "Aura Mastery",
+      "spellId": 31821,
+      "icon": "spell_holy_auramastery",
+      "perMinute": 0.3418,
+      "share": 0.0067,
+      "every": 178.2902,
+      "first": 76.755
+     },
+     {
+      "name": "Blessing of Sacrifice",
+      "spellId": 6940,
+      "icon": "spell_holy_sealofsacrifice",
+      "perMinute": 0.339,
+      "share": 0.0041,
+      "every": 186.2569,
+      "first": 144.418
+     },
+     {
+      "name": "Divine Shield",
+      "spellId": 642,
+      "icon": "spell_holy_divineshield",
+      "perMinute": 0.209,
+      "share": 0.0031,
+      "every": 288.578,
+      "first": 217.979
+     },
+     {
+      "name": "Lay on Hands",
+      "spellId": 633,
+      "icon": "spell_holy_layonhands",
+      "perMinute": 0.1851,
+      "share": 0.0037,
+      "every": 356.5804,
+      "first": 83.444
+     }
+    ],
+    "healing": [
+     {
+      "name": "Beacon of Light",
+      "spellId": 53652,
+      "icon": "ability_paladin_beaconoflight",
+      "share": 0.2626
+     },
+     {
+      "name": "Holy Shock",
+      "spellId": 20473,
+      "icon": "spell_holy_searinglight",
+      "share": 0.1887
+     },
+     {
+      "name": "Eternal Flame",
+      "spellId": 156322,
+      "icon": "inv_torch_thrown",
+      "share": 0.1729
+     },
+     {
+      "name": "Flash of Light",
+      "spellId": 19750,
+      "icon": "spell_holy_flashheal",
+      "share": 0.0927
+     },
+     {
+      "name": "Pillar of Lights",
+      "spellId": 1232617,
+      "icon": "inv_helm_plate_raidpaladindragon_d_01",
+      "share": 0.043
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0339
+     },
+     {
+      "name": "Beacon of the Savior",
+      "spellId": 1245369,
+      "icon": "inv12_apextalent_paladin_beaconofthesavior",
+      "share": 0.0306
+     },
+     {
+      "name": "Light of Dawn",
+      "spellId": 85222,
+      "icon": "spell_paladin_lightofdawn",
+      "share": 0.0217
+     },
+     {
+      "name": "Leech",
+      "spellId": 143924,
+      "icon": "spell_shadow_lifedrain02",
+      "share": 0.0206
+     },
+     {
+      "name": "Dawnlight",
+      "spellId": 431377,
+      "icon": "inv_ability_heraldofthesunpaladin_dawnlight",
+      "share": 0.0195
+     },
+     {
+      "name": "Glistening Radiance",
+      "spellId": 1241866,
+      "icon": "spell_paladin_divinecircle",
+      "share": 0.0143
+     },
+     {
+      "name": "Preternatural Antivenom",
+      "spellId": 1305921,
+      "icon": "inv_11_0_dungeon_tentaclevial_green",
+      "share": 0.0114
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Soulcoiler Ritual Vessel",
+       "spellId": 1291894,
+       "icon": "inv_121_trinket_raid_ulatek_ritualvessel"
+      },
+      {
+       "name": "Holy Shock",
+       "spellId": 20473,
+       "icon": "spell_holy_searinglight"
+      },
+      {
+       "name": "Holy Shock",
+       "spellId": 20473,
+       "icon": "spell_holy_searinglight"
+      },
+      {
+       "name": "Eternal Flame",
+       "spellId": 156322,
+       "icon": "inv_torch_thrown"
+      },
+      {
+       "name": "Beacon of Virtue",
+       "spellId": 200025,
+       "icon": "ability_paladin_beaconofinsight"
+      },
+      {
+       "name": "Divine Toll",
+       "spellId": 375576,
+       "icon": "inv_ability_paladin_divinetoll"
+      },
+      {
+       "name": "Eternal Flame",
+       "spellId": 156322,
+       "icon": "inv_torch_thrown"
+      },
+      {
+       "name": "Eternal Flame",
+       "spellId": 156322,
+       "icon": "inv_torch_thrown"
+      },
+      {
+       "name": "Flash of Light",
+       "spellId": 19750,
+       "icon": "spell_holy_flashheal"
+      }
+     ],
+     "player": "幽幽百合香",
+     "encounterId": 3470,
+     "code": "DfTK1F9a6AGWnx4R",
+     "fightId": 46
+    }
+   }
+  }
+ },
+ "holy-priest": {
+  "readAt": "2026-12-22T19:19:14.655Z",
+  "logs": {
+   "mythic-plus": {
+    "casts": [
+     {
+      "name": "Prayer of Mending",
+      "spellId": 33076,
+      "icon": "spell_holy_prayerofmendingtga",
+      "perMinute": 8.4522,
+      "share": 0.1841,
+      "every": 7.0934,
+      "first": 17.079
+     },
+     {
+      "name": "Benediction",
+      "spellId": 1262763,
+      "icon": "inv12_apextalent_priest_benediction",
+      "perMinute": 7.7743,
+      "share": 0.1696,
+      "every": 7.731,
+      "first": 29.6815
+     },
+     {
+      "name": "Holy Fire",
+      "spellId": 14914,
+      "icon": "spell_holy_searinglight",
+      "perMinute": 6.7256,
+      "share": 0.1441,
+      "every": 8.93,
+      "first": 32.6215
+     },
+     {
+      "name": "Flash Heal",
+      "spellId": 2061,
+      "icon": "spell_holy_flashheal",
+      "perMinute": 5.3046,
+      "share": 0.1171,
+      "every": 11.3261,
+      "first": 43.0095
+     },
+     {
+      "name": "Holy Word: Serenity",
+      "spellId": 2050,
+      "icon": "spell_holy_persuitofjustice",
+      "perMinute": 4.6021,
+      "share": 0.1004,
+      "every": 13.0562,
+      "first": 24.13
+     },
+     {
+      "name": "Smite",
+      "spellId": 585,
+      "icon": "spell_holy_holysmite",
+      "perMinute": 2.936,
+      "share": 0.0622,
+      "every": 20.1187,
+      "first": 72.1065
+     },
+     {
+      "name": "Holy Word: Chastise",
+      "spellId": 88625,
+      "icon": "spell_holy_chastise",
+      "perMinute": 2.3848,
+      "share": 0.0509,
+      "every": 25.2037,
+      "first": 31.737
+     },
+     {
+      "name": "Holy Nova",
+      "spellId": 132157,
+      "icon": "spell_holy_holynova",
+      "perMinute": 1.8689,
+      "share": 0.0352,
+      "every": 32.3279,
+      "first": 46.2
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Fade",
+      "spellId": 586,
+      "icon": "spell_magic_lesserinvisibilty",
+      "perMinute": 1.4278,
+      "share": 0.0312,
+      "every": 41.7006,
+      "first": 31.3635
+     },
+     {
+      "name": "Angelic Feather",
+      "spellId": 121536,
+      "icon": "ability_priest_angelicfeather",
+      "perMinute": 1.0359,
+      "share": 0.0233,
+      "every": 57.5782,
+      "first": 15.035
+     },
+     {
+      "name": "Purify",
+      "spellId": 527,
+      "icon": "spell_holy_dispelmagic",
+      "perMinute": 0.5951,
+      "share": 0.0123,
+      "every": 105.0473,
+      "first": 206.3955
+     },
+     {
+      "name": "Power Infusion",
+      "spellId": 10060,
+      "icon": "spell_holy_powerinfusion",
+      "perMinute": 0.4361,
+      "share": 0.0095,
+      "every": 137.6119,
+      "first": 27.373
+     },
+     {
+      "name": "Desperate Prayer",
+      "spellId": 19236,
+      "icon": "spell_holy_testoffaith",
+      "perMinute": 0.4349,
+      "share": 0.0097,
+      "every": 137.6119,
+      "first": 54.019
+     },
+     {
+      "name": "Apotheosis",
+      "spellId": 200183,
+      "icon": "ability_priest_ascension",
+      "perMinute": 0.3632,
+      "share": 0.0079,
+      "every": 165.7975,
+      "first": 32.8735
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.35,
+      "share": 0.0055,
+      "every": 171.1483,
+      "first": 52.2995
+     },
+     {
+      "name": "Unstable Felheart Crystal",
+      "spellId": 1254339,
+      "icon": "tooltip_crystallizedfel",
+      "perMinute": 0.3341,
+      "share": 0.0038,
+      "every": 178.1391,
+      "first": 53.937
+     },
+     {
+      "name": "Divine Hymn",
+      "spellId": 64844,
+      "icon": "spell_holy_divinehymn",
+      "perMinute": 0.2625,
+      "share": 0.0057,
+      "every": 229.3532,
+      "first": 108.8555
+     },
+     {
+      "name": "Guardian Spirit",
+      "spellId": 47788,
+      "icon": "spell_holy_guardianspirit",
+      "perMinute": 0.1893,
+      "share": 0.0041,
+      "every": 312.7544,
+      "first": 199.506
+     }
+    ],
+    "healing": [
+     {
+      "name": "Holy Word: Serenity",
+      "spellId": 2050,
+      "icon": "spell_holy_persuitofjustice",
+      "share": 0.2019
+     },
+     {
+      "name": "Prayer of Mending",
+      "spellId": 33110,
+      "icon": "spell_holy_prayerofmendingtga",
+      "share": 0.1843
+     },
+     {
+      "name": "Echo of Light",
+      "spellId": 77489,
+      "icon": "spell_holy_aspiration",
+      "share": 0.1119
+     },
+     {
+      "name": "Benediction",
+      "spellId": 1262763,
+      "icon": "inv12_apextalent_priest_benediction",
+      "share": 0.0929
+     },
+     {
+      "name": "Preternatural Antivenom",
+      "spellId": 1305921,
+      "icon": "inv_11_0_dungeon_tentaclevial_green",
+      "share": 0.0607
+     },
+     {
+      "name": "Piety",
+      "spellId": 443126,
+      "icon": "inv_ability_oraclepriest_premonitionpiety",
+      "share": 0.0594
+     },
+     {
+      "name": "Cosmic Ripple",
+      "spellId": 243241,
+      "icon": "inv_ability_holyfire_nova",
+      "share": 0.05
+     },
+     {
+      "name": "Renew",
+      "spellId": 139,
+      "icon": "spell_holy_renew",
+      "share": 0.0394
+     },
+     {
+      "name": "Flash Heal",
+      "spellId": 2061,
+      "icon": "spell_holy_flashheal",
+      "share": 0.0392
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0341
+     },
+     {
+      "name": "Omnium Folio",
+      "spellId": 1302265,
+      "icon": "inv_12_profession_mining_miningspecializations_overloded",
+      "share": 0.0328
+     },
+     {
+      "name": "Divine Hymn",
+      "spellId": 64844,
+      "icon": "spell_holy_divinehymn",
+      "share": 0.0185
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Prayer of Mending",
+       "spellId": 33076,
+       "icon": "spell_holy_prayerofmendingtga"
+      },
+      {
+       "name": "Prayer of Mending",
+       "spellId": 33076,
+       "icon": "spell_holy_prayerofmendingtga"
+      },
+      {
+       "name": "Soulcoiler Ritual Vessel",
+       "spellId": 1291894,
+       "icon": "inv_121_trinket_raid_ulatek_ritualvessel"
+      },
+      {
+       "name": "Angelic Feather",
+       "spellId": 121536,
+       "icon": "ability_priest_angelicfeather"
+      },
+      {
+       "name": "Power Infusion",
+       "spellId": 10060,
+       "icon": "spell_holy_powerinfusion"
+      },
+      {
+       "name": "Prayer of Mending",
+       "spellId": 33076,
+       "icon": "spell_holy_prayerofmendingtga"
+      },
+      {
+       "name": "Angelic Feather",
+       "spellId": 121536,
+       "icon": "ability_priest_angelicfeather"
+      },
+      {
+       "name": "Holy Word: Serenity",
+       "spellId": 2050,
+       "icon": "spell_holy_persuitofjustice"
+      },
+      {
+       "name": "Prayer of Mending",
+       "spellId": 33076,
+       "icon": "spell_holy_prayerofmendingtga"
+      },
+      {
+       "name": "Holy Word: Chastise",
+       "spellId": 88625,
+       "icon": "spell_holy_chastise"
+      }
+     ],
+     "player": "爱莫能住",
+     "encounterId": 12993,
+     "code": "ck4wz3NZQ69PpMAD",
+     "fightId": 16
+    }
+   },
+   "raid": {
+    "casts": [
+     {
+      "name": "Benediction",
+      "spellId": 1262763,
+      "icon": "inv12_apextalent_priest_benediction",
+      "perMinute": 14.2294,
+      "share": 0.2948,
+      "every": 4.2068,
+      "first": 6.3675
+     },
+     {
+      "name": "Flash Heal",
+      "spellId": 2061,
+      "icon": "spell_holy_flashheal",
+      "perMinute": 11.0035,
+      "share": 0.2268,
+      "every": 5.2877,
+      "first": 10.0975
+     },
+     {
+      "name": "Holy Word: Serenity",
+      "spellId": 2050,
+      "icon": "spell_holy_persuitofjustice",
+      "perMinute": 8.9708,
+      "share": 0.1857,
+      "every": 6.6556,
+      "first": 2.2555
+     },
+     {
+      "name": "Prayer of Mending",
+      "spellId": 33076,
+      "icon": "spell_holy_prayerofmendingtga",
+      "perMinute": 7.5777,
+      "share": 0.1568,
+      "every": 7.9867,
+      "first": 1.445
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Angelic Feather",
+      "spellId": 121536,
+      "icon": "ability_priest_angelicfeather",
+      "perMinute": 1.0991,
+      "share": 0.0226,
+      "every": 58.1642,
+      "first": 90.27
+     },
+     {
+      "name": "Fade",
+      "spellId": 586,
+      "icon": "spell_magic_lesserinvisibilty",
+      "perMinute": 0.8806,
+      "share": 0.0158,
+      "every": 72.0243,
+      "first": 98.614
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.618,
+      "share": 0.0112,
+      "every": 98.6369,
+      "first": 13.761
+     },
+     {
+      "name": "Apotheosis",
+      "spellId": 200183,
+      "icon": "ability_priest_ascension",
+      "perMinute": 0.5426,
+      "share": 0.0113,
+      "every": 111.4813,
+      "first": 26.164
+     },
+     {
+      "name": "Power Infusion",
+      "spellId": 10060,
+      "icon": "spell_holy_powerinfusion",
+      "perMinute": 0.5562,
+      "share": 0.0115,
+      "every": 111.4813,
+      "first": 3.54
+     },
+     {
+      "name": "Divine Hymn",
+      "spellId": 64844,
+      "icon": "spell_holy_divinehymn",
+      "perMinute": 0.3881,
+      "share": 0.008,
+      "every": 157.3854,
+      "first": 84.3195
+     },
+     {
+      "name": "Desperate Prayer",
+      "spellId": 19236,
+      "icon": "spell_holy_testoffaith",
+      "perMinute": 0.3672,
+      "share": 0.0075,
+      "every": 167.222,
+      "first": 83.433
+     },
+     {
+      "name": "Guardian Spirit",
+      "spellId": 47788,
+      "icon": "spell_holy_guardianspirit",
+      "perMinute": 0.2674,
+      "share": 0.0048,
+      "every": 231.1223,
+      "first": 145.595
+     }
+    ],
+    "healing": [
+     {
+      "name": "Echo of Light",
+      "spellId": 77489,
+      "icon": "spell_holy_aspiration",
+      "share": 0.1796
+     },
+     {
+      "name": "Holy Word: Serenity",
+      "spellId": 2050,
+      "icon": "spell_holy_persuitofjustice",
+      "share": 0.1642
+     },
+     {
+      "name": "Renew",
+      "spellId": 139,
+      "icon": "spell_holy_renew",
+      "share": 0.1448
+     },
+     {
+      "name": "Prayer of Mending",
+      "spellId": 33110,
+      "icon": "spell_holy_prayerofmendingtga",
+      "share": 0.1007
+     },
+     {
+      "name": "Cosmic Ripple",
+      "spellId": 243241,
+      "icon": "inv_ability_holyfire_nova",
+      "share": 0.0804
+     },
+     {
+      "name": "Benediction",
+      "spellId": 1262763,
+      "icon": "inv12_apextalent_priest_benediction",
+      "share": 0.0724
+     },
+     {
+      "name": "Piety",
+      "spellId": 443126,
+      "icon": "inv_ability_oraclepriest_premonitionpiety",
+      "share": 0.0529
+     },
+     {
+      "name": "Leech",
+      "spellId": 143924,
+      "icon": "spell_shadow_lifedrain02",
+      "share": 0.0422
+     },
+     {
+      "name": "Flash Heal",
+      "spellId": 2061,
+      "icon": "spell_holy_flashheal",
+      "share": 0.0404
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0397
+     },
+     {
+      "name": "Dispersing Light",
+      "spellId": 1215266,
+      "icon": "ability_priest_spiritoftheredeemer",
+      "share": 0.0292
+     },
+     {
+      "name": "Binding Heal",
+      "spellId": 368276,
+      "icon": "spell_holy_blindingheal",
+      "share": 0.019
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Holy Word: Serenity",
+       "spellId": 2050,
+       "icon": "spell_holy_persuitofjustice"
+      },
+      {
+       "name": "Apotheosis",
+       "spellId": 200183,
+       "icon": "ability_priest_ascension"
+      },
+      {
+       "name": "Power Infusion",
+       "spellId": 10060,
+       "icon": "spell_holy_powerinfusion"
+      },
+      {
+       "name": "Prayer of Mending",
+       "spellId": 33076,
+       "icon": "spell_holy_prayerofmendingtga"
+      },
+      {
+       "name": "Benediction",
+       "spellId": 1262763,
+       "icon": "inv12_apextalent_priest_benediction"
+      },
+      {
+       "name": "Holy Word: Serenity",
+       "spellId": 2050,
+       "icon": "spell_holy_persuitofjustice"
+      },
+      {
+       "name": "Benediction",
+       "spellId": 1262763,
+       "icon": "inv12_apextalent_priest_benediction"
+      },
+      {
+       "name": "Holy Word: Serenity",
+       "spellId": 2050,
+       "icon": "spell_holy_persuitofjustice"
+      },
+      {
+       "name": "Benediction",
+       "spellId": 1262763,
+       "icon": "inv12_apextalent_priest_benediction"
+      },
+      {
+       "name": "Flash Heal",
+       "spellId": 2061,
+       "icon": "spell_holy_flashheal"
+      }
+     ],
+     "player": "蒙太奇丷熵能",
+     "encounterId": 3470,
+     "code": "btcyfRTkAXYFhWPp",
+     "fightId": 4
+    }
+   }
+  }
+ },
+ "mistweaver-monk": {
+  "readAt": "2026-12-22T19:20:16.073Z",
+  "logs": {
+   "mythic-plus": {
+    "casts": [
+     {
+      "name": "Rising Sun Kick",
+      "spellId": 107428,
+      "icon": "ability_monk_risingsunkick",
+      "perMinute": 14.8139,
+      "share": 0.288,
+      "every": 4.0737,
+      "first": 24.1215
+     },
+     {
+      "name": "Spinning Crane Kick",
+      "spellId": 101546,
+      "icon": "ability_monk_cranekick_new",
+      "perMinute": 7.6467,
+      "share": 0.1499,
+      "every": 7.7368,
+      "first": 28.28
+     },
+     {
+      "name": "Tiger Palm",
+      "spellId": 100780,
+      "icon": "ability_monk_tigerpalm",
+      "perMinute": 6.7552,
+      "share": 0.1312,
+      "every": 8.9402,
+      "first": 65.0935
+     },
+     {
+      "name": "Blackout Kick",
+      "spellId": 100784,
+      "icon": "ability_monk_roundhousekick",
+      "perMinute": 6.1475,
+      "share": 0.119,
+      "every": 9.9141,
+      "first": 37.5325
+     },
+     {
+      "name": "Enveloping Mist",
+      "spellId": 124682,
+      "icon": "spell_monk_envelopingmist",
+      "perMinute": 3.2679,
+      "share": 0.0634,
+      "every": 18.4616,
+      "first": 43.83
+     },
+     {
+      "name": "Sheilun's Gift",
+      "spellId": 399491,
+      "icon": "inv12_ability_monk_sheilunsgift",
+      "perMinute": 2.3816,
+      "share": 0.0464,
+      "every": 25.083,
+      "first": 80.8725
+     },
+     {
+      "name": "Thunder Focus Tea",
+      "spellId": 116680,
+      "icon": "ability_monk_thunderfocustea",
+      "perMinute": 2.0218,
+      "share": 0.0394,
+      "every": 29.7008,
+      "first": 24.771
+     },
+     {
+      "name": "Soothing Mist",
+      "spellId": 115175,
+      "icon": "ability_monk_soothingmists",
+      "perMinute": 1.5169,
+      "share": 0.0295,
+      "every": 39.3268,
+      "first": 86.4075
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Mana Tea",
+      "spellId": 115294,
+      "icon": "monk_ability_cherrymanatea",
+      "perMinute": 0.9967,
+      "share": 0.0194,
+      "every": 60.1567,
+      "first": 86.929
+     },
+     {
+      "name": "Roll",
+      "spellId": 109132,
+      "icon": "ability_monk_roll",
+      "perMinute": 0.9579,
+      "share": 0.0188,
+      "every": 61.9955,
+      "first": 23.45
+     },
+     {
+      "name": "Renewing Mist",
+      "spellId": 115151,
+      "icon": "ability_monk_renewingmists",
+      "perMinute": 0.6507,
+      "share": 0.0131,
+      "every": 89.2891,
+      "first": 48.105
+     },
+     {
+      "name": "Detox",
+      "spellId": 115450,
+      "icon": "ability_rogue_imrovedrecuperate",
+      "perMinute": 0.6581,
+      "share": 0.0127,
+      "every": 93.4011,
+      "first": 236.7615
+     },
+     {
+      "name": "Invoke Chi-Ji, the Red Crane",
+      "spellId": 325197,
+      "icon": "inv_pet_cranegod",
+      "perMinute": 0.6052,
+      "share": 0.0118,
+      "every": 99.2795,
+      "first": 42.301
+     },
+     {
+      "name": "Life Cocoon",
+      "spellId": 116849,
+      "icon": "ability_monk_chicocoon",
+      "perMinute": 0.5598,
+      "share": 0.0109,
+      "every": 107.5528,
+      "first": 78.36
+     },
+     {
+      "name": "Celestial Conduit",
+      "spellId": 443028,
+      "icon": "inv_ability_conduitofthecelestialsmonk_celestialconduit",
+      "perMinute": 0.3719,
+      "share": 0.0073,
+      "every": 161.3292,
+      "first": 65.0805
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.3048,
+      "share": 0.0059,
+      "every": 197.1802,
+      "first": 31.4965
+     },
+     {
+      "name": "Fortifying Brew",
+      "spellId": 115203,
+      "icon": "ability_monk_fortifyingale_new",
+      "perMinute": 0.3042,
+      "share": 0.0059,
+      "every": 197.1802,
+      "first": 204.1935
+     },
+     {
+      "name": "Unstable Felheart Crystal",
+      "spellId": 1254339,
+      "icon": "tooltip_crystallizedfel",
+      "perMinute": 0.2691,
+      "share": 0.0045,
+      "every": 226.4382,
+      "first": 121.307
+     },
+     {
+      "name": "Touch of Death",
+      "spellId": 322109,
+      "icon": "ability_monk_touchofdeath",
+      "perMinute": 0.2164,
+      "share": 0.0042,
+      "every": 278.372,
+      "first": 174.77
+     },
+     {
+      "name": "Tiger's Lust",
+      "spellId": 116841,
+      "icon": "ability_monk_tigerslust",
+      "perMinute": 0.2083,
+      "share": 0.0036,
+      "every": 285.2575,
+      "first": 258.555
+     },
+     {
+      "name": "Leg Sweep",
+      "spellId": 119381,
+      "icon": "ability_monk_legsweep",
+      "perMinute": 0.1847,
+      "share": 0.0036,
+      "every": 322.6584,
+      "first": 192.271
+     }
+    ],
+    "healing": [
+     {
+      "name": "Ancient Teachings",
+      "spellId": 388024,
+      "icon": "inv_jewelcrafting_jadeserpent",
+      "share": 0.2824
+     },
+     {
+      "name": "Gust of Mists",
+      "spellId": 191894,
+      "icon": "ability_monk_souldance",
+      "share": 0.1453
+     },
+     {
+      "name": "Way of the Crane",
+      "spellId": 388779,
+      "icon": "monk_stance_redcrane",
+      "share": 0.1277
+     },
+     {
+      "name": "Invoke Chi-Ji, the Red Crane",
+      "spellId": 325197,
+      "icon": "inv_pet_cranegod",
+      "share": 0.0975
+     },
+     {
+      "name": "Spiritfont",
+      "spellId": 1260511,
+      "icon": "inv12_apextalent_monk_spiritfont",
+      "share": 0.0772
+     },
+     {
+      "name": "Sheilun's Gift",
+      "spellId": 399491,
+      "icon": "inv12_ability_monk_sheilunsgift",
+      "share": 0.0396
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0394
+     },
+     {
+      "name": "Life Cocoon",
+      "spellId": 116849,
+      "icon": "ability_monk_chicocoon",
+      "share": 0.0318
+     },
+     {
+      "name": "Celestial Conduit",
+      "spellId": 443028,
+      "icon": "inv_ability_conduitofthecelestialsmonk_celestialconduit",
+      "share": 0.0259
+     },
+     {
+      "name": "Enveloping Mist",
+      "spellId": 124682,
+      "icon": "spell_monk_envelopingmist",
+      "share": 0.0206
+     },
+     {
+      "name": "Healing Elixir",
+      "spellId": 428439,
+      "icon": "ability_monk_jasmineforcetea",
+      "share": 0.0151
+     },
+     {
+      "name": "Unstable Felheart Crystal",
+      "spellId": 1255200,
+      "icon": "tooltip_crystallizedfel",
+      "share": 0.0142
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Soulcoiler Ritual Vessel",
+       "spellId": 1291894,
+       "icon": "inv_121_trinket_raid_ulatek_ritualvessel"
+      },
+      {
+       "name": "Life Cocoon",
+       "spellId": 116849,
+       "icon": "ability_monk_chicocoon"
+      },
+      {
+       "name": "Tiger's Lust",
+       "spellId": 116841,
+       "icon": "ability_monk_tigerslust"
+      },
+      {
+       "name": "Roll",
+       "spellId": 109132,
+       "icon": "ability_monk_roll"
+      },
+      {
+       "name": "Roll",
+       "spellId": 109132,
+       "icon": "ability_monk_roll"
+      },
+      {
+       "name": "Spinning Crane Kick",
+       "spellId": 101546,
+       "icon": "ability_monk_cranekick_new"
+      },
+      {
+       "name": "Rising Sun Kick",
+       "spellId": 107428,
+       "icon": "ability_monk_risingsunkick"
+      },
+      {
+       "name": "Spinning Crane Kick",
+       "spellId": 101546,
+       "icon": "ability_monk_cranekick_new"
+      },
+      {
+       "name": "Spinning Crane Kick",
+       "spellId": 101546,
+       "icon": "ability_monk_cranekick_new"
+      },
+      {
+       "name": "Spinning Crane Kick",
+       "spellId": 101546,
+       "icon": "ability_monk_cranekick_new"
+      }
+     ],
+     "player": "超大萌萌奶拳",
+     "encounterId": 12993,
+     "code": "2jdBfTmcZa1Pvp79",
+     "fightId": 9
+    }
+   },
+   "raid": {
+    "casts": [
+     {
+      "name": "Vivify",
+      "spellId": 116670,
+      "icon": "ability_monk_vivify",
+      "perMinute": 18.0987,
+      "share": 0.2717,
+      "every": 3.3483,
+      "first": 6.777
+     },
+     {
+      "name": "Rushing Wind Kick",
+      "spellId": 467307,
+      "icon": "inv12_ability_monk_rushingwindkick",
+      "perMinute": 16.4267,
+      "share": 0.2464,
+      "every": 3.5353,
+      "first": 1.7215
+     },
+     {
+      "name": "Renewing Mist",
+      "spellId": 115151,
+      "icon": "ability_monk_renewingmists",
+      "perMinute": 12.4101,
+      "share": 0.1861,
+      "every": 4.7809,
+      "first": 1.3875
+     },
+     {
+      "name": "Enveloping Mist",
+      "spellId": 124682,
+      "icon": "spell_monk_envelopingmist",
+      "perMinute": 7.9121,
+      "share": 0.1184,
+      "every": 7.8931,
+      "first": 6.584
+     },
+     {
+      "name": "Thunder Focus Tea",
+      "spellId": 116680,
+      "icon": "ability_monk_thunderfocustea",
+      "perMinute": 2.8973,
+      "share": 0.0434,
+      "every": 20.7987,
+      "first": 1.527
+     },
+     {
+      "name": "Mana Tea",
+      "spellId": 115294,
+      "icon": "monk_ability_cherrymanatea",
+      "perMinute": 2.8221,
+      "share": 0.0424,
+      "every": 20.2087,
+      "first": 20.2755
+     },
+     {
+      "name": "Soothing Mist",
+      "spellId": 115175,
+      "icon": "ability_monk_soothingmists",
+      "perMinute": 1.583,
+      "share": 0.0147,
+      "every": 37.4957,
+      "first": 80.617
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Life Cocoon",
+      "spellId": 116849,
+      "icon": "ability_monk_chicocoon",
+      "perMinute": 0.8925,
+      "share": 0.0134,
+      "every": 69.4982,
+      "first": 8.1155
+     },
+     {
+      "name": "Roll",
+      "spellId": 109132,
+      "icon": "ability_monk_roll",
+      "perMinute": 0.7306,
+      "share": 0.0096,
+      "every": 77.3466,
+      "first": 91.623
+     },
+     {
+      "name": "Detox",
+      "spellId": 115450,
+      "icon": "ability_rogue_imrovedrecuperate",
+      "perMinute": 0.7365,
+      "share": 0.0068,
+      "every": 96.4081,
+      "first": 51.297
+     },
+     {
+      "name": "Celestial Conduit",
+      "spellId": 443028,
+      "icon": "inv_ability_conduitofthecelestialsmonk_celestialconduit",
+      "perMinute": 0.6286,
+      "share": 0.0094,
+      "every": 98.2561,
+      "first": 17.9955
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.612,
+      "share": 0.0046,
+      "every": 98.374,
+      "first": 89.8885
+     },
+     {
+      "name": "Invoke Yu'lon, the Jade Serpent",
+      "spellId": 322118,
+      "icon": "ability_monk_dragonkick",
+      "perMinute": 0.5582,
+      "share": 0.0084,
+      "every": 109.5933,
+      "first": 27.0335
+     },
+     {
+      "name": "Fortifying Brew",
+      "spellId": 115203,
+      "icon": "ability_monk_fortifyingale_new",
+      "perMinute": 0.3562,
+      "share": 0.0053,
+      "every": 189.9618,
+      "first": 111.8185
+     },
+     {
+      "name": "Revival",
+      "spellId": 115310,
+      "icon": "spell_monk_revival",
+      "perMinute": 0.2895,
+      "share": 0.0032,
+      "every": 251.6126,
+      "first": 39.025
+     }
+    ],
+    "healing": [
+     {
+      "name": "Vivify",
+      "spellId": 116670,
+      "icon": "ability_monk_vivify",
+      "share": 0.2332
+     },
+     {
+      "name": "Renewing Mist",
+      "spellId": 119611,
+      "icon": "ability_monk_renewingmists",
+      "share": 0.1632
+     },
+     {
+      "name": "Enveloping Mist",
+      "spellId": 124682,
+      "icon": "spell_monk_envelopingmist",
+      "share": 0.1476
+     },
+     {
+      "name": "Rushing Wind Kick",
+      "spellId": 1269159,
+      "icon": "inv12_ability_monk_rushingwindkick",
+      "share": 0.1334
+     },
+     {
+      "name": "Gust of Mists",
+      "spellId": 191894,
+      "icon": "ability_monk_souldance",
+      "share": 0.0493
+     },
+     {
+      "name": "Invoke Yu'lon, the Jade Serpent",
+      "spellId": 322118,
+      "icon": "ability_monk_dragonkick",
+      "share": 0.0426
+     },
+     {
+      "name": "Spiritfont",
+      "spellId": 1260511,
+      "icon": "inv12_apextalent_monk_spiritfont",
+      "share": 0.0425
+     },
+     {
+      "name": "Leech",
+      "spellId": 143924,
+      "icon": "spell_shadow_lifedrain02",
+      "share": 0.0261
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0256
+     },
+     {
+      "name": "Life Cocoon",
+      "spellId": 116849,
+      "icon": "ability_monk_chicocoon",
+      "share": 0.0245
+     },
+     {
+      "name": "Preternatural Antivenom",
+      "spellId": 1305921,
+      "icon": "inv_11_0_dungeon_tentaclevial_green",
+      "share": 0.0224
+     },
+     {
+      "name": "Celestial Conduit",
+      "spellId": 443028,
+      "icon": "inv_ability_conduitofthecelestialsmonk_celestialconduit",
+      "share": 0.0201
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Soulcoiler Ritual Vessel",
+       "spellId": 1291894,
+       "icon": "inv_121_trinket_raid_ulatek_ritualvessel"
+      },
+      {
+       "name": "Invoke Yu'lon, the Jade Serpent",
+       "spellId": 322118,
+       "icon": "ability_monk_dragonkick"
+      },
+      {
+       "name": "Thunder Focus Tea",
+       "spellId": 116680,
+       "icon": "ability_monk_thunderfocustea"
+      },
+      {
+       "name": "Celestial Conduit",
+       "spellId": 443028,
+       "icon": "inv_ability_conduitofthecelestialsmonk_celestialconduit"
+      },
+      {
+       "name": "Renewing Mist",
+       "spellId": 115151,
+       "icon": "ability_monk_renewingmists"
+      },
+      {
+       "name": "Renewing Mist",
+       "spellId": 115151,
+       "icon": "ability_monk_renewingmists"
+      },
+      {
+       "name": "Rushing Wind Kick",
+       "spellId": 467307,
+       "icon": "inv12_ability_monk_rushingwindkick"
+      },
+      {
+       "name": "Vivify",
+       "spellId": 116670,
+       "icon": "ability_monk_vivify"
+      },
+      {
+       "name": "Enveloping Mist",
+       "spellId": 124682,
+       "icon": "spell_monk_envelopingmist"
+      },
+      {
+       "name": "Rushing Wind Kick",
+       "spellId": 467307,
+       "icon": "inv12_ability_monk_rushingwindkick"
+      }
+     ],
+     "player": "二熊和吴改花",
+     "encounterId": 3470,
+     "code": "3cfXMp1YtBCzAQwV",
+     "fightId": 3
+    }
+   }
+  }
+ },
+ "preservation-evoker": {
+  "readAt": "2026-12-22T19:20:04.237Z",
+  "logs": {
+   "mythic-plus": {
+    "casts": [
+     {
+      "name": "Disintegrate",
+      "spellId": 356995,
+      "icon": "ability_evoker_disintegrate",
+      "perMinute": 10.5243,
+      "share": 0.2214,
+      "every": 5.7026,
+      "first": 25.3805
+     },
+     {
+      "name": "Emerald Blossom",
+      "spellId": 355913,
+      "icon": "ability_evoker_emeraldblossom",
+      "perMinute": 6.3828,
+      "share": 0.1034,
+      "every": 9.4095,
+      "first": 33.4445
+     },
+     {
+      "name": "Living Flame",
+      "spellId": 361469,
+      "icon": "ability_evoker_livingflame",
+      "perMinute": 4.9354,
+      "share": 0.1045,
+      "every": 12.1829,
+      "first": 33.7815
+     },
+     {
+      "name": "Merithra's Blessing",
+      "spellId": 1256581,
+      "icon": "ability_evoker_spiritbloom",
+      "perMinute": 4.2142,
+      "share": 0.0894,
+      "every": 14.2362,
+      "first": 22.493
+     },
+     {
+      "name": "Temporal Anomaly",
+      "spellId": 373861,
+      "icon": "ability_evoker_temporalanomaly",
+      "perMinute": 4.1544,
+      "share": 0.0881,
+      "every": 14.4128,
+      "first": 11.065
+     },
+     {
+      "name": "Fire Breath",
+      "spellId": 357208,
+      "icon": "ability_evoker_firebreath",
+      "perMinute": 3.3695,
+      "share": 0.0715,
+      "every": 17.7998,
+      "first": 20.3765
+     },
+     {
+      "name": "Dream Breath",
+      "spellId": 355936,
+      "icon": "ability_evoker_dreambreath",
+      "perMinute": 3.2459,
+      "share": 0.0691,
+      "every": 18.4599,
+      "first": 15.7835
+     },
+     {
+      "name": "Echo",
+      "spellId": 364343,
+      "icon": "ability_evoker_echo",
+      "perMinute": 2.8714,
+      "share": 0.0529,
+      "every": 21.68,
+      "first": 91.51
+     },
+     {
+      "name": "Verdant Embrace",
+      "spellId": 360995,
+      "icon": "ability_evoker_rescue",
+      "perMinute": 2.323,
+      "share": 0.0492,
+      "every": 25.6671,
+      "first": 35.025
+     },
+     {
+      "name": "Hover",
+      "spellId": 358267,
+      "icon": "ability_evoker_hover",
+      "perMinute": 1.5702,
+      "share": 0.0331,
+      "every": 38.7145,
+      "first": 14.3525
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Reversion",
+      "spellId": 366155,
+      "icon": "ability_evoker_reversion",
+      "perMinute": 0.8804,
+      "share": 0.0184,
+      "every": 67.3296,
+      "first": 12.6455
+     },
+     {
+      "name": "Naturalize",
+      "spellId": 360823,
+      "icon": "ability_evoker_fontofmagic_green",
+      "perMinute": 0.7271,
+      "share": 0.0157,
+      "every": 81.9836,
+      "first": 271.0915
+     },
+     {
+      "name": "Stasis (Store)",
+      "spellId": 370537,
+      "icon": "ability_evoker_stasis",
+      "perMinute": 0.561,
+      "share": 0.0105,
+      "every": 107.056,
+      "first": 23.231
+     },
+     {
+      "name": "Obsidian Scales",
+      "spellId": 363916,
+      "icon": "inv_artifact_dragonscales",
+      "perMinute": 0.5472,
+      "share": 0.0116,
+      "every": 108.8845,
+      "first": 45.9415
+     },
+     {
+      "name": "Stasis (Release)",
+      "spellId": 370564,
+      "icon": "ability_evoker_stasis",
+      "perMinute": 0.5519,
+      "share": 0.0059,
+      "every": 108.9425,
+      "first": 43.337
+     },
+     {
+      "name": "Tip the Scales",
+      "spellId": 370553,
+      "icon": "ability_evoker_tipthescales",
+      "perMinute": 0.4691,
+      "share": 0.01,
+      "every": 127.8644,
+      "first": 32.25
+     },
+     {
+      "name": "Time Dilation",
+      "spellId": 357170,
+      "icon": "ability_evoker_timedilation",
+      "perMinute": 0.3695,
+      "share": 0.0077,
+      "every": 163.9673,
+      "first": 121.3315
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.339,
+      "share": 0.0063,
+      "every": 174.9084,
+      "first": 25.79
+     },
+     {
+      "name": "Cauterizing Flame",
+      "spellId": 374251,
+      "icon": "ability_evoker_fontofmagic_red",
+      "perMinute": 0.2397,
+      "share": 0.0043,
+      "every": 246.7391,
+      "first": 66.328
+     },
+     {
+      "name": "Zephyr",
+      "spellId": 374227,
+      "icon": "ability_evoker_hoverblack",
+      "perMinute": 0.2295,
+      "share": 0.0048,
+      "every": 262.9664,
+      "first": 101.1575
+     },
+     {
+      "name": "Deep Breath",
+      "spellId": 357210,
+      "icon": "ability_evoker_deepbreath",
+      "perMinute": 0.2131,
+      "share": 0.0039,
+      "every": 284.3611,
+      "first": 28.291
+     }
+    ],
+    "healing": [
+     {
+      "name": "Living Flame",
+      "spellId": 361469,
+      "icon": "ability_evoker_livingflame",
+      "share": 0.1399
+     },
+     {
+      "name": "Reversion",
+      "spellId": 366155,
+      "icon": "ability_evoker_reversion",
+      "share": 0.1151
+     },
+     {
+      "name": "Consume Flame",
+      "spellId": 445495,
+      "icon": "inv_shadowflames_wave",
+      "share": 0.1076
+     },
+     {
+      "name": "Life-Giver's Flame",
+      "spellId": 371441,
+      "icon": "item_sparkofragnoros",
+      "share": 0.106
+     },
+     {
+      "name": "Dream Breath",
+      "spellId": 355936,
+      "icon": "ability_evoker_dreambreath",
+      "share": 0.1007
+     },
+     {
+      "name": "Verdant Embrace",
+      "spellId": 361195,
+      "icon": "ability_evoker_rescue",
+      "share": 0.0963
+     },
+     {
+      "name": "Emerald Blossom",
+      "spellId": 355913,
+      "icon": "ability_evoker_emeraldblossom",
+      "share": 0.0542
+     },
+     {
+      "name": "Temporal Anomaly",
+      "spellId": 373862,
+      "icon": "ability_evoker_temporalanomaly",
+      "share": 0.0485
+     },
+     {
+      "name": "Merithra's Blessing",
+      "spellId": 1256581,
+      "icon": "ability_evoker_spiritbloom",
+      "share": 0.0459
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0431
+     },
+     {
+      "name": "Preternatural Antivenom",
+      "spellId": 1305921,
+      "icon": "inv_11_0_dungeon_tentaclevial_green",
+      "share": 0.0356
+     },
+     {
+      "name": "Omnium Folio",
+      "spellId": 1302265,
+      "icon": "inv_12_profession_mining_miningspecializations_overloded",
+      "share": 0.0337
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Temporal Anomaly",
+       "spellId": 373861,
+       "icon": "ability_evoker_temporalanomaly"
+      },
+      {
+       "name": "Merithra's Blessing",
+       "spellId": 1256581,
+       "icon": "ability_evoker_spiritbloom"
+      },
+      {
+       "name": "Hover",
+       "spellId": 358267,
+       "icon": "ability_evoker_hover"
+      },
+      {
+       "name": "Time Spiral",
+       "spellId": 374968,
+       "icon": "ability_evoker_timespiral"
+      },
+      {
+       "name": "Soulcoiler Ritual Vessel",
+       "spellId": 1291894,
+       "icon": "inv_121_trinket_raid_ulatek_ritualvessel"
+      },
+      {
+       "name": "Fire Breath",
+       "spellId": 357208,
+       "icon": "ability_evoker_firebreath"
+      },
+      {
+       "name": "Stasis (Store)",
+       "spellId": 370537,
+       "icon": "ability_evoker_stasis"
+      },
+      {
+       "name": "Dream Breath",
+       "spellId": 355936,
+       "icon": "ability_evoker_dreambreath"
+      },
+      {
+       "name": "Temporal Anomaly",
+       "spellId": 373861,
+       "icon": "ability_evoker_temporalanomaly"
+      },
+      {
+       "name": "Disintegrate",
+       "spellId": 356995,
+       "icon": "ability_evoker_disintegrate"
+      }
+     ],
+     "player": "Dragonmaid",
+     "encounterId": 12993,
+     "code": "qLJr1K6gD3xWNfcw",
+     "fightId": 1
+    }
+   },
+   "raid": {
+    "casts": [
+     {
+      "name": "Echo",
+      "spellId": 364343,
+      "icon": "ability_evoker_echo",
+      "perMinute": 13.6768,
+      "share": 0.278,
+      "every": 4.4147,
+      "first": 4.7965
+     },
+     {
+      "name": "Emerald Blossom",
+      "spellId": 355913,
+      "icon": "ability_evoker_emeraldblossom",
+      "perMinute": 11.2065,
+      "share": 0.2281,
+      "every": 5.3274,
+      "first": 4.822
+     },
+     {
+      "name": "Merithra's Blessing",
+      "spellId": 1256581,
+      "icon": "ability_evoker_spiritbloom",
+      "perMinute": 4.4486,
+      "share": 0.0907,
+      "every": 13.4658,
+      "first": 19.389
+     },
+     {
+      "name": "Temporal Anomaly",
+      "spellId": 373861,
+      "icon": "ability_evoker_temporalanomaly",
+      "perMinute": 4.3122,
+      "share": 0.0878,
+      "every": 14.0299,
+      "first": 6.3205
+     },
+     {
+      "name": "Dream Breath",
+      "spellId": 355936,
+      "icon": "ability_evoker_dreambreath",
+      "perMinute": 4.1599,
+      "share": 0.0846,
+      "every": 14.5636,
+      "first": 6.9345
+     },
+     {
+      "name": "Fire Breath",
+      "spellId": 357208,
+      "icon": "ability_evoker_firebreath",
+      "perMinute": 2.2972,
+      "share": 0.0465,
+      "every": 26.5317,
+      "first": 13.5825
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Verdant Embrace",
+      "spellId": 360995,
+      "icon": "ability_evoker_rescue",
+      "perMinute": 1.3261,
+      "share": 0.027,
+      "every": 45.4187,
+      "first": 50.9605
+     },
+     {
+      "name": "Hover",
+      "spellId": 358267,
+      "icon": "ability_evoker_hover",
+      "perMinute": 1.1528,
+      "share": 0.0236,
+      "every": 51.5327,
+      "first": 56.574
+     },
+     {
+      "name": "Reversion",
+      "spellId": 366155,
+      "icon": "ability_evoker_reversion",
+      "perMinute": 0.986,
+      "share": 0.0201,
+      "every": 59.549,
+      "first": 24.2485
+     },
+     {
+      "name": "Stasis (Store)",
+      "spellId": 370537,
+      "icon": "ability_evoker_stasis",
+      "perMinute": 0.6911,
+      "share": 0.014,
+      "every": 89.3234,
+      "first": 6.541
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.6471,
+      "share": 0.0132,
+      "every": 92.4036,
+      "first": 7.595
+     },
+     {
+      "name": "Stasis (Release)",
+      "spellId": 370564,
+      "icon": "ability_evoker_stasis",
+      "perMinute": 0.615,
+      "share": 0.0095,
+      "every": 100.0108,
+      "first": 37.05
+     },
+     {
+      "name": "Obsidian Scales",
+      "spellId": 363916,
+      "icon": "inv_artifact_dragonscales",
+      "perMinute": 0.5576,
+      "share": 0.0114,
+      "every": 111.6543,
+      "first": 110.7405
+     },
+     {
+      "name": "Naturalize",
+      "spellId": 360823,
+      "icon": "ability_evoker_fontofmagic_green",
+      "perMinute": 0.5872,
+      "share": 0.0091,
+      "every": 121.6043,
+      "first": 81.7815
+     },
+     {
+      "name": "Tip the Scales",
+      "spellId": 370553,
+      "icon": "ability_evoker_tipthescales",
+      "perMinute": 0.4849,
+      "share": 0.0098,
+      "every": 127.6049,
+      "first": 25.073
+     },
+     {
+      "name": "Rewind",
+      "spellId": 363534,
+      "icon": "ability_evoker_rewind",
+      "perMinute": 0.3642,
+      "share": 0.0075,
+      "every": 167.4814,
+      "first": 95.124
+     },
+     {
+      "name": "Time Dilation",
+      "spellId": 357170,
+      "icon": "ability_evoker_timedilation",
+      "perMinute": 0.3529,
+      "share": 0.0063,
+      "every": 172.6701,
+      "first": 133.64
+     },
+     {
+      "name": "Zephyr",
+      "spellId": 374227,
+      "icon": "ability_evoker_hoverblack",
+      "perMinute": 0.311,
+      "share": 0.0031,
+      "every": 193.0461,
+      "first": 115.236
+     },
+     {
+      "name": "Time Spiral",
+      "spellId": 374968,
+      "icon": "ability_evoker_timespiral",
+      "perMinute": 0.2343,
+      "share": 0.0024,
+      "every": 275.2085,
+      "first": 83.2215
+     }
+    ],
+    "healing": [
+     {
+      "name": "Reversion",
+      "spellId": 366155,
+      "icon": "ability_evoker_reversion",
+      "share": 0.1854
+     },
+     {
+      "name": "Dream Breath",
+      "spellId": 355936,
+      "icon": "ability_evoker_dreambreath",
+      "share": 0.1444
+     },
+     {
+      "name": "Merithra's Blessing",
+      "spellId": 1256581,
+      "icon": "ability_evoker_spiritbloom",
+      "share": 0.1429
+     },
+     {
+      "name": "Emerald Blossom",
+      "spellId": 355913,
+      "icon": "ability_evoker_emeraldblossom",
+      "share": 0.1113
+     },
+     {
+      "name": "Living Flame",
+      "spellId": 361469,
+      "icon": "ability_evoker_livingflame",
+      "share": 0.0728
+     },
+     {
+      "name": "Consume Flame",
+      "spellId": 445495,
+      "icon": "inv_shadowflames_wave",
+      "share": 0.0728
+     },
+     {
+      "name": "Temporal Anomaly",
+      "spellId": 373862,
+      "icon": "ability_evoker_temporalanomaly",
+      "share": 0.0442
+     },
+     {
+      "name": "Leech",
+      "spellId": 143924,
+      "icon": "spell_shadow_lifedrain02",
+      "share": 0.0427
+     },
+     {
+      "name": "Twin Flame",
+      "spellId": 1265991,
+      "icon": "ability_evoker_infernosblessing",
+      "share": 0.0392
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0381
+     },
+     {
+      "name": "Rewind",
+      "spellId": 363534,
+      "icon": "ability_evoker_rewind",
+      "share": 0.0307
+     },
+     {
+      "name": "Echo",
+      "spellId": 364343,
+      "icon": "ability_evoker_echo",
+      "share": 0.0187
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Echo",
+       "spellId": 364343,
+       "icon": "ability_evoker_echo"
+      },
+      {
+       "name": "Echo",
+       "spellId": 364343,
+       "icon": "ability_evoker_echo"
+      },
+      {
+       "name": "Soulcoiler Ritual Vessel",
+       "spellId": 1291894,
+       "icon": "inv_121_trinket_raid_ulatek_ritualvessel"
+      },
+      {
+       "name": "Rewind",
+       "spellId": 363534,
+       "icon": "ability_evoker_rewind"
+      },
+      {
+       "name": "Stasis (Store)",
+       "spellId": 370537,
+       "icon": "ability_evoker_stasis"
+      },
+      {
+       "name": "Dream Breath",
+       "spellId": 355936,
+       "icon": "ability_evoker_dreambreath"
+      },
+      {
+       "name": "Dream Breath",
+       "spellId": 355936,
+       "icon": "ability_evoker_dreambreath"
+      },
+      {
+       "name": "Temporal Anomaly",
+       "spellId": 373861,
+       "icon": "ability_evoker_temporalanomaly"
+      },
+      {
+       "name": "Tip the Scales",
+       "spellId": 370553,
+       "icon": "ability_evoker_tipthescales"
+      },
+      {
+       "name": "Fire Breath",
+       "spellId": 357208,
+       "icon": "ability_evoker_firebreath"
+      }
+     ],
+     "player": "潜龙于渊",
+     "encounterId": 3470,
+     "code": "fAmCVR4t8vXgw3jF",
+     "fightId": 2
+    }
+   }
+  }
+ },
+ "restoration-druid": {
+  "readAt": "2026-12-22T19:18:48.856Z",
+  "logs": {
+   "mythic-plus": {
+    "casts": [
+     {
+      "name": "Rejuvenation",
+      "spellId": 774,
+      "icon": "spell_nature_rejuvenation",
+      "perMinute": 13.9378,
+      "share": 0.3041,
+      "every": 4.2957,
+      "first": 6.05
+     },
+     {
+      "name": "Regrowth",
+      "spellId": 8936,
+      "icon": "spell_nature_resistnature",
+      "perMinute": 7.5611,
+      "share": 0.1637,
+      "every": 8.0356,
+      "first": 27.636
+     },
+     {
+      "name": "Lifebloom",
+      "spellId": 33763,
+      "icon": "inv_misc_herb_felblossom",
+      "perMinute": 4.0026,
+      "share": 0.0876,
+      "every": 14.9506,
+      "first": 13.049
+     },
+     {
+      "name": "Swiftmend",
+      "spellId": 18562,
+      "icon": "inv_relics_idolofrejuvenation",
+      "perMinute": 3.7142,
+      "share": 0.0807,
+      "every": 16.1228,
+      "first": 26.378
+     },
+     {
+      "name": "Wild Growth",
+      "spellId": 48438,
+      "icon": "ability_druid_flourish",
+      "perMinute": 3.1167,
+      "share": 0.068,
+      "every": 19.2681,
+      "first": 29.707
+     },
+     {
+      "name": "Starfire",
+      "spellId": 197628,
+      "icon": "spell_arcane_starfire",
+      "perMinute": 2.2088,
+      "share": 0.0492,
+      "every": 27.6289,
+      "first": 49.381
+     },
+     {
+      "name": "Sunfire",
+      "spellId": 93402,
+      "icon": "ability_mage_firestarter",
+      "perMinute": 1.9848,
+      "share": 0.0434,
+      "every": 30.1527,
+      "first": 32.875
+     },
+     {
+      "name": "Wrath",
+      "spellId": 5176,
+      "icon": "spell_nature_wrathv2",
+      "perMinute": 1.9253,
+      "share": 0.0356,
+      "every": 30.7163,
+      "first": 189.3315
+     },
+     {
+      "name": "Starsurge",
+      "spellId": 197626,
+      "icon": "spell_arcane_arcane03",
+      "perMinute": 1.7008,
+      "share": 0.0364,
+      "every": 34.6507,
+      "first": 39.701
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Nature's Cure",
+      "spellId": 88423,
+      "icon": "ability_shaman_cleansespirit",
+      "perMinute": 0.8179,
+      "share": 0.0177,
+      "every": 74.6639,
+      "first": 128.923
+     },
+     {
+      "name": "Convoke the Spirits",
+      "spellId": 391528,
+      "icon": "inv_ability_druid_convokethespirits",
+      "perMinute": 0.6102,
+      "share": 0.0133,
+      "every": 98.768,
+      "first": 47.562
+     },
+     {
+      "name": "Barkskin",
+      "spellId": 22812,
+      "icon": "spell_nature_stoneclawtotem",
+      "perMinute": 0.4941,
+      "share": 0.0107,
+      "every": 120.611,
+      "first": 55.579
+     },
+     {
+      "name": "Nature's Swiftness",
+      "spellId": 132158,
+      "icon": "spell_nature_ravenform",
+      "perMinute": 0.4712,
+      "share": 0.0102,
+      "every": 127.9953,
+      "first": 54.56
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.3682,
+      "share": 0.008,
+      "every": 162.9031,
+      "first": 35.886
+     },
+     {
+      "name": "Ironbark",
+      "spellId": 102342,
+      "icon": "spell_druid_ironbark",
+      "perMinute": 0.3062,
+      "share": 0.0066,
+      "every": 192.9775,
+      "first": 122.123
+     },
+     {
+      "name": "Unstable Felheart Crystal",
+      "spellId": 1254339,
+      "icon": "tooltip_crystallizedfel",
+      "perMinute": 0.2895,
+      "share": 0.0053,
+      "every": 204.918,
+      "first": 197.248
+     },
+     {
+      "name": "Frenzied Regeneration",
+      "spellId": 22842,
+      "icon": "ability_bullrush",
+      "perMinute": 0.2796,
+      "share": 0.0061,
+      "every": 209.059,
+      "first": 253.999
+     },
+     {
+      "name": "Innervate",
+      "spellId": 29166,
+      "icon": "spell_nature_lightning",
+      "perMinute": 0.2303,
+      "share": 0.005,
+      "every": 261.3237,
+      "first": 78.81
+     },
+     {
+      "name": "Incapacitating Roar",
+      "spellId": 99,
+      "icon": "ability_druid_demoralizingroar",
+      "perMinute": 0.1902,
+      "share": 0.0023,
+      "every": 307.497,
+      "first": 354.2385
+     },
+     {
+      "name": "Tiger Dash",
+      "spellId": 252216,
+      "icon": "ability_druid_dash_orange",
+      "perMinute": 0.1914,
+      "share": 0.0037,
+      "every": 311.1443,
+      "first": 569.755
+     },
+     {
+      "name": "Ursol's Vortex",
+      "spellId": 102793,
+      "icon": "spell_druid_ursolsvortex",
+      "perMinute": 0.1566,
+      "share": 0.0024,
+      "every": 377.5711,
+      "first": 310.587
+     },
+     {
+      "name": "Stampeding Roar",
+      "spellId": 106898,
+      "icon": "spell_druid_stampedingroar_cat",
+      "perMinute": 0.154,
+      "share": 0.0033,
+      "every": 380.1072,
+      "first": 9.974
+     }
+    ],
+    "healing": [
+     {
+      "name": "Regrowth",
+      "spellId": 8936,
+      "icon": "spell_nature_resistnature",
+      "share": 0.1577
+     },
+     {
+      "name": "Rejuvenation",
+      "spellId": 774,
+      "icon": "spell_nature_rejuvenation",
+      "share": 0.1548
+     },
+     {
+      "name": "Everbloom",
+      "spellId": 1244341,
+      "icon": "ability_druid_focusedgrowth",
+      "share": 0.0929
+     },
+     {
+      "name": "Wild Growth",
+      "spellId": 48438,
+      "icon": "ability_druid_flourish",
+      "share": 0.0721
+     },
+     {
+      "name": "Swiftmend",
+      "spellId": 18562,
+      "icon": "inv_relics_idolofrejuvenation",
+      "share": 0.0704
+     },
+     {
+      "name": "Efflorescence",
+      "spellId": 81269,
+      "icon": "inv_misc_herb_talandrasrose",
+      "share": 0.0646
+     },
+     {
+      "name": "Lifebloom",
+      "spellId": 33763,
+      "icon": "inv_misc_herb_felblossom",
+      "share": 0.0631
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0485
+     },
+     {
+      "name": "Grove Guardians",
+      "spellId": 102693,
+      "icon": "ability_druid_forceofnature",
+      "share": 0.0437
+     },
+     {
+      "name": "Symbiotic Blooms",
+      "spellId": 439530,
+      "icon": "inv_misc_lifeblood",
+      "share": 0.0402
+     },
+     {
+      "name": "Tranquility",
+      "spellId": 740,
+      "icon": "spell_nature_tranquility",
+      "share": 0.0324
+     },
+     {
+      "name": "Symbiotic Relationship",
+      "spellId": 474760,
+      "icon": "ability_druid_focusedgrowth",
+      "share": 0.0315
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Stampeding Roar",
+       "spellId": 106898,
+       "icon": "spell_druid_stampedingroar_cat"
+      },
+      {
+       "name": "Soulcoiler Ritual Vessel",
+       "spellId": 1291894,
+       "icon": "inv_121_trinket_raid_ulatek_ritualvessel"
+      },
+      {
+       "name": "Lifebloom",
+       "spellId": 33763,
+       "icon": "inv_misc_herb_felblossom"
+      },
+      {
+       "name": "Lifebloom",
+       "spellId": 33763,
+       "icon": "inv_misc_herb_felblossom"
+      },
+      {
+       "name": "Wild Growth",
+       "spellId": 48438,
+       "icon": "ability_druid_flourish"
+      },
+      {
+       "name": "Regrowth",
+       "spellId": 8936,
+       "icon": "spell_nature_resistnature"
+      },
+      {
+       "name": "Regrowth",
+       "spellId": 8936,
+       "icon": "spell_nature_resistnature"
+      },
+      {
+       "name": "Swiftmend",
+       "spellId": 18562,
+       "icon": "inv_relics_idolofrejuvenation"
+      },
+      {
+       "name": "Regrowth",
+       "spellId": 8936,
+       "icon": "spell_nature_resistnature"
+      },
+      {
+       "name": "Rejuvenation",
+       "spellId": 774,
+       "icon": "spell_nature_rejuvenation"
+      }
+     ],
+     "player": "三斤鱼丶丶",
+     "encounterId": 12993,
+     "code": "jad4Lv3wpGg7mYfZ",
+     "fightId": 28
+    }
+   },
+   "raid": {
+    "casts": [
+     {
+      "name": "Rejuvenation",
+      "spellId": 774,
+      "icon": "spell_nature_rejuvenation",
+      "perMinute": 27.1868,
+      "share": 0.4714,
+      "every": 2.2067,
+      "first": 1.6975
+     },
+     {
+      "name": "Regrowth",
+      "spellId": 8936,
+      "icon": "spell_nature_resistnature",
+      "perMinute": 10.3852,
+      "share": 0.1799,
+      "every": 6.0588,
+      "first": 4.5415
+     },
+     {
+      "name": "Swiftmend",
+      "spellId": 18562,
+      "icon": "inv_relics_idolofrejuvenation",
+      "perMinute": 5.4582,
+      "share": 0.0947,
+      "every": 10.9543,
+      "first": 2.7845
+     },
+     {
+      "name": "Wild Growth",
+      "spellId": 48438,
+      "icon": "ability_druid_flourish",
+      "perMinute": 4.4191,
+      "share": 0.0766,
+      "every": 13.4905,
+      "first": 6.1635
+     },
+     {
+      "name": "Lifebloom",
+      "spellId": 33763,
+      "icon": "inv_misc_herb_felblossom",
+      "perMinute": 3.0011,
+      "share": 0.0519,
+      "every": 20.2857,
+      "first": 11.2735
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Nature's Cure",
+      "spellId": 88423,
+      "icon": "ability_shaman_cleansespirit",
+      "perMinute": 1.242,
+      "share": 0.0105,
+      "every": 58.4468,
+      "first": 61.331
+     },
+     {
+      "name": "Nature's Swiftness",
+      "spellId": 132158,
+      "icon": "spell_nature_ravenform",
+      "perMinute": 0.9867,
+      "share": 0.0171,
+      "every": 62.2401,
+      "first": 19.1855
+     },
+     {
+      "name": "Convoke the Spirits",
+      "spellId": 391528,
+      "icon": "inv_ability_druid_convokethespirits",
+      "perMinute": 0.9516,
+      "share": 0.0165,
+      "every": 63.6875,
+      "first": 24.205
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.6918,
+      "share": 0.006,
+      "every": 89.721,
+      "first": 7.076
+     },
+     {
+      "name": "Barkskin",
+      "spellId": 22812,
+      "icon": "spell_nature_stoneclawtotem",
+      "perMinute": 0.5437,
+      "share": 0.0094,
+      "every": 97.8059,
+      "first": 60.032
+     },
+     {
+      "name": "Tranquility",
+      "spellId": 157982,
+      "icon": "spell_nature_tranquility",
+      "perMinute": 0.386,
+      "share": 0.0067,
+      "every": 161.092,
+      "first": 35.062
+     },
+     {
+      "name": "Innervate",
+      "spellId": 29166,
+      "icon": "spell_nature_lightning",
+      "perMinute": 0.386,
+      "share": 0.0067,
+      "every": 161.092,
+      "first": 49.921
+     },
+     {
+      "name": "Ironbark",
+      "spellId": 102342,
+      "icon": "spell_druid_ironbark",
+      "perMinute": 0.3397,
+      "share": 0.0044,
+      "every": 188.1107,
+      "first": 192.1405
+     }
+    ],
+    "healing": [
+     {
+      "name": "Rejuvenation",
+      "spellId": 774,
+      "icon": "spell_nature_rejuvenation",
+      "share": 0.2911
+     },
+     {
+      "name": "Wild Growth",
+      "spellId": 48438,
+      "icon": "ability_druid_flourish",
+      "share": 0.1871
+     },
+     {
+      "name": "Everbloom",
+      "spellId": 1244341,
+      "icon": "ability_druid_focusedgrowth",
+      "share": 0.1331
+     },
+     {
+      "name": "Regrowth",
+      "spellId": 8936,
+      "icon": "spell_nature_resistnature",
+      "share": 0.101
+     },
+     {
+      "name": "Tranquility",
+      "spellId": 740,
+      "icon": "spell_nature_tranquility",
+      "share": 0.0486
+     },
+     {
+      "name": "Lifebloom",
+      "spellId": 33763,
+      "icon": "inv_misc_herb_felblossom",
+      "share": 0.0475
+     },
+     {
+      "name": "Symbiotic Blooms",
+      "spellId": 439530,
+      "icon": "inv_misc_lifeblood",
+      "share": 0.0384
+     },
+     {
+      "name": "Swiftmend",
+      "spellId": 18562,
+      "icon": "inv_relics_idolofrejuvenation",
+      "share": 0.0246
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0242
+     },
+     {
+      "name": "Efflorescence",
+      "spellId": 81269,
+      "icon": "inv_misc_herb_talandrasrose",
+      "share": 0.0234
+     },
+     {
+      "name": "Symbiotic Relationship",
+      "spellId": 474760,
+      "icon": "ability_druid_focusedgrowth",
+      "share": 0.023
+     },
+     {
+      "name": "Bursting Growth",
+      "spellId": 440121,
+      "icon": "inv_collections_armor_flowerbracelet_b_01",
+      "share": 0.02
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Swiftmend",
+       "spellId": 18562,
+       "icon": "inv_relics_idolofrejuvenation"
+      },
+      {
+       "name": "Rejuvenation",
+       "spellId": 774,
+       "icon": "spell_nature_rejuvenation"
+      },
+      {
+       "name": "Nature's Swiftness",
+       "spellId": 132158,
+       "icon": "spell_nature_ravenform"
+      },
+      {
+       "name": "Regrowth",
+       "spellId": 8936,
+       "icon": "spell_nature_resistnature"
+      },
+      {
+       "name": "Rejuvenation",
+       "spellId": 774,
+       "icon": "spell_nature_rejuvenation"
+      },
+      {
+       "name": "Swiftmend",
+       "spellId": 18562,
+       "icon": "inv_relics_idolofrejuvenation"
+      },
+      {
+       "name": "Rejuvenation",
+       "spellId": 774,
+       "icon": "spell_nature_rejuvenation"
+      },
+      {
+       "name": "Rejuvenation",
+       "spellId": 774,
+       "icon": "spell_nature_rejuvenation"
+      },
+      {
+       "name": "Rejuvenation",
+       "spellId": 774,
+       "icon": "spell_nature_rejuvenation"
+      },
+      {
+       "name": "Regrowth",
+       "spellId": 8936,
+       "icon": "spell_nature_resistnature"
+      }
+     ],
+     "player": "Titiqumoon",
+     "encounterId": 3470,
+     "code": "WMZYDVyv76Kpfhjc",
+     "fightId": 32
+    }
+   }
+  }
+ },
+ "restoration-shaman": {
+  "readAt": "2026-12-22T19:19:26.829Z",
+  "logs": {
+   "mythic-plus": {
+    "casts": [
+     {
+      "name": "Chain Heal",
+      "spellId": 1064,
+      "icon": "inv_1115_shaman_chainheal",
+      "perMinute": 9.09,
+      "share": 0.2096,
+      "every": 6.614,
+      "first": 21.741
+     },
+     {
+      "name": "Riptide",
+      "spellId": 61295,
+      "icon": "spell_nature_riptide",
+      "perMinute": 7.9716,
+      "share": 0.1825,
+      "every": 7.5675,
+      "first": 17.8225
+     },
+     {
+      "name": "Healing Wave",
+      "spellId": 77472,
+      "icon": "spell_nature_healingwavelesser",
+      "perMinute": 3.7779,
+      "share": 0.0878,
+      "every": 15.6833,
+      "first": 46.8515
+     },
+     {
+      "name": "Chain Lightning",
+      "spellId": 188443,
+      "icon": "spell_nature_chainlightning",
+      "perMinute": 2.7345,
+      "share": 0.0467,
+      "every": 21.9514,
+      "first": 30.641
+     },
+     {
+      "name": "Lava Burst",
+      "spellId": 51505,
+      "icon": "spell_shaman_lavaburst",
+      "perMinute": 2.6933,
+      "share": 0.0615,
+      "every": 22.6172,
+      "first": 48.1425
+     },
+     {
+      "name": "Healing Stream Totem",
+      "spellId": 5394,
+      "icon": "inv_spear_04",
+      "perMinute": 2.6503,
+      "share": 0.0609,
+      "every": 22.8005,
+      "first": 21.961
+     },
+     {
+      "name": "Flame Shock",
+      "spellId": 188389,
+      "icon": "spell_fire_flameshock",
+      "perMinute": 2.298,
+      "share": 0.0522,
+      "every": 26.5934,
+      "first": 30.8465
+     },
+     {
+      "name": "Surging Totem",
+      "spellId": 444995,
+      "icon": "inv_ability_totemicshaman_surgingtotem",
+      "perMinute": 2.0516,
+      "share": 0.0473,
+      "every": 29.3082,
+      "first": 27.0405
+     },
+     {
+      "name": "Unleash Life",
+      "spellId": 73685,
+      "icon": "spell_shaman_unleashweapon_life",
+      "perMinute": 1.9967,
+      "share": 0.0461,
+      "every": 30.1887,
+      "first": 25.373
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Stormstream Totem",
+      "spellId": 1267068,
+      "icon": "inv12_apextalent_shaman_stormstreamtotem",
+      "perMinute": 1.2206,
+      "share": 0.028,
+      "every": 49.5349,
+      "first": 37.444
+     },
+     {
+      "name": "Totemic Projection",
+      "spellId": 108287,
+      "icon": "ability_shaman_totemrelocation",
+      "perMinute": 1.1795,
+      "share": 0.0269,
+      "every": 51.3428,
+      "first": 38.269
+     },
+     {
+      "name": "Nature's Swiftness",
+      "spellId": 378081,
+      "icon": "spell_nature_ravenform",
+      "perMinute": 0.7482,
+      "share": 0.0172,
+      "every": 80.8501,
+      "first": 31.1315
+     },
+     {
+      "name": "Purify Spirit",
+      "spellId": 77130,
+      "icon": "ability_shaman_cleansespirit",
+      "perMinute": 0.5338,
+      "share": 0.0122,
+      "every": 115.3108,
+      "first": 275.6505
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.354,
+      "share": 0.0062,
+      "every": 169.9653,
+      "first": 36.2185
+     },
+     {
+      "name": "Astral Shift",
+      "spellId": 108271,
+      "icon": "ability_shaman_astralshift",
+      "perMinute": 0.3394,
+      "share": 0.0078,
+      "every": 178.075,
+      "first": 39.1945
+     },
+     {
+      "name": "Wind Shear",
+      "spellId": 57994,
+      "icon": "spell_nature_cyclone",
+      "perMinute": 0.2977,
+      "share": 0.007,
+      "every": 198.1397,
+      "first": 59.473
+     },
+     {
+      "name": "Healing Tide Totem",
+      "spellId": 108280,
+      "icon": "ability_shaman_healingtide",
+      "perMinute": 0.2832,
+      "share": 0.0065,
+      "every": 213.1503,
+      "first": 99.601
+     },
+     {
+      "name": "Unstable Felheart Crystal",
+      "spellId": 1254339,
+      "icon": "tooltip_crystallizedfel",
+      "perMinute": 0.264,
+      "share": 0.0045,
+      "every": 227.8934,
+      "first": 99.7315
+     },
+     {
+      "name": "Spirit Walk",
+      "spellId": 58875,
+      "icon": "ability_tracking",
+      "perMinute": 0.221,
+      "share": 0.0033,
+      "every": 273.2315,
+      "first": 90.467
+     },
+     {
+      "name": "Capacitor Totem",
+      "spellId": 192058,
+      "icon": "spell_nature_brilliance",
+      "perMinute": 0.218,
+      "share": 0.005,
+      "every": 275.8416,
+      "first": 116.0455
+     },
+     {
+      "name": "Spirit Link Totem",
+      "spellId": 98008,
+      "icon": "spell_shaman_spiritlink",
+      "perMinute": 0.1925,
+      "share": 0.0044,
+      "every": 312.6205,
+      "first": 113.997
+     },
+     {
+      "name": "Spiritwalker's Grace",
+      "spellId": 79206,
+      "icon": "spell_shaman_spiritwalkersgrace",
+      "perMinute": 0.1845,
+      "share": 0.0042,
+      "every": 327.161,
+      "first": 104.636
+     },
+     {
+      "name": "Wind Rush Totem",
+      "spellId": 192077,
+      "icon": "ability_shaman_windwalktotem",
+      "perMinute": 0.1505,
+      "share": 0.0026,
+      "every": 393.386,
+      "first": 13.6225
+     }
+    ],
+    "healing": [
+     {
+      "name": "Chain Heal",
+      "spellId": 1064,
+      "icon": "inv_1115_shaman_chainheal",
+      "share": 0.1783
+     },
+     {
+      "name": "Healing Rain",
+      "spellId": 73921,
+      "icon": "spell_nature_giftofthewaterspirit",
+      "share": 0.1502
+     },
+     {
+      "name": "Stormstream Totem",
+      "spellId": 1267068,
+      "icon": "inv12_apextalent_shaman_stormstreamtotem",
+      "share": 0.0889
+     },
+     {
+      "name": "Riptide",
+      "spellId": 61295,
+      "icon": "spell_nature_riptide",
+      "share": 0.0888
+     },
+     {
+      "name": "Healing Stream Totem",
+      "spellId": 5394,
+      "icon": "inv_spear_04",
+      "share": 0.0795
+     },
+     {
+      "name": "Healing Wave",
+      "spellId": 77472,
+      "icon": "spell_nature_healingwavelesser",
+      "share": 0.0705
+     },
+     {
+      "name": "Omnium Folio",
+      "spellId": 1302265,
+      "icon": "inv_12_profession_mining_miningspecializations_overloded",
+      "share": 0.0527
+     },
+     {
+      "name": "Earthliving Weapon",
+      "spellId": 382024,
+      "icon": "spell_shaman_giftearthmother",
+      "share": 0.0406
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0359
+     },
+     {
+      "name": "Healing Tide Totem",
+      "spellId": 108280,
+      "icon": "ability_shaman_healingtide",
+      "share": 0.0339
+     },
+     {
+      "name": "Preternatural Antivenom",
+      "spellId": 1305921,
+      "icon": "inv_11_0_dungeon_tentaclevial_green",
+      "share": 0.0314
+     },
+     {
+      "name": "Earth Shield",
+      "spellId": 379,
+      "icon": "spell_nature_skinofearth",
+      "share": 0.0277
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Ghost Wolf",
+       "spellId": 2645,
+       "icon": "spell_nature_spiritwolf"
+      },
+      {
+       "name": "Purify Spirit",
+       "spellId": 77130,
+       "icon": "ability_shaman_cleansespirit"
+      },
+      {
+       "name": "Heroism",
+       "spellId": 32182,
+       "icon": "ability_shaman_heroism"
+      },
+      {
+       "name": "Unstable Felheart Crystal",
+       "spellId": 1254339,
+       "icon": "tooltip_crystallizedfel"
+      },
+      {
+       "name": "Healing Stream Totem",
+       "spellId": 5394,
+       "icon": "inv_spear_04"
+      },
+      {
+       "name": "Chain Heal",
+       "spellId": 1064,
+       "icon": "inv_1115_shaman_chainheal"
+      },
+      {
+       "name": "Riptide",
+       "spellId": 61295,
+       "icon": "spell_nature_riptide"
+      },
+      {
+       "name": "Unleash Life",
+       "spellId": 73685,
+       "icon": "spell_shaman_unleashweapon_life"
+      },
+      {
+       "name": "Nature's Swiftness",
+       "spellId": 378081,
+       "icon": "spell_nature_ravenform"
+      },
+      {
+       "name": "Chain Heal",
+       "spellId": 1064,
+       "icon": "inv_1115_shaman_chainheal"
+      }
+     ],
+     "player": "桃君呐",
+     "encounterId": 12993,
+     "code": "8MJAmt2VcjxfQ9ZP",
+     "fightId": 31
+    }
+   },
+   "raid": {
+    "casts": [
+     {
+      "name": "Chain Heal",
+      "spellId": 1064,
+      "icon": "inv_1115_shaman_chainheal",
+      "perMinute": 20.4624,
+      "share": 0.4113,
+      "every": 3.0114,
+      "first": 4.364
+     },
+     {
+      "name": "Riptide",
+      "spellId": 61295,
+      "icon": "spell_nature_riptide",
+      "perMinute": 11.6859,
+      "share": 0.2357,
+      "every": 5.1862,
+      "first": 1.5105
+     },
+     {
+      "name": "Healing Wave",
+      "spellId": 77472,
+      "icon": "spell_nature_healingwavelesser",
+      "perMinute": 4.367,
+      "share": 0.0548,
+      "every": 13.4258,
+      "first": 10.472
+     },
+     {
+      "name": "Healing Stream Totem",
+      "spellId": 5394,
+      "icon": "inv_spear_04",
+      "perMinute": 3.5168,
+      "share": 0.0707,
+      "every": 17.1463,
+      "first": 10.941
+     },
+     {
+      "name": "Surging Totem",
+      "spellId": 444995,
+      "icon": "inv_ability_totemicshaman_surgingtotem",
+      "perMinute": 2.2799,
+      "share": 0.046,
+      "every": 26.2552,
+      "first": 1.9245
+     },
+     {
+      "name": "Stormstream Totem",
+      "spellId": 1267068,
+      "icon": "inv12_apextalent_shaman_stormstreamtotem",
+      "perMinute": 1.7132,
+      "share": 0.0346,
+      "every": 35.5,
+      "first": 26.9215
+     }
+    ],
+    "cooldowns": [
+     {
+      "name": "Totemic Projection",
+      "spellId": 108287,
+      "icon": "ability_shaman_totemrelocation",
+      "perMinute": 1.249,
+      "share": 0.0217,
+      "every": 46.1431,
+      "first": 39.314
+     },
+     {
+      "name": "Nature's Swiftness",
+      "spellId": 378081,
+      "icon": "spell_nature_ravenform",
+      "perMinute": 0.9945,
+      "share": 0.0201,
+      "every": 61.4756,
+      "first": 13.845
+     },
+     {
+      "name": "Flame Shock",
+      "spellId": 188389,
+      "icon": "spell_fire_flameshock",
+      "perMinute": 0.9477,
+      "share": 0.0142,
+      "every": 64.2925,
+      "first": 2.207
+     },
+     {
+      "name": "Lava Burst",
+      "spellId": 51505,
+      "icon": "spell_shaman_lavaburst",
+      "perMinute": 0.9539,
+      "share": 0.0117,
+      "every": 72.8424,
+      "first": 14.619
+     },
+     {
+      "name": "Purify Spirit",
+      "spellId": 77130,
+      "icon": "ability_shaman_cleansespirit",
+      "perMinute": 0.8052,
+      "share": 0.0083,
+      "every": 83.1441,
+      "first": 78.152
+     },
+     {
+      "name": "Spiritwalker's Grace",
+      "spellId": 79206,
+      "icon": "spell_shaman_spiritwalkersgrace",
+      "perMinute": 0.7308,
+      "share": 0.0144,
+      "every": 84.0167,
+      "first": 55.022
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "perMinute": 0.6501,
+      "share": 0.0132,
+      "every": 93.3519,
+      "first": 17.186
+     },
+     {
+      "name": "Gust of Wind",
+      "spellId": 192063,
+      "icon": "inv_misc_volatileair",
+      "perMinute": 0.5036,
+      "share": 0.005,
+      "every": 128.8221,
+      "first": 87.61
+     },
+     {
+      "name": "Ascendance",
+      "spellId": 114052,
+      "icon": "8026698",
+      "perMinute": 0.3886,
+      "share": 0.0078,
+      "every": 157.5313,
+      "first": 56.057
+     },
+     {
+      "name": "Wind Rush Totem",
+      "spellId": 192077,
+      "icon": "ability_shaman_windwalktotem",
+      "perMinute": 0.3446,
+      "share": 0.0034,
+      "every": 173.4397,
+      "first": 76.767
+     },
+     {
+      "name": "Astral Shift",
+      "spellId": 108271,
+      "icon": "ability_shaman_astralshift",
+      "perMinute": 0.3239,
+      "share": 0.0049,
+      "every": 199.551,
+      "first": 127.8155
+     },
+     {
+      "name": "Spirit Link Totem",
+      "spellId": 98008,
+      "icon": "spell_shaman_spiritlink",
+      "perMinute": 0.2823,
+      "share": 0.0057,
+      "every": 210.0417,
+      "first": 105.5935
+     }
+    ],
+    "healing": [
+     {
+      "name": "Chain Heal",
+      "spellId": 1064,
+      "icon": "inv_1115_shaman_chainheal",
+      "share": 0.286
+     },
+     {
+      "name": "Healing Rain",
+      "spellId": 73921,
+      "icon": "spell_nature_giftofthewaterspirit",
+      "share": 0.2673
+     },
+     {
+      "name": "Riptide",
+      "spellId": 61295,
+      "icon": "spell_nature_riptide",
+      "share": 0.0919
+     },
+     {
+      "name": "Earthliving Weapon",
+      "spellId": 382024,
+      "icon": "spell_shaman_giftearthmother",
+      "share": 0.0791
+     },
+     {
+      "name": "Stormstream Totem",
+      "spellId": 1267068,
+      "icon": "inv12_apextalent_shaman_stormstreamtotem",
+      "share": 0.0694
+     },
+     {
+      "name": "Healing Stream Totem",
+      "spellId": 5394,
+      "icon": "inv_spear_04",
+      "share": 0.0575
+     },
+     {
+      "name": "Soulcoiler Ritual Vessel",
+      "spellId": 1291894,
+      "icon": "inv_121_trinket_raid_ulatek_ritualvessel",
+      "share": 0.0423
+     },
+     {
+      "name": "Leech",
+      "spellId": 143924,
+      "icon": "spell_shadow_lifedrain02",
+      "share": 0.0247
+     },
+     {
+      "name": "Spirit Link",
+      "spellId": 98021,
+      "icon": "spell_shaman_spiritlink",
+      "share": 0.0183
+     },
+     {
+      "name": "Omnium Folio",
+      "spellId": 1302265,
+      "icon": "inv_12_profession_mining_miningspecializations_overloded",
+      "share": 0.0168
+     },
+     {
+      "name": "Healing Wave",
+      "spellId": 77472,
+      "icon": "spell_nature_healingwavelesser",
+      "share": 0.0158
+     },
+     {
+      "name": "Earth Shield",
+      "spellId": 379,
+      "icon": "spell_nature_skinofearth",
+      "share": 0.0132
+     }
+    ],
+    "opener": {
+     "abilities": [
+      {
+       "name": "Surging Totem",
+       "spellId": 444995,
+       "icon": "inv_ability_totemicshaman_surgingtotem"
+      },
+      {
+       "name": "Riptide",
+       "spellId": 61295,
+       "icon": "spell_nature_riptide"
+      },
+      {
+       "name": "Nature's Swiftness",
+       "spellId": 378081,
+       "icon": "spell_nature_ravenform"
+      },
+      {
+       "name": "Spiritwalker's Grace",
+       "spellId": 79206,
+       "icon": "spell_shaman_spiritwalkersgrace"
+      },
+      {
+       "name": "Ascendance",
+       "spellId": 114052,
+       "icon": "8026698"
+      },
+      {
+       "name": "Chain Heal",
+       "spellId": 1064,
+       "icon": "inv_1115_shaman_chainheal"
+      },
+      {
+       "name": "Chain Heal",
+       "spellId": 1064,
+       "icon": "inv_1115_shaman_chainheal"
+      },
+      {
+       "name": "Chain Heal",
+       "spellId": 1064,
+       "icon": "inv_1115_shaman_chainheal"
+      },
+      {
+       "name": "Chain Heal",
+       "spellId": 1064,
+       "icon": "inv_1115_shaman_chainheal"
+      },
+      {
+       "name": "Chain Heal",
+       "spellId": 1064,
+       "icon": "inv_1115_shaman_chainheal"
+      }
+     ],
+     "player": "Crazyshaman",
+     "encounterId": 3470,
+     "code": "TWfnbZYqvQ8zdh2t",
+     "fightId": 1
+    }
+   }
+  }
+ }
+}
