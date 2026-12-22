@@ -47,6 +47,14 @@ for (const locale of ["en", "ru"]) for (const width of [1440, 390]) {
   await page.waitForFunction(() => document.querySelectorAll("[data-loot-item][hidden]").length > 0);
   assert.ok(await page.locator("[data-loot-item]:not([hidden])").count(), `${at}: the boss has loot`);
 
+  // Full screen covers the site header, so its own controls stay in reach; Esc leaves it.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator("#map").getByRole("button", { name: /full screen|на весь экран/i }).click();
+  await page.locator("#map[data-expanded]").waitFor();
+  assert.ok(await page.evaluate(() => Boolean(document.elementFromPoint(innerWidth / 2, 8)?.closest("#map"))), `${at}: full screen under the site header`);
+  await page.keyboard.press("Escape");
+  await page.locator("#map:not([data-expanded])").waitFor();
+
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${at}: page scrolls sideways`);
   assert.deepEqual(errors, [], `${at}: page errors`);
   console.log(`ok ${at}`);
