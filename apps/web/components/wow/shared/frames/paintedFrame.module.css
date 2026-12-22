@@ -1,0 +1,11 @@
+/* atlas:strict — a picture in the painted frame of its raid or dungeon (paintedFrames.ts). */
+.frame { position: relative; min-width: 0; }
+.frame[data-frame="picture"] { aspect-ratio: 3 / 2; }
+.window { position: absolute; inset: var(--frame-window); overflow: hidden; clip-path: var(--frame-clip); background: var(--atlas-surface-sunken); }
+.window img { object-fit: cover; }
+.painting { pointer-events: none; object-fit: contain; user-select: none; }
+.rail { position: absolute; inset: 0; border: 0 solid transparent; border-width: var(--frame-border); border-image: var(--frame-image) var(--frame-slice) / 1 / 0 stretch; pointer-events: none; }
+@media (forced-colors: active) {
+  .painting, .rail { display: none; }
+  .window { inset: 0; border: 1px solid CanvasText; clip-path: none; }
+}

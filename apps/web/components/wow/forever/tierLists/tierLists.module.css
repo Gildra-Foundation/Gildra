@@ -1,14 +1,12 @@
-/* atlas:strict — Forever tier lists: a row per tier, the letter in the tier's colour, the classes beside it with one reason each.
+/* atlas:strict — Forever tier lists: a row per tier, its letter on the tier's colour, the classes beside it with one reason each.
    --tier-accent and --class-color are game data. */
 .context { max-width: 75ch; margin: 0 0 var(--atlas-space-4); font-size: var(--atlas-text-body); line-height: 1.5; }
-.board { border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
-.tier { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; border-left: 4px solid var(--tier-accent, var(--atlas-line)); }
-.tier:first-child { border-top-left-radius: var(--atlas-radius-card); }
-.tier:last-child { border-bottom-left-radius: var(--atlas-radius-card); }
-.tier + .tier { border-top: 1px solid var(--atlas-line-soft); }
-.tier h3 { display: grid; gap: 2px; margin: 0; padding: var(--atlas-space-3) var(--atlas-space-4); color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1.3 var(--atlas-font-ui); }
-.tier b { color: var(--tier-accent, var(--atlas-text-strong)); font: 700 var(--atlas-text-h2) / 1 var(--atlas-font-ui); }
-.tier ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 0 var(--atlas-space-5); margin: 0; padding: 0 var(--atlas-space-4); list-style: none; }
+.board { display: grid; gap: 6px; padding: var(--atlas-space-4); }
+.tier { display: grid; grid-template-columns: 60px minmax(0, 1fr); overflow: clip; border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--tier-accent) 7%, var(--atlas-surface-sunken)); }
+.tier h3 { display: grid; place-items: center; margin: 0; background: var(--tier-accent, var(--atlas-accent)); }
+.tier b { color: var(--atlas-bg); font: 700 1.875rem / 1 var(--atlas-font-display); }
+/* The same three columns in every tier, so the crests stand one under another. */
+.tier ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 0 var(--atlas-space-5); margin: 0; padding: 0 var(--atlas-space-4); list-style: none; }
 .tier li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-3); padding-block: var(--atlas-space-3); }
 .tier img { border-radius: 8px; }
 .tier h4 { margin: 0; font: 600 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
@@ -18,8 +16,8 @@
 .personal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3) var(--atlas-space-5); }
 .personal p { margin: 0; font-size: var(--atlas-text-body); }
 @media (max-width: 700px) {
-  .tier { grid-template-columns: minmax(0, 1fr); }
-  .tier h3 { display: flex; align-items: center; gap: var(--atlas-space-3); padding-bottom: 0; }
-  .tier b { font-size: var(--atlas-text-h3); }
-  .tier ul { grid-template-columns: minmax(0, 1fr); }
+  .board { padding: 14px; }
+  .tier { grid-template-columns: 34px minmax(0, 1fr); }
+  .tier b { font-size: 1.375rem; }
+  .tier ul { padding: 0 var(--atlas-space-3); }
 }

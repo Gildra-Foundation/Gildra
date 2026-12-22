@@ -11,6 +11,9 @@ export const qualityStyle = (quality: number | null | undefined) => {
   return palette ? { "--profession-quality": palette.frame, "--profession-quality-text": palette.text } as CSSProperties : undefined;
 };
 
+/** From one gold up the copper only adds noise. */
+export const tidy = (copper: number) => copper < 10_000 ? Math.round(copper) : Math.round(copper / 100) * 100;
+
 /** Item icon edged in the item's quality; a missing icon becomes a quiet crate. */
 export function ProfessionIcon({ url, size = 28 }: { url: string | null; size?: number }) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -30,6 +33,6 @@ export function ProfessionRank({ rank, lang }: { rank: number | null; lang: "ru"
 export function ProfessionItemLabel({ name, icon, quality, rank, lang, size = 28 }: { name: string | null; icon: string | null; quality: number | null; rank: number | null; lang: "ru" | "en"; size?: number }) {
   return <span className={styles.itemLabel} style={qualityStyle(quality)}>
     <ProfessionIcon url={icon} size={size} />
-    <span>{name ?? "—"} <ProfessionRank rank={rank} lang={lang} /></span>
+    <span>{name ?? "—"}{rank ? "\u00a0" : null}<ProfessionRank rank={rank} lang={lang} /></span>
   </span>;
 }

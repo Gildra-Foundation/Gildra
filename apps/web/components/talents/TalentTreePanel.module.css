@@ -1,5 +1,5 @@
 /* atlas:strict — one talent tree: a flat panel with the tree's icon, name and points. */
-.panel { container: talentWorkspace / inline-size; display: grid; align-content: start; gap: var(--atlas-space-3); min-width: 0; padding: var(--atlas-space-3) var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-surface); }
+.panel { container: talentWorkspace / inline-size; display: grid; align-content: start; gap: var(--atlas-space-3); min-width: 0; padding: var(--atlas-space-3) var(--atlas-space-3) var(--atlas-space-4); border-radius: var(--atlas-radius); background: var(--atlas-surface); }
 .header { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 32px; }
 .header img { flex: none; width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
 .header h2 { min-width: 0; margin: 0; overflow: hidden; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); text-overflow: ellipsis; white-space: nowrap; }
@@ -9,6 +9,6 @@
 
 @media (max-width: 900px) {
   /* The tab above already shows the name and the points; the heading stays for the outline. */
-  .panel { padding: var(--atlas-space-3) var(--atlas-space-2) var(--atlas-space-4); }
+  .panel { align-content: center; padding: var(--atlas-space-3) var(--atlas-space-2) var(--atlas-space-4); }
   .header { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
 }

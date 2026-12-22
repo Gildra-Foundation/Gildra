@@ -1,5 +1,6 @@
 import { BossIcon } from "@gildra/atlas-ui/icons/game";
 import { InstanceCard } from "@/components/wow/shared/instanceCard/InstanceCard";
+import { instanceFrame } from "@/components/wow/shared/frames/paintedFrames";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { getMythicSourceReview } from "@/lib/data/wow/mythicReviews.server";
 import { dungeonArtDirections, dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
@@ -35,6 +36,7 @@ export function DungeonCardGrid({ locale, hrefBase }: { locale: "ru" | "en"; hre
             image={dungeonCardScene(slug)}
             alt={name}
             priority={index < 1}
+            frame={instanceFrame(slug)}
             accent={dungeonArtDirections[slug].accent}
             data={{ "data-hub-dungeon-card": slug }}
             corner={<SeasonStar slug={slug} name={name} locale={locale} />}

@@ -51,23 +51,23 @@
 .label { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 
 /* ---------- Tier rows ---------- */
-.tierBoard { display: grid; gap: var(--atlas-space-2); transition: opacity var(--atlas-duration) var(--atlas-ease); }
+.tierBoard { display: grid; gap: 6px; padding: var(--atlas-space-4); transition: opacity var(--atlas-duration) var(--atlas-ease); }
 /* A switch that loads quickly never dims the board; a slow one fades it while the previous rows stay. */
 .tierBoard[data-loading] { opacity: .4; transition-delay: calc(var(--atlas-stagger) * 2); }
 .boardEmpty { min-height: 240px; }
 .empty { margin: 0; padding: var(--atlas-space-5) var(--atlas-space-4); color: var(--atlas-text-muted); font-size: var(--atlas-text-body); text-align: center; }
 
-.tierRow { display: grid; grid-template-columns: 56px minmax(0, 1fr); overflow: clip; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
-.tierBadge { display: grid; grid-row: 1 / span 2; place-items: center; margin: 0; color: var(--atlas-bg); background: var(--tier-accent, var(--atlas-accent)); font: 700 1.75rem / 1 var(--atlas-font-display); }
-.tierSpecs { padding: var(--atlas-space-2); }
+.tierRow { display: grid; grid-template-columns: 60px minmax(0, 1fr); overflow: clip; border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--tier-accent) 7%, var(--atlas-surface-sunken)); }
+.tierBadge { display: grid; grid-row: 1 / span 2; place-items: center; margin: 0; color: var(--atlas-bg); background: var(--tier-accent, var(--atlas-accent)); font: 700 1.875rem / 1 var(--atlas-font-display); }
+/* The same columns in every tier, so the icons stand one under another. */
+.tierSpecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); margin: 0; padding: 4px; list-style: none; }
+.tierSpecs li { display: grid; min-width: 0; }
 
-.chip { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 5px 10px 5px 6px; border: 0; border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: none; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+.tierSpecs .chip { display: grid; justify-items: center; align-content: start; gap: 6px; width: 100%; padding: 8px 4px; border: 0; border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: none; font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
 .chip[data-open] { background: var(--atlas-surface-selected); }
 .chip:focus-visible, .specLink:focus-visible, .talentsLink:focus-visible, .detailClose:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
-.chipName { display: grid; flex: 1; gap: 1px; min-width: 0; line-height: 1.2; }
-.chipName b { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; }
-.chipMetric { display: grid; justify-items: end; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.2; }
-.chipMetric b { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+.chip .specIcon { width: 56px; height: 56px; border-width: 2px; }
+.chipName { max-width: 100%; color: color-mix(in srgb, var(--class-color, var(--atlas-text)) 62%, var(--atlas-text-strong)); font-size: var(--atlas-text-small); font-weight: 600; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
 .className { color: color-mix(in srgb, var(--class-color, var(--atlas-text-muted)) 70%, var(--atlas-text-strong)); font-size: var(--atlas-text-small); font-weight: 500; }
 
 .specIcon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; overflow: hidden; border: 1px solid var(--class-color, var(--atlas-line)); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); }
@@ -150,15 +150,15 @@
 }
 @media (max-width: 520px) {
   .filterRow { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
-  .tierRow { grid-template-columns: 36px minmax(0, 1fr); }
+  /* A dozen icons need no search on a phone; the class filter stays. */
+  .filterRow > .searchControl { display: none; }
+  .tierBoard { padding: 14px; }
+  .tierRow { grid-template-columns: 34px minmax(0, 1fr); }
   .tierBadge { font-size: 1.375rem; }
-  .tierSpecs { padding: 4px; }
-  /* Two specs to a line, the name always written out; the numbers are in the tap card and the list. */
-  .tierSpecs li { flex-basis: calc(50% - 5px); }
-  .chip { gap: 8px; min-height: 48px; padding: 4px; }
-  .chip .specIcon { width: 32px; height: 32px; }
-  .chipName b { font-size: var(--atlas-text-small); hyphens: auto; overflow-wrap: anywhere; }
-  .chipMetric { display: none; }
+  .tierSpecs { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 2px; }
+  .tierSpecs .chip { gap: 4px; padding: 6px 1px; }
+  .chip .specIcon { width: 48px; height: 48px; }
+  .chipName { font-size: .75rem; }
   .specInner { gap: var(--atlas-space-2); }
   .specInner .specIcon { width: 32px; height: 32px; }
   .wideOnly, .table .colRank { display: none; }

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import clsx from "clsx";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Maximize, Minus, Plus } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -21,6 +22,8 @@ import { PullPanel } from "./PullPanel";
 import { playerProfileKey } from "./playerProfileKey";
 import type { PullRoleSelection } from "./pullRoleStorage";
 import { usePullRole } from "./usePullRole";
+import { plateStyle } from "../shared/frames/paintedFrames";
+import plate from "../shared/frames/plate.module.css";
 import page from "./dungeonPage.module.css";
 import styles from "./pullWorkbench.module.css";
 
@@ -187,7 +190,7 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
       {!visible.length ? <p role="status" className={styles.quiet}>{copy.noMarkers}</p> : null}
 
       <div className={styles.board}>
-        <div className={styles.mapFrame}>
+        <div className={clsx(styles.mapFrame, plate.rim)} style={plateStyle(slug, .16)}>
           <div ref={viewport} className={styles.viewport} role="region" aria-label={copy.map} tabIndex={0} onKeyDown={mapKeys} data-map-viewport>
             {broken ? <AtlasButton onClick={() => setBroken(false)}>{copy.retryMap}</AtlasButton> : (
               <div className={styles.map} style={{ "--zoom": zoom / 100 } as CSSProperties}>

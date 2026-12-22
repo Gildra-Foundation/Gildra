@@ -2,14 +2,17 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
+import { PaintedFrame } from "../frames/PaintedFrame";
+import type { PaintedFrameKit } from "../frames/paintedFrames";
 import styles from "./instanceCard.module.css";
 
 /**
  * The one card of a dungeon, a raid or a lair boss on every hub. The heading's link covers the card, so there is
  * no second button for the same place; links and controls passed as `children` or `corner` stay above it.
+ * With a `frame` the picture stands in the painted frame of its instance and the text on a quiet panel behind it.
  * `tile` puts the picture on top (a phone turns it into a dense row), `row` puts it beside the text.
  */
-export function InstanceCard({ href, title, titleLang, image, imagePosition, imageZoom, alt = "", sizes, priority = false, accent, layout = "tile", meta, text, corner, children, className, data }: {
+export function InstanceCard({ href, title, titleLang, image, imagePosition, imageZoom, alt = "", sizes, priority = false, accent, frame, layout = "tile", meta, text, corner, children, className, data }: {
   href: string;
   title: string;
   titleLang?: string;
@@ -22,6 +25,8 @@ export function InstanceCard({ href, title, titleLang, image, imagePosition, ima
   priority?: boolean;
   /** Colour of the entity; tints only the numbers and highlights of its card. */
   accent?: string;
+  /** The painted frame of the instance around its picture. */
+  frame?: PaintedFrameKit;
   layout?: "tile" | "row";
   /** One quiet line under the title: place, bosses. */
   meta?: ReactNode;
@@ -32,11 +37,11 @@ export function InstanceCard({ href, title, titleLang, image, imagePosition, ima
   className?: string;
   data?: Record<`data-${string}`, string | undefined>;
 }) {
+  const width = sizes ?? "(max-width: 640px) 128px, (max-width: 1100px) 50vw, 320px";
+  const picture = <Image src={image} alt={alt} fill priority={priority} sizes={width} style={{ objectPosition: imagePosition, scale: imageZoom }} />;
   return (
-    <article className={clsx(styles.card, className)} data-layout={layout} style={accent ? { "--instance-accent": accent } as CSSProperties : undefined} {...data}>
-      <div className={styles.art}>
-        <Image src={image} alt={alt} fill priority={priority} sizes={sizes ?? "(max-width: 640px) 112px, (max-width: 1100px) 50vw, 320px"} style={{ objectPosition: imagePosition, scale: imageZoom }} />
-      </div>
+    <article className={clsx(styles.card, className)} data-layout={layout} data-framed={frame ? "" : undefined} style={accent ? { "--instance-accent": accent } as CSSProperties : undefined} {...data}>
+      {frame ? <PaintedFrame frame={frame} className={styles.framed} sizes={width}>{picture}</PaintedFrame> : <div className={styles.art}>{picture}</div>}
       <div className={styles.head}>
         <h3 className={styles.title} lang={titleLang}><Link href={href} prefetch={false}>{title}</Link></h3>
         {meta ? <div className={styles.meta}>{meta}</div> : null}

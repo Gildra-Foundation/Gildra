@@ -39,7 +39,7 @@
 .pin:focus-visible { outline: none; }
 .pin:focus-visible span { outline: 3px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
-.zoom { position: absolute; right: var(--atlas-space-3); bottom: var(--atlas-space-3); z-index: 4; display: grid; overflow: hidden; border-radius: var(--atlas-radius-control); background: var(--atlas-bg); }
+.zoom { position: absolute; right: var(--atlas-space-4); bottom: var(--atlas-space-4); z-index: 4; display: grid; overflow: hidden; border-radius: var(--atlas-radius-control); background: var(--atlas-bg); }
 .zoom button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--atlas-text-strong); border: 0; background: none; cursor: pointer; }
 .zoom button:hover:not(:disabled) { background: var(--atlas-surface-raised); }
 .zoom button:disabled { color: var(--atlas-text-subtle); opacity: .5; cursor: default; }

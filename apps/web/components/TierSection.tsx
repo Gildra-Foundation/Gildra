@@ -219,15 +219,6 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     }
   };
 
-  /** The one number of a board cell: the list's own leading metric. */
-  const chipMetric = (entry: BoardEntry) => {
-    for (const metric of CARD_METRICS[metricsKey] ?? []) {
-      const item = metric === "sources" || metric === "popularity" ? null : metricOf(entry, metric);
-      if (item) return item;
-    }
-    return entry.popularity !== undefined ? metricOf(entry, "popularity") : null;
-  };
-
   /** The spec card of the board (hover tooltip, tap panel): name, class, tier and rank, hero talents, the source's own numbers. */
   const tip = (entry: BoardEntry) => {
     const spec = specInfo(specNames, entry.classSlug, entry.specSlug);
@@ -426,7 +417,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     <TierList entries={rows} labels={listLabels} href={talentsHref} busy={busy} empty={emptyText}
       format={{ compact, number: (value) => number.format(value), percent, behind }} trend={(value, change) => <Trend value={value} change={change} copy={copy} />} />
   ) : (
-    <TierBoard entries={rows} labels={{ tier: copy.tierMark, talents: copy.talents, close: copy.close }} metric={chipMetric} tip={tip} href={talentsHref} busy={busy} empty={emptyText} />
+    <TierBoard entries={rows} labels={{ tier: copy.tierMark, talents: copy.talents, close: copy.close }} tip={tip} href={talentsHref} busy={busy} empty={emptyText} />
   );
 
   const layoutToggle = (

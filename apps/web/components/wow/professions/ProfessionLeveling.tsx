@@ -1,33 +1,44 @@
 "use client";
 import Image from "next/image";
-import { useId, useMemo, useState, type ReactNode } from "react";
-import { Check, FlaskConical, GitBranch, GraduationCap, Info, ScrollText, Skull, Store } from "lucide-react";
+import clsx from "clsx";
+import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Check, ChevronDown, FlaskConical, GitBranch, GraduationCap, Info, ScrollText, Skull, Store } from "lucide-react";
+import { MaterialPlaque } from "@/components/classic/material/MaterialPlaque";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import {
-  buyCost, DEFAULT_ROUTE_SOURCES, planRoute, professionIconUrl, ROUTE_SOURCES, shoppingList, wayCommand,
+  buyCost, DEFAULT_ROUTE_SOURCES, planRoute, professionIconUrl, ROUTE_SOURCES, shoppingList, skillBand, wayCommand,
   type RouteStep, type SpecializationUnlock,
 } from "@/lib/wow/professions/leveling";
 import type { ProfessionCurrency, ProfessionItem, ProfessionPlace, ProfessionPrices, ProfessionRecipe, RecipeCost, RecipePlace, RecipeSource } from "@/lib/wow/professions/types";
 import { CopyCommand } from "./CopyCommand";
-import { ProfessionIcon, ProfessionRank, qualityStyle } from "./ProfessionParts";
+import { ProfessionIcon as FramedIcon } from "./hub/ProfessionParts";
+import { PROFESSION_KIT, professionAccentStyle } from "./hub/professionKit";
+import { ProfessionIcon, ProfessionRank, qualityStyle, tidy } from "./ProfessionParts";
 import { professionsCopy } from "./professionsCopy";
-import styles from "./professions.module.css";
+import { THIN_PLAQUE } from "./thinPlaque";
+import styles from "./professionLeveling.module.css";
+import shared from "./professions.module.css";
 
 type Lang = "en" | "ru";
 type Items = Record<string, ProfessionItem>;
 type Records = Record<string, { id: string; slug: string }>;
 type Props = {
-  lang: Lang; recipes: ProfessionRecipe[]; items: Items; prices: ProfessionPrices; maxSkill: number;
+  lang: Lang; slug: string; recipes: ProfessionRecipe[]; items: Items; prices: ProfessionPrices; maxSkill: number;
   trainer: ProfessionPlace; unlocks: Record<number, SpecializationUnlock>; currencies: Record<string, ProfessionCurrency>;
   records: Records; libraryOpen: boolean;
+  /** What stands under the road, beside the plaque. */
+  children?: ReactNode;
 };
 type Copy = (typeof professionsCopy)[Lang];
 
 const SOURCE_ICONS: Record<RecipeSource, typeof Store> = {
   start: Check, trainer: GraduationCap, research: FlaskConical, specialization: GitBranch, vendor: Store, quest: ScrollText, drop: Skull,
 };
+
+/** The game's colours of a recipe's difficulty: orange, a point every craft; yellow, often; green, rarely; grey, never. */
+const DIFFICULTY_STYLE = { "--difficulty-orange": "#ff8040", "--difficulty-yellow": "#ffd940", "--difficulty-green": "#40bf40", "--difficulty-grey": "#8c8c8c" } as CSSProperties;
 
 /** Item or recipe name: a library link with the game tooltip on hover when the library has the record. */
 function ItemName({ id, name, records, lang, libraryOpen, className }: { id: number | undefined; name: string; records: Records; lang: Lang; libraryOpen: boolean; className?: string }) {
@@ -66,12 +77,12 @@ function Cost({ cost, currencies, lang }: { cost: RecipeCost; currencies: Record
 /** Where and for what the recipe is learned, in one line, with a waypoint where there is a place. */
 function Learn({ recipe, trainer, unlocks, currencies, lang }: { recipe: ProfessionRecipe; trainer: ProfessionPlace; unlocks: Props["unlocks"]; currencies: Props["currencies"]; lang: Lang }) {
   const c = professionsCopy[lang], learn = recipe.learn, Icon = SOURCE_ICONS[recipe.source];
-  const skill = learn?.skill && learn.skill > 1 ? <span className={styles.note}>{c.learnSkill(learn.skill)}</span> : null;
+  const skill = learn?.skill && learn.skill > 1 ? <span className={shared.note}>{c.learnSkill(learn.skill)}</span> : null;
   let text: ReactNode, place: RecipePlace | ProfessionPlace | undefined, extra: ReactNode = null;
   switch (recipe.source) {
     case "start": text = null; break;
     case "trainer":
-      text = c.learnTrainer(trainer.name[lang], trainer.zone[lang]); place = trainer;
+      text = trainer.name[lang]; place = trainer;
       extra = recipe.trainingCost ? <AtlasMoney value={recipe.trainingCost} locale={lang} /> : null;
       break;
     case "research":
@@ -80,7 +91,7 @@ function Learn({ recipe, trainer, unlocks, currencies, lang }: { recipe: Profess
       break;
     case "specialization": {
       const unlock = unlocks[recipe.spell];
-      text = unlock ? <>{unlock.node[lang] === unlock.tree[lang] ? (lang === "ru" ? `«${unlock.node[lang]}»` : unlock.node[lang]) : c.learnSpec(unlock.node[lang], unlock.tree[lang])} <span className={styles.note}>· {c.learnSpecAt(unlock.at)}</span></> : c.sources.specialization;
+      text = unlock ? <>{unlock.node[lang] === unlock.tree[lang] ? (lang === "ru" ? `«${unlock.node[lang]}»` : unlock.node[lang]) : c.learnSpec(unlock.node[lang], unlock.tree[lang])} <span className={shared.note}>· {c.learnSpecAt(unlock.at)}</span></> : c.sources.specialization;
       break;
     }
     case "vendor": {
@@ -88,11 +99,11 @@ function Learn({ recipe, trainer, unlocks, currencies, lang }: { recipe: Profess
       place = first;
       text = first ? <>
         {c.learnVendor(first.name[lang], first.zone?.[lang] ?? "")}
-        {second ? <span className={styles.note}> {c.learnOr} {c.learnVendor(second.name[lang], second.zone?.[lang] ?? "")}</span> : null}
+        {second ? <span className={shared.note}> {c.learnOr} {c.learnVendor(second.name[lang], second.zone?.[lang] ?? "")}</span> : null}
       </> : c.sources.vendor;
       extra = <>
         {learn?.cost ? <Cost cost={learn.cost} currencies={currencies} lang={lang} /> : null}
-        {learn?.renown ? <span className={styles.note}>{c.learnRenown(learn.renown.faction[lang], learn.renown.rank)}</span> : null}
+        {learn?.renown ? <span className={shared.note}>{c.learnRenown(learn.renown.faction[lang], learn.renown.rank)}</span> : null}
       </>;
       break;
     }
@@ -105,51 +116,67 @@ function Learn({ recipe, trainer, unlocks, currencies, lang }: { recipe: Profess
   }
   return <span className={styles.learn}>
     <Icon size={14} aria-hidden="true" />
-    <span>{c.sources[recipe.source]}{recipe.source === "start" ? null : <>: {text}</>} {skill}{place ? <Way place={place} c={c} /> : null} {extra}</span>
+    <span><span data-kind={text ? "" : undefined}>{c.sources[recipe.source]}{text ? ": " : null}</span>{text} {skill}{place ? <Way place={place} c={c} /> : null} {extra}</span>
   </span>;
 }
 
-/** One line of the route: which levels, what to craft and where to learn it, what it takes and costs. */
-function Step({ step, index, props }: { step: RouteStep; index: number; props: Props }) {
-  const { lang, items, records, libraryOpen } = props;
-  const recipe = step.recipe;
-  const output = recipe.output ? items[recipe.output.item] : undefined;
-  const outputRecord = recipe.output ? records[recipe.output.item] : undefined;
-  return <tr id={`step-${index + 1}`}>
-    <td className={styles.stepIndex}>{index + 1}</td>
-    <td className={styles.stepRange}>{step.from}–{step.to}</td>
-    <th scope="row" className={styles.stepRecipe}>
-      <span className={styles.itemLabel} style={qualityStyle(output?.quality)} data-hover-preview={libraryOpen ? outputRecord?.id : undefined} data-hover-icon={professionIconUrl(output?.icon) ?? undefined}>
-        <ProfessionIcon url={professionIconUrl(output?.icon)} size={32} />
-        <span><ItemName id={recipe.output?.item} name={recipe.name[lang]} records={records} lang={lang} libraryOpen={libraryOpen} /> <span className={styles.crafts}>×{step.crafts.toLocaleString(lang)}</span></span>
-      </span>
-      <Learn recipe={recipe} trainer={props.trainer} unlocks={props.unlocks} currencies={props.currencies} lang={lang} />
-    </th>
-    <td className={styles.stepReagents}>
-      <ul className={styles.reagents}>
-        {recipe.reagents.map(([id, qty]) => {
-          const item = items[id], record = records[id];
-          return <li key={id} className={styles.reagent} style={qualityStyle(item?.quality)} data-hover-preview={libraryOpen ? record?.id : undefined} data-hover-icon={professionIconUrl(item?.icon) ?? undefined}>
-            <ProfessionIcon url={professionIconUrl(item?.icon)} size={20} />
-            <ItemName id={id} name={item?.name[lang] ?? String(id)} records={records} lang={lang} libraryOpen={libraryOpen} />
-            <span className={styles.reagentQty}>×{(qty * step.crafts).toLocaleString(lang)}</span>
-          </li>;
-        })}
-      </ul>
-    </td>
-    {step.cost !== null ? <td data-numeric className={styles.stepCost}><AtlasMoney value={Math.round(step.cost)} locale={lang} /></td> : null}
-  </tr>;
+/** The recipe's difficulty over the whole skill (orange, yellow, green, grey) with this step's levels marked on it. */
+function Band({ recipe, from, to, max, c }: { recipe: ProfessionRecipe; from: number; to: number; max: number; c: Copy }) {
+  const band = skillBand(recipe);
+  const pct = (value: number) => `${(Math.min(max, Math.max(0, value)) / max) * 100}%`;
+  const label = c.band(band.yellow, band.green, band.grey);
+  return <span className={styles.band} role="img" aria-label={label} title={label}
+    style={{ "--yellow": pct(band.yellow), "--green": pct(band.green), "--grey": pct(band.grey) } as CSSProperties}>
+    <span className={styles.bandWindow} style={{ insetInlineStart: pct(from), insetInlineEnd: `calc(100% - ${pct(to)})` }} />
+  </span>;
 }
 
-/** Cheapest leveling route at current prices as one table, the shopping list beside it; recomputed as the player changes the start, sources and stock. */
+/** One stop on the road: which levels, what to craft, how hard it still is, what it takes and where it is learned. */
+function Step({ step, index, props }: { step: RouteStep; index: number; props: Props }) {
+  const { lang, items, records, libraryOpen, maxSkill } = props;
+  const c = professionsCopy[lang], recipe = step.recipe;
+  const output = recipe.output ? items[recipe.output.item] : undefined;
+  const outputRecord = recipe.output ? records[recipe.output.item] : undefined;
+  const preview = { "data-hover-preview": libraryOpen ? outputRecord?.id : undefined, "data-hover-icon": professionIconUrl(output?.icon) ?? undefined };
+  return <li className={styles.step} id={`step-${index + 1}`}>
+    <span className={styles.marker} aria-hidden="true">{index + 1}</span>
+    <div className={styles.body}>
+      <span className={styles.stepIcon} style={qualityStyle(output?.quality)} {...preview}><FramedIcon url={professionIconUrl(output?.icon)} size={48} /></span>
+      <div className={styles.head}>
+        <span className={styles.stepRange}>{step.from}–{step.to}</span>
+        <h3 className={styles.stepName} style={qualityStyle(output?.quality)} {...preview}>
+          <ItemName id={recipe.output?.item} name={recipe.name[lang]} records={records} lang={lang} libraryOpen={libraryOpen} /> <span className={styles.crafts}>×{step.crafts.toLocaleString(lang)}</span>
+        </h3>
+        <Band recipe={recipe} from={step.from} to={step.to} max={maxSkill} c={c} />
+        {step.cost !== null ? <span className={styles.stepCost}><AtlasMoney value={tidy(step.cost)} locale={lang} /></span> : null}
+      </div>
+      <div className={styles.foot}>
+        <ul className={styles.reagents} aria-label={c.reagents}>
+          {recipe.reagents.map(([id, qty]) => {
+            const item = items[id], record = records[id];
+            return <li key={id} className={styles.reagent} style={qualityStyle(item?.quality)} data-hover-preview={libraryOpen ? record?.id : undefined} data-hover-icon={professionIconUrl(item?.icon) ?? undefined}>
+              <ProfessionIcon url={professionIconUrl(item?.icon)} size={22} />
+              <ItemName id={id} name={item?.name[lang] ?? String(id)} records={records} lang={lang} libraryOpen={libraryOpen} />
+              <span className={styles.crafts}>×{(qty * step.crafts).toLocaleString(lang)}</span>
+            </li>;
+          })}
+        </ul>
+        <Learn recipe={recipe} trainer={props.trainer} unlocks={props.unlocks} currencies={props.currencies} lang={lang} />
+      </div>
+    </div>
+  </li>;
+}
+
+/** Cheapest leveling route at current prices as a road of steps; beside it one plaque with the total, the controls and the shopping list; recomputed as the player changes the start, sources and stock. */
 export function ProfessionLeveling(props: Props) {
   const { lang, recipes, items, prices, maxSkill, records, libraryOpen } = props;
   const c = professionsCopy[lang];
-  const legendId = useId();
+  const legendId = useId(), listId = useId();
   const available = useMemo(() => ROUTE_SOURCES.filter((source) => recipes.some((recipe) => recipe.source === source)), [recipes]);
   const [from, setFrom] = useState(1);
   const [legend, setLegend] = useState(false);
   const [sources, setSources] = useState<RecipeSource[]>(() => available.filter((source) => DEFAULT_ROUTE_SOURCES.includes(source)));
+  const [listOpen, setListOpen] = useState(false);
   const [have, setHave] = useState<Record<number, number>>({});
   const route = useMemo(() => planRoute(recipes, items, prices, { from, to: maxSkill, sources }), [recipes, items, prices, from, maxSkill, sources]);
   const list = useMemo(() => shoppingList(route.steps, items, prices), [route, items, prices]);
@@ -162,74 +189,75 @@ export function ProfessionLeveling(props: Props) {
     { key: "vendor", title: c.fromVendor, rows: list.map((entry, i) => ({ entry, cost: costs[i] })).filter(({ entry }) => entry.buy?.vendor) },
   ].filter((group) => group.rows.length);
 
-  return <div className={styles.leveling} id="profession-leveling">
-    <div className={styles.route}>
-      <div className={styles.controls}>
-        <label className={styles.skill}>
-          <span className={styles.label}>{c.from}</span>
-          <input className={styles.range} type="range" min={1} max={maxSkill - 1} value={from} aria-hidden="true" tabIndex={-1}
-            onChange={(event) => setFrom(Number(event.target.value))} />
-          <input className={styles.number} type="number" inputMode="numeric" min={1} max={maxSkill - 1} value={from}
-            onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value)) setFrom(Math.min(maxSkill - 1, Math.max(1, Math.floor(value)))); }} />
-        </label>
-        <fieldset className={styles.sources}>
-          <legend className={styles.visuallyHidden}>{c.recipesFrom}</legend>
-          {available.map((source) => {
-            const Icon = SOURCE_ICONS[source];
-            return <label key={source} className={styles.chip}>
-              <input type="checkbox" checked={sources.includes(source)} onChange={() => toggle(source)} />
-              <span><Icon size={16} aria-hidden="true" />{c.sources[source]}</span>
-            </label>;
-          })}
-          <button type="button" className={styles.legendButton} aria-expanded={legend} aria-controls={legendId} aria-label={c.legend} title={c.legend} onClick={() => setLegend((open) => !open)}><Info size={18} aria-hidden="true" /></button>
-        </fieldset>
-        <dl className={styles.legend} id={legendId} hidden={!legend}>
-          {available.map((source) => <div key={source}><dt>{c.sources[source]}</dt><dd>{c.sourceHelp[source]}</dd></div>)}
-        </dl>
+  return <div className={styles.leveling} id="profession-leveling" style={{ ...DIFFICULTY_STYLE, ...professionAccentStyle(props.slug) }}>
+    <MaterialPlaque kit={PROFESSION_KIT} as="aside" className={styles.summary} style={THIN_PLAQUE} data-answer aria-label={c.leveling}>
+      <div className={styles.summaryHead}>
+        <span className={styles.summaryRange}>{from} → {route.reached}</span>
+        {route.priced && route.steps.length ? <strong className={styles.total}><AtlasMoney value={tidy(total)} locale={lang} /></strong> : null}
       </div>
+      <label className={styles.skill}>
+        <span className={styles.label}>{c.from}</span>
+        <input className={styles.range} type="range" min={1} max={maxSkill - 1} value={from} aria-hidden="true" tabIndex={-1}
+          onChange={(event) => setFrom(Number(event.target.value))} />
+        <input className={styles.number} type="number" inputMode="numeric" min={1} max={maxSkill - 1} value={from}
+          onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value)) setFrom(Math.min(maxSkill - 1, Math.max(1, Math.floor(value)))); }} />
+      </label>
+      <fieldset className={styles.sources}>
+        <legend className={shared.visuallyHidden}>{c.recipesFrom}</legend>
+        {available.map((source) => {
+          const Icon = SOURCE_ICONS[source];
+          return <label key={source} className={styles.chip}>
+            <input type="checkbox" checked={sources.includes(source)} onChange={() => toggle(source)} />
+            <span><Icon size={14} aria-hidden="true" />{c.sources[source]}</span>
+          </label>;
+        })}
+        <button type="button" className={styles.legendButton} aria-expanded={legend} aria-controls={legendId} aria-label={c.legend} title={c.legend} onClick={() => setLegend((open) => !open)}><Info size={18} aria-hidden="true" /></button>
+      </fieldset>
+      <dl className={styles.legend} id={legendId} hidden={!legend}>
+        {available.map((source) => <div key={source}><dt>{c.sources[source]}</dt><dd>{c.sourceHelp[source]}</dd></div>)}
+      </dl>
+      {route.steps.length ? <section className={styles.shopping} aria-labelledby="shopping">
+        <div className={styles.shoppingHead}>
+          <h3 id="shopping">{c.shopping}</h3>
+          <button type="button" className={styles.listToggle} aria-labelledby="shopping" aria-expanded={listOpen} aria-controls={listId} onClick={() => setListOpen((open) => !open)}><ChevronDown size={20} aria-hidden="true" /></button>
+        </div>
+        <div className={styles.shopScroll} id={listId} data-open={listOpen || undefined}>
+          <table className={styles.shopTable}>
+            <thead className={shared.visuallyHidden}><tr><th scope="col">{c.item}</th><th scope="col" className={styles.needCell}>{c.need}</th><th scope="col">{c.have}</th>{route.priced ? <th scope="col">{c.cost}</th> : null}</tr></thead>
+            {groups.map((group, index) => <tbody key={group.key}>
+              <tr className={styles.groupRow}><th scope="rowgroup">{group.title}</th><td data-numeric className={styles.needCell}>{index ? null : c.need}</td><td data-numeric>{index ? null : c.have}</td>{route.priced ? <td data-numeric>{index ? null : c.cost}</td> : null}</tr>
+              {group.rows.map(({ entry, cost }) => {
+                const info = items[entry.item], record = records[entry.item];
+                const left = Math.max(0, entry.qty - (have[entry.item] ?? 0));
+                return <tr key={entry.item} data-done={left === 0 || undefined}>
+                  <th scope="row">
+                    <span className={shared.itemLabel} style={qualityStyle(info?.quality)} data-hover-preview={libraryOpen ? record?.id : undefined} data-hover-icon={professionIconUrl(info?.icon) ?? undefined}>
+                      <ProfessionIcon url={professionIconUrl(info?.icon)} size={24} />
+                      <span><ItemName id={entry.item} name={info?.name[lang] ?? String(entry.item)} records={records} lang={lang} libraryOpen={libraryOpen} /><span className={styles.qty} aria-hidden="true"> ×{entry.qty.toLocaleString(lang)}</span>{"\u00a0"}<ProfessionRank rank={info?.ranks && entry.buy && !entry.buy.vendor ? entry.buy.rank : null} lang={lang} /></span>
+                    </span>
+                    {cost && cost.short > 0 ? <span className={styles.short}>{c.short} {(entry.qty - cost.short).toLocaleString(lang)}</span> : null}
+                  </th>
+                  <td data-numeric className={clsx(styles.need, styles.needCell)}>{entry.qty.toLocaleString(lang)}</td>
+                  <td data-numeric><input className={styles.have} type="number" inputMode="numeric" min={0} value={have[entry.item] ?? ""} placeholder="0" aria-label={`${c.have}: ${info?.name[lang] ?? entry.item}`}
+                    onChange={(event) => { const value = Math.max(0, Math.floor(Number(event.target.value) || 0)); setHave((current) => ({ ...current, [entry.item]: value })); }} /></td>
+                  {route.priced ? <td data-numeric>{cost ? <AtlasMoney value={tidy(cost.total)} locale={lang} /> : <span className={shared.note}>{c.noPrice}</span>}</td> : null}
+                </tr>;
+              })}
+            </tbody>)}
+            {route.priced && route.trainingCost > 0 ? <tbody><tr className={styles.training}><th scope="row">{c.training}</th><td className={styles.needCell} /><td /><td data-numeric><AtlasMoney value={route.trainingCost} locale={lang} /></td></tr></tbody> : null}
+          </table>
+        </div>
+      </section> : null}
+    </MaterialPlaque>
 
-      {!route.priced ? <p className={styles.notice} role="status">{c.noPrices}</p> : null}
-      {route.steps.length === 0 ? <p className={styles.notice} role="status">{c.noRoute}</p> : <div className={styles.panel}>
-        <table className={styles.steps} aria-label={c.stepsLabel}>
-          <thead><tr>
-            <th scope="col"><span className={styles.visuallyHidden}>№</span></th><th scope="col">{c.skill}</th><th scope="col">{c.recipe}</th><th scope="col">{c.reagents}</th>
-            {route.priced ? <th scope="col" data-numeric>{c.cost}</th> : null}
-          </tr></thead>
-          <tbody>{route.steps.map((step, i) => <Step key={`${step.from}-${step.recipe.id}`} step={step} index={i} props={props} />)}</tbody>
-        </table>
-      </div>}
-      {route.steps.length && route.reached < maxSkill ? <p className={styles.notice} role="status">{c.reachedOnly(route.reached)}</p> : null}
+    <div className={styles.route}>
+      {!route.priced ? <p className={shared.notice} role="status">{c.noPrices}</p> : null}
+      {route.steps.length === 0 ? <p className={shared.notice} role="status">{c.noRoute}</p> : <ol className={styles.steps} aria-label={c.stepsLabel}>
+        {route.steps.map((step, i) => <Step key={`${step.from}-${step.recipe.id}`} step={step} index={i} props={props} />)}
+      </ol>}
+      {route.steps.length && route.reached < maxSkill ? <p className={shared.notice} role="status">{c.reachedOnly(route.reached)}</p> : null}
+      {props.children}
     </div>
-
-    {route.steps.length ? <section className={styles.shopping} aria-labelledby="shopping">
-      <header className={styles.shoppingHead}>
-        <h3 id="shopping">{c.shopping}</h3>
-        {route.priced ? <strong><AtlasMoney value={Math.round(total)} locale={lang} /></strong> : null}
-      </header>
-      <table className={styles.shopTable}>
-        <thead className={styles.visuallyHidden}><tr><th scope="col">{c.item}</th><th scope="col">{c.have}</th>{route.priced ? <th scope="col">{c.cost}</th> : null}</tr></thead>
-        {groups.map((group) => <tbody key={group.key}>
-          <tr className={styles.groupRow}><th scope="rowgroup">{group.title}</th><td data-numeric>{c.have}</td>{route.priced ? <td data-numeric>{c.cost}</td> : null}</tr>
-          {group.rows.map(({ entry, cost }) => {
-            const info = items[entry.item], record = records[entry.item];
-            const left = Math.max(0, entry.qty - (have[entry.item] ?? 0));
-            return <tr key={entry.item} data-done={left === 0 || undefined}>
-              <th scope="row">
-                <span className={styles.itemLabel} style={qualityStyle(info?.quality)} data-hover-preview={libraryOpen ? record?.id : undefined} data-hover-icon={professionIconUrl(info?.icon) ?? undefined}>
-                  <ProfessionIcon url={professionIconUrl(info?.icon)} size={24} />
-                  <span><ItemName id={entry.item} name={info?.name[lang] ?? String(entry.item)} records={records} lang={lang} libraryOpen={libraryOpen} /> <span className={styles.crafts}>×{entry.qty.toLocaleString(lang)}</span> <ProfessionRank rank={info?.ranks && entry.buy && !entry.buy.vendor ? entry.buy.rank : null} lang={lang} /></span>
-                </span>
-                {cost && cost.short > 0 ? <span className={styles.short}>{c.short} {(entry.qty - cost.short).toLocaleString(lang)}</span> : null}
-              </th>
-              <td data-numeric><input className={styles.have} type="number" inputMode="numeric" min={0} value={have[entry.item] ?? ""} placeholder="0" aria-label={`${c.have}: ${info?.name[lang] ?? entry.item}`}
-                onChange={(event) => { const value = Math.max(0, Math.floor(Number(event.target.value) || 0)); setHave((current) => ({ ...current, [entry.item]: value })); }} /></td>
-              {route.priced ? <td data-numeric>{cost ? <AtlasMoney value={Math.round(cost.total)} locale={lang} /> : <span className={styles.note}>{c.noPrice}</span>}</td> : null}
-            </tr>;
-          })}
-        </tbody>)}
-        {route.priced && route.trainingCost > 0 ? <tbody><tr className={styles.training}><th scope="row" colSpan={2}>{c.training}</th><td data-numeric><AtlasMoney value={route.trainingCost} locale={lang} /></td></tr></tbody> : null}
-      </table>
-    </section> : null}
 
     {libraryOpen ? <LibraryHoverPreview rootId="profession-leveling" lang={lang} loadingLabel="…" /> : null}
   </div>;

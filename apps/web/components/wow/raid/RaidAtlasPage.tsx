@@ -4,6 +4,7 @@ import { CompsIcon, LairsIcon, TierListIcon } from "@gildra/atlas-ui/icons/secti
 import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
 import { InstanceCard, InstanceLinks } from "@/components/wow/shared/instanceCard/InstanceCard";
+import { instanceFrame } from "@/components/wow/shared/frames/paintedFrames";
 import hub from "@/components/wow/shared/instanceCard/instanceCard.module.css";
 import { trail } from "@/lib/routes/registry";
 import { raidAtlasCopy } from "./raidAtlasCopy";
@@ -29,14 +30,15 @@ export function RaidAtlasPage({ locale }: { locale: RaidHubLocale }) {
             // The painting has a transparent strip along its top edge.
             imageZoom={raid.slug === "march-on-queldanas" ? 1.2 : undefined}
             priority={section === "current" && index === 0}
-            sizes="(max-width: 640px) 200px, (max-width: 1100px) 60vw, 420px"
+            sizes="(max-width: 640px) 136px, (max-width: 1100px) 46vw, 320px"
+            frame={instanceFrame(raid.material)}
             accent={raidCardThemes[raid.material].accent}
             data={{ "data-hub-raid-card": raid.slug, "data-testid": raid.slug === "sporefall" ? "sporefall-identity-card" : undefined }}
             meta={<>
               {raid.location ? <span><MapPin aria-hidden="true" />{raid.location[locale]}</span> : null}
               <span><BossIcon />{copy.bossCount(raid.bosses.length)}</span>
             </>}
-            text={raid.bosses.length < 3 ? raid.descriptions?.[locale] : undefined}
+            text={raid.bosses.length < 2 ? raid.descriptions?.[locale] : undefined}
           >
             <InstanceLinks ordered columns={2} label={copy.bossesLabel} items={raid.bosses.map((boss) => ({
               href: `${href}#${boss.anchor ?? `boss=${boss.slug}`}`,

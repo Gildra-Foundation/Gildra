@@ -15,7 +15,7 @@ Design rules and numbers: [docs/design/reference/README.md](../../docs/design/re
 ## Rules
 
 1. **Tokens only.** CSS uses `var(--atlas-*)`: no hex colours, font names or raw `px` font sizes.
-2. **Flat.** One surface colour, one thin line, one accent. No drawn frames, glow, gradient text, texture or multi-layer
+2. **Flat.** One surface colour, one thin line, one accent. A thin painted frame belongs only to the key block of a page (docs/design/reference §3.1); no glow, gradient text, texture or multi-layer
    shadow. An entity (a dungeon, a raid) differs by its data, one picture and its accent.
 3. **One border level inside another at most.** A table in a section needs no panel around it.
 4. **No holes.** A block fills its width. Unknown number of cards → `AtlasFillGrid`; two short sections → `AtlasSplit`;

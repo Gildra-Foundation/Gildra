@@ -4,10 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { PaintedRail } from "../../frames/PaintedFrame";
+import type { PaintedFrameKit } from "../../frames/paintedFrames";
 import { mapCopy } from "./mapCopy";
 import styles from "./map.module.css";
 
-export function MapViewport({ src, width, height, label, lang, children, activePoint, tools, showOriginal = true }: {
+export function MapViewport({ src, width, height, label, lang, children, activePoint, tools, frame, showOriginal = true }: {
+  /** The painted frame of the dungeon around its map. */
+  frame?: PaintedFrameKit;
   showOriginal?: boolean; src: string; width: number; height: number; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
   /** More controls of the toolbar (a link to this floor). */
   tools?: ReactNode;
@@ -97,6 +101,7 @@ export function MapViewport({ src, width, height, label, lang, children, activeP
       {showOriginal && <a href={src} target="_blank" rel="noreferrer" aria-label={t.original} title={t.original}><ExternalLink aria-hidden="true" /></a>}
     </div>
     {state !== "ready" && <div className={styles.status} role="status">{state === "loading" ? t.loading : <>{t.error} <button type="button" onClick={() => { setState("loading"); setAttempt(value => value + 1); }}>{t.retry}</button></>}</div>}
+    <div className={styles.framed}>
     <div ref={viewport} className={styles.viewport} style={{ aspectRatio: `${width} / ${height}` }} tabIndex={0} role="region" aria-label={label}
       onKeyDown={event => {
         if (event.target !== event.currentTarget) return;
@@ -117,6 +122,8 @@ export function MapViewport({ src, width, height, label, lang, children, activeP
         <img loading="lazy" fetchPriority="low" decoding="async" key={attempt} src={src} width={width} height={height} alt={label} draggable={false} onLoad={() => setState("ready")} onError={() => setState("error")} />
         {state === "ready" && children}
       </div>
+    </div>
+    {frame ? <PaintedRail frame={frame} /> : null}
     </div>
   </div>;
 }

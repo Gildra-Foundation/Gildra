@@ -1,4 +1,5 @@
 import Image from "next/image";
+import clsx from "clsx";
 import { ArrowUpRight } from "lucide-react";
 import { AtlasBadge } from "@gildra/atlas-ui/AtlasBadge";
 import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
@@ -9,6 +10,7 @@ import { raidGuideCopy } from "./raidGuideCopy";
 import { npcHref, spellHref } from "@/lib/data/wow/raid/raidLibraryLinks";
 import { mechanicIcons, roleIcons } from "./raidMechanicIcons";
 import type { GuideRole, GuideText, RaidGuideArena, RaidGuideBoss, RaidGuideEnemy, RaidGuideMechanic, RaidGuideRoleAdvice, RaidGuideStep, RaidLocale } from "./raidGuideTypes";
+import plate from "@/components/wow/shared/frames/plate.module.css";
 import styles from "./raidGuide.module.css";
 
 const ROLES: GuideRole[] = ["tank", "healer", "melee", "ranged"];
@@ -31,23 +33,25 @@ export function RaidEncounter({ raid, boss, locale }: { raid: string; boss: Raid
   const t = raidGuideCopy[locale];
   const name = boss.name[locale];
   return <RaidBossPanel id={boss.id} className={styles.boss}>
-    <header className={styles.bossHead}>
-      {boss.image ? <Image src={boss.image} alt={name} width={64} height={64} /> : null}
-      <div>
-        <h2 id={`${boss.id}-title`}>{name}{boss.heroicOnly ? <AtlasBadge>{t.heroic}</AtlasBadge> : null}</h2>
-        <p>{boss.goal[locale]}</p>
-        {boss.before ? <p><b>{t.before}:</b> {boss.before[locale]}</p> : null}
-      </div>
-      {boss.video ? <a href={boss.video.url} target="_blank" rel="noreferrer">{t.video} · {boss.video.author}<ArrowUpRight size={16} aria-hidden="true" /></a> : null}
-    </header>
+    <div className={clsx(plate.plate, styles.brief)}>
+      <header className={styles.bossHead}>
+        {boss.image ? <Image src={boss.image} alt={name} width={64} height={64} /> : null}
+        <div>
+          <h2 id={`${boss.id}-title`}>{name}{boss.heroicOnly ? <AtlasBadge>{t.heroic}</AtlasBadge> : null}</h2>
+          <p>{boss.goal[locale]}</p>
+          {boss.before ? <p><b>{t.before}:</b> {boss.before[locale]}</p> : null}
+        </div>
+        {boss.video ? <a href={boss.video.url} target="_blank" rel="noreferrer">{t.video} · {boss.video.author}<ArrowUpRight size={16} aria-hidden="true" /></a> : null}
+      </header>
 
-    <section className={styles.priorities} data-raid-block="priorities">
-      <h3>{t.priorities}</h3>
-      <ol>{boss.priorities.map((item) => <li key={item.mechanic}>
-        <a href={`#boss=${boss.id}&mechanic=${item.mechanic}`}>{item.title[locale]}</a>
-        <p><Variant normal={item.body} heroic={item.heroicBody} locale={locale} /></p>
-      </li>)}</ol>
-    </section>
+      <section className={styles.priorities} data-raid-block="priorities">
+        <h3>{t.priorities}</h3>
+        <ol>{boss.priorities.map((item) => <li key={item.mechanic}>
+          <a href={`#boss=${boss.id}&mechanic=${item.mechanic}`}>{item.title[locale]}</a>
+          <p><Variant normal={item.body} heroic={item.heroicBody} locale={locale} /></p>
+        </li>)}</ol>
+      </section>
+    </div>
 
     <div className={styles.work} data-map={boss.arena.views.length > 0 || undefined}>
       <section data-raid-block="abilities">
