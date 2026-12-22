@@ -34,7 +34,7 @@ export function RankingsPage({ locale, current, breadcrumbs, eyebrow, title, led
   const copy = rankingsCopy[locale];
   const base = `${locale === "ru" ? "/ru" : ""}/wow/mythic-plus`;
   return (
-    <AtlasFrame lang={locale} className={styles.page} art={art ?? hubArt} artPosition="center 30%" foot={false} dataAttributes={{ "data-mythic-hub": true }}>
+    <AtlasFrame lang={locale} className={styles.page} art={art ?? hubArt} artPosition="center 30%" dataAttributes={{ "data-mythic-hub": true }}>
       {before}
       <AtlasHero
         breadcrumbsLabel={trailLabel(locale)}
