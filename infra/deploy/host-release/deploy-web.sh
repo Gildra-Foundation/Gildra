@@ -7,7 +7,7 @@
 set -euo pipefail
 usage='usage: deploy-web.sh <image> <patch> <expected-previous> [checks.tsv]'
 image=${1:?$usage} patch=${2:?$usage} expected_previous=${3:?$usage} checks=${4:-/dev/null}
-service=web port=3000 probe=/ prefix=WEB bridge_env=()
+service=web port=3000 probe=/ prefix=WEB bridge_env=() warm=()
 . "$(dirname "$(readlink -f "$0")")/switch-lib.sh"
 
 smoke() {

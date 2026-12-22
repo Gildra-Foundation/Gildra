@@ -379,8 +379,9 @@ def run_web_candidate(live, image, api=None):
 
 
 def wait_for(url, name):
-    for _ in range(360):
-        if subprocess.run(['curl', '-sf', '-o', '/dev/null', url], timeout=30).returncode == 0:
+    deadline = time.monotonic() + 180
+    while time.monotonic() < deadline:
+        if subprocess.run(['curl', '-sf', '--max-time', '20', '-o', '/dev/null', url], timeout=30).returncode == 0:
             return
         time.sleep(0.5)
     sys.exit(f'{name} did not answer {url} in 180 s: ' + docker('logs', '--tail', '40', name, stderr=subprocess.STDOUT))
@@ -615,6 +616,11 @@ API_PATHS = [
 ]
 
 
+# Answers the API keeps in memory: a fresh container gives 503 until they are loaded. deploy-api.sh
+# waits for the same path before production relies on the new container.
+API_WARM = '/v1/wow/transmog/sets?limit=1'
+
+
 def api_base(rev):
     """The live API; the release must contain it and must not need anything from the database."""
     live = inspect('gildra-api-1')
@@ -680,6 +686,7 @@ def api_candidate():
            '--tmpfs', '/tmp:size=64m,mode=1777', *[x for m in mounts for x in ('--mount', m)],
            '--env-file', '/dev/stdin', '-p', f'127.0.0.1:{port}:8080', info['image'], input='\n'.join(f'{k}={v}' for k, v in env.items()) + '\n')
     wait_for(f'http://127.0.0.1:{port}/readyz', API_CANDIDATE)
+    timed(lambda: wait_for(f'http://127.0.0.1:{port}{API_WARM}', API_CANDIDATE), 'api_warm')
     save('api-candidate.json', {**info, 'candidate_port': port})
 
 
