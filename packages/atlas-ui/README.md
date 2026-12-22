@@ -134,6 +134,8 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 
 | Component | Use for | Key props |
 | --- | --- | --- |
+| `AtlasInstanceCard`, `AtlasInstanceLinks` | The one card of a dungeon, a raid or a lair on every hub: picture, name, one line of facts, its bosses as links with numbers and paintings | `layout` (`tile`, `row`), `frame`, `accent`, `meta`, `text`, `corner`; links: `ordered`, `columns`, `art`, `image`, `aside` |
+| `AtlasPictureFrame`, `AtlasFrameRail` | One picture or map in a painted frame the app describes (`AtlasFrameKit`); never a frame inside a frame | `frame`, `sizes` |
 | `AtlasFillGrid` | Cards without a half-empty last row: 13 cards become 3 · 3 · 3 · 2 · 2 | `min`, `max`, `gap`, `as`, `label` |
 | `AtlasSplit` | Short sections side by side from 1100 px, stacked below | `weights` |
 | `AtlasWorkbench` | A tool: controls in a sticky rail, the answer beside it; under 1100 px the rail stands above | `rail`, `side`, `width`, `sticky` |

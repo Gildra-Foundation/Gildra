@@ -2,7 +2,7 @@ import { CompsIcon, LeaderboardIcon, MetaIcon, RaidsIcon } from "@gildra/atlas-u
 import { DamageIcon, RouteIcon } from "@gildra/atlas-ui/icons/game";
 import { AtlasFrame, AtlasHero } from "@/components/atlas";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
-import hub from "@/components/wow/shared/instanceCard/instanceCard.module.css";
+import hub from "@/components/wow/shared/instanceCard/instanceHub.module.css";
 import { trail } from "@/lib/routes/registry";
 import { DungeonCardGrid } from "./DungeonCardGrid";
 import { mythicAtlasCopy } from "./mythicAtlasCopy";

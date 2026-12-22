@@ -4,7 +4,7 @@ import { AtlasSection } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
 import { RunProgress } from "../shared/dungeons/RunControls";
-import { InstanceCard } from "../shared/instanceCard/InstanceCard";
+import { AtlasInstanceCard } from "@gildra/atlas-ui/AtlasInstanceCard";
 import { instanceLook } from "./InstanceCards";
 import { instanceCopy } from "./instanceCopy";
 import { allDungeons, dungeonFacts } from "./instanceFacts";
@@ -21,7 +21,7 @@ export function DungeonNext({ slug, total, lang }: { slug: string; total: number
   return <AtlasSection id="next" title={title}>
     <RunProgress slug={slug} ru={lang === "ru"} total={total} />
     <AtlasFillGrid as="ul" min={300} max={3} label={title}>
-      {picks.map(dungeon => dungeonFacts(dungeon, lang)).map(d => <InstanceCard key={d.slug} {...instanceLook(d.slug)}
+      {picks.map(dungeon => dungeonFacts(dungeon, lang)).map(d => <AtlasInstanceCard key={d.slug} {...instanceLook(d.slug)}
         href={p(lang, `/wow/forever/dungeons/${d.slug}`)} title={d.name}
         meta={<><strong className={styles.level}>{instanceCopy[lang].level} {d.min}–{d.max}</strong><span><MapPin aria-hidden="true" />{d.location}</span></>} />)}
     </AtlasFillGrid>

@@ -3,7 +3,7 @@ import { MapPin, Users } from "lucide-react";
 import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
 import { BossIcon } from "@gildra/atlas-ui/icons/game";
 import { p, type Lang } from "@/lib/i18n-paths";
-import { InstanceCard, InstanceLinks } from "../../shared/instanceCard/InstanceCard";
+import { AtlasInstanceCard, AtlasInstanceLinks } from "@gildra/atlas-ui/AtlasInstanceCard";
 import { instanceLook } from "../InstanceCards";
 import { instanceName } from "../instanceLocalization";
 import { bossCount, instanceCopy, playerCount } from "../instanceCopy";
@@ -23,7 +23,7 @@ const raidMeta = (raid: Raid, lang: Lang) => <>
 /** The raids as picture cards: on the hub and, without the open one, under a raid. */
 export function RaidCards({ lang, except }: { lang: Lang; except?: RaidId }) {
   return <AtlasFillGrid as="ul" min={300} max={3} label={instanceCopy[lang].raids}>
-    {foreverRaids.filter(raid => raid.id !== except).map(raid => <InstanceCard key={raid.id} {...instanceLook(raid.id)}
+    {foreverRaids.filter(raid => raid.id !== except).map(raid => <AtlasInstanceCard key={raid.id} {...instanceLook(raid.id)}
       href={p(lang, raidPath(raid.id))} title={instanceName(raid.name, lang)} meta={raidMeta(raid, lang)} />)}
   </AtlasFillGrid>;
 }
@@ -31,11 +31,11 @@ export function RaidCards({ lang, except }: { lang: Lang; except?: RaidId }) {
 /** A raid of the list: the picture beside every boss as a link, in the order they are met. */
 export function RaidListCard({ raid, lang, corner, priority }: { raid: Raid; lang: Lang; corner?: ReactNode; priority?: boolean }) {
   const href = p(lang, raidPath(raid.id));
-  return <InstanceCard {...instanceLook(raid.id)} layout="row" href={href} title={instanceName(raid.name, lang)} priority={priority} corner={corner}
+  return <AtlasInstanceCard {...instanceLook(raid.id)} layout="row" href={href} title={instanceName(raid.name, lang)} priority={priority} corner={corner}
     sizes="(max-width: 640px) 112px, (max-width: 1100px) 38vw, 340px" meta={raidMeta(raid, lang)} text={raid.bosses < 3 ? raid.text[lang] : undefined}>
-    <InstanceLinks ordered columns={raid.bosses > 8 ? 3 : 2} label={instanceCopy[lang].bosses} items={bossOrder(raid.id).map(index => {
+    <AtlasInstanceLinks ordered columns={raid.bosses > 8 ? 3 : 2} label={instanceCopy[lang].bosses} items={bossOrder(raid.id).map(index => {
       const boss = raidEncounters[raid.id][index];
       return { href: `${href}?boss=${index + 1}#bosses`, label: lang === "ru" ? tactics[boss].ru : boss, image: raidPortrait(boss) };
     })} />
-  </InstanceCard>;
+  </AtlasInstanceCard>;
 }

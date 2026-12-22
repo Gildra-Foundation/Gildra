@@ -3,7 +3,10 @@
 
 /* ---- Class roster: hub and calculator index ---- */
 .roster { margin-top: var(--atlas-space-5); }
+/* Cards off the screen are laid out when they come near. */
 .classCard {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
   min-width: 0;
   border: 1px solid var(--atlas-line-soft);
   border-radius: var(--atlas-radius-card);

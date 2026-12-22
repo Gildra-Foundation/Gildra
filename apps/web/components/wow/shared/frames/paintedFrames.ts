@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { AtlasFrameKit } from "@gildra/atlas-ui/AtlasPictureFrame";
 import forever from "./foreverFrames.json";
 import painted from "./paintedFrames.json";
 import plates from "./plates.json";
@@ -8,9 +9,6 @@ import plates from "./plates.json";
  * `picture` is a whole 3:2 painting with a measured opening: it only ever scales as one piece.
  * `rail` is a nine-slice frame: its corners keep their shape and only the straight rails grow.
  */
-export type PaintedFrameKit =
-  | { kind: "picture"; src: string; style: CSSProperties }
-  | { kind: "rail"; style: CSSProperties };
 
 type Picture = { src: string; window: readonly number[]; clip: string };
 
@@ -21,7 +19,7 @@ type Picture = { src: string; window: readonly number[]; clip: string };
 const worn: Record<string, string> = { "march-on-queldanas": "murder-row" };
 
 /** Frame of a Midnight raid or Mythic+ dungeon by its slug. */
-export function instanceFrame(slug: string): PaintedFrameKit | undefined {
+export function instanceFrame(slug: string): AtlasFrameKit | undefined {
   const frame = (painted as Record<string, Picture>)[worn[slug] ?? slug];
   if (!frame) return;
   return { kind: "picture", src: frame.src, style: { "--frame-window": frame.window.map((side) => `${side}%`).join(" "), "--frame-clip": `polygon(${frame.clip})` } as CSSProperties };
@@ -31,7 +29,7 @@ export function instanceFrame(slug: string): PaintedFrameKit | undefined {
 const foreverRaidFrames: Record<string, string> = { "barrow-deeps": "blackfathom-deeps", "hyjal-summit": "dire-maul", "onyxias-lair": "ragefire-chasm" };
 
 /** Frame of a Forever dungeon or raid; `rail` is the thickness of its widest side in pixels. */
-export function foreverFrame(slug: string, rail = 16): PaintedFrameKit | undefined {
+export function foreverFrame(slug: string, rail = 16): AtlasFrameKit | undefined {
   const art = foreverRaidFrames[slug] ?? slug;
   const frame = (forever as Record<string, { w: number; h: number; bands: number[] }>)[art];
   if (!frame) return;

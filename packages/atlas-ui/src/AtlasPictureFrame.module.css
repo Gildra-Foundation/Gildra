@@ -1,4 +1,4 @@
-/* atlas:strict — a picture in the painted frame of its raid or dungeon (paintedFrames.ts). */
+/* atlas:strict — a picture in a painted frame (AtlasPictureFrame.tsx). */
 .frame { position: relative; min-width: 0; }
 .frame[data-frame="picture"] { aspect-ratio: 3 / 2; }
 .window { position: absolute; inset: var(--frame-window); overflow: hidden; clip-path: var(--frame-clip); background: var(--atlas-surface-sunken); }

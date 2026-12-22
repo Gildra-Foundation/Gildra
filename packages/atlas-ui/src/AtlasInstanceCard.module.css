@@ -1,14 +1,4 @@
-/* atlas:strict — the one card of a dungeon, a raid and a lair boss (InstanceCard.tsx). */
-/* The hubs of these cards keep their sections close. */
-.hub { --atlas-section-gap: var(--atlas-space-6); }
-/* Two small cards in one cell beside a tall one. */
-/* A raid of many bosses takes the wider share of the row. */
-.lead { display: grid; gap: var(--atlas-space-3); margin-bottom: var(--atlas-space-3); }
-.lead:last-child { margin-bottom: 0; }
-@media (min-width: 1100px) { .lead[data-pair] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
-.trio { display: grid; gap: var(--atlas-space-3); }
-@media (min-width: 641px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.stack { display: grid; grid-auto-rows: 1fr; gap: var(--atlas-space-3); min-width: 0; }
+/* atlas:strict — the one card of a dungeon, a raid and a lair boss (AtlasInstanceCard.tsx). */
 .card {
   --instance-light: color-mix(in srgb, var(--instance-accent, var(--atlas-accent)) 60%, var(--atlas-text-strong));
   position: relative;
@@ -58,9 +48,12 @@
 .card[data-framed] .corner { inset: 26px 22px auto auto; }
 .card[data-framed][data-layout="row"] .framed { align-self: center; }
 
+/* The painting comes a step closer inside its frame; the frame and the card stay where they are. */
+.art img, .framed > div img { transition: transform var(--atlas-duration-enter) var(--atlas-ease); }
 @media (hover: hover) and (pointer: fine) {
   .card[data-framed]:hover::before { border-color: color-mix(in srgb, var(--instance-light) 55%, transparent); }
   .card:hover { border-color: var(--atlas-line-strong); }
+  .card:hover :is(.art, .framed > div) img { transform: scale(1.035); }
 }
 
 .links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
@@ -84,7 +77,6 @@
 
 /* A phone: a dense row, the picture is a thumbnail beside the name. */
 @media (max-width: 640px) {
-  .stack { grid-auto-rows: auto; }
   .card, .card[data-layout="row"] { grid-template: "art head" auto "text text" auto "more more" auto / 112px minmax(0, 1fr); }
   .art, .card[data-layout="row"] .art { min-height: 88px; aspect-ratio: auto; }
   .head, .card > .head:last-child { align-content: center; padding: var(--atlas-space-2) var(--atlas-space-3); }
@@ -110,5 +102,9 @@
   .links[data-art][data-columns="3"] .boss { grid-column: 1 / -1; order: -1; width: auto; height: 76px; aspect-ratio: auto; }
 }
 @media (max-width: 400px) { .links[data-columns="2"] { gap: 0 var(--atlas-space-4); } }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .card, .art img, .framed > div img { transition: none; }
+  .card:hover :is(.art, .framed > div) img { transform: none; }
+}
+:global([data-motion="reduced"]) .card :is(.art, .framed > div) img { transform: none; transition: none; }
 @media (forced-colors: active) { .card { border-color: CanvasText; background: Canvas; } }

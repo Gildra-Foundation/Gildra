@@ -7,7 +7,7 @@ import {
 import type { AtlasIconComponent } from "@gildra/atlas-ui/icons/AtlasIcon";
 import { AtlasShareButton } from "@gildra/atlas-ui/AtlasShareButton";
 import { AtlasAnchorNav, AtlasBadge, AtlasFrame, AtlasHero, AtlasSection, AtlasSplit, AtlasTable, type AtlasBadgeTone } from "@/components/atlas";
-import hub from "@/components/wow/shared/instanceCard/instanceCard.module.css";
+import hub from "@/components/wow/shared/instanceCard/instanceHub.module.css";
 import { getLootIcon, type Boss, type Mechanic, type MechanicTag } from "@/lib/lairs";
 import { trail } from "@/lib/routes/registry";
 import { wowGuideText } from "@/lib/wow/sourceLocale";

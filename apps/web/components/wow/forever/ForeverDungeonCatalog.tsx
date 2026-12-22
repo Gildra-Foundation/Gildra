@@ -23,7 +23,7 @@ import { ForeverFilters, ForeverLevel, ForeverSelect, ForeverSearch } from "./sh
 import { ForeverEmpty } from "./shared/ForeverStates";
 import { bossCount, instanceCopy } from "./instanceCopy";
 import type { DungeonCardFacts } from "./instanceFacts";
-import { InstanceCard, InstanceLinks } from "../shared/instanceCard/InstanceCard";
+import { AtlasInstanceCard, AtlasInstanceLinks } from "@gildra/atlas-ui/AtlasInstanceCard";
 import { instanceLook } from "./InstanceCards";
 import { lootQueryId, createDungeonSearch, matchesLevel } from "./foreverFilters";
 import styles from "./foreverInstances.module.css";
@@ -246,7 +246,7 @@ const DungeonTile = memo(function DungeonTile({ d, lang, first, starred, toggleS
   const text = dungeonText(lang === "ru");
   const href = p(lang, `/wow/forever/dungeons/${d.slug}`);
   const personal = d.history.length ? "✓ " + duration(bestTime(d.history)) : d.cleared ? d.cleared + " / " + d.total : "";
-  return <InstanceCard {...instanceLook(d.slug)} className={css.card} href={href} title={d.name} priority={first} sizes="(max-width: 640px) 112px, (max-width: 1100px) 50vw, 300px"
+  return <AtlasInstanceCard {...instanceLook(d.slug)} className={css.card} href={href} title={d.name} priority={first} sizes="(max-width: 640px) 112px, (max-width: 1100px) 50vw, 300px"
     meta={<>
       <strong className={styles.level}>{t.level} {d.min}–{d.max}</strong>
       <span><BossIcon size={15} />{bossCount(d.bosses, lang)}</span>
@@ -258,7 +258,7 @@ const DungeonTile = memo(function DungeonTile({ d, lang, first, starred, toggleS
       aria-label={text.favorite + d.name}><Star size={18} fill={starred ? "currentColor" : "none"} /></button>}>
     <details className={css.preview}>
       <summary>{t.bosses}<ChevronDown size={16} aria-hidden /></summary>
-      <InstanceLinks ordered label={d.name + " · " + t.bosses} items={d.route.map(([label], i) => ({ href: href + "#encounter-" + (i + 1), label }))} />
+      <AtlasInstanceLinks ordered label={d.name + " · " + t.bosses} items={d.route.map(([label], i) => ({ href: href + "#encounter-" + (i + 1), label }))} />
     </details>
-  </InstanceCard>;
+  </AtlasInstanceCard>;
 });

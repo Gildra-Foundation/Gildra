@@ -1,5 +1,5 @@
 import { BossIcon } from "@gildra/atlas-ui/icons/game";
-import { InstanceCard } from "@/components/wow/shared/instanceCard/InstanceCard";
+import { AtlasInstanceCard } from "@gildra/atlas-ui/AtlasInstanceCard";
 import { instanceFrame } from "@/components/wow/shared/frames/paintedFrames";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { getMythicSourceReview } from "@/lib/data/wow/mythicReviews.server";
@@ -29,7 +29,7 @@ export function DungeonCardGrid({ locale, hrefBase }: { locale: "ru" | "en"; hre
         const dungeon = dungeonRoutes[slug];
         const bosses = dungeon.stops.filter((stop) => stop.kind === "boss").length;
         return (
-          <InstanceCard
+          <AtlasInstanceCard
             key={slug}
             href={href}
             title={name}
@@ -54,7 +54,7 @@ export function DungeonCardGrid({ locale, hrefBase }: { locale: "ru" | "en"; hre
                 </div>
               ))}
             </dl>
-          </InstanceCard>
+          </AtlasInstanceCard>
         );
       })}
     </SeasonCatalog>

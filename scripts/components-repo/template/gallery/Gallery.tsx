@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import {
   AtlasAnchorNav, AtlasBadge, AtlasBreadcrumbs, AtlasButton, AtlasCard, AtlasChart, AtlasCheckbox, AtlasDialog, AtlasDisclosure, AtlasEmblem,
-  AtlasEmpty, AtlasError, AtlasField, AtlasFillGrid, AtlasFrameShell, AtlasGlide, AtlasGrid, AtlasHero, AtlasInput, AtlasLinkButton, AtlasMetaList,
+  AtlasEmpty, AtlasError, AtlasField, AtlasFillGrid, AtlasFrameShell, AtlasGlide, AtlasGrid, AtlasHero, AtlasInput, AtlasInstanceCard, AtlasInstanceLinks, AtlasLinkButton, AtlasMetaList,
   AtlasMoney, AtlasNotice, AtlasPagination, AtlasPanel, AtlasRange, AtlasRelatedLinks, AtlasSection, AtlasSegmented, AtlasSelect,
   AtlasShareButton, AtlasSkeleton, AtlasSplit, AtlasStats, AtlasSwap, AtlasSwitch, AtlasTable, AtlasTabs, AtlasTile, AtlasTimeline,
-  AtlasTooltip, AtlasWorkbench, notify,
+  AtlasTooltip, AtlasWorkbench, notify, type AtlasFrameKit,
 } from "../src";
 import { AtlasFrameFooter } from "../src/AtlasFooter";
 import { AtlasMotionToggle } from "../src/AtlasMotionToggle";
@@ -15,6 +15,10 @@ import type { AtlasIconComponent } from "../src/icons/AtlasIcon";
 import * as gameIcons from "../src/icons/game";
 import * as sectionIcons from "../src/icons/sections";
 
+/** A frame is described by the app; here a gradient stands for the painted rails. */
+const goldRail: AtlasFrameKit = { kind: "rail", style: {
+  "--frame-image": "linear-gradient(135deg, #f0d28a, #7d5420 45%, #e0b45c)", "--frame-slice": "1", "--frame-border": "6px", "--frame-window": "5px",
+} as CSSProperties };
 /** A plain drawn landscape: the gallery ships no pictures. */
 const picture = (hue: number) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="hsl(${hue} 30% 22%)"/><circle cx="118" cy="26" r="11" fill="hsl(${hue} 45% 62%)"/><path d="M0 70 42 34l26 24 22-18 70 44v6H0z" fill="hsl(${hue} 30% 13%)"/></svg>`)}`;
 
@@ -146,6 +150,11 @@ export function Gallery() {
             <AtlasFillGrid min={300}>{["North hall", "Old bridge", "Glass garden", "Salt mine", "Red tower"].map((title, index) => (
               <AtlasCard key={title} href="#layout" title={title} eyebrow="Route" image={{ src: picture(200 + index * 32), alt: "" }} meta={[{ icon: <gameIcons.TimerIcon size={16} />, label: `${28 + index}:00` }, { icon: <gameIcons.BossIcon size={16} />, label: `${3 + (index % 2)} bosses` }]} />
             ))}</AtlasFillGrid>
+          </Demo>
+          <Demo name="AtlasInstanceCard, AtlasInstanceLinks, AtlasPictureFrame">
+            <AtlasInstanceCard layout="row" href="#layout" title="Red tower" image={picture(12)} accent="#d9a441" frame={goldRail} meta={<span><gameIcons.BossIcon size={15} />4 bosses</span>}>
+              <AtlasInstanceLinks ordered columns={2} label="Bosses" items={["Gatekeeper", "Warden", "Twin bells", "Tower keeper"].map((label, index) => ({ href: "#layout", label, art: picture(40 + index * 50) }))} />
+            </AtlasInstanceCard>
           </Demo>
           <AtlasSplit weights={[2, 1]}>
             <Demo name="AtlasSplit, AtlasGrid, AtlasPanel">

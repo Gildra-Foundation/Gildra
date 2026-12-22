@@ -21,6 +21,8 @@ export { AtlasGrid } from "./AtlasGrid";
 export { AtlasAnchorNav, type AtlasAnchor } from "./AtlasAnchorNav";
 export { formatAtlasDate, formatSeason, pluralRu, type AtlasLocale } from "./format";
 export { AtlasTile } from "./AtlasTile";
+export { AtlasInstanceCard, AtlasInstanceLinks, type AtlasInstanceLink } from "./AtlasInstanceCard";
+export { AtlasFrameRail, AtlasPictureFrame, type AtlasFrameKit } from "./AtlasPictureFrame";
 export { AtlasFillGrid } from "./AtlasFillGrid";
 export { AtlasSplit } from "./AtlasSplit";
 export { AtlasWorkbench } from "./AtlasWorkbench";

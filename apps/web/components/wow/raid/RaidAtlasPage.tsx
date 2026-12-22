@@ -3,9 +3,9 @@ import { BossIcon } from "@gildra/atlas-ui/icons/game";
 import { CompsIcon, LairsIcon, TierListIcon } from "@gildra/atlas-ui/icons/sections";
 import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
-import { InstanceCard, InstanceLinks } from "@/components/wow/shared/instanceCard/InstanceCard";
+import { AtlasInstanceCard, AtlasInstanceLinks } from "@gildra/atlas-ui/AtlasInstanceCard";
 import { instanceFrame } from "@/components/wow/shared/frames/paintedFrames";
-import hub from "@/components/wow/shared/instanceCard/instanceCard.module.css";
+import hub from "@/components/wow/shared/instanceCard/instanceHub.module.css";
 import { trail } from "@/lib/routes/registry";
 import { raidAtlasCopy } from "./raidAtlasCopy";
 import { raidCardThemes } from "./raidCardThemes";
@@ -20,7 +20,7 @@ export function RaidAtlasPage({ locale }: { locale: RaidHubLocale }) {
   const card = (raid: RaidHubEntry, layout: "row" | "tile", columns: 1 | 2 | 3) => {
         const href = `${prefix}/wow/raids/${raid.slug}`;
         return (
-          <InstanceCard
+          <AtlasInstanceCard
             key={raid.slug}
             layout={layout}
             href={href}
@@ -40,13 +40,13 @@ export function RaidAtlasPage({ locale }: { locale: RaidHubLocale }) {
             </>}
             text={raid.section === "current" && raid.bosses.length < 2 ? raid.descriptions?.[locale] : undefined}
           >
-            {raid.bosses.length > 1 || raid.bosses[0].artwork ? <InstanceLinks ordered columns={columns} label={copy.bossesLabel} items={raid.bosses.map((boss) => ({
+            {raid.bosses.length > 1 || raid.bosses[0].artwork ? <AtlasInstanceLinks ordered columns={columns} label={copy.bossesLabel} items={raid.bosses.map((boss) => ({
               href: `${href}#${boss.anchor ?? `boss=${boss.slug}`}`,
               label: boss.names[locale],
               art: boss.artwork,
               data: { "data-hub-boss-link": `${raid.slug}/${boss.slug}` },
             }))} /> : null}
-          </InstanceCard>
+          </AtlasInstanceCard>
         );
   };
   return (

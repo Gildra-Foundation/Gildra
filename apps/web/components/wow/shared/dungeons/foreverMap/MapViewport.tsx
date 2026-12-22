@@ -4,14 +4,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { ExternalLink, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
-import { PaintedRail } from "../../frames/PaintedFrame";
-import type { PaintedFrameKit } from "../../frames/paintedFrames";
+import { AtlasFrameRail, type AtlasFrameKit } from "@gildra/atlas-ui/AtlasPictureFrame";
 import { mapCopy } from "./mapCopy";
 import styles from "./map.module.css";
 
 export function MapViewport({ src, width, height, label, lang, children, activePoint, tools, frame, showOriginal = true }: {
   /** The painted frame of the dungeon around its map. */
-  frame?: PaintedFrameKit;
+  frame?: AtlasFrameKit;
   showOriginal?: boolean; src: string; width: number; height: number; label: string; lang: Lang; children?: ReactNode; activePoint?: { x: number; y: number };
   /** More controls of the toolbar (a link to this floor). */
   tools?: ReactNode;
@@ -123,7 +122,7 @@ export function MapViewport({ src, width, height, label, lang, children, activeP
         {state === "ready" && children}
       </div>
     </div>
-    {frame ? <PaintedRail frame={frame} /> : null}
+    {frame ? <AtlasFrameRail frame={frame} /> : null}
     </div>
   </div>;
 }
