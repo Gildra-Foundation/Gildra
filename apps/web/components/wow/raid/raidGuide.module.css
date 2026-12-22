@@ -38,7 +38,7 @@
 .navMap { border-left: 1px solid var(--atlas-line); }
 
 .encounters { margin-top: var(--atlas-space-4); scroll-margin-top: calc(var(--atlas-sticky-top) + 64px); }
-.boss { display: flex; flex-direction: column; gap: var(--atlas-space-5); }
+.boss { scroll-margin-top: calc(var(--atlas-sticky-top) + 64px); display: flex; flex-direction: column; gap: var(--atlas-space-5); }
 .boss[hidden] { display: none; }
 .bossHead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-4); }
 .bossHead > img { width: 64px; height: 64px; border-radius: var(--atlas-radius-control); object-fit: cover; }
@@ -137,6 +137,7 @@
 .cast > span:only-child { grid-column: 1 / -1; }
 
 /* Raid map */
+.related { margin-top: var(--atlas-space-6); }
 .routeMap { display: grid; gap: var(--atlas-space-2); min-width: 0; }
 .floors { max-width: 360px; }
 .floorList { display: grid; gap: var(--atlas-space-2); }
@@ -177,6 +178,8 @@
   .bossHead { grid-template-columns: auto minmax(0, 1fr); gap: var(--atlas-space-1) var(--atlas-space-3); }
   .bossHead > img { width: 48px; height: 48px; align-self: start; }
   .bossHead > a { grid-column: 1 / -1; justify-self: start; }
+  /* A 44 px touch area without a taller line. */
+  .priorities li > a { display: inline-block; margin-block: -11px; padding-block: 11px; }
   .priorities ol { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   .mechanics > li { grid-template-columns: 36px minmax(0, 1fr); }
   .mechanicText { grid-column: 1 / -1; }
