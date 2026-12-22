@@ -1,11 +1,10 @@
 import "server-only";
-import type { CSSProperties } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AtlasDisclosure } from "@/components/atlas";
-import { ResilientImage } from "@/components/media/ResilientImage";
-import { CatalogGlyph, TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
-import { CatalogRecordRow } from "@/components/database/CatalogRecordRow";
+import { TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
+import { CatalogRecordList, CatalogRecordRow, qualityStyle, RecordIcon } from "@/components/database/CatalogRecordRow";
 import { recordFacts } from "@/components/database/TooltipContent";
 import { entityDetailCopy, relationTitle, relationshipAttributes } from "@/components/database/entityDetailCopy";
 import {
@@ -14,31 +13,30 @@ import {
 } from "@/components/database/recordSections";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
-import { libraryKit } from "@/components/library/libraryKit";
-import { materialIconFrameStyle, materialStyles } from "@/components/wow/shared/materialAtlas";
+import { libraryRecordViews } from "@/components/library/libraryRecordView";
 import { getCatalogCategories, getCatalogEntity, getCatalogPage, getCatalogRelationships, type GameEntity } from "@/lib/api/client";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { withCatalogIcon } from "@/lib/games/wow/assets";
-import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { withVariantQuality } from "@/lib/library/recordQuality";
+import { inventoryTypeName } from "@/components/database/inventoryTypes";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
 import type { Lang } from "@/lib/i18n";
-import styles from "./entityDetail.module.css";
 import table from "@/components/library/libraryResults.module.css";
 import sections from "./recordSections.module.css";
 
-type Props = { entity: GameEntity; relationships: Relationship[]; lang: Lang };
+type Props = { entity: GameEntity; relationships: Relationship[]; lang: Lang;
+  /** The record's dataset: its neighbouring records close the page. */
+  dataset?: { slug: string; name: string; href: string } };
 
 const ROOT_ID = "record-related";
 const PROFESSION_SAMPLE = 12;
+/** Rows of a group shown at once; the rest open under them (they are in the HTML all the same). */
+const GROUP_ROWS = 12;
+const NEIGHBOURS = 8;
 const locale = (lang: Lang) => (lang === "ru" ? "ru_RU" as const : "en_US" as const);
 const href = (lang: Lang, record: RelatedRecord) => libraryRecordPath(lang, record.type, record.id, record.slug || record.externalId, record.product);
 const shownName = (lang: Lang, record: RelatedRecord) => catalogLocaleView({ ...record, name: record.name ?? "" }, lang).name || record.name || `${entityTypeLabel(record.type, lang)} #${record.externalId}`;
-const qualityStyle = (quality?: number) => {
-  const colour = quality !== undefined ? itemQualityColors[quality as keyof typeof itemQualityColors] : undefined;
-  return colour ? { "--record-quality": colour.frame, "--record-quality-text": colour.text } as CSSProperties : undefined;
-};
 
 /** Relationships of another record (cached like the page); a failed read is an empty list. */
 async function relationsOf(id: string, lang: Lang): Promise<Relationship[]> {
@@ -57,7 +55,7 @@ async function lootFacts(relationships: Relationship[], lang: Lang) {
   const externalIds = Array.from(new Set(items.map((entry) => entry.entity.externalId))).slice(0, 100);
   const summaries = await getCatalogPage({ externalIds, type: "item", locale: locale(lang), limit: 100, timeoutMs: 4000 }).then((page) => page.data).catch(() => []);
   for (const summary of summaries) {
-    const slot = summary.highlights?.find((entry) => entry.key === "inventory_type")?.value;
+    const slot = summary.highlights?.find((entry) => entry.key === "inventory_type")?.value ?? inventoryTypeName((summary as { inventoryType?: string }).inventoryType, lang);
     facts.set(summary.id, { ...(summary.itemLevel ? { itemLevel: summary.itemLevel } : {}), ...(typeof summary.quality === "number" ? { quality: summary.quality } : {}), ...(slot ? { slot } : {}) });
   }
   const draft = lootRows(items, facts);
@@ -92,6 +90,19 @@ async function namesakeBosses(entity: GameEntity, lang: Lang): Promise<RelatedRe
   return (page?.data ?? []).filter((record) => sameName(record.name, entity.name)).slice(0, 4).map((record) => withCatalogIcon(record, entity.product)) as RelatedRecord[];
 }
 
+/**
+ * Records the game numbered next to this one: things added together (the items of one set, the quests of
+ * one chain, the mounts of one patch) carry neighbouring ids. One indexed lookup, cached like the page.
+ */
+async function neighbourRecords(entity: GameEntity, lang: Lang, known: Set<string>) {
+  const distance = (id: number) => Math.abs(id - entity.externalId);
+  const externalIds = Array.from({ length: 81 }, (_, index) => entity.externalId - 40 + index).filter((id) => id > 0 && id !== entity.externalId);
+  const page = await getCatalogPage({ externalIds, type: entity.type, product: entity.product, locale: locale(lang), limit: 100, timeoutMs: 4000 }).catch(() => null);
+  const near = (page?.data ?? []).filter((record) => record.id !== entity.id && !known.has(record.id) && record.name !== entity.name)
+    .sort((left, right) => distance(left.externalId) - distance(right.externalId));
+  return libraryRecordViews(near, lang, entity.product).slice(0, NEIGHBOURS);
+}
+
 /** /library/recipes filtered by the profession, when the recipe list has that profession as a filter. */
 async function professionRecipesHref(entity: GameEntity, lang: Lang) {
   const categories = await getCatalogCategories(locale(lang), "recipe", entity.product).catch(() => []);
@@ -107,17 +118,17 @@ async function professionRecipesHref(entity: GameEntity, lang: Lang) {
  * a boss gets its loot table (icons, quality colours, slot, type, item levels)
  * and the bosses before and after it; an instance its bosses in order; an item
  * its source with the boss's instance; an NPC the boss of the same name; a
- * profession a link to all its recipes. The rest are the related groups.
- * Rendered inside a Suspense boundary: the hero paints before these reads end.
+ * profession a link to all its recipes. The rest are the related groups and,
+ * last, the records numbered next to this one. Rendered inside a Suspense boundary: the hero paints before these reads end.
  */
-export async function RecordSections({ entity, relationships: related, lang }: Props) {
+export async function RecordSections({ entity, relationships: related, lang, dataset }: Props) {
   // Related records carry no edition of their own: they stand in the edition of the page's record.
   const relationships = related.map((entry) => ({ ...entry, entity: withCatalogIcon(entry.entity, entity.product) }));
   const copy = entityDetailCopy[lang];
   const short = lang === "ru" ? "ru" : "en";
   let groups = relationGroups(relationships);
 
-  const [loot, instanceRelations, sourceInstances, namesakes, recipesHref] = await Promise.all([
+  const [loot, instanceRelations, sourceInstances, namesakes, recipesHref, neighbours] = await Promise.all([
     entity.type === "encounter" ? lootFacts(relationships, lang).then((facts) => lootRows(relationships, facts)) : Promise.resolve([] as LootRow[]),
     entity.type === "encounter" && encounterInstance(relationships) ? relationsOf(encounterInstance(relationships)!.id, lang) : Promise.resolve([] as Relationship[]),
     entity.type === "item"
@@ -125,11 +136,13 @@ export async function RecordSections({ entity, relationships: related, lang }: P
       : Promise.resolve(new Map<string, RelatedRecord | undefined>()),
     entity.type === "creature" ? namesakeBosses(entity, lang) : Promise.resolve([] as RelatedRecord[]),
     entity.type === "profession" ? professionRecipesHref(entity, lang) : Promise.resolve(undefined),
+    // Bosses have their own steps through the instance; classes and specializations are a handful.
+    dataset && !["encounter", "class", "specialization"].includes(entity.type) ? neighbourRecords(entity, lang, new Set(relationships.map((entry) => entry.entity.id))) : Promise.resolve([]),
   ]);
   const namesakeInstances = namesakes.length ? await bossInstances(namesakes, lang) : new Map<string, RelatedRecord | undefined>();
 
   const instance = entity.type === "encounter" ? encounterInstance(relationships) : undefined;
-  const neighbours = instance ? bossNeighbours(instanceRelations, entity.id) : { previous: undefined, next: undefined };
+  const steps = instance ? bossNeighbours(instanceRelations, entity.id) : { previous: undefined, next: undefined };
   const bosses = entity.type === "instance" ? instanceBosses(relationships) : [];
   // What the dedicated sections show is not repeated as a group.
   if (loot.length) groups = groups.filter((group) => group.key !== "incoming:obtained_from");
@@ -152,30 +165,26 @@ export async function RecordSections({ entity, relationships: related, lang }: P
 
   const bossNav = instance ? (
     <nav className={sections.bossNav} aria-label={copy.bossNav}>
-      {neighbours.previous ? (
-        <Link className={sections.bossStep} href={href(lang, neighbours.previous)} prefetch={false} rel="prev">
-          <ArrowLeft aria-hidden="true" /><span><small>{copy.previousBoss}</small>{shownName(lang, neighbours.previous)}</span>
+      {steps.previous ? (
+        <Link className={sections.bossStep} href={href(lang, steps.previous)} prefetch={false} rel="prev">
+          <ArrowLeft aria-hidden="true" /><span><small>{copy.previousBoss}</small>{shownName(lang, steps.previous)}</span>
         </Link>
-      ) : <span aria-hidden="true" />}
+      ) : null}
       <Link className={sections.bossHome} href={href(lang, instance)} prefetch={false}>
-        <span className={`${materialStyles.iconFrame} ${sections.bossHomeIcon}`} style={materialIconFrameStyle(libraryKit, 44)} aria-hidden="true">
-          <ResilientImage src={instance.iconUrl} alt="" width={36} height={36} loading="lazy" fallback={<CatalogGlyph symbol={TYPE_SYMBOLS.instance} className={styles.glyph} />} />
-        </span>
-        {shownName(lang, instance)}
+        <RecordIcon url={instance.iconUrl} symbol={TYPE_SYMBOLS.instance} size={32} />{shownName(lang, instance)}
       </Link>
-      {neighbours.next ? (
-        <Link className={`${sections.bossStep} ${sections.bossNext}`} href={href(lang, neighbours.next)} prefetch={false} rel="next">
-          <span><small>{copy.nextBoss}</small>{shownName(lang, neighbours.next)}</span><ArrowRight aria-hidden="true" />
+      {steps.next ? (
+        <Link className={`${sections.bossStep} ${sections.bossNext}`} href={href(lang, steps.next)} prefetch={false} rel="next">
+          <span><small>{copy.nextBoss}</small>{shownName(lang, steps.next)}</span><ArrowRight aria-hidden="true" />
         </Link>
-      ) : <span aria-hidden="true" />}
+      ) : null}
     </nav>
   ) : null;
 
   const lootColumns = (["slot", "kind", "itemLevel"] as const).filter((column) => loot.some((entry) => (column === "itemLevel" ? entry.itemLevels.length : entry[column])));
   const lootTable = loot.length ? (
-    <section className={sections.section} aria-labelledby="record-loot">
-      <h2 id="record-loot" className={styles.columnTitle}>{copy.loot}</h2>
-      <table className={table.table} data-columns={lootColumns.length}>
+    <Section id="record-loot" title={copy.loot}>
+      <table className={table.table}>
         <thead>
           <tr>
             <th scope="col" className={table.nameHead}>{copy.columns.item}</th>
@@ -187,12 +196,8 @@ export async function RecordSections({ entity, relationships: related, lang }: P
             <tr key={entry.id} className={table.row} style={qualityStyle(entry.quality)} data-quality={qualityStyle(entry.quality) ? entry.quality : undefined} data-hover-preview={entry.id} data-hover-icon={entry.iconUrl || undefined}>
               <th scope="row" className={table.nameCell}>
                 <div className={table.nameInner}>
-                  <span className={`${materialStyles.iconFrame} ${table.icon}`} style={materialIconFrameStyle(libraryKit, 48)} aria-hidden="true">
-                    <ResilientImage src={entry.iconUrl} alt="" width={36} height={36} loading="lazy" fallback={<CatalogGlyph symbol={TYPE_SYMBOLS.item} className={table.glyph} />} />
-                  </span>
-                  <span className={table.nameText}>
-                    <Link href={href(lang, entry)} prefetch={false} className={table.link}>{shownName(lang, entry)}</Link>
-                  </span>
+                  <RecordIcon url={entry.iconUrl} symbol={TYPE_SYMBOLS.item} size={32} />
+                  <Link href={href(lang, entry)} prefetch={false} className={table.link}>{shownName(lang, entry)}</Link>
                 </div>
               </th>
               {lootColumns.map((column) => {
@@ -207,80 +212,87 @@ export async function RecordSections({ entity, relationships: related, lang }: P
           ))}
         </tbody>
       </table>
-    </section>
+    </Section>
   ) : null;
 
   const bossList = bosses.length ? (
-    <section className={sections.section} aria-labelledby="record-bosses">
-      <h2 id="record-bosses" className={styles.columnTitle}>{copy.bosses}</h2>
+    <Section id="record-bosses" title={copy.bosses}>
       <ol className={sections.bossList}>
         {bosses.map(({ entity: boss }) => (
-          <li key={boss.id} className={sections.boss} data-hover-preview={boss.id} data-hover-icon={boss.iconUrl || undefined}>
-            <span className={`${materialStyles.iconFrame} ${sections.bossIcon}`} style={materialIconFrameStyle(libraryKit, 64)} aria-hidden="true">
-              <ResilientImage src={boss.iconUrl} alt="" width={56} height={56} loading="lazy" fallback={<CatalogGlyph symbol={TYPE_SYMBOLS.encounter} className={styles.glyph} />} />
-            </span>
-            <Link className={sections.bossLink} href={href(lang, boss)} prefetch={false}>{shownName(lang, boss)}</Link>
+          <li key={boss.id} data-hover-preview={boss.id} data-hover-icon={boss.iconUrl || undefined}>
+            <Link href={href(lang, boss)} prefetch={false}><RecordIcon url={boss.iconUrl} symbol={TYPE_SYMBOLS.encounter} />{shownName(lang, boss)}</Link>
           </li>
         ))}
       </ol>
-    </section>
+    </Section>
   ) : null;
 
   const namesakeList = namesakes.length ? (
-    <section className={sections.section} aria-labelledby="record-boss">
-      <h2 id="record-boss" className={styles.columnTitle}>{namesakes.length > 1 ? copy.bosses : copy.bossEncounter}</h2>
-      <ul className={styles.relatedList}>
+    <Section id="record-boss" title={namesakes.length > 1 ? copy.bosses : copy.bossEncounter}>
+      <CatalogRecordList>
         {namesakes.map((boss) => {
           const home = namesakeInstances.get(boss.id);
           return row(boss, { meta: home ? [shownName(lang, home)] : undefined });
         })}
-      </ul>
-    </section>
+      </CatalogRecordList>
+    </Section>
   ) : null;
 
-  const relationList = groups.length ? (
-    <section className={sections.section} aria-labelledby="record-relations">
-      <h2 id="record-relations" className={styles.columnTitle}>{copy.relationsTitle}</h2>
-      <div className={styles.relationGroups}>
-        {groups.map(({ key, direction, relation, entries: all }, index) => {
-          // A profession teaches hundreds of recipes: a short sample, and the link opens the filtered list of all of them.
-          const sampled = recipesHref !== undefined && key === "outgoing:teaches";
-          const entries = sampled ? all.slice(0, PROFESSION_SAMPLE) : all;
-          // One type in the whole group (ten items of a boss): the type line would repeat on every card.
-          const mixed = entries.some((entry) => entry.entity.type !== entries[0].entity.type);
-          return (
-            <AtlasDisclosure key={key} className={styles.disclosure} open={index < 2 || undefined}
-              summary={<>
-                <span className={styles.disclosureTitle}>{relationTitle(direction, relation, short)}</span>
-                {sampled ? null : <span className={styles.disclosureMeta}>{entries.length}</span>}
-              </>}>
-              {sampled && recipesHref ? (
-                <p className={sections.allLink}><Link href={recipesHref} prefetch={false}>{copy.allRecipes(shownName(lang, entity as RelatedRecord))}<ArrowRight aria-hidden="true" /></Link></p>
-              ) : null}
-              <ul className={styles.relatedList}>
-                {entries.map(({ entity: related, attributes }) => {
-                  const home = sourceInstances.get(related.id);
-                  const meta = [...(home ? [shownName(lang, home)] : []), ...relationshipAttributes(attributes, short, copy)];
-                  return row(related, { mixed, meta });
-                })}
-              </ul>
-            </AtlasDisclosure>
-          );
-        })}
-      </div>
-    </section>
+  const relationLists = groups.map(({ key, direction, relation, entries: all }) => {
+    // A profession teaches hundreds of recipes: a short sample, and the link opens the filtered list of all of them.
+    const sampled = recipesHref !== undefined && key === "outgoing:teaches";
+    const entries = sampled ? all.slice(0, PROFESSION_SAMPLE) : all;
+    // One type in the whole group (ten items of a boss): the type would repeat on every row.
+    const mixed = entries.some((entry) => entry.entity.type !== entries[0].entity.type);
+    const rows = entries.map(({ entity: related, attributes }) => {
+      const home = sourceInstances.get(related.id);
+      return row(related, { mixed, meta: [...(home ? [shownName(lang, home)] : []), ...relationshipAttributes(attributes, short, copy)] });
+    });
+    // One or two rows over the limit are not worth a button.
+    const folded = rows.length > GROUP_ROWS + 2 ? rows.slice(GROUP_ROWS) : [];
+    return (
+      <Section key={key} id={`record-${key.replace(/\W/g, "-")}`} title={relationTitle(direction, relation, short)}
+        more={sampled && recipesHref ? { href: recipesHref, label: copy.allRecipes(shownName(lang, entity as RelatedRecord)) } : undefined}>
+        <CatalogRecordList>{folded.length ? rows.slice(0, GROUP_ROWS) : rows}</CatalogRecordList>
+        {folded.length ? <AtlasDisclosure className={sections.rest} summary={copy.showAll(folded.length)}><CatalogRecordList>{folded}</CatalogRecordList></AtlasDisclosure> : null}
+      </Section>
+    );
+  });
+
+  const neighbourList = neighbours.length && dataset ? (
+    <Section id="record-more" title={<Link href={dataset.href} prefetch={false}>{copy.more(dataset.name)}<ArrowRight aria-hidden="true" /></Link>}>
+      <CatalogRecordList>
+        {neighbours.map((view) => (
+          <CatalogRecordRow key={view.id} href={view.href} name={view.name} iconUrl={view.iconUrl} iconSymbol={TYPE_SYMBOLS[view.type]} quality={view.quality}
+            meta={[view.slot, view.itemLevel && view.itemLevel > 1 ? libraryCardCopy[short].levelShort(view.itemLevel) : undefined]} description={view.type === "item" ? undefined : view.description} previewId={view.id} />
+        ))}
+      </CatalogRecordList>
+    </Section>
   ) : null;
 
-  if (!bossNav && !lootTable && !bossList && !namesakeList && !relationList) return null;
+  if (!bossNav && !lootTable && !bossList && !namesakeList && !relationLists.length && !neighbourList) return null;
   return (
     <div id={ROOT_ID} className={sections.sections}>
       {bossNav}
       {lootTable}
       {bossList}
       {namesakeList}
-      {relationList}
+      {relationLists}
+      {neighbourList}
       <LibraryHoverPreview rootId={ROOT_ID} lang={short} loadingLabel={libraryCardCopy[short].hoverLoading} />
     </div>
+  );
+}
+
+function Section({ id, title, more, children }: { id: string; title: ReactNode; more?: { href: string; label: string }; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id}>
+      <div className={sections.head}>
+        <h2 id={id}>{title}</h2>
+        {more ? <Link href={more.href} prefetch={false}>{more.label}<ArrowRight aria-hidden="true" /></Link> : null}
+      </div>
+      {children}
+    </section>
   );
 }
 

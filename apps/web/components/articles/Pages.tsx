@@ -29,6 +29,9 @@ const words = {
     empty: "На русском статей пока нет.",
     other: (count: number) => `Читать на английском (${count})`,
     updated: "Обновлено",
+    minutes: "мин чтения",
+    related: "Читайте также",
+    dateLocale: "ru-RU",
     edit: "Редактировать",
   },
   en: {
@@ -38,6 +41,9 @@ const words = {
     empty: "No articles in English yet.",
     other: (count: number) => `Read in Russian (${count})`,
     updated: "Updated",
+    minutes: "min read",
+    related: "Read next",
+    dateLocale: "en-GB",
     edit: "Edit",
   },
 };
@@ -93,7 +99,7 @@ export async function Page({
   const a = slug ? list[0] : undefined;
   if (slug && !a) notFound();
   const date = (v: string) =>
-    new Date(v).toLocaleDateString(lang === "ru" ? "ru-RU" : "en-GB", {
+    new Date(v).toLocaleDateString(words[lang].dateLocale, {
       dateStyle: "long",
       timeZone: "UTC",
     });
@@ -143,7 +149,7 @@ export async function Page({
               )}
               <span>
                 {minutes(wordCount(a.body))}{" "}
-                {lang === "ru" ? "мин чтения" : "min read"}
+                {t.minutes}
               </span>
             </div>
             {edit}
@@ -247,7 +253,7 @@ function Related({
     )
     .slice(0, 3);
   if (!items.length) return null;
-  const title = lang === "ru" ? "Читайте также" : "Read next";
+  const title = words[lang].related;
   return (
     <nav className={s.related} aria-label={title}>
       <h2>{title}</h2>

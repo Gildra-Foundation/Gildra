@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AchievementTooltip } from "./AchievementTooltip";
 import type { Lang } from "@/lib/i18n";
-import { formatQuestText, playerText } from "@/lib/gameText";
+import { formatQuestText } from "@/lib/gameText";
+import { cleanGameText } from "./gameMarkup";
 import { RichDescription, TooltipOwners, verifiedMediaURL } from "@/components/database/TooltipRelations";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
@@ -10,6 +11,7 @@ import type { CatalogRecord } from "@/lib/api/client";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { LIBRARY_INTERNAL_NAME } from "@/lib/library/internalName";
 import { tooltipContentCopy } from "./tooltipContentCopy";
+import { inventoryTypeName } from "./inventoryTypes";
 import { itemStatNames, statName } from "./itemStats";
 import { UNRESOLVED_TEMPLATE, chargeCount, powerCost, spellDescriptionText } from "./tooltipValues";
 import "./catalogTooltip.css";
@@ -19,7 +21,7 @@ const NUMBER_LOCALE: Record<Lang, string> = { ru: "ru-RU", en: "en-US" };
 const PLAYABLE_CLASS_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 
 function safeTooltipText(value: unknown, lang: Lang) {
-  const text = playerText(String(value ?? ""), lang);
+  const text = cleanGameText(String(value ?? ""), lang);
   if (!text || UNRESOLVED_TEMPLATE.test(text)) {
     return UNRESOLVED_TEMPLATE.test(text)
       ? tooltipContentCopy[lang].descriptionIsNotResolved
@@ -292,7 +294,7 @@ function QuestInfo({ block, wow, lang }: { block: Record<string, unknown>; wow: 
 			{neighbours(line.previous).map((entry) => <span key={`previous-${String(entry.quest_id)}`}>{copy.previousInStory}: {target(entry.target)}</span>)}
 			{neighbours(line.next).map((entry) => <span key={`next-${String(entry.quest_id)}`}>{copy.nextInStory}: {target(entry.target)}</span>)}
 		</div>)}
-		{Number(requirements.min_level) > 0 ? <div>{copy.requiresLevel} {String(requirements.min_level)}{Number(requirements.max_level) >= Number(requirements.min_level) ? `–${String(requirements.max_level)}` : "+"}</div> : null}
+		{Number(requirements.min_level) > 0 ? <div>{copy.requiresLevel} {String(requirements.min_level)}{Number(requirements.max_level) === Number(requirements.min_level) ? "" : Number(requirements.max_level) > Number(requirements.min_level) ? `–${String(requirements.max_level)}` : "+"}</div> : null}
 		{names(requirements.classes) ? <div>{copy.classes}: {names(requirements.classes)}</div> : null}
 		{names(requirements.races) ? <div>{copy.races}: {names(requirements.races)}</div> : null}
 		{requirements.breadcrumb ? <div>{copy.breadcrumbQuest}: {target(requirements.breadcrumb)}</div> : null}
@@ -631,15 +633,7 @@ function requiredSkillLabel(skillID: number, rank: number, lang: Lang) {
 }
 
 function inventoryTypeLabel(code: number, lang: Lang) {
-  const labels: Record<number, [string, string]> = {
-    1: ["Head", "Голова"], 2: ["Neck", "Шея"], 3: ["Shoulder", "Плечи"], 5: ["Chest", "Грудь"],
-    6: ["Waist", "Пояс"], 7: ["Legs", "Ноги"], 8: ["Feet", "Ступни"], 9: ["Wrist", "Запястья"],
-    10: ["Hands", "Кисти рук"], 11: ["Finger", "Палец"], 12: ["Trinket", "Аксессуар"],
-    13: ["One-Hand", "Одноручное"], 14: ["Shield", "Щит"], 15: ["Ranged", "Дальний бой"],
-    16: ["Back", "Спина"], 17: ["Two-Hand", "Двуручное"], 21: ["Main Hand", "Правая рука"],
-    22: ["Off Hand", "Левая рука"], 23: ["Held In Off-hand", "Левая рука"], 26: ["Ranged", "Дальний бой"],
-  };
-  return labels[code]?.[lang === "ru" ? 1 : 0] ?? tooltipContentCopy[lang].equipment;
+  return inventoryTypeName(code, lang) ?? tooltipContentCopy[lang].equipment;
 }
 
 function subclassLabel(classID: number, subclassID: number, lang: Lang) {
