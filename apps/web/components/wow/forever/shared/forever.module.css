@@ -13,6 +13,8 @@
 /* ---------- Heading ---------- */
 .hero h1 { hyphens: manual; }
 .hero p { text-wrap: pretty; }
+/* A tool that stands right under the heading (chips, tabs, a search) without a section of its own. */
+.hero + :not(section) { margin-top: var(--atlas-space-4); }
 /* The crest is a game icon (class, profession, record): it fills the seal. */
 .hero [aria-hidden="true"] > span > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .entranceLink { display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-2); min-height: var(--atlas-control-height); max-width: 100%; padding: var(--atlas-space-1) var(--atlas-space-4); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; white-space: nowrap; }

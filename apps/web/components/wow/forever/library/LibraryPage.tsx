@@ -60,7 +60,7 @@ async function LibraryLanding({ lang }: { lang: ForeverLocale }) {
   const totals = await foreverTotals();
   return <ForeverFrame lang={lang} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb }]} title={t.title} />
-    <ForeverFilters compactSubmit lang={lang} action={base(lang)} search={<ForeverSearch name="q" label={t.search} placeholder={t.hints.all} />} />
+    <ForeverFilters lang={lang} action={base(lang)} search={<ForeverSearch name="q" label={t.search} placeholder={t.hints.all} />} />
     <AtlasFillGrid as="ul" min={340} max={3} label={t.type} className={styles.types}>
       {FOREVER_TYPES.map(type => <div key={type} className={styles.type}>
         <Image src={FOREVER_UI_TEXTURES.types[type]} alt="" width={40} height={40} unoptimized />
@@ -105,7 +105,7 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
       title={t.types[type]} lede={source ? [shownName(source, lang), edge].filter(Boolean).join(" · ") : t.typeNotes[type]} />
     <ForeverTabs label={t.type} tabs={FOREVER_TYPES.map(entry => ({ href: tabUrl(entry), label: t.types[entry], current: entry === type, count: found?.[entry] }))} />
     <ForeverStack>
-      <ForeverFilters compactSubmit lang={lang} inline action={base(lang)} hidden={{ type, related: query.related, edge: query.edge }} reset={filtered ? typeUrl(lang, type) : undefined}
+      <ForeverFilters lang={lang} inline action={base(lang)} hidden={{ type, related: query.related, edge: query.edge }} reset={filtered ? typeUrl(lang, type) : undefined}
         search={<ForeverSearch name="q" label={t.search} placeholder={t.hints[type]} defaultValue={query.q} />}>
         {type === "item" ? <ForeverSelect name="quality" label={t.quality} defaultValue={query.quality ?? ""} options={[{ value: "", label: t.all }, ...t.qualities.map((label, value) => ({ value, label }))]} /> : null}
         {type === "recipe" ? <ForeverSelect name="category" label={t.profession} defaultValue={query.category ?? ""}

@@ -69,7 +69,7 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
       title={prof.name[lang]} lede={summaries[slug][lang]}
       stats={[{ value: prof.recipes.length, label: c.recipes }, ...(fresh ? [{ value: fresh, label: c.fresh }] : [])]} />
     <AtlasSection id="recipes" title={c.recipes}>
-      <ForeverFilters compactSubmit inline lang={lang} action={list} submit={c.find} reset={filtered ? list : undefined}
+      <ForeverFilters inline lang={lang} action={list} submit={c.find} reset={filtered ? list : undefined}
         search={<ForeverSearch name="q" label={c.search} placeholder={c.hint} defaultValue={filters.q ?? ''} />}>
         <ForeverLevel name="skill" label={c.skill} max={prof.maxSkill} defaultValue={filters.skill ?? ''} />
         <ForeverSelect name="source" label={c.source} defaultValue={filters.source ?? 'all'}

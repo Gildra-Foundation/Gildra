@@ -3,9 +3,8 @@
 import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { AtlasError } from "@gildra/atlas-ui/AtlasState";
-import { MaterialButton } from "@/components/wow/shared/materialAtlas";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
-import { FOREVER_KIT } from "../foreverKit";
 import { ForeverFrame } from "../ForeverFrame";
 import { ForeverHero } from "./ForeverHero";
 import { ForeverPanel } from "./ForeverPanel";
@@ -19,7 +18,7 @@ export function ForeverError({ lang, page, title, reset, children }: { lang: Lan
   return <ForeverFrame lang={lang} page={page}>
     <ForeverHero lang={lang} title={title} />
     <ForeverPanel>
-      <AtlasError className={styles.state} title={t.error} actions={<MaterialButton kit={FOREVER_KIT} onClick={reset} icon={<RotateCcw aria-hidden="true" />}>{t.retry}</MaterialButton>}>
+      <AtlasError className={styles.state} title={t.error} actions={<AtlasButton onClick={reset} icon={<RotateCcw aria-hidden="true" />}>{t.retry}</AtlasButton>}>
         {children ?? t.errorText}
       </AtlasError>
     </ForeverPanel>
