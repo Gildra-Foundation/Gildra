@@ -33,11 +33,18 @@
   inset: 0;
   content: "";
   border-radius: inherit;
-  background: var(--atlas-surface-selected);
-  box-shadow: 0 0 0 1px var(--atlas-line-strong) inset;
+  background:
+    linear-gradient(0deg, color-mix(in srgb, var(--game-accent) 70%, transparent) 0 1px, transparent 1px),
+    color-mix(in srgb, var(--game-accent) 12%, var(--atlas-surface-raised));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--game-accent) 26%, transparent) inset;
 }
 .version:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
-.emblem { display: block; flex: none; width: 18px; height: 18px; }
+/* Each version's colour is on its plate; an emblem is dimmed until its version is open or under the pointer. */
+.version { --game-accent: var(--atlas-accent); }
+.version[data-version="forever"] { --game-accent: var(--atlas-accent-2); }
+.version[data-version="mists"] { --game-accent: color-mix(in srgb, var(--atlas-positive) 70%, var(--atlas-accent)); }
+.emblem { display: block; flex: none; width: 18px; height: 18px; opacity: .6; }
+.version:is(:hover, [data-shown]) > .emblem { opacity: 1; }
 
 .short { display: none; }
 @media (max-width: 1365px) {

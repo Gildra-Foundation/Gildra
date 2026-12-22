@@ -68,7 +68,7 @@ test("a page change swaps the content at once and softens it with the compositor
 });
 
 test("every switch slides its mark with the one shared movement", () => {
-  const using = ["components/platform/navigation/WowVersionStrip.tsx", "components/platform/navigation/RealmTabs.tsx", "components/arcana/Navigation.tsx",
+  const using = ["components/platform/navigation/WowVersionStrip.tsx", "components/platform/navigation/WorkspaceNavigatorContent.tsx", "components/arcana/Navigation.tsx",
     "components/wow/shared/rankings/RankParts.tsx", "components/wow/professions/ProfessionPage.tsx", "components/wow/forever/shared/ForeverTabs.tsx",
     "components/talents/TreeTabs.tsx", "components/TalentCalculator.tsx"];
   for (const path of using) assert.match(read(web, path), /AtlasGlide|useGlide/, path);

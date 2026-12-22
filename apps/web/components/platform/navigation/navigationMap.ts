@@ -4,7 +4,8 @@ import type { Lang } from "@/lib/i18n-paths";
  * The atlas map of the top bar: each realm is a tab with its real pages,
  * grouped under short headings. Only pages that exist and render without a
  * session are listed. Every page has its own icon (a key of `NavigationIcon`,
- * drawn by the bar) and a one-line note.
+ * drawn by the bar) and a one-line note. A realm's menu leads with one of its
+ * pages as a picture card (`feature`, painted with `art`).
  */
 type Words = { en: string; ru: string };
 export type NavigationIcon =
@@ -29,6 +30,10 @@ export type NavigationRealm = {
   hub: string;
   /** Other path prefixes that belong to this realm (detail pages, old addresses). */
   also?: readonly string[];
+  /** The page the menu leads with as a picture card (default: the hub, when it is one of the pages). */
+  feature?: string;
+  /** Painting of that card (under public/). */
+  art?: string;
   groups: readonly NavigationGroup[];
 };
 
@@ -45,6 +50,7 @@ export const navigationRealms: readonly NavigationRealm[] = [
     label: { en: "Classes", ru: "Классы" },
     hub: "/wow/classes",
     also: ["/talents", "/specs", "/wow/rotation"],
+    art: "/assets/wow/loading/classes-heroes-20261106.webp",
     groups: [{
       links: [
         { href: "/wow/classes", icon: "classes", label: { en: "Classes and specs", ru: "Классы и специализации" }, note: { en: "Talent trees", ru: "Деревья талантов" } },
@@ -57,6 +63,7 @@ export const navigationRealms: readonly NavigationRealm[] = [
     hub: "/wow/mythic-plus",
     // A player's page opens from the Mythic+ leaderboard (its breadcrumbs say so).
     also: ["/wow/mythic", "/wow/dungeons", "/wow/players"],
+    art: "/assets/wow/mythic/hub/gateway-768.webp",
     groups: [
       {
         title: { en: "Plan a key", ru: "Подготовка к ключу" },
@@ -81,6 +88,7 @@ export const navigationRealms: readonly NavigationRealm[] = [
     id: "raids",
     label: { en: "Raids", ru: "Рейды" },
     hub: "/wow/raids",
+    art: "/assets/wow/raids/hub/vault.webp",
     groups: [{
       links: [
         { href: "/wow/raids", icon: "journal", label: { en: "Raids and bosses", ru: "Рейды и боссы" }, note: { en: "Tactics for every boss", ru: "Тактика на каждого босса" } },
@@ -93,6 +101,7 @@ export const navigationRealms: readonly NavigationRealm[] = [
     id: "meta",
     label: { en: "Tier lists", ru: "Тир-листы" },
     hub: "/tier-lists",
+    art: "/assets/wow/loading/tier-lists-war-room-20261106.webp",
     groups: [{ links: [{ href: "/tier-lists", icon: "tiers", label: { en: "Tier lists", ru: "Тир-листы" }, note: { en: "Mythic+, raids and arena", ru: "Mythic+, рейды и арена" } }] }],
   },
   {
@@ -100,6 +109,8 @@ export const navigationRealms: readonly NavigationRealm[] = [
     label: { en: "Tools", ru: "Инструменты" },
     // No page of its own: the tab only opens the menu; its first tool marks the realm.
     hub: "/wow/auction",
+    feature: "/wow/map",
+    art: "/maps/tiles/947/1",
     groups: [{
       links: [
         { href: "/wow/auction", icon: "auction", label: { en: "Auction House", ru: "Аукцион" }, note: { en: "Realm and region prices", ru: "Цены серверов и региона" } },
@@ -116,6 +127,7 @@ export const navigationRealms: readonly NavigationRealm[] = [
     label: { en: "Library", ru: "Библиотека" },
     hub: "/library",
     also: ["/database", "/search"],
+    art: "/assets/wow/loading/library-violet-citadel-20261106.webp",
     groups: [{
       links: [
         { href: "/library", icon: "library", label: { en: "Game library", ru: "Библиотека игры" }, note: { en: "Items, spells, mounts", ru: "Предметы, заклинания, транспорт" } },
@@ -149,6 +161,7 @@ export const linksFor = (realm: NavigationRealm, lang: Lang) => groupsFor(realm,
  */
 export const foreverRealms: readonly NavigationRealm[] = [
   { id: "forever-classes", label: { en: "Classes", ru: "Классы" }, hub: "/wow/forever/classes",
+    art: "/assets/wow/loading/talents-wow.webp",
     groups: [{ links: [
       { href: "/wow/forever/classes", icon: "classes", label: { en: "Classes", ru: "Классы" }, note: { en: "Abilities and roles", ru: "Способности и роли" } },
       { href: "/wow/forever/changes", icon: "changes", label: { en: "Class changes", ru: "Изменения классов" }, note: { en: "Abilities and talents compared", ru: "Сравнение способностей и талантов" } },
@@ -156,8 +169,10 @@ export const foreverRealms: readonly NavigationRealm[] = [
   { id: "forever-talent-calc", label: { en: "Talents", ru: "Таланты" }, hub: "/wow/forever/talent-calc",
     groups: [{ links: [{ href: "/wow/forever/talent-calc", icon: "talents", label: { en: "Talent calculator", ru: "Калькулятор талантов" }, note: { en: "Plan talents to level 60", ru: "Распределите таланты до 60-го уровня" } }] }] },
   { id: "forever-dungeons", label: { en: "Dungeons", ru: "Подземелья" }, hub: "/wow/forever/dungeons",
+    art: "/assets/wow/loading/dungeon.webp",
     groups: [{ links: [{ href: "/wow/forever/dungeons", icon: "atlas", label: { en: "Dungeons", ru: "Подземелья" }, note: { en: "Maps, bosses and loot by level", ru: "Карты, боссы и добыча по уровням" } }] }] },
   { id: "forever-raids", label: { en: "Raids", ru: "Рейды" }, hub: "/wow/forever/raids",
+    art: "/assets/wow/loading/tier.webp",
     groups: [{ links: [{ href: "/wow/forever/raids", icon: "journal", label: { en: "Raids", ru: "Рейды" }, note: { en: "Bosses of the level 60 raids", ru: "Боссы рейдов 60-го уровня" } }] }] },
   { id: "forever-tier-lists", label: { en: "Tier lists", ru: "Тир-листы" }, hub: "/wow/forever/tier-lists",
     groups: [{ links: [{ href: "/wow/forever/tier-lists", icon: "tiers", label: { en: "Tier lists", ru: "Тир-листы" }, note: { en: "Classes for leveling and dungeons", ru: "Классы для прокачки и подземелий" } }] }] },

@@ -34,25 +34,25 @@
 .card[data-layout="row"] { grid-template: "art head" auto "art text" auto "art more" 1fr / minmax(0, 38%) minmax(0, 1fr); }
 .card[data-layout="row"] .art { min-height: 200px; aspect-ratio: auto; }
 
-/* A framed picture: its painted frame reaches past a quiet panel that holds the text. */
-.card[data-framed] { overflow: visible; border: 0; border-radius: 0; background: none; isolation: isolate; }
-.card[data-framed]::before { position: absolute; z-index: -1; inset: 25% 3% 0; border: 1px solid color-mix(in srgb, var(--instance-light) 22%, transparent); border-radius: var(--atlas-radius-card); background: color-mix(in srgb, var(--instance-accent, var(--atlas-accent)) 9%, var(--atlas-surface)); content: ""; transition: border-color var(--atlas-duration-fast) var(--atlas-ease); }
+/* A framed picture: the painted frame stands whole inside the card, so every card keeps to the edges of its grid. */
+.card[data-framed] { padding: var(--atlas-space-3); border-color: color-mix(in srgb, var(--instance-light) 22%, transparent); background: color-mix(in srgb, var(--instance-accent, var(--atlas-accent)) 9%, var(--atlas-surface)); }
 .framed { grid-area: art; align-self: start; aspect-ratio: 3 / 2; }
-.card[data-framed]:not([data-layout="row"]) :is(.head, .text, .more) { margin-inline: 3%; }
-.card[data-framed]:not([data-layout="row"]) .head { padding-top: var(--atlas-space-1); }
-.card[data-framed][data-layout="row"] { grid-template-columns: minmax(0, min(50%, 340px)) minmax(0, 1fr); padding-block: var(--atlas-space-2); }
-.card[data-framed][data-layout="row"]::before { inset: 0 0 0 24px; }
-/* The name keeps clear of the control. */
-@media (min-width: 641px) { .card[data-framed][data-layout="row"]:has(.corner) .head { padding-inline-end: 80px; } }
-/* Inside the frame's opening, clear of its painted corner. */
-.card[data-framed] .corner { inset: 26px 22px auto auto; }
+.card[data-framed] :is(.head, .text, .more) { padding-inline: var(--atlas-space-1); }
+.card[data-framed] .more { padding-bottom: 0; }
+.card[data-framed] > :is(.head, .text):last-child { padding-bottom: 0; }
+.card[data-framed][data-layout="row"] { grid-template-columns: minmax(0, min(46%, 320px)) minmax(0, 1fr); column-gap: var(--atlas-space-4); }
 .card[data-framed][data-layout="row"] .framed { align-self: center; }
+.card[data-framed][data-layout="row"] .head { padding-top: var(--atlas-space-1); }
+/* The name keeps clear of the control. */
+@media (min-width: 641px) { .card[data-framed][data-layout="row"]:has(.corner) .head { padding-inline-end: 72px; } }
+/* Inside the frame's opening, clear of its painted corner. */
+.card[data-framed]:not([data-layout="row"]) .corner { inset: 38px 34px auto auto; }
 
 /* The painting comes a step closer inside its frame; the frame and the card stay where they are. */
 .art img, .framed > div img { transition: transform var(--atlas-duration-enter) var(--atlas-ease); }
 @media (hover: hover) and (pointer: fine) {
-  .card[data-framed]:hover::before { border-color: color-mix(in srgb, var(--instance-light) 55%, transparent); }
   .card:hover { border-color: var(--atlas-line-strong); }
+  .card[data-framed]:hover { border-color: color-mix(in srgb, var(--instance-light) 55%, transparent); }
   .card:hover :is(.art, .framed > div) img { transform: scale(1.035); }
 }
 
@@ -69,6 +69,7 @@
 .boss img { border-radius: 0; }
 /* Side by side the painting stands over the name. */
 .links[data-art][data-columns="2"] a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: var(--atlas-space-1) var(--atlas-space-2); height: 100%; }
+.links[data-art][data-columns="2"] a > .order { align-self: start; margin-top: 1px; }
 .links[data-art][data-columns="2"] .boss { grid-column: 1 / -1; order: -1; width: auto; height: 76px; aspect-ratio: auto; }
 .links[data-art][data-columns="1"] .boss { width: clamp(72px, 9vw, 128px); }
 .order { flex: none; min-width: 1.2em; color: var(--instance-light); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: end; }
@@ -85,14 +86,13 @@
   .corner { inset: var(--atlas-space-1) auto auto var(--atlas-space-1); }
   .more { padding: var(--atlas-space-2) var(--atlas-space-3) var(--atlas-space-3); }
   .links a { min-height: 44px; }
-  .card[data-framed], .card[data-framed][data-layout="row"] { grid-template-columns: 136px minmax(0, 1fr); padding-block: var(--atlas-space-2) 0; }
-  .card[data-framed]::before, .card[data-framed][data-layout="row"]::before { inset: 0 0 0 20px; }
-  .card[data-framed]:not([data-layout="row"]) :is(.head, .text, .more) { margin-inline: 0; }
+  .card[data-framed], .card[data-framed][data-layout="row"] { grid-template-columns: 124px minmax(0, 1fr); column-gap: var(--atlas-space-3); padding: var(--atlas-space-2); }
   .card[data-framed] .framed { align-self: center; }
+  .card[data-framed] .head, .card[data-framed] > .head:last-child, .card[data-framed][data-layout="row"] .head { padding-block: 0; }
   /* The picture is small here: the control stands beside the name. */
-  .card[data-framed] .corner { inset: var(--atlas-space-1) var(--atlas-space-1) auto auto; }
+  .card[data-framed] .corner, .card[data-framed]:not([data-layout="row"]) .corner { inset: var(--atlas-space-1) var(--atlas-space-1) auto auto; }
   .card[data-framed]:has(.corner) .head { padding-inline-end: 52px; }
-  .card[data-framed] :is(.text, .more) { padding-inline-start: calc(20px + var(--atlas-space-3)); }
+  .card[data-framed] :is(.text, .more) { padding-top: var(--atlas-space-2); }
 }
 @media (max-width: 640px) {
   .links[data-columns="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }

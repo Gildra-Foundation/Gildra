@@ -6,11 +6,16 @@ import { CLASS_ICONS, classIcon } from "@/lib/games/wow/assets";
 import { professionIndex } from "@/lib/data/wow/professionIndex";
 import { professionIconUrl } from "@/lib/wow/professions/leveling";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
+import { instanceArt } from "@/components/wow/forever/instanceArt";
+import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
+import { instanceName } from "@/components/wow/forever/instanceLocalization";
 
-/** Signs the bar draws for the library's collections. */
-export type NavigationPickGlyph = "items" | "weapons" | "armor" | "spells" | "mounts" | "pets";
+/** Signs the bar draws for picks without a picture of their own (tier lists, library collections). */
+export type NavigationPickGlyph =
+  | "raid" | "arena" | "duel" | "shuffle" | "blitz"
+  | "items" | "weapons" | "armor" | "gems" | "spells" | "mounts" | "pets" | "toys";
 
-/** One quick link of a realm menu: a name, with its class or profession icon or a sign when it has one. */
+/** One quick link of a realm menu: a dungeon or raid painting, a class or profession icon, or a sign. */
 export type NavigationPick = {
   href: string;
   label: { en: string; ru: string };
@@ -21,8 +26,8 @@ export type NavigationPick = {
   tint?: string;
 };
 export type NavigationPickGroup = {
-  /** text: names; class: class icons; icon: game icons; glyph: drawn signs. */
-  kind: "text" | "class" | "icon" | "glyph";
+  /** art: paintings; class: class crests; icon: game icons; glyph: drawn signs. */
+  kind: "art" | "class" | "icon" | "glyph";
   title: { en: string; ru: string };
   picks: NavigationPick[];
   /** Alphabetical order of the picks per language (indices into picks), sorted here on the
@@ -40,19 +45,20 @@ const iconKeyOf = (classKey: string) => Object.keys(CLASS_ICONS).find(key => CLA
  */
 export function navigationPicks(): NavigationPicks {
   const dungeons: NavigationPickGroup = {
-    kind: "text",
+    kind: "art",
     title: { en: "Dungeons", ru: "Подземелья" },
     picks: dungeonSlugs.map(slug => {
       const dungeon = dungeonRoutes[slug];
-      return { href: `/wow/mythic-plus/midnight-season-2/${slug}`, label: { en: dungeon.name, ru: dungeon.nameRu } };
+      return { href: `/wow/mythic-plus/midnight-season-2/${slug}`, label: { en: dungeon.name, ru: dungeon.nameRu }, image: dungeon.backdropImage };
     }),
   };
   const raids: NavigationPickGroup = {
-    kind: "text",
+    kind: "art",
     title: { en: "Midnight raids", ru: "Рейды Midnight" },
     picks: raidHubEntries.map(raid => ({
       href: `/wow/raids/${raid.slug}`,
       label: raid.names,
+      image: raid.sceneArt ?? raid.artwork,
     })),
   };
   const classes: NavigationPickGroup = {
@@ -78,17 +84,17 @@ export function navigationPicks(): NavigationPicks {
     }),
   };
   const tierLists: NavigationPickGroup = {
-    kind: "text",
+    kind: "glyph",
     title: { en: "Modes", ru: "Режимы" },
     picks: [
-      { href: "/tier-lists/raid", label: { en: "Raids", ru: "Рейды" } },
-      { href: "/tier-lists/arena", label: { en: "Arena 3v3", ru: "Арена 3v3" } },
-      { href: "/tier-lists/arena/2v2", label: { en: "Arena 2v2", ru: "Арена 2v2" } },
-      { href: "/tier-lists/arena/solo-shuffle", label: { en: "Solo Shuffle", ru: "Solo Shuffle" } },
-      { href: "/tier-lists/arena/blitz", label: { en: "Blitz", ru: "Blitz" } },
+      { href: "/tier-lists/raid", glyph: "raid", label: { en: "Raids", ru: "Рейды" } },
+      { href: "/tier-lists/arena", glyph: "arena", label: { en: "Arena 3v3", ru: "Арена 3v3" } },
+      { href: "/tier-lists/arena/2v2", glyph: "duel", label: { en: "Arena 2v2", ru: "Арена 2v2" } },
+      { href: "/tier-lists/arena/solo-shuffle", glyph: "shuffle", label: { en: "Solo Shuffle", ru: "Solo Shuffle" } },
+      { href: "/tier-lists/arena/blitz", glyph: "blitz", label: { en: "Blitz", ru: "Blitz" } },
     ],
   };
-  // The library's own names for its most used collections (/library lists them all).
+  // The library's own names for its largest collections (/library lists them all).
   const collections: NavigationPickGroup = {
     kind: "glyph",
     title: { en: "Collections", ru: "Коллекции" },
@@ -96,9 +102,11 @@ export function navigationPicks(): NavigationPicks {
       { href: "/library/items", glyph: "items", label: { en: "Items", ru: "Предметы" } },
       { href: "/library/weapons", glyph: "weapons", label: { en: "Weapons", ru: "Оружие" } },
       { href: "/library/armor", glyph: "armor", label: { en: "Armor", ru: "Броня" } },
+      { href: "/library/gems", glyph: "gems", label: { en: "Gems", ru: "Самоцветы" } },
       { href: "/library/spells", glyph: "spells", label: { en: "Spells", ru: "Заклинания" } },
       { href: "/library/mounts", glyph: "mounts", label: { en: "Mounts", ru: "Маунты" } },
       { href: "/library/battle-pets", glyph: "pets", label: { en: "Battle pets", ru: "Боевые питомцы" } },
+      { href: "/library/toys", glyph: "toys", label: { en: "Toys", ru: "Игрушки" } },
     ],
   };
   // The nine classes of the Forever version, in the order of its roster.
@@ -110,8 +118,20 @@ export function navigationPicks(): NavigationPicks {
       return image ? [{ href: `/wow/forever/classes/${entry.slug}`, label: entry.name, image, tint: classColors[entry.slug as keyof typeof classColors] }] : [];
     }),
   };
+  const foreverDungeons: NavigationPickGroup = {
+    kind: "art",
+    title: { en: "All dungeons", ru: "Все подземелья" },
+    picks: [...newDungeons, ...returningDungeonDetails]
+      .sort((a, b) => a.min - b.min || a.max - b.max)
+      .map(dungeon => ({ href: `/wow/forever/dungeons/${dungeon.slug}`, label: { en: dungeon.name, ru: instanceName(dungeon.name, "ru") }, image: instanceArt(dungeon.slug)?.src })),
+  };
+  const foreverRaidDoors: NavigationPickGroup = {
+    kind: "art",
+    title: { en: "Level 60 raids", ru: "Рейды 60-го уровня" },
+    picks: foreverRaids.map(raid => ({ href: `/wow/forever/raids/${raid.id}`, label: { en: raid.name, ru: instanceName(raid.name, "ru") }, image: instanceArt(raid.id)?.src })),
+  };
   return {
     classes, mythic: dungeons, raids, meta: tierLists, tools: professions, library: collections,
-    "forever-classes": foreverRoster,
+    "forever-classes": foreverRoster, "forever-dungeons": foreverDungeons, "forever-raids": foreverRaidDoors,
   };
 }

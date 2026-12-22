@@ -1,12 +1,11 @@
 import type { AtlasIconComponent } from "@gildra/atlas-ui/icons/AtlasIcon";
 import {
-  AchievementsIcon, ArticlesIcon, AuctionIcon, CharactersIcon, ClassesIcon, CompsIcon, GearIcon, ItemsIcon, LairsIcon, LeaderboardIcon, LibraryIcon,
-  MainHandSlotIcon, MetaIcon, MountsIcon, MythicPlusIcon, NewsIcon, PetsIcon, ProfessionsIcon, QuestsIcon, RaidsIcon, RotationIcon, SpellsIcon,
+  AchievementsIcon, ArticlesIcon, AuctionIcon, CharactersIcon, ClassesIcon, CompsIcon, LairsIcon, LeaderboardIcon, LibraryIcon,
+  MetaIcon, MythicPlusIcon, NewsIcon, ProfessionsIcon, QuestsIcon, RaidsIcon, RotationIcon, 
   TalentsIcon, TierListIcon, TransmogIcon, WorldMapIcon,
 } from "@gildra/atlas-ui/icons/sections";
 import { RouteIcon } from "@gildra/atlas-ui/icons/game";
 import type { NavigationIcon } from "./navigationMap";
-import type { NavigationPickGlyph } from "./navigationPicks";
 
 /** The sign of a page or section: always next to its name. */
 export type SiteGlyph = AtlasIconComponent;
@@ -18,11 +17,6 @@ export const pageGlyphs: Record<NavigationIcon, SiteGlyph> = {
   journal: RaidsIcon, lairs: LairsIcon, raidComp: CompsIcon,
   auction: AuctionIcon, professions: ProfessionsIcon, transmog: TransmogIcon,
   library: LibraryIcon, stories: ArticlesIcon,
-};
-
-/** Signs of the menus' quick links without a game icon of their own. */
-export const pickGlyphs: Record<NavigationPickGlyph, SiteGlyph> = {
-  items: ItemsIcon, weapons: MainHandSlotIcon, armor: GearIcon, spells: SpellsIcon, mounts: MountsIcon, pets: PetsIcon,
 };
 
 /** Sections by realm id. */
