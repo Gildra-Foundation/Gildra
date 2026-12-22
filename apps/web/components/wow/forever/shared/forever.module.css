@@ -13,6 +13,12 @@
 /* ---------- Heading ---------- */
 .hero h1 { hyphens: manual; }
 .hero p { text-wrap: pretty; }
+/* Four facts of a dungeon stay on one line of a phone. */
+@media (max-width: 600px) {
+  .hero dl { gap: var(--atlas-space-2) var(--atlas-space-3); }
+  .hero dl > div + div { padding-left: var(--atlas-space-3); }
+  .hero dl dd { font-size: var(--atlas-text-h3); white-space: nowrap; }
+}
 /* A tool that stands right under the heading (chips, tabs, a search) without a section of its own. */
 .hero + :not(section) { margin-top: var(--atlas-space-4); }
 /* The crest is a game icon (class, profession, record): it fills the seal. */

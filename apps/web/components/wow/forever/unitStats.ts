@@ -19,7 +19,7 @@ export type Person = {
 export type Records = Record<string, Person[]>;
 
 const types: Record<string, string> = {
-  Unspecified: "Без категории", Humanoid: "Гуманоид", Undead: "Нежить", Beast: "Животное", Elemental: "Элементаль",
+  Humanoid: "Гуманоид", Undead: "Нежить", Beast: "Животное", Elemental: "Элементаль",
   Demon: "Демон", Dragonkin: "Дракон", Mechanical: "Механизм", Giant: "Великан",
 };
 
@@ -35,7 +35,7 @@ export function unitStats(person: Person, lang: Lang) {
   const levels = person.observedHealth?.levels ?? [];
   const mana = range(person.observedHealth?.mana ?? [], lang) ?? range((person.combatStats ?? []).flatMap(row => row.mana ?? []), lang) ?? number(person.mana);
   return {
-    type: person.type ? lang === "ru" ? types[person.type] : person.type : undefined,
+    type: person.type && person.type !== "Unspecified" ? lang === "ru" ? types[person.type] : person.type : undefined,
     level: range(conflictingLevels(person) ?? [], lang) ?? person.level,
     health: range(levels.flatMap(row => row.hp), lang) ?? number(person.hp),
     armor: range((person.combatStats ?? []).flatMap(row => row.armor ?? []), lang) ?? range((person.census?.levels ?? []).map(row => row.armor), lang) ?? person.armor?.toLocaleString(lang),

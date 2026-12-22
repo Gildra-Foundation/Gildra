@@ -22,5 +22,8 @@
 @media (max-width: 760px) {
   .steps { grid-template-columns: minmax(0, 1fr); }
   .routeBoss { min-height: 44px; }
-  .actions > * { flex: 1 1 auto; }
+  /* The run takes a row, the two ways to the entrance share the next one. */
+  .actions { width: 100%; }
+  .actions > * { flex: 1 1 calc(50% - var(--atlas-space-2)); min-width: 0; padding-inline: var(--atlas-space-2); }
+  .actions > :first-child { flex-basis: 100%; }
 }

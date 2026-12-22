@@ -10,7 +10,7 @@
 .type ul { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-4); margin: var(--atlas-space-2) 0 0; padding: 0; list-style: none; }
 .type li a { display: inline-flex; align-items: center; min-height: 32px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-body); font-variant-numeric: tabular-nums; text-decoration: none; }
 
-.items th a { display: inline-flex; align-items: center; gap: var(--atlas-space-3); text-decoration: none; }
+.items th a { display: flex; align-items: center; gap: var(--atlas-space-3); text-decoration: none; }
 .items th a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .items th img { border-radius: 6px; }
 .records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-6); }

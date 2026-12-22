@@ -29,7 +29,7 @@
 .pin span { position: absolute; top: calc(100% - 5px); display: grid; place-items: center; min-width: 24px; height: 17px; padding-inline: 3px; box-sizing: border-box; border-radius: 6px; background: var(--atlas-bg); color: var(--atlas-text); font: 600 12px / 1 var(--atlas-font-ui); }
 .pin:is(:hover, :focus-visible) { z-index: 2; border-color: var(--atlas-accent-strong); }
 .pin[data-boss] { border-color: var(--atlas-accent); }
-.pin[data-danger="true"]:not([data-cleared="true"]) span { color: var(--atlas-warning); }
+.pin[data-danger="true"]:not([data-cleared="true"]) span { color: var(--atlas-caution); }
 .pin[data-cleared="true"] span { color: var(--atlas-positive); }
 .pin[aria-pressed="true"] { z-index: 3; border-color: var(--atlas-bg); outline: 2px solid var(--atlas-accent); background: var(--atlas-accent); color: var(--atlas-bg); }
 .markers[data-compact="true"] .pin { border-width: 1px; font-size: 12px; }
