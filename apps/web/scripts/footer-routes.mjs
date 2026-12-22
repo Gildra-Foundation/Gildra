@@ -24,7 +24,11 @@ export const footerRoutes = [
   { template: "/wow/forever/tier-lists", path: "/wow/forever/tier-lists" },
 
   { template: "/", path: "/" },
+  { template: "/account/[[...edition]]", path: "/account" },
   { template: "/analytics", path: "/analytics", status: 404 },
+  { template: "/articles", path: "/articles" },
+  { template: "/articles/[slug]", path: "/articles/x", status: 404 },
+  { template: "/articles/editor", path: "/articles/editor", status: 404 },
   { template: "/api-console", path: "/api-console", only: "en" },
   { template: "/api-console/[...consolePath]", path: "/api-console/session", only: "en", status: 401, api: true },
   { template: "/blueprints", path: "/blueprints", only: "en", status: 404 },

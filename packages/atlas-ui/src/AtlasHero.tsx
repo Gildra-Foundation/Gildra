@@ -42,7 +42,7 @@ export function AtlasHero({ title, eyebrow, lede, emblem, stats, statsLabel, bre
     <header className={clsx(styles.hero, styles[variant], align === "center" && styles.center, className)} data-placeholder={placeholder ? "" : undefined}>
       {breadcrumbs?.length || toolbar ? (
         <div className={styles.topRow}>
-          {breadcrumbs?.length ? <AtlasBreadcrumbs items={breadcrumbs} label={breadcrumbsLabel} /> : <span />}
+          {breadcrumbs?.length ? <AtlasBreadcrumbs items={breadcrumbs} label={breadcrumbsLabel} structuredData={!placeholder} /> : <span />}
           {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
         </div>
       ) : null}
