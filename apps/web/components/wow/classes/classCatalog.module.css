@@ -78,7 +78,10 @@
 .facts b { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
 .facts .role { color: inherit; font-size: inherit; }
 .heroShares { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-3); }
-.heroShare { white-space: nowrap; }
+.heroShare { display: inline-flex; gap: 5px; white-space: nowrap; }
+/* Without a tier panel beside it the overview is full width: three facts in a line. */
+.overview { container-type: inline-size; }
+@container (min-width: 900px) { .overview .facts { grid-template-columns: repeat(3, auto minmax(0, 1fr)); } }
 
 .linkRow { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
 .panel > .linkRow { align-self: end; }
@@ -139,9 +142,9 @@
 :is(.className, .rowLinks, .specCardHead, .heroSpecs, .itemText, .linkRow) a:focus-visible, .specName:focus-visible, .action:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
 @media (max-width: 480px) {
-  .specRow { gap: 8px; }
-  .rowLinks a { padding-inline: 6px; }
-  .rowLinks { margin-inline-end: -6px; }
+  .specRow { flex-wrap: wrap; gap: 0 10px; padding-block: 6px 0; }
+  .rowLinks { flex-basis: 100%; gap: var(--atlas-space-4); margin: -2px 0 0 46px; }
+  .rowLinks a { padding-inline: 0; }
   .linkRow > li { flex: 1 1 auto; }
   .linkRow a { width: 100%; }
   .itemText a, .players li > span { white-space: normal; overflow-wrap: anywhere; }
