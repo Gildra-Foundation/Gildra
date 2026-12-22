@@ -6,7 +6,6 @@ import { TalentCalculatorSkeleton } from "@/components/TalentCalculatorSkeleton"
 import { loadTalentPage } from "@/lib/talentPageLoad";
 import { getTalentSpecTheme, talentSpecThemes } from "@/lib/talentSpecThemes";
 import { pairedAlternates } from "@/lib/seo/metadata";
-import { getTalentSpecStyles } from "@/lib/talentSpecStyles";
 
 // Only the known specs exist: any other slug is a 404 before the loading screen streams.
 export const dynamicParams = false;
@@ -29,13 +28,11 @@ export default async function TalentSpecPage({ params, searchParams }: PageProps
   const { spec } = await params;
   const theme = getTalentSpecTheme(spec);
   if (!theme) notFound();
-  const specStyles = await getTalentSpecStyles(theme);
-  return <>
-    <style key={theme.slug} data-talent-spec-styles={theme.slug}>{specStyles}</style>
+  return (
     <Suspense fallback={<TalentCalculatorSkeleton lang="en" theme={theme} />}>
       <TalentCalculatorContent searchParams={searchParams} theme={theme} />
     </Suspense>
-  </>;
+  );
 }
 
 async function TalentCalculatorContent({
