@@ -55,7 +55,7 @@ async function check(browser, ru) {
     assert.deepEqual(submissions.at(-1).profile,alt.profile);
     assert.deepEqual(submissions.at(-1).locations,index ? ["ragefire-chasm"] : []);
   }
-  await page.locator('nav[aria-label="My Arcana"] a[href="#builds"]').click();
+  await page.locator('nav[data-account-sections] a[href="#builds"]').click();
   const editor = page.locator('[data-forever-calculator="warrior"]');
   await editor.locator("[data-node]").first().waitFor();
   await fit();

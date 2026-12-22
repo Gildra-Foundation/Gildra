@@ -4,9 +4,12 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { accountPath, editionFor } from "@/lib/arcana/model";
 import { connectAccount, reloadAccount, useArcana } from "@/lib/arcana/store";
-import { AccountMenu } from "@/components/arcana/AccountMenu";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { p, type Lang } from "@/lib/i18n-paths";
+
+// Only a signed-in visitor has the menu, so guests never download it.
+const AccountMenu = dynamic(() => import("@/components/arcana/AccountMenu").then((module) => module.AccountMenu), { ssr: false });
 
 // Own copy instead of t() from @/lib/i18n: this chip hydrates on every page,
 // and importing the shared dictionary put all of it in the global client chunk.

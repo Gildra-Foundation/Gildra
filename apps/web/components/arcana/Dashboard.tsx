@@ -120,7 +120,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
         </Link>)}
       </nav>
     </header>
-    {ready && <nav className={styles.nav} aria-label={t("Account sections","Разделы аккаунта")}>{Object.entries(sections).map(([key,title])=>
+    {ready && <nav className={styles.nav} data-account-sections aria-label={t("Account sections","Разделы аккаунта")}>{Object.entries(sections).map(([key,title])=>
       <a href={(characterId && ["characters","alts","settings"].includes(key)?prefix+accountPath(edition):"")+"#"+key} key={key} aria-current={tab===key?"page":undefined}><SectionIcon section={key}/>{title[ru?1:0]}</a>)}</nav>}
     <div key={edition+tab} className={styles.panel}>
       {intro}

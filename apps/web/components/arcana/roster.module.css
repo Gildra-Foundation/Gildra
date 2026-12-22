@@ -4,7 +4,7 @@
 .realm { margin-bottom: var(--atlas-space-4); }
 .realm > h3 { margin-bottom: var(--atlas-space-2); color: var(--atlas-text-muted); }
 .grid { overflow: hidden; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
-.card { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-4); min-height: 52px; padding: var(--atlas-space-2) var(--atlas-space-3); }
+.card { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 210px; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-4); min-height: 52px; padding: var(--atlas-space-2) var(--atlas-space-3); }
 .card + .card { border-top: 1px solid var(--atlas-line-soft); }
 .card:hover { background: var(--atlas-surface-raised); }
 .card[data-active] { background: var(--atlas-surface-selected); }

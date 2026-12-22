@@ -9,7 +9,7 @@ import { ATLAS_DURATION, ATLAS_EASE } from "./motionTokens";
  * while rising a few pixels (or sliding sideways, towards the chosen option),
  * and the box eases from its old height to the new one, so what follows moves
  * with it instead of jumping. 200 ms on the atlas curve, the tempo of the page
- * hand-over (app/styles/route-motion.css). Nothing runs with less motion (the
+ * hand-over. Nothing runs with less motion (the
  * system setting, the site's own switch or a `data-ui-motion="reduce"` scope).
  *
  * Only the box that changed animates (opacity and translate are composited);

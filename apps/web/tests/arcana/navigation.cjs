@@ -9,20 +9,18 @@ async function check(browser, edition) {
   await page.route("**/api/auth/status", r => r.fulfill({ json: { connected: true, owner: "fixture" } }));
   await page.route("**/api/wow/workspace**", r => r.fulfill({ json: { documents: [] } }));
   await page.goto(origin + "/ru/account/" + edition, { waitUntil: "domcontentloaded" });
-  const nav = page.getByRole("navigation", { name: "My Arcana" });
+  const nav = page.locator("nav[data-account-sections]");
   const link = id => nav.locator('a[href="#' + id + '"]');
   await nav.waitFor();
   await page.evaluate(() => document.fonts.ready);
   const checkSelection = async id => {
     await nav.locator('a[aria-current][href="#' + id + '"]').waitFor();
-    const delta = await nav.evaluate(async el => {
-      const marker = el.querySelector("[data-marker]");
-      await Promise.allSettled(marker.getAnimations().map(animation => animation.finished));
-      const a = marker.getBoundingClientRect();
-      const b = el.querySelector("[aria-current]").getBoundingClientRect();
-      return Math.max(...["x", "y", "width", "height"].map(key => Math.abs(a[key] - b[key])));
+    // The chosen section is never scrolled out of the bar.
+    const visible = await nav.evaluate(el => {
+      const bar = el.getBoundingClientRect(), tab = el.querySelector("[aria-current]").getBoundingClientRect();
+      return tab.left >= bar.left - 1 && tab.right <= bar.right + 1;
     });
-    assert.ok(delta < 1, edition + " " + id + " marker offset: " + delta);
+    assert.ok(visible, edition + " " + id + " is outside the section bar");
   };
   await checkSelection("overview");
   const top = (await nav.boundingBox()).y;
@@ -45,7 +43,6 @@ async function check(browser, edition) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await link("favorites").tap();
   await checkSelection("favorites");
-  assert.equal(await nav.locator("[data-marker]").evaluate(el => getComputedStyle(el).transitionDuration), "0s");
   await page.close();
   console.log(edition, "mobile navigation OK");
 }

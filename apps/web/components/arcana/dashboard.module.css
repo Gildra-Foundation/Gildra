@@ -20,11 +20,11 @@
 /* Game version (right of the heading) and the sections of the account. */
 .versions, .nav { display: flex; gap: 2px; }
 .versions { padding: 3px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); }
-.wrap :is(.versions, .nav) a { display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-2); min-height: 40px; padding: 0 var(--atlas-space-3); color: var(--atlas-text-muted); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.wrap :is(.versions, .nav) a { display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-2); min-height: 40px; padding: 0 var(--atlas-space-3); color: var(--atlas-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .versions a { border-radius: calc(var(--atlas-radius-control) - 3px); }
 .versions img { width: 18px; height: 18px; }
 .wrap .versions a[aria-current] { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); box-shadow: 0 0 0 1px var(--atlas-line-strong) inset; }
-.nav { margin-bottom: var(--atlas-space-5); overflow-x: auto; border-bottom: 1px solid var(--atlas-line); scrollbar-width: none; }
+.nav { margin-bottom: var(--atlas-space-5); border-bottom: 1px solid var(--atlas-line); }
 .nav svg { flex: none; color: var(--atlas-text-subtle); }
 .wrap .nav a:hover { color: var(--atlas-text-strong); background: var(--atlas-surface); }
 .wrap .nav a[aria-current] { color: var(--atlas-text-strong); box-shadow: 0 -2px 0 var(--atlas-accent) inset; }
@@ -59,7 +59,9 @@ a.entry { gap: 2px; }
 a.entry:hover { border-color: var(--atlas-line-strong); background: var(--atlas-surface-raised); }
 .entry textarea { width: 100%; min-width: 0; padding: var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); color: var(--atlas-text-strong); }
 .wrap form[id="import"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); max-width: 32rem; margin-top: var(--atlas-space-4); }
-.wrap progress { appearance: none; width: 100%; height: 6px; overflow: hidden; border: 0; border-radius: 3px; background: var(--atlas-surface-selected); }
+.wrap form[id="import"] input[type="file"] { min-width: 0; max-width: 100%; color: var(--atlas-text-muted); }
+.wrap form[id="import"] input[type="file"]::file-selector-button { min-height: 44px; margin-right: var(--atlas-space-3); padding: 0 var(--atlas-space-4); border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); color: var(--atlas-text-strong); font: inherit; cursor: pointer; }
+.wrap progress { appearance: none; width: 100%; height: 6px; overflow: hidden; border: 0; border-radius: 3px; background: var(--atlas-line); }
 .wrap progress::-webkit-progress-bar { background: transparent; }
 .wrap progress::-webkit-progress-value { background: var(--atlas-accent); }
 .wrap progress::-moz-progress-bar { background: var(--atlas-accent); }
@@ -68,13 +70,17 @@ a.entry:hover { border-color: var(--atlas-line-strong); background: var(--atlas-
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 .heroTip { display: grid; gap: var(--atlas-space-1); text-align: start; }
 
+@media (max-width: 1160px) { .nav svg { display: none; } }
+/* Every section stays in sight: the row becomes a small grid. */
 @media (max-width: 900px) {
+  .nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: var(--atlas-space-1); border: 0; }
+  .wrap .nav a { min-height: 44px; padding: 0 var(--atlas-space-1); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); font-size: var(--atlas-text-small); white-space: normal; text-align: center; }
+  .wrap .nav a[aria-current] { border-color: var(--atlas-line-strong); background: var(--atlas-surface-selected); box-shadow: none; }
   .digest { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
   .gives { gap: var(--atlas-space-2); }
   .hero { padding-block: var(--atlas-space-2) var(--atlas-space-3); }
-  .wrap :is(.versions, .nav) a { min-height: 44px; }
+  .wrap .versions a { min-height: 44px; }
   .featured { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-2); }
-  .nav { margin-inline: calc(-1 * var(--atlas-gutter)); padding-inline: var(--atlas-gutter); }
 }
