@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import snapshot from "@/data/wow/rotation/healers.json";
-import { graphql, rateLimit, Skip, warcraftLogsConfigured, warcraftLogsRoom } from "@/lib/games/wow/warcraftLogsClient";
+import { graphql, rateLimit, Skip, warcraftLogsConfigured, warcraftLogsRoom, warcraftLogsSpent } from "@/lib/games/wow/warcraftLogsClient";
 import { getMidnightTalentData } from "@/lib/talentCalculatorData";
 import { getTalentSpecTheme } from "@/lib/talentSpecThemes";
 import {
@@ -21,7 +21,9 @@ export type HealerLogs = Partial<Record<LogMode, HealerProfile>>;
 const timeoutMs = 15_000, parallel = 4;
 /** Renewing an answer nobody waits for leaves half of the hour's points to the run pages. */
 const backgroundShare = 0.5;
-const fresh = 3 * 24 * 60 * 60_000, retry = 60 * 60_000;
+const fresh = 3 * 24 * 60 * 60_000, retry = 60 * 60_000, retryEmpty = 5 * 60_000;
+/** Reports get deleted or closed: so many unreadable fights of eight still make a full answer. */
+const unreadable = 2;
 
 async function rankings(slug: string, mode: LogMode): Promise<RankedFight[]> {
   const spec = healerLogSpecs[slug], encounters = healerEncounters[mode];
@@ -75,14 +77,18 @@ async function readMode(slug: string, mode: LogMode, passive: ReadonlySet<string
   const room = () => { if (!warcraftLogsRoom(share)) throw new Skip("Warcraft Logs points left to the visitors"); };
   try { room(); chosen = await rankings(slug, mode); } catch (error) { log(error); return { profile: null, complete: false }; }
   const fights = new Array<FightLog | null>(chosen.length).fill(null);
-  let cursor = 0, complete = true;
+  let cursor = 0, failed = 0, skipped = false;
   await Promise.all(Array.from({ length: parallel }, async () => {
     while (cursor < chosen.length) {
       const index = cursor++;
-      try { room(); fights[index] = await readFight(chosen[index], healerLogSpecs[slug].className); } catch (error) { log(error); complete = false; }
+      try { room(); fights[index] = await readFight(chosen[index], healerLogSpecs[slug].className); } catch (error) {
+        log(error);
+        if (error instanceof Skip) skipped = true;
+        else failed += 1;
+      }
     }
   }));
-  return { profile: healerProfile(fights.filter((fight): fight is FightLog => Boolean(fight)), passive), complete };
+  return { profile: healerProfile(fights.filter((fight): fight is FightLog => Boolean(fight)), passive), complete: !skipped && failed <= unreadable };
 }
 
 type Entry = { value: HealerLogs | null; readAt: number; expires: number };
@@ -100,7 +106,8 @@ async function refresh(slug: string): Promise<HealerLogs | null> {
     // What failed this time keeps its last answer.
     if (dungeons.profile || raid.profile) answer = { ...answer, ...(dungeons.profile ? { "mythic-plus": dungeons.profile } : {}), ...(raid.profile ? { raid: raid.profile } : {}) };
   } catch (error) { console.error(`Healer logs unavailable (${slug})`, error); }
-  known.set(slug, { value: answer, readAt: complete ? Date.now() : old?.readAt ?? 0, expires: Date.now() + (complete ? fresh : retry) });
+  console.info(`Healer logs ${slug}: ${complete ? "read" : answer ? "in part" : "nothing"}, ${warcraftLogsSpent()}`);
+  known.set(slug, { value: answer, readAt: complete ? Date.now() : old?.readAt ?? 0, expires: Date.now() + (complete ? fresh : answer ? retry : retryEmpty) });
   return answer;
 }
 function refreshOnce(slug: string) {

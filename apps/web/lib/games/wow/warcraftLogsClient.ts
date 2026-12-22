@@ -40,6 +40,8 @@ export const rateLimit = "rateLimitData{limitPerHour pointsSpentThisHour pointsR
 
 /** Whether less than this part of the hour's points is spent: background work leaves the rest to the visitors. */
 export const warcraftLogsRoom = (share = 1) => Date.now() >= budget.resetAt || budget.spent <= hourlyPointsCap() * share;
+/** For the server log. */
+export const warcraftLogsSpent = () => `${Math.round(budget.spent)} of ${hourlyPointsCap()} points this hour, reset in ${Math.max(0, Math.round((budget.resetAt - Date.now()) / 60_000))} min`;
 
 export async function graphql<T>(query: string, variables: Record<string, unknown> = {}, timeout = timeoutMs): Promise<T> {
   if (!warcraftLogsRoom()) throw new Skip("Warcraft Logs points budget spent");
