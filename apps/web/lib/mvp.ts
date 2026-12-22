@@ -10,7 +10,7 @@
  *  - `MVP_DEFERRED_PAGES_PUBLIC` (below): pages that belong to no visible game —
  *    the cross-game pages still running on fixture data (/patches, /compare,
  *    /profile/*, the /diablo and /genshin hubs, which show invented patches,
- *    ratings and a made-up profile, the /blueprints mock-ups and /analytics)
+ *    ratings and a made-up profile, and /analytics)
  *    and /genshin/** (Genshin has no registry entry). They answer 404 until real data replaces the fixtures. Call
  *    `hiddenForMvp()` without a slug at the top of such a page.
  *
@@ -34,9 +34,8 @@ import { flags } from "@/lib/flags";
 export const MVP_DEFERRED_PAGES_PUBLIC = flags.deferredPagesPublic;
 
 /** Language-less URL prefixes of the deferred pages (see above). */
-// /blueprints (mock-up gallery with invented numbers, including screens of hidden games) and /analytics
-// (site telemetry dressed as "realm telemetry") joined 2026-10-27: both are fixtures, not pages for players.
-const DEFERRED_PATH_PREFIXES = ["/patches", "/compare", "/profile", "/diablo", "/genshin", "/blueprints", "/analytics"] as const;
+// /analytics (site telemetry dressed as "realm telemetry") joined 2026-10-27: a fixture, not a page for players.
+const DEFERRED_PATH_PREFIXES = ["/patches", "/compare", "/profile", "/diablo", "/genshin", "/analytics"] as const;
 
 /** True for a URL (EN or /ru) that is hidden for the MVP: a deferred page or any
  *  page under the URL prefix of a game that is not in MVP_VISIBLE_GAMES. Used by

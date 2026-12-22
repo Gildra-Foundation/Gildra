@@ -48,6 +48,29 @@ Changes:
 - `public/` is stored in layers (`maps`, `character-book`, `assets`, `images`,
   the rest), so a new picture re-stores its own layer and not all 350 MB.
 
+## Ahead of the release (2026-12-22)
+
+`release.py <label> <worktree> <rev> prepare` builds and checks the candidate and leaves production
+alone. `all` of the same label then goes straight to the deploy. It counts only for the same
+revision, build inputs, LIVE image, gate, markers and checker, and for 12 hours; anything else is
+built and checked again. It takes its turn in the release queue, so an `all` started meanwhile
+waits for it instead of repeating it.
+
+## API without the full release (2026-12-22)
+
+`api-prepare` and `api` do the same for the API container, for a revision that leaves the database
+alone: a change under `backend/migrations`, of `entrypoint.sh`, or of the goose or river version is
+refused before the build and goes through the full release. Checks: `go vet` and all unit tests; the
+candidate runs beside production on the production data with `GILDRA_API_JOBS=off` (no background
+jobs) and must give the statuses and fields of the live API on `API_PATHS`
+(`ALLOW_API_CHANGES=1` after reading an intended difference); then the live web image is checked
+page by page on top of it. `deploy-api.sh` switches it.
+
+`switch-lib.sh` holds the switch, smoke, manifest and rollback code of both `deploy-web.sh` and
+`deploy-api.sh`. A rollback now also goes through a second container. API sandbox
+(`~/gildra-releases/.probe/api-sandbox`): switch 12 s and rollback 16 s with 0 failures in 1870
+requests, through nginx and straight from Node; recreating the container in place failed 34 of 2153.
+
 Validation:
 
 ```sh
