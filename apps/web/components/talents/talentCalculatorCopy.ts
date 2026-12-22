@@ -120,8 +120,8 @@ const ru = {
   // Page toolbar
   // Page hero
   toolbarLabel: "Управление сборкой",
-  backToRotation: "← Rotation Lab",
-  title: (theme: TalentSpecTheme) => `Таланты «${theme.specNameRu}»`,
+  backToRotation: "← Ротация",
+  title: (theme: TalentSpecTheme) => `Таланты: ${theme.specNameRu} (${theme.classNameRu})`,
   buildSelectAria: (name: string) => `Сборка: ${name}. Открыть библиотеку`,
   libraryLabel: "Библиотека сборок",
   libraryTitle: "Библиотека билдов",
@@ -247,7 +247,7 @@ const en: TalentCalculatorCopy = {
   imported: "Build loaded",
   pointsMissing: (points) => `Spend ${points} more ${points === 1 ? "point" : "points"}`,
   toolbarLabel: "Build controls",
-  backToRotation: "← Rotation Lab",
+  backToRotation: "← Rotation",
   title: (theme) => `${theme.specName} ${theme.className} talents`,
   buildSelectAria: (name) => `Build: ${name}. Open library`,
   libraryLabel: "Build library",

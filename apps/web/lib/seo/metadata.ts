@@ -20,13 +20,13 @@ export function pageOpenGraph(locale: Locale, page: { title: string; description
 }
 
 /**
- * Page families without link-preview cards of their own (the inner pages of Forever and Mists, a player, a Mythic+ run,
+ * Page families without link-preview cards of their own (the inner pages of Forever and Mists, a player, a rotation, a Mythic+ run,
  * the places of the world map) show the site's card: a page's `openGraph` drops the card
  * inherited from the section above, and a preview without a picture is a bare link. Their hubs
  * and every other family have an opengraph-image route; naming `images` here would replace it,
  * so only these paths get one.
  */
-const CARDLESS = /^(?:\/ru)?\/wow\/(?:(?:forever|mists|map|players)\/.|mythic-plus\/routes\/.)/;
+const CARDLESS = /^(?:\/ru)?\/wow\/(?:(?:forever|mists|map|players|rotation)\/.|mythic-plus\/routes\/.)/;
 export const SITE_CARD = { url: "/brand/og-card.png", width: 1200, height: 630, alt: "WowArcana — World of Warcraft", type: "image/png" };
 
 /** Canonical + hreflang of a page that exists at `path` and `/ru${path}`. */
@@ -47,6 +47,12 @@ export function withPageOpenGraph(locale: Locale, metadata: Metadata): Metadata 
   if (!title || !canonical) return metadata;
   const description = metadata.description ?? undefined;
   return { ...metadata, openGraph: pageOpenGraph(locale, { title, description, path: String(canonical) }) };
+}
+
+/** A title of the current game version: "… — WoW Midnight", or "… — WoW" where the longer one is cut in a search result. */
+export function midnightTitle(title: string, limit = 65) {
+  const full = `${title} — WoW Midnight`;
+  return full.length <= limit ? full : `${title} — WoW`;
 }
 
 /** A meta description within a search result's length, cut at a word instead of in the middle of one. */

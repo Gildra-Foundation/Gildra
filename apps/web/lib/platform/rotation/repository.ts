@@ -1,11 +1,9 @@
 import "server-only";
 import type { Lang } from "@/lib/i18n";
 import { getTalentSpecTheme } from "@/lib/talentSpecThemes";
-import { abilityIcon } from "@/lib/games/wow/assets";
 import { fallbackRotationPreset } from "./fallback";
 import type { RotationPreset } from "./types";
-import { resolveRotationAbilitySpellId } from "./spellIds";
-import { gameAbilityName } from "./abilityNames";
+import { identifyRotationAbility, russianAbilityNames } from "./abilityRecords";
 import { localizeRotationCatalog, rotationResourceLabel } from "./locale";
 import { getLocalizedTalentSpells } from "@/lib/wow/localizedTalentSpells";
 import { apiInternalUrl } from "@/lib/env";
@@ -42,12 +40,7 @@ export async function getRotationPreset(slug: string, lang: Lang): Promise<Rotat
       ...payload,
       resourceLabel: rotationResourceLabel(payload.resourceLabel || theme?.resourceLabel || "Resource", lang),
       character: { ...payload.character, iconUrl: payload.character.iconUrl || theme?.iconUrl || "" },
-      abilities: payload.abilities.map((entry) => {
-        const spellId = resolveRotationAbilitySpellId(entry.id, entry.spellId);
-        // No real ability icon → empty: AbilityIcon draws a neutral placeholder
-        // instead of repeating the specialization portrait on every ability.
-        return { ...entry, name: gameAbilityName(entry.name), iconUrl: entry.iconUrl || abilityIcon(entry.id) || "", ...(spellId ? { spellId } : {}) };
-      }),
+      abilities: payload.abilities.map((entry) => identifyRotationAbility(slug, entry)),
     }, lang);
   } catch (error) {
     if (process.env.NODE_ENV !== "production") console.warn("rotation preset unavailable; using preview contract", error);
@@ -61,15 +54,18 @@ async function localizePreset(preset: RotationPreset, lang: Lang): Promise<Rotat
   // and made every cold rotation request wait on the full talent catalog.
   if (lang === "en") return { ...preset, locale: lang };
 
-  // Only names shown by this preset are needed here. Loading full live talent
+  // The game's names of a priority list are part of the site's data.
+  const named = russianAbilityNames(preset);
+
+  // Only the other names shown by this preset are needed here. Loading full live talent
   // trees also visits unrelated PvP/talent entries and can trigger dozens of
   // tooltip lookups; keep the request bounded and show the spell ID if a
   // localized tooltip is temporarily unavailable.
   try {
-    const spellIds = preset.abilities.map((ability) => ability.spellId ?? 0);
+    const spellIds = preset.abilities.map((ability) => ability.spellId ?? 0).filter((id) => !named.has(id));
     const localized = await getLocalizedTalentSpells(spellIds, lang, 5_000);
-    return localizeRotationCatalog(preset, localized, lang);
+    return localizeRotationCatalog(preset, new Map([...localized, ...named]), lang);
   } catch {
-    return localizeRotationCatalog(preset, new Map(), lang);
+    return localizeRotationCatalog(preset, named, lang);
   }
 }
