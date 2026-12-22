@@ -37,6 +37,9 @@ a.name:hover { text-decoration: underline; text-underline-offset: .2em; }
 
 @container (max-width: 639px) {
   .role, .realm { display: none; }
+}
+/* Beside the bosses the table keeps the icon; the word is in its accessible name. */
+@container (max-width: 1079px) {
   .talents { justify-content: center; min-width: 32px; }
   .talents > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
