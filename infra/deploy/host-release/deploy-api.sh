@@ -8,6 +8,8 @@ usage='usage: deploy-api.sh <image> <patch> <expected-previous>'
 image=${1:?$usage} patch=${2:?$usage} expected_previous=${3:?$usage}
 # The second copy answers requests only: background jobs stay with the service container.
 service=api port=8080 probe=/readyz prefix=API bridge_env=(-e GILDRA_API_JOBS=off)
+# The transmog index takes seconds to load; until then its requests answer 503.
+warm=("/v1/wow/transmog/sets?limit=1")
 . "$(dirname "$(readlink -f "$0")")/switch-lib.sh"
 
 smoke() {

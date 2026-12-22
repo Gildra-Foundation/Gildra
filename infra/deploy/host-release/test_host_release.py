@@ -1,6 +1,7 @@
 import ast
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -107,7 +108,6 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
         return namespace
 
     def test_build_report_reads_times_and_broad_patterns(self):
-        import re
         report = self.functions('seconds', 'build_report', re=re)['build_report']
         warning = ("#20 119.4 ./apps/web/lib/og/atlasOg.tsx:{line}:3\n"
                    "#20 119.4 Warning: The file pattern ('/ROOT/apps/web/public/' <dynamic>) matches {n} files in [project]/apps/web\n")
@@ -227,7 +227,6 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
         self.assertFalse(fresh())
 
     def api_base(self, changed='', new_mod=None, config='GILDRA_API_JOBS', contains=0):
-        import re
         mod = 'github.com/pressly/goose/v3 v3.27.1\n\tgithub.com/riverqueue/river v0.44.0\n'
 
         def git(*args):
@@ -397,7 +396,7 @@ esac''')
         self.assertEqual((result.returncode, calls), (1, ['new:1', 'old:1']))
         self.assertEqual(env, 'DEV_WEB_IMAGE=old:1\nARTICLE_OWNER_HASH=x\n')
 
-    def switch(self, service='web', port=3000, probe='/', extra='', **env):
+    def switch(self, service='web', port=3000, probe='/', extra='', warm='', **env):
         """Run switch_service from switch-lib.sh with docker, nsenter, curl and sleep replaced by recorders."""
         source = (HERE / 'switch-lib.sh').read_text()
         functions = source[source.index('with_image() {'):source.index('\ndrain_smoke() {')]
@@ -413,13 +412,13 @@ esac''')
   *State.Running*) echo true;;
   "inspect gildra-"*"-bridge") [ -n "${BRIDGE:-}" ] || exit 1;;
 esac''',
-            'curl': '[ -z "${FAIL_CURL:-}" ]', 'nsenter': ':', 'sleep': ':',
+            'curl': '[ -z "${FAIL_CURL:-}" ] && { [ -z "${FAIL_WARM:-}" ] || [[ "$*" != *"$FAIL_WARM"* ]]; }', 'nsenter': ':', 'sleep': ':',
         }.items():
             stub = self.root / name
             stub.write_text('#!/bin/bash\necho "' + name + ' $*" >> "$CALLS"\n' + body + '\n')
             stub.chmod(0o755)
         script = ('set -euo pipefail\npatch=test\n'
-                  f'service={service} port={port} probe={probe} prefix={service.upper()} bridge=gildra-{service}-bridge bridge_env=({extra})\n'
+                  f'service={service} port={port} probe={probe} prefix={service.upper()} bridge=gildra-{service}-bridge bridge_env=({extra}) warm=({warm})\n'
                   'compose() { docker compose "$@"; }\n'
                   + functions + '\nswitch_service new-image\n')
         result = subprocess.run(['bash', '-c', script], capture_output=True, text=True, timeout=30,
@@ -431,7 +430,7 @@ esac''',
         self.assertEqual(result.returncode, 0, result.stderr)
         steps = [max(i for i, c in enumerate(calls) if key in c) for key in [
             'compose run -d --no-deps --pull never --use-aliases --name gildra-web-bridge web',
-            'curl --silent --fail --max-time 5 --output /dev/null http://10.0.0.9:3000/',
+            'curl --silent --fail --max-time 15 --output /dev/null http://10.0.0.9:3000/',
             'compose up -d --no-deps --no-build --pull never --wait --wait-timeout 180 web',
             'iptables -I INPUT -p tcp --dport 3000 --syn -j REJECT --reject-with tcp-reset',
             'docker stop --time 20 gildra-web-bridge',
@@ -461,6 +460,20 @@ esac''',
             self.assertEqual(result.returncode, 1)
             self.assertIn('did not start next to production', result.stderr)
             self.assertFalse([c for c in calls if 'compose up' in c or 'nginx -s reload' in c or 'docker stop' in c], failure)
+
+    def test_api_switch_loads_the_memory_index_before_each_container_is_relied_on(self):
+        release, deploy = (HERE / 'release.py').read_text(), (HERE / 'deploy-api.sh').read_text()
+        path = re.search(r"^API_WARM = '(.+)'$", release, re.M)[1]
+        self.assertIn(f'warm=("{path}")', deploy)
+        result, calls = self.switch('api', 8080, '/readyz', warm=f'"{path}"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        warmed = [i for i, c in enumerate(calls) if c.endswith(':8080' + path)]
+        reloads = [i for i, c in enumerate(calls) if c.endswith('nginx -s reload')]
+        self.assertEqual(len(warmed), 2)
+        self.assertTrue(warmed[0] < reloads[0] < reloads[1] < warmed[1] < calls.index('docker stop --time 20 gildra-api-bridge'))
+        result, calls = self.switch('api', 8080, '/readyz', warm=f'"{path}"', GILDRA_BRIDGE_WAIT='1', FAIL_WARM='transmog')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse([c for c in calls if 'compose up' in c or 'nginx -s reload' in c])
 
     def test_rollback_and_exit_remove_the_second_container(self):
         source = (HERE / 'switch-lib.sh').read_text()

@@ -3,6 +3,8 @@
 #   service     compose service (web | api)       port   its port
 #   probe       path that answers when it is up   prefix manifest prefix (WEB | API)
 #   patch       release label                     bridge_env  extra `compose run` arguments (array)
+#   warm        paths the image loads into memory on first use (array): a new container gets them
+#               before it is relied on
 ca=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/origin-ca.pem
 root=${GILDRA_ROOT:-/opt/gildra}  # set by the tests; sudo drops it
 manifest=$root/current-release.env
@@ -42,22 +44,28 @@ reload_nginx() {
   docker exec "$nginx" nginx -s reload >/dev/null || return 1
 }
 
+# <container> <seconds> <path>...: wait until the container answers every path.
+answers() {
+  local container=$1 deadline=$((SECONDS + $2)) address path
+  shift 2
+  address=$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$container") || return 1
+  for path in "$@"; do
+    until curl --silent --fail --max-time 15 --output /dev/null "http://$address:$port$path"; do
+      [ "$SECONDS" -lt "$deadline" ] || return 1
+      [ "$(docker inspect --format '{{.State.Running}}' "$container" 2>/dev/null)" = true ] || return 1
+      sleep 0.2
+    done
+  done
+}
+
 # The new image next to the old one under the service's own name. nginx learns both addresses on
 # reload and passes a request to the other one when the first refuses it, so no request meets a
 # closed port while the service container is replaced (19 of 22 deploys answered 502 before).
 # A new image that does not start is found here, before production is touched.
 bridge_up() {
-  local address deadline
   docker rm -f "$bridge" >/dev/null 2>&1 || true
   with_image "$1" run -d --no-deps --pull never --use-aliases --name "$bridge" "${bridge_env[@]}" "$service" >/dev/null || return 1
-  address=$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$bridge") || return 1
-  deadline=$((SECONDS + ${GILDRA_BRIDGE_WAIT:-90}))
-  while [ "$SECONDS" -lt "$deadline" ]; do
-    curl --silent --fail --max-time 5 --output /dev/null "http://$address:$port$probe" && return 0
-    [ "$(docker inspect --format '{{.State.Running}}' "$bridge" 2>/dev/null)" = true ] || return 1
-    sleep 0.2
-  done
-  return 1
+  answers "$bridge" "${GILDRA_BRIDGE_WAIT:-90}" "$probe" "${warm[@]}"
 }
 
 # SIGTERM first: the server finishes the requests it has and closes its port, so nginx sees a
@@ -88,12 +96,14 @@ recreate() {
   with_image "$1" up -d --no-deps --no-build --pull never --wait --wait-timeout 180 "$service"
 }
 
-# Replace the service container with <image> without a gap.
+# Replace the service container with <image> without a gap. The second container stays until the
+# service container has loaded what it keeps in memory.
 switch_service() {
   bridge_up "$1" || { echo "$patch: the new image did not start next to production" >&2; return 1; }
   reload_nginx || return 1
   recreate "$1" || return 1
   reload_nginx || return 1
+  [ "${#warm[@]}" -eq 0 ] || answers "$(compose ps -q "$service")" 90 "${warm[@]}" || return 1
   bridge_down
 }
 
