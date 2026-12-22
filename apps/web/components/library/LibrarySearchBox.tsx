@@ -148,7 +148,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
                 {group}
                 <Link href={option.href} prefetch={false} tabIndex={-1} className={styles.link} onClick={() => setOpen(false)}>
                   <span className={styles.icon} aria-hidden="true">
-                    <ResilientImage src={option.section.iconUrl} alt="" width={28} height={28} loading="lazy" fallback={<CatalogGlyph symbol={option.section.iconSymbol ?? "#ic-gem"} />} />
+                    <ResilientImage src={option.section.iconUrl} alt="" width={28} height={28} loading="lazy" fallback={option.section.iconSymbol ? <CatalogGlyph symbol={option.section.iconSymbol} /> : <ArrowRight />} />
                   </span>
                   <span className={styles.name}>{option.section.name}</span>
                 </Link>

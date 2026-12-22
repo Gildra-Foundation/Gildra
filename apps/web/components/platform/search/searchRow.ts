@@ -1,7 +1,7 @@
 import { TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
 import { highlightLabel } from "@/components/database/databaseCopy";
+import { cleanGameText } from "@/components/database/gameMarkup";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
-import { playerText } from "@/lib/gameText";
 import type { Lang } from "@/lib/i18n-paths";
 import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
 import { catalogGames, type PlatformCatalogItem } from "@/lib/platform/catalog/types";
@@ -34,8 +34,7 @@ export function searchRow(item: PlatformCatalogItem, lang: Lang): SearchRow {
   // With several games on the site every row names its game.
   const gameName = catalogGames.length > 1 ? catalogGames.find((game) => game.id === item.gameId)?.name : undefined;
   const quality = typeof item.attributes.Quality === "number" ? item.attributes.Quality : undefined;
-  // Game text can carry client colour codes (|cFFFFCC99…|r); show the words only.
-  const description = playerText(item.description.replace(/\|c[0-9a-fA-F]{8}|\|r/g, ""), lang);
+  const description = cleanGameText(item.description, lang);
   const iconSymbol = wow ? TYPE_SYMBOLS[item.entityType] : undefined;
   return {
     id: item.id,

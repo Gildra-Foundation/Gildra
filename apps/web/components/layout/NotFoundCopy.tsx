@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { FooterNavigation } from "@/components/atlas/FooterNavigation";
 import { FooterLanguage } from "@/components/atlas/FooterLanguage";
 import { ArrowRight } from "lucide-react";
 import { AtlasMotionToggle } from "@gildra/atlas-ui/AtlasMotionToggle";
-import { MaterialSlotLinkButton } from "@/components/wow/shared/material/MaterialButtonBase";
+import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang as Locale } from "@/lib/i18n-paths";
 
 const copy = {
@@ -26,7 +26,6 @@ const copy = {
 const subscribe = () => () => {};
 const isRussianUrl = () => /^\/ru(?:\/|$)/.test(window.location.pathname);
 
-
 /** The locale-dependent parts of the 404. A tree's not-found (app/(site), app/ru)
  *  knows its language and renders it on the server; the 404 of unmatched URLs
  *  (app/global-not-found.tsx) is prerendered once in English and the URL picks
@@ -46,12 +45,11 @@ export function NotFoundLede({ locale }: { locale?: Locale }) {
   return <>{useNotFoundCopy(locale).text.lede}</>;
 }
 
-/** `slotStyle`: the painted kit's button geometry, computed on the server (NotFoundPage). */
-export function NotFoundActions({ locale, slotStyle }: { locale?: Locale; slotStyle: CSSProperties }) {
+export function NotFoundActions({ locale }: { locale?: Locale }) {
   const { text, prefix } = useNotFoundCopy(locale);
   return <>
-    <MaterialSlotLinkButton slotStyle={slotStyle} fit="stack" variant="primary" href={prefix || "/"} iconAfter={<ArrowRight aria-hidden="true" />}>{text.hub}</MaterialSlotLinkButton>
-    <MaterialSlotLinkButton slotStyle={slotStyle} fit="stack" href={`${prefix}/wow/mythic-plus`}>{text.mythic}</MaterialSlotLinkButton>
+    <AtlasLinkButton variant="primary" href={prefix || "/"} iconAfter={<ArrowRight aria-hidden="true" />}>{text.hub}</AtlasLinkButton>
+    <AtlasLinkButton href={`${prefix}/wow/mythic-plus`}>{text.mythic}</AtlasLinkButton>
   </>;
 }
 

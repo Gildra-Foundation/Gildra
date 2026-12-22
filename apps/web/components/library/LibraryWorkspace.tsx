@@ -1,19 +1,18 @@
 import { libraryCopy } from "@/components/library/libraryCopy";
 import type { ReactNode } from "react";
-import { ArrowRight, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import type { CatalogCategory, CatalogEntityType, CatalogPage, CatalogProduct, LibraryDataset } from "@/lib/api/client";
-import { AtlasDisclosure, AtlasField, AtlasInput, AtlasSelect } from "@/components/atlas";
+import { AtlasButton, AtlasField, AtlasInput, AtlasSelect, AtlasWorkbench } from "@/components/atlas";
 import { CatalogBehavior } from "@/components/database/CatalogBehavior";
 import { databaseCopy, FACET_LABELS, formatCount } from "@/components/database/databaseCopy";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
-import { LibraryResults, type LibraryListLayout } from "@/components/library/LibraryResults";
+import { LibraryResults } from "@/components/library/LibraryResults";
 import { LibrarySearchBox } from "@/components/library/LibrarySearchBox";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { libraryColumns, libraryListSearch, libraryRecordViews, type LibraryListQuery } from "@/components/library/libraryRecordView";
 import { offersTypeFacets, type LibraryRail } from "@/components/library/libraryRails";
-import { MaterialButton, MaterialPlaque, materialButtonStyle, materialIconFrameStyle } from "@/components/wow/shared/materialAtlas";
-import { libraryKit } from "@/components/library/libraryKit";
 import styles from "./libraryWorkspace.module.css";
 import { LibraryPager } from "@/components/library/LibraryPager";
 
@@ -39,20 +38,21 @@ type Filter = { id: string; label: string; categories: CatalogCategory[] };
 const level = (value: string) => (value && Number.isFinite(Number(value)) ? Number(value) : undefined);
 
 /**
- * Records of one library dataset (gildra-wow-material-design §3.7, §3.10): one
- * form on the library plaque — the name search with instant suggestions and the
- * painted button, every filter as a select (they submit on change; on phones
- * folded under one "Filters" toggle), item-level bounds folded away — the
- * applied filters as chips with one reset, then the records (a table, or icon
- * tiles for collections) with "show more". Server-rendered links and GET forms;
+ * Records of one library dataset: the rail holds the name search with instant
+ * suggestions, every filter as a select (they submit on change; phones fold
+ * them under one "Filters" toggle), the level bounds and the other datasets of
+ * the same area; beside it the applied filters as chips with one reset and the
+ * records with "show more". Server-rendered links and GET forms;
  * CatalogBehavior upgrades them to soft navigation, LibraryHoverPreview shows
  * the in-game tooltip on hover.
  */
-export function LibraryWorkspace({ lang, dataset, catalog, categories, entityType, products, totalCount, query = "", selectedProduct = "wow", selectedFacets = [], cursor = "", levels, layout = "table", rails = [], failed = false }: {
+export function LibraryWorkspace({ lang, dataset, catalog, categories, entityType, products, totalCount, query = "", selectedProduct = "wow", selectedFacets = [], cursor = "", levels, rails = [], siblings, failed = false }: {
   lang: Lang; dataset: Pick<LibraryDataset, "slug" | "name" | "entityType" | "entityCount" | "applicability">; catalog: CatalogPage; categories: CatalogCategory[];
   entityType?: CatalogEntityType; products: CatalogProduct[]; totalCount?: ReactNode;
   query?: string; selectedProduct?: string; selectedFacets?: string[]; cursor?: string;
-  levels: Record<(typeof LEVELS)[number], string>; layout?: LibraryListLayout; rails?: LibraryRail[];
+  levels: Record<(typeof LEVELS)[number], string>; rails?: LibraryRail[];
+  /** The other datasets of the same area. */
+  siblings?: { title: string; links: { slug: string; name: string; href: string }[] };
   /** The catalog did not answer this filtered list: the page stays, the list says so. */
   failed?: boolean;
 }) {
@@ -92,19 +92,18 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
     <section id={ROOT_ID} className={styles.workspace} aria-label={dataset.name}>
       <CatalogBehavior rootId={ROOT_ID} lang={lang} zeroResults={zeroResults} />
 
-      <MaterialPlaque kit={libraryKit} className={styles.plaque}>
+      <AtlasWorkbench width={280} rail={<>
         <form className={styles.toolbar} role="search" action={base} method="get" data-catalog-form data-track="catalog_search_submitted" data-track-props={JSON.stringify({ type: dataset.entityType })}>
           <div className={styles.search}>
-            <AtlasField label={copy.searchLabel(dataset.name)} htmlFor="library-dataset-search" className={styles.searchField}>
-              <LibrarySearchBox key={query} lang={lang} id="library-dataset-search" defaultValue={query} placeholder={copy.searchPlaceholder} dataset={dataset.slug} product={selectedProduct} />
-            </AtlasField>
-            <MaterialButton kit={libraryKit} fit="stack" type="submit" variant="primary" iconAfter={<ArrowRight aria-hidden="true" />}>{copy.searchSubmit}</MaterialButton>
+            <label className="sr-only" htmlFor="library-dataset-search">{copy.searchLabel(dataset.name)}</label>
+            <LibrarySearchBox key={query} lang={lang} id="library-dataset-search" defaultValue={query} placeholder={copy.searchPlaceholder} dataset={dataset.slug} product={selectedProduct} />
+            <AtlasButton type="submit" variant="primary" className={styles.submit} aria-label={copy.searchSubmit}><Search aria-hidden="true" /></AtlasButton>
           </div>
           {selectedProduct === "wow" || products.length > 1 ? null : hidden({ product: selectedProduct })}
           {hasFilters ? (
             <>
               {/* Phones fold the selects under one toggle (a checkbox, so it works without JavaScript); wider screens always show them. */}
-              <input id="library-filters-toggle" type="checkbox" className={styles.filtersToggle} defaultChecked={filterCount > 0} aria-controls="library-filters" />
+              <input id="library-filters-toggle" type="checkbox" className={styles.filtersToggle} aria-controls="library-filters" />
               <label htmlFor="library-filters-toggle" className={styles.filtersButton}>
                 <SlidersHorizontal aria-hidden="true" />{libraryCardCopy[lang].filters}{filterCount ? <b>{filterCount}</b> : null}
               </label>
@@ -117,6 +116,18 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
                     </AtlasSelect>
                   </AtlasField>
                 ))}
+                {/* Facets chosen by URL that no select offers stay applied. */}
+                {facets.filter((facet) => !known.has(facet)).map((facet) => <input key={facet} type="hidden" name="facet" value={facet} />)}
+                {items ? <>
+                  {([[copy.itemLevel, "minLevel", "maxLevel", copy.itemLevelFrom, copy.itemLevelTo], [copy.charLevel, "minRequiredLevel", "maxRequiredLevel", copy.charLevelFrom, copy.charLevelTo]] as const).map(([title, from, to, fromLabel, toLabel]) => (
+                    <fieldset key={from} className={styles.levels}>
+                      <legend>{title}</legend>
+                      <AtlasInput name={from} type="number" min="0" max="9999" inputMode="numeric" defaultValue={levels[from]} placeholder={copy.from} aria-label={fromLabel} />
+                      <AtlasInput name={to} type="number" min="0" max="9999" inputMode="numeric" defaultValue={levels[to]} placeholder={copy.to} aria-label={toLabel} />
+                    </fieldset>
+                  ))}
+                  <AtlasButton type="submit" size="sm">{copy.apply}</AtlasButton>
+                </> : null}
                 {products.length > 1 ? (
                   <AtlasField label={copy.gameVersion} htmlFor="library-product" className={styles.field}>
                     <AtlasSelect id="library-product" name="product" defaultValue={selectedProduct} data-autosubmit key={selectedProduct}>
@@ -124,23 +135,18 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
                     </AtlasSelect>
                   </AtlasField>
                 ) : null}
-                {/* Facets chosen by URL that no select offers stay applied. */}
-                {facets.filter((facet) => !known.has(facet)).map((facet) => <input key={facet} type="hidden" name="facet" value={facet} />)}
-                {items ? (
-                  <AtlasDisclosure className={styles.levels} open={levelCount > 0 || undefined} summary={<>{copy.levelsTitle}{levelCount ? <b>{levelCount}</b> : null}</>}>
-                    <div className={styles.levelGrid}>
-                      <AtlasField label={copy.itemLevelFrom} htmlFor="filter-minLevel"><AtlasInput id="filter-minLevel" name="minLevel" type="number" min="0" max="9999" inputMode="numeric" defaultValue={levels.minLevel} /></AtlasField>
-                      <AtlasField label={copy.itemLevelTo} htmlFor="filter-maxLevel"><AtlasInput id="filter-maxLevel" name="maxLevel" type="number" min="0" max="9999" inputMode="numeric" defaultValue={levels.maxLevel} /></AtlasField>
-                      <AtlasField label={copy.charLevelFrom} htmlFor="filter-minRequiredLevel"><AtlasInput id="filter-minRequiredLevel" name="minRequiredLevel" type="number" min="0" max="999" inputMode="numeric" defaultValue={levels.minRequiredLevel} /></AtlasField>
-                      <AtlasField label={copy.charLevelTo} htmlFor="filter-maxRequiredLevel"><AtlasInput id="filter-maxRequiredLevel" name="maxRequiredLevel" type="number" min="0" max="999" inputMode="numeric" defaultValue={levels.maxRequiredLevel} /></AtlasField>
-                      <MaterialButton kit={libraryKit} fit="stack" type="submit">{copy.apply}</MaterialButton>
-                    </div>
-                  </AtlasDisclosure>
-                ) : null}
               </div>
             </>
           ) : null}
         </form>
+        {siblings?.links.length ? (
+          <nav className={styles.siblings} aria-label={siblings.title}>
+            <p>{siblings.title}</p>
+            <ul>{siblings.links.map((entry) => <li key={entry.slug}><Link href={entry.href} prefetch={false} aria-current={entry.slug === dataset.slug ? "page" : undefined}>{entry.name}</Link></li>)}</ul>
+          </nav>
+        ) : null}
+      </>}>
+      <div className={styles.results} id={RESULTS_ID}>
         {narrowed ? (
           <div className={styles.applied} aria-live="polite">
             {query.trim() ? null : <p className={styles.found}>{copy.found}: <b>{totalCount ?? "—"}</b></p>}
@@ -156,17 +162,13 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
             <a className={styles.reset} href={href(base, { product: selectedProduct, q: "", cursor: "", facets: [], minLevel: "", maxLevel: "", minRequiredLevel: "", maxRequiredLevel: "" })} data-catalog-nav>{copy.reset}</a>
           </div>
         ) : null}
-      </MaterialPlaque>
-
-      <div className={styles.results} id={RESULTS_ID}>
         {/* Record names are row headers (h1 → h2 for screen readers, the table carries the rest). */}
         <h2 className="sr-only">{copy.resultsLabel(dataset.name)}</h2>
-        {rows.length ? (
+        {rows.length || next ? (
           <>
             {/* A new query is a new list: the key drops the rows "show more" added to the previous one. */}
-            <LibraryResults key={`${libraryListSearch(listQuery, cursor)}`} lang={lang} layout={layout} columns={layout === "table" ? libraryColumns(dataset.entityType, rows) : []}
-              rows={rows} next={next} query={listQuery} nextHref={next ? link({ cursor: next }) : undefined} iconSymbol={entityType?.iconSymbol}
-              rowFrame={materialIconFrameStyle(libraryKit, 48)} tileFrame={materialIconFrameStyle(libraryKit, 76)} buttonStyle={materialButtonStyle(libraryKit)} />
+            <LibraryResults key={`${libraryListSearch(listQuery, cursor)}`} lang={lang} columns={libraryColumns(dataset.entityType, rows)}
+              rows={rows} next={next} query={listQuery} nextHref={next ? link({ cursor: next }) : undefined} iconSymbol={entityType?.iconSymbol} />
             <LibraryHoverPreview rootId={RESULTS_ID} lang={lang} iconSymbol={entityType?.iconSymbol} loadingLabel={libraryCardCopy[lang].hoverLoading} />
           </>
         ) : (
@@ -180,6 +182,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
         {/* A page opened at a cursor (old links, no JavaScript) can go back to the start of the list. */}
         {cursor ? <LibraryPager label={copy.pagesLabel} prev={{ href: link({ cursor: "" }), label: copy.back, attributes: { "data-catalog-nav": true } }} /> : null}
       </div>
+      </AtlasWorkbench>
     </section>
   );
 }

@@ -1,10 +1,11 @@
 import type { Lang } from "@/lib/i18n-paths";
 import { catalogLocaleView } from "@/lib/catalogLocale";
-import { playerText } from "@/lib/gameText";
 import { catalogIconUrl } from "@/lib/games/wow/assets";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
 import { highlightLabel } from "@/components/database/databaseCopy";
+import { cleanGameText } from "@/components/database/gameMarkup";
+import { inventoryTypeName } from "@/components/database/inventoryTypes";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 
 /**
@@ -37,7 +38,7 @@ export type LibraryRecordView = {
 /** Fields of a catalog summary this module reads (GameEntitySummary). */
 export type LibrarySummary = {
   id: string; type: string; externalId: number; slug?: string; name: string; product?: string; description?: string;
-  iconUrl?: string; iconName?: string; quality?: number; itemLevel?: number; highlights?: { key: string; value: string }[];
+  iconUrl?: string; iconName?: string; quality?: number; itemLevel?: number; inventoryType?: string; requiredLevel?: number; highlights?: { key: string; value: string }[];
   locale?: string; localeFallback?: boolean;
 };
 
@@ -66,10 +67,12 @@ export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = 
   // An English-only record keeps its English name on the Russian page (game names stay English) instead of "Spell #id".
   const name = view.name || entity.name || `${typeLabel} #${entity.externalId}`;
   const highlight = (key: string) => entity.highlights?.find((entry) => entry.key === key)?.value;
-  const required = Number(highlight("required_level")?.match(/\d+/)?.[0]);
+  const required = entity.requiredLevel ?? Number(highlight("required_level")?.match(/\d+/)?.[0]);
+  const slot = highlight("inventory_type") ?? inventoryTypeName(entity.inventoryType, lang);
   const school = highlight("school");
   const cast = highlight("cast_time");
   const iconUrl = catalogIconUrl(entity, product);
+  const description = shortLine(cleanGameText(view.description, lang));
   return {
     id: entity.id,
     externalId: entity.externalId,
@@ -80,24 +83,50 @@ export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = 
     ...(iconUrl ? { iconUrl } : {}),
     ...(typeof entity.quality === "number" ? { quality: entity.quality } : {}),
     ...(entity.itemLevel ? { itemLevel: entity.itemLevel } : {}),
-    ...(highlight("inventory_type") ? { slot: highlight("inventory_type") } : {}),
+    ...(slot ? { slot } : {}),
     ...(required > 0 ? { requiredLevel: required } : {}),
     ...(school ? { school: highlightLabel("school", school, lang) } : {}),
     ...(cast ? { castTime: castTimeLabel(cast, lang) } : {}),
-    ...(shortLine(playerText(view.description, lang)) ? { description: shortLine(playerText(view.description, lang)) } : {}),
+    ...(description ? { description } : {}),
   };
 }
 
-/** Rows of one catalog page for a list: internal records out, the rest as views. */
-export function libraryRecordViews(entities: LibrarySummary[], lang: Lang, product = "wow") {
-  return entities.filter((entity) => !isInternalRecord(entity.name, entity.type, entity.externalId)).map((entity) => libraryRecordView(entity, lang, product));
+/**
+ * Spells the client keeps for its own scripts ("Error", "Player Detection"): no text and the game's stand-in icon.
+ * A page made only of them is shown as it is, so a search for such a name still finds it.
+ */
+const isScriptSpell = (entity: LibrarySummary) => entity.type === "spell" && entity.iconName === "trade_engineering" && !entity.description?.trim();
+
+/** Types the catalog stores many times over under one name; rows equal in everything a player can see are one row. */
+const REPEATED_TYPES = new Set(["spell", "pvp_talent", "area"]);
+
+function distinctRows(rows: LibraryRecordView[]) {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    if (!REPEATED_TYPES.has(row.type)) return true;
+    const key = JSON.stringify([row.type, row.name, row.description, row.iconUrl, row.school, row.castTime]);
+    return !seen.has(key) && Boolean(seen.add(key));
+  });
 }
 
-/** Columns of the record table: what a dataset's records really carry. Records without facts get the description instead. */
-export type LibraryColumn = "itemLevel" | "slot" | "requiredLevel" | "school" | "castTime";
+/** Rows of one catalog page for a list: internal records and exact repeats out, the rest as views. */
+export function libraryRecordViews(entities: LibrarySummary[], lang: Lang, product = "wow") {
+  const listed = entities.filter((entity) => !isInternalRecord(entity.name, entity.type, entity.externalId));
+  const known = listed.filter((entity) => !isScriptSpell(entity));
+  return distinctRows((known.length ? known : listed).map((entity) => libraryRecordView(entity, lang, product)));
+}
+
+/** Rows of `more` that a list does not show yet: neither the same record nor an exact repeat of one. */
+export function mergeLibraryRows(rows: LibraryRecordView[], more: LibraryRecordView[]) {
+  const known = new Set(rows.map((row) => row.id));
+  return distinctRows([...rows, ...more.filter((row) => !known.has(row.id))]);
+}
+
+/** Columns of the record table: what a dataset's records really carry. Records without facts are a list of names with their line. */
+export type LibraryColumn = "quality" | "slot" | "itemLevel" | "requiredLevel" | "school" | "castTime";
 
 export function libraryColumns(entityType: string, rows?: LibraryRecordView[]): LibraryColumn[] {
-  const columns: LibraryColumn[] = entityType === "item" ? ["itemLevel", "slot", "requiredLevel"] : entityType === "spell" ? ["school", "castTime"] : [];
+  const columns: LibraryColumn[] = entityType === "item" ? ["quality", "slot", "itemLevel", "requiredLevel"] : entityType === "spell" ? ["school", "castTime"] : [];
   // A column that the shown records mostly leave empty is a column of dashes: it is left out.
   if (!rows?.length) return columns;
   return columns.filter((column) => rows.filter((row) => row[column] !== undefined).length >= rows.length * 0.3);

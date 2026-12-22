@@ -1,281 +1,85 @@
-/* atlas:strict — /search layout only: the form on the library plaque (MaterialPlaque), kind tabs, results; colours, fonts and sizes come from the atlas tokens and the plaque's --material-*. */
+/* atlas:strict — /search layout only: the field and the kinds of records in the heading, the results by type. */
 
-/* ---------- Search form on the library plaque ---------- */
-.plaque { margin-top: var(--atlas-space-5); margin-bottom: var(--atlas-space-5); }
+.hero { position: relative; }
 
-.searchForm {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "label label" "field submit";
-  align-items: center;
-  gap: var(--atlas-space-2) var(--atlas-space-4);
-  min-width: 0;
-}
-
-.fieldLabel {
-  grid-area: label;
-  color: var(--material-light, var(--atlas-text-muted));
-  font-size: var(--atlas-text-label);
-  font-weight: 650;
-  letter-spacing: var(--atlas-tracking-label);
-  text-transform: uppercase;
-  text-shadow: 0 1px 3px var(--atlas-bg);
-}
-
-.submit { grid-area: submit; }
+.searchForm { display: grid; grid-template-columns: minmax(0, 1fr) auto; flex: 1 1 100%; gap: var(--atlas-space-2); max-width: 720px; }
 
 .searchField {
-  grid-area: field;
   display: flex;
   align-items: center;
-  gap: var(--atlas-space-3);
+  gap: var(--atlas-space-2);
   min-width: 0;
   min-height: 44px;
-  padding: 0 6px 0 var(--atlas-space-4);
-  border: 1px solid var(--material-line, var(--atlas-line));
-  border-radius: var(--atlas-radius);
-  background: color-mix(in srgb, var(--atlas-surface-sunken) 92%, transparent);
-  transition: border-color var(--atlas-duration) var(--atlas-ease), box-shadow var(--atlas-duration) var(--atlas-ease);
-}
-
-.searchField:focus-within { border-color: var(--atlas-accent); box-shadow: 0 0 0 1px var(--atlas-accent), 0 0 22px var(--atlas-accent-glow); }
-.searchIcon { width: 18px; height: 18px; flex: none; color: var(--atlas-accent); }
-
-.searchField input {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  height: 52px;
-  border: 0;
-  outline: 0;
-  background: none;
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-ui);
-  font-size: var(--atlas-text-lead);
-}
-
-.searchField input::placeholder { color: var(--atlas-text-subtle); }
-/* The whole field shows focus (border + glow); no second ring inside it. */
-.searchField input[type="search"]:focus-visible { outline: none; }
-.searchField input::-webkit-search-cancel-button { display: none; }
-
-.searchField kbd {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  flex: none;
-  place-items: center;
-  border: 1px solid var(--atlas-line-soft);
-  border-radius: var(--atlas-radius);
-  color: var(--atlas-text-subtle);
-  font-family: var(--atlas-font-ui);
-  font-size: var(--atlas-text-meta);
-}
-
-.clearQuery {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: none;
-  place-items: center;
-  color: var(--atlas-text-muted);
-}
-
-.clearQuery svg { width: 16px; height: 16px; }
-.clearQuery:hover { color: var(--atlas-accent-strong); }
-
-/* ---------- Kind tabs ---------- */
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  margin-top: var(--atlas-space-5);
-}
-
-.kindTabs { display: flex; flex: 1 1 auto; gap: var(--atlas-space-1); border-bottom: 1px solid var(--material-line, var(--atlas-line-soft)); }
-
-.kindTabs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--atlas-space-4);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  color: var(--atlas-text-muted);
-  font-size: var(--atlas-text-small);
-  font-weight: 600;
-  text-decoration: none;
-  text-shadow: 0 1px 3px var(--atlas-bg);
-}
-
-.kindTabs a:hover { color: var(--atlas-text-strong); }
-.kindTabs a[aria-current="page"] { border-bottom-color: var(--material-light, var(--atlas-accent)); color: var(--atlas-text-strong); }
-
-.databaseLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  border-bottom: 1px solid var(--material-line, var(--atlas-line-soft));
-  color: var(--material-light, var(--atlas-accent));
-  font-size: var(--atlas-text-small);
-  font-weight: 600;
-  text-decoration: none;
-  text-shadow: 0 1px 3px var(--atlas-bg);
-}
-
-.databaseLink:hover { color: var(--atlas-text-strong); text-decoration: underline; text-underline-offset: 3px; }
-
-/* ---------- Layout ---------- */
-.layout { display: grid; gap: var(--atlas-space-5); align-items: start; }
-.withGames { grid-template-columns: 220px minmax(0, 1fr); }
-
-.games {
-  position: sticky;
-  top: calc(var(--atlas-sticky-top) + var(--atlas-space-4));
-  padding: var(--atlas-space-5);
+  padding: 0 6px 0 var(--atlas-space-3);
   border: 1px solid var(--atlas-line);
-  outline: 1px solid #020303;
-  background: var(--atlas-surface);
-  box-shadow: var(--atlas-shadow-card);
-}
-
-.games h2 {
-  margin: 0 0 var(--atlas-space-3);
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-title);
-  font-weight: var(--atlas-weight-display);
-}
-
-.games label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--atlas-text);
-  font-size: var(--atlas-text-small);
-}
-
-.games label[data-disabled] { opacity: .5; }
-.games label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.games label small { color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.games input { width: 18px; height: 18px; accent-color: var(--atlas-accent); }
-.games img { border-radius: 50%; }
-
-.games button {
-  width: 100%;
-  min-height: 40px;
-  margin-top: var(--atlas-space-3);
-  border: 1px solid var(--atlas-line);
-  border-radius: var(--atlas-radius);
-  color: var(--atlas-text-strong);
-  background: var(--atlas-accent-wash);
-  font-family: var(--atlas-font-ui);
-  font-size: var(--atlas-text-small);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.games button:hover { border-color: var(--atlas-accent); background: var(--atlas-accent-wash-strong); }
-
-/* ---------- Results ---------- */
-/* Streaming results must not pull the footer into view and back (layout-shift guard). */
-.results { display: grid; align-content: start; gap: var(--atlas-space-3); min-width: 0; min-height: 40svh; }
-
-.resultCount,
-.pending {
-  margin: 0;
-  color: var(--atlas-text-subtle);
-  font-size: var(--atlas-text-small);
-  line-height: 1.5;
-}
-
-.notice {
-  margin: 0;
-  padding: var(--atlas-space-3) var(--atlas-space-4);
-  border: 1px solid var(--atlas-line-soft);
-  border-left: 3px solid var(--atlas-caution);
-  color: var(--atlas-text);
-  background: var(--atlas-surface);
-  font-size: var(--atlas-text-small);
-}
-
-.resultList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: var(--atlas-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The rows and, under them, "show more" (as under the library lists). */
-.found { display: grid; gap: var(--atlas-space-4); min-width: 0; }
-.more { display: grid; justify-items: center; gap: var(--atlas-space-2); padding-top: var(--atlas-space-2); }
-.moreError { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
-.nextLink { color: var(--atlas-accent); font-weight: 600; }
-
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--atlas-space-2);
-  padding: var(--atlas-space-7) var(--atlas-space-5);
-  border: 1px dashed var(--atlas-line-soft);
-  text-align: center;
-}
-
-.empty svg { width: 28px; height: 28px; color: var(--atlas-accent); }
-
-.empty h3 {
-  margin: 0;
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-h3);
-  font-weight: var(--atlas-weight-display);
-}
-
-.empty p { max-width: 52ch; margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-body); }
-
-:is(.kindTabs a, .databaseLink, .clearQuery, .games button):focus-visible {
-  outline: 2px solid var(--atlas-accent-strong);
-  outline-offset: 2px;
-}
-
-/* ---------- Loading skeleton (app/search/loading.tsx) ---------- */
-.skeletonSearch {
-  height: 56px;
-  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
   background: var(--atlas-surface-sunken);
 }
 
+.searchField:focus-within { border-color: var(--atlas-accent); box-shadow: 0 0 0 1px var(--atlas-accent); }
+.searchIcon { width: 18px; height: 18px; flex: none; color: var(--atlas-text-muted); }
+
+.searchField input { flex: 1; width: 0; min-width: 0; height: 42px; border: 0; outline: 0; background: none; color: var(--atlas-text-strong); font-family: var(--atlas-font-ui); font-size: var(--atlas-text-lead); }
+.searchField input::placeholder { color: var(--atlas-text-subtle); }
+/* The whole field shows focus; no second ring inside it. */
+.searchField input[type="search"]:focus-visible { outline: none; }
+.searchField input::-webkit-search-cancel-button { display: none; }
+
+.searchField kbd { display: grid; width: 24px; height: 24px; flex: none; place-items: center; border: 1px solid var(--atlas-line-soft); border-radius: 6px; color: var(--atlas-text-muted); font-family: var(--atlas-font-ui); font-size: var(--atlas-text-small); }
+
+.clearQuery { display: grid; width: 36px; height: 36px; flex: none; place-items: center; color: var(--atlas-text-muted); }
+.clearQuery svg { width: 16px; height: 16px; }
+.clearQuery:hover { color: var(--atlas-text-strong); }
+
+/* ---------- Kinds of records ---------- */
+.kindTabs { display: flex; flex-wrap: wrap; gap: var(--atlas-space-1); }
+.kindTabs a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--atlas-space-3); border-radius: var(--atlas-radius-control); color: var(--atlas-text-muted); font-size: var(--atlas-text-body); font-weight: 600; text-decoration: none; }
+.kindTabs a:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); }
+.kindTabs a[aria-current="page"] { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); }
+
+/* ---------- Layout ---------- */
+.layout { display: grid; gap: var(--atlas-space-5); align-items: start; margin-top: var(--atlas-space-4); }
+.withGames { grid-template-columns: 220px minmax(0, 1fr); }
+
+.games h2 { margin: 0 0 var(--atlas-space-2); color: var(--atlas-text-strong); font: 600 var(--atlas-text-h3) / 1.4 var(--atlas-font-ui); }
+.games label { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--atlas-text); font-size: var(--atlas-text-body); }
+.games label span { flex: 1; min-width: 0; }
+.games input { width: 18px; height: 18px; accent-color: var(--atlas-accent); }
+.games img { border-radius: 50%; }
+.games button { width: 100%; min-height: 44px; margin-top: var(--atlas-space-2); border: 0; border-radius: var(--atlas-radius-control); color: var(--atlas-text-strong); background: var(--atlas-surface-raised); font: 600 var(--atlas-text-body) / 1 var(--atlas-font-ui); cursor: pointer; }
+.games button:hover { background: var(--atlas-surface-selected); }
+
+/* ---------- Results ---------- */
+.results { display: grid; align-content: start; gap: var(--atlas-space-3); min-width: 0; }
+/* Streaming results must not pull the footer into view and back (layout-shift guard). */
+.results[data-results] { min-height: 40svh; }
+
+.resultCount,
+.pending,
+.notice { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); line-height: 1.5; }
+.resultCount b { color: var(--atlas-text-strong); font-weight: 600; }
+.notice { color: var(--atlas-caution); }
+
+/* The rows and, under them, "show more" (as under the library lists). */
+.found { display: grid; gap: var(--atlas-space-5); min-width: 0; }
+.groupTitle { margin: 0 0 var(--atlas-space-1); padding-inline: var(--atlas-space-2); color: var(--atlas-text-strong); font: 600 var(--atlas-text-h3) / 1.5 var(--atlas-font-ui); }
+.groupTitle small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+.more { display: grid; justify-items: center; gap: var(--atlas-space-2); }
+.moreError { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }
+.nextLink { color: var(--atlas-accent); font-weight: 600; }
+
+:is(.kindTabs a, .clearQuery, .games button):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+
+/* ---------- Loading skeleton (app/search/loading.tsx) ---------- */
+.skeletonSearch { width: min(100%, 720px); height: 44px; border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); }
 .skeleton { margin-top: var(--atlas-space-5); }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 1100px) {
-  .withGames { grid-template-columns: minmax(0, 1fr); }
-  .games { position: static; }
-}
-
+@media (max-width: 1100px) { .withGames { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  .searchForm { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "field" "submit"; gap: var(--atlas-space-2); }
-  .searchField { min-height: 52px; padding-left: var(--atlas-space-3); gap: var(--atlas-space-2); }
-  .searchField input { height: 48px; font-size: var(--atlas-text-lead); }
   .searchField kbd { display: none; }
-  .results { min-height: max(40svh, 320px); }
-  .databaseLink { border-bottom: 0; }
-  .kindTabs { max-width: 100%; overflow-x: auto; }
-  .kindTabs a { flex: none; padding: 0 var(--atlas-space-3); }
-  .games { padding: var(--atlas-space-4); }
+  .kindTabs a { min-height: 44px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .searchField { transition: none; }
-}
-
-@media (forced-colors: active) {
-  .searchField { border: 1px solid CanvasText; background: Canvas; }
-}
+@media (forced-colors: active) { .searchField { border: 1px solid CanvasText; } }
 
 /* Touch: 44 px clear button. */
-@media (pointer: coarse) { .clearQuery { width: 44px; height: 44px; } }
+@media (pointer: coarse) { .clearQuery { width: 44px; height: 42px; } }
