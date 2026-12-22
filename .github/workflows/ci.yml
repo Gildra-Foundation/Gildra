@@ -15,8 +15,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Image validation must never cancel an in-flight production backup.
-  group: ci-${{ github.ref }}-${{ inputs.recovery && 'recovery' || 'validation' }}
+  # Image validation must never cancel an in-flight production backup, and a manual
+  # run on master must never cancel the run that a release waits for.
+  group: ci-${{ github.ref }}-${{ github.event_name }}-${{ inputs.recovery && 'recovery' || 'validation' }}
   cancel-in-progress: ${{ !inputs.recovery }}
 
 jobs:
@@ -248,7 +249,9 @@ jobs:
       - if: matrix.check == 'lighthouse'
         run: npx --yes @lhci/cli@0.15.1 autorun
       - name: Save Next.js build cache
-        if: matrix.check == 'routes' && steps.next.outputs.cache-hit != 'true'
+        # Pull requests read the cache of master: 400 MB for each push would soon
+        # fill the 10 GB that all branches share.
+        if: matrix.check == 'routes' && github.event_name != 'pull_request' && steps.next.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: apps/web/.next/cache
