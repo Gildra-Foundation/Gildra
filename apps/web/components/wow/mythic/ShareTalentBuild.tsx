@@ -5,7 +5,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { sharedBuildUrl, type SharedTalentBuild } from "./sharedTalentBuilds";
 import { sharedTalentBuildsCopy } from "./sharedTalentBuildsCopy";
-import styles from "./mdtPullMap.module.css";
+import styles from "./talentBuilds.module.css";
 
 /** Clipboard denial still leaves a selectable, working link. */
 export function ShareTalentBuild({ locale, build }: { locale: "ru" | "en"; build: SharedTalentBuild }) {

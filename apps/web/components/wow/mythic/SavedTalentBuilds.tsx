@@ -12,7 +12,7 @@ import { useSavedTalentBuilds } from "./useSavedTalentBuilds";
 import { savedTalentBuildsCopy } from "./savedTalentBuildsCopy";
 import { ShareTalentBuild } from "./ShareTalentBuild";
 import { SharedTalentBuild } from "./SharedTalentBuild";
-import styles from "./mdtPullMap.module.css";
+import styles from "./talentBuilds.module.css";
 
 type Locale = "ru" | "en";
 function BuildNameForm({ locale, name, existing, disabled, onSave }: { locale: Locale; name: string; existing: boolean; disabled: boolean; onSave: (name: string) => Promise<BuildSaveResult> }) {

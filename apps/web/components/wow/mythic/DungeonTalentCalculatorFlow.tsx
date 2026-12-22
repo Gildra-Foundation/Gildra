@@ -5,8 +5,10 @@ import { useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasValyroSelect } from "@gildra/atlas-ui/AtlasValyroSelect";
-import { playerClasses, playerSpecs, type PlayerProfile, type PlayerSpec } from "./playerTools";
+import { playerClasses, playerSpecs, type PlayerProfile } from "./playerTools";
 import { decodeMythicTalentImport } from "./mythicTalentImport";
+import { usePlayerProfile } from "./usePlayerProfile";
+import { usePullRole } from "./usePullRole";
 import { playerToolsCopy } from "./playerToolsCopy";
 import { dungeonCalculatorCopy } from "./dungeonCalculatorCopy";
 import styles from "./sharedTalentTree.module.css";
@@ -34,11 +36,14 @@ function CalculatorFlow({ locale, profile, onClose, onApply, themeClassName }: {
   </AtlasDialog>;
 }
 
-
-/** The flow plus the apply step (decode the tree's export and hand back the profile). */
-export function DungeonTalentCalculatorFlow({ locale, profile, onClose, onSelect, themeClassName }: { locale: Locale; profile: PlayerProfile; onClose: () => void; onSelect: (profile: PlayerProfile, spec: PlayerSpec) => void; themeClassName?: string }) {
+/** The flow plus the apply step: decode the tree's export and keep it as the reader's profile and role. */
+export function DungeonTalentCalculatorFlow({ locale, onClose, themeClassName }: { locale: Locale; onClose: () => void; themeClassName?: string }) {
+  const [profile, setProfile] = usePlayerProfile(), [, setRole] = usePullRole();
   return <CalculatorFlow themeClassName={themeClassName} locale={locale} profile={profile} onClose={onClose} onApply={code => {
     const decoded = decodeMythicTalentImport(code), spec = decoded.ok ? playerSpecs.find(s => s.id === decoded.specId && s.classId === decoded.classId) : undefined;
-    if (decoded.ok && spec) onSelect({ classId: decoded.classId, specId: decoded.specId, talentString: decoded.code }, spec);
+    if (decoded.ok && spec) {
+      setProfile({ classId: decoded.classId, specId: decoded.specId, talentString: decoded.code });
+      setRole(spec.role);
+    }
   }} />;
 }

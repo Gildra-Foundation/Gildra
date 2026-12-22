@@ -3,8 +3,7 @@ import { sourceNpcNames } from "./sourceNpcNames";
 import { sourceSpellNames } from "./sourceSpellNames";
 import { sourceNameMap, type WowNameTable } from "./wowNameTable";
 
-// Every confirmed name (~100 KB). Server code reads it directly; client pages
-// get a slice from pickWowNameTable.ts instead of importing this module.
+// Every confirmed name (~100 KB): for server code only, a client page must not import it.
 
 // These are shortened labels in the existing route notes, not new game names.
 // They resolve to the same NPC identities already carried by combat intel.

@@ -13,7 +13,7 @@ import { playerSpecs, type PlayerProfile } from "./playerTools";
 import type { PullRole } from "./mdtPullIntel";
 import type { BuildSaveError } from "./savedTalentBuilds";
 import type { useSavedTalentBuilds } from "./useSavedTalentBuilds";
-import styles from "./mdtPullMap.module.css";
+import styles from "./talentBuilds.module.css";
 import { SharedTalentTreeButton } from "./SharedTalentTreeButton";
 
 type Props = { locale: "ru" | "en"; library: ReturnType<typeof useSavedTalentBuilds>; onProfileChange: (profile: PlayerProfile) => void; onRoleChange: (role: PullRole) => void };
