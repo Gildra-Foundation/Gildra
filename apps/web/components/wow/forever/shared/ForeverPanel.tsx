@@ -7,12 +7,11 @@ import styles from "./forever.module.css";
 type PlaqueProps = Omit<ComponentProps<typeof MaterialPlaque>, "kit" | "title">;
 
 /**
- * The one panel of the section: the Forever plaque around live HTML. Every block of a Forever
- * page that needs a surface sits on it; panels are never nested (inside — glass rows and lists).
+ * The one panel of the section: a flat surface around live HTML. Panels are never nested (inside — rows, lists and tables).
  */
 export function ForeverPanel({ title, headingLevel = 3, children, className, ...plaque }: PlaqueProps & { title?: ReactNode; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  return <MaterialPlaque className={className ? `${styles.surface} ${className}` : styles.surface} kit={FOREVER_KIT} {...plaque}>
+  return <MaterialPlaque className={className} kit={FOREVER_KIT} {...plaque}>
     {title ? <Heading className={materialStyles.title}>{title}</Heading> : null}
     {children}
   </MaterialPlaque>;
@@ -26,7 +25,7 @@ export function ForeverStack({ children, gap = "normal", className }: { children
   return <div className={className ? `${styles.stack} ${className}` : styles.stack} data-gap={gap === "wide" ? "wide" : undefined}>{children}</div>;
 }
 
-/** A game icon (class, spell, item, profession) in the section's painted frame. Decor next to its name: alt stays empty. */
+/** A game icon (class, spell, item, profession) with one thin ring. Decor next to its name: alt stays empty. */
 export function ForeverIcon({ src, size = 52, alt = "" }: { src: string; size?: number; alt?: string }) {
   return <span className={materialStyles.iconFrame} style={materialIconFrameStyle(FOREVER_KIT, size)}>
     <Image src={src} alt={alt} width={size} height={size} unoptimized />

@@ -1,7 +1,7 @@
 /* atlas:strict — saved runs of the character profile: a day-grouped list on the Characters plaque. */
 .history { display: grid; gap: var(--atlas-space-5); min-width: 0; color: var(--atlas-text); font-family: var(--atlas-font-ui); }
 
-.list { display: grid; gap: var(--atlas-space-5); min-width: 0; animation: fadeIn var(--atlas-duration-fast) var(--atlas-ease) both; }
+.list { display: grid; gap: var(--atlas-space-5); min-width: 0; }
 .filter { justify-self: start; max-width: 100%; }
 
 .day { display: grid; gap: var(--atlas-space-1); min-width: 0; }
@@ -11,10 +11,8 @@
   border-bottom: 1px solid var(--atlas-line);
   color: var(--atlas-text-muted);
   font-family: var(--atlas-font-ui);
-  font-size: var(--atlas-text-label);
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font-size: var(--atlas-text-small);
+  font-weight: 600;
 }
 .day ol { display: grid; margin: 0; padding: 0; list-style: none; }
 
@@ -25,7 +23,7 @@
   grid-template-areas: "time kind body result action";
   align-items: center;
   column-gap: var(--atlas-space-4);
-  min-height: 64px;
+  min-height: 52px;
   padding: var(--atlas-space-2) var(--atlas-space-2);
   border-bottom: 1px solid var(--atlas-line-soft);
 }
@@ -40,10 +38,10 @@
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border: 1px solid color-mix(in srgb, var(--spec-accent, var(--atlas-accent)) 38%, transparent);
-  border-radius: var(--atlas-radius-control, 6px);
-  background: color-mix(in srgb, var(--spec-accent, var(--atlas-accent)) 10%, transparent);
-  color: var(--spec-accent, var(--atlas-accent));
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
+  background: var(--atlas-surface-sunken);
+  color: var(--atlas-accent);
 }
 .kind svg { width: 16px; height: 16px; }
 
@@ -100,17 +98,15 @@
 
 /* Loading: rows in the list's own shape. */
 .skeleton { display: grid; }
-.ghostRow { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 8rem 6rem; align-items: center; gap: var(--atlas-space-4); min-height: 64px; padding: var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
-.ghostRow span { height: 12px; border-radius: 3px; background: var(--atlas-surface-raised); animation: pulse var(--atlas-duration-pulse) var(--atlas-ease-ambient) infinite alternate; }
-.ghostRow span:first-child { height: 2.25rem; border-radius: var(--atlas-radius-control, 6px); }
+.ghostRow { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 8rem 6rem; align-items: center; gap: var(--atlas-space-4); min-height: 52px; padding: var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
+.ghostRow span { height: 12px; border-radius: 3px; background: var(--atlas-surface-raised); }
+.ghostRow span:first-child { height: 2.25rem; border-radius: var(--atlas-radius-control); }
 .ghostRow span:nth-child(2) { width: min(100%, 22rem); }
 .ghostRow:nth-child(2n) span:nth-child(2) { width: min(100%, 15rem); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .spin { animation: spin var(--atlas-duration-spin) linear infinite; }
 
-@keyframes fadeIn { from { opacity: 0; } }
-@keyframes pulse { to { opacity: .45; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 760px) {
@@ -132,18 +128,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .list, .spin, .ghostRow span { animation: none; }
+  .spin { animation: none; }
 }
-:global([data-motion="reduced"]) :is(.list, .spin, .ghostRow span),
-:global([data-ui-motion="reduce"]) :is(.list, .spin, .ghostRow span) { animation: none; }
+:global([data-motion="reduced"]) .spin,
+:global([data-ui-motion="reduce"]) .spin { animation: none; }
 @media (forced-colors: active) {
   .kind, .stale { border-color: CanvasText; }
   .delta[data-sign] { color: CanvasText; }
 }
-
-.history .state, .day ol {
-  padding: clamp(1rem, 2vw, 2rem); border: 1px solid var(--atlas-glass-edge);
-  border-radius: 1.2rem; background: var(--atlas-glass-fill); box-shadow: var(--atlas-glass-inset);
-}
-.history .day h3 { color: var(--atlas-accent-2); border: none; }
-.history .day { gap: .75rem; }

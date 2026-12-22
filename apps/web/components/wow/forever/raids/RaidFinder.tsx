@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Gem, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverSearch } from "../shared/ForeverFilters";
-import { ForeverIcon } from "../shared/ForeverPanel";
 import { raidSearch, type RaidSearchFields } from "./raidSearch";
 import { RaidGearFields } from "./RaidGearFields";
 import { updateGuide, useLootQuery } from "../guideQuery";
@@ -33,24 +33,21 @@ export function RaidFinder({ lang, entries }: { lang: Lang; entries: RaidResult[
     show(6);
   }
   return <div className={s.finder}>
-    <ForeverSearch id="raid-search" label={c.search} placeholder={c.hint} value={query} onChange={e => search(e.target.value)} />
-    <details className={s.filters} open={gear.player ? true : undefined}>
-      <summary><Gem size={16} aria-hidden />{g.filter}<ChevronDown size={16} aria-hidden /></summary>
+    <div className={s.fields}>
+      <ForeverSearch id="raid-search" label={c.search} placeholder={c.hint} value={query} onChange={e => search(e.target.value)} />
       <RaidGearFields lang={lang} value={gear} change={value => { updateGuide(value); show(6); }} />
-    </details>
+    </div>
     {active && <div className={s.results}>
-      <div aria-live="polite">
-        {!matches.length && <p>{gear.player ? g.empty : c.empty}</p>}
-        {matches.slice(0, limit).map(row =>
-          <Link href={row.item && gear.player ? row.href.replace("#loot", "&player=" + gear.player + (gear.spec ? "&spec=" + gear.spec : "") + "#loot") : row.href} key={row.href} prefetch={false}>
-            {row.icon ? row.item ? <ForeverIcon src={row.icon} size={38} /> :
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={row.icon} alt="" width="44" height="44" /> : <LockKeyhole aria-hidden />}
-            <span>{row.name[lang]}<small>{row.note}{id && !row.note.endsWith("#" + id) && " · #" + id}</small></span>
-          </Link>)}
+      <div aria-live="polite">{!matches.length && <p>{gear.player ? g.empty : c.empty}</p>}</div>
+      {!!matches.length && <ul>{matches.slice(0, limit).map(row => <li key={row.href}>
+        <Link href={row.item && gear.player ? row.href.replace("#loot", "&player=" + gear.player + (gear.spec ? "&spec=" + gear.spec : "") + "#loot") : row.href} prefetch={false}>
+          {row.icon ? <Image src={row.icon} alt="" width={36} height={36} unoptimized /> : <LockKeyhole aria-hidden />}
+          <span>{row.name[lang]}<small>{row.note}{id && " · #" + id}</small></span>
+        </Link></li>)}</ul>}
+      <div className={s.choices}>
+        {matches.length > limit && <AtlasButton size="sm" onClick={() => show(limit + 12)}>{c.more}</AtlasButton>}
+        <AtlasButton size="sm" onClick={() => { updateGuide({ q: "", player: "", spec: "" }); show(6); document.getElementById("raid-search")?.focus(); }}>{gear.player ? g.reset : c.clear}</AtlasButton>
       </div>
-      {matches.length > limit && <AtlasButton size="sm" onClick={() => show(limit + 12)}>{c.more}</AtlasButton>}
-      <AtlasButton size="sm" onClick={() => { updateGuide({ q: "", player: "", spec: "" }); show(6); document.getElementById("raid-search")?.focus(); }}>{gear.player ? g.reset : c.clear}</AtlasButton>
     </div>}
   </div>;
 }

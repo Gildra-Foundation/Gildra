@@ -31,6 +31,16 @@ export const tierModePaths = (): string[] => [
 
 const bracketNames: Record<PvpBracket, string> = { "3v3": "3v3", "2v2": "2v2", shuffle: "Solo Shuffle", blitz: "Blitz", rbg: "RBG" };
 
+/** Id of the page's h1: the workspace renames it together with the address when the mode changes. */
+export const TIER_HEADING_ID = "tier-list-heading";
+
+/** The one heading of a mode's page. */
+export function tierModeHeading(lang: Lang, mode: TierMode, bracket: PvpBracket = "3v3") {
+  const battleground = bracket === "rbg" || bracket === "blitz";
+  if (lang === "ru") return mode === "raid" ? "Тир-лист рейдов" : mode === "pvp" ? `Тир-лист ${battleground ? "PvP" : "арены"} ${bracketNames[bracket]}` : "Тир-лист Mythic+";
+  return mode === "raid" ? "Raid tier list" : mode === "pvp" ? `${bracketNames[bracket]} ${battleground ? "PvP" : "arena"} tier list` : "Mythic+ tier list";
+}
+
 /** Title and description of a mode's page. */
 export function tierModeMeta(lang: Lang, mode: TierMode, bracket: PvpBracket = "3v3"): { title: string; description: string } {
   const name = bracketNames[bracket];
@@ -44,8 +54,8 @@ export function tierModeMeta(lang: Lang, mode: TierMode, bracket: PvpBracket = "
       description: `Тир-лист специализаций для ${bracket === "rbg" ? "рейтинговых полей боя (RBG)" : bracket === "blitz" ? "рейтингового режима Blitz" : `рейтинговой арены ${name}`} по рейтинговой таблице Blizzard: популярность в топе, рейтинг и доля побед по регионам EU и US.`,
     };
     return {
-      title: "Тир-листы: Mythic+, рейды и арена — WowArcana",
-      description: "Тир-листы специализаций для Mythic+, рейдов и арены (3v3, 2v2, Solo Shuffle, Blitz, RBG): сводный тир WowArcana, ведущие источники и их сравнение.",
+      title: "Тир-лист Mythic+ Midnight: лучшие специализации — WowArcana",
+      description: "Тир-лист Mythic+ WoW Midnight: лучшие танки, лекари и бойцы сезона, сводный тир WowArcana рядом со списками ведущих источников, отдельно рейды и арена.",
     };
   }
   if (mode === "raid") return {
@@ -57,8 +67,8 @@ export function tierModeMeta(lang: Lang, mode: TierMode, bracket: PvpBracket = "
     description: `Specialization tier list for ${bracket === "rbg" ? "rated battlegrounds (RBG)" : bracket === "blitz" ? "Battleground Blitz" : `${name} rated arena`} from the Blizzard PvP ladder: share of the top players, rating and win rate in EU and US.`,
   };
   return {
-    title: "Mythic+, Raid & Arena Tier Lists — WowArcana",
-    description: "Specialization tier lists for Mythic+, raids and arena (3v3, 2v2, Solo Shuffle, Blitz, RBG): WowArcana's overall tier, leading sources and a side-by-side view.",
+    title: "Mythic+ Tier List: Best Specs in Midnight — WowArcana",
+    description: "Mythic+ tier list for WoW Midnight: the best tanks, healers and damage specs of the season, WowArcana's overall tier next to the leading sources' lists.",
   };
 }
 

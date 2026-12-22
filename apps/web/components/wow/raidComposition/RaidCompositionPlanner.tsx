@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent } from "react";
 import Image from "next/image";
-import { Check, Crosshair, Eraser, HeartPulse, Shield, Swords, Users, X } from "lucide-react";
+import { Check, ChevronDown, Eraser, Users, X } from "lucide-react";
+import { HealerIcon, MeleeIcon, RangedIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasShareButton } from "@gildra/atlas-ui/AtlasShareButton";
-import { MaterialSlotButton } from "@/components/wow/shared/material/MaterialButtonBase";
-import material from "@/components/wow/shared/material/material.module.css";
+import { AtlasWorkbench } from "@gildra/atlas-ui/AtlasWorkbench";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryRecordPath } from "@/lib/library/recordPath";
+import { classColors } from "@/lib/atlas/dataPalette";
 import { classIcon, specIcon } from "@/lib/games/wow/assets";
 import {
   ARMORS, COVERAGE, GROUP_SIZE, PLANNER_CLASSES, RAID_SIZES, ROLES, TYPICAL_MYTHIC, armorCounts, coverageOf, decodeRoster,
@@ -20,11 +22,12 @@ import styles from "./raidComposition.module.css";
 
 type Lang = "en" | "ru";
 const STORAGE_KEY = "gildra:raid-composition";
+/** Short class keys of the icon files. */
 const CLASS_TOKENS: Record<string, string> = {
   deathknight: "dk", demonhunter: "dh", evoker: "evoker", mage: "mage", paladin: "pal", rogue: "rogue", druid: "druid",
   priest: "priest", hunter: "hunter", shaman: "shaman", warlock: "lock", monk: "monk", warrior: "war",
 };
-const classStyle = (classKey: string) => ({ "--class-color": `var(--c-${CLASS_TOKENS[classKey] ?? classKey}, var(--atlas-text-muted))` }) as CSSProperties;
+const classStyle = (spec: PlannerSpec) => ({ "--class-color": classColors[spec.classSlug as keyof typeof classColors] }) as CSSProperties;
 
 function specName(spec: PlannerSpec, lang: Lang, copy: RaidCompositionCopy) {
   return lang === "ru" ? copy.specLabel(spec.specNameRu, spec.classNameRu) : copy.specLabel(spec.specName, spec.className);
@@ -32,7 +35,7 @@ function specName(spec: PlannerSpec, lang: Lang, copy: RaidCompositionCopy) {
 const className = (spec: PlannerSpec, lang: Lang) => (lang === "ru" ? spec.classNameRu : spec.className);
 const shortSpec = (spec: PlannerSpec, lang: Lang) => (lang === "ru" ? spec.specNameRu : spec.specName);
 
-const ROLE_ICONS = { tank: Shield, healer: HeartPulse, melee: Swords, ranged: Crosshair } as const;
+const ROLE_ICONS = { tank: TankIcon, healer: HealerIcon, melee: MeleeIcon, ranged: RangedIcon } as const;
 
 function SpecIcon({ spec, size }: { spec: PlannerSpec; size: number }) {
   const src = specIcon(spec.specName, spec.classSlug, spec.specShort);
@@ -64,8 +67,8 @@ function providerLine(item: CoverageItem, providers: string[], lang: Lang, copy:
 type Drag = { kind: "spec"; slug: string } | { kind: "slot"; index: number };
 const DRAG_TYPE = "application/x-gildra-raid-slot";
 
-/** The plaque and button geometry of the page kit arrive from the server, so the kit tables stay out of this bundle. */
-export function RaidCompositionPlanner({ lang, libraryOpen, plaqueStyle, buttonStyle }: { lang: Lang; libraryOpen: boolean; plaqueStyle: CSSProperties; buttonStyle: CSSProperties }) {
+/** The specs to pick from in the rail; the groups and what they bring beside it. */
+export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libraryOpen: boolean }) {
   const copy = raidCompositionCopy[lang];
   const [size, setSize] = useState<RaidSize>("mythic");
   const [roster, setRoster] = useState<Roster>(() => emptyRoster("mythic"));
@@ -214,61 +217,60 @@ export function RaidCompositionPlanner({ lang, libraryOpen, plaqueStyle, buttonS
     return { spell, name, href: libraryRecordPath(lang, "spell", spell.uuid, lang === "ru" ? spell.slugRu : spell.slug) };
   };
 
+  const rail = (
+    <>
+      <div className={styles.controls}>
+        <AtlasSegmented aria-label={copy.size} value={size} onValueChange={chooseSize} fullWidth
+          options={(["mythic", "flex"] as const).map((value) => ({ value, label: copy.sizes[value] }))} />
+        <div className={styles.presets} role="group" aria-label={copy.presets}>
+          <AtlasButton size="sm" icon={<Users aria-hidden="true" />} onClick={() => applyPreset("typical")}>{copy.typical}</AtlasButton>
+          <AtlasButton size="sm" icon={<Eraser aria-hidden="true" />} onClick={() => applyPreset("clear")} disabled={!players}>{copy.clear}</AtlasButton>
+        </div>
+      </div>
+      <div className={styles.palette} data-drop={dropTarget === "palette" || undefined} onDragOver={overPalette} onDragLeave={() => setDropTarget(null)} onDrop={dropOnPalette}>
+        <h2 className={styles.title}>{copy.specs}</h2>
+        <ul className={styles.classes}>
+          {PLANNER_CLASSES.map(({ classKey, specs }) => (
+            <li key={classKey} className={styles.classCard} style={classStyle(specs[0])}>
+              <span className={styles.className}>
+                {classIcon(CLASS_TOKENS[classKey] ?? classKey) ? <Image className={styles.classIcon} src={classIcon(CLASS_TOKENS[classKey] ?? classKey)!} alt="" width={24} height={24} /> : null}
+                {className(specs[0], lang)}
+              </span>
+              <span className={styles.classSpecs}>
+                {specs.map((spec) => {
+                  const name = specName(spec, lang, copy);
+                  return (
+                    <button key={spec.slug} type="button" className={styles.paletteSpec} title={name} aria-label={copy.add(name)}
+                      draggable onDragStart={startDrag({ kind: "spec", slug: spec.slug })} onDragEnd={endDrag} onClick={() => addSpec(spec.slug)}>
+                      <SpecIcon spec={spec} size={40} />
+                    </button>
+                  );
+                })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+
   return (
-    <div className={styles.planner}>
-      <section className={`${material.plaque} ${styles.plaque}`} style={plaqueStyle} aria-labelledby="raid-roster-title">
-        <div className={styles.plaqueHead}>
-          <h2 id="raid-roster-title" className={material.plaqueTitle}>{copy.rosterTitle}</h2>
-          <div className={styles.toolbar}>
-            <div className={styles.sizeSwitch}>
-              <AtlasSegmented aria-label={copy.size} value={size} onValueChange={chooseSize} fullWidth
-                options={(["mythic", "flex"] as const).map((value) => ({ value, label: copy.sizes[value] }))} />
+    <AtlasWorkbench rail={rail} width={336}>
+      <section className={styles.panel} aria-labelledby="raid-roster-title">
+        <div className={styles.head}>
+          <h2 id="raid-roster-title" className={styles.title}>{copy.rosterTitle}</h2>
+          <dl className={styles.summary}>
+            <div data-role="players">
+              <dt><Users aria-hidden="true" />{copy.players}</dt>
+              <dd>{players}/{max}</dd>
             </div>
-            <div className={styles.presets} role="group" aria-label={copy.presets}>
-              <MaterialSlotButton slotStyle={buttonStyle} size="sm" icon={<Users aria-hidden="true" />} onClick={() => applyPreset("typical")}>{copy.typical}</MaterialSlotButton>
-              <MaterialSlotButton slotStyle={buttonStyle} size="sm" icon={<Eraser aria-hidden="true" />} onClick={() => applyPreset("clear")} disabled={!players}>{copy.clear}</MaterialSlotButton>
-              <AtlasShareButton title={copy.title} locale={lang} />
-            </div>
-          </div>
+            {ROLES.map((role) => {
+              const Icon = ROLE_ICONS[role];
+              return <div key={role} data-role={role}><dt><Icon />{copy.roles[role]}</dt><dd>{roles[role]}</dd></div>;
+            })}
+          </dl>
+          <AtlasShareButton title={copy.title} locale={lang} />
         </div>
-
-        <div className={styles.palette} data-drop={dropTarget === "palette" || undefined} onDragOver={overPalette} onDragLeave={() => setDropTarget(null)} onDrop={dropOnPalette}>
-          <h3 className={styles.paletteTitle}>{copy.specs}</h3>
-          <ul className={styles.classes}>
-            {PLANNER_CLASSES.map(({ classKey, specs }) => (
-              <li key={classKey} className={styles.classCard} data-wide={specs.length > 3 || undefined} style={classStyle(classKey)}>
-                <span className={styles.className}>
-                  {classIcon(CLASS_TOKENS[classKey] ?? classKey) ? <Image className={styles.classIcon} src={classIcon(CLASS_TOKENS[classKey] ?? classKey)!} alt="" width={22} height={22} /> : null}
-                  {className(specs[0], lang)}
-                </span>
-                <span className={styles.classSpecs}>
-                  {specs.map((spec) => {
-                    const name = specName(spec, lang, copy);
-                    return (
-                      <button key={spec.slug} type="button" className={styles.paletteSpec} title={name} aria-label={copy.add(name)}
-                        draggable onDragStart={startDrag({ kind: "spec", slug: spec.slug })} onDragEnd={endDrag} onClick={() => addSpec(spec.slug)}>
-                        <SpecIcon spec={spec} size={44} />
-                      </button>
-                    );
-                  })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <dl className={styles.summary}>
-          <div className={styles.summaryItem} data-role="players">
-            <dt><Users aria-hidden="true" />{copy.players}</dt>
-            <dd>{players}<span className={styles.summaryMax}> / {max}</span></dd>
-            <span className={styles.summaryBar} aria-hidden="true"><span style={{ inlineSize: `${(players / max) * 100}%` }} /></span>
-          </div>
-          {ROLES.map((role) => {
-            const Icon = ROLE_ICONS[role];
-            return <div key={role} className={styles.summaryItem} data-role={role}><dt><Icon aria-hidden="true" />{copy.roles[role]}</dt><dd>{roles[role]}</dd></div>;
-          })}
-        </dl>
-
         <div className={styles.groups} data-groups={groups}>
           {Array.from({ length: groups }, (_, group) => (
             <section key={group} className={styles.group} aria-labelledby={`raid-group-${group + 1}`}>
@@ -284,7 +286,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen, plaqueStyle, buttonS
                   const name = spec ? specName(spec, lang, copy) : "";
                   return (
                     <li key={index} className={styles.slot} data-filled={spec ? true : undefined} data-selected={selected === index || undefined}
-                      data-drop={dropTarget === index || undefined} style={spec ? classStyle(spec.classKey) : undefined}
+                      data-drop={dropTarget === index || undefined} style={spec ? classStyle(spec) : undefined}
                       onDragOver={overSlot(index)} onDragLeave={() => setDropTarget(null)} onDrop={dropOnSlot(index)}>
                       <button type="button" className={styles.slotButton} aria-pressed={selected === index}
                         aria-label={spec ? copy.filledSlot(group + 1, slot + 1, name) : copy.emptySlot(group + 1, slot + 1)}
@@ -292,7 +294,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen, plaqueStyle, buttonS
                         onClick={() => pressSlot(index)} onKeyDown={(event) => slotKey(index, event)}>
                         {spec ? (
                           <>
-                            <SpecIcon spec={spec} size={36} />
+                            <SpecIcon spec={spec} size={32} />
                             <span className={styles.slotText}>
                               <span className={styles.slotSpec}>{shortSpec(spec, lang)}</span>
                               <span className={styles.slotClass}>{className(spec, lang)}</span>
@@ -311,51 +313,44 @@ export function RaidCompositionPlanner({ lang, libraryOpen, plaqueStyle, buttonS
         <p className={styles.srOnly} role="status" aria-live="polite">{message}</p>
       </section>
 
-      <section className={`${material.plaque} ${styles.plaque}`} style={plaqueStyle} aria-labelledby="raid-coverage-title">
-        <h2 id="raid-coverage-title" className={material.plaqueTitle}>{copy.coverageTitle}</h2>
-        <ul className={styles.score} aria-label={copy.coverageTitle}>
+      <section className={styles.panel} aria-labelledby="raid-coverage-title">
+        <h2 id="raid-coverage-title" className={styles.title}>{copy.coverageTitle}</h2>
+        <div className={styles.coverage} id="raid-coverage">
           {COVERAGE.map((group) => {
             const covered = group.items.filter((item) => (coverage.get(item.id)?.providers.length ?? 0) > 0).length;
-            return <li key={group.id} className={styles.scoreItem} data-group={group.id} data-full={covered === group.items.length || undefined}>
-              <a href={`#coverage-${group.id}`} className={styles.scoreLink}>
-                <span className={styles.scoreName}>{copy.groups[group.id]}</span>
-                <span className={styles.scoreValue}>{covered}<span>/{group.items.length}</span></span>
-                <span className={styles.scoreBar} aria-hidden="true">
-                  {group.items.map((item) => <span key={item.id} data-on={(coverage.get(item.id)?.providers.length ?? 0) > 0 || undefined} />)}
-                </span>
-              </a>
-            </li>;
-          })}
-        </ul>
-        <div className={styles.coverage} id="raid-coverage">
-          {COVERAGE.map((group) => (
-            <section key={group.id} className={styles.coverageGroup} data-group={group.id} aria-labelledby={`coverage-${group.id}`}>
-              <h3 id={`coverage-${group.id}`} className={styles.coverageTitle}>{copy.groups[group.id]}</h3>
+            return (
+              <details key={group.id} className={styles.coverageGroup} data-full={covered === group.items.length || undefined}>
+                <summary>
+                  <h3 id={`coverage-${group.id}`}>{copy.groups[group.id]}</h3>
+                  <span className={styles.count}>{covered}/{group.items.length}</span>
+                  <ChevronDown aria-hidden="true" />
+                </summary>
               <ul className={styles.items}>
                 {group.items.map((item) => {
                   const providers = coverage.get(item.id)?.providers ?? [];
-                  const covered = providers.length > 0;
+                  const has = providers.length > 0;
                   const { spell, name, href } = spellLink(item, providers);
                   return (
-                    <li key={item.id} className={styles.item} data-covered={covered || undefined} data-hover-preview={libraryOpen ? spell.uuid : undefined} data-hover-icon={`/v1/media/${spell.media}`}>
+                    <li key={item.id} className={styles.item} data-covered={has || undefined} data-hover-preview={libraryOpen ? spell.uuid : undefined} data-hover-icon={`/v1/media/${spell.media}`}>
                       <span className={styles.itemIconWrap}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- catalog media is served by the API, not the image optimizer */}
-                        <img className={styles.itemIcon} src={`/v1/media/${spell.media}`} alt="" width={44} height={44} loading="lazy" decoding="async" />
-                        {covered ? <span className={styles.itemCheck} aria-hidden="true"><Check /></span> : null}
+                        <img className={styles.itemIcon} src={`/v1/media/${spell.media}`} alt="" width={32} height={32} loading="lazy" decoding="async" />
+                        {has ? <span className={styles.itemCheck} aria-hidden="true"><Check /></span> : null}
                       </span>
                       <span className={styles.itemText}>
                         {libraryOpen ? <a className={styles.itemName} href={href}>{name}</a> : <span className={styles.itemName}>{name}</span>}
                         <span className={styles.itemWho}>{providerLine(item, providers, lang, copy)}</span>
                       </span>
-                      <span className={styles.srOnly}>{covered ? copy.covered : copy.missing}</span>
+                      <span className={styles.srOnly}>{has ? copy.covered : copy.missing}</span>
                     </li>
                   );
                 })}
               </ul>
-            </section>
-          ))}
-          <section className={styles.coverageGroup} aria-labelledby="coverage-armor">
-            <h3 id="coverage-armor" className={styles.coverageTitle}>{copy.armorTitle}</h3>
+              </details>
+            );
+          })}
+          <section className={styles.armorGroup} aria-labelledby="coverage-armor">
+            <h3 id="coverage-armor">{copy.armorTitle}</h3>
             <dl className={styles.armor}>
               {ARMORS.map((type) => (
                 <div key={type} className={styles.armorRow} data-covered={armor[type] > 0 || undefined}>
@@ -371,6 +366,6 @@ export function RaidCompositionPlanner({ lang, libraryOpen, plaqueStyle, buttonS
         </div>
         {libraryOpen ? <LibraryHoverPreview rootId="raid-coverage" lang={lang} loadingLabel={copy.loading} /> : null}
       </section>
-    </div>
+    </AtlasWorkbench>
   );
 }

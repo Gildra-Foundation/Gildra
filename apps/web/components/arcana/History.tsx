@@ -81,7 +81,7 @@ export function History({hero,edition,ru,journal,compact}:{compact?:boolean;hero
   </>;
   return <>
     <SyncNotice journal={journal} ru={ru}/>
-    <p>{edition==="retail"?t("Changes are recorded when you open this character in My Arcana.","Изменения записываются при открытии героя в кабинете."):
+    <p>{edition==="retail"?t("Changes are recorded when you open this character here.","Изменения записываются при открытии героя здесь."):
       t("Import a new WoWSims export for this character to track changes.","Чтобы отследить изменения, импортируйте новый файл WoWSims этого героя.")} {t("Last 24 snapshots.","Хранятся последние 24 снимка.")}</p>
     {!latest && journal.status==="ready" && <p>{t("Waiting for profile data.","Ожидаем данные профиля.")}</p>}
     {latest && <>

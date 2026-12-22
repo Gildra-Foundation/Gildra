@@ -1,10 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { BarChart3, ChevronDown, Dumbbell, Info, RotateCcw } from "lucide-react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasNotice } from "@gildra/atlas-ui/AtlasNotice";
+import { BarChart3, Dumbbell } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { rotationT as t } from "@/lib/platform/rotation/rotationDictionary";
 import type { RotationAbility, RotationAplRule, RotationPreset, RotationScenario, RotationSimulationResult, SavedRotationCombo } from "@/lib/platform/rotation/types";
@@ -13,26 +13,17 @@ import { localizeRotationResult, mergeRotationAbility, rotationComboName } from 
 import { loadWowSourceNames } from "@/lib/wow/loadWowSourceNames";
 import type { WowNameTable } from "@/lib/wow/wowNameTable";
 import { gameAbilityName } from "@/lib/platform/rotation/abilityNames";
-import { AbilityIcon, hasAbilityArt } from "./AbilityIcon";
-// Static, not dynamic(): the build form is the first screen of the lab, and a
-// lazily loaded chunk swapped a 160 px placeholder for ~430 px of form (CLS).
+import { hasAbilityArt } from "./AbilityIcon";
+// Static, not dynamic(): the priority list and the settings are the first screen of the lab.
 import { BuildOptimizer } from "./BuildOptimizer";
+import { PriorityEditor } from "./PriorityEditor";
 import { getTalentSpecTheme } from "@/lib/talentSpecThemes";
 import { characterStorageScope, withCharacterContext } from "@/lib/platform/rotation/characterRequestContext";
 import { recordCharacterRun } from "@/lib/wow/characterRunHistory";
 import { RotationCursorProvider, RotationCursorValueContext, useRotationCursorUpdate } from "./rotationCursorContext";
 import { rotationLabCopy } from "./rotationLabCopy";
 import styles from "./rotationLab.module.css";
-import identityStyles from "./rotationSpecIdentity.module.css";
-import spread from "./rotationBookSpread.module.css";
-import motion from "./rotationMotion.module.css";
-import shell from "./rotationLabShell.module.css";
 import { rotationLabPageCopy } from "./rotationLabPageCopy";
-
-/** The character profile prints the lab on book foldouts; the standalone page needs no wrapper. */
-function BookFoldout({ enabled, children }: { enabled: boolean; children: ReactNode }) {
-  return enabled ? <div className={spread.foldout} data-atlas-surface="foldout">{children}</div> : <>{children}</>;
-}
 
 /** Mounts heavy widgets once they come within `rootMargin` of the viewport; the placeholder reserves the widget's usual height. */
 function DeferredMount({ children, placeholder, className, rootMargin = "0px" }: { children: ReactNode; placeholder: ReactNode; className?: string; rootMargin?: string }) {
@@ -58,21 +49,14 @@ function DeferredMount({ children, placeholder, className, rootMargin = "0px" }:
   return <div ref={containerRef} className={className}>{mounted ? children : placeholder}</div>;
 }
 
-const placeholder = () => <div className={shell.placeholder} aria-busy="true" />;
-// The action bar and the priority list keep their usual height while loading (no shift when they arrive).
-const barPlaceholder = () => <div className={`${shell.placeholder} ${shell.placeholderBar}`} aria-busy="true" />;
-const rulesPlaceholder = () => <div className={`${shell.placeholder} ${shell.placeholderRules}`} aria-busy="true" />;
+const placeholder = () => <div className={styles.placeholder} aria-busy="true" />;
 const RotationTimeline = dynamic(() => import("./RotationTimeline"), { loading: placeholder });
-const CombatActionBar = dynamic(() => import("./CombatActionBar").then((module) => module.CombatActionBar), { loading: barPlaceholder });
-const PriorityEditor = dynamic(() => import("./PriorityEditor").then((module) => module.PriorityEditor), { loading: rulesPlaceholder });
+const CombatActionBar = dynamic(() => import("./CombatActionBar").then((module) => module.CombatActionBar), { loading: placeholder });
 const RotationTrainer = dynamic(() => import("./RotationTrainer").then((module) => module.RotationTrainer), { loading: placeholder });
-const RotationResultGuide = dynamic(() => import("./RotationResultGuide").then((module) => module.RotationResultGuide));
 const MetricCards = dynamic(() => import("./MetricCards").then((module) => module.MetricCards));
 const CombatStateInspector = dynamic(() => import("./CombatStateInspector").then((module) => module.CombatStateInspector));
-const FindingsPanel = dynamic(() => import("./FindingsPanel").then((module) => module.FindingsPanel));
 
 type LabMode = "simulation" | "training";
-type AnalysisView = "timeline" | "priority" | "opener";
 type SimulationConfig = { scenario: RotationScenario; fightLength: number; targets: number; rules: string[]; aplRules: RotationAplRule[]; talentLoadout?: string };
 
 function configsMatch(a: SimulationConfig | null, b: SimulationConfig) {
@@ -100,16 +84,13 @@ type RotationLabPageProps = {
   dataMode?: "fixture" | "battle-net";
   connectedTalentLoadout?: string;
   profileFingerprint?: string;
-  onSimulationResult?: (result: RotationSimulationResult) => void;
-  embedded?: boolean;
-  characterIdentity?: { name: string; itemLevel: number };
 };
 
 export function RotationLabPage(props: RotationLabPageProps) {
   return <RotationCursorProvider><RotationLabPageContent {...props} /></RotationCursorProvider>;
 }
 
-function RotationLabPageContent({ preset, spellbookAbilities = [], lang, characterSlug, dataMode = "battle-net", connectedTalentLoadout, profileFingerprint = "initial", onSimulationResult, embedded = false, characterIdentity }: RotationLabPageProps) {
+function RotationLabPageContent({ preset, spellbookAbilities = [], lang, characterSlug, dataMode = "battle-net", connectedTalentLoadout, profileFingerprint = "initial" }: RotationLabPageProps) {
   const tr = t(lang);
   const copy = rotationLabCopy[lang];
   const [labMode, setLabMode] = useState<LabMode>("simulation");
@@ -125,10 +106,6 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
   const [error, setError] = useState("");
   const setCursor = useRotationCursorUpdate();
   const resetPresetSlug = useRef(preset.slug);
-  const [lastRunAt, setLastRunAt] = useState<number | null>(null);
-  const [analysisView, setAnalysisView] = useState<AnalysisView>("priority");
-  const [compactAnalysis, setCompactAnalysis] = useState(false);
-  const [trainingActive, setTrainingActive] = useState(false);
   const [selectedCombo, setSelectedCombo] = useState<SavedRotationCombo | null>(null);
   // Results arrive from the API; Russian pages fetch the source names for them on demand.
   const [sourceNames, setSourceNames] = useState<Pick<WowNameTable, "source">>();
@@ -142,31 +119,6 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
     return () => { active = false; };
   }, [lang, analysisActive, sourceNames]);
   const theme = getTalentSpecTheme(preset.slug);
-  const connectedEmbed = embedded && dataMode === "battle-net";
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 960px)");
-    const sync = () => setCompactAnalysis(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-  const identityMeta = connectedEmbed
-    ? [
-        `${tr("Patch")} ${preset.patch}`,
-        characterIdentity?.name?.trim(),
-        characterIdentity && Number.isFinite(characterIdentity.itemLevel) && characterIdentity.itemLevel > 0
-          ? `${characterIdentity.itemLevel} ${copy.itemLevelUnit}`
-          : undefined,
-      ].filter(Boolean).join(" · ")
-    : `${tr("Patch")} ${preset.patch} · ${preset.character.name} · ${preset.character.itemLevel} ${copy.itemLevelUnit}`;
-  const rotationStyle = theme ? {
-    "--rotation-accent": theme.accent,
-    "--rotation-hot": theme.hot,
-    "--rotation-deep": theme.deep,
-    "--rotation-accent-rgb": theme.accentRgb,
-    "--rotation-hot-rgb": theme.hotRgb,
-    "--rotation-ambient-rgb": theme.ambientRgb,
-  } as CSSProperties : undefined;
   const requestId = useRef(0);
   const requestController = useRef<AbortController | null>(null);
   const displayAbilities = useMemo(() => {
@@ -218,9 +170,7 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
       setSelectedCombo(null);
       setLastRunConfig({ ...input, rules: [...input.rules], aplRules: structuredClone(input.aplRules) });
       setCursor(Math.min(payload.findings[0]?.time ?? 0, payload.fightLengthSeconds));
-      setLastRunAt(Date.now());
       setStatus("idle");
-      onSimulationResult?.(payload);
       if (characterSlug && dataMode === "battle-net") void recordCharacterRun(characterSlug, preset.slug, {
         kind: "rotation", gameBuild: preset.patch || "unknown", profileFingerprint,
         scenario: { id: payload.scenario, durationSeconds: payload.fightLengthSeconds, targets: payload.targets },
@@ -234,7 +184,7 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
     } finally {
       if (requestId.current === id) requestController.current = null;
     }
-  }, [characterSlug, currentConfig, dataMode, lang, onSimulationResult, preset.patch, preset.slug, profileFingerprint]);
+  }, [characterSlug, currentConfig, dataMode, lang, preset.patch, preset.slug, profileFingerprint]);
 
   useEffect(() => () => requestController.current?.abort(), []);
   useEffect(() => {
@@ -252,7 +202,6 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
     setTargets(1);
     setStatus("idle");
     setError("");
-    setTrainingActive(false);
   }, [preset.slug]);
   useEffect(() => {
     if (connectedTalentLoadout) setActiveTalentLoadout(connectedTalentLoadout);
@@ -280,15 +229,13 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
   };
 
   const liveReference = result?.engine.startsWith("SimulationCraft") ? result : null;
-  const personalReference = result?.accuracy?.mode === "simulationcraft-armory";
   const staleResult = Boolean(result && (isDirty || status === "error"));
   const opener = useMemo(() => {
     const castIds = result?.recommendedSequence?.slice(0, 8) ?? result?.casts.filter((cast) => cast.lane === "global").slice(0, 8).map((cast) => cast.abilityId) ?? [];
-    return (castIds.length ? castIds : rules.slice(0, 8)).map((id) => byId.get(id)).filter(Boolean);
+    return (castIds.length ? castIds : rules.slice(0, 8)).map((id) => byId.get(id)).filter((ability): ability is RotationAbility => Boolean(ability));
   }, [byId, result, rules]);
   const selectFinding = (time: number) => {
     setCursor(time);
-    setAnalysisView("timeline");
     window.setTimeout(() => document.getElementById("rotation-timeline")?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
   };
   /** Jump from a result or a saved combo (far below) to the trainer, keeping the mode switch in view. */
@@ -311,8 +258,6 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
     setLastRunConfig(optimizedConfig);
     setSelectedCombo(combo);
     setCursor(Math.min(optimized.findings[0]?.time ?? 0, optimized.fightLengthSeconds));
-    setLastRunAt(Date.now());
-    onSimulationResult?.(optimized);
     if (characterSlug && dataMode === "battle-net") void recordCharacterRun(characterSlug, preset.slug, {
       kind: "rotation", gameBuild: preset.patch || "unknown", profileFingerprint,
       scenario: { id: optimized.scenario, durationSeconds: optimized.fightLengthSeconds, targets: optimized.targets },
@@ -329,34 +274,17 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
     setAplRules(next);
     setRules(next.map((rule) => rule.abilityId));
   };
-  const Root = embedded ? "section" : "div";
   const specLabel = lang === "ru" ? theme?.specNameRu ?? preset.specialization : theme?.specName ?? preset.specialization;
-  const simulateLabel = status === "running" ? tr("Simulating") : tr("Start simulation");
   return (
-    <Root id="rotation-lab-content" data-spec={preset.slug} style={rotationStyle} className={`${styles.lab} ${styles.furyLab} ${shell.lab} ${embedded ? styles.embeddedLab : ""} ${trainingActive ? styles.labTrainingActive : ""} ${connectedEmbed ? `${spread.bookSpread} ${motion.motion}` : ""}`}>
-      {embedded ? <section className={`${styles.hero} ${styles.simpleHero} ${connectedEmbed ? `${identityStyles.identityHero} ${spread.leafPair}` : ""}`}>
-        <div className={`${styles.specPicker} ${connectedEmbed ? identityStyles.specIdentity : ""}`}>
-          <img src={preset.character.iconUrl} alt="" width="72" height="72" />
-          <strong className={styles.embeddedCharacter}>{specLabel}</strong>
-          <small>{identityMeta}</small>
-        </div>
-        <div className={styles.titleBlock}>
-          <span className={styles.eyebrow}>{theme ? `${lang === "ru" ? theme.classNameRu : theme.className} · ${lang === "ru" ? theme.roleRu : theme.role}`.toUpperCase() : preset.className.toUpperCase()}</span>
-          <div className={styles.titleRow}><strong className={styles.embeddedHeroTitle}>{rotationLabPageCopy[lang].rotationAndDamage}</strong></div>
-        </div>
-      </section> : null}
-
-      <div id="rotation-lab-modes" className={shell.toolbar} data-atlas-ui>
-        <div className={shell.modes} role="group" aria-label={copy.modeLabel}>
-          <button type="button" aria-pressed={labMode === "simulation"} aria-controls="lab-simulation-panel" onClick={() => setLabMode("simulation")}><BarChart3 aria-hidden="true" />{copy.modeSimulation}</button>
-          <button type="button" aria-pressed={labMode === "training"} aria-controls="lab-training-panel" onClick={() => setLabMode("training")}><Dumbbell aria-hidden="true" />{copy.modeTraining}</button>
-        </div>
+    <div id="rotation-lab-content" data-spec={preset.slug} className={styles.lab}>
+      <div id="rotation-lab-modes" className={styles.modes} role="group" aria-label={copy.modeLabel}>
+        <button type="button" aria-pressed={labMode === "simulation"} aria-controls="lab-simulation-panel" onClick={() => setLabMode("simulation")}><BarChart3 aria-hidden="true" />{copy.modeSimulation}</button>
+        <button type="button" aria-pressed={labMode === "training"} aria-controls="lab-training-panel" onClick={() => setLabMode("training")}><Dumbbell aria-hidden="true" />{copy.modeTraining}</button>
       </div>
 
       {labMode === "training" ? (
-        <section id="lab-training-panel" className={shell.section} aria-label={copy.trainingTitle}>
-          <p className={shell.drill} data-atlas-ui><span>{copy.currentDrill}</span><strong>{selectedComboName ?? copy.practiceRotation(specLabel)}</strong></p>
-          <BookFoldout enabled={connectedEmbed}><RotationTrainer
+        <div id="lab-training-panel">
+          <RotationTrainer
             abilities={displayAbilities}
             rules={rules}
             slug={preset.slug}
@@ -371,44 +299,32 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
             comboSequence={selectedCombo?.sequence}
             comboSequenceSource={selectedCombo?.sequenceSource ?? (selectedCombo?.engine === "imported-tag" ? "imported-tag" : "saved-combo")}
             comboName={selectedComboName}
-            onActiveChange={setTrainingActive}
-          /></BookFoldout>
-        </section>
-      ) : <div id="lab-simulation-panel">
-        <BuildOptimizer slug={preset.slug} specialization={specLabel} lang={lang} abilities={displayAbilities} scenario={scenario} fightLength={fightLength} targets={targets} rules={rules} aplRules={aplRules} characterSlug={characterSlug} dataMode={dataMode} connectedTalentLoadout={connectedTalentLoadout} embedded={embedded} currentResult={result} resultMatchesCurrent={!isDirty} sectionTitle={copy.buildTitle} onScenarioChange={chooseScenario} onFightLengthChange={setFightLength} onTargetsChange={setTargets} onTalentLoadoutChange={setActiveTalentLoadout} onOptimized={acceptOptimized} onUseCombo={useCombo} onSimulate={() => void run()} simulateLabel={simulateLabel} simulating={status === "running"} />
+          />
+        </div>
+      ) : (
+        <div id="lab-simulation-panel" className={styles.simulation}>
+          <PriorityEditor abilities={displayAbilities} rules={rules} aplRules={aplRules} aplOptions={preset.aplOptions ?? { resources: [], buffs: [], cooldowns: preset.defaultRules }} lang={lang} onChange={changePriority} onAplChange={changeApl} onReset={() => reset(true)} interactionsDisabled={status === "running"} />
+          <BuildOptimizer slug={preset.slug} specialization={specLabel} lang={lang} abilities={displayAbilities} scenario={scenario} fightLength={fightLength} targets={targets} rules={rules} aplRules={aplRules} characterSlug={characterSlug} dataMode={dataMode} connectedTalentLoadout={connectedTalentLoadout} currentResult={result} resultMatchesCurrent={!isDirty} sectionTitle={copy.buildTitle} onScenarioChange={chooseScenario} onFightLengthChange={setFightLength} onTargetsChange={setTargets} onTalentLoadoutChange={setActiveTalentLoadout} onOptimized={acceptOptimized} onUseCombo={useCombo} onSimulate={() => void run()} onReset={() => reset()} simulateLabel={status === "running" ? tr("Simulating") : tr("Start simulation")} simulating={status === "running"}>
+            {error || isDirty || status === "running" ? <div className={styles.wide} role="status">
+              {error ? <AtlasNotice tone="caution" title={tr("Simulation unavailable")} action={<AtlasButton size="sm" onClick={() => void run()}>{tr("Try again")}</AtlasButton>}>{simulationErrorMessage(error, tr, lang)}</AtlasNotice>
+                : status === "running" ? <AtlasNotice title={tr("SimulationCraft is calculating your result")} />
+                  : <AtlasNotice title={tr("Changes not simulated")} action={<AtlasButton size="sm" onClick={() => void run()}>{tr("Simulate changes")}</AtlasButton>} />}
+            </div> : null}
 
-        <section id="rotation-advanced-analysis" className={`${shell.section} ${connectedEmbed ? motion.chapter : ""}`} aria-labelledby="rotation-panel-title">
-          <header className={shell.sectionHeader} data-atlas-ui>
-            <div><h2 id="rotation-panel-title">{copy.panelTitle}</h2></div>
-            <div id="rotation-simulation-controls" className={shell.actions}>
-              <AtlasButton icon={<RotateCcw aria-hidden="true" />} onClick={() => reset()} disabled={status === "running"}>{tr("Reset")}</AtlasButton>
-            </div>
-          </header>
-          {status === "running" && <div className={shell.progress} role="progressbar" aria-label={tr("Simulation progress")} aria-valuetext={tr("SimulationCraft is calculating your result")}><span /></div>}
+            {displayResult ? <div className={styles.wide}>
+              <MetricCards result={displayResult} opener={opener} lang={lang} stale={staleResult} onFinding={selectFinding} onTraining={showTraining} />
+              <RotationCursorValueContext.Consumer>{(cursor) => <>
+                <RotationTimeline result={displayResult} abilities={displayAbilities} lang={lang} cursor={cursor} onCursor={setCursor} />
+                <CombatStateInspector result={displayResult} lang={lang} cursor={cursor} onCursor={setCursor} onFinding={selectFinding} />
+              </>}</RotationCursorValueContext.Consumer>
+            </div> : null}
 
-          <DeferredMount rootMargin="600px 0px" placeholder={barPlaceholder()}>
-            <CombatActionBar abilities={displayAbilities} rules={rules} result={displayResult} fightLength={fightLength} lang={lang} stale={staleResult} slug={preset.slug} storageScope={characterStorageScope(characterSlug, dataMode)} characterSlug={characterSlug} dataMode={dataMode} manuscript={connectedEmbed} onCursor={setCursor} />
-          </DeferredMount>
-
-          <div className={shell.stack} data-atlas-ui>
-            {error ? <AtlasNotice tone="caution" title={tr("Simulation unavailable")} action={<AtlasButton size="sm" onClick={() => void run()}>{tr("Try again")}</AtlasButton>}>{simulationErrorMessage(error, tr, lang)}</AtlasNotice> : null}
-            {isDirty ? <AtlasNotice title={tr("Changes not simulated")} action={<AtlasButton size="sm" onClick={() => void run()} disabled={status === "running"}>{tr("Simulate changes")}</AtlasButton>}>{tr("The result below belongs to the previous settings.")}</AtlasNotice> : null}
-            {!displayResult && status === "running" ? <AtlasNotice title={tr("SimulationCraft is calculating your result")} /> : null}
-          </div>
-
-          {displayResult ? <BookFoldout enabled={connectedEmbed}><div id="rotation-result" className={staleResult ? styles.resultStale : ""}>{staleResult && <div className={styles.staleBadge}><Info /> {tr("Previous successful result")}</div>}<RotationResultGuide lang={lang} result={displayResult} onFinding={selectFinding} onTraining={showTraining} /><MetricCards result={displayResult} lang={lang} stale={staleResult} lastRunAt={lastRunAt} /><RotationCursorValueContext.Consumer>{(cursor) => <CombatStateInspector result={displayResult} lang={lang} cursor={cursor} onCursor={setCursor} />}</RotationCursorValueContext.Consumer><RotationCursorValueContext.Consumer>{(cursor) => <FindingsPanel findings={displayResult.findings} lang={lang} onSelect={selectFinding} selectedTime={cursor} />}</RotationCursorValueContext.Consumer></div></BookFoldout> : null}
-
-          <BookFoldout enabled={connectedEmbed}>
-            {displayResult ? <nav className={styles.analysisTabs} aria-label={tr("Analysis sections")}>{(["timeline", "priority", "opener"] as const).map((view) => <button key={view} type="button" aria-pressed={analysisView === view} onClick={() => setAnalysisView(view)}>{tr(view === "timeline" ? "Timeline" : view === "priority" ? "Priority" : "Opener")}</button>)}</nav> : null}
-            <div className={shell.analysis} data-result={Boolean(displayResult)} data-view={analysisView} aria-busy={status === "running"}>
-              {(!displayResult || !compactAnalysis || analysisView === "priority") ? <div className={styles.priorityPane} style={{ "--rule-count": rules.length, "--rule-rows": Math.ceil(rules.length / 2) } as CSSProperties}><DeferredMount rootMargin="600px 0px" placeholder={rulesPlaceholder()}><PriorityEditor abilities={displayAbilities} rules={rules} aplRules={aplRules} aplOptions={preset.aplOptions ?? { resources: [], buffs: [], cooldowns: preset.defaultRules }} sourceLabel={preset.aplSource?.label ?? preset.engineLabel} defaults={preset.defaultRules} lang={lang} wide={!displayResult} onChange={changePriority} onAplChange={changeApl} onReset={() => reset(true)} interactionsDisabled={status === "running"} /></DeferredMount></div> : null}
-              {displayResult && (!compactAnalysis || analysisView === "timeline") ? <div className={styles.timelinePane}><DeferredMount rootMargin="400px 0px" placeholder={<div className={shell.placeholder} aria-busy="true" />}><RotationCursorValueContext.Consumer>{(cursor) => <RotationTimeline result={displayResult} abilities={displayAbilities} lang={lang} cursor={cursor} onCursor={setCursor} />}</RotationCursorValueContext.Consumer></DeferredMount></div> : null}
-              {displayResult && (!compactAnalysis || analysisView === "opener") ? <details className={`${styles.openerPreview} ${connectedEmbed ? motion.chapter : ""}`} open={compactAnalysis || undefined}><summary><span>{tr("Opening sequence")}</span><small>{tr("First actions from the simulation")}</small><ChevronDown /></summary><ol>{opener.map((ability, index) => ability ? <li key={`${ability.id}-${index}`}><b>{index + 1}</b><AbilityIcon ability={ability} /><span>{ability.name}</span><i aria-hidden="true">›</i></li> : null)}</ol></details> : null}
-            </div>
-          </BookFoldout>
-          {displayResult ? <p className={`${shell.modelNote} ${connectedEmbed ? spread.leafNotes : ""}`} data-atlas-ui><Info aria-hidden="true" /> {personalReference ? rotationLabPageCopy[lang].simulationcraftCalculatedDpsCooldowns : liveReference ? rotationLabPageCopy[lang].simulationcraftCalculatedMechanicsOn : rotationLabPageCopy[lang].noExactResultIs}</p> : null}
-        </section>
-      </div>}
-    </Root>
+            <DeferredMount className={styles.wide} rootMargin="600px 0px" placeholder={placeholder()}>
+              <CombatActionBar abilities={displayAbilities} rules={rules} result={displayResult} fightLength={fightLength} lang={lang} stale={staleResult} slug={preset.slug} storageScope={characterStorageScope(characterSlug, dataMode)} characterSlug={characterSlug} dataMode={dataMode} onCursor={setCursor} />
+            </DeferredMount>
+          </BuildOptimizer>
+        </div>
+      )}
+    </div>
   );
 }

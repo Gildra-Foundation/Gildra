@@ -1,0 +1,83 @@
+/* atlas:strict — layers of the talent calculator: saved builds, import, the PvP talent picker, and loading blocks. */
+
+/* ---------- PvP slots ---------- */
+.slot { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; overflow: hidden; border: 1px dashed var(--atlas-line-strong); border-radius: 50%; background: var(--atlas-bg); color: var(--atlas-text-muted); cursor: pointer; }
+.slot:has(img) { border: 2px solid var(--tc-spec-hot, var(--atlas-accent)); }
+.slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slot svg { width: 18px; height: 18px; }
+.slot:hover { border-color: var(--atlas-text-muted); color: var(--atlas-text-strong); }
+.slot:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Saved builds: opens above the picker ---------- */
+.popover { position: absolute; z-index: 30; bottom: calc(100% + var(--atlas-space-2)); left: 0; display: grid; gap: var(--atlas-space-3); width: min(360px, calc(100vw - 32px)); max-height: min(60dvh, 480px); padding: var(--atlas-space-3); overflow-y: auto; border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); box-shadow: var(--atlas-shadow-lift); }
+.popoverHead { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-2); color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.2 var(--atlas-font-ui); }
+.buildName { display: grid; gap: var(--atlas-space-1); color: var(--atlas-text-muted); font: 500 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); }
+.buildName input { width: 100%; height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-strong); font: 500 max(16px, var(--atlas-text-body)) / 1.2 var(--atlas-font-ui); }
+.buildActions { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
+.buildActions button { flex: 1 1 auto; }
+.buildList { display: grid; }
+.buildList p { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.buildRow { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; border-top: 1px solid var(--atlas-line-soft); }
+.buildRow[data-active] { background: var(--atlas-surface-selected); }
+.buildRow button { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); min-width: 0; min-height: 44px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-text); font: 500 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); text-align: start; cursor: pointer; }
+.buildRow button:hover { color: var(--atlas-text-strong); }
+.buildRow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buildRow small { flex: none; color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums; }
+.buildRow svg { width: 16px; height: 16px; margin: auto; }
+
+/* ---------- Buttons ---------- */
+.button, .popoverHead button, .buildActions button { display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-2); min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.button svg, .popoverHead svg, .buildActions svg { width: 16px; height: 16px; }
+.button:hover:not(:disabled), .popoverHead button:hover, .buildActions button:hover { border-color: var(--atlas-line-strong); background: var(--atlas-surface-selected); }
+.button.primary { border-color: var(--atlas-accent); background: var(--atlas-accent); color: var(--atlas-bg); }
+.button.primary:hover:not(:disabled) { background: var(--atlas-accent-strong); }
+.button:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Dialogs: import and the PvP picker ---------- */
+.backdrop { position: fixed; z-index: 1190; inset: 0; background: color-mix(in srgb, var(--atlas-bg) 78%, transparent); }
+.dialog { position: fixed; z-index: 1200; top: 50%; left: 50%; display: grid; gap: var(--atlas-space-3); width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: var(--atlas-space-4); overflow: hidden; border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); color: var(--atlas-text); translate: -50% -50%; }
+.dialog header { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); }
+.dialog h2 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
+.dialog header button { display: grid; place-items: center; width: 44px; height: 44px; margin: calc(var(--atlas-space-2) * -1); border: 0; background: transparent; color: var(--atlas-text-muted); cursor: pointer; }
+.dialog header svg { width: 18px; height: 18px; }
+.dialog textarea { display: block; width: 100%; min-height: 128px; padding: var(--atlas-space-3); resize: vertical; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-strong); font: 400 16px / 1.45 var(--atlas-font-ui); overflow-wrap: anywhere; }
+.dialog textarea[aria-invalid] { border-color: var(--atlas-caution); }
+.dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--atlas-space-2); }
+.importError { margin: 0; color: var(--atlas-caution); font-size: var(--atlas-text-small); }
+.importError a { margin-inline-start: var(--atlas-space-2); color: var(--atlas-accent); }
+
+.picker { grid-template-rows: auto auto auto minmax(0, 1fr) auto; width: min(720px, calc(100vw - 24px)); height: min(720px, calc(100dvh - 32px)); }
+.pickerSlots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-2); }
+.pickerSlots > span { display: flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; min-height: 44px; padding: var(--atlas-space-1) var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); }
+.pickerSlots > [data-active] { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); }
+.pickerSlots img { flex: none; width: 32px; height: 32px; border-radius: 50%; }
+.pickerSlots b { color: var(--atlas-text-muted); }
+.pickerSlots small { overflow: hidden; font-size: var(--atlas-text-small); line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.options { display: grid; align-content: start; overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--atlas-line-soft); }
+.option { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-3); min-height: 60px; padding: var(--atlas-space-2); border: 0; border-bottom: 1px solid var(--atlas-line-soft); background: transparent; color: var(--atlas-text); text-align: start; cursor: pointer; }
+.option img { width: 40px; height: 40px; border-radius: 6px; }
+.option:hover:not(:disabled), .option[aria-selected="true"] { background: var(--atlas-surface-selected); }
+.option:disabled { opacity: .5; cursor: default; }
+.optionCopy { display: grid; gap: 2px; min-width: 0; }
+.optionCopy strong { color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.25 var(--atlas-font-ui); }
+.optionCopy small { display: -webkit-box; overflow: hidden; color: var(--atlas-text-muted); font: 400 var(--atlas-text-small) / 1.4 var(--atlas-font-ui); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.optionState { display: inline-flex; align-items: center; gap: 4px; color: var(--atlas-accent); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); }
+.optionState svg { width: 16px; height: 16px; }
+.empty { display: grid; justify-items: start; gap: var(--atlas-space-3); padding: var(--atlas-space-4) 0; }
+
+.slot:focus-visible, .button:focus-visible, .popover button:focus-visible, .buildName input:focus-visible,
+.dialog header button:focus-visible, .dialog textarea:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
+.option:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+
+/* ---------- Loading ---------- */
+.block { display: block; height: var(--atlas-control-height); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); }
+.tree { aspect-ratio: 9 / 11; border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); opacity: .5; }
+
+@media (max-width: 900px) { .popover { right: 0; width: auto; } }
+@media (max-width: 480px) {
+  .pickerSlots > span { display: grid; justify-items: center; gap: 2px; }
+  .pickerSlots small { max-width: 100%; }
+  .option { grid-template-columns: 40px minmax(0, 1fr); }
+  .optionState { grid-column: 2; }
+}
+@media (forced-colors: active) { .pickerSlots > [data-active], .option[aria-selected="true"] { outline: 2px solid Highlight; } }

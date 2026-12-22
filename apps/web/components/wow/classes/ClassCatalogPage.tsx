@@ -1,25 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ListOrdered, Sparkles, Trophy } from "lucide-react";
-import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { MaterialPlaque, materialIconFrameStyle, materialStyles } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT as KIT } from "@/lib/wow/charactersKit";
+import { AtlasFillGrid, AtlasFrame, AtlasHero } from "@/components/atlas";
 import { midnightSpecializations } from "@/lib/data/wow";
 import { armorWords, classArmor } from "@/lib/data/wow/classFacts";
 import { loadSpecBoards, loadSpecTiers, type SpecBoard, type SpecTier } from "@/lib/games/wow/classMeta";
 import { trail } from "@/lib/routes/registry";
+import { JsonLd, itemListLd } from "@/lib/seo/jsonld";
 import { classCopy, type ClassCopy } from "./classCopy";
 import { RoleFilter } from "./ClassClient";
 import {
-  HeroShares, RoleBadge, TierChip, boardHref, classColorStyle, classHref, formatScore, mythicTier, specHref, specName, talentsHref,
+  RoleBadge, TierChip, className, classColorStyle, classHref, formatScore, mythicTier, rotationHref, specHref, specName, talentsHref,
   type Locale, type SpecEntry,
 } from "./ClassParts";
 import styles from "./classCatalog.module.css";
-import { JsonLd, itemListLd } from "@/lib/seo/jsonld";
 
 const roleGroup = (role: SpecEntry["role"]) => (role === "tank" || role === "healer" ? role : "dps");
 
-/** Every playable class in the game's order: a painted plaque with its specializations, their tier and what top players pick. */
+/** /wow/classes: every playable class in the game's order with its specializations as rows — role, tier, best score, talents, rotation. */
 export async function ClassCatalogPage({ locale }: { locale: Locale }) {
   const copy = classCopy[locale];
   const [tiers, boards] = await Promise.all([loadSpecTiers(), loadSpecBoards(midnightSpecializations)]);
@@ -29,66 +26,52 @@ export async function ClassCatalogPage({ locale }: { locale: Locale }) {
 
   return (
     <AtlasFrame lang={locale} scene="classes">
-      <JsonLd data={itemListLd(copy.title, classes.map((specs) => ({ name: locale === "ru" ? specs[0].classNameRu : specs[0].className, href: `${locale === "ru" ? "/ru" : ""}/wow/classes/${specs[0].classSlug}` })), false)} />
+      <JsonLd data={itemListLd(copy.title, classes.map((specs) => ({ name: className(specs[0], locale), href: classHref(locale, specs[0].classSlug) })), false)} />
       <AtlasHero
         breadcrumbs={trail(locale, "classes")}
         breadcrumbsLabel={copy.breadcrumbs}
         title={copy.title}
         actions={<RoleFilter target="class-roster" label={copy.roleFilter} labels={copy.filters} />}
       />
-
-      <AtlasSection id="classes">
-        <ul className={styles.roster} id="class-roster" data-role-filter="all">
+      <div className={styles.roster} id="class-roster" data-role-filter="all">
+        <AtlasFillGrid as="ul" min={360} max={3}>
           {classes.map((specs) => {
             const first = specs[0];
-            const name = locale === "ru" ? first.classNameRu : first.className;
+            const name = className(first, locale);
             return (
-              <MaterialPlaque as="li" kit={KIT} key={first.classSlug} id={first.classSlug} className={styles.classCard} style={classColorStyle(first.classKey)} aria-labelledby={`${first.classSlug}-name`}>
+              <section key={first.classSlug} id={first.classSlug} className={styles.classCard} style={classColorStyle(first.classKey)} aria-labelledby={`${first.classSlug}-name`}>
                 <div className={styles.classHead}>
-                  <span className={`${materialStyles.iconFrame} ${styles.classIcon}`} style={materialIconFrameStyle(KIT, 56)}>
-                    <Image src={first.classIconUrl} alt="" width={56} height={56} />
-                  </span>
-                  <span className={styles.classTitle}>
-                    <h2 id={`${first.classSlug}-name`} className={styles.className}><Link prefetch={false} href={classHref(locale, first.classSlug)}>{name}</Link></h2>
-                    <span className={styles.classMeta}>{armorWords[classArmor[first.classKey]][locale]}</span>
-                  </span>
+                  <Image className={styles.classIcon} src={first.classIconUrl} alt="" width={36} height={36} />
+                  <h2 id={`${first.classSlug}-name`} className={styles.className}><Link prefetch={false} href={classHref(locale, first.classSlug)}>{name}</Link></h2>
+                  <span className={styles.classMeta}>{armorWords[classArmor[first.classKey]][locale]}</span>
                 </div>
                 <ul className={styles.specRows} aria-label={copy.specsOf(name)}>
                   {specs.map((spec) => <SpecRow key={spec.slug} spec={spec} tiers={tiers[spec.slug]} board={boards[spec.slug]} locale={locale} copy={copy} />)}
                 </ul>
-              </MaterialPlaque>
+              </section>
             );
           })}
-        </ul>
-      </AtlasSection>
+        </AtlasFillGrid>
+      </div>
     </AtlasFrame>
   );
 }
 
 function SpecRow({ spec, tiers, board, locale, copy }: { spec: SpecEntry; tiers?: SpecTier[]; board?: SpecBoard; locale: Locale; copy: ClassCopy }) {
   const tier = mythicTier(tiers);
+  const name = specName(spec, locale);
   return (
     <li className={styles.specRow} data-role={roleGroup(spec.role)}>
-      <Image className={styles.specIcon} src={spec.iconUrl} alt="" width={40} height={40} />
+      <Image className={styles.specIcon} src={spec.iconUrl} alt="" width={36} height={36} />
       <span className={styles.specMain}>
-        <span className={styles.specLine}>
-          <Link prefetch={false} className={styles.specName} href={specHref(locale, spec)}>{specName(spec, locale)}</Link>
-          <RoleBadge role={spec.role} copy={copy} />
-        </span>
-        <HeroShares board={board} spec={spec} locale={locale} copy={copy} />
-        {board?.top ? (
-          <span className={styles.topPlayer}>
-            <Trophy aria-hidden="true" /><span className={styles.srOnly}>{copy.topPlayer}: </span>
-            <b>{board.top.name}</b><span>{formatScore(board.top.score, copy)}</span>
-          </span>
-        ) : null}
+        <Link prefetch={false} className={styles.specName} href={specHref(locale, spec)}>{name}</Link>
+        <RoleBadge role={spec.role} copy={copy} />
       </span>
-      <span className={styles.specSide}>
-        {tier ? <span className={styles.tierPair}><span aria-hidden="true">M+</span><TierChip tier={tier.tier} label={copy.tierAria(tier.tier)} /></span> : null}
-        <span className={styles.quickLinks}>
-          <Link className={styles.quickLink} href={talentsHref(locale, spec.slug)} prefetch={false} aria-label={`${copy.talents}: ${specName(spec, locale)}`} title={copy.talents}><Sparkles aria-hidden="true" /></Link>
-          <Link className={styles.quickLink} href={boardHref(locale, spec.slug)} prefetch={false} aria-label={`${copy.leaderboard}: ${specName(spec, locale)}`} title={copy.leaderboard}><ListOrdered aria-hidden="true" /></Link>
-        </span>
+      {tier ? <TierChip tier={tier.tier} label={copy.tierAria(tier.tier)} /> : null}
+      {board?.top ? <span className={styles.score}><b>{formatScore(board.top.score, copy)}</b><span>{copy.bestScore}</span></span> : null}
+      <span className={styles.rowLinks}>
+        <Link href={talentsHref(locale, spec.slug)} prefetch={false} aria-label={`${copy.talents}: ${name}`}>{copy.talents}</Link>
+        <Link href={rotationHref(locale, spec.slug)} prefetch={false} aria-label={`${copy.rotation}: ${name}`}>{copy.rotation}</Link>
       </span>
     </li>
   );

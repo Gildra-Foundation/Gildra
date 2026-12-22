@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  castTimeLabel, libraryColumns, libraryListSearch, libraryRecordView, libraryRecordViews, matchLibraryDatasets, parseLibraryListQuery, rankLibrarySuggestions,
+  castTimeLabel, libraryColumns, libraryListSearch, libraryRecordView, libraryRecordViews, matchLibraryDatasets, mergeLibraryRows, parseLibraryListQuery, rankLibrarySuggestions,
   type LibraryRecordView, type LibrarySummary,
 } from "../../components/library/libraryRecordView.ts";
 import { relationTitle, relationshipAttributes } from "../../components/database/entityDetailCopy.ts";
@@ -96,12 +96,27 @@ describe("library: record rows", () => {
     assert.equal(libraryRecordViews([summary({ name: "Hero of the Alliance - Season 1 - Dragonflight", type: "achievement" })], "en").length, 1, "only currencies are read as counter paths");
   });
 
+  it("lists a spell the catalog stores many times once and leaves script spells out", () => {
+    const spell = (key: string, patch: Record<string, unknown>) => summary({ id: key, type: "spell", quality: undefined, itemLevel: undefined, highlights: [], description: "", iconName: "inv_misc_gem", ...patch });
+    const ids = (list: ReturnType<typeof summary>[]) => libraryRecordViews(list, "en").map((row) => row.id);
+    assert.deepEqual(ids([spell("a", { name: "Summon Treasure" }), spell("b", { name: "Summon Treasure" }), spell("c", { name: "Summon Treasure", description: "Another text." })]), ["a", "c"]);
+    assert.deepEqual(ids([spell("a", { name: "Fireball" }), spell("b", { name: "Error", iconName: "trade_engineering" })]), ["a"]);
+    assert.deepEqual(ids([spell("b", { name: "Error", iconName: "trade_engineering" })]), ["b"], "a page made only of them stays findable");
+    assert.equal(libraryRecordViews([summary({ id: "x", type: "creature", name: "Guard" }), summary({ id: "y", type: "creature", name: "Guard" })], "en").length, 2, "creatures of one name are different creatures");
+    assert.deepEqual(mergeLibraryRows(libraryRecordViews([spell("a", { name: "Fireball" })], "en"), libraryRecordViews([spell("b", { name: "Fireball" }), spell("c", { name: "Frostbolt" })], "en")).map((row) => row.id), ["a", "c"]);
+  });
+
+  it("names the slot from the summary's own field", () => {
+    assert.equal(libraryRecordView(summary({ highlights: [], inventoryType: "SHIELD" }), "ru").slot, "Щит");
+    assert.equal("slot" in libraryRecordView(summary({ highlights: [], inventoryType: "NON_EQUIP" }), "en"), false);
+  });
+
   it("an English-only record keeps its English name on the Russian page", () => {
     assert.equal(libraryRecordView(summary({ name: "Grievous Legguards", localeFallback: true }), "ru").name, "Grievous Legguards");
   });
 
   it("shows only the columns the records really fill", () => {
-    assert.deepEqual(libraryColumns("item"), ["itemLevel", "slot", "requiredLevel"]);
+    assert.deepEqual(libraryColumns("item"), ["quality", "slot", "itemLevel", "requiredLevel"]);
     assert.deepEqual(libraryColumns("creature"), []);
     const rows = [view({ itemLevel: 1, requiredLevel: 1 }), view({ itemLevel: 2 }), view({ itemLevel: 3, slot: "Legs", requiredLevel: 5 }), view({ itemLevel: 4, requiredLevel: 2 })];
     assert.deepEqual(libraryColumns("item", rows), ["itemLevel", "requiredLevel"], "a slot on one record in four is a column of dashes");

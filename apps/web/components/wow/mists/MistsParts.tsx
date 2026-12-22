@@ -1,8 +1,8 @@
-import { Cross, Shield, Swords } from "lucide-react";
+import { DamageIcon, HealerIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
 import type { MistsRole as Role } from "@/lib/wow/mists/types";
 import styles from "./mists.module.css";
 
-const roleIcons = { tank: Shield, healer: Cross, damage: Swords } as const;
+const roleIcons = { tank: TankIcon, healer: HealerIcon, damage: DamageIcon } as const;
 
 export function MistsRole({ role, label }: { role: Role; label: string }) {
   const Icon = roleIcons[role];

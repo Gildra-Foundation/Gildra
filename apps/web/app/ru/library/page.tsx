@@ -1,28 +1,28 @@
-import { notFound } from "next/navigation";
-import { libraryProduct, libraryProductPath } from "@/lib/library/product";
-import { PageShell } from "@/components/layout/PageShell";
+// Generated from app/(site)/library/page.tsx by npm run routes:mirror — edit the English page.
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { LibraryLanding } from "@/components/library/LibraryLanding";
+import { PageShell } from "@/components/layout/PageShell";
+import type { Lang } from "@/lib/i18n-paths";
+import { p } from "@/lib/i18n-paths";
+import { libraryProduct, libraryProductPath } from "@/lib/library/product";
 import { getLibraryLandingData, requireCatalogSession } from "@/lib/library/server";
-import { withPageOpenGraph } from "@/lib/seo/metadata";
+import { pageWords } from "@/lib/seo/pageWords";
+import { pageMetadata } from "@/lib/seo/pages";
 
-const baseMetadata: Metadata = {
-  title: "Библиотека данных World of Warcraft — WowArcana",
-  description: "Предметы, заклинания, маунты, боссы и задания World of Warcraft с игровыми подсказками, иконками и связями.",
-};
+const lang: Lang = "ru";
+type PageProps = { searchParams: Promise<{ product?: string }> };
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ product?: string }> }): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const product = libraryProduct((await searchParams).product);
   if (!product) notFound();
-  const en = libraryProductPath("/library", product), ru = libraryProductPath("/ru/library", product);
-  return withPageOpenGraph("ru", { ...baseMetadata, alternates: { canonical: ru, languages: { en, ru, "x-default": en } } });
+  return pageMetadata(lang, libraryProductPath("/library", product), pageWords["/library"][lang]);
 }
 
-export default async function LibraryPageRu({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
-  const filters = await searchParams;
-  const product = libraryProduct(filters.product);
+export default async function LibraryPage({ searchParams }: PageProps) {
+  const product = libraryProduct((await searchParams).product);
   if (!product) notFound();
-  await requireCatalogSession(`/ru/library${product === "wow" ? "" : `?product=${encodeURIComponent(product)}`}`);
-  const data = await getLibraryLandingData("ru_RU", product);
-  return <PageShell lang="ru" frame><LibraryLanding lang="ru" selectedProduct={product} {...data} /></PageShell>;
+  await requireCatalogSession(p(lang, libraryProductPath("/library", product)));
+  const data = await getLibraryLandingData(({ en: "en_US", ru: "ru_RU" } as const)[lang], product);
+  return <PageShell lang={lang} frame><LibraryLanding lang={lang} selectedProduct={product} {...data} /></PageShell>;
 }

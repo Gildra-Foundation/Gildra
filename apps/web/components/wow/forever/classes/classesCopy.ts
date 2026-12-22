@@ -12,7 +12,7 @@ export const classesCopy = {
     removedMeaning: 'No longer a talent choice in this tree.', row: 'Row', column: 'Column', ranks: 'Ranks', tree: 'Tree',
     roleFilter: 'Role', roles: { tank: 'Tank', healer: 'Healer', damage: 'Damage' },
     filters: { all: 'All', tank: 'Tanks', healer: 'Healers', damage: 'Damage' },
-    treesOf: (name: string) => `${name} talent trees`, tools: 'Class tools', aboutClass: (name: string) => `Class: ${name}`,
+    treesOf: (name: string) => `${name} talent trees`, tools: 'Class tools', aboutClass: 'Class page',
   },
   ru: {
     adapted: 'адаптировано', credit: 'Сравнение с Classic', classes: 'Классы', changes: 'Изменения классов', classChanges: 'Изменения', class: 'Класс',
@@ -27,6 +27,6 @@ export const classesCopy = {
     removedMeaning: 'Больше не выбирается как талант в этой ветке.', row: 'Ряд', column: 'Позиция', ranks: 'Ранги', tree: 'Ветка',
     roleFilter: 'Роль', roles: { tank: 'Танк', healer: 'Лекарь', damage: 'Боец' },
     filters: { all: 'Все', tank: 'Танки', healer: 'Лекари', damage: 'Бойцы' },
-    treesOf: (name: string) => `Ветки талантов: ${name}`, tools: 'Инструменты класса', aboutClass: (name: string) => `Класс: ${name}`,
+    treesOf: (name: string) => `Ветки талантов: ${name}`, tools: 'Инструменты класса', aboutClass: 'Страница класса',
   },
 } as const;

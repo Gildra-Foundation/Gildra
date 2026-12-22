@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as tokens from "../../../../packages/atlas-ui/src/motionTokens.ts";
-import { routeTurnDeviceAllowed } from "../../components/motion/routeTurnDevice.ts";
 
 const web = new URL("../../", import.meta.url);
 const kit = new URL("../../../../packages/atlas-ui/src/", import.meta.url);
@@ -23,8 +22,6 @@ test("scripted motion uses the CSS tempo of the atlas", () => {
   assert.equal(ms(token("atlas-duration-art")), tokens.ATLAS_DURATION_ART);
   assert.equal(ms(token("atlas-duration-enter")), tokens.ATLAS_DURATION_ENTER);
   assert.equal(ms(token("atlas-stagger")), tokens.ATLAS_STAGGER);
-  assert.equal(ms(token("atlas-duration-sweep")), tokens.ATLAS_DURATION_SWEEP);
-  assert.equal(ms(token("atlas-duration-draw")), tokens.ATLAS_DURATION_DRAW);
   assert.equal(ms(token("atlas-duration-pulse")), tokens.ATLAS_DURATION_PULSE);
   assert.equal(ms(token("atlas-duration-spin")), tokens.ATLAS_DURATION_SPIN);
 });
@@ -36,11 +33,10 @@ test("shared stylesheets take their durations from the motion tokens", () => {
     ...readdirSync(new URL("components/layout/", web)).filter((file) => file.endsWith(".css")).map((file): [URL, string] => [web, `components/layout/${file}`]),
     [web, "components/atlas/AtlasFrame.module.css"],
     [web, "components/platform/navigation/atlasToolbar.module.css"],
-    [web, "components/platform/navigation/bookNavigation.module.css"],
     [web, "components/motion/routeTransition.module.css"],
   ];
-  // Choreographed with script (the contents book's lift) or not a motion of the UI (the progress crawl).
-  const allowed = [/route-progress 2\.4s/, /backdrop(In|Out) \d+ms/];
+  // Not a motion of the UI: the progress crawl.
+  const allowed = [/route-progress 2\.4s/];
   const literal: string[] = [];
   for (const [base, path] of files) {
     const css = read(base, path).replace(/\/\*[\s\S]*?\*\//g, "");
@@ -53,17 +49,9 @@ test("shared stylesheets take their durations from the motion tokens", () => {
   assert.deepEqual(literal, []);
 });
 
-test("the page cross-fade skips weak, software-rendering and data-saving devices", () => {
-  assert.equal(routeTurnDeviceAllowed({ hardwareConcurrency: 8, deviceMemory: 8 }, "gpu"), true);
-  assert.equal(routeTurnDeviceAllowed({ hardwareConcurrency: 8 }), true, "Safari and Firefox report no memory");
-  assert.equal(routeTurnDeviceAllowed({ hardwareConcurrency: 4, deviceMemory: 8 }), false);
-  assert.equal(routeTurnDeviceAllowed({ hardwareConcurrency: 8, deviceMemory: 4 }), false);
-  assert.equal(routeTurnDeviceAllowed({ hardwareConcurrency: 8, deviceMemory: 8, connection: { saveData: true } }), false);
-  assert.equal(routeTurnDeviceAllowed({ hardwareConcurrency: 8, deviceMemory: 8 }, "cpu"), false);
-});
-
-test("the page hand-over runs on the atlas tempo", () => {
-  const css = read(web, "app/styles/route-motion.css");
-  assert.match(css, /--atlas-route-duration:\s*var\(--atlas-duration\)/);
-  assert.match(read(web, "components/motion/RouteTransitionRuntime.tsx"), /routeTurnDeviceAllowed\(/);
+test("a page change swaps the content at once: nothing hides it", () => {
+  const runtime = read(web, "components/motion/RouteTransitionRuntime.tsx");
+  assert.doesNotMatch(runtime, /ViewTransition|\.animate\(|opacity/);
+  const css = read(web, "components/motion/routeTransition.module.css");
+  assert.doesNotMatch(css.slice(css.indexOf(".frame"), css.indexOf(".progress")), /opacity|animation|transition/);
 });

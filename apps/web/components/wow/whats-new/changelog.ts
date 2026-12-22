@@ -16,16 +16,9 @@ export const changelog: Release[] = [
     ],
   },
   {
-    date: "2026-11-05",
-    changes: [
-      { kind: "better", en: "The Unbinding of Kith’ix has its own organic look: living frames, panels, buttons and ornament.", ru: "У «Освобождения К’тикса» своё живое оформление: рамки, панели, кнопки и орнамент." },
-    ],
-  },
-  {
     date: "2026-11-04",
     changes: [
       { kind: "new", en: "The Venomous Abyss guide: all eight bosses on one page, with Normal and Heroic tactics.", ru: "Гайд по «Отравленной бездне»: все восемь боссов на одной странице, тактики для обычной и героической сложности." },
-      { kind: "better", en: "Every published raid is now in the Raids menu.", ru: "Все опубликованные рейды теперь в меню «Рейды»." },
     ],
   },
   {
@@ -39,8 +32,6 @@ export const changelog: Release[] = [
     changes: [
       { kind: "new", en: "Transmog Studio: try any appearance on a 3D character and save a picture for social media.", ru: "Трансмогрификация: примеряйте любые облики на 3D-персонаже и сохраняйте картинку для соцсетей." },
       { kind: "new", en: "Mythic+ meta: the most played specializations of the week for every role.", ru: "Мета Mythic+: самые популярные специализации недели для каждой роли." },
-      { kind: "better", en: "One look across the site: painted buttons and plaques, links in the colour of your theme.", ru: "Единый облик сайта: нарисованные кнопки и таблички, ссылки в цвете вашей темы." },
-      { kind: "better", en: "A clearer menu: the Library in one place, classes open their card, phones get a single menu.", ru: "Понятнее меню: Библиотека в одном месте, классы ведут на свою карточку, на телефоне одно меню." },
     ],
   },
   {
@@ -55,7 +46,6 @@ export const changelog: Release[] = [
   {
     date: "2026-10-25",
     changes: [
-      { kind: "new", en: "Every Mythic+ dungeon has its own painted look: frames, plaques and timer hourglasses.", ru: "У каждого подземелья Mythic+ свой нарисованный облик: рамки, таблички и песочные часы таймера." },
       { kind: "new", en: "Dungeon routes show what your role does on each pull.", ru: "Маршруты подземелий показывают, что делает ваша роль на каждом пуле." },
     ],
   },
@@ -70,11 +60,8 @@ export const changelog: Release[] = [
   {
     date: "2026-10-13",
     changes: [
-      { kind: "new", en: "Raid, boss and lair pictures now grow into the page they open.", ru: "Картинки рейдов, боссов и логов теперь «перетекают» в открываемую страницу." },
-      { kind: "new", en: "Page changes follow your direction: deeper from the right, back from the left.", ru: "Переходы между страницами знают направление: вглубь — справа, назад — слева." },
       { kind: "new", en: "\"Less motion\" switch in the footer of every page.", ru: "Переключатель «Меньше движения» в подвале каждой страницы." },
       { kind: "new", en: "\"Share\" on raids, bosses, lairs and database entries.", ru: "«Поделиться» на страницах рейдов, боссов, логов и записей библиотеки." },
-      { kind: "better", en: "Bigger touch targets on phones and clearer text over artwork.", ru: "Крупнее кнопки и ссылки на телефоне, чётче текст поверх картин." },
       { kind: "fixed", en: "Unknown addresses now show a real \"not found\" page with similar pages and search.", ru: "Несуществующие адреса показывают честную страницу «не найдено» с похожими страницами и поиском." },
     ],
   },
@@ -84,15 +71,7 @@ export const changelog: Release[] = [
       { kind: "new", en: "Site search: press ⌘K / Ctrl+K or \"/\" anywhere; recently opened pages are one key away.", ru: "Поиск по сайту: ⌘K / Ctrl+K или «/» на любой странице; недавно открытые — под рукой." },
       { kind: "new", en: "Mythic+ route steps are now written in English on English pages.", ru: "Шаги маршрутов Mythic+ на английских страницах теперь написаны по-английски." },
       { kind: "new", en: "Link previews with section art when you share any page.", ru: "Превью ссылок с картиной раздела, когда вы делитесь любой страницей." },
-      { kind: "new", en: "A living void over The Voidspire and torchlight under the cursor on cards.", ru: "Живая Бездна над «Шпилем Бездны» и свет факела под курсором на карточках." },
       { kind: "new", en: "Class catalogue with every specialization of Midnight.", ru: "Каталог классов со всеми специализациями Midnight." },
-      { kind: "better", en: "Pages arrive with a soft transition instead of a jump.", ru: "Страницы появляются мягким переходом вместо скачка." },
     ],
-  },
-  {
-    date: "2026-10-11",
-    changes: [
-      { kind: "new", en: "New look of every inner page: dark atlas panels and a painting for each section.", ru: "Новый облик всех внутренних страниц: тёмные панели атласа и своя картина у каждого раздела." },
-          ],
   },
 ];

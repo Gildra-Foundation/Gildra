@@ -32,9 +32,7 @@
   stroke-dasharray: 2 8;
   stroke-linecap: round;
   filter: drop-shadow(0 0 3px var(--atlas-bg));
-  animation: flight var(--atlas-duration-draw) linear infinite;
 }
-@keyframes flight { to { stroke-dashoffset: -20; } }
 
 /* ---------- Markers ---------- */
 .markers { position: absolute; inset: 0; pointer-events: none; }
@@ -56,7 +54,7 @@
 }
 .mapLabel[data-size="continent"] .labelText { font-size: 1.125rem; letter-spacing: .08em; text-transform: uppercase; }
 .mapLabel[data-size="world"] .labelText { font-size: 1.5rem; letter-spacing: .12em; text-transform: uppercase; }
-.mapLabel:is(:hover, :focus-visible, [data-hover]) .labelText { color: var(--atlas-text-strong); text-shadow: var(--atlas-text-halo), 0 0 18px color-mix(in srgb, var(--atlas-accent-2) 70%, transparent); }
+.mapLabel:is(:hover, :focus-visible, [data-hover]) .labelText { color: var(--atlas-text-strong); text-shadow: var(--atlas-text-halo); }
 .mapLabel:focus-visible { outline: none; }
 /* Over painted names (Cosmic, world maps): the label is the hover hint of the painted one. */
 .mapLabel[data-quiet] .labelText { opacity: 0; }
@@ -65,7 +63,6 @@
 .mapLabel[data-capital] { padding-top: 30px; }
 .mapLabel[data-capital] .labelText { font-size: 1rem; }
 
-/* Capitals glow in their faction's colour. */
 .mapLabel, .poi { --marker-tint: var(--atlas-accent-2); }
 .markers [data-faction="horde"] { --marker-tint: var(--atlas-negative); }
 .markers [data-faction="alliance"] { --marker-tint: var(--atlas-info); }
@@ -77,21 +74,12 @@
   height: 30px;
   border-radius: 50%;
   border: 2px solid color-mix(in srgb, var(--marker-tint) 80%, var(--atlas-text-strong));
-  background: radial-gradient(circle, color-mix(in srgb, var(--marker-tint) 70%, var(--atlas-text-strong)) 0 28%, color-mix(in srgb, var(--marker-tint) 35%, transparent) 30% 64%, transparent 66%);
-  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--marker-tint) 55%, transparent);
+  background: color-mix(in srgb, var(--marker-tint) 45%, var(--atlas-bg));
 }
-.surface[data-alive] .glow { animation: breathe 3.6s var(--atlas-ease-ambient, ease-in-out) infinite; }
-@keyframes breathe {
-  0%, 100% { box-shadow: 0 0 14px 2px color-mix(in srgb, var(--marker-tint) 45%, transparent); }
-  50% { box-shadow: 0 0 30px 9px color-mix(in srgb, var(--marker-tint) 70%, transparent); }
-}
-
 .poi { width: 26px; height: 26px; cursor: pointer; }
-/* Capitals glow in their faction's colour and breathe slowly. */
 .poi[data-kind="capital"] { width: 30px; height: 30px; }
-.poi[data-kind="capital"] .poiIcon { width: 30px; height: 30px; border-width: 2px; box-shadow: 0 0 16px 3px color-mix(in srgb, var(--marker-tint) 55%, transparent); }
+.poi[data-kind="capital"] .poiIcon { width: 30px; height: 30px; border-width: 2px; }
 .poi[data-kind="capital"] .poiIcon svg { width: 16px; height: 16px; }
-.surface[data-alive] .poi[data-kind="capital"] .poiIcon { animation: breathe 3.6s var(--atlas-ease-ambient, ease-in-out) infinite; }
 .poi[data-kind="dungeon"] { --marker-tint: var(--atlas-info); }
 .poi[data-kind="raid"] { --marker-tint: var(--atlas-caution); }
 .poi[data-kind="delve"] { --marker-tint: var(--atlas-positive); }
@@ -120,21 +108,6 @@
 .poi:focus-visible { outline: none; }
 .poi:focus-visible .poiIcon { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 .poi[data-selected] .poiIcon { box-shadow: 0 0 0 3px color-mix(in srgb, var(--marker-tint) 45%, transparent); }
-/* Entrances of dungeons and raids pulse. */
-.poi:is([data-kind="dungeon"], [data-kind="raid"], [data-kind="delve"]) .poiIcon::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--marker-tint) 70%, transparent);
-  opacity: 0;
-  pointer-events: none;
-}
-.surface[data-alive] .poi:is([data-kind="dungeon"], [data-kind="raid"], [data-kind="delve"]) .poiIcon::after { animation: pulse 2.6s var(--atlas-ease) infinite; }
-@keyframes pulse {
-  0% { opacity: .9; transform: scale(1); }
-  100% { opacity: 0; transform: scale(2.1); }
-}
 .markerName {
   position: absolute;
   left: 50%;
@@ -172,18 +145,9 @@
   transform: rotate(45deg);
   border: 2px solid color-mix(in srgb, var(--atlas-accent-2) 80%, var(--atlas-text-strong));
   background: color-mix(in srgb, var(--atlas-accent-2) 85%, var(--atlas-bg));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--atlas-accent-2) 60%, transparent);
 }
 .eventRune svg { position: relative; width: 12px; height: 12px; }
 .eventMarker:not([data-current]) .eventRune { opacity: .62; filter: saturate(.4); }
-.surface[data-alive] .eventMarker[data-current] .eventRune::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: rotate(45deg);
-  border: 2px solid color-mix(in srgb, var(--atlas-accent-2) 70%, transparent);
-  animation: pulse 2.8s var(--atlas-ease) infinite;
-}
 .eventMarker:focus-visible { outline: none; }
 .eventMarker:focus-visible .eventRune { outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px; }
 .eventMarker .markerName {
@@ -213,51 +177,27 @@
 }
 .mapLabel[data-covers]:is(:hover, :focus-visible, [data-hover]) .labelText { border-color: var(--atlas-glass-edge); }
 
-/* ---------- The painted kit of the map (ui/mapKit.ts writes the kit on the stage) ---------- */
-/* Every panel around the map wears the same nine-slice plaque: thin bronze-and-wood rails, a gem at each corner. */
-.place, .layers, .poiTipBody, .hoverName, .compareTag, .searchBox, .hits, .loading, .fallback {
-  --map-panel-base: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 9%, var(--atlas-bg));
-  isolation: isolate;
+/* ---------- Panels around the map: one flat surface ---------- */
+.layers, .poiTipBody, .hoverName, .compareTag, .searchBox, .hits, .loading, .fallback {
+  border: 1px solid var(--atlas-line);
+  border-radius: var(--atlas-radius-control);
+  background: var(--atlas-surface);
   color: var(--atlas-text);
 }
-.place::before, .layers::before, .poiTipBody::before, .hoverName::before, .compareTag::before,
-.searchBox::before, .hits::before, .loading::before, .fallback::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border: 12px solid transparent;
-  border-image-source: var(--map-panel-image, none);
-  border-image-slice: var(--map-panel-slice, 0) fill;
-  border-width: var(--map-panel-width, 12px);
-  border-image-width: 1;
-  border-image-repeat: stretch;
-  /* The site's dimming of painted layers (design.md §4.1). */
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  background: var(--map-panel-base);
-  background-clip: padding-box;
-  pointer-events: none;
-}
-/* Small pieces take thinner rails. */
-.poiTipBody::before, .hoverName::before, .compareTag::before, .searchBox::before, .hits::before, .loading::before, .fallback::before {
-  border-width: var(--map-panel-width-small, 9px);
-}
-/* Text set on the painted material (design.md: always with the dark halo). */
-.place, .layers, .poiTipBody, .hoverName, .compareTag, .hits { text-shadow: 0 1px 3px var(--atlas-bg); }
 
 /* Entering panels: 150–250 ms of opacity and a short lift (transform only). */
 @keyframes mapEnter { from { opacity: 0; transform: translateY(6px); } }
 @keyframes mapLeave { to { opacity: 0; transform: translateY(4px); } }
 @keyframes mapFade { from { opacity: 0; } }
 
-/* The name of the zone under the pointer, as the game shows it: gold letters on a small dark plaque. */
+/* The name of the zone under the pointer, as the game shows it: light letters on a small dark label. */
 .hoverName {
   position: absolute;
   left: 0;
   top: 0;
   z-index: 3;
-  padding: 6px 14px 7px;
-  color: color-mix(in srgb, var(--atlas-accent-2) 70%, var(--atlas-text-strong));
+  padding: 4px 10px 5px;
+  color: var(--atlas-text-strong);
   font-family: var(--atlas-font-display);
   font-size: 1rem;
   font-weight: var(--atlas-weight-display);
@@ -313,7 +253,7 @@
 
 /* ---------- Search (in the title column) ---------- */
 .searchBox { position: relative; z-index: 2; flex: none; }
-.searchField { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 46px; padding: 0 var(--atlas-space-2) 0 var(--atlas-space-4); color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 55%, var(--atlas-text-muted)); }
+.searchField { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: 0 var(--atlas-space-1) 0 var(--atlas-space-3); color: var(--atlas-text-muted); }
 .searchField > svg { width: 16px; height: 16px; flex: none; }
 .searchField input {
   flex: 1;
@@ -330,18 +270,17 @@
 .searchClear { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--atlas-radius); background: none; color: var(--atlas-text-muted); cursor: pointer; }
 .searchClear:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); }
 .searchClear svg { width: 15px; height: 15px; }
-/* Focus lights the painted rail (a drop-shadow on the art layer follows its silhouette). */
-.searchBox:focus-within::before { filter: contrast(.88) saturate(.84) brightness(1.05) drop-shadow(0 0 1px var(--atlas-accent-strong)) drop-shadow(0 0 5px var(--atlas-accent)); }
+.searchBox:focus-within { border-color: var(--atlas-accent-strong); box-shadow: var(--atlas-ring-focus); }
 /* The field's frame shows the focus; the bare input inside draws no second ring. */
 .searchBox:focus-within .searchField input:focus-visible { outline: none; }
 .hits {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
-  right: 0;
+  left: -1px;
+  right: -1px;
   max-height: min(380px, 55dvh);
   margin: 0;
-  padding: 10px;
+  padding: var(--atlas-space-1);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -358,79 +297,33 @@
 .hits .hitsHeading { display: flex; gap: var(--atlas-space-2); min-height: 28px; padding: var(--atlas-space-1) var(--atlas-space-2); color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; cursor: default; }
 .hitsHeading svg { width: 13px; height: 13px; }
 
-/* ---------- Tools on the right edge: each in the kit's square frame ---------- */
+/* ---------- Tools on the right edge: one column of plain buttons ---------- */
 .tools { display: contents; }
-.controls {
-  position: absolute;
-  z-index: 6;
-  top: var(--atlas-space-4);
-  right: var(--atlas-gutter);
-  display: grid;
-  gap: var(--atlas-space-2);
-}
-.controlGroup { display: grid; gap: 2px; }
-.controls button {
-  --map-panel-base: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 9%, var(--atlas-bg));
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 40%, var(--atlas-text-strong));
-  cursor: pointer;
-  transition: color var(--atlas-duration) var(--atlas-ease), transform var(--atlas-duration-fast) var(--atlas-ease);
-}
-/* The dark face inside the frame's window, then the painted frame over it. */
-.controls button::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: var(--map-frame-top, 0) var(--map-frame-right, 0) var(--map-frame-bottom, 0) var(--map-frame-left, 0);
-  border-radius: 3px;
-  background: var(--map-panel-base);
-  transition: background-color var(--atlas-duration) var(--atlas-ease);
-}
-.controls button::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--map-frame-image, none) center / contain no-repeat;
-  filter: contrast(.88) saturate(.84) brightness(.92);
-  pointer-events: none;
-  transition: filter var(--atlas-duration) var(--atlas-ease);
-}
-.controls button:hover:not(:disabled, [aria-disabled="true"]) { color: var(--atlas-text-strong); }
-.controls button:hover:not(:disabled, [aria-disabled="true"])::after { filter: contrast(.92) saturate(.9) brightness(1.08); }
-.controls button:active:not(:disabled, [aria-disabled="true"]) { transform: translateY(1px) scale(.97); }
-.controls button:is(:disabled, [aria-disabled="true"]) { color: var(--atlas-text-subtle); cursor: default; }
-.controls button:is(:disabled, [aria-disabled="true"])::after { filter: contrast(.8) saturate(.4) brightness(.7); }
-.controls button:is([aria-expanded="true"], [aria-pressed="true"]) { color: var(--atlas-text-strong); }
-.controls button:is([aria-expanded="true"], [aria-pressed="true"])::before { background: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 30%, var(--atlas-bg)); }
-.controls button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
-.controls svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 2px var(--atlas-bg)); }
+.controls { position: absolute; z-index: 6; top: var(--atlas-space-3); right: var(--atlas-space-3); display: grid; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
+.controlGroup { display: grid; }
+.controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--atlas-radius-control); background: none; color: var(--atlas-text); cursor: pointer; transition: background-color var(--atlas-duration-fast) var(--atlas-ease); }
+.controls > * + *, .controlGroup > * + * { border-top: 1px solid var(--atlas-line-soft); border-radius: 0; }
+.controls button:hover:not(:disabled, [aria-disabled="true"]) { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
+.controls button:is(:disabled, [aria-disabled="true"]) { color: var(--atlas-text-subtle); opacity: .5; cursor: default; }
+.controls button:is([aria-expanded="true"], [aria-pressed="true"]) { background: var(--atlas-accent-wash-strong); color: var(--atlas-text-strong); }
+.controls button:focus-visible { z-index: 1; border-radius: var(--atlas-radius-control); outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+.controls svg { width: 18px; height: 18px; }
 
 /* The layers menu doubles as the map's key: each kind with the icon its points wear. */
 .layers {
   position: absolute;
   z-index: 7;
-  top: var(--atlas-space-4);
-  right: calc(var(--atlas-gutter) + 52px);
+  top: var(--atlas-space-3);
+  right: calc(var(--atlas-space-3) + 54px);
   display: grid;
   min-width: 248px;
   margin: 0;
-  padding: 14px 16px 14px;
-  border: 0;
+  padding: var(--atlas-space-3) var(--atlas-space-4);
   transform-origin: top right;
   animation: mapEnter var(--atlas-duration) var(--atlas-ease) both;
 }
 .layers[data-state="closing"] { animation: mapLeave var(--atlas-duration-fast) var(--atlas-ease) forwards; pointer-events: none; }
-.layers legend { float: left; width: 100%; padding: 0 0 var(--atlas-space-2); color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 65%, var(--atlas-text-strong)); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
+.layers legend { float: left; width: 100%; padding: 0 0 var(--atlas-space-2); color: color-mix(in srgb, var(--atlas-accent) 65%, var(--atlas-text-strong)); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
 .layers label { --marker-tint: var(--atlas-accent-2); display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: var(--atlas-space-3); min-height: 36px; color: var(--atlas-text); font-size: var(--atlas-text-small); cursor: pointer; }
 .layers label:hover { color: var(--atlas-text-strong); }
 .layers label[data-kind="dungeon"] { --marker-tint: var(--atlas-info); }
@@ -464,7 +357,7 @@
   background: var(--atlas-text-muted);
   transition: transform var(--atlas-duration) var(--atlas-ease), background-color var(--atlas-duration) var(--atlas-ease);
 }
-.layers input:checked { border-color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 70%, transparent); background: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 35%, var(--atlas-bg)); }
+.layers input:checked { border-color: color-mix(in srgb, var(--atlas-accent) 70%, transparent); background: color-mix(in srgb, var(--atlas-accent) 35%, var(--atlas-bg)); }
 .layers input:checked::after { background: var(--atlas-text-strong); transform: translateX(14px); }
 .layers input:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 .legendIcon, .placeIcon {
@@ -491,16 +384,15 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 13px;
-  animation: mapEnter var(--atlas-duration) var(--atlas-ease) both;
+  color: var(--atlas-text);
 }
-.placeScroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 45%, transparent) transparent; }
+.placeScroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--atlas-accent) 45%, transparent) transparent; }
 .card { position: relative; flex: none; padding: var(--atlas-space-2) var(--atlas-space-3) var(--atlas-space-3); animation: mapEnter var(--atlas-duration) var(--atlas-ease) both; }
 .card + .placeLists { border-top: 1px solid var(--atlas-line-soft); }
 .cardClose { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: var(--atlas-radius); background: none; color: var(--atlas-text-muted); cursor: pointer; }
 .cardClose:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); }
 .cardClose svg { width: 16px; height: 16px; }
-.cardKind { margin: 0; padding-right: 36px; color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 65%, var(--atlas-text-strong)); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
+.cardKind { margin: 0; padding-right: 36px; color: color-mix(in srgb, var(--atlas-accent) 65%, var(--atlas-text-strong)); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
 .cardTitle { margin: var(--atlas-space-1) 0 0; padding-right: 28px; color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: 1.25rem; font-weight: var(--atlas-weight-display); line-height: var(--atlas-leading-snug); }
 .cardText { margin: var(--atlas-space-1) 0 0; color: var(--atlas-text); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); }
 .cardActions { display: flex; flex-wrap: wrap; gap: var(--atlas-space-1) var(--atlas-space-4); align-items: center; margin-top: var(--atlas-space-2); }
@@ -509,6 +401,7 @@
 .cardLink svg { width: 14px; height: 14px; }
 
 .placeLists { display: grid; gap: var(--atlas-space-1); padding: var(--atlas-space-1) 0; }
+.placeLists[hidden] { display: none; }
 .placeSection + .placeSection { border-top: 1px solid var(--atlas-line-soft); padding-top: var(--atlas-space-1); }
 .placeHeading { margin: 0; }
 .placeHeading button {
@@ -522,12 +415,9 @@
   border: 0;
   border-radius: var(--atlas-radius);
   background: none;
-  color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 65%, var(--atlas-text-strong));
-  font-size: var(--atlas-text-label);
-  font-weight: 650;
-  letter-spacing: var(--atlas-tracking-label);
-  text-transform: uppercase;
-  text-shadow: inherit;
+  color: var(--atlas-text-muted);
+  font-size: var(--atlas-text-small);
+  font-weight: 600;
   cursor: pointer;
 }
 .placeHeading button:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); }
@@ -541,13 +431,16 @@
 .placeList li[data-kind="delve"] { --marker-tint: var(--atlas-positive); }
 .placeList li:is([data-kind="zone"], [data-kind="city"]) { --marker-tint: var(--atlas-accent-2); }
 .placeList li:hover { background: var(--atlas-accent-wash); }
-/* Zones and cities: two short columns instead of one long list. */
-.placeList[data-places] { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2px; }
-.placeList[data-places] li { gap: 6px; min-height: 34px; padding-left: 4px; }
-.placeList[data-places] .placeIcon { width: 18px; height: 18px; border-width: 1px; }
-.placeList[data-places] .placeIcon svg { width: 10px; height: 10px; }
-.placeList[data-places] .placeName { font-size: 0.875rem; }
-.placeList[data-places] .placeName > span:first-child { white-space: normal; line-height: 1.15; }
+/* Zones and cities: two short columns instead of one long list; a world stands over its continents. */
+.placeList[data-places] { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2px; margin: 0; }
+.placeList[data-places] li { min-height: 36px; padding: 0; }
+.placeList[data-places] li[data-group] { display: grid; grid-column: 1 / -1; gap: 0; }
+.placeList[data-places] li[data-group]:hover { background: none; }
+.placeList[data-places] .placeName { display: flex; align-items: center; min-height: 36px; padding: 2px var(--atlas-space-2); border-radius: var(--atlas-radius-control); color: var(--atlas-text); font-size: var(--atlas-text-small); font-weight: 400; }
+.placeList[data-places] .placeName:hover { background: var(--atlas-surface-selected); }
+.placeList[data-places] .placeName[aria-current] { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); font-weight: 600; }
+.placeList[data-places] li[data-group] > .placeName { color: var(--atlas-text-strong); font-weight: 600; }
+.placeList[data-places] .placeName > span:first-child { white-space: normal; line-height: 1.2; }
 .placeIcon[data-event] { --marker-tint: var(--atlas-accent-2); border-radius: 3px; transform: rotate(45deg) scale(.86); }
 .placeIcon[data-event] svg { transform: rotate(-45deg); }
 .placeName {
@@ -558,17 +451,13 @@
   border: 0;
   background: none;
   color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: 0.9375rem;
-  font-weight: var(--atlas-weight-display);
-  line-height: 1.2;
+  font: 500 var(--atlas-text-body) / 1.25 var(--atlas-font-ui);
   text-align: left;
   text-decoration: none;
-  text-shadow: inherit;
   cursor: pointer;
 }
 .placeName > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.placeName:hover > span:first-child { color: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 55%, var(--atlas-text-strong)); }
+.placeName:hover > span:first-child { color: color-mix(in srgb, var(--atlas-accent) 55%, var(--atlas-text-strong)); }
 .placeMeta { color: var(--atlas-text-muted); font-family: var(--atlas-font-ui); font-size: var(--atlas-text-meta); font-weight: 500; }
 .placeLocate { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--atlas-radius); background: none; color: var(--atlas-text-muted); cursor: pointer; }
 .placeLocate:hover { color: var(--atlas-accent-strong); background: var(--atlas-accent-wash); }
@@ -578,9 +467,9 @@
 .dock {
   position: absolute;
   z-index: 6;
-  left: calc(var(--atlas-gutter) + var(--map-side, 0px) + 12px);
-  right: calc(var(--atlas-gutter) + var(--map-tools, 0px));
-  bottom: var(--atlas-space-4);
+  left: calc(var(--map-side, 0px) + var(--atlas-space-3));
+  right: calc(var(--map-tools, 0px) + var(--atlas-space-3));
+  bottom: var(--atlas-space-3);
   display: grid;
   justify-items: center;
   /* Lifted over the cookie notice by a transform: the page does not shift when the notice appears. */
@@ -588,12 +477,12 @@
   gap: var(--atlas-space-2);
   pointer-events: none;
 }
-.dock > * { width: min(980px, 100%); pointer-events: auto; }
+.dock > * { width: 100%; pointer-events: auto; }
 
 /* ---------- Compare divider ---------- */
 /* As wide as the stage and moved by transform: the line sits at its left edge. */
 .compare { position: absolute; top: 0; bottom: 0; left: 0; z-index: 4; width: 100%; pointer-events: none; will-change: transform; }
-.compare::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: color-mix(in srgb, var(--atlas-accent-2) 40%, var(--atlas-text-strong)); box-shadow: 0 0 10px var(--atlas-bg), 0 0 3px color-mix(in srgb, var(--atlas-accent-2) 60%, transparent); }
+.compare::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: color-mix(in srgb, var(--atlas-accent-2) 40%, var(--atlas-text-strong)); }
 .compareHandle {
   position: absolute;
   top: 50%;
@@ -603,24 +492,16 @@
   width: 44px;
   height: 44px;
   margin-top: -22px;
-  isolation: isolate;
+  border: 1px solid var(--atlas-line-strong);
+  border-radius: 50%;
+  background: var(--atlas-surface);
   color: var(--atlas-text-strong);
   cursor: ew-resize;
   touch-action: none;
   pointer-events: auto;
   transition: scale var(--atlas-duration-fast) var(--atlas-ease);
 }
-.compareHandle::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: var(--map-frame-top, 0) var(--map-frame-right, 0) var(--map-frame-bottom, 0) var(--map-frame-left, 0);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 14%, var(--atlas-bg));
-}
-.compareHandle::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--map-frame-image, none) center / contain no-repeat; filter: contrast(.88) saturate(.84) brightness(.95); }
-/* A wider grip than the handle: the line is easy to catch anywhere near it. */
-.compareHandle > svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 2px var(--atlas-bg)); }
+.compareHandle > svg { width: 18px; height: 18px; }
 .compareHandle:hover, .compareHandle:active { scale: 1.08; }
 .compareHandle:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px; }
 .compareTag {
@@ -662,27 +543,13 @@
 @media (max-width: 700px) {
   /* The results span the whole header row (the slot), not just the narrow field. */
   .searchBox { position: static; flex: 1; min-width: 0; }
-  .searchBox::before { display: none; }
-  .searchField { position: relative; isolation: isolate; }
-  .searchField::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    border: 9px solid transparent;
-    border-image-source: var(--map-panel-image, none);
-    border-image-slice: var(--map-panel-slice, 0) fill;
-    border-width: var(--map-panel-width-small, 9px);
-    border-image-width: 1;
-    filter: contrast(.88) saturate(.84) brightness(.92);
-    background: color-mix(in srgb, var(--map-kit-accent, var(--atlas-accent-2)) 9%, var(--atlas-bg));
-    background-clip: padding-box;
-    pointer-events: none;
-  }
-  .searchBox:focus-within .searchField::before { filter: contrast(.88) saturate(.84) brightness(1.05) drop-shadow(0 0 1px var(--atlas-accent-strong)) drop-shadow(0 0 5px var(--atlas-accent)); }
+  .searchBox, .searchBox:focus-within { border: 0; background: none; box-shadow: none; }
+  .searchField { border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
+  .searchBox:focus-within .searchField { border-color: var(--atlas-accent-strong); }
   .hits { left: 0; right: 0; }
   /* The tools sit in the header row next to the search; pinch zooms. */
-  .controls { position: static; display: flex; gap: var(--atlas-space-1); }
+  .controls { position: static; display: flex; }
+  .controls > * + * { border-top: 0; border-left: 1px solid var(--atlas-line-soft); }
   .controlGroup { display: none; }
   /* The trail above is the way up on a phone; the row keeps room for the search. */
   .controls > button[data-up] { display: none; }
@@ -690,10 +557,10 @@
   .dock { left: 0; right: 0; bottom: 0; gap: 0; }
   .dock > * { width: 100%; }
   /* Bottom sheet: the place in focus or the chosen point, above the timeline. */
-  .place { max-height: 46dvh; margin: 0 var(--atlas-space-2) var(--atlas-space-2); padding: 10px; width: auto; justify-self: stretch; }
-  .place::before { border-width: var(--map-panel-width-small, 9px); }
+  .place { max-height: 46dvh; margin: 0 var(--atlas-space-2) var(--atlas-space-2); padding: var(--atlas-space-2); width: auto; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); justify-self: stretch; }
+  .place[data-worlds][data-open] { max-height: 40dvh; }
   /* Folded, the sheet is a small tab at the map's lower left. */
-  .place[data-sheet]:not([data-open]) { justify-self: start; width: auto; max-width: calc(100% - 2 * var(--atlas-space-2)); padding: 6px 8px; }
+  .place[data-sheet]:not([data-open]) { justify-self: start; width: auto; max-width: calc(100% - 2 * var(--atlas-space-2)); padding: 0; }
   .place[data-sheet]:not([data-open]) .sheetHandle { min-height: 40px; gap: var(--atlas-space-3); padding: 0 var(--atlas-space-2) 0 var(--atlas-space-3); }
   .sheetHandle {
     display: flex;
@@ -708,8 +575,7 @@
     color: var(--atlas-text-strong);
     font-size: var(--atlas-text-small);
     font-weight: 600;
-    text-shadow: inherit;
-    cursor: pointer;
+      cursor: pointer;
   }
   .sheetHandle svg { width: 16px; height: 16px; transition: transform var(--atlas-duration) var(--atlas-ease); }
   .place[data-open] .sheetHandle svg { transform: rotate(180deg); }
@@ -733,22 +599,21 @@
 
 /* ---------- Reduced motion, forced colours (design.md §5) ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .glow, .poiIcon, .poiIcon::after, .eventRune::after, .routes path, .place, .layers, .card, .hits, .poiTipBody, .compareTag, .placeFold > div, .sheetBody { animation: none !important; }
+  .place, .layers, .card, .hits, .poiTipBody, .compareTag, .placeFold > div, .sheetBody { animation: none !important; }
   .canvas, .labelText, .poiIcon, .hoverName, .controls button, .compareHandle, .layers input::after { transition: none !important; }
 }
 
 @media (forced-colors: active) {
-  .place::before, .layers::before, .poiTipBody::before, .hoverName::before, .compareTag::before,
-  .searchBox::before, .searchField::before, .hits::before, .loading::before, .fallback::before,
-  .controls button::after, .compareHandle::after { display: none; }
-  .searchBox, .controls button, .layers, .place, .compareHandle, .compareTag, .hoverName, .poiTipBody, .hits { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .searchBox, .controls, .layers, .place, .compareHandle, .compareTag, .hoverName, .poiTipBody, .hits { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
   .layers input { appearance: auto; }
-  .glow, .poiIcon::after, .eventRune::before, .eventRune::after { display: none; }
+  .glow, .eventRune::before { display: none; }
   .labelText, .markerName { color: CanvasText; background: Canvas; text-shadow: none; }
   .compare::before { background: CanvasText; }
 }
 
 /* Touch: the folded sheet's tab is 44 px too. */
+@media (pointer: coarse) { .placeList[data-places] :is(li:not([data-group]), .placeName) { min-height: 44px; } }
+@media (max-width: 700px) { .placeList[data-places] .placeName { font-size: var(--atlas-text-body); } }
 @media (max-width: 760px) and (pointer: coarse) { .place[data-sheet]:not([data-open]) .sheetHandle { min-height: 44px; } }
 
 .markers .entrancePin {

@@ -9,7 +9,7 @@ async function check(browser, edition) {
   await page.route("**/api/auth/status", r => r.fulfill({ json: { connected: true, owner: "fixture" } }));
   await page.route("**/api/wow/workspace**", r => r.fulfill({ json: { documents: [] } }));
   await page.goto(origin + "/ru/account/" + edition, { waitUntil: "domcontentloaded" });
-  const nav = page.getByRole("navigation", { name: "My Arcana" });
+  const nav = page.locator("nav[data-account-sections]");
   const link = id => nav.locator('a[href="#' + id + '"]');
   await nav.waitFor();
   await page.evaluate(() => document.fonts.ready);

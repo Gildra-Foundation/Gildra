@@ -9,10 +9,10 @@ export type ComboOption = { key: string; label: string; render?: ReactNode };
  * A text field with a list of suggestions (ARIA 1.2 combobox): arrows move through the list, Enter picks,
  * Escape closes. With `onSubmitText`, Enter without a highlighted option submits the typed text.
  */
-export function AuctionCombobox({ id, label, value, onText, options, onPick, onSubmitText, placeholder, empty, icon, busy, disabled, className, invalid, hideLabel }: {
+export function AuctionCombobox({ id, label, value, onText, options, onPick, onSubmitText, placeholder, empty, icon, busy, disabled, className }: {
   id: string; label: string; value: string; onText: (text: string) => void; options: readonly ComboOption[];
   onPick: (option: ComboOption) => void; onSubmitText?: (text: string) => void; placeholder?: string; empty?: string;
-  icon?: ReactNode; busy?: boolean; disabled?: boolean; className?: string; invalid?: boolean; hideLabel?: boolean;
+  icon?: ReactNode; busy?: boolean; disabled?: boolean; className?: string;
 }) {
   const listId = useId(), [open, setOpen] = useState(false), [active, setActive] = useState(-1);
   const shown = open && (options.length > 0 || Boolean(empty && value.trim().length >= 2 && !busy));
@@ -29,12 +29,12 @@ export function AuctionCombobox({ id, label, value, onText, options, onPick, onS
       if (open) { event.preventDefault(); setOpen(false); setActive(-1); }
     }
   };
-  return <div className={clsx(styles.combo, className)} data-invalid={invalid || undefined}>
-    <label htmlFor={id} className={hideLabel ? styles.srOnly : styles.fieldLabel}>{label}</label>
+  return <div className={clsx(styles.combo, className)}>
+    <label htmlFor={id} className={styles.srOnly}>{label}</label>
     <div className={styles.comboField}>
       {icon ? <span className={styles.comboIcon} aria-hidden="true">{icon}</span> : null}
       <input id={id} className={styles.comboInput} role="combobox" type="text" autoComplete="off" spellCheck={false}
-        aria-expanded={shown} aria-controls={listId} aria-autocomplete="list" aria-invalid={invalid || undefined}
+        aria-expanded={shown} aria-controls={listId} aria-autocomplete="list"
         aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
         value={value} placeholder={placeholder} disabled={disabled} maxLength={100}
         onChange={event => { onText(event.target.value); setOpen(true); setActive(-1); }}

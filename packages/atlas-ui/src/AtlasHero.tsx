@@ -1,19 +1,18 @@
 import type { ReactNode } from "react";
 import clsx from "clsx";
 import { AtlasBreadcrumbs, type AtlasCrumb } from "./AtlasBreadcrumbs";
-import { AtlasEmblem, type AtlasEmblemShape } from "./AtlasEmblem";
+import { AtlasEmblem } from "./AtlasEmblem";
 import { AtlasStats, type AtlasStat } from "./AtlasStats";
 import styles from "./AtlasHero.module.css";
 
 export type AtlasHeroProps = {
   title: ReactNode;
-  /** Small amber line above the title, e.g. "World of Warcraft · Midnight". */
+  /** Small line above the title. */
   eyebrow?: ReactNode;
   /** One or two sentences that say what the page is for. */
   lede?: ReactNode;
   /** Identity image left of the title (a spec icon, a portrait). Decorative glyphs are not used. */
   emblem?: ReactNode;
-  emblemShape?: AtlasEmblemShape;
   stats?: AtlasStat[];
   statsLabel?: string;
   breadcrumbs?: AtlasCrumb[];
@@ -24,9 +23,11 @@ export type AtlasHeroProps = {
   toolbar?: ReactNode;
   /** Replaces the stats column (e.g. a sign-in card). */
   aside?: ReactNode;
-  /** "open" (default) sits directly on the page artwork; "panel" frames it in a box. */
+  /** @deprecated No effect: one square emblem. Removed when its last caller is. */
+  emblemShape?: string;
+  /** "open" (default) sits directly on the page; "panel" frames it in a box. */
   variant?: "panel" | "open";
-  /** "center" opens a hub like the title page of an atlas chapter: centred copy, an ornament under the title, counters below. Detail pages stay "start". */
+  /** "center" only for a short service page (404, sign-in). */
   align?: "start" | "center";
   titleId?: string;
   /** A loading state's stand-in for the heading: drawn like the title, but not a heading (the page that replaces it brings the one <h1>). */
@@ -35,18 +36,18 @@ export type AtlasHeroProps = {
 };
 
 /** Page heading of every atlas route: emblem, eyebrow, title, lede, counters. */
-export function AtlasHero({ title, eyebrow, lede, emblem, emblemShape = "circle", stats, statsLabel, breadcrumbs, breadcrumbsLabel = "Breadcrumbs", actions, toolbar, aside, variant = "open", align = "start", titleId, placeholder = false, className }: AtlasHeroProps) {
+export function AtlasHero({ title, eyebrow, lede, emblem, stats, statsLabel, breadcrumbs, breadcrumbsLabel = "Breadcrumbs", actions, toolbar, aside, variant = "open", align = "start", titleId, placeholder = false, className }: AtlasHeroProps) {
   const side = aside ?? (stats?.length ? <AtlasStats items={stats} label={statsLabel} className={styles.stats} /> : null);
   return (
     <header className={clsx(styles.hero, styles[variant], align === "center" && styles.center, className)} data-placeholder={placeholder ? "" : undefined}>
       {breadcrumbs?.length || toolbar ? (
         <div className={styles.topRow}>
-          {breadcrumbs?.length ? <AtlasBreadcrumbs items={breadcrumbs} label={breadcrumbsLabel} /> : <span />}
+          {breadcrumbs?.length ? <AtlasBreadcrumbs items={breadcrumbs} label={breadcrumbsLabel} structuredData={!placeholder} /> : <span />}
           {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
         </div>
       ) : null}
       <div className={clsx(styles.body, emblem ? styles.withEmblem : null, side ? styles.withSide : null)}>
-        {emblem ? <AtlasEmblem shape={emblemShape} className={styles.emblem}>{emblem}</AtlasEmblem> : null}
+        {emblem ? <AtlasEmblem className={styles.emblem}>{emblem}</AtlasEmblem> : null}
         <div className={styles.copy}>
           {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
           {placeholder ? <p className={styles.title}>{title}</p> : <h1 id={titleId} className={styles.title}>{title}</h1>}

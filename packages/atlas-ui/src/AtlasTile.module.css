@@ -1,127 +1,24 @@
+/* atlas:strict — compact link: icon, name, one line, chevron. */
 .tile {
-  position: relative;
   display: flex;
   align-items: center;
   gap: var(--atlas-space-3);
-  min-height: 76px;
-  padding: var(--atlas-space-3) var(--atlas-space-4);
+  min-height: 60px;
+  padding: var(--atlas-space-2) var(--atlas-space-4);
   color: inherit;
-  border: 1px solid var(--atlas-glass-edge);
-  background: var(--atlas-glass-sheen), var(--atlas-glass-fill);
-  -webkit-backdrop-filter: var(--atlas-glass-filter);
-  backdrop-filter: var(--atlas-glass-filter);
-  box-shadow: var(--atlas-shadow-card);
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
   text-decoration: none;
-  /* Only the press moves; colours switch at once (as AtlasCard): no repaint of the tile frame by frame. */
-  transition: scale var(--atlas-duration-fast) var(--atlas-ease);
 }
-
-.tile:hover { border-color: var(--atlas-accent); background: var(--atlas-glass-sheen), var(--atlas-glass-raised); }
-.tile:hover .icon,
-.tile:focus-visible .icon { border-color: var(--atlas-accent); box-shadow: var(--atlas-glow), inset 0 0 12px var(--atlas-accent-wash-strong); }
-.tile:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px; }
-
-.tile::before {
-  position: absolute;
-  z-index: 2;
-  inset: -1px;
-  padding: 1px;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(200px circle at var(--spot-x, 50%) var(--spot-y, 40%), var(--atlas-card-accent, var(--atlas-accent-strong)), transparent 75%);
-  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-  -webkit-mask-clip: content-box, border-box;
-  -webkit-mask-composite: xor;
-  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-  mask-clip: content-box, border-box;
-  mask-composite: exclude;
-  transition: opacity var(--atlas-duration-slow) var(--atlas-ease);
-}
-
-.tile::after {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 40%), color-mix(in srgb, var(--atlas-card-accent, var(--atlas-accent-strong)) 16%, transparent), transparent 70%);
-  transition: opacity var(--atlas-duration-slow) var(--atlas-ease);
-}
-
-/* The light layers exist only where a pointer can hover: on touch screens they
-   would never show, yet every entry would still pay for two masked, blended boxes. */
-@media (hover: hover) and (pointer: fine) {
-  .tile::before,
-  .tile::after { content: ""; }
-  .tile:hover::before,
-  .tile:hover::after { opacity: 1; }
-}
-
+.tile:hover { border-color: var(--atlas-line-strong); background: var(--atlas-surface-raised); }
+.tile:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 /* Order number of an encounter or a step: the tile's marker when it has no icon. */
-.index {
-  flex: none;
-  min-width: 2ch;
-  color: var(--atlas-accent);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-h3);
-  font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1;
-  transition: color var(--atlas-duration) var(--atlas-ease), text-shadow var(--atlas-duration) var(--atlas-ease);
-}
-
-.tile:hover .index,
-.tile:focus-visible .index { color: var(--atlas-accent-strong); text-shadow: 0 0 14px var(--atlas-accent-glow); }
-
-.icon {
-  display: grid;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  color: var(--atlas-accent-strong);
-  border: 1px solid var(--atlas-line);
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--atlas-accent-wash-strong), transparent 70%);
-}
-
-.icon svg { width: 20px; height: 20px; }
-.icon img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-
-.copy { display: grid; flex: 1; gap: 3px; min-width: 0; }
-
-.copy strong {
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-title);
-  font-weight: var(--atlas-weight-display);
-}
-
+.index { flex: none; min-width: 2ch; color: var(--atlas-accent); font: 600 var(--atlas-text-title) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
+.icon { display: grid; flex: none; place-items: center; color: var(--atlas-accent); }
+.icon svg { width: 22px; height: 22px; }
+.icon img { width: 40px; height: 40px; border-radius: var(--atlas-radius-control); object-fit: cover; }
+.copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.copy strong { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; }
 .copy small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
-
-.chevron { flex: none; width: 18px; height: 18px; color: var(--atlas-accent); transition: transform var(--atlas-duration) var(--atlas-ease); }
-.tile:hover .chevron { transform: translateX(3px); }
-
-@supports (animation-timeline: view()) {
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .tile {
-      animation: atlas-tile-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-  }
-}
-
-@keyframes atlas-tile-rise {
-  from { opacity: 0; translate: 0 calc(var(--atlas-reveal-shift) / 2); }
-  to { opacity: 1; translate: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tile,
-  .chevron { transition: none; }
-  .tile:hover .chevron { transform: none; }
-}
-
-/* Press feedback (tiles). */
-.tile:active { scale: var(--atlas-press-scale-card); }
-@media (prefers-reduced-motion: reduce) { .tile:active { scale: none; } }
+.chevron { flex: none; width: 18px; height: 18px; color: var(--atlas-text-subtle); }

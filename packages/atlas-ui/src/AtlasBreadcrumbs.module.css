@@ -13,15 +13,11 @@
   align-items: center;
   gap: 6px;
   color: var(--atlas-text-subtle);
-  font-size: var(--atlas-text-label);
-  font-weight: 600;
-  letter-spacing: var(--atlas-tracking-label);
-  text-shadow: var(--atlas-text-halo);
-  text-transform: uppercase;
+  font-size: var(--atlas-text-small);
 }
 
 .trail a {
-  color: var(--atlas-accent-strong);
+  color: var(--atlas-text-muted);
   text-decoration: none;
   transition: color var(--atlas-duration) var(--atlas-ease);
 }
@@ -38,6 +34,6 @@
    when the web font replaces the fallback (a trail that fits one line in Inter took two in the
    fallback: a 23 px jump of the whole page). The cut leaves room for the 44 px touch targets. */
 @media (max-width: 700px) {
-  .trail ol { max-height: 1.2rem; max-height: 1lh; row-gap: 24px; font-size: var(--atlas-text-label); clip-path: inset(-16px 0); }
+  .trail ol { max-height: 1.2rem; max-height: 1lh; row-gap: 24px; clip-path: inset(-16px 0); }
 }
 .trail svg { width: 12px; height: 12px; color: var(--atlas-text-subtle); }

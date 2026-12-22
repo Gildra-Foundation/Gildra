@@ -1,0 +1,91 @@
+/* atlas:strict — the one card of a dungeon, a raid and a lair boss (InstanceCard.tsx). */
+/* The hubs of these cards keep their sections close. */
+.hub { --atlas-section-gap: var(--atlas-space-6); }
+/* Two small cards in one cell beside a tall one. */
+.stack { display: grid; grid-auto-rows: 1fr; gap: var(--atlas-space-3); min-width: 0; }
+.card {
+  --instance-light: color-mix(in srgb, var(--instance-accent, var(--atlas-accent)) 60%, var(--atlas-text-strong));
+  position: relative;
+  display: grid;
+  grid-template: "art" auto "head" auto "text" auto "more" 1fr / minmax(0, 1fr);
+  overflow: hidden;
+  min-width: 0;
+  color: var(--atlas-text);
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
+  transition: border-color var(--atlas-duration-fast) var(--atlas-ease);
+}
+.art { position: relative; grid-area: art; overflow: hidden; aspect-ratio: 16 / 9; background: var(--atlas-surface-sunken); }
+.art img { object-fit: cover; }
+.head { grid-area: head; display: grid; align-content: start; gap: var(--atlas-space-1); min-width: 0; padding: var(--atlas-space-3) var(--atlas-space-4) 0; }
+.more { grid-area: more; display: grid; align-content: start; gap: var(--atlas-space-2); min-width: 0; padding: var(--atlas-space-2) var(--atlas-space-4) var(--atlas-space-3); }
+.title { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
+.title a { color: var(--atlas-text-strong); text-decoration: none; }
+.title a::after { position: absolute; z-index: 1; inset: 0; border-radius: inherit; content: ""; }
+.title a:focus-visible { outline: none; }
+.card:has(.title a:focus-visible) { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); }
+.meta > * { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.meta svg { flex: none; width: 15px; height: 15px; color: var(--instance-light); }
+.text { grid-area: text; margin: 0; padding: var(--atlas-space-2) var(--atlas-space-4) 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.5; }
+.card > :is(.head, .text):last-child { padding-bottom: var(--atlas-space-4); }
+.corner { position: absolute; z-index: 2; inset: var(--atlas-space-2) var(--atlas-space-2) auto auto; }
+
+/* Links and controls of the card stay above the heading's cover link. */
+.card :is(.meta, .more) :is(a, button, summary) { position: relative; z-index: 2; }
+
+.card[data-layout="row"] { grid-template: "art head" auto "art text" auto "art more" 1fr / minmax(0, 38%) minmax(0, 1fr); }
+.card[data-layout="row"] .art { min-height: 200px; aspect-ratio: auto; }
+
+/* A framed picture: its painted frame reaches past a quiet panel that holds the text. */
+.card[data-framed] { overflow: visible; border: 0; border-radius: 0; background: none; isolation: isolate; }
+.card[data-framed]::before { position: absolute; z-index: -1; inset: 25% 3% 0; border: 1px solid color-mix(in srgb, var(--instance-light) 22%, transparent); border-radius: var(--atlas-radius-card); background: color-mix(in srgb, var(--instance-accent, var(--atlas-accent)) 9%, var(--atlas-surface)); content: ""; transition: border-color var(--atlas-duration-fast) var(--atlas-ease); }
+.framed { grid-area: art; align-self: start; aspect-ratio: 3 / 2; }
+.card[data-framed]:not([data-layout="row"]) :is(.head, .text, .more) { margin-inline: 3%; }
+.card[data-framed]:not([data-layout="row"]) .head { padding-top: var(--atlas-space-1); }
+.card[data-framed][data-layout="row"] { grid-template-columns: minmax(0, min(50%, 340px)) minmax(0, 1fr); padding-block: var(--atlas-space-2); }
+.card[data-framed][data-layout="row"]::before { inset: 0 0 0 4%; }
+/* Inside the frame's opening, clear of its painted corner. */
+.card[data-framed] .corner { inset: 26px 22px auto auto; }
+.card[data-framed][data-layout="row"] .framed { align-self: start; }
+
+@media (hover: hover) and (pointer: fine) {
+  .card[data-framed]:hover::before { border-color: color-mix(in srgb, var(--instance-light) 55%, transparent); }
+  .card:hover { border-color: var(--atlas-line-strong); }
+}
+
+.links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
+.links[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.links li { min-width: 0; }
+.links a { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 36px; margin-inline: calc(-1 * var(--atlas-space-2)); padding: var(--atlas-space-1) var(--atlas-space-2); color: var(--atlas-text); border-radius: var(--atlas-radius-control); font-size: var(--atlas-text-body); line-height: 1.2; text-decoration: none; }
+.links a:hover { color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
+.links a:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+.links img { flex: none; border-radius: 6px; object-fit: cover; }
+.order { flex: none; min-width: 1.2em; color: var(--instance-light); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: end; }
+.label { min-width: 0; overflow-wrap: anywhere; }
+.aside { margin-inline-start: auto; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* A phone: a dense row, the picture is a thumbnail beside the name. */
+@media (max-width: 640px) {
+  .stack { grid-auto-rows: auto; }
+  .card, .card[data-layout="row"] { grid-template: "art head" auto "text text" auto "more more" auto / 112px minmax(0, 1fr); }
+  .art, .card[data-layout="row"] .art { min-height: 88px; aspect-ratio: auto; }
+  .head, .card > .head:last-child { align-content: center; padding: var(--atlas-space-2) var(--atlas-space-3); }
+  .text { padding: var(--atlas-space-3) var(--atlas-space-3) 0; }
+  /* On the thumbnail, clear of the name. */
+  .corner { inset: var(--atlas-space-1) auto auto var(--atlas-space-1); }
+  .more { padding: var(--atlas-space-2) var(--atlas-space-3) var(--atlas-space-3); }
+  .links a { min-height: 44px; }
+  .card[data-framed], .card[data-framed][data-layout="row"] { grid-template-columns: 136px minmax(0, 1fr); padding-block: var(--atlas-space-2) 0; }
+  .card[data-framed]::before, .card[data-framed][data-layout="row"]::before { inset: 0 0 0 20px; }
+  .card[data-framed]:not([data-layout="row"]) :is(.head, .text, .more) { margin-inline: 0; }
+  .card[data-framed] .framed { align-self: center; }
+  /* The picture is small here: the control stands beside the name. */
+  .card[data-framed] .corner { inset: var(--atlas-space-1) var(--atlas-space-1) auto auto; }
+  .card[data-framed]:has(.corner) .title { padding-inline-end: 34px; }
+  .card[data-framed] :is(.text, .more) { padding-inline-start: calc(20px + var(--atlas-space-3)); }
+}
+@media (max-width: 400px) { .links[data-columns="2"] { gap: 0 var(--atlas-space-4); } }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+@media (forced-colors: active) { .card { border-color: CanvasText; background: Canvas; } }

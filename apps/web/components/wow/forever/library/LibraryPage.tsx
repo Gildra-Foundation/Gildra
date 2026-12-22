@@ -1,18 +1,15 @@
-import { ArrowRight } from 'lucide-react';
-import { CatalogEmblem } from '../shared/CatalogEmblem';
-import plate from '../shared/catalogPlate.module.css';
-import hall from "../shared/forever.module.css";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
+import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { AtlasSection } from "@/components/atlas";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import detail from "@/components/database/entityDetail.module.css";
-import { LibraryRecordCard } from "@/components/library/LibraryRecordCard";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { ResilientImage } from "@/components/media/ResilientImage";
-import { ClassLinkButton } from "@/components/wow/shared/ClassLinkButton";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { FOREVER_TYPES, foreverIconUrl, foreverRecordPath, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverRelation, type ForeverSummary, type ForeverType } from "@/lib/forever/database/contract";
 import { foreverRecord, foreverSearch, foreverTotals, type ForeverQuery } from "@/lib/forever/database/server";
@@ -20,7 +17,7 @@ import { professionBySlug } from "@/lib/forever/guides/professions";
 import { FOREVER_UI_TEXTURES } from "@/lib/games/wow/assets";
 import { p } from "@/lib/i18n-paths";
 import { ForeverFrame } from "../ForeverFrame";
-import { ForeverEmpty, ForeverFilters, ForeverHero, ForeverIcon, ForeverLevel, ForeverList, ForeverListRow, ForeverPager, ForeverPanel, ForeverRow, ForeverRows, ForeverSearch, ForeverSelect, ForeverStack, ForeverTabs, foreverIconFrame, foreverPanelStyles, sharedCopy } from "../shared";
+import { ForeverEmpty, ForeverFilters, ForeverHero, ForeverIcon, ForeverLevel, ForeverList, ForeverListRow, ForeverPager, ForeverPanel, ForeverSearch, ForeverSelect, ForeverStack, ForeverTabs, foreverIconFrame, foreverPanelStyles, sharedCopy } from "../shared";
 import { libraryCopy } from "./libraryCopy";
 import { RecordTooltip, hasTooltip, typeSymbol } from "./RecordTooltip";
 import { slotNames } from "./slotNames";
@@ -44,36 +41,37 @@ function recordLine(record: ForeverSummary, lang: ForeverLocale) {
   return [record.level ? whole(t.level(record.level)) : null, required];
 }
 
+/** The lists players open most, as filters of the library: qualities, level ranges, professions. */
+function shortcuts(type: ForeverType, lang: ForeverLocale) {
+  const t = libraryCopy[lang];
+  const link = (label: string, filter: Record<string, string>) => ({ label, href: `${base(lang)}?${new URLSearchParams({ type, ...filter })}` });
+  if (type === "item") return [2, 3, 4, 5].map(quality => link(t.qualities[quality], { quality: String(quality) }));
+  if (type === "recipe") return Object.entries(t.professions).map(([category, label]) => link(label, { category }));
+  return ["1–10", "11–20", "21–30", "31–40", "41–50", "51–60"].map(range => {
+    const [minLevel, maxLevel] = range.split("–");
+    return link(range, { minLevel, maxLevel });
+  });
+}
+
 /** /wow/forever/library without a query: the search of the whole library and the way into its five record types. */
-const scenes: Record<ForeverType, string> = {
-  item: 'blackrock-depths', spell: 'city-of-dalaran', npc: 'shadowfang-keep', quest: 'dire-maul', recipe: 'gnomeregan',
-};
-
-const libraryScene = (type: ForeverType) => `/assets/wow/ui/forever/instances/${scenes[type]}.webp`;
-
 async function LibraryLanding({ lang }: { lang: ForeverLocale }) {
   const t = libraryCopy[lang];
   const count = new Intl.NumberFormat(libraryCardCopy[lang].numberLocale);
   const totals = await foreverTotals();
-  return <ForeverFrame lang={lang} className={hall.catalog} page="library">
-    <ForeverHero lang={lang} trail={[{ label: t.crumb }]} title={t.title} actions={
-      <section className={`${plate.plate} ${styles.searchPanel}`} aria-label={t.title}>
-        <ForeverFilters compactSubmit lang={lang} action={base(lang)} search={<ForeverSearch name="q" label={t.search} placeholder={t.hints.all} />} />
-      </section>} />
-    <nav aria-label={t.type}>
-      <ul className={styles.types} data-forever-cascade="">
-        {FOREVER_TYPES.map(type => <li key={type}>
-          <article className={`${plate.plate} ${styles.type}`}>
-            <div className={styles.sign}>
-              <CatalogEmblem icon={FOREVER_UI_TEXTURES.types[type]} art={libraryScene(type)} size={54} />
-            </div>
-            <h2 className={plate.title}><Link href={typeUrl(lang, type)} prefetch={false}>{t.types[type]}</Link></h2>
-            <p className={styles.typeNote}>{t.typeNotes[type]}</p>
-            <p className={styles.typeCount}>{count.format(totals[type])}<ArrowRight className={plate.arrow} size={16} aria-hidden /></p>
-          </article>
-        </li>)}
-      </ul>
-    </nav>
+  return <ForeverFrame lang={lang} page="library">
+    <ForeverHero lang={lang} trail={[{ label: t.crumb }]} title={t.title} />
+    <ForeverFilters lang={lang} action={base(lang)} search={<ForeverSearch name="q" label={t.search} placeholder={t.hints.all} />} />
+    <AtlasFillGrid as="ul" min={340} max={3} label={t.type} className={styles.types}>
+      {FOREVER_TYPES.map(type => <div key={type} className={styles.type}>
+        <Image src={FOREVER_UI_TEXTURES.types[type]} alt="" width={40} height={40} unoptimized />
+        <h2><Link href={typeUrl(lang, type)} prefetch={false}>{t.types[type]}</Link></h2>
+        <span>{count.format(totals[type])}</span>
+        <p>{t.typeNotes[type]}</p>
+        <ul aria-label={type === "item" ? t.quality : type === "recipe" ? t.profession : t.levels}>
+          {shortcuts(type, lang).map(entry => <li key={entry.href}><Link href={entry.href} prefetch={false}>{entry.label}</Link></li>)}
+        </ul>
+      </div>)}
+    </AtlasFillGrid>
   </ForeverFrame>;
 }
 
@@ -102,34 +100,32 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
     <ForeverLevel key="min" name="minLevel" label={t.min} max={LEVEL_CAP[type]} defaultValue={query.minLevel} />,
     <ForeverLevel key="max" name="maxLevel" label={t.max} max={LEVEL_CAP[type]} defaultValue={query.maxLevel} />,
   ];
-  return <ForeverFrame lang={lang} className={hall.guide} page="library">
-    <ForeverHero lang={lang} banner={libraryScene(type)} trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type] }]}
-      crest={<Image src={FOREVER_UI_TEXTURES.types[type]} alt="" width={64} height={64} unoptimized />}
+  return <ForeverFrame lang={lang} page="library">
+    <ForeverHero lang={lang} trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type] }]}
       title={t.types[type]} lede={source ? [shownName(source, lang), edge].filter(Boolean).join(" · ") : t.typeNotes[type]} />
-    <ForeverTabs className={styles.categories} label={t.type} tabs={FOREVER_TYPES.map(entry => ({ href: tabUrl(entry), label: t.types[entry], current: entry === type, count: found?.[entry] }))} />
+    <ForeverTabs label={t.type} tabs={FOREVER_TYPES.map(entry => ({ href: tabUrl(entry), label: t.types[entry], current: entry === type, count: found?.[entry] }))} />
     <ForeverStack>
-      <ForeverPanel>
-        <ForeverFilters compactSubmit lang={lang} inline action={base(lang)} hidden={{ type, related: query.related, edge: query.edge }} reset={filtered ? typeUrl(lang, type) : undefined}
-          search={<ForeverSearch name="q" label={t.search} placeholder={t.hints[type]} defaultValue={query.q} />}>
-          {type === "item" ? <ForeverSelect name="quality" label={t.quality} defaultValue={query.quality ?? ""} options={[{ value: "", label: t.all }, ...t.qualities.map((label, value) => ({ value, label }))]} /> : null}
-          {type === "recipe" ? <ForeverSelect name="category" label={t.profession} defaultValue={query.category ?? ""}
-            options={[{ value: "", label: t.all }, ...result.categories.map(category => ({ value: category, label: t.professions[category as keyof typeof t.professions] || category }))]} /> : null}
-          {levels}
-        </ForeverFilters>
-        {/* The filter bar above already offers «Reset». */}
-        {result.records.length ? null : <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty>}
-      </ForeverPanel>
-      {result.records.length === 0 ? null : type === "npc" || type === "quest"
-        // Creatures and quests have no icon of their own: glass rows under the sign of their type.
-        ? <ForeverRows label={t.types[type]}>
-          {result.records.map(record => <ForeverRow key={record.id} href={foreverRecordPath(record.type, record.id, lang)} sign={<CatalogGlyph symbol={typeSymbol(record.type)} />}
-            title={shownName(record, lang)} note={recordLine(record, lang).filter(Boolean).join(" · ") || undefined} />)}
-        </ForeverRows>
-        : <ul className={styles.cards} aria-label={t.types[type]} data-forever-cascade="">
-          {result.records.map(record => <LibraryRecordCard key={record.id} id={`forever:${record.type}:${record.id}`} href={foreverRecordPath(record.type, record.id, lang)}
-            name={shownName(record, lang)} lang={lang} layout="cards" iconUrl={foreverIconUrl(record.icon)} iconSymbol={typeSymbol(record.type)} quality={record.quality}
-            itemLevel={record.type === "item" ? record.level : undefined} slot={recordLine(record, lang).filter(Boolean).join(" · ") || undefined} facts={[]} iconFrameStyle={foreverIconFrame(54)} />)}
-        </ul>}
+      <ForeverFilters lang={lang} inline action={base(lang)} hidden={{ type, related: query.related, edge: query.edge }} reset={filtered ? typeUrl(lang, type) : undefined}
+        search={<ForeverSearch name="q" label={t.search} placeholder={t.hints[type]} defaultValue={query.q} />}>
+        {type === "item" ? <ForeverSelect name="quality" label={t.quality} defaultValue={query.quality ?? ""} options={[{ value: "", label: t.all }, ...t.qualities.map((label, value) => ({ value, label }))]} /> : null}
+        {type === "recipe" ? <ForeverSelect name="category" label={t.profession} defaultValue={query.category ?? ""}
+          options={[{ value: "", label: t.all }, ...result.categories.map(category => ({ value: category, label: t.professions[category as keyof typeof t.professions] || category }))]} /> : null}
+        {levels}
+      </ForeverFilters>
+      {/* The filter bar above already offers «Reset». */}
+      {result.records.length === 0 ? <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty> : type === "item"
+        ? <AtlasTable layout="rows" label={t.types.item} rows={result.records} rowKey={record => String(record.id)} className={styles.items} columns={[
+          { key: "name", header: t.search, rowHeader: true, cell: record => <Link href={foreverRecordPath(record.type, record.id, lang)} prefetch={false} style={{ color: qualityColour(record.quality)?.text }}>
+            {record.icon ? <Image src={foreverIconUrl(record.icon)!} alt="" width={36} height={36} unoptimized loading="lazy" /> : null}{shownName(record, lang)}</Link> },
+          { key: "slot", header: t.slot, cell: record => record.slotId ? slotNames[lang][record.slotId] ?? "—" : "—" },
+          { key: "quality", header: t.quality, className: styles.wide, cell: record => record.quality === undefined ? "—" : t.qualities[record.quality] },
+          { key: "level", header: t.itemLevel, numeric: true, className: styles.wide, cell: record => record.level ?? "—" },
+          { key: "required", header: t.required, numeric: true, cell: record => record.requiredLevel && record.requiredLevel > 1 ? record.requiredLevel : "—" },
+        ]} />
+        : <ForeverList label={t.types[type]} className={styles.records}>
+          {result.records.map(record => <ForeverListRow key={record.id} href={foreverRecordPath(record.type, record.id, lang)} title={shownName(record, lang)}
+            icon={record.icon ? <ForeverIcon src={foreverIconUrl(record.icon)!} size={36} /> : undefined} values={recordLine(record, lang).filter(Boolean).join(" · ") || undefined} />)}
+        </ForeverList>}
       <ForeverPager lang={lang} label={t.types[type]} page={result.page} pages={result.pages}
         prev={result.page > 1 ? pageUrl(result.page - 1) : undefined} next={result.page < result.pages ? pageUrl(result.page + 1) : undefined} />
     </ForeverStack>
@@ -163,8 +159,8 @@ function RelatedRow({ target, edge, lang }: { target: ForeverRecord; edge: Forev
   const line = note.filter(Boolean).join(" · ");
   const amount = edge.quantityRange ? edge.quantityRange.join("–") : edge.quantity;
   return <ForeverListRow href={foreverRecordPath(target.type, target.id, lang)}
-    icon={target.icon ? <span className={styles.rowIcon} style={colour ? { "--material-icon-edge": colour.frame } as CSSProperties : undefined}><ForeverIcon src={foreverIconUrl(target.icon)!} size={44} /></span> : undefined}
-    title={<b className={styles.rowName} style={colour ? { color: colour.text } : undefined}>{shownName(target, lang)}</b>}
+    icon={target.icon ? <ForeverIcon src={foreverIconUrl(target.icon)!} size={36} /> : undefined}
+    title={colour ? <span style={{ color: colour.text }}>{shownName(target, lang)}</span> : shownName(target, lang)}
     note={line || undefined} values={amount ? <span>× {amount}</span> : undefined} />;
 }
 
@@ -195,30 +191,31 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
   const craft = record.type === "recipe" && record.category && professionBySlug(record.category)?.recipes.some(recipe => recipe.id === record.id)
     ? p(lang, `/wow/forever/professions/${record.category}/${record.id}`) : undefined;
   const quality = colour ? { "--record-quality": colour.frame, "--record-quality-text": colour.text } as CSSProperties : undefined;
-  return <ForeverFrame lang={lang} className={hall.guide} page="library">
-    <ForeverHero lang={lang} banner={libraryScene(type)}
+  return <ForeverFrame lang={lang} page="library">
+    <ForeverHero lang={lang}
       trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type], href: typeUrl(lang, type) }, { label: name }]}
       eyebrow={label.length ? <span className={detail.label}>{label.map((part, index) => <span key={index}>{part}</span>)}</span> : undefined}
-      title={<span className={`${detail.heroTitle} ${styles.record}`} style={quality}>
-        {/* The record's own icon in the section's frame, the quality on its inner edge: identity, so it stays on phones too. */}
-        <span className={`${foreverPanelStyles.iconFrame} ${detail.heroIcon}`} style={foreverIconFrame(112)} aria-hidden="true">
-          <ResilientImage src={foreverIconUrl(record.icon)} alt="" width={96} height={96} fallback={<CatalogGlyph symbol={typeSymbol(type)} className={detail.glyph} />} />
+      title={<span className={detail.heroTitle} style={quality}>
+        {/* The record's own icon is its identity, so it stays on phones too. */}
+        <span className={`${foreverPanelStyles.iconFrame} ${detail.heroIcon}`} style={foreverIconFrame(56)} aria-hidden="true">
+          <ResilientImage src={foreverIconUrl(record.icon)} alt="" width={56} height={56} fallback={<CatalogGlyph symbol={typeSymbol(type)} className={detail.glyph} />} />
         </span>
         <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
       </span>}
-      actions={craft ? <ClassLinkButton className={plate.action} prefetch={false} href={craft}>{t.openRecipe}</ClassLinkButton> : undefined}
+      actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined}
       aside={hasTooltip(record, lang) ? <div className={detail.heroSide} data-side="tooltip">
         <ForeverPanel className={detail.tooltipPlaque} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel>
       </div> : undefined} />
     {shown.length > 0 && <AtlasSection id="related" title={t.related}>
-      <div className={styles.related} data-count={Math.min(shown.length, 2)} data-forever-cascade="">
+      <div className={styles.related} data-single={shown.length === 1 ? "" : undefined}>
         {shown.map(group => {
           const all = group.kinds.size === 1 && group.edges.length > RELATED_SHOWN
             ? `${base(lang)}?${new URLSearchParams({ type: group.type, related: `${type}:${id}`, edge: [...group.kinds][0] })}` : undefined;
-          return <ForeverPanel key={`${group.label}|${group.type}`} as="section" title={group.label}>
+          return <section key={`${group.label}|${group.type}`}>
+            <h3>{group.label}</h3>
             <ForeverList label={group.label}>{group.records.map(({ edge, target }) => <RelatedRow key={`${edge.kind}:${target.id}`} target={target} edge={edge} lang={lang} />)}</ForeverList>
             {all ? <a className={foreverPanelStyles.link} href={all}>{t.showAll} {group.edges.length}</a> : null}
-          </ForeverPanel>;
+          </section>;
         })}
       </div>
     </AtlasSection>}

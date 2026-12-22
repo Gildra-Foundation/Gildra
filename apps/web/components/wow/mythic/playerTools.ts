@@ -15,7 +15,7 @@ export const playerCatalogue = data as PlayerCatalogue;
 export const playerSpecs = playerCatalogue.specs;
 export const playerClasses = [...new Map(playerSpecs.map(spec => [spec.classId, { id: spec.classId, name: spec.className }])).values()];
 export type PlayerProfile = { classId: number | null; specId: number | null; talentString?: string };
-export const playerProfileKey = "gildra:mythic:player-profile";
+export { playerProfileKey } from "./playerProfileKey";
 
 export function parsePlayerProfile(raw: unknown): PlayerProfile {
   try {

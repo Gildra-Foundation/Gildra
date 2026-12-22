@@ -3,21 +3,15 @@ import {guideSlot} from "@/lib/wow/guideSlot";
 
 import { type CSSProperties, type ReactNode, Suspense, createElement, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AlertTriangle, ChartNoAxesCombined, Check, History, Network, Swords, RefreshCw, Search } from "lucide-react";
-import { materialButtonStyle } from "@/components/wow/shared/material/materialKit";
-import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
+import { AlertTriangle, ArrowLeft, ChartNoAxesCombined, Check, History, Network, Swords, RefreshCw, Search } from "lucide-react";
+import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { CalibrationPicker, useCharacterCalibration } from "@/lib/wow/gear/useAuctionCalibration";
 import { retailCalibration, retailEndpoint } from "@/lib/wow/gear/characterCalibration";
 import { currentOwner, useArcana, updateAccount } from "@/lib/arcana/store";
 import { useJournal, useWeekClock } from "@/lib/arcana/useJournal";
 import { weekOf } from "@/lib/arcana/progress";
 import { useHistory } from "@/components/arcana/History";
-import arc from "@/components/arcana/dashboard.module.css";
-import { AtlasStats } from "@gildra/atlas-ui/AtlasStats";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
-import { MaterialButton, MaterialLinkButton } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import type { CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
 import { defaultTalentSpecTheme, getTalentSpecTheme } from "@/lib/talentSpecThemes";
 import type { TalentScenarioId } from "@/lib/wow/testCharacterTalentAudit";
@@ -96,6 +90,15 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
   const main=hero.id===account.retail?.id;
   const ru=lang==="ru";
 
+  const facts: [string, string][] = [
+    [copy.itemLevel, character.itemLevel.toLocaleString(locale)],
+    ...character.mythicRating > 0 ? [[copy.mythicRating, character.mythicRating.toLocaleString(locale, { maximumFractionDigits: 0 })] as [string, string]] : [],
+    ...ready && (journal.status==="ready"||journal.status==="saving") ? [
+      [ru?"Походы за неделю":"Weekly runs", week.runs+" / "+(book.target??8)],
+      [ru?"Боссы за неделю":"Weekly bosses", String(week.kills.length)],
+    ] as [string, string][] : [],
+  ];
+
   const [request, setRequest] = useState<(GearSourceRequest & { profile: string }) | null>(null);
   useEffect(() => {
     const slot = guideSlot(window.location.search);
@@ -166,36 +169,21 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
       style={{
         "--spec-accent": theme.accent,
         "--spec-hot": theme.hot,
-        "--spec-deep": theme.deep,
         "--spec-rgb": theme.accentRgb,
-        "--spec-hot-rgb": theme.hotRgb,
-        "--spec-ambient-rgb": theme.ambientRgb,
-        "--tc-accent": theme.accent,
-        "--tc-hot": theme.hot,
-        "--tc-deep": theme.deep,
-        "--tc-accent-rgb": theme.accentRgb,
-        "--tc-hot-rgb": theme.hotRgb,
-        "--tc-ambient-rgb": theme.ambientRgb,
       } as CSSProperties}
     >
-      <div className={arc.wrap+" "+styles.heroBlock} style={materialButtonStyle("characters")} data-character-identity>
-        <header className={arc.hero}>
-          <div className={arc.top}>
-            <strong>My Arcana</strong>
-            <a href={localePrefix+"/account/retail#characters"}>← {copy.characters}</a>
+      <header className={styles.head} data-character-identity>
+        <a className={styles.back} href={localePrefix+"/account/retail#characters"}><ArrowLeft size={15} aria-hidden="true" />{copy.characters}</a>
+        <div className={styles.who}>
+          <img className={styles.avatar} src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt="" width={56} height={56} decoding="async" />
+          <div>
+            <h1>{character.name}</h1>
+            <p>{[snapshot.specialization.className,character.level,snapshot.specialization.specName,character.race,character.faction,hero.realm].filter(Boolean).join(" · ")}</p>
           </div>
-          <div className={arc.identity}>
-            <AtlasTooltip focusable content={[character.race,character.faction,hero.realm].filter(Boolean).join(" · ")}>
-              <span className={arc.portrait} style={{width:96,height:96,color:theme.accent}}>
-                <img src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt={character.name} width={96} height={96} decoding="async" />
-              </span>
-            </AtlasTooltip>
-            <div>
-              <h1>{character.name}</h1>
-              <div className={arc.row}>{[snapshot.specialization.className,character.level,snapshot.specialization.specName,character.race,character.faction,hero.realm].filter(Boolean).join(" · ")}</div>
-            </div>
-          </div>
-          <div className={arc.row}>
+        </div>
+        <div className={styles.side}>
+          <dl className={styles.facts} aria-label={copy.summary}>{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          <div className={styles.actions}>
             {upgradesEnabled && <AtlasButton variant="primary" aria-controls="character-tools" icon={<Search size={16}/>} onClick={showGearFinder}>{copy.findGear}</AtlasButton>}
             <AtlasButton onClick={()=>void refreshCharacter()} disabled={running} aria-busy={running} icon={<RefreshCw size={16} className={running?styles.spin:undefined}/>}>{running?copy.refreshing:copy.refresh}</AtlasButton>
             {ready && <AtlasButton disabled={main || status!=="ready"} onClick={()=>void updateAccount(a=>({...a,retail:hero}))}>
@@ -203,27 +191,19 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
             </AtlasButton>}
             {error && <span role="alert">{ru?"Не удалось сохранить выбор":"Could not save your selection"}</span>}
           </div>
-        </header>
-        <AtlasStats className={styles.facts} label={copy.summary} items={[
-          { value: character.itemLevel.toLocaleString(locale), label: copy.itemLevel },
-          ...ready && (journal.status==="ready"||journal.status==="saving") ? [
-            {value:week.runs+" / "+(book.target??8),label:ru?"Походы за неделю":"Weekly runs"},
-            {value:String(week.kills.length),label:ru?"Боссы за неделю":"Weekly bosses"}
-          ] : [],
-          ...character.mythicRating > 0 ? [{ value: character.mythicRating.toLocaleString(locale, { maximumFractionDigits: 0 }), label: copy.mythicRating }] : [],
-        ]} />
+        </div>
         {refresh.status !== "idle" ? <div className={styles.notice} data-status={refresh.status} role={refresh.status === "error" ? "alert" : "status"}>
           {refresh.status === "success" ? <Check aria-hidden="true" /> : <AlertTriangle aria-hidden="true" />}
           <p>{refresh.message}</p>
           {refresh.status === "error"
             ? reconnect || refresh.code === "character_not_found"
-              ? <MaterialLinkButton kit={CHARACTERS_KIT} href={`${localePrefix}/account/retail#characters`}>{reconnect ? copy.reconnect : copy.backToRoster}</MaterialLinkButton>
-              : <MaterialButton kit={CHARACTERS_KIT} onClick={() => void refreshCharacter()} disabled={running}>{copy.retry}</MaterialButton>
+              ? <AtlasLinkButton href={`${localePrefix}/account/retail#characters`}>{reconnect ? copy.reconnect : copy.backToRoster}</AtlasLinkButton>
+              : <AtlasButton onClick={() => void refreshCharacter()} disabled={running}>{copy.retry}</AtlasButton>
             : null}
         </div> : null}
-      </div>
+      </header>
 
-      <CharacterEquipment arcana key={snapshotKey} snapshot={snapshot} lang={lang} onPick={upgradesEnabled ? choice => {
+      <CharacterEquipment key={snapshotKey} snapshot={snapshot} lang={lang} onPick={upgradesEnabled ? choice => {
         setRequest({ ...choice, profile: snapshotKey });
         showGearFinder();
       } : undefined} />

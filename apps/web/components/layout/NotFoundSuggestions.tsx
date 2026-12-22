@@ -3,15 +3,16 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
-import { MaterialButton } from "@/components/wow/shared/material/MaterialButton";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
+import { popularTools } from "@/components/platform/search/popularTools";
 import { loadIndex, openSiteSearch } from "@/components/platform/search/siteSearchIndex";
 import { searchIndex, type SiteSearchHit } from "@/components/platform/search/siteSearchMatch";
 import styles from "./notFoundSuggestions.module.css";
 
 const copy = {
-  en: { title: "Maybe you were looking for", search: "Search the site" },
-  ru: { title: "Возможно, вы искали", search: "Искать на сайте" },
+  en: { title: "Maybe you were looking for", popular: "Popular pages", search: "Search the site" },
+  ru: { title: "Возможно, вы искали", popular: "Популярные страницы", search: "Искать на сайте" },
 };
 
 // Service addresses (dev galleries, API, bots probing for CMSs) get no guesses: "/dev" is not "Devastation".
@@ -29,7 +30,7 @@ function wordsOf(path: string) {
   return { last: last.replace(/[-_]+/g, " "), all: segments.join(" ").replace(/[-_]+/g, " ") };
 }
 
-/** 404 helper: pages of the site whose names match the lost address, and the quick search with it. */
+/** 404 helper: pages whose names match the lost address (or the main tools), and the quick search with it. */
 export function NotFoundSuggestions() {
   const path = useSyncExternalStore(subscribe, pathOf, () => "");
   const ru = /^\/ru(?:\/|$)/.test(path);
@@ -57,17 +58,19 @@ export function NotFoundSuggestions() {
 
   if (!path) return null;
   const prefix = ru ? "/ru" : "";
-  const search = <MaterialButton kit="den-of-nalorakk" fit="stack" icon={<Search aria-hidden="true" />} onClick={() => openSiteSearch(last)}>{text.search}</MaterialButton>;
-  // Without matches (or while the index loads) only the search action, never an empty heading.
-  if (!hits?.length) return <div className={styles.searchOnly}>{search}</div>;
+  // Without matches (or while the index loads): the site's main tools.
+  const links = hits?.length
+    ? hits.map((hit) => ({ href: hit.h, title: hit.t, kind: hit.s }))
+    : popularTools(ru ? "ru" : "en").filter((tool) => !heroPages.has(tool.href)).slice(0, 9).map((tool) => ({ href: tool.href, title: tool.label[ru ? "ru" : "en"], kind: "" }));
   return (
-    <AtlasSection title={text.title} aside={search}>
+    <AtlasSection title={hits?.length ? text.title : text.popular}
+      aside={<AtlasButton icon={<Search aria-hidden="true" />} onClick={() => openSiteSearch(last)}>{text.search}</AtlasButton>}>
       <ul className={styles.list}>
-        {hits.map((hit) => (
-          <li key={hit.h}>
-            <Link href={`${prefix}${hit.h}`} className={styles.link}>
-              <span className={styles.title}>{hit.t}</span>
-              <span className={styles.kind}>{hit.s}</span>
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={`${prefix}${link.href}`} className={styles.link}>
+              <span className={styles.title}>{link.title}</span>
+              {link.kind ? <span className={styles.kind}>{link.kind}</span> : null}
               <ArrowRight aria-hidden="true" className={styles.arrow} />
             </Link>
           </li>

@@ -1,75 +1,23 @@
-/* atlas:strict — Forever tier lists: tier rows as on the tier lists of the live game (the letter on the tier's colour,
-   the classes of the tier beside it), on the section's panel. Layout only; the tier colour (--tier-accent) and the class
-   colour (--class-color) are game data. */
-.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2) var(--atlas-space-4); }
-.marks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-4); }
-.context { margin: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-lead); line-height: var(--atlas-leading-body); text-wrap: pretty; }
-
-.board { display: grid; gap: var(--atlas-space-3); }
-.tierRow { display: grid; grid-template-columns: 132px minmax(0, 1fr); min-height: 104px; border: 1px solid color-mix(in srgb, var(--tier-accent, var(--atlas-line)) 34%, var(--atlas-line-soft)); border-radius: var(--atlas-radius); background: linear-gradient(90deg, color-mix(in srgb, var(--tier-accent, var(--atlas-accent)) 13%, transparent), color-mix(in srgb, var(--atlas-bg) 42%, transparent) 46%); }
-.tierBadge { display: grid; align-content: center; justify-items: center; gap: var(--atlas-space-1); margin: 0; padding: var(--atlas-space-3) var(--atlas-space-2); border-radius: calc(var(--atlas-radius) - 1px) 0 0 calc(var(--atlas-radius) - 1px); background: linear-gradient(160deg, color-mix(in srgb, var(--tier-accent, var(--atlas-accent)) 86%, var(--atlas-text-strong)), var(--tier-accent, var(--atlas-accent)) 70%); box-shadow: inset -1px 0 0 color-mix(in srgb, var(--atlas-bg) 40%, transparent), inset 0 1px 0 color-mix(in srgb, var(--atlas-text-strong) 30%, transparent); color: var(--atlas-bg); text-align: center; }
-.tierLetter { font-family: var(--atlas-font-display); font-size: var(--atlas-text-h2); font-weight: 700; line-height: 1; font-variant-numeric: lining-nums; }
-.tierLabel { font-family: var(--atlas-font-ui); font-size: var(--atlas-text-meta); font-weight: 700; line-height: var(--atlas-leading-snug); text-wrap: balance; }
-.entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); align-content: center; gap: var(--atlas-space-2); margin: 0; padding: var(--atlas-space-3); list-style: none; }
-.ranking { padding: clamp(8px, 1.5vw, 22px); }
-.entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-3); padding: var(--atlas-space-3); text-shadow: 0 1px 3px var(--atlas-bg); }
-.entry .talents { min-height: 42px; text-shadow: none; }
-.entryText { display: grid; gap: 2px; min-width: 0; }
-.entry h4 { margin: 0; font-family: var(--atlas-font-display); font-size: var(--atlas-text-title); font-weight: var(--atlas-weight-display); line-height: var(--atlas-leading-snug); overflow-wrap: anywhere; hyphens: manual; }
-.entry h4 a { color: color-mix(in srgb, var(--class-color) 62%, var(--atlas-text-strong)); text-decoration: none; }
-/* The class name is the link of the whole line; the talents link stays above it. */
-.entry h4 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.entry p { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); text-wrap: pretty; }
-.entry .talents { position: relative; z-index: 1; border-color: color-mix(in srgb, var(--class-color) 38%, var(--atlas-line)); }
-.entries { container-type: inline-size; }
-@container (max-width: 349px) {
-  .entry { grid-template-columns: auto minmax(0, 1fr); }
-  .talents { grid-column: 1 / -1; }
-}
-
-/* My tier list: one line and the painted button; the board takes their place. */
-.personal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-3) var(--atlas-space-5); }
-/* The board stands on the section's panel: its own surface is taken off (panels are never nested). */
-.myBoard.myBoard { border: 0; border-radius: 0; background: none; box-shadow: none; }
-.personal p { flex: 1 1 280px; margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-body); }
-
-@media (forced-colors: active) {
-  .tierRow, .entry { border-color: CanvasText; background: Canvas; }
-  .tierBadge { border-right: 1px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
-}
-
-
+/* atlas:strict — Forever tier lists: a row per tier, its letter on the tier's colour, the classes beside it with one reason each.
+   --tier-accent and --class-color are game data. */
+.context { max-width: 75ch; margin: 0 0 var(--atlas-space-4); font-size: var(--atlas-text-body); line-height: 1.5; }
+.board { display: grid; gap: 6px; padding: var(--atlas-space-4); }
+.tier { display: grid; grid-template-columns: 60px minmax(0, 1fr); overflow: clip; border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--tier-accent) 7%, var(--atlas-surface-sunken)); }
+.tier h3 { display: grid; place-items: center; margin: 0; background: var(--tier-accent, var(--atlas-accent)); }
+.tier b { color: var(--atlas-bg); font: 700 1.875rem / 1 var(--atlas-font-display); }
+/* The same three columns in every tier, so the crests stand one under another. */
+.tier ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 0 var(--atlas-space-5); margin: 0; padding: 0 var(--atlas-space-4); list-style: none; }
+.tier li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-3); padding-block: var(--atlas-space-3); }
+.tier img { border-radius: 8px; }
+.tier h4 { margin: 0; font: 600 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
+.tier h4 a { color: color-mix(in srgb, var(--class-color) 75%, var(--atlas-text-strong)); text-decoration: none; }
+.tier h4 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tier p { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-small); line-height: 1.45; }
+.personal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3) var(--atlas-space-5); }
+.personal p { margin: 0; font-size: var(--atlas-text-body); }
 @media (max-width: 700px) {
-  .tierRow { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  /* The letter and its meaning share one line above the classes of the tier. */
-  .tierBadge { display: flex; align-items: center; justify-content: flex-start; gap: var(--atlas-space-3); padding: var(--atlas-space-2) var(--atlas-space-3); border-radius: calc(var(--atlas-radius) - 1px) calc(var(--atlas-radius) - 1px) 0 0; text-align: start; }
-  .tierLetter { font-size: var(--atlas-text-h3); }
-  .tierLabel { font-size: var(--atlas-text-small); }
-  .entries { padding: var(--atlas-space-2); }
-  .entry { padding-inline-start: var(--atlas-space-2); }
-}
-.board .tierRow { border-radius: var(--atlas-radius-control); overflow: clip; }
-
-
-/* hall */
-.board .tierBadge {
-  background: linear-gradient(115deg, color-mix(in srgb, var(--tier-accent) 32%, var(--atlas-bg)), var(--atlas-bg));
-  color: var(--atlas-text-strong);
-}
-.board .tierLetter {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  color: var(--tier-accent);
-  border: 1px solid currentColor;
-  background: radial-gradient(circle, var(--atlas-bg) 55%, color-mix(in srgb, currentColor 32%, var(--atlas-bg)));
-  box-shadow: var(--hall-edge);
-}
-@media (max-width: 700px) {
-  .board .tierLetter { width: 36px; height: 36px; }
+  .board { padding: 14px; }
+  .tier { grid-template-columns: 34px minmax(0, 1fr); }
+  .tier b { font-size: 1.375rem; }
+  .tier ul { padding: 0 var(--atlas-space-3); }
 }

@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+// routes:mirror — app/ru twin is generated from this page (npm run routes:mirror).
 import { SporefallPage } from "@/components/wow/raid/SporefallPage";
-import { withPageOpenGraph } from "@/lib/seo/metadata";
+import { fixedPageMetadata } from "@/lib/seo/pages";
 
-const path = "/wow/raids/sporefall";
-export const metadata: Metadata = withPageOpenGraph("en", {
-  title: "Sporefall: Rotmire Raid Guide — WowArcana",
-  description: "A clear Normal and Heroic Rotmire guide: role positioning, minion priorities, interrupts and abilities for your class.",
-  alternates: { canonical: path, languages: { en: path, ru: `/ru${path}`, "x-default": path } },
-});
+export const metadata = fixedPageMetadata("en", "/wow/raids/sporefall");
+
 export default function Page() {
   return <SporefallPage locale="en" />;
 }

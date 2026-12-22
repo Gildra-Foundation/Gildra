@@ -1,18 +1,11 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import Link from "next/link";
+import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { ResilientImage } from "@/components/media/ResilientImage";
-import { CatalogGlyph } from "@/components/database/CatalogGlyph";
+import { CatalogRecordList, CatalogRecordRow } from "@/components/database/CatalogRecordRow";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
-import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import type { Lang } from "@/lib/i18n-paths";
-// The CSS modules directly, not CatalogRecordRow and the materialAtlas barrel: this list renders on the client.
-import materialStyles from "@/components/wow/shared/material/material.module.css";
-import rowStyles from "@/components/database/catalogRecordRow.module.css";
-import paint from "@/components/library/libraryMaterial.module.css";
 import { creatureNamesakes, searchListParams, type SearchListQuery, type SearchRow } from "./searchList";
 import styles from "./searchPage.module.css";
 
@@ -25,9 +18,6 @@ type Props = {
   query: SearchListQuery;
   /** Address of the next page for browsers without JavaScript. */
   nextHref?: string;
-  /** `materialIconFrameStyle(libraryKit, 56)` and the kit's button style (computed on the server). */
-  rowFrame: CSSProperties;
-  buttonStyle: CSSProperties;
 };
 
 type Stored = { first: string; extra: SearchRow[]; next?: string; y?: number };
@@ -53,13 +43,13 @@ function writeStored(key: string, value: Stored) {
 }
 
 /**
- * The records a search found, as the rows of the shared record list (the markup
- * and classes of CatalogRecordRow). "Show more" appends the next page in place,
+ * The records a search found, grouped by type (the type of the best match first)
+ * in the shared record rows. "Show more" appends the next page in place,
  * like the library lists: no record twice, the loaded rows and the scroll
  * position kept for the tab session, so coming back from a record lands on the
  * same row.
  */
-export function SearchResultsList({ lang, rows: initialRows, next: initialNext, query, nextHref, rowFrame, buttonStyle }: Props) {
+export function SearchResultsList({ lang, rows: initialRows, next: initialNext, query, nextHref }: Props) {
   const copy = libraryCardCopy[lang];
   const [rows, setRows] = useState(initialRows);
   const namesakes = creatureNamesakes(rows);
@@ -131,36 +121,25 @@ export function SearchResultsList({ lang, rows: initialRows, next: initialNext, 
 
   return (
     <div className={styles.found} onClickCapture={onClickCapture}>
-      <ul className={styles.resultList}>
-        {rows.map((row) => {
-          const colour = row.quality !== undefined ? itemQualityColors[row.quality as keyof typeof itemQualityColors] : undefined;
-          return (
-            <li key={row.id} className={rowStyles.row} data-quality={colour ? row.quality : undefined}
-              style={colour ? { "--record-quality": colour.frame, "--record-quality-text": colour.text } as CSSProperties : undefined}>
-              <span className={`${materialStyles.iconFrame} ${rowStyles.icon}`} style={rowFrame} aria-hidden="true">
-                <ResilientImage src={row.iconUrl} alt="" width={48} height={48} loading="lazy" fallback={<CatalogGlyph symbol={row.iconSymbol ?? "#ic-gem"} className={rowStyles.glyph} />} />
-              </span>
-              <div className={rowStyles.body}>
-                <p className={rowStyles.type}>{row.typeLabel}</p>
-                <h3 className={rowStyles.name}><Link href={row.href} prefetch={false} className={rowStyles.link}>{row.name}{row.creatureId && namesakes.has(row.name) ? ` · #${row.creatureId}` : ""}</Link></h3>
-                {row.description ? <p className={rowStyles.description}>{row.description}</p> : null}
-                {/* A no-break space keeps each "·" on the line of the fact before it, so a wrapped line never starts with a dot. */}
-                {row.meta.length ? <p className={rowStyles.meta}>{row.meta.map((fact, index) => <span key={index}>{index ? "\u00a0· " : null}{fact}</span>)}</p> : null}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {Array.from(Map.groupBy(rows, (row) => row.typeLabel)).map(([type, group]) => (
+        <section key={type} aria-label={type}>
+          <h2 className={styles.groupTitle}>{type} <small>{group.length}</small></h2>
+          <CatalogRecordList>
+            {group.map((row) => (
+              <CatalogRecordRow key={row.id} href={row.href} name={`${row.name}${row.creatureId && namesakes.has(row.name) ? ` · #${row.creatureId}` : ""}`}
+                iconUrl={row.iconUrl} iconSymbol={row.iconSymbol} quality={row.quality} meta={row.meta} description={row.description} />
+            ))}
+          </CatalogRecordList>
+        </section>
+      ))}
 
       {next ? (
         <div className={styles.more}>
           {state === "error" ? <p className={styles.moreError} role="alert">{copy.moreError}</p> : null}
-          <span className={paint.painted} style={buttonStyle}>
-            <AtlasButton variant="primary" onClick={() => void showMore()} aria-busy={state === "loading" || undefined} disabled={state === "loading"}
-              iconAfter={<ChevronDown aria-hidden="true" />}>
-              {state === "loading" ? copy.loadingMore : state === "error" ? copy.retry : copy.showMore}
-            </AtlasButton>
-          </span>
+          <AtlasButton variant="secondary" onClick={() => void showMore()} aria-busy={state === "loading" || undefined} disabled={state === "loading"}
+            iconAfter={<ChevronDown aria-hidden="true" />}>
+            {state === "loading" ? copy.loadingMore : state === "error" ? copy.retry : copy.showMore}
+          </AtlasButton>
           {nextHref ? <noscript><a className={styles.nextLink} href={nextHref}>{copy.showMore}</a></noscript> : null}
         </div>
       ) : null}

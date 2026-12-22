@@ -1,0 +1,15 @@
+.timeline { display: grid; margin: 0; padding: 0; list-style: none; }
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--atlas-space-3) var(--atlas-space-5);
+  padding-block: var(--atlas-space-4);
+  border-top: 1px solid var(--atlas-line-soft);
+  scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-3));
+}
+.title { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
+.body { min-width: 0; }
+@media (min-width: 900px) {
+  .entry { grid-template-columns: 200px minmax(0, 1fr); }
+  .title { position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); align-self: start; }
+}

@@ -50,18 +50,8 @@
 @keyframes search-morph { from { clip-path: var(--morph-clip); translate: var(--morph-shift); opacity: .4; } }
 @keyframes search-reveal { from { opacity: 0; } }
 
-/* The page behind softens instead of going black; less transparency keeps a
-   plain, darker veil. (Pausing the page's own motion under it was tried: the
-   :has() on <html> restyled the whole document on every opening, 140 ms.) */
-:global(.ui-modal-layer.ui-dialog-layer):has(> .dialog.dialog) {
-  --ui-overlay: rgba(4, 7, 11, .62);
-  --ui-overlay-blur: blur(6px) saturate(.85);
-}
-@media (prefers-reduced-transparency: reduce) {
-  :global(.ui-modal-layer.ui-dialog-layer):has(> .dialog.dialog) { --ui-overlay: rgba(3, 4, 5, .84); --ui-overlay-blur: none; }
-}
-:global([data-transparency="reduced"]) :global(.ui-modal-layer.ui-dialog-layer):has(> .dialog.dialog),
-:global(.ui-modal-layer.ui-dialog-layer[data-veil="plain"]):has(> .dialog.dialog) { --ui-overlay: rgba(3, 4, 5, .84); --ui-overlay-blur: none; }
+/* A plain veil: a blur behind the panel would be recomputed on every frame. */
+:global(.ui-modal-layer.ui-dialog-layer):has(> .dialog.dialog) { --ui-overlay: rgba(3, 4, 5, .8); --ui-overlay-blur: none; }
 
 .head {
   display: flex;
@@ -243,7 +233,7 @@
   .head { padding: max(var(--atlas-space-3), env(safe-area-inset-top)) var(--atlas-space-3) var(--atlas-space-3); }
   .head input { min-height: 48px; font-size: 16px; }
   .list { height: auto; }
-  .option { min-height: 56px; }
+  .option { min-height: 44px; }
   .closeKey { display: none; }
   .closeIcon { display: block; }
   .clear,

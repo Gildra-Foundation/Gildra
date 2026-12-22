@@ -1,48 +1,11 @@
-/* atlas:strict */
-.unit {
-  min-width: 0;
-  margin-block: var(--atlas-space-2);
-  overflow-wrap: anywhere;
-  border: 1px solid var(--material-line);
-  border-radius: var(--atlas-radius-control);
-  background: color-mix(in srgb, var(--atlas-bg) 57%, transparent);
-}
-.head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--atlas-space-2);
-  padding: var(--atlas-space-3) var(--atlas-space-2);
-  cursor: pointer;
-  list-style: none;
-  border-radius: inherit;
-}
+/* atlas:strict — an enemy of the open pull. */
+.unit { min-width: 0; border-top: 1px solid var(--atlas-line-soft); }
+.head { display: flex; align-items: center; gap: var(--atlas-space-3); min-height: 60px; list-style: none; cursor: pointer; }
 .head::-webkit-details-marker { display: none; }
-.head:hover, .unit[open] > .head { background: linear-gradient(105deg, color-mix(in srgb, var(--material-light) 14%, transparent), transparent); }
-.head:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
-.face { position: relative; display: grid; place-items: center; }
-.face b {
-  position: absolute;
-  inset-inline-end: -3px;
-  inset-block-end: -5px;
-  padding-inline: var(--atlas-space-1);
-  border-radius: var(--atlas-radius-control);
-  border: 1px solid var(--material-line);
-  background: var(--atlas-bg);
-  color: var(--atlas-text-strong);
-  font-size: var(--atlas-text-meta);
-}
-.name { font: var(--atlas-weight-display) var(--atlas-text-body) / var(--atlas-leading-snug) var(--atlas-font-display); color: var(--atlas-text-strong); }
-.name svg { margin-inline-end: var(--atlas-space-1); display: inline; vertical-align: middle; }
-.name svg, .arrow, .note svg, .loot svg { color: var(--material-light); flex: none; }
-.unit[open] > .head .arrow { transform: rotate(180deg); }
-.body { padding: var(--atlas-space-2); min-width: 0; }
-.body > button { float: right; margin-inline-start: var(--atlas-space-1); }
-.body .note, .body .loot { display: flex; align-items: baseline; gap: var(--atlas-space-2); }
-.body .note { padding-block: var(--atlas-space-2); }
-.note svg, .loot svg { align-self: flex-start; margin-block-start: var(--atlas-space-1); }
-@media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .arrow { transition: transform var(--atlas-duration-fast) var(--atlas-ease); }
-}
-.body summary > svg { display: inline; vertical-align: middle; }
-.body { display: flow-root; }
+.name { display: flex; flex: 1; align-items: center; gap: var(--atlas-space-2); min-width: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; line-height: var(--atlas-leading-snug); overflow-wrap: anywhere; }
+.name svg { flex: none; color: var(--atlas-accent-strong); }
+.arrow { flex: none; color: var(--atlas-text-muted); }
+.unit[open] > .head .arrow { rotate: 180deg; }
+.body { display: grid; gap: var(--atlas-space-3); min-width: 0; padding-bottom: var(--atlas-space-4); }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); }
+.links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; text-underline-offset: 4px; }

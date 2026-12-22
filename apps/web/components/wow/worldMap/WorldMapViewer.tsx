@@ -13,9 +13,8 @@ import { MapTimeline } from "./MapTimeline";
 import { MapControls } from "./ui/MapControls";
 import { MapHoverName } from "./ui/MapHoverName";
 import { EVENT_ICON, KIND_ICON } from "./ui/mapIcons";
-import { applyMapKit } from "./ui/mapKit";
 import { MapLocator } from "./MapLocator";
-import { MapPlacePanel, type PanelSelection } from "./ui/MapPlacePanel";
+import { MapPlacePanel, type PanelPlace, type PanelSelection } from "./ui/MapPlacePanel";
 import { MapSearchBox } from "./ui/MapSearchBox";
 import { measureInsets, NARROW_QUERY } from "./ui/layout";
 import { placeFacts } from "./ui/placeFacts";
@@ -183,9 +182,6 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     return () => { media.removeEventListener("change", update); off(); };
   }, []);
 
-  // The panels wear the map's painted kit (written once on the stage they live in).
-  useLayoutEffect(() => applyMapKit(stage.current), [stage]);
-
   // ------------------------------------------------------------ insets of the panels
   const insets = (): Insets => {
     const base = measureInsets(stage.current, titleBar.current, dock.current, tools.current);
@@ -242,7 +238,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
         pin.current.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-100%)`;
         if (pin.current.dataset.slug !== gate.slug) {
           pin.current.dataset.slug = gate.slug;
-          const prefix = gate.approximate ? (lang === "ru" ? "Примерный вход" : "Approx. entrance") : (lang === "ru" ? "Вход" : "Entrance");
+          const prefix = gate.approximate ? worldMapCopy[lang].entranceNear : worldMapCopy[lang].entrance;
           pinLabel.current.textContent = prefix + " · " + instanceName(gate.name, lang);
         }
       }
@@ -751,15 +747,20 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   const selection: PanelSelection = selected?.type === "poi" ? { type: "poi", poi: selected.poi, where: chainNames(selectedMap), target: targetName(selected.poi) } : selected;
   const eventCompare = selected?.type === "event" && Boolean(selected.event.before || selected.event.changed?.length);
   // The zones of a continent, the cities of a zone: the places one level down that the era draws.
-  const places = focus && byId && focus.type !== "cosmic" ? focus.children.map((id) => byId.get(id)).filter((child): child is AtlasMap => Boolean(child?.art) && child!.type !== "dungeon" && child!.type !== "orphan") : [];
-  places.sort((a, b) => a.name.localeCompare(b.name, lang));
-  // Two maps of one name (a keep on two floors) are one place in the list.
-  const named = new Set<string>();
-  for (let i = places.length - 1; i >= 0; i--) { if (named.has(places[i].name)) places.splice(i, 1); else named.add(places[i].name); }
-  const placesTitle = focus ? copy.children[focus.type === "zone" && focus.parent !== null && byId?.get(focus.parent)?.type === "zone" ? "city" : focus.type] : copy.places;
+  const placesIn = (map: AtlasMap) => {
+    // Two maps of one name (a keep on two floors) are one place in the list.
+    const named = new Set<string>();
+    return map.children.map((id) => byId?.get(id)).filter((child): child is AtlasMap => Boolean(child?.art) && child!.type !== "dungeon" && child!.type !== "orphan")
+      .filter((child) => !named.has(child.name) && named.add(child.name)).sort((a, b) => a.name.localeCompare(b.name, lang));
+  };
+  // A place with nothing under it lists its neighbours (as the page's own HTML does).
+  const above = focus && focus.parent !== null ? byId?.get(focus.parent) : undefined;
+  const listed = focus && above && above.type !== "cosmic" && !placesIn(focus).length ? above : focus;
+  const places: PanelPlace[] = focus && listed ? placesIn(listed).map((map) => ({ map, ...(focus.type === "cosmic" ? { places: placesIn(map) } : {}) })) : [];
+  const placesTitle = listed ? copy.children[listed.type === "zone" && listed.parent !== null && byId?.get(listed.parent)?.type === "zone" ? "city" : listed.type] : copy.places;
   const highlightMap = (id: number | null) => { setHoverMap(id); engineRef.current?.highlight(id); };
   const panel = bundle ? (
-    <MapPlacePanel lang={lang} facts={facts} places={places} placesTitle={placesTitle} placesKind={focus?.type === "continent" ? "zone" : "city"} selection={selection} sheet={narrow}
+    <MapPlacePanel lang={lang} facts={facts} places={places} placesTitle={placesTitle} placesKind={listed?.type === "continent" ? "zone" : "city"} current={focus?.id ?? null} selection={selection} sheet={narrow}
       onClose={() => setSelected(null)} onPoi={flyToPoi} onEvent={openEvent}
       onMap={(id) => { setSelected(null); engineRef.current?.flyToMap(id); }} onHoverMap={highlightMap} />
   ) : null;

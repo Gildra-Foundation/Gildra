@@ -97,8 +97,3 @@ export const raidHubEntries: RaidHubEntry[] = [
     }],
   },
 ];
-
-export const raidHubStats = {
-  raids: raidHubEntries.length,
-  bosses: raidHubEntries.reduce((total, raid) => total + raid.bosses.length, 0),
-};

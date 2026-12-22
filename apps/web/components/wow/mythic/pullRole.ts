@@ -2,12 +2,7 @@ import type { PullIntel, PullRole } from "./mdtPullIntel";
 import { canHelpWithMechanic, type PlayerSpec } from "./playerTools";
 import type { TalentSpellSelection } from "./mythicTalentImport";
 
-export type PullRoleSelection = PullRole | "all";
-export const pullRoleStorageKey = "gildra:mythic:pull-role";
-
-export function parsePullRole(value: unknown): PullRoleSelection {
-  return value === "tank" || value === "healer" || value === "dps" ? value : "all";
-}
+export { parsePullRole, pullRoleStorageKey, type PullRoleSelection } from "./pullRoleStorage";
 
 /** Shared mechanics remain relevant to every role; personal assignments come first. */
 export function pullRoleTasks(intel: PullIntel, role: PullRole, spec?: PlayerSpec, selectedSpells?: TalentSpellSelection) {

@@ -1,11 +1,8 @@
-// Localized twin of the English Forever class route.
-import type { Metadata } from 'next';
-import { pairedAlternates, pageOpenGraph } from '@/lib/seo/metadata';
-import { classesCopy } from '@/components/wow/forever/classes/classesCopy';
-const lang = 'ru';
-const t = classesCopy[lang];
-import { ForeverClassesPage } from '@/components/wow/forever/classes/ForeverClassesPage';
-const title = `${t.classes} — WoW Forever — WowArcana`;
-const alternates = pairedAlternates(lang, '/wow/forever/classes');
-export const metadata: Metadata = { title, description: t.classLede, alternates, openGraph: pageOpenGraph(lang, { title, path: String(alternates.canonical) }) };
-export default function Page() { return <ForeverClassesPage lang={lang} />; }
+// Generated from app/(site)/wow/forever/classes/page.tsx by npm run routes:mirror — edit the English page.
+import { ForeverClassesPage } from "@/components/wow/forever/classes/ForeverClassesPage";
+import { fixedPageMetadata } from "@/lib/seo/pages";
+import { hubListLd } from "@/lib/seo/hubLists";
+import { JsonLd } from "@/lib/seo/jsonld";
+
+export const metadata = fixedPageMetadata("ru", "/wow/forever/classes");
+export default function Page() { return <><JsonLd data={hubListLd("ru", "foreverClasses")} /><ForeverClassesPage lang="ru" /></>; }

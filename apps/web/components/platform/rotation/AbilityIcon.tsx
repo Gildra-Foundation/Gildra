@@ -17,18 +17,18 @@ function initials(name: string) {
 }
 
 export function AbilityIcon({ ability, size = "md" }: { ability: RotationAbility; size?: "sm" | "md" | "lg" }) {
-  const sizeClass = `${styles.abilityIcon} ${styles[`abilityIcon${size.toUpperCase()}`]}`;
+  const className = styles.abilityIcon;
   // No verified icon: a neutral monogram plate (design rule 7), not a repeated spec portrait.
   if (!hasAbilityArt(ability.iconUrl)) {
     const [first, second] = initials(ability.name);
     return (
-      <span className={`${sizeClass} ${styles.abilityIconPlaceholder}`} title={ability.name} data-icon-placeholder="">
-        <span aria-hidden="true">{first}{second ? <span>{second}</span> : null}</span>
+      <span className={className} data-size={size} title={ability.name} data-icon-placeholder="">
+        <span aria-hidden="true">{first}{second}</span>
       </span>
     );
   }
   return (
-    <span className={sizeClass} title={ability.name}>
+    <span className={className} data-size={size} title={ability.name}>
       <img src={ability.iconUrl} alt="" width={56} height={56} loading="lazy" decoding="async" />
     </span>
   );

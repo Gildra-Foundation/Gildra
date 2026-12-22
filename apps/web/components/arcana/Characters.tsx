@@ -93,7 +93,7 @@ export function Characters({edition,ru,journal}:{edition:Edition;ru:boolean;jour
         return <article key={h.id} className={s.card} data-character-card data-active={active||undefined}>
           <div className={s.head}>
             <a href={href} className={s.link} aria-label={h.name}>
-              <HeroPortrait hero={h} ru={ru} linked/>
+              <HeroPortrait hero={h} ru={ru} size={36} linked/>
               <span><strong>{h.name} {active && <Crown size={16} aria-hidden/>}</strong>
               <small>{[h.level,h.spec,className(h)].filter(Boolean).join(" · ")}</small></span>
             </a>

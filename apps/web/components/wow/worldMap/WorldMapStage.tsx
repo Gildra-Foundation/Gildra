@@ -15,6 +15,8 @@ import styles from "./worldMap.module.css";
  */
 export type StageCrumb = { label: string; href?: string; mapId?: number };
 export type StagePoster = { aspect: number; tiles: Array<{ src: string; left: number; top: number; width: number; height: number }> };
+/** Maps one level down (and, on the map of the worlds, their continents). */
+export type StagePlace = { id: number; name: string; href: string; places?: StagePlace[] };
 export type StageHandle = {
   /** The shown line (short) and the head's description (the whole line). */
   setTitle(title: string, line: string, description?: string): void;
@@ -26,9 +28,13 @@ export type StageHandle = {
 
 const WorldMapViewer = dynamic(() => import("./WorldMapViewer"), { ssr: false });
 
-export function WorldMapStage({ lang, mapId, homeId, title, line, description, crumbs, poster, bundleUrl }: {
+function PlaceLinks({ places, current }: { places: StagePlace[]; current: number | null }) {
+  return <ul>{places.map((place) => <li key={place.id}><a href={place.href} aria-current={place.id === current ? "page" : undefined}>{place.name}</a>{place.places?.length ? <PlaceLinks places={place.places} current={current} /> : null}</li>)}</ul>;
+}
+
+export function WorldMapStage({ lang, mapId, homeId, title, line, description, crumbs, places, placesTitle, poster, bundleUrl }: {
   lang: Lang; mapId: number | null; homeId: number | null; title: string; line: string; description?: string;
-  crumbs: StageCrumb[]; poster: StagePoster | null; bundleUrl: string;
+  crumbs: StageCrumb[]; places: StagePlace[]; placesTitle: string; poster: StagePoster | null; bundleUrl: string;
 }) {
   const stage = useRef<HTMLElement>(null);
   const [heading, setHeading] = useState({ title, line, description: description || line });
@@ -96,7 +102,7 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
     <section ref={stage} className={styles.stage} data-map-stage data-cookie-notice-space data-live={live ? "" : undefined} data-full={full ? "" : undefined}
       style={topOffset === null ? undefined : { ["--map-top-offset" as string]: `${topOffset}px` }} aria-labelledby="world-map-title">
       {poster ? (
-        <div className={styles.poster} aria-hidden="true">
+        <div className={styles.poster} data-worlds={mapId === homeId ? "" : undefined} aria-hidden="true">
           <div className={styles.posterArt} style={{ aspectRatio: poster.aspect, ["--poster-aspect" as string]: poster.aspect }}>
             {poster.tiles.map((tile) => (
               // Tiles overlap by a pixel: scaled, their edges would leave hairline seams.
@@ -107,7 +113,6 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
           </div>
         </div>
       ) : null}
-      <div className={styles.vignette} aria-hidden="true" />
       <header className={styles.titleBar} data-map-ui>
         <nav aria-label={worldMapCopy[lang].trail} className={styles.trail}>
           <ol ref={trailList}>
@@ -128,6 +133,12 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
         {heading.line ? <p className={styles.line}>{heading.line}</p> : null}
         {/* The viewer puts its search and the place panel here. */}
         <div className={styles.slot} data-map-slot />
+        {places.length ? (
+          <nav className={styles.places} aria-labelledby="world-map-places">
+            <h2 id="world-map-places">{placesTitle}</h2>
+            <PlaceLinks places={places} current={mapId} />
+          </nav>
+        ) : null}
       </header>
       {start ? <WorldMapViewer stage={stage} handle={handle} lang={lang} mapId={mapId} homeId={homeId} bundleUrl={bundleUrl} /> : null}
     </section>

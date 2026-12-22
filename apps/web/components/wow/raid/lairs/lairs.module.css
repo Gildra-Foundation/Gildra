@@ -1,370 +1,78 @@
-/* atlas:strict — Lairs and world bosses, layout only; colours, fonts and sizes come from the atlas tokens. */
+/* atlas:strict — Lairs and world bosses: layout only, everything else comes from the kit. */
 
 /* ---------- Hub ---------- */
-.difficultyStrip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 1px;
-  margin: var(--atlas-space-2) 0 0;
-  padding: 0;
-  border: 1px solid var(--atlas-line-soft);
-  background: var(--atlas-line-soft);
-  list-style: none;
+.difficulties { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--atlas-space-3); margin: var(--atlas-space-1) 0 0; padding: var(--atlas-space-3) 0 0; border-top: 1px solid var(--atlas-line-soft); list-style: none; }
+.difficulties li { display: grid; align-content: start; gap: 2px; min-width: 0; }
+.difficulties strong { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); }
+.difficulties span { color: var(--atlas-text); font-size: var(--atlas-text-small); }
+.difficulties small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+
+/* ---------- Boss page ---------- */
+.portrait { position: relative; width: 320px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); }
+.portrait img { object-fit: cover; object-position: center 24%; }
+.answer { margin-top: var(--atlas-space-5); }
+
+.abilities { display: grid; margin: 0; padding: 0 var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); list-style: none; }
+.abilities > li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--atlas-space-3); padding-block: var(--atlas-space-3); scroll-margin-top: calc(var(--atlas-sticky-top) + 64px); }
+.abilities > li + li { border-top: 1px solid var(--atlas-line-soft); }
+.abilities img { border-radius: var(--atlas-radius-control); }
+.abilities p { max-width: var(--atlas-measure-wide); margin: var(--atlas-space-1) 0 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); line-height: 1.5; }
+.abilities .response { color: var(--atlas-text-strong); }
+.abilityHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-1) var(--atlas-space-2); }
+.abilityHead h3 { margin: 0 var(--atlas-space-1) 0 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
+.abilityHead h3 a { color: inherit; text-decoration: none; }
+.abilityHead h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.who { color: var(--atlas-text-subtle); font-size: var(--atlas-text-small); }
+
+.fight { display: grid; gap: var(--atlas-section-gap); min-width: 0; }
+.fight > * { min-width: 0; margin-block: 0; }
+@media (min-width: 1100px) { .beside { position: sticky; top: calc(var(--atlas-sticky-top) + 64px); } }
+.where { scroll-margin-top: calc(var(--atlas-sticky-top) + 112px); overflow: hidden; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
+.where img { display: block; width: 100%; height: auto; }
+.where p { margin: 0; padding: var(--atlas-space-3) var(--atlas-space-4) 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; }
+.where dl { display: grid; margin: 0; padding: var(--atlas-space-2) var(--atlas-space-4) var(--atlas-space-3); }
+.where dl > div { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr); gap: var(--atlas-space-3); padding-block: var(--atlas-space-2); }
+.where dl > div + div { border-top: 1px solid var(--atlas-line-soft); }
+.where dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.where dd { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.4; }
+
+.positions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--atlas-space-4) var(--atlas-space-5); margin: 0; }
+.positions dt { color: var(--atlas-text-strong); font-weight: 600; }
+.positions dd { margin: var(--atlas-space-1) 0 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); line-height: 1.5; }
+
+.loot table { font-size: var(--atlas-text-body); }
+.lootItem { display: flex; align-items: center; gap: var(--atlas-space-3); }
+.lootItem img { flex: none; border-radius: 6px; }
+.lootItem a { color: inherit; text-underline-offset: 3px; }
+
+.next { margin-top: var(--atlas-space-5); }
+.next a { display: flex; align-items: center; gap: var(--atlas-space-3); width: fit-content; min-height: 64px; padding: var(--atlas-space-2) var(--atlas-space-4) var(--atlas-space-2) var(--atlas-space-2); color: var(--atlas-text-strong); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); text-decoration: none; }
+.next a:hover { border-color: var(--atlas-line-strong); }
+.next img { border-radius: var(--atlas-radius-control); object-fit: cover; }
+.next span { display: grid; }
+.next small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.next svg { width: 18px; height: 18px; color: var(--atlas-accent); }
+
+.waypoint { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: var(--atlas-control-height); padding: var(--atlas-space-2) var(--atlas-space-4); color: var(--atlas-text-strong); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); font: 600 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); cursor: pointer; }
+.waypoint svg { flex: none; width: 16px; height: 16px; }
+.waypoint:hover { border-color: var(--atlas-line-strong); }
+.waypoint:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.waypoint[data-status="copied"] { color: var(--atlas-positive); }
+.waypoint[data-status="error"] { color: var(--atlas-negative); }
+
+@media (max-width: 1100px) { .portrait { width: 100%; aspect-ratio: auto; height: 220px; } }
+@media (max-width: 720px) {
+  .portrait { height: 112px; }
+  .abilities { padding-inline: var(--atlas-space-3); }
+  .next a { width: 100%; }
+  .next svg { margin-inline-start: auto; }
 }
-
-.difficultyStrip li {
-  display: grid;
-  gap: 2px;
-  padding: var(--atlas-space-3);
-  background: var(--atlas-surface);
-}
-
-.difficultyStrip strong {
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-title);
-  font-weight: var(--atlas-weight-display);
-}
-
-.difficultyStrip span { color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; }
-.difficultyStrip small { color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); }
-
-.rewardsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--atlas-space-3);
-}
-
-.panelTitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: var(--atlas-space-4) var(--atlas-space-4) var(--atlas-space-3);
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-h3);
-  font-weight: var(--atlas-weight-display);
-}
-
-.panelTitle svg { width: 20px; height: 20px; color: var(--atlas-accent); }
-
-.flushList { border-left: 0; }
-.flushList > div { border-right: 0; }
-.flushList > div:last-child { border-bottom: 0; }
-
-.sources {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--atlas-space-2) var(--atlas-space-4);
-  margin-top: var(--atlas-space-4);
-  color: var(--atlas-text-subtle);
-  font-size: var(--atlas-text-small);
-  line-height: var(--atlas-leading-body);
-}
-
-.sources p { max-width: 80ch; margin: 0; }
-.sources strong { color: var(--atlas-text-muted); }
-.sources > div { display: flex; flex-wrap: wrap; gap: var(--atlas-space-3); }
-
-/* ---------- Boss guide ---------- */
-/* The boss in the hero: the hub card's framed picture, at a size the capture stays sharp at. */
-.heroPortrait { width: clamp(300px, 30vw, 440px); }
-@media (max-width: 1100px) { .heroPortrait { width: min(100%, 440px); } }
-
-.epithet { color: var(--atlas-text-strong); font-style: normal; font-weight: 600; }
-
-.waypoint {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  min-height: var(--atlas-control-height);
-  padding: 8px 16px;
-  border: 1px solid var(--atlas-accent);
-  border-radius: var(--atlas-radius);
-  color: var(--atlas-accent-ink);
-  background: linear-gradient(180deg, var(--atlas-accent-strong), var(--atlas-accent));
-  cursor: pointer;
-  font: 600 var(--atlas-text-small) / 1.2 var(--atlas-font-ui);
-  text-align: left;
-}
-
-.waypoint:hover { background: var(--atlas-accent-strong); }
-.waypoint:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px; }
-.waypoint svg { width: 16px; height: 16px; flex: none; }
-.waypoint code {
-  padding: 2px 6px;
-  overflow-wrap: anywhere;
-  color: var(--atlas-text);
-  background: rgba(5, 6, 7, .78);
-  font: 500 var(--atlas-text-meta) / 1.4 var(--atlas-font-mono);
-}
-.waypoint[data-status="error"] { border-color: var(--atlas-negative); }
-
-.whereGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
-  gap: var(--atlas-space-3);
-  align-items: start;
-}
-
-.map {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--atlas-line);
-  background: var(--atlas-surface-sunken);
-}
-
-.map img { object-fit: cover; }
-
-.map figcaption {
-  position: absolute;
-  left: var(--atlas-space-3);
-  bottom: var(--atlas-space-3);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  color: var(--atlas-text-strong);
-  border: 1px solid var(--atlas-line);
-  background: var(--atlas-scrim);
-  font-size: var(--atlas-text-meta);
-  font-weight: 600;
-}
-
-.map figcaption svg { width: 14px; height: 14px; color: var(--atlas-accent); }
-
-.abilityList {
-  display: grid;
-  gap: var(--atlas-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ability {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: var(--atlas-space-4);
-  padding: var(--atlas-space-4) var(--atlas-space-5);
-  border: 1px solid var(--atlas-line-soft);
-  background: var(--atlas-surface);
-  scroll-margin-top: calc(var(--atlas-sticky-top) + 64px);
-}
-
-.ability:target { border-color: var(--atlas-accent); }
-
-.abilityIcon {
-  border: 1px solid var(--atlas-line);
-  outline: 2px solid rgba(0, 0, 0, .7);
-  box-shadow: 0 0 12px rgba(0, 0, 0, .6);
-}
-
-.abilityBody { display: grid; gap: var(--atlas-space-2); min-width: 0; }
-
-.abilityHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--atlas-space-2) var(--atlas-space-4);
-}
-
-.abilityHead h3 {
-  margin: 0;
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-h3);
-  font-weight: var(--atlas-weight-display);
-  line-height: 1.15;
-}
-
-.abilityHead h3 a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--atlas-line); }
-.abilityHead h3 a:hover { color: var(--atlas-accent-strong); }
-
-.abilityTags { display: flex; flex-wrap: wrap; gap: 6px; }
-
-.abilityBody p {
-  max-width: 82ch;
-  margin: 0;
-  color: var(--atlas-text-muted);
-  font-size: var(--atlas-text-body);
-  line-height: var(--atlas-leading-body);
-}
-
-.abilityBody .response {
-  padding: var(--atlas-space-2) var(--atlas-space-3);
-  color: var(--atlas-text);
-  border-left: 2px solid var(--atlas-accent);
-  background: var(--atlas-accent-wash);
-}
-
-.response strong { color: var(--atlas-accent-strong); font-weight: 650; }
-
-.abilityMeta { color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); }
-.abilityMeta a { color: var(--atlas-accent); }
-
-.positionGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--atlas-space-3);
-}
-
-.position h3,
-.difficulty h3 {
-  margin: 0 0 var(--atlas-space-2);
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-title);
-  font-weight: var(--atlas-weight-display);
-}
-
-.position p,
-.difficulty p {
-  margin: 0;
-  color: var(--atlas-text-muted);
-  font-size: var(--atlas-text-small);
-  line-height: var(--atlas-leading-body);
-}
-
-.difficultyGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--atlas-space-3);
-}
-
-.difficulty { display: grid; align-content: start; gap: var(--atlas-space-2); }
-.difficultyIcon { color: var(--atlas-accent); }
-.difficultyIcon svg { width: 22px; height: 22px; }
-
-.difficulty dl {
-  display: grid;
-  gap: var(--atlas-space-2);
-  margin: var(--atlas-space-2) 0 0;
-  padding-top: var(--atlas-space-3);
-  border-top: 1px solid var(--atlas-line-soft);
-}
-
-.difficulty dl div { display: flex; justify-content: space-between; gap: var(--atlas-space-3); }
-.difficulty dt { color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); text-transform: uppercase; letter-spacing: .08em; }
-.difficulty dd { margin: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-small); font-weight: 600; text-align: right; }
-
-.subheading {
-  margin: var(--atlas-space-6) 0 var(--atlas-space-3);
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-h3);
-  font-weight: var(--atlas-weight-display);
-}
-
-/* Loot uses AtlasTable; only the item cell and the armour line are local. */
-.lootTable table { min-width: 640px; }
-.lootArmor { display: block; color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); }
-
+@media (max-width: 640px) { .difficulties { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Phones: an item is its name and one line of facts; only the value needs its label. */
 @media (max-width: 600px) {
-  .lootTable table { min-width: 0; }
-}
-
-.lootItem { display: flex; align-items: center; gap: var(--atlas-space-3); min-width: 0; }
-.lootItem img { flex: none; border: 1px solid var(--atlas-line); }
-.lootItem a,
-.lootItem span { color: var(--atlas-text-strong); font-weight: 600; text-decoration: none; }
-.lootItem a:hover { color: var(--atlas-accent-strong); text-decoration: underline; }
-
-.footnote { margin: var(--atlas-space-3) 0 0; color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); }
-
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--atlas-space-3);
-  margin-top: var(--atlas-space-7);
-  padding-top: var(--atlas-space-5);
-  border-top: 1px solid var(--atlas-line-soft);
-}
-
-.pagerBack { display: inline-flex; align-items: center; min-height: 44px; color: var(--atlas-accent); font-size: var(--atlas-text-small); font-weight: 600; }
-.pagerBack:hover { color: var(--atlas-accent-strong); }
-
-.pagerNext {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--atlas-space-3);
-  padding: var(--atlas-space-2) var(--atlas-space-4) var(--atlas-space-2) var(--atlas-space-2);
-  color: inherit;
-  border: 1px solid var(--atlas-line);
-  background: var(--atlas-surface);
-  text-decoration: none;
-  transition: border-color var(--atlas-duration) var(--atlas-ease);
-}
-
-.pagerNext:hover { border-color: var(--atlas-accent); }
-.pagerNext img { object-fit: cover; border: 1px solid var(--atlas-line); }
-.pagerNext span { display: grid; gap: 2px; }
-.pagerNext small { color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); letter-spacing: .1em; text-transform: uppercase; }
-.pagerNext strong { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: var(--atlas-text-title); font-weight: var(--atlas-weight-display); }
-.pagerNext > svg { width: 18px; height: 18px; color: var(--atlas-accent); }
-
-@media (max-width: 900px) {
-  .rewardsGrid,
-  .whereGrid { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 620px) {
-  .ability { grid-template-columns: 40px minmax(0, 1fr); gap: var(--atlas-space-3); padding: var(--atlas-space-4); }
-  .abilityIcon { width: 40px; height: 40px; }
-}
-
-/* Ability names link to Wowhead: a 44 px hit area around the heading line. */
-.ability h3 a { position: relative; }
-.ability h3 a::after { content: ""; position: absolute; inset: -8px 0; }
-
-/* ---------- Hub on the borrowed Coiled Isle kit: framed paintings + painted plaques ---------- */
-.feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: var(--atlas-space-3); }
-.featureBody, .worldBody { display: flex; flex-direction: column; gap: var(--atlas-space-2); }
-.worldBody { flex: 1; margin: -8px 12px 0; }
-.worldGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--atlas-space-6) var(--atlas-space-4); margin: 0; padding: 0; list-style: none; }
-.worldGrid > li { display: flex; min-width: 0; }
-.worldCard { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.location { display: flex; align-items: center; gap: var(--atlas-space-2); color: var(--material-light); font-size: var(--atlas-text-meta); text-shadow: 0 1px 3px var(--atlas-bg); }
-.location svg { flex: none; width: 14px; height: 14px; }
-.featureBody .location, .worldBody .location { font-size: var(--atlas-text-meta); line-height: var(--atlas-leading-snug); }
-.featureBody .cardTitle, .worldBody .cardTitle { margin: 0; }
-.cardTitle a { display: inline-flex; align-items: center; min-height: 44px; color: var(--atlas-text-strong); text-decoration: none; }
-.cardTitle a:hover { color: var(--material-light); text-decoration: underline; text-underline-offset: 3px; }
-.featureBody .cardTitle { font-size: var(--atlas-text-h2); }
-.featureBody .subtitle, .worldBody .subtitle { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
-.metaIcon { display: inline-block; width: 15px; height: 15px; margin-inline-end: var(--atlas-space-1); vertical-align: -2px; }
-.cardAction { margin-top: auto; padding-top: var(--atlas-space-3); }
-.featureBody .difficultyStrip { border-color: var(--material-line); background: var(--material-line); }
-.featureBody .difficultyStrip li { background: var(--material-base); }
-.featureBody .difficultyStrip span { color: var(--material-light); }
-@media (max-width: 1100px) { .feature { grid-template-columns: minmax(0, 1fr); gap: 0; } .featureBody { margin: -8px 12px 0; } .worldGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .worldGrid { grid-template-columns: minmax(0, 1fr); } .featureBody, .worldBody { margin-inline: 0; } .featureBody .cardTitle { font-size: var(--atlas-text-h3); } }
-.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.framedMap { display: grid; gap: var(--atlas-space-2); min-width: 0; margin: 0; }
-.framedMap figcaption { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; }
-.difficultyFacts { margin-top: var(--atlas-space-3); }
-/* Ability rows sit on the painted plaque: transparent rows split by the kit line. */
-.abilityList > .ability { grid-template-columns: 56px minmax(0, 1fr); padding: var(--atlas-space-4) 0; border: 0; border-bottom: 1px solid var(--material-line); background: transparent; }
-.abilityList > .ability:first-child { padding-top: 0; }
-.abilityList > .ability:last-child { padding-bottom: 0; border-bottom: 0; }
-.abilityList > .ability:target { border-bottom-color: var(--material-light); }
-.abilityList .abilityHead h3 { text-shadow: 0 1px 3px var(--atlas-bg); }
-@media (forced-colors: active) { .abilityList > .ability { border-color: CanvasText; } }
-
-/* Touch: ability names are 44 px targets; the hit area grows, the look stays. */
-@media (pointer: coarse) {
-  .abilityHead h3 a { position: relative; }
-  .abilityHead h3 a::after { content: ""; position: absolute; inset: -9px -6px; }
-}
-@media (pointer: coarse) {
-  .lootItem a { position: relative; }
-  .lootItem a::after { content: ""; position: absolute; inset: -13px -6px; }
+  .loot.loot table tbody tr { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-3); padding: var(--atlas-space-2) var(--atlas-space-3); }
+  .loot.loot table tbody th { flex: 1 0 100%; }
+  .loot.loot table tbody td { display: block; color: var(--atlas-text); }
+  .loot.loot table tbody td::before { content: none; }
+  .loot.loot table tbody td.value::before { margin-inline-end: var(--atlas-space-1); content: attr(data-label) ":"; }
 }

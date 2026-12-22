@@ -1,204 +1,47 @@
-/* One blue stone surface, without the green fill of the shared plaque. */
-.filters.filters {
-  padding: clamp(16px, 2vw, 28px);
-  background: linear-gradient(112deg, var(--gate-stone), var(--atlas-dungeon-entrance-base) 78%);
-  border: 1px solid var(--gate-brass);
-  border-radius: var(--atlas-radius);
-  box-shadow: var(--atlas-glass-depth);
-}
-.filters.filters::before { content: none; }
-.filters label { color: var(--gate-light); }
-.filters .favorite.favorite { min-height: 46px; border-radius: var(--atlas-radius-control); border-color: var(--material-line); }
-.filters .favorite.favorite:is(:hover, [aria-pressed=true]) { color: var(--gate-light); border-color: currentColor; }
-.filters .toolsRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--atlas-space-2);
-  margin-top: var(--atlas-space-4);
-}
-.control {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  padding: 8px 14px;
-  min-height: 44px;
-  border: 1px solid var(--atlas-glass-edge);
-  border-radius: var(--atlas-radius-control);
-  color: var(--atlas-text);
-  background: linear-gradient(var(--gate-stone), var(--atlas-dungeon-entrance-base));
-  box-shadow: var(--atlas-glass-inset);
-  font-weight: 600;
-  font-size: var(--atlas-text-body);
-  cursor: pointer;
-}
-.control svg { flex: none; color: var(--gate-light); }
-.control svg:last-child { margin-left: auto; }
-.control[data-active] { border-color: var(--gate-brass); }
-.control:is(:hover,[aria-expanded=true]) {
-  color: var(--atlas-ruby-strong);
-  border-color: var(--gate-light);
-  box-shadow: inset 0 0 18px var(--gate-brass);
-}
-.control[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
-.drawer { display: grid; grid-template-rows: 1fr; }
-.drawer[inert] { grid-template-rows: 0fr; opacity: 0; }
-.drawer > div { min-height: 0; overflow: clip; overflow-clip-margin: 5px; }
-.drawer[inert] > div { overflow-clip-margin: 0; }
-@media (max-width: 720px) {
-  .control { width: 100%; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-motion="reduced"])) .drawer { transition: grid-template-rows var(--atlas-duration-slow) var(--atlas-ease), opacity var(--atlas-duration) ease; }
-  .control, .control svg, .star { transition: transform var(--atlas-duration-fast) ease, box-shadow var(--atlas-duration-fast) ease, color var(--atlas-duration-fast) ease, border-color var(--atlas-duration-fast) ease; }
-  .control:active, .star:active { transform: scale(.97); }
-}
-.tile { position: relative; }
-.tile .star {
-  display: grid; place-items: center; position: absolute; z-index: 5; top: 24px; right: 24px;
-  width: 40px; height: 40px; cursor: pointer; border: 1px solid var(--material-line); border-radius: var(--atlas-radius-control);
-  background: color-mix(in srgb,var(--atlas-bg) 86%,transparent); color: var(--atlas-text-strong);
-}
-.star:is(:hover,[aria-pressed=true]) { color: var(--material-light); border-color: currentColor; }
-@media (max-width: 640px) {
-  .tile .star { inset: auto auto 18px 18px; }
-}
-.world { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0,1fr); gap: var(--atlas-space-5); margin-top: var(--atlas-space-4); max-width: 1040px; margin-inline: auto; }
-.continent { margin-top: 12px; position: relative; overflow: hidden; aspect-ratio: 3/4; max-height: 65vh; margin-inline: auto; }
-.tiles { position: absolute; inset: 0 -50%; display: grid; grid-template-columns: repeat(4,25.549%); grid-template-rows: repeat(3,38.323%); }
-.tiles img { width: 100%; height: 100%; }
-.continent svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--atlas-bg); stroke-width: 2; }
-.continent button { position: absolute; transform: translate(-50%,-50%); width: 34px; height: 34px; border-radius: 50%; font-weight: 700; border: 2px solid var(--material-light); cursor: pointer; color: var(--atlas-text-strong); background: var(--atlas-bg); box-shadow: 0 2px 6px var(--atlas-bg); }
-.continent button:is(:hover,[aria-pressed=true]) { color: var(--atlas-bg); background: var(--atlas-accent-strong); z-index: 1; }
-.key { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.key > a { color: var(--material-light); font: var(--atlas-weight-display) var(--atlas-text-h3)/1.2 var(--atlas-font-display); }
-.key nav { display: grid; width: 100%; overflow: auto; max-height: 48vh; }
-.key nav button { text-align: left; padding: 9px; color: var(--atlas-text); cursor: pointer; background: transparent; border: none; border-bottom: 1px solid var(--material-line); }
-.key nav button:is(:hover,[aria-pressed=true]) { background: var(--atlas-accent-wash); color: var(--atlas-accent-strong); }
-@media (max-width: 760px) {
-  .world { grid-template-columns: minmax(0,1fr); }
-  .key nav { max-height: 180px; }
-}
-
-.tools, .results { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--atlas-space-3); margin-top: var(--atlas-space-3); }
-.results { flex-direction: column; }
-.results > div { width: 100%; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: var(--atlas-space-2); }
-.results a { display: grid; align-content: center; padding: var(--atlas-space-2); color: var(--atlas-accent-strong); border-inline-start: 2px solid var(--material-line); overflow-wrap: anywhere; }
-.results a:is(:hover,:focus-visible) { background: var(--atlas-accent-wash); border-color: currentColor; }
-.results small { color: var(--atlas-text-muted); }
-.tile { flex-direction: column; align-self: start; }
-.cover { display: grid; position: relative; }
-@media (max-width: 600px) {
-  .tools > div { width: 100%; max-width: 100%; }
-}
-.tile { container-type: inline-size; }
-.tile .jumps, .tile .preview { flex: none; }
-.jumps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 8px;
-}
-.jumps a, .preview summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 6px 2px;
-  font-size: var(--atlas-text-meta);
-  font-weight: 600;
-  color: var(--atlas-text);
-  cursor: pointer;
-}
-.jumps a, .preview {
-  background: linear-gradient(var(--gate-stone), var(--atlas-dungeon-entrance-base));
-  border: 1px solid var(--gate-brass);
-  border-radius: var(--atlas-radius-control);
-  box-shadow: var(--atlas-glass-inset);
-}
-.jumps svg, .preview svg { color: var(--gate-light); flex: none; }
-.preview { margin-top: 5px; }
-.preview summary { padding-inline: 12px; color: var(--gate-light); }
+/* atlas:strict — the finder of the Forever dungeon list and its map of entrances. */
+.catalog { display: grid; gap: var(--atlas-space-5); min-width: 0; }
+.bar { display: grid; gap: var(--atlas-space-3); min-width: 0; }
+.toolsRow { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
+.control { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.control:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
+.control:is([aria-expanded="true"], [aria-pressed="true"], [data-active]) { border-color: var(--atlas-accent); color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
+.control svg { flex: none; }
+.control[aria-expanded="true"] svg:last-child, .preview[open] summary svg { rotate: 180deg; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: end; gap: var(--atlas-space-3); max-width: 960px; }
+.tools[hidden] { display: none; }
+.results { display: grid; gap: var(--atlas-space-2); }
+.results > button { justify-self: start; }
+.results ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
+.results a { display: grid; align-content: center; min-height: 48px; padding: var(--atlas-space-1) 0; border-bottom: 1px solid var(--atlas-line-soft); color: var(--atlas-text-strong); font-size: var(--atlas-text-body); text-decoration: none; }
+.results a:hover { border-bottom-color: var(--atlas-line-strong); }
+.results small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.next { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--atlas-space-4); margin: 0; font-size: var(--atlas-text-small); }
+.next a { display: inline-flex; align-items: center; min-height: 44px; color: var(--atlas-accent-strong); }
+.star { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--atlas-bg) 72%, transparent); color: var(--atlas-text-strong); cursor: pointer; }
+.star[aria-pressed="true"] { color: var(--atlas-caution); }
+.preview summary { display: flex; align-items: center; justify-content: space-between; min-height: 36px; border-top: 1px solid var(--atlas-line-soft); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; list-style: none; cursor: pointer; }
 .preview summary::-webkit-details-marker { display: none; }
-.preview[open] summary svg { transform: rotate(180deg); }
-.preview ol { padding: 0 14px 6px; margin: 0; }
-.preview li { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--atlas-line); }
-.preview a { display: flex; min-height: 44px; align-items: center; padding-block: 6px; font-size: var(--atlas-text-meta); color: var(--atlas-text); overflow-wrap: anywhere; }
-.preview a + a { flex: none; color: var(--gate-light); }
-.tile :is(summary,nav a,.preview a):is(:hover,:focus-visible) { color: var(--atlas-ruby-strong); }
-.jumps a:is(:hover,:focus-visible), .preview:has(summary:hover), .preview[open] {
-  border-color: var(--gate-light);
-  box-shadow: inset 0 0 15px color-mix(in srgb, var(--gate-brass) 50%, transparent);
-}
-@container (max-width: 329px) {
-  .jumps a { flex-direction: column; gap: 3px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .jumps a, .preview, .preview svg, .preview a, .preview summary {
-    transition: color var(--atlas-duration-fast) ease, border-color var(--atlas-duration-fast) ease, transform var(--atlas-duration-fast) ease, box-shadow var(--atlas-duration-fast) ease;
-  }
-  .jumps a:active { transform: scale(.96); }
-  @supports (interpolate-size: allow-keywords) {
-    .preview::details-content {
-      interpolate-size: allow-keywords;
-      height: 0;
-      opacity: 0;
-      overflow: clip;
-      transition: height var(--atlas-duration-slow) ease, opacity var(--atlas-duration-fast) ease, content-visibility var(--atlas-duration-slow) allow-discrete;
-    }
-    .preview[open]::details-content { height: auto; opacity: 1; }
-  }
-}
-.placeholders > [role=status] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-5); }
-.placeholders > [role=status] > :not(:last-child) { aspect-ratio: 1; }
-@media (max-width: 1100px) {
-  .placeholders > [role=status] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 640px) {
-  .placeholders > [role=status] { grid-template-columns: minmax(0, 1fr); }
-  .placeholders > [role=status] > :not(:last-child) { aspect-ratio: auto; min-height: 230px; }
-}
-@media (max-width: 480px) {
-  .filters [data-inline] > :has(> .favorite) { column-gap: 8px; grid-template-columns: minmax(0, 1fr) minmax(128px, 1fr); }
-  .filters .favorite.favorite { padding-inline: 5px; font-size: var(--atlas-text-meta); gap: 4px; white-space: nowrap; }
-  .filters .control { font-size: var(--atlas-text-meta); padding-inline: 10px; gap: 6px; }
-  .filters input[type=search]::placeholder { font-size: var(--atlas-text-meta); }
-}
+.preview summary:hover { color: var(--atlas-text-strong); }
 
-.filters .drawer select {
-  min-height: 44px;
-  border-radius: var(--atlas-radius-control);
-  background: linear-gradient(110deg, color-mix(in srgb, var(--gate-light) 7%, transparent), transparent), var(--atlas-surface-sunken);
-}
-.filters .drawer select:is(:hover, :focus-visible) { border-color: var(--gate-light); }
+/* Entrances on the continent. */
+.world { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--atlas-space-5); }
+.world > div { display: grid; align-content: start; gap: var(--atlas-space-3); min-width: 0; }
+.continent { position: relative; overflow: hidden; width: 100%; max-width: 560px; aspect-ratio: 3 / 4; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); }
+/* The continent is 4 × 3 game tiles; the sea at both sides is cropped, the pins count on these exact numbers. */
+.tiles { position: absolute; inset: 0 -50%; display: grid; grid-template-columns: repeat(4, 25.549%); grid-template-rows: repeat(3, 38.323%); }
+.tiles img { width: 100%; height: 100%; }
+.continent svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.continent line { stroke: var(--atlas-text-strong); stroke-width: 1; }
+.continent button { position: absolute; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; translate: -50% -50%; border: 1px solid var(--atlas-line-strong); border-radius: 50%; background: var(--atlas-bg); color: var(--atlas-text-strong); font: 600 var(--atlas-text-meta) / 1 var(--atlas-font-ui); cursor: pointer; }
+.continent button[aria-pressed="true"] { z-index: 1; background: var(--atlas-accent); color: var(--atlas-bg); }
+.key > a { color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
+.key small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.key nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-3); }
+.key nav button { min-height: 40px; padding: 0; border: 0; border-bottom: 1px solid var(--atlas-line-soft); background: none; color: var(--atlas-text); font: 400 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); text-align: start; cursor: pointer; }
+.key nav button[aria-pressed="true"] { color: var(--atlas-accent-strong); font-weight: 600; }
 
-/* hall */
-.filters.filters {
-  border-radius: 16px;
-  border-color: transparent;
-  background:
-    radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--gate-light) 14%, transparent), transparent 58%) padding-box,
-    linear-gradient(120deg, var(--gate-stone), var(--atlas-dungeon-entrance-base)) padding-box,
-    var(--hall-rim) border-box;
-  box-shadow: var(--hall-edge), var(--atlas-glass-depth);
-}
-.filters .toolsRow {
-  background: var(--hall-rule) center top / 100% 1px no-repeat;
-  padding-top: var(--atlas-space-4);
-}
-.filters .control { flex: 1 1 200px; }
-.filters .control[aria-expanded=true] {
-  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--gate-light) 28%, var(--atlas-bg)), var(--atlas-bg));
-}
-
-/* Keep the first two rows ready. Let the browser skip layout and painting
-   distant cards until they approach the viewport, retaining measured heights. */
-@media screen {
-  .tile:nth-child(n + 7) {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 493px;
-  }
-}
-@media screen and (max-width: 640px) {
-  .tile:nth-child(n + 7) { contain-intrinsic-block-size: auto 236px; }
+@media (max-width: 760px) {
+  .world { grid-template-columns: minmax(0, 1fr); }
+  .toolsRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .preview summary, .key nav button { min-height: 44px; }
 }

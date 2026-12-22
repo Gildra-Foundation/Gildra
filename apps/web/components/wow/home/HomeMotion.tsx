@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect } from "react";
-import { lessMotion, routeTurnActive, subscribeSiteMotion } from "@gildra/atlas-ui/motionPreference";
+import { lessMotion, subscribeSiteMotion } from "@gildra/atlas-ui/motionPreference";
 
 /** The first screen arrives once per visit (CSS, from the first paint); a return to the page lands as it is. */
 let arrived = false;
@@ -17,7 +17,7 @@ export function HomeMotion() {
   useLayoutEffect(() => {
     const root = document.querySelector<HTMLElement>("[data-wow-atlas]");
     if (!root) return;
-    if (arrived || routeTurnActive()) root.dataset.homeArrival = "skip";
+    if (arrived) root.dataset.homeArrival = "skip";
     arrived = true;
     return () => { delete root.dataset.homeArrival; };
   }, []);

@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, Search, X } from "lucide-react";
-import { AtlasFrame, AtlasHero } from "@/components/atlas";
-import { MaterialButton, MaterialPlaque, materialButtonStyle, materialIconFrameStyle } from "@/components/wow/shared/materialAtlas";
-import { libraryKit } from "@/components/library/libraryKit";
+import { Search, X } from "lucide-react";
+import { AtlasButton, AtlasFrame, AtlasHero } from "@/components/atlas";
+import { LibraryDatasetGroups, LibraryLinkGroup } from "@/components/library/LibraryDatasetGroups";
+import { pageGlyphs } from "@/components/platform/navigation/SiteGlyphs";
+import { getLibraryDatasets } from "@/lib/api/client";
+import { p } from "@/lib/i18n-paths";
+import { popularTools } from "./popularTools";
 import { SearchShortcut } from "./SearchShortcut";
 import { SearchRouteForm } from "./SearchRouteForm";
 import { SearchResultsList } from "./SearchResultsList";
@@ -29,10 +32,10 @@ function supportsCharacters(games: CatalogGameId[]) {
 }
 
 /**
- * /search and /ru/search — the library-wide search: hero like the library's
- * (trail, eyebrow, title), the form on the library plaque (labelled field,
- * painted button, kind tabs with a quiet link to the library), the catalog's count of matches and the result rows
- * (the shared record row) with "show more" under them. Without a query there are no rows, only an empty state.
+ * /search and /ru/search — the library-wide search: the field and the kinds of
+ * records in the heading, then the catalog's count of matches and the records
+ * grouped by type with "show more" under them. Without a query, or when nothing
+ * matches, the page offers the site's tools and the sections of the library.
  * Server-rendered; the client code is the soft-navigating form, the "/" shortcut and the list that appends pages.
  */
 export function SearchPage({
@@ -62,37 +65,32 @@ export function SearchPage({
         breadcrumbs={[{ label: t.wow, href: prefix || "/" }, { label: t.library, href: `${prefix}/library` }, { label: t.crumb }]}
         breadcrumbsLabel={t.breadcrumbsLabel}
         title={t.title}
+        className={styles.hero}
+        actions={<>
+          <SearchRouteForm className={styles.searchForm} action={`${prefix}/search`} role="search">
+            <label className="sr-only" htmlFor="platform-search-input">{t.inputLabel}</label>
+            <span className={styles.searchField}>
+              <Search className={styles.searchIcon} aria-hidden="true" />
+              <input id="platform-search-input" name="q" type="search" defaultValue={query} placeholder={t.placeholder} autoComplete="off" autoFocus={!query} />
+              {kind !== "all" ? <input type="hidden" name="type" value={kind} /> : null}
+              {selectedGames.length < catalogGames.length ? selectedGames.map((game) => <input key={game} type="hidden" name="game" value={game} />) : null}
+              {query
+                ? <Link className={styles.clearQuery} href={searchHref(lang, "", kind, selectedGames)} aria-label={t.clearQuery}><X aria-hidden="true" /></Link>
+                : <kbd title={t.shortcut} aria-label={t.shortcut}>/</kbd>}
+            </span>
+            <AtlasButton type="submit" variant="primary">{t.submit}</AtlasButton>
+          </SearchRouteForm>
+          {query ? (
+            <nav className={styles.kindTabs} aria-label={t.kindsLabel}>
+              {kinds.map((value) => (
+                <Link aria-current={kind === value ? "page" : undefined} href={searchHref(lang, query, value, selectedGames)} key={value}>
+                  {value === "all" ? t.all : value === "characters" ? t.characters : t.items}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+        </>}
       />
-
-      {/* The search form on the library plaque (like the auction form): labelled field, painted button, then the kind tabs. */}
-      <MaterialPlaque kit={libraryKit} as="section" className={styles.plaque} aria-label={t.inputLabel}>
-        <SearchRouteForm className={styles.searchForm} action={`${prefix}/search`} role="search">
-          <label className={styles.fieldLabel} htmlFor="platform-search-input">{t.inputLabel}</label>
-          <span className={styles.searchField}>
-            <Search className={styles.searchIcon} aria-hidden="true" />
-            <input id="platform-search-input" name="q" type="search" defaultValue={query} placeholder={t.placeholder} autoComplete="off" autoFocus={!query} />
-            {kind !== "all" ? <input type="hidden" name="type" value={kind} /> : null}
-            {selectedGames.length < catalogGames.length ? selectedGames.map((game) => <input key={game} type="hidden" name="game" value={game} />) : null}
-            {query
-              ? <Link className={styles.clearQuery} href={searchHref(lang, "", kind, selectedGames)} aria-label={t.clearQuery}><X aria-hidden="true" /></Link>
-              : <kbd title={t.shortcut} aria-label={t.shortcut}>/</kbd>}
-          </span>
-          <MaterialButton kit={libraryKit} fit="stack" type="submit" variant="primary" className={styles.submit} iconAfter={<ArrowRight aria-hidden="true" />}>{t.submit}</MaterialButton>
-        </SearchRouteForm>
-
-        <div className={styles.bar}>
-          <nav className={styles.kindTabs} aria-label={t.kindsLabel}>
-            {kinds.map((value) => (
-              <Link aria-current={kind === value ? "page" : undefined} href={searchHref(lang, query, value, selectedGames)} key={value}>
-                {value === "all" ? t.all : value === "characters" ? t.characters : t.items}
-              </Link>
-            ))}
-          </nav>
-          <Link className={styles.databaseLink} href={`${prefix}/library`} prefetch={false}>
-            {t.libraryLink} <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </MaterialPlaque>
 
       <div className={multiGame ? `${styles.layout} ${styles.withGames}` : styles.layout}>
         {multiGame ? (
@@ -101,12 +99,11 @@ export function SearchPage({
               {query ? <input type="hidden" name="q" value={query} /> : null}
               {kind !== "all" ? <input type="hidden" name="type" value={kind} /> : null}
               <h2>{t.games}</h2>
-              {catalogGames.map((game) => (
-                <label data-disabled={!game.available || undefined} key={game.id}>
-                  <input type="checkbox" name="game" value={game.id} defaultChecked={selectedGames.includes(game.id)} disabled={!game.available} />
+              {catalogGames.filter((game) => game.available).map((game) => (
+                <label key={game.id}>
+                  <input type="checkbox" name="game" value={game.id} defaultChecked={selectedGames.includes(game.id)} />
                   <img src={game.iconUrl} alt="" width="24" height="24" />
                   <span>{game.name}</span>
-                  {!game.available ? <small>{t.soon}</small> : null}
                 </label>
               ))}
               <button type="submit">{t.apply}</button>
@@ -114,13 +111,12 @@ export function SearchPage({
           </aside>
         ) : null}
 
-        <section className={styles.results} aria-labelledby="search-results-title">
-          <h2 className="sr-only" id="search-results-title">{t.results}</h2>
+        <section className={styles.results} data-results={query ? "" : undefined} aria-label={query ? t.results : undefined}>
           {query ? (
             <Suspense fallback={<p className={styles.resultCount} aria-live="polite">{t.counting}</p>}>
               <SearchResultCount results={results} lang={lang} query={query} />
             </Suspense>
-          ) : null}
+          ) : <SearchStart lang={lang} />}
           {results.map(({ gameId, result }) => (
             <Suspense key={gameId} fallback={<SearchGameFallback gameId={gameId} lang={lang} />}>
               <SearchGameResults gameId={gameId} result={result} lang={lang} list={{ q: query, kind, ...(multiGame ? { game: gameId } : {}) }} cursor={cursor} />
@@ -155,8 +151,7 @@ async function SearchGameResults({
   return (
     // A new query is a new list: the key drops the rows "show more" added to the previous one.
     <SearchResultsList key={`${list.q}|${list.kind}|${cursor}`} lang={lang} rows={result.items.map((item) => searchRow(item, lang))} next={result.next} query={list}
-      nextHref={result.next ? `${lang === "ru" ? "/ru" : ""}/search?${searchListParams(list, result.next)}` : undefined}
-      rowFrame={materialIconFrameStyle(libraryKit, 56)} buttonStyle={materialButtonStyle(libraryKit)} />
+      nextHref={result.next ? `${lang === "ru" ? "/ru" : ""}/search?${searchListParams(list, result.next)}` : undefined} />
   );
 }
 
@@ -184,13 +179,20 @@ async function SearchResultCount({
   // A catalog that did not answer has found nothing and counted nothing: its own line under this one says so.
   if (unavailable) return null;
   return <>
-    <p className={styles.resultCount}>{total !== undefined ? t.foundFor(total, query) : t.resultsFor(count, query)}</p>
-    {!count && !unavailable ? (
-      <div className={styles.empty} role="status">
-        <Search aria-hidden="true" />
-        <h3>{t.empty}</h3>
-        <p>{t.emptyHint}</p>
-      </div>
-    ) : null}
+    <p className={styles.resultCount} role="status">{!count ? <><b>{t.empty}</b> {t.emptyHint}</> : total !== undefined ? t.foundFor(total, query) : t.resultsFor(count, query)}</p>
+    {!count ? <SearchStart lang={lang} /> : null}
   </>;
+}
+
+/** What a player can open without a query: the site's tools and every section of the library. */
+async function SearchStart({ lang }: { lang: Lang }) {
+  const datasets = await getLibraryDatasets(lang === "ru" ? "ru_RU" : "en_US").catch(() => []);
+  return (
+    <LibraryDatasetGroups lang={lang} datasets={datasets}>
+      <LibraryLinkGroup id="search-tools" title={searchCopy[lang].tools} links={popularTools(lang).map((link) => {
+        const Glyph = pageGlyphs[link.icon];
+        return { href: p(lang, link.href), name: link.label[lang], icon: <Glyph size={20} /> };
+      })} />
+    </LibraryDatasetGroups>
+  );
 }

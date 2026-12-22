@@ -19,7 +19,9 @@ export type AtlasColumn<T> = {
  * The one data table of the atlas (loot, item levels, version diffs): sticky
  * header, quiet row rules, tabular numbers, a focusable scroll region. On
  * phones `layout="cards"` turns each row into a small card of label: value
- * pairs instead of a sideways scroll (short tables); `scroll` keeps the grid.
+ * pairs instead of a sideways scroll (short tables); `layout="rows"` keeps a long list dense:
+ * the name on its line, the other cells as one quiet line under it (numbers with their label, empty
+ * cells left out; `--atlas-row-indent` is the width of the icon before the name); `scroll` keeps the grid.
  */
 export function AtlasTable<T>({ columns, rows, rowKey, label, caption, layout = "scroll", maxWidth, className, testId }: {
   columns: AtlasColumn<T>[];
@@ -28,14 +30,14 @@ export function AtlasTable<T>({ columns, rows, rowKey, label, caption, layout = 
   /** Accessible name of the scroll region. */
   label: string;
   caption?: ReactNode;
-  layout?: "scroll" | "cards";
+  layout?: "scroll" | "cards" | "rows";
   /** Cap the width of narrow tables (CSS length). */
   maxWidth?: string;
   className?: string;
   testId?: string;
 }) {
   return (
-    <div className={clsx(styles.region, layout === "cards" && styles.cards, className)} role="group" aria-label={label} tabIndex={0} style={maxWidth ? { maxWidth } : undefined}>
+    <div className={clsx(styles.region, layout === "cards" && styles.cards, layout === "rows" && styles.rows, className)} role="group" aria-label={label} tabIndex={0} style={maxWidth ? { maxWidth } : undefined}>
       <table className={styles.table} data-testid={testId}>
         {caption ? <caption className={styles.caption}>{caption}</caption> : null}
         <thead>
@@ -46,10 +48,11 @@ export function AtlasTable<T>({ columns, rows, rowKey, label, caption, layout = 
             <tr key={rowKey(row, index)}>
               {columns.map((column) => {
                 const Cell = column.rowHeader ? "th" : "td";
+                const content = column.cell(row, index);
                 const label = column.label ?? (typeof column.header === "string" ? column.header : undefined);
                 return (
-                  <Cell key={column.key} scope={column.rowHeader ? "row" : undefined} data-label={label} className={clsx(column.numeric && styles.numeric, column.className)}>
-                    {column.cell(row, index)}
+                  <Cell key={column.key} scope={column.rowHeader ? "row" : undefined} data-label={label} data-empty={content === "—" || content === null || content === undefined ? "" : undefined} className={clsx(column.numeric && styles.numeric, column.className)}>
+                    {content}
                   </Cell>
                 );
               })}

@@ -2,21 +2,23 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { TrendingUp } from "lucide-react";
-import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { MaterialPlaque } from "@/components/wow/shared/materialAtlas";
-import { ProfessionIcon, ProfessionMoney } from "./ProfessionParts";
+import { AtlasHero } from "@/components/classic/atlas/AtlasHero";
+import { AtlasSection } from "@/components/classic/atlas/AtlasSection";
+import { ClassicFrame } from "@/components/classic/atlas/ClassicFrame";
+import { MaterialPlaque } from "@/components/classic/material/MaterialPlaque";
+import { ProfessionIcon, ProfessionMoney } from "./hub/ProfessionParts";
 import { pairedAlternates, pageOpenGraph } from "@/lib/seo/metadata";
 import { trail, trailLabel } from "@/lib/routes/registry";
 import { loadProfessionHubFacts, professionList, type ProfessionHubFacts } from "@/lib/wow/professions/data";
 import { professionIconUrl } from "@/lib/wow/professions/leveling";
 import type { ProfessionKind } from "@/lib/wow/professions/types";
-import { PROFESSION_KIT, professionAccentStyle } from "./professionKit";
+import { PROFESSION_KIT, professionAccentStyle } from "./hub/professionKit";
 import { professionsCopy } from "./professionsCopy";
-import styles from "./professions.module.css";
+import styles from "./hub/hub.module.css";
 import { seoTitles } from "@/lib/seo/titles";
 import { JsonLd, itemListLd } from "@/lib/seo/jsonld";
 import Image from "next/image";
-import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
+import { RelatedLinks } from "./hub/RelatedLinks";
 import { auctionCategoryHref, relatedCopy } from "@/components/wow/shared/relatedLinksCopy";
 import { auctionCategories, auctionCategoryNames, auctionIconUrl } from "@/lib/wow/auctionMarketCategories";
 
@@ -37,9 +39,9 @@ export async function ProfessionsHubPage({ lang }: { lang: Lang }) {
   const c = professionsCopy[lang];
   const prefix = lang === "ru" ? "/ru" : "";
   const facts = new Map<string, ProfessionHubFacts>((await loadProfessionHubFacts("eu")).map((f) => [f.slug, f]));
-  return <AtlasFrame lang={lang} scene="articles" className={styles.page} dataAttributes={{ "data-professions-hub": true }}>
+  return <ClassicFrame lang={lang} scene="articles" className={styles.page} dataAttributes={{ "data-professions-hub": true }}>
     <JsonLd data={itemListLd(c.hubTitle, professionList.map((profession) => ({ name: profession.name[lang], href: `${prefix}/wow/professions/${profession.slug}` })), false)} />
-    <AtlasHero align="start" className={styles.hero} eyebrow={c.eyebrow} title={c.hubTitle} lede={c.hubLede} breadcrumbs={trail(lang, "professions")} breadcrumbsLabel={trailLabel(lang)} />
+    <AtlasHero className={styles.hero} eyebrow="Midnight" title={c.hubTitle} lede={c.hubLede} breadcrumbs={trail(lang, "professions")} breadcrumbsLabel={trailLabel(lang)} />
     {kinds.map((kind) => <AtlasSection key={kind} id={kind} title={c.kinds[kind]}>
       <ul className={styles.hubGrid}>
         {professionList.filter((p) => p.kind === kind).map((p) => {
@@ -67,5 +69,5 @@ export async function ProfessionsHubPage({ lang }: { lang: Lang }) {
       href: auctionCategoryHref(lang, category.key), label: `${relatedCopy[lang].auction}: ${auctionCategoryNames[lang][category.key]}`,
       icon: <Image src={auctionIconUrl(category.icon)} alt="" width={20} height={20} unoptimized loading="lazy" />,
     }))} />
-  </AtlasFrame>;
+  </ClassicFrame>;
 }

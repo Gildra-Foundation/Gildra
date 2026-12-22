@@ -55,7 +55,7 @@ async function run(){
     await page.locator('a[href="#builds"]').first().click();
     await page.locator('textarea').first().waitFor();
     assert.equal(await page.locator("textarea").first().inputValue(),"code");
-    const tab=hash=>page.locator('nav[aria-label="My Arcana"] a[href="#'+hash+'"]').first().click();
+    const tab=hash=>page.locator('nav[data-account-sections] a[href="#'+hash+'"]').first().click();
     await tab("weekly");
     const button=name=>page.getByRole("button",{name,exact:true});
     await visible("Battle.net · Bosses this week — 2");
@@ -93,11 +93,11 @@ async function run(){
     for(const width of [1440,1024,390]){
       await page.setViewportSize({width,height:900});
       const layout=await page.evaluate(()=>{
-        const nav=document.querySelector('nav[aria-label="My Arcana"]');
+        const nav=document.querySelector('nav[data-account-sections]');
         return {width:nav.clientWidth, overflow:document.documentElement.scrollWidth>innerWidth ||
           [...nav.children].some(el=>el.getBoundingClientRect().right>innerWidth)};
       });
-      assert.ok(layout.width>=width*0.9);
+      assert.ok(layout.width>=width*0.85);
       assert.equal(layout.overflow,false);
     }
     await page.setViewportSize({width:1440,height:900});

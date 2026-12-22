@@ -2,9 +2,7 @@ import { useId, type CSSProperties, type ComponentProps, type ReactNode } from "
 import { ArrowRight, Search } from "lucide-react";
 import { AtlasField, AtlasInput, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { MaterialButton } from "@/components/wow/shared/materialAtlas";
 import type { Lang } from "@/lib/i18n-paths";
-import { FOREVER_KIT } from "../foreverKit";
 import { sharedCopy } from "./sharedCopy";
 import styles from "./forever.module.css";
 
@@ -23,7 +21,6 @@ type FormProps = Common & {
   action: string;
   /** Label of the action button (default «Search» with a search field, «Apply» without). */
   submit?: string;
-  compactSubmit?: boolean;
   /** Address without the filters; shown as «Reset» only while a filter is applied. */
   reset?: string;
   /** Values the form keeps as they are (the open tab, a relation). */
@@ -41,8 +38,7 @@ type LiveProps = Common & {
 };
 
 /**
- * The one filter bar of the section (on a <ForeverPanel>): the search with its sign and the painted
- * button, selects and level fields under it (or, `inline`, beside it), a quiet «Reset».
+ * The one filter bar of the section: the search with its sign and the button, selects and level fields under it (or, `inline`, beside it), a quiet «Reset».
  */
 export function ForeverFilters(props: FormProps | LiveProps) {
   const { lang, search, children, inline, className } = props;
@@ -63,9 +59,7 @@ export function ForeverFilters(props: FormProps | LiveProps) {
     {lead}
     {fields}
     <div className={styles.filterAction}>
-      {props.compactSubmit
-        ? <AtlasButton type="submit" iconAfter={<ArrowRight aria-hidden />}>{submitLabel}</AtlasButton>
-        : <MaterialButton kit={FOREVER_KIT} type="submit" fit="stack" iconAfter={<ArrowRight aria-hidden />}>{submitLabel}</MaterialButton>}
+      <AtlasButton type="submit" iconAfter={<ArrowRight aria-hidden />}>{submitLabel}</AtlasButton>
     </div>
     {props.reset ? <a className={styles.filterReset} href={props.reset}>{t.reset}</a> : null}
   </form>;
@@ -94,7 +88,7 @@ export function ForeverLevel({ label, id, min = 1, max = 60, className, ...input
 export type ForeverOption = { value: string | number; label: string };
 
 /** Longer than this, a choice does not fit half of a phone's row: the list takes the whole row there. */
-const WIDE_OPTION = 14;
+const WIDE_OPTION = 28;
 
 /** A list of choices; the first option is the page's «All» / «Any». `width` (px) fits a list of short values (a level, a count). */
 export function ForeverSelect({ label, options, width, id, className, ...select }: Omit<ComponentProps<"select">, "children"> & { label: ReactNode; options: readonly ForeverOption[]; width?: number }) {

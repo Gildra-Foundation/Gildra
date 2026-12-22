@@ -1,24 +1,25 @@
-import { wowGuideText } from "@/lib/wow/sourceLocale";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Crown, Shield, Swords, UsersRound } from "lucide-react";
-import { AtlasAnchorNav, AtlasBadge, AtlasFrame, AtlasHero, AtlasMetaList, AtlasSection, AtlasTable, type AtlasBadgeTone } from "@/components/atlas";
-import { RaidFramedArt } from "../RaidFramedArt";
-import { RaidPlaque, raidIconFrameStyle, raidMaterialStyles } from "../raidMaterial";
-import page from "../raidPage.module.css";
-import { getLootIcon, type Boss, type Mechanic } from "@/lib/lairs";
-import { CopyWaypointButton } from "./CopyWaypointButton";
-import { lairsCopy, mechanicActions, type LairsLocale } from "./lairsCopy";
-import styles from "./lairs.module.css";
+import { ArrowRight } from "lucide-react";
+import {
+  AddsIcon, DefensiveIcon, DispelIcon, DodgeIcon, FrontalIcon, HealerIcon, InterruptIcon, SpreadIcon, StackIcon, StopIcon, TankIcon,
+} from "@gildra/atlas-ui/icons/game";
+import type { AtlasIconComponent } from "@gildra/atlas-ui/icons/AtlasIcon";
 import { AtlasShareButton } from "@gildra/atlas-ui/AtlasShareButton";
+import { AtlasAnchorNav, AtlasBadge, AtlasFrame, AtlasHero, AtlasSection, AtlasSplit, AtlasTable, type AtlasBadgeTone } from "@/components/atlas";
+import hub from "@/components/wow/shared/instanceCard/instanceCard.module.css";
+import { getLootIcon, type Boss, type Mechanic, type MechanicTag } from "@/lib/lairs";
 import { trail } from "@/lib/routes/registry";
+import { wowGuideText } from "@/lib/wow/sourceLocale";
+import { CopyWaypointButton } from "./CopyWaypointButton";
+import { capital, lairsCopy, mechanicActions, type LairsLocale } from "./lairsCopy";
+import styles from "./lairs.module.css";
 
 const toneByMechanic: Record<Mechanic["tone"], AtlasBadgeTone> = { danger: "negative", frost: "info", control: "caution", tank: "neutral" };
-const difficultyIcons = [UsersRound, Shield, Swords, Crown];
-
-/** Lairs wear the Coiled Isle kit of The Venomous Abyss until they get their own. */
-const kit = "venomous-abyss" as const;
-const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+const iconByTag: Record<MechanicTag, AtlasIconComponent> = {
+  DODGE: DodgeIcon, SOAK: StackIcon, INTERRUPT: InterruptIcon, DISPEL: DispelIcon, HEAL: HealerIcon, TANK: TankIcon, KILL: AddsIcon, RUN: DodgeIcon,
+  MOVE: DodgeIcon, SPREAD: SpreadIcon, FRONTAL: FrontalIcon, TANK_SWAP: TankIcon, DEFENSIVE: DefensiveIcon, HARD_CC: StopIcon, TARGET_PRIORITY: AddsIcon,
+};
 
 /** The ability's id on the page; letters of any alphabet stay (a Russian name used to leave only "spell--" for every ability). */
 export function spellAnchor(name: string) {
@@ -27,132 +28,96 @@ export function spellAnchor(name: string) {
 
 export function LairBossGuide({ boss, nextBoss, locale = "ru" }: { boss: Boss; nextBoss: Boss; locale?: LairsLocale }) {
   const copy = lairsCopy[locale];
-  const actions = mechanicActions[locale];
   const prefix = locale === "ru" ? "/ru" : "";
-  const kind = boss.kind === "lair" ? copy.lairType : copy.worldType;
   const positioning = boss.positioning ?? [];
-  // A single-difficulty world boss repeats the facts next to the map; the
-  // difficulty chapter (and its group composition) only earns a place on lairs.
+  // A single-difficulty world boss repeats the facts next to the map: the table only earns a place on lairs.
   const showDifficulty = boss.difficulties.length > 1;
   const chapters = [
+    // First: on a wide screen the map stands beside every chapter of the fight, the strip marks the one being read.
     { href: "#where", label: copy.whereChapter },
-    { href: "#abilities", label: copy.abilitiesChapter, count: boss.mechanics.length },
+    { href: "#abilities", label: copy.abilitiesChapter },
     ...(positioning.length ? [{ href: "#positioning", label: copy.positioningChapter }] : []),
     ...(showDifficulty ? [{ href: "#difficulty", label: copy.difficultyChapter }] : []),
-    { href: "#loot", label: copy.lootChapter, count: boss.loot.length },
+    { href: "#loot", label: copy.lootChapter },
   ];
-
+  const facts = [
+    [copy.access, boss.farm.access], [copy.reset, boss.reset], [copy.lockout, boss.farm.lockout], [copy.bestReward, boss.farm.best], [copy.size, boss.composition.size],
+    // An open-world group has no set roles.
+    ...(boss.kind === "lair" ? [[copy.tanks, boss.composition.tanks], [copy.healers, boss.composition.healers]] : []),
+  ];
   return (
-    // The boss picture is a ~720 px journal capture: framed in the hero it stays sharp, while the
-    // full-width atmosphere is the section's painted grotto (the capture blew up 2× and blurred there).
-    <AtlasFrame lang={locale} scene="lairs" dataAttributes={{ "data-lairs-root": true }}>
+    <AtlasFrame lang={locale} className={hub.hub} scene="lairs" dataAttributes={{ "data-lairs-root": true }}>
       <AtlasHero
         breadcrumbs={trail(locale, "lairs", { label: boss.name })}
         breadcrumbsLabel={copy.breadcrumbsLabel}
-        eyebrow={<>{kind} · {boss.zone}</>}
+        eyebrow={<>{boss.kind === "lair" ? copy.lairType : copy.worldType} · {boss.zone}</>}
         title={boss.name}
-        lede={<><em className={styles.epithet}>{boss.title}.</em> {boss.summary}</>}
+        lede={boss.summary}
         actions={<>
           {boss.farm.waypoint ? <CopyWaypointButton waypoint={boss.farm.waypoint} labels={{ label: copy.copyWaypoint, copied: copy.copied, failed: copy.copyFailed }} /> : null}
           <AtlasShareButton title={boss.name} locale={locale} />
         </>}
-        aside={<div className={styles.heroPortrait}><RaidFramedArt raid={kit} src={boss.portrait} position="center 24%" priority sizes="(max-width: 1100px) 92vw, 440px" /></div>}
+        aside={<div className={styles.portrait}><Image src={boss.portrait} alt={boss.name} fill priority sizes="(max-width: 720px) 100vw, 360px" /></div>}
       />
-
       <AtlasAnchorNav items={chapters} label={copy.chapters} />
 
-      <AtlasSection id="where" title={copy.whereTitle}>
-        <div className={styles.whereGrid}>
-          <figure className={styles.framedMap} role="img" aria-label={copy.mapAlt(boss.zone)}>
-            <RaidFramedArt raid={kit} src={boss.map} fit="contain" sizes="(max-width: 900px) 100vw, 60vw" />
-            <figcaption>{boss.zone} · {boss.coordinates}</figcaption>
-          </figure>
-          <RaidPlaque raid={kit} className={page.plaque}>
-            <dl className={page.facts}>
-              <div><dt>{copy.access}</dt><dd>{boss.farm.access}</dd></div>
-              <div><dt>{copy.reset}</dt><dd>{boss.reset}</dd></div>
-              <div><dt>{copy.lockout}</dt><dd>{boss.farm.lockout}</dd></div>
-              <div><dt>{copy.bestReward}</dt><dd>{boss.farm.best}</dd></div>
-            </dl>
-          </RaidPlaque>
-        </div>
-      </AtlasSection>
-
-      <AtlasSection id="abilities" title={copy.abilitiesTitle}>
-        <RaidPlaque raid={kit} className={page.plaque}>
-        <ol className={styles.abilityList}>
-          {boss.mechanics.map((mechanic) => {
-            const tags = mechanic.tags ?? [mechanic.action];
-            // The boss name is already in the hero.
-            const castBy = mechanic.castBy && mechanic.castBy !== boss.name ? mechanic.castBy : null;
-            return (
-              <li key={mechanic.name} id={spellAnchor(mechanic.name)} className={styles.ability}>
-                <span className={raidMaterialStyles.iconFrame} style={raidIconFrameStyle(kit, 56)}><Image src={mechanic.icon} alt="" width={56} height={56} /></span>
-                <div className={styles.abilityBody}>
-                  <div className={styles.abilityHead}>
-                    <h3>{mechanic.spellId ? <a href={`https://www.wowhead.com/spell=${mechanic.spellId}`} target="_blank" rel="noreferrer">{mechanic.name}</a> : mechanic.name}</h3>
-                    <div className={styles.abilityTags}>
-                      {tags.map((tag) => <AtlasBadge key={tag} tone={toneByMechanic[mechanic.tone]}>{actions[tag]}</AtlasBadge>)}
-                      <AtlasBadge tone="neutral">{copy.whoResponds}: {wowGuideText(mechanic.role, locale)}</AtlasBadge>
+      <AtlasSplit weights={[2, 1]} className={styles.answer}>
+        <div className={styles.fight}>
+          <AtlasSection id="abilities" title={copy.abilitiesTitle}>
+            <ol className={styles.abilities}>
+              {boss.mechanics.map((mechanic) => (
+                <li key={mechanic.name} id={spellAnchor(mechanic.name)}>
+                  <Image src={mechanic.icon} alt="" width={48} height={48} />
+                  <div>
+                    <div className={styles.abilityHead}>
+                      <h3>{mechanic.spellId ? <a href={`https://www.wowhead.com/spell=${mechanic.spellId}`} target="_blank" rel="noreferrer">{mechanic.name}</a> : mechanic.name}</h3>
+                      {(mechanic.tags ?? [mechanic.action]).map((tag) => {
+                        const Icon = iconByTag[tag];
+                        return <AtlasBadge key={tag} tone={toneByMechanic[mechanic.tone]} icon={<Icon />}>{mechanicActions[locale][tag]}</AtlasBadge>;
+                      })}
+                      <span className={styles.who}>{wowGuideText(mechanic.role, locale)}</span>
                     </div>
+                    <p>{mechanic.description}</p>
+                    <p className={styles.response}>{mechanic.response}</p>
+                    {/* The boss itself is already the page. */}
+                    {mechanic.castBy && mechanic.castBy !== boss.name ? <small className={styles.who}>{mechanic.castBy}</small> : null}
                   </div>
-                  <p>{mechanic.description}</p>
-                  <p className={styles.response}><strong>{copy.response}:</strong> {mechanic.response}</p>
-                  {castBy ? <small className={styles.abilityMeta}>{castBy}</small> : null}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        </RaidPlaque>
-      </AtlasSection>
+                </li>
+              ))}
+            </ol>
+          </AtlasSection>
+          {positioning.length ? (
+            <AtlasSection id="positioning" title={copy.positioningTitle}>
+              <dl className={styles.positions}>{positioning.map((item) => <div key={item.label}><dt>{item.label}</dt><dd>{item.text}</dd></div>)}</dl>
+            </AtlasSection>
+          ) : null}
+        </div>
 
-      {positioning.length ? (
-        <AtlasSection id="positioning" title={copy.positioningTitle}>
-          <div className={styles.positionGrid}>
-            {positioning.map((item) => (
-              <RaidPlaque raid={kit} key={item.label} as="article" className={page.plaque}>
-                <h3>{item.label}</h3>
-                <p>{item.text}</p>
-              </RaidPlaque>
-            ))}
+        <AtlasSection id="location" title={copy.whereTitle} className={styles.beside}>
+          <div id="where" className={styles.where}>
+            <Image src={boss.map} alt={copy.mapAlt(boss.zone)} width={720} height={450} sizes="(max-width: 1100px) 100vw, 420px" />
+            <p>{boss.zone} · {boss.coordinates}</p>
+            <dl>{facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
           </div>
+        </AtlasSection>
+      </AtlasSplit>
+
+      {showDifficulty ? (
+        <AtlasSection id="difficulty" title={copy.difficultyTitle}>
+          <AtlasTable label={copy.difficultyTitle} layout="cards" rows={boss.difficulties} rowKey={(row) => row.name} columns={[
+            { key: "name", header: copy.difficulty, rowHeader: true, cell: (row) => capital(row.name) },
+            { key: "group", header: copy.group, cell: (row) => row.group },
+            { key: "reward", header: copy.reward, cell: (row) => row.reward },
+            { key: "note", header: copy.feature, cell: (row) => row.note },
+          ]} />
         </AtlasSection>
       ) : null}
 
-      {showDifficulty ? (
-      <AtlasSection id="difficulty" title={copy.difficultyTitle}>
-        <div className={styles.difficultyGrid}>
-          {boss.difficulties.map((difficulty, index) => {
-            const Icon = difficultyIcons[index] ?? Shield;
-            return (
-              <RaidPlaque raid={kit} key={difficulty.name} as="article" className={page.plaque}>
-                <h3 className={page.roleTitle}><Icon aria-hidden="true" />{capital(difficulty.name)}</h3>
-                <p>{difficulty.note}</p>
-                <dl className={`${page.facts} ${styles.difficultyFacts}`}>
-                  <div><dt>{copy.group}</dt><dd>{difficulty.group}</dd></div>
-                  <div><dt>{copy.reward}</dt><dd>{difficulty.reward}</dd></div>
-                </dl>
-              </RaidPlaque>
-            );
-          })}
-        </div>
-        <h3 className={styles.subheading}>{copy.compositionTitle}</h3>
-        <AtlasMetaList columns={4} items={[
-          { icon: <Shield />, label: copy.tanks, value: boss.composition.tanks },
-          { icon: <Crown />, label: copy.healers, value: boss.composition.healers },
-          { icon: <Swords />, label: copy.damage, value: boss.composition.dps },
-          { icon: <UsersRound />, label: copy.size, value: boss.composition.size },
-        ]} />
-      </AtlasSection>
-      ) : null}
-
       <AtlasSection id="loot" title={copy.lootTitle}>
-        <RaidPlaque raid={kit} className={page.plaque}>
         <AtlasTable
           label={copy.lootTitle}
           layout="cards"
-          className={styles.lootTable}
+          className={styles.loot}
           rows={boss.loot}
           rowKey={(item) => item.name}
           columns={[
@@ -165,18 +130,17 @@ export function LairBossGuide({ boss, nextBoss, locale = "ru" }: { boss: Boss; n
                 </span>
               ),
             },
-            { key: "slot", header: copy.slot, cell: (item) => <span>{item.slot}<small className={styles.lootArmor}>{item.armor}</small></span> },
+            { key: "slot", header: copy.slot, cell: (item) => item.slot },
+            { key: "armor", header: copy.armor, cell: (item) => item.armor },
             { key: "stats", header: copy.stats, cell: (item) => item.stats },
-            { key: "priority", header: copy.priority, cell: (item) => item.priority },
+            { key: "priority", header: copy.priority, className: styles.value, cell: (item) => item.priority },
           ]}
         />
-        </RaidPlaque>
       </AtlasSection>
 
-      <nav className={styles.pager} aria-label={copy.section}>
-        <Link href={`${prefix}/wow/lairs`} className={styles.pagerBack}>{copy.allBosses}</Link>
-        <Link href={`${prefix}/wow/lairs/${nextBoss.slug}`} className={styles.pagerNext}>
-          <Image src={nextBoss.portrait} alt="" width={56} height={56} />
+      <nav className={styles.next} aria-label={copy.nextBoss}>
+        <Link href={`${prefix}/wow/lairs/${nextBoss.slug}`} prefetch={false}>
+          <Image src={nextBoss.portrait} alt="" width={48} height={48} />
           <span><small>{copy.nextBoss}</small><strong>{nextBoss.name}</strong></span>
           <ArrowRight aria-hidden="true" />
         </Link>
@@ -184,4 +148,3 @@ export function LairBossGuide({ boss, nextBoss, locale = "ru" }: { boss: Boss; n
     </AtlasFrame>
   );
 }
-

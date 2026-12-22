@@ -14,12 +14,12 @@ export type Layers = {
   capitals: boolean; cities: boolean; flight: boolean; portals: boolean; dungeons: boolean; raids: boolean; delves: boolean;
   events: boolean; labels: boolean; alive: boolean;
 };
-export const DEFAULT_LAYERS: Layers = { capitals: true, cities: true, flight: true, portals: true, dungeons: true, raids: true, delves: true, events: true, labels: true, alive: true };
+export const DEFAULT_LAYERS: Layers = { capitals: true, cities: true, flight: true, portals: true, dungeons: true, raids: true, delves: true, events: true, labels: true, alive: false };
 /** The layers menu in its order: kinds of points first, then names and the living world. */
 export const LAYER_KEYS: Array<keyof Layers> = ["capitals", "cities", "dungeons", "raids", "delves", "flight", "portals", "events", "labels", "alive"];
 
 const LAYERS_KEY = "gildra.worldMap.layers";
-/** The reader's layers from the last visit (unknown or missing keys fall back to on). */
+/** The reader's layers from the last visit (unknown or missing keys fall back to the defaults). */
 export function readLayers(): Layers {
   try {
     const stored = JSON.parse(window.localStorage.getItem(LAYERS_KEY) ?? "null") as Partial<Record<string, unknown>> | null;

@@ -40,10 +40,10 @@
 .banners { margin-top: var(--atlas-space-3); }
 .banners ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
 .banners li { --banner-tone: var(--atlas-accent); }
-.banners li[data-group="mythic"] { --banner-tone: var(--atlas-ruby-accent); }
+.banners li[data-group="mythic"] { --banner-tone: var(--atlas-chapter-ember); }
 .banners li[data-group="raids"] { --banner-tone: var(--atlas-positive); }
-.banners li[data-group="hero"] { --banner-tone: var(--atlas-dungeon-void-accent); }
-.banners li[data-group="economy"] { --banner-tone: var(--atlas-dungeon-kings-accent); }
+.banners li[data-group="hero"] { --banner-tone: var(--atlas-chapter-violet); }
+.banners li[data-group="economy"] { --banner-tone: var(--atlas-chapter-sand); }
 .banners a { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--atlas-space-1); aspect-ratio: 3 / 2; padding: var(--atlas-space-3); overflow: hidden; border: 1px solid var(--atlas-glass-edge); border-radius: var(--atlas-radius); box-shadow: var(--atlas-glass-depth); color: var(--atlas-text-strong); text-decoration: none; }
 .banners img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .banners a::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--home-glint) no-repeat -160% 0 / 55% 100%, linear-gradient(180deg, transparent 18%, color-mix(in srgb, var(--atlas-bg) 92%, transparent) 86%); }
@@ -70,10 +70,10 @@
 .group > * { min-width: 0; }
 /* Each chapter speaks in the tone of the pages it opens: Mythic+ ruby, raids green
    (as the raid journal), classes violet, trade gold; the world keeps the theme accent. */
-.page .chapter[id="mythic"] { --chapter-tone: var(--atlas-ruby-accent); }
+.page .chapter[id="mythic"] { --chapter-tone: var(--atlas-chapter-ember); }
 .page .chapter[id="raids"] { --chapter-tone: var(--atlas-positive); }
-.page .chapter[id="hero"] { --chapter-tone: var(--atlas-dungeon-void-accent); }
-.page .chapter[id="economy"] { --chapter-tone: var(--atlas-dungeon-kings-accent); }
+.page .chapter[id="hero"] { --chapter-tone: var(--atlas-chapter-violet); }
+.page .chapter[id="economy"] { --chapter-tone: var(--atlas-chapter-sand); }
 .page .chapter:is([id="mythic"], [id="raids"], [id="hero"], [id="economy"]) {
   --atlas-accent: var(--chapter-tone);
   --atlas-accent-strong: color-mix(in srgb, var(--chapter-tone) 70%, var(--atlas-text-strong));

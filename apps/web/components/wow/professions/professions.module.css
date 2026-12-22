@@ -1,172 +1,136 @@
-/* atlas:strict — Professions: tool pages (design.md §3.6). The auction kit's painted plaque carries the data; rows are
-   transparent lines on the plaque face; item names keep their quality colour; shell colour is the theme accent. */
+/* atlas:strict — Professions: dense tables on one flat surface; item names keep their quality colour, everything else is the theme. */
 
-.page { --atlas-frame-tint: var(--atlas-info-wash, var(--atlas-accent-glow)); }
-.hero { padding-bottom: var(--atlas-space-5); }
-.hero h1 { max-width: 15ch; }
-.hero p { max-width: 52ch; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.note { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; }
+.notice { margin: 0; padding: var(--atlas-space-2) var(--atlas-space-3); border-radius: var(--atlas-radius-control); background: var(--atlas-accent-wash); color: var(--atlas-text); font-size: var(--atlas-text-body); }
+.panel { container-type: inline-size; min-width: 0; padding: var(--atlas-space-1) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 
-.plaque { padding: 32px 36px 36px; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-5)); }
+/* Item: icon, name in its quality colour, rank gems. */
+.icon { display: grid; flex: none; place-items: center; overflow: hidden; border: 1px solid var(--profession-quality, var(--atlas-line)); border-radius: 5px; background: var(--atlas-surface-sunken); color: var(--atlas-text-muted); }
+.icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.itemLabel { display: flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; color: var(--profession-quality-text, var(--atlas-text-strong)); font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }
+.itemLabel a { color: inherit; text-decoration: none; }
+.itemLabel a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.rank { display: inline-flex; gap: 1px; color: var(--atlas-accent); }
+.rank[data-rank="1"] { color: var(--atlas-text-muted); }
+.rank svg { fill: currentColor; }
 
 /* Region: two quiet links in the section head. */
-.regions { display: inline-flex; gap: var(--atlas-space-1); padding: 3px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); }
-.region { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--atlas-space-4); border-radius: var(--atlas-radius-control); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; }
+.regions { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
+.region { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--atlas-space-3); border-radius: 6px; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); text-decoration: none; }
 .region:hover { color: var(--atlas-text-strong); }
 .region[aria-current="true"] { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
-.region:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.region:focus-visible, .copyButton:focus-visible, .textButton:focus-visible, .otherLink:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
 
-/* Leveling controls. */
-.leveling { display: grid; gap: var(--atlas-space-5); min-width: 0; }
-.controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--atlas-space-4) var(--atlas-space-6); }
-.field { display: grid; gap: var(--atlas-space-2); }
-.fieldLabel { margin: 0; padding: 0; color: var(--material-light, var(--atlas-accent)); font-size: var(--atlas-text-label); font-weight: 700; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; text-shadow: 0 1px 3px var(--atlas-bg); }
-.number, .have {
-  min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control);
-  background: color-mix(in srgb, var(--atlas-bg) 70%, transparent); color: var(--atlas-text-strong); font: inherit; font-variant-numeric: tabular-nums;
-}
-.number { width: 7.5rem; }
-.have { width: 6rem; min-height: 36px; text-align: right; }
-.number:focus-visible, .have:focus-visible { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: 1px; }
-.sources { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--atlas-space-2); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
-.chip { position: relative; display: inline-flex; }
-.chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.chip span {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--atlas-space-4); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control);
-  color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; background: color-mix(in srgb, var(--atlas-bg) 55%, transparent);
-}
-.chip input:checked + span { border-color: var(--material-light, var(--atlas-accent)); color: var(--atlas-text-strong); background: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 16%, var(--atlas-bg)); }
-.chip input:focus-visible + span { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: 2px; }
-.notice { margin: 0; padding: var(--atlas-space-3) var(--atlas-space-4); border-inline-start: 2px solid var(--material-light, var(--atlas-accent)); background: color-mix(in srgb, var(--atlas-bg) 55%, transparent); color: var(--atlas-text); font-size: var(--atlas-text-small); }
-.subTitle { margin: var(--atlas-space-2) 0 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); text-shadow: 0 1px 3px var(--atlas-bg); }
-
-/* Tables on the plaque face. */
-.tableScroll { max-width: 100%; overflow: auto; }
-.tableScroll:focus-visible { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: 2px; }
-.table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--atlas-text-small); }
-.table thead th { padding: 0 var(--atlas-space-3) var(--atlas-space-3); border-bottom: 1px solid var(--material-line, var(--atlas-line)); color: var(--material-light, var(--atlas-accent)); font-size: var(--atlas-text-label); font-weight: 700; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; white-space: nowrap; }
-.table tbody th, .table td, .table tfoot th { padding: var(--atlas-space-2) var(--atlas-space-3); border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; color: var(--atlas-text); }
+/* ---------- Tables ---------- */
+.table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--atlas-text-body); }
+.table thead th, .groupRow > * { padding: var(--atlas-space-2) var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; white-space: nowrap; }
+.table tbody th, .table td { padding: 7px var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; color: var(--atlas-text); }
+.table tbody:last-child tr:last-child > * { border-bottom: 0; }
 .table [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.table tfoot th { color: var(--atlas-text-muted); font-weight: 600; }
-.table tbody th { min-width: 11rem; }
-.table tfoot tr:last-child > * { border-bottom: 0; }
-.totalRow > * { padding-top: var(--atlas-space-3); color: var(--atlas-text-strong); font-weight: 700; font-size: var(--atlas-text-body); }
-.groupRow th { padding-top: var(--atlas-space-4); color: var(--material-light, var(--atlas-accent)); font-size: var(--atlas-text-label); font-weight: 700; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.skillCell { color: var(--atlas-text-strong); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.recipeCell { min-width: 12rem; }
-.recipeName { display: block; color: var(--atlas-text-strong); font-weight: 600; text-shadow: 0 1px 3px var(--atlas-bg); }
-.sourceTag, .subNote { display: block; margin-top: 2px; color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); font-weight: 400; }
-.reagents { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2) var(--atlas-space-3); }
-.reagent { display: inline-flex; align-items: center; gap: var(--atlas-space-1); color: var(--atlas-text); font-variant-numeric: tabular-nums; }
-.muted { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-.profit { color: var(--atlas-positive); }
-.tableFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); margin-top: var(--atlas-space-4); }
-.textButton { min-height: 44px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--material-light, var(--atlas-accent)); font: inherit; font-size: var(--atlas-text-small); font-weight: 600; cursor: pointer; }
+.table tbody .groupRow th { padding-top: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
+.table caption { display: none; }
+.table tbody .profit { color: var(--atlas-positive); font-weight: 650; }
+.profit [data-money] { color: inherit; }
+.profits.profits { margin-top: var(--atlas-space-4); }
+.tableFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2) var(--atlas-space-4); padding: var(--atlas-space-2); }
+.textButton { min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--atlas-accent); font: inherit; font-size: var(--atlas-text-body); font-weight: 600; cursor: pointer; }
 .textButton:hover { text-decoration: underline; text-underline-offset: .2em; }
-.textButton:focus-visible { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: 2px; }
-
-/* Game commands. */
-.command { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); min-width: 0; }
-.code { max-width: 100%; padding: 4px var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: color-mix(in srgb, var(--atlas-bg) 70%, transparent); color: var(--atlas-text); font: var(--atlas-text-meta) / 1.5 var(--atlas-font-mono); overflow-wrap: anywhere; }
-.copyButton {
-  display: inline-flex; align-items: center; gap: var(--atlas-space-1); min-height: 36px; padding: 0 var(--atlas-space-3); border: 1px solid var(--material-line, var(--atlas-line)); border-radius: var(--atlas-radius-control);
-  background: color-mix(in srgb, var(--material-accent, var(--atlas-accent)) 10%, var(--atlas-bg)); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-meta); font-weight: 600; cursor: pointer; white-space: nowrap;
+/* A narrow table: the name with its main number on one line, the rest in a quiet line under it. */
+@container (max-width: 560px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table, .table tbody { display: block; }
+  .table caption { display: block; padding: var(--atlas-space-2) 0 4px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; text-align: left; }
+  .table tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--atlas-space-3); padding: 7px 0 7px 36px; border-bottom: 1px solid var(--atlas-line-soft); }
+  .table tbody:last-child tr:last-child { border-bottom: 0; }
+  .table tbody th, .table td { padding: 0; border: 0; }
+  /* The break after the first line: wider than the row, so a short number beside the name never lets it stay on that line. */
+  .table tr:not(.groupRow)::before { flex: 0 1 calc(100% + 72px); content: ""; }
+  .table tbody th { order: -2; flex: 1 1 0; min-width: 0; margin-inline-start: -36px; }
+  .table[data-lead="last"] td:last-child, .table[data-lead="first"] th + td { order: -1; margin-inline-start: auto; }
+  .table td[data-label] { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+  .table td[data-label]:not([data-label=""])::before { margin-inline-end: 6px; content: attr(data-label); }
+  .table .groupRow { padding: var(--atlas-space-2) 0 4px; }
+  .table tbody .groupRow th { margin: 0; padding: 0; }
 }
-.copyButton:hover { border-color: var(--material-light, var(--atlas-accent)); }
-.copyButton:focus-visible { outline: 2px solid var(--material-light, var(--atlas-accent)); outline-offset: 2px; }
 
-/* Trainer and knowledge. */
-.knowledge { display: grid; gap: var(--atlas-space-5); min-width: 0; }
-.place { display: grid; gap: var(--atlas-space-1); justify-items: start; }
-.placeTitle { margin: 0; color: var(--material-light, var(--atlas-accent)); font-size: var(--atlas-text-label); font-weight: 700; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.placeName { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); text-shadow: 0 1px 3px var(--atlas-bg); }
-.placeZone { display: inline-flex; align-items: center; gap: var(--atlas-space-1); margin: 0 0 var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums; }
-.sourceItems { display: grid; gap: var(--atlas-space-1); }
-.macros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--atlas-space-4) var(--atlas-space-6); }
-.macro { display: grid; gap: var(--atlas-space-2); min-width: 0; flex: 1 1 24rem; }
-.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A game command in one small button. */
+.copyButton { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: 6px; background: transparent; color: var(--atlas-text); font: inherit; font-size: var(--atlas-text-small); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.copyButton:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
+.copyButton[data-state="done"] { border-color: var(--atlas-positive); color: var(--atlas-positive); }
+.copyError { color: var(--atlas-caution); }
 
-/* Specializations: glass disclosures, one per path. */
-.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--atlas-space-4); align-items: start; }
-.specNode { min-width: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-glass-fill, var(--atlas-surface)); }
-.specChildren .specNode { background: transparent; }
-.specSummary { display: flex; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-3); min-height: 48px; padding: var(--atlas-space-3) var(--atlas-space-4); cursor: pointer; list-style: none; }
+/* ---------- Trainer, knowledge, treasures ---------- */
+.trainer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-1) var(--atlas-space-3); margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }
+.trainer strong { color: var(--atlas-text-strong); }
+.place { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.sourceItems { display: grid; gap: 4px; }
+
+/* ---------- Specializations: one disclosure per path ---------- */
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--atlas-space-3); align-items: start; }
+@media (max-width: 1240px) { .specs:has(> :nth-child(4)) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); } }
+/* An open path takes the whole row: its text and thresholds need the width. */
+.specs > .specNode[open] { grid-column: 1 / -1; }
+.specNode { min-width: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
+.specChildren .specNode { border-radius: var(--atlas-radius-control); background: transparent; }
+.specSummary { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 48px; padding: var(--atlas-space-2) var(--atlas-space-4); cursor: pointer; list-style: none; }
 .specSummary::-webkit-details-marker { display: none; }
-.specSummary::before { content: "▸"; color: var(--atlas-accent); transition: transform var(--atlas-duration-fast) var(--atlas-ease); }
-.specNode[open] > .specSummary::before { transform: rotate(90deg); }
-.specSummary:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
-.specName { flex: 1; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title, var(--atlas-text-body)) / var(--atlas-leading-snug) var(--atlas-font-display); }
-.specRanks { color: var(--atlas-text-subtle); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.specSummary > svg { flex: none; color: var(--atlas-text-muted); }
+.specNode[open] > .specSummary > svg { rotate: 90deg; }
+.specSummary:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: -2px; }
+.specName { flex: 1; margin: 0; color: var(--atlas-text-strong); font: 650 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
+.specRanks { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .specBody { display: grid; gap: var(--atlas-space-3); padding: 0 var(--atlas-space-4) var(--atlas-space-4); }
-.specText { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-body); white-space: pre-line; }
-.perks { display: grid; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
-.perk { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--atlas-space-3); padding-top: var(--atlas-space-2); border-top: 1px solid var(--atlas-line-soft); font-size: var(--atlas-text-small); }
-.perkAt { color: var(--atlas-accent); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-.perkText { display: grid; gap: 2px; color: var(--atlas-text); line-height: 1.5; }
+.specText { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-body); white-space: pre-line; }
+.perks { display: grid; margin: 0; padding: 0; list-style: none; }
+.perk { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--atlas-space-3); padding: 6px 0; border-top: 1px solid var(--atlas-line-soft); font-size: var(--atlas-text-body); }
+.perkAt { color: var(--atlas-accent); font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.perkText { display: grid; gap: 2px; color: var(--atlas-text); line-height: 1.45; }
 .perkRecipe { color: var(--atlas-text-strong); font-weight: 650; }
 .specChildren { display: grid; gap: var(--atlas-space-2); }
 
-/* Hub and the strip of other professions. */
-.hubGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--atlas-space-5); margin: 0; padding: 0; list-style: none; }
-.hubGrid > li { display: grid; }
-.hubCard { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: center; gap: var(--atlas-space-3) var(--atlas-space-5); padding: 28px 32px 30px; }
-.hubCard::after {
-  content: ""; position: absolute; z-index: -1; inset: 18px; pointer-events: none;
-  background: radial-gradient(circle at 18% 30%, color-mix(in srgb, var(--profession-accent, var(--atlas-accent)) 26%, transparent), transparent 55%);
+/* ---------- Gathered goods: both qualities of one item on one row ---------- */
+.plaque.plaque { padding: 10px var(--atlas-space-4); }
+.plaqueBody { container-type: inline-size; }
+.gathered { width: 100%; border-collapse: collapse; font-size: var(--atlas-text-body); text-align: right; font-variant-numeric: tabular-nums; }
+.gathered th, .gathered td { padding: 7px var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); color: var(--atlas-text); font-weight: 400; white-space: nowrap; }
+.gathered tbody th { text-align: left; white-space: normal; }
+.gathered thead th { border-color: var(--atlas-line); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
+.gathered thead th:first-child { text-align: left; }
+.gathered tbody tr:last-child > * { border-bottom: 0; }
+.gathered .second { padding-inline-start: var(--atlas-space-5); }
+.cellRank { display: none; }
+@container (max-width: 760px) {
+  .gathered, .gathered thead, .gathered tbody { display: block; }
+  .gathered tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 7px 0; border-bottom: 1px solid var(--atlas-line-soft); }
+  .gathered tbody tr:last-child { border-bottom: 0; }
+  .gathered th, .gathered td, .gathered .second { padding: 1px 0; border: 0; }
+  .gathered thead .rank { display: none; }
+  .gathered tbody th { grid-column: 1 / -1; }
+  .cellRank { display: block; float: left; }
+  .gathered thead th:first-child, .gathered thead th:nth-child(n + 5), .gathered td:empty { display: none; }
 }
-.hubIcon { display: inline-flex; border-radius: var(--atlas-radius); filter: drop-shadow(0 0 16px color-mix(in srgb, var(--profession-accent, var(--atlas-accent)) 60%, transparent)); transition: transform var(--atlas-duration-fast) var(--atlas-ease); }
-.hubCard:hover .hubIcon { transform: translateY(-2px) scale(1.04); }
-.hubHead { display: grid; gap: var(--atlas-space-1); min-width: 0; }
-.hubName { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); text-shadow: 0 1px 3px var(--atlas-bg); }
-.hubName a { display: inline-flex; align-items: center; min-height: 44px; color: var(--atlas-text-strong); text-decoration: none; }
-.hubName a::after { content: ""; position: absolute; inset: 0; }
-.hubName a:hover { color: color-mix(in srgb, var(--profession-accent, var(--atlas-accent)) 45%, var(--atlas-text-strong)); }
-.hubName a:focus-visible { outline: none; }
-.hubCard:has(.hubName a:focus-visible) { outline: 2px solid var(--atlas-accent-strong); outline-offset: 4px; }
-.hubLabel { color: var(--material-light, var(--atlas-accent)); font-size: var(--atlas-text-label); font-weight: 700; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
-.hubCost { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--atlas-space-1) var(--atlas-space-3); margin: 0; font-size: var(--atlas-text-body); }
-.hubBest { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px var(--atlas-space-2); margin: 0; padding-top: var(--atlas-space-3); border-top: 1px solid var(--material-line, var(--atlas-line-soft)); font-size: var(--atlas-text-small); }
-.hubBest svg { color: var(--atlas-positive); }
-.hubBestName { grid-row: 2; grid-column: 1 / -1; color: var(--atlas-text-strong); font-weight: 600; }
-.hubBestValue { grid-row: 1; grid-column: 3; display: inline-flex; justify-self: end; color: var(--atlas-positive); font-weight: 650; }
-.others { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2) var(--atlas-space-4); margin-top: var(--atlas-space-6); padding-top: var(--atlas-space-4); border-top: 1px solid var(--atlas-line-soft); }
-.otherLink { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); text-decoration: none; }
-.otherLink img { border-radius: var(--atlas-radius); }
+
+/* ---------- Hub and the strip of other professions ---------- */
+.others { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0 var(--atlas-space-4); }
+.otherLink { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); text-decoration: none; }
+.otherLink img { border-radius: 5px; }
 .otherLink:hover { color: var(--atlas-text-strong); }
-.otherLink:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+/* The numbers stand on the picture. */
+.hero dl > * > * { color: var(--atlas-text-strong); text-shadow: 0 1px 2px var(--atlas-bg), 0 0 8px var(--atlas-bg); }
+.emblem img { display: block; border-radius: var(--atlas-radius-card); }
 
 @media (max-width: 600px) {
-  .plaque { padding: 22px 18px 24px; }
-  .controls { align-items: stretch; }
-  .recipeCell { min-width: 9rem; }
+  .panel { padding-inline: var(--atlas-space-3); }
+  .others { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .specSummary::before, .hubIcon { transition: none; }
-  .hubCard:hover .hubIcon { transform: none; }
-}
-:global([data-motion="reduced"]) .hubCard:hover .hubIcon, :global([data-ui-motion="reduce"]) .hubCard:hover .hubIcon { transform: none; transition: none; }
 @media (forced-colors: active) {
-  .chip input:checked + span, .region[aria-current="true"] { border: 2px solid Highlight; }
+  .region[aria-current="true"] { border: 2px solid Highlight; }
+  .itemLabel { color: CanvasText; }
 }
-
-/* Item label, rank gems and coins (same anatomy as the auction house). */
-.itemLabel { --material-icon-edge: var(--profession-quality, var(--atlas-line)); display: inline-flex; align-items: center; gap: var(--atlas-space-3); min-width: 0; color: var(--profession-quality-text, var(--atlas-text-strong)); font-weight: 600; text-shadow: 0 1px 3px var(--atlas-bg); }
-.itemLabel svg { color: var(--atlas-text-muted); }
-.itemLabelText { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px var(--atlas-space-2); min-width: 0; overflow-wrap: break-word; }
-.rank { display: inline-flex; gap: 1px; color: var(--material-light, var(--atlas-accent)); }
-.rank[data-rank="1"] { color: var(--atlas-text-muted); }
-.rank svg { fill: currentColor; }
-.money { display: inline-flex; justify-content: flex-end; gap: var(--atlas-space-2); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--atlas-text-strong); }
-.coin { display: inline-flex; align-items: center; gap: 3px; }
-.coin img { display: inline-block; flex-shrink: 0; }
-@media (forced-colors: active) { .itemLabel { color: CanvasText; } }
-
-/* Profession accent (professionKit.ts) for everything inside the frame; the wrapper takes no box. */
-.accent { display: contents; }
-.emblem { display: inline-flex; border-radius: 50%; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--profession-accent, var(--atlas-accent)) 60%, transparent)); }
-
 /* Touch: 44 px targets and 16 px fields (no iOS zoom on focus). */
 @media (pointer: coarse) {
-  .region, .copyButton { min-height: 44px; }
-  .number, .have { min-height: 44px; font-size: max(16px, 1em); }
+  .region { min-height: 44px; }
+  .copyButton { position: relative; min-height: 36px; padding-inline: var(--atlas-space-3); }
+  .copyButton::after { position: absolute; inset: -5px 0; content: ""; }
 }

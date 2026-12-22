@@ -1,78 +1,79 @@
-/* Base: resets, html/body, scrollbars, focus rings, anchor scroll margins, .cap/.ornhead. */
-@layer base{
-  *{margin:0;padding:0;box-sizing:border-box}
+/* Base of every page: resets, the document, focus, the page column of block pages,
+   reading rules, the staging mark. Components style themselves with CSS modules. */
+@layer base {
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 }
-html{background:var(--bg);scroll-behavior:smooth;accent-color:var(--gold)}
-::selection{background:rgba(201,162,79,.32);color:#f4ecd7}
-/* тонкие тёмные скроллбары вместо системных светлых */
-html{scrollbar-width:thin;scrollbar-color:#2a3143 transparent}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{
-  background:#242a3a;border:2px solid var(--bg);border-radius:5px;
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--atlas-surface-selected) transparent;
+  accent-color: var(--atlas-accent);
+  background: var(--atlas-bg);
 }
-::-webkit-scrollbar-thumb:hover{background:#2f374b}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-#overview,#meta,#raid,#guides,#tier-list-preview,#tierlist,#builds{scroll-margin-top:104px}
-body{
-  font-family:var(--ui);
-  background-color:var(--bg);
-  background-image:radial-gradient(90% 34% at 50% 0%, #10141f 0%, var(--bg) 72%);
-  color:var(--ink);
-  font-size:13px;line-height:1.5;
-  -webkit-font-smoothing:auto;
-  -moz-osx-font-smoothing:auto;
-  font-synthesis:none;
-  text-rendering:optimizeLegibility;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
 }
-img{image-rendering:auto}
-small{font-size:inherit}
-[data-platform-home]{text-rendering:optimizeLegibility}
-[data-platform-home] :where(h1,h2,h3,strong,b,small,p,span,a,button,input,label,li,time,em){
-  -webkit-font-smoothing:auto;
-  text-rendering:optimizeLegibility;
+::selection { background: var(--atlas-accent-wash-strong); color: var(--atlas-text-strong); }
+body {
+  background: var(--atlas-bg);
+  color: var(--atlas-text);
+  font: var(--atlas-text-body) / var(--atlas-leading-body) var(--atlas-font-ui);
+  font-synthesis: none;
 }
-a{color:var(--blue-2);text-decoration:none}
-a:hover{color:#a8c6f5}
-button{font-family:inherit;cursor:pointer;color:inherit}
-:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px;border-radius:2px}
-/* элементы со срезанными углами (clip-path) режут внешний outline —
-   для них фокус = внутреннее кольцо, повторяющее силуэт пластины */
-.btn:focus-visible,
-.chip:focus-visible,.fchip:focus-visible,.fsearch:focus-within,
-.btn-gold:focus-visible{
-  outline:none;
-  box-shadow:inset 0 0 0 2px var(--gold-2);
-}
-.btn-primary:focus-visible,.btn-gold:focus-visible{
-  box-shadow:inset 0 0 0 2px #4a3a10;
-}
-svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
-
-/* --- малые заглавные ярлыки — системный приём всего макета --- */
-.cap{
-  font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--ink-3);
-}
-.cap.gold{color:var(--gold)}
-
-/* --- орнаментный заголовок: ◆ между тонких линеек --- */
-.ornhead{display:flex;align-items:center;gap:12px}
-.ornhead .t{
-  font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.14em;
-  color:var(--gold-2);white-space:nowrap;
-}
-.ornhead::before,.ornhead::after{
-  content:"";height:1px;flex:1;
-  background:linear-gradient(90deg,transparent,rgba(201,162,79,.4));
-}
-.ornhead::after{background:linear-gradient(90deg,rgba(201,162,79,.4),transparent)}
+@media (max-width: 720px) { html, body { overflow-x: clip; } }
+small { font-size: inherit; }
+a { color: var(--atlas-accent); text-decoration: none; }
+a:hover { color: var(--atlas-accent-strong); }
+button { color: inherit; font-family: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; border-radius: 2px; }
+#overview, #meta, #raid, #guides, #tier-list-preview, #tierlist, #builds { scroll-margin-top: 104px; }
 
 /* Visually hidden, read by screen readers (used across the site). */
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 /* Skip-link target (RouteTransitionGate): focusable for the jump, no ring on the whole page. */
 #atlas-content:focus { outline: none; }
+
+/* The content under the top bar: a short page ends at the bottom of the screen,
+   above the cookie notice while it is open (its height is reserved here). */
+.workspace-content {
+  min-width: 0;
+  min-height: calc(100svh - var(--atlas-sticky-top));
+  padding: 0 0 var(--cookie-notice-space, 0px);
+}
+.workspace-content.gildra-atlas :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--atlas-accent-strong);
+  outline-offset: 3px;
+}
+/* A kit text field draws the ring around its whole box. */
+.workspace-content.gildra-atlas .ui-field .ui-field__input:focus-visible { outline: none; }
+
+/* Page column of block pages without an AtlasFrame (components/layout/PageShell.tsx).
+   A query container: blocks adapt to the column they live in, not to the viewport. */
+.section { container-type: inline-size; max-width: 1540px; margin: 0 auto; padding-inline: var(--atlas-gutter); }
+.route-section { padding-top: var(--atlas-space-5); }
+
+/* Hidden pages of other games: their old names for the same palette. */
+[data-platform-home] {
+
+  --ph-panel: var(--atlas-surface);
+
+  --ph-line: var(--atlas-line);
+  --ph-line-soft: var(--atlas-line-soft);
+  --ph-gold: var(--atlas-accent);
+  --ph-gold-soft: var(--atlas-accent-strong);
+  --ph-ivory: var(--atlas-text);
+  --ph-muted: var(--atlas-text-muted);
+}
+
+/* Reading: long Russian words hyphenate instead of leaving ragged lines on phones,
+   paragraphs avoid one-word last lines. The language comes from AtlasFrame. */
+[data-atlas-frame] :is(p, li) {
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
 
 /* Staging copy mark (components/StagingBadge.tsx), above everything, out of the way. */
 .staging-badge {
@@ -83,9 +84,12 @@ svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stro
   padding: 6px 10px;
   color: #140d03;
   background: #f0b55a;
-  box-shadow: 0 0 0 2px #050607, 0 6px 18px rgba(0, 0, 0, .6);
   font: 700 12px/1 system-ui, sans-serif;
   letter-spacing: .14em;
   pointer-events: none;
   text-transform: uppercase;
+}
+/* Phones have no free corner: the mark becomes a thin stripe at the top edge. */
+@media (max-width: 767px) {
+  .staging-badge { inset: 0 0 auto; height: 3px; padding: 0; overflow: hidden; text-indent: -999px; }
 }

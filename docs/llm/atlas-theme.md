@@ -1,79 +1,69 @@
 # Atlas theme — recipes for AI edits
 
-Read first: [design.md](../../design.md) (rules), [packages/atlas-ui/README.md](../../packages/atlas-ui/README.md)
-(components), [app/styles/atlas-theme.css](../../app/styles/atlas-theme.css) (tokens).
-Current owner direction (22 October 2026): the Characters-style shell and direct top navigation apply to the homepage too. The book source remains archived and unmounted. Use actual Valyro components through the atlas adapters; find them with the `valyro` MCP server and install them with `npm run valyro:add` ([valyro-cli.md](valyro-cli.md)). See [navigation-redesign.md](navigation-redesign.md); older book/amber-specific recipes below are historical.
+Rules and numbers: [docs/design/reference/README.md](../design/reference/README.md). Components, "which layout when" and a full page
+example: [packages/atlas-ui/README.md](../../packages/atlas-ui/README.md). Paths below are relative to `apps/web/`.
 
-## Change the look of every inner page
+## Change the look of every page
 
 | Request | Edit |
 | --- | --- |
-| "Make the accent more gold / more orange" | `--atlas-accent`, `--atlas-accent-strong`, and the rgba in `--atlas-accent-wash*`, `--atlas-line*` |
-| "Darker / lighter panels" | `--atlas-bg`, `--atlas-surface*` (keep text contrast ≥ 4.5 — the comment in the file lists ratios) |
-| "Another heading font" | load it in `app/root-document.tsx` with `next/font/google` (subsets `latin`, `cyrillic`, `variable: "--font-atlas-display"`), keep `--atlas-font-display` pointing at it |
-| "Bigger / smaller text" | `--atlas-text-*` scale; never go below 11 px for `--atlas-text-label` |
-| "Bolder headings" | `--atlas-weight-display`, `--atlas-weight-display-hero` (Alegreya is variable 400–900) |
-| "Wider / narrower page" | `--atlas-container`, `--atlas-gutter` |
-| "Rounder corners" | `--atlas-radius` (buttons, controls) |
-| "Faster / calmer motion" | `--atlas-duration-*`, `--atlas-ease*`, `--atlas-stagger` (one tempo for the whole atlas) |
-| "Softer / stronger glow" | `--atlas-glow-*`, `--atlas-ring-focus`, `--atlas-shadow-*` |
-| "Shorter / longer lines of text" | `--atlas-measure`, `--atlas-measure-wide` |
-| "Another painting for a section", "move the crop", "tint the torchlight" | the section's entry in `lib/atlas/scenes.ts` (pages use `<AtlasFrame scene="…">`; link previews read the same entry) |
+| Another accent | `--atlas-accent`, `--atlas-accent-strong`, `--atlas-accent-wash*`; the four site themes are in `app/styles/site-theme.css` |
+| Darker or lighter blocks | `--atlas-bg`, `--atlas-surface*`; keep text contrast ≥ 4.5 |
+| Another heading font | load it in `app/root-document.tsx` (`next/font`, latin and cyrillic), keep `--atlas-font-display` pointing at it |
+| Text size | the `--atlas-text-*` scale; body never below 15 px |
+| Page width | `--atlas-container`, `--atlas-gutter` |
+| Corners | `--atlas-radius-card`, `--atlas-radius-control` |
+| Gap between sections | `--atlas-section-gap`, at most 48 px |
+| The still picture of a section | its entry in `lib/atlas/scenes.ts` (`<AtlasFrame scene="…">`; link previews read the same entry) |
 
-After a token change: `npm run build`, then `npm run visual:diff` (local build against the live site, 1440 and 390) and look at the pages it flags. `/dev/atlas` (with `GILDRA_DEV_GALLERY=1`) shows every kit component at once.
+After a token change look at one page of each kind (reference §4) at 1440 and 390 and run `npm run design:density` on them.
 
 ## Change one component everywhere
 
-Edit `components/atlas/<Component>.module.css` (look) or `.tsx` (structure). Keep props
-backward compatible — many pages use them. Update the table in `packages/atlas-ui/README.md`.
+Edit `packages/atlas-ui/src/<Component>.module.css` (look) or `.tsx` (structure). Keep props compatible. Update its row in the kit's
+README and its example in `scripts/components-repo/template/gallery/Gallery.tsx`.
 
-## Build a new inner page
+## Build a page
 
-1. Route files `app/<path>/page.tsx` and `app/ru/<path>/page.tsx` render one component with `locale`.
-2. Copy goes to `<Area>Copy.ts` with `ru` and `en` objects.
-3. Markup: `AtlasFrame` → `AtlasHero` (breadcrumbs, emblem, eyebrow, title, lede, honest stats) →
-   `AtlasSection`s with `AtlasGrid` + `AtlasCard` / `AtlasPanel` / `AtlasMetaList`.
-4. Page CSS module only for layout, first line `/* atlas:strict — … */`.
-5. Data from the existing sources (`lib/`, `data/`, API) — never invent numbers or assets.
-6. Check: `npm run typecheck`, `npm run atlas:check`, `npm run build`, screenshots EN/RU × 1440/390.
+1. `npm run new:feature -- <name>`, then `npm run new:page -- <path> <name>`: it writes the route and its `/ru` mirror.
+2. Find the kind of page in the reference (§4) and use its blocks in its order. A page of the same kind reuses the same component.
+3. Words in `<name>Copy.ts` with `en` and `ru`. Data from `lib/`, `data/` or the API: never invent numbers or pictures.
+4. The page's CSS module holds layout only, on tokens.
+5. `npm run design:density -- <base-url> <path>`, `npm run atlas:check`, `npm run typecheck`, screenshots 1440 en and 390 ru.
 
-## Declutter a page ("too busy")
+## A page is too busy, or half empty
 
-1. List the sections and what question each answers; merge or drop any that repeat the hero
-   or another section (second link grid, counters already in the hero, "step 1-2-3" rows).
-2. Fold long secondary detail into `AtlasDisclosure` instead of deleting it.
-3. Empty state = one `AtlasNotice` line; never a tall empty panel or skeleton without data.
-4. One primary action per block; no per-row button that duplicates the row link.
-5. Measure: `node .artifacts/atlas/cssweight.mjs http://127.0.0.1:3100 /ru/<route>` (page-own CSS/JS).
+1. Write down which question each section answers. Remove what repeats the heading or a neighbour.
+2. Move the answer up: heading, one row of filters, table or list.
+3. Short sections side by side (`AtlasSplit`); filters beside the result (`AtlasWorkbench`); cards without a hole (`AtlasFillGrid`).
+4. Long secondary detail goes into `AtlasDisclosure`, not away.
+5. Remove borders until no more than one sits inside another.
+6. Run `design:density` before and after.
 
 ## Make a page lighter
 
-- `"use client"` only for real interactivity; pass strings as props or from `*Copy.ts` —
-  never import `lib/i18n` in client code (~64 KB of dictionary).
-- Don't render UI and hide it with CSS; don't preload images the page does not paint.
-- A game's block registry is imported whole: delete blocks no page uses.
-- Never read request headers in the 404 files (`app/global-not-found.tsx`, the trees' `not-found.tsx`):
-  they are prerendered, and headers would make every route dynamic.
+- `"use client"` only for controls. Strings come as props or from `*Copy.ts`; client code never imports `lib/i18n` (about 64 KB).
+- Don't render what CSS hides; don't preload pictures the page does not paint.
+- No client code that only makes blocks appear. No endless animation, filter or mask on a large layer.
+- Never read request headers in the 404 files (`app/global-not-found.tsx`, `not-found.tsx` of both trees): they are prerendered, and
+  headers would make every route dynamic.
 
-## Migrate an old page
+## Move an old page to the kit
 
-- Replace its own hero with `AtlasHero`, its cards with `AtlasCard`, its section headers with `AtlasSection`.
-- Replace literal colours with tokens; chrome becomes amber; keep data colours (class, quality, role, tier).
-- Raise text below 11 px to `--atlas-text-label` / `--atlas-text-meta` and re-check the layout.
-- Remove page-level second headers with a GILDRA logo; the global top bar is the only header.
-- Delete overrides for the page from `app/styles/atlas-pages.css` once its own CSS uses tokens.
+- Its hero becomes `AtlasHero`, its cards `AtlasCard`, section heads `AtlasSection`, its tables `AtlasTable`.
+- Delete frame pictures, `border-image`, pseudo elements that drew ornaments, big paddings and variables nobody reads any more.
+- Literal colours become tokens; class, quality and role colours stay on the data.
+- Remove a second header with a logo. Delete the page's overrides in `app/styles/atlas-pages.css`.
 
 ## Where things are
 
 | Area | Files |
 | --- | --- |
-| Tokens | `app/styles/atlas-theme.css` |
-| Kit | `components/atlas/*` |
-| Top bar (book contents, EN/RU, GILDRA) | `components/platform/navigation/WorkspaceNavigatorContent.tsx`, `atlasToolbar.module.css` |
-| 404 | `components/layout/NotFoundPage.tsx` (used by `app/(site)/not-found.tsx`, `app/ru/not-found.tsx`, `app/global-not-found.tsx`) + `NotFoundCopy.tsx` |
-| Raid guides | `components/wow/raid/RaidBossGuide.tsx`, `RaidMechanicList.tsx`, `raidGuideCopy.ts` |
-| Legacy skin for old pages | `app/styles/atlas-pages.css`, `app/styles/wow-skin.css` |
-| Lairs and world bosses (reference) | `components/wow/lairs/` |
-| Raids hub, Mythic+ hub, WoW hub | `components/wow/raid/RaidAtlasPage.tsx`, `components/wow/mythic/MythicAtlasPage.tsx`, `components/wow/home/WowHome.tsx` |
-| Section placeholders (gear, classes, Sporefall, Prey) | `components/wow/identity/IdentityStatusPage.tsx` |
-| Token guard | `scripts/check-atlas-tokens.mjs` (`npm run atlas:check`) |
+| Tokens | `app/styles/atlas-theme.css`, themes in `app/styles/site-theme.css` |
+| Kit | `packages/atlas-ui/src`, the app's adapter `components/atlas` |
+| Accents of dungeons and raids | `lib/wow/dungeonArtDirection.ts`, `components/wow/raid/raidCardThemes.ts` |
+| Top bar | `components/platform/navigation/` |
+| 404 | `components/layout/NotFoundPage.tsx` |
+| Token check | `scripts/check-atlas-tokens.mjs` (`npm run atlas:check`) |
+| Density check | `scripts/design-density.mjs` (`npm run design:density`) |
+| Old skins | `app/styles/atlas-pages.css`, `app/styles/wow-skin.css` |

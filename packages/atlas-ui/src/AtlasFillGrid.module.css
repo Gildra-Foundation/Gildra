@@ -1,0 +1,20 @@
+/* A grid without holes: each cell knows how many share its row at every width step (AtlasFillGrid.tsx STEPS). */
+.container { container-type: inline-size; min-width: 0; }
+.grid { --fill-gap: var(--atlas-space-3); display: flex; flex-wrap: wrap; gap: var(--fill-gap); margin: 0; padding: 0; list-style: none; }
+.grid[data-gap="sm"] { --fill-gap: var(--atlas-space-2); }
+.grid[data-gap="lg"] { --fill-gap: var(--atlas-space-5); }
+.cell {
+  --fill: var(--fill-0);
+  display: grid;
+  /* A hair under the exact share, so rounding never pushes the last card of a row to the next one. */
+  flex: 1 1 calc((100% - (var(--fill) - 1) * var(--fill-gap)) / var(--fill) - .5px);
+  min-width: 0;
+}
+.cell > * { min-width: 0; }
+@container (min-width: 340px) { .cell { --fill: var(--fill-1); } }
+@container (min-width: 520px) { .cell { --fill: var(--fill-2); } }
+@container (min-width: 640px) { .cell { --fill: var(--fill-3); } }
+@container (min-width: 760px) { .cell { --fill: var(--fill-4); } }
+@container (min-width: 1000px) { .cell { --fill: var(--fill-5); } }
+@container (min-width: 1240px) { .cell { --fill: var(--fill-6); } }
+@container (min-width: 1440px) { .cell { --fill: var(--fill-7); } }

@@ -7,14 +7,17 @@ import { CatalogTotal } from "@/components/database/CatalogTotal";
 import { PageShell } from "@/components/layout/PageShell";
 import { LibraryUnavailable } from "@/components/library/LibraryUnavailable";
 import { LIBRARY_HIDDEN_DATASETS, libraryCopy, libraryDatasetLine, libraryGroupText } from "@/components/library/libraryCopy";
-import { libraryCardLayout, libraryRails } from "@/components/library/libraryRails";
+import { libraryRails } from "@/components/library/libraryRails";
 import { getCatalogCategories, getCatalogEntityTypes, getCatalogPage, getCatalogProducts, getLibraryDatasets, type CatalogPage } from "@/lib/api/client";
 import { libraryDatasetHead, requireCatalogSession } from "@/lib/library/server";
-import { pairedAlternates, withPageOpenGraph } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/pages";
+import { familyWords } from "@/lib/seo/pageWords";
 import type { Metadata } from "next";
-import styles from "./library.module.css";
 
 export type LibraryDatasetFilters = { q?: string; product?: string; facet?: string | string[]; cursor?: string; minLevel?: string; maxLevel?: string; minRequiredLevel?: string; maxRequiredLevel?: string };
+
+/** The other editions the library keeps, as players call them; the main one goes without a name. */
+const EDITIONS: Record<string, string | undefined> = { wow_classic: "MoP Classic", wow_classic_era: "Classic Era", wow_classic_hardcore: "Classic Hardcore" };
 
 /** Title, description (the dataset's line for players) and EN/RU alternates of /library/<dataset>. */
 export async function libraryDatasetMetadata(lang: "en" | "ru", slug: string, selectedProduct?: string): Promise<Metadata> {
@@ -23,27 +26,15 @@ export async function libraryDatasetMetadata(lang: "en" | "ru", slug: string, se
   const head = await libraryDatasetHead(slug, lang === "ru" ? "ru_RU" : "en_US", product);
   const line = libraryDatasetLine({ slug, description: head.description }, lang);
   const what = line ? `${line.charAt(0).toLowerCase()}${line.slice(1)}` : "";
-  return withPageOpenGraph(lang, {
-    ...(emptyProductDataset(head) || LIBRARY_HIDDEN_DATASETS.has(slug) ? { robots: { index: false, follow: true } } : {}),
-    title: `${head.name} — ${libraryCopy[lang].site}`,
-    ...(line ? { description: datasetDescription(lang, head.name, what) } : {}),
-    alternates: pairedAlternates(lang, libraryProductPath(`/library/${slug}`, product)),
-  });
-}
-
-/** "World of Warcraft Mounts: mounts and how to get them. In-game tooltips, …"; the second sentence only while it fits a snippet. */
-function datasetDescription(lang: "en" | "ru", name: string, what: string) {
-  const first = libraryCopy[lang].datasetDescription(name, what);
-  const more = libraryCopy[lang].datasetDescriptionMore;
-  return first.length + more.length <= 160 ? first + more : first;
+  return pageMetadata(lang, libraryProductPath(`/library/${slug}`, product), familyWords.dataset(lang, head.name, what, EDITIONS[product]),
+    emptyProductDataset(head) || LIBRARY_HIDDEN_DATASETS.has(slug) ? { robots: { index: false, follow: true } } : {});
 }
 
 function optionalNumber(value?: string) { const parsed = Number(value); return value && Number.isFinite(parsed) ? parsed : undefined; }
 
 /**
  * /library/<dataset> and the RU mirror: the dataset's heading (trail back to the
- * library, the dataset's area as eyebrow, the counter under the copy as on the
- * reference hubs) above its workspace.
+ * library, its line for players) above its workspace.
  */
 export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" | "ru"; slug: string; filters: LibraryDatasetFilters }) {
   const copy = libraryCopy[lang];
@@ -88,12 +79,15 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
     return unavailable;
   }
   const levels = { minLevel: filters.minLevel ?? "", maxLevel: filters.maxLevel ?? "", minRequiredLevel: filters.minRequiredLevel ?? "", maxRequiredLevel: filters.maxRequiredLevel ?? "" };
+  const near = datasets.filter((entry) => entry.group === dataset.group && entry.entityCount > 0 && !LIBRARY_HIDDEN_DATASETS.has(entry.slug));
+  const siblings = near.length > 1 ? {
+    title: libraryGroupText[dataset.group]?.[lang] ?? copy.datasetsTitle,
+    links: near.map((entry) => ({ slug: entry.slug, name: entry.name, href: `${prefix}${libraryProductPath(`/library/${encodeURIComponent(entry.slug)}`, product)}` })),
+  } : undefined;
   return (
     <PageShell lang={lang} frame>
       <AtlasFrame lang={lang} scene="archive" dataAttributes={{ "data-library-root": true }}>
         <AtlasHero
-          eyebrow={libraryGroupText[dataset.group]?.[lang]}
-          className={styles.hero}
           breadcrumbs={[{ label: copy.wow, href: prefix || "/" }, { label: copy.library, href: `${prefix}/library${product === "wow" ? "" : `?product=${encodeURIComponent(product)}`}` }, { label: dataset.name }]}
           breadcrumbsLabel={copy.breadcrumbsLabel}
           title={dataset.name}
@@ -112,8 +106,8 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
           selectedFacets={facets}
           cursor={filters.cursor ?? ""}
           levels={levels}
-          layout={libraryCardLayout(dataset.slug)}
           rails={libraryRails(dataset.slug, categories, lang)}
+          siblings={siblings}
           failed={listFailed}
         />
       </AtlasFrame>

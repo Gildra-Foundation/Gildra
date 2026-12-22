@@ -5,7 +5,7 @@
  * packages/atlas-ui/README.md. No app imports (ESLint): the app adapts the kit
  * in components/atlas (AtlasFrame with scenes and the legal line).
  */
-export { AtlasFrameFooter, AtlasFrameShell, type AtlasFrameShellProps, type AtlasGlow } from "./AtlasFrameShell";
+export { AtlasFrameFooter, AtlasFrameShell, type AtlasFrameShellProps } from "./AtlasFrameShell";
 export { AtlasHero } from "./AtlasHero";
 export { AtlasStats, type AtlasStat } from "./AtlasStats";
 export { AtlasSection } from "./AtlasSection";
@@ -21,7 +21,12 @@ export { AtlasGrid } from "./AtlasGrid";
 export { AtlasAnchorNav, type AtlasAnchor } from "./AtlasAnchorNav";
 export { formatAtlasDate, formatSeason, pluralRu, type AtlasLocale } from "./format";
 export { AtlasTile } from "./AtlasTile";
-export { AtlasPath, type AtlasPathStep } from "./AtlasPath";
+export { AtlasFillGrid } from "./AtlasFillGrid";
+export { AtlasSplit } from "./AtlasSplit";
+export { AtlasWorkbench } from "./AtlasWorkbench";
+export { AtlasTimeline } from "./AtlasTimeline";
+export { AtlasMoney } from "./AtlasMoney";
+export { AtlasRelatedLinks, type AtlasRelatedLink } from "./AtlasRelatedLinks";
 export { AtlasDisclosure } from "./AtlasDisclosure";
 export { AtlasTable, type AtlasColumn } from "./AtlasTable";
 export { AtlasTabs, type AtlasTab } from "./AtlasTabs";
@@ -33,11 +38,9 @@ export { AtlasEmpty, AtlasError, AtlasSkeleton } from "./AtlasState";
 export { AtlasDialog } from "./AtlasDialog";
 export { notify } from "./toast";
 export { AtlasShareButton } from "./AtlasShareButton";
-export { AtlasArtGlow, type ArtGlowPoint } from "./AtlasArtGlow";
 export { AtlasPagination } from "./AtlasPagination";
 export { AtlasChart, type AtlasChartDatum } from "./AtlasChart";
-export { artMorphName } from "./morph";
 export { artPlaceholder, configureArtPlaceholders } from "./placeholders";
 export { AtlasSwap } from "./AtlasSwap";
-export { playSwap, useSwapMotion, swapDirection, SWAP_MS } from "./swapMotion";
-export { routeTurnActive, lessMotion, motionPreferenceScript, setSiteMotionReduced, siteMotionReduced, subscribeSiteMotion, MOTION_STORAGE_KEY } from "./motionPreference";
+export { playSwap, swapDirection, SWAP_MS } from "./swapMotion";
+export { lessMotion, motionPreferenceScript, setSiteMotionReduced, siteMotionReduced, subscribeSiteMotion, MOTION_STORAGE_KEY } from "./motionPreference";

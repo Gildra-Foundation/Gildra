@@ -1,251 +1,65 @@
-/* atlas:strict — library record page (/library/<dataset>/<id>/<slug>): hero (icon in the kit frame, label line, name), the tooltip and the facts on library plaques side by side, the 3D plaque, the relations. Layout only, atlas tokens. */
+/* atlas:strict — library record page (/library/<dataset>/<id>/<slug>): title line, the rail (picture, tooltip or facts), the 3D model. Layout only, atlas tokens. */
 
-/* ---------- Hero ---------- */
-/* Title row: the record's icon in the library kit's frame (the quality colours the frame's inner edge), then the name
-   in the hero's own colour — the quality is a fact on the plaque, not the colour of the whole heading. */
+.hero { position: relative; }
+
+/* ---------- Title: the record's icon (quality on its edge) and the name ---------- */
 .heroTitle {
   --record-quality: var(--atlas-line-strong);
   --record-quality-text: var(--atlas-text-strong);
   display: flex;
   align-items: center;
-  gap: clamp(var(--atlas-space-3), 2vw, var(--atlas-space-5));
+  gap: var(--atlas-space-3);
 }
-
 .heroName { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
-/* Long names ("Набедренники бездушного гладиатора из шкуры змея") stay a two-line title, not a wall of three. */
-.heroName[data-long] { font-size: calc(var(--atlas-text-hero) * .66); line-height: 1.12; }
-
-.heroTitle .heroIcon {
-  --material-icon-edge: var(--record-quality);
-  width: clamp(72px, 3.4rem + 3.4vw, 112px);
-  height: clamp(72px, 3.4rem + 3.4vw, 112px);
-  color: var(--atlas-text-subtle);
-}
-
-.heroTitle .heroIcon > svg { padding: 24%; }
-
+.heroIcon { width: 56px; height: 56px; color: var(--atlas-text-subtle); }
 .qualityValue { color: var(--record-quality-text); }
-
-.glyph {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Long descriptions (quests without a tooltip) stay short in the hero. */
-.lede {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-
-.warning {
-  max-width: 68ch;
-  margin: 0;
-  color: var(--atlas-caution);
-  font-size: var(--atlas-text-small);
-  line-height: 1.5;
-}
+.glyph { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Label line over the name: quality in its colour · slot · type, separated by thin dots. */
 .label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--atlas-space-2); }
 .label > span + span::before { margin-inline-end: var(--atlas-space-2); color: var(--atlas-text-subtle); content: "·"; }
 
-/* The hero's side: the tooltip (or, without one, the facts) at a reading width. */
-.heroSide { width: clamp(360px, 32vw, 480px); }
-.heroSide[data-side="model"] { width: clamp(400px, 38vw, 580px); }
-/* Under the title (records with a model): the tooltip takes the actions row's full width, at a reading width. */
-.heroTooltip { flex: 1 0 100%; margin-top: var(--atlas-space-4); }
-.heroTooltip > * { max-width: 560px; }
+.record { margin-top: var(--atlas-space-4); }
+.record:not(:has(> [data-sticky])) { display: grid; gap: var(--atlas-space-4); }
+.text { max-width: 75ch; margin: 0; font-size: var(--atlas-text-body); line-height: 1.6; white-space: pre-line; }
+.warning { max-width: 68ch; margin: 0; color: var(--atlas-caution); font-size: var(--atlas-text-body); line-height: 1.5; }
 
-/* ---------- Body: facts row, model, relations ---------- */
-.record { display: grid; gap: var(--atlas-space-7); margin-top: var(--atlas-space-7); }
-
-/* The game tooltip on the library plaque: the hero already shows the big icon, so the tooltip is text only, on the plaque's own ground. */
-.tooltipPlaque { padding: 26px 30px 30px; }
-.factsPlaque { padding: 30px 34px; }
+/* The game tooltip as text on a flat ground: the title already shows the icon and the name. */
+.heroSide { min-width: 0; }
+.tooltipPlaque { padding: var(--atlas-space-4); border-radius: var(--atlas-radius-card); background: var(--atlas-surface-raised); }
 .tooltipPlaque :global(.db-wow-tooltip.is-detail-page) { grid-template-columns: minmax(0, 1fr); }
 .tooltipPlaque :global(.db-tooltip-icon) { display: none; }
 .tooltipPlaque :global(.db-tooltip-panel) { min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: var(--atlas-text-body); line-height: 1.55; }
-.tooltipPlaque :global(.db-tooltip-name) { font-size: var(--atlas-text-h3); }
+.tooltipPlaque :global(.db-tooltip-name + .db-tooltip-description) { margin-top: 0; }
+.tooltipPlaque :global(.db-tooltip-panel) small { font-size: var(--atlas-text-small); }
+.tooltipPlaque :global(.is-detail-page .db-tooltip-name) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* Facts: label in small caps over the value; up to six columns. */
-.facts {
-  display: grid;
-  grid-template-columns: repeat(var(--fact-columns, 3), minmax(0, 1fr));
-  gap: var(--atlas-space-5) var(--atlas-space-6);
-  margin: 0;
-}
-.facts[data-count="1"] { --fact-columns: 1; }
-.facts[data-count="2"] { --fact-columns: 2; }
-.facts[data-count="3"] { --fact-columns: 3; }
-.facts[data-count="4"] { --fact-columns: 4; }
-.facts[data-count="5"] { --fact-columns: 5; }
-.facts[data-count="6"] { --fact-columns: 6; }
-/* In the hero's side the plaque is narrow: two columns. */
-.heroSide .facts[data-count] { --fact-columns: 2; }
-.heroSide .facts[data-count="1"] { --fact-columns: 1; }
-/* A thin rule of the kit's colour on the left of each value, like the hub counters' dividers. */
-.fact {
-  min-width: 0;
-  padding-inline-start: var(--atlas-space-4);
-  border-inline-start: 1px solid var(--material-line, var(--atlas-line-soft));
-}
-.fact dt {
-  margin-bottom: var(--atlas-space-1);
-  color: var(--material-light, var(--atlas-text-muted));
-  font-size: var(--atlas-text-label);
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.fact dd {
-  margin: 0;
-  color: var(--atlas-text-strong);
-  font: 600 var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-ui);
-  font-variant-numeric: lining-nums tabular-nums;
-  overflow-wrap: anywhere;
-}
-/* Levels are the numbers a player compares: display figures, like the hub counters. */
-.fact[data-fact="itemLevel"] dd,
-.fact[data-fact="requiredLevel"] dd { font: var(--atlas-weight-display) var(--atlas-text-stat) / 1.1 var(--atlas-font-display); font-variant-numeric: lining-nums tabular-nums; }
+/* ---------- Facts: label and value on one line ---------- */
+.facts { display: grid; margin: 0; }
+.facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-4); padding-block: var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
+.facts dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }
+.facts dd { margin: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; text-align: right; }
 
-.columnTitle {
-  margin: 0 0 var(--atlas-space-3);
-  color: var(--atlas-text-strong);
-  font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display);
-}
-
-
-/* ---------- 3D model in the library plaque (design.md §3.9) ---------- */
-/* The plaque is the frame; the viewer fills the stage. Its own controls sit on a strip under the canvas,
-   so they never cover the model (the viewer is not edited here: the strip is made from outside). */
-.model { margin: 0; padding: 28px; }
-
-.modelStage {
-  position: relative;
-  aspect-ratio: 1;
-  max-height: 70vh;
-  margin-inline: auto;
-  overflow: hidden;
-  border: 1px solid var(--material-line, var(--atlas-line-soft));
-  border-radius: var(--atlas-radius);
-  background: var(--atlas-surface-sunken);
-}
-
-.modelStage [data-model-state] > [aria-hidden="true"]:first-child,
-.modelStage [data-model-state] > [aria-hidden="true"]:first-child > * {
-  height: calc(100% - 60px) !important;
-}
-
-.modelStage [data-model-controls] { bottom: var(--atlas-space-2); left: 50%; right: auto; translate: -50% 0; }
-
-/* ---------- Art of the record (instance scene 2:1, creature portrait 1:1) in the library plaque ---------- */
-.art { margin: 0; padding: 22px; }
-.art img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--material-line, var(--atlas-line-soft));
-  border-radius: var(--atlas-radius);
-  background: var(--atlas-surface-sunken);
-  object-fit: cover;
-}
-.art[data-art="tile"] img,
-.art[data-art="tile"] .artStage { aspect-ratio: 2; }
-.art[data-art="zoom"] img,
-.art[data-art="zoom"] .artStage { aspect-ratio: 1; max-height: 60vh; object-fit: contain; }
-.artStage {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  border: 1px solid var(--material-line, var(--atlas-line-soft));
-  border-radius: var(--atlas-radius);
-  color: var(--atlas-text-subtle);
-  background: var(--atlas-surface-sunken);
-}
+/* ---------- Picture and 3D model ---------- */
+.art { margin: 0; }
+.art img,
+.artStage { display: block; width: 100%; height: auto; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); object-fit: cover; }
+.art[data-art="tile"] :is(img, .artStage) { aspect-ratio: 2; }
+.art[data-art="zoom"] :is(img, .artStage) { aspect-ratio: 1; object-fit: contain; }
+.artStage { display: grid; place-items: center; color: var(--atlas-text-subtle); }
 .artStage > svg { width: 22%; height: auto; }
 
-/* ---------- Relations ---------- */
-.relationGroups { display: grid; gap: var(--atlas-space-2); }
-
-/* Kit AtlasDisclosure, framed as a row: title + count on the summary line, chevron on the right. */
-.disclosure {
-  border: 1px solid var(--atlas-line-soft);
-  background: var(--atlas-surface);
-}
-
-.disclosure > summary {
-  display: flex;
-  min-height: 52px;
-  padding: 0 var(--atlas-space-4);
-}
-
-.disclosure > summary > span:first-child {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--atlas-space-3);
-  min-width: 0;
-}
-
-.disclosure > summary:hover { background: var(--atlas-surface-raised); }
-.disclosure > div { padding: var(--atlas-space-2) var(--atlas-space-4) var(--atlas-space-4); }
-
-.disclosureTitle {
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--atlas-space-2);
-  min-width: 0;
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-title);
-  font-weight: var(--atlas-weight-display);
-}
-
-
-.disclosureMeta {
-  color: var(--atlas-text-subtle);
-  font-size: var(--atlas-text-meta);
-  font-weight: 600;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.relatedList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: var(--atlas-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* ---------- Responsive ---------- */
-@media (max-width: 1100px) {
-  .heroSide,
-  .heroSide[data-side="model"] { width: min(560px, 100%); }
-  .facts[data-count="5"],
-  .facts[data-count="6"] { --fact-columns: 3; }
-}
+.model { position: relative; height: clamp(320px, 56vh, 560px); margin: 0; overflow: hidden; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); }
+/* The viewer's controls sit on a strip under the canvas, so they never cover the model. */
+.model [data-model-state] > [aria-hidden="true"]:first-child,
+.model [data-model-state] > [aria-hidden="true"]:first-child > * { height: calc(100% - 60px) !important; }
+.model [data-model-controls] { bottom: var(--atlas-space-2); left: 50%; right: auto; translate: -50% 0; }
 
 @media (max-width: 720px) {
-  .record { gap: var(--atlas-space-6); margin-top: var(--atlas-space-6); }
-  .heroSide,
-  .heroSide[data-side="model"] { width: 100%; }
-  .tooltipPlaque,
-  .factsPlaque { padding: 20px 22px 22px; }
-  .facts[data-count] { --fact-columns: 2; }
-  .facts[data-count="1"] { --fact-columns: 1; }
-  .fact[data-fact="classes"],
-  .fact[data-fact="sell"] { grid-column: 1 / -1; }
-  .model,
-  .art { padding: 16px; }
-  .disclosure > summary,
-  .disclosure > div { padding-inline: var(--atlas-space-3); }
+  /* Phones: the share icon at the end of the breadcrumbs line, not a line of its own. */
+  .share { position: absolute; z-index: 1; top: -12px; right: -10px; }
+  .share :global(.ui-button__label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .share :global(.ui-button) { width: 44px; min-width: 44px; padding: 0; }
+  .art[data-art="zoom"] :is(img, .artStage) { max-height: 260px; }
+  .tooltipPlaque { padding: var(--atlas-space-3); }
 }

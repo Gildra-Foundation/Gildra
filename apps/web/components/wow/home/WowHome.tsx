@@ -3,7 +3,10 @@ import { midnightSpecializations } from "@/lib/data/wow/specializations";
 import { HomeArtwork } from "./HomeArtwork";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { AtlasFrame, AtlasHero, AtlasLinkButton, AtlasSection } from "@/components/atlas";
+import { AtlasLinkButton } from "@/components/atlas";
+import { AtlasHero } from "@/components/classic/atlas/AtlasHero";
+import { AtlasSection } from "@/components/classic/atlas/AtlasSection";
+import { ClassicFrame } from "@/components/classic/atlas/ClassicFrame";
 import { HomePlaque } from "./HomeMaterials";
 import { HomeWeeklyMeta } from "./HomeWeeklyMeta";
 import { homeStructuredData } from "./homeStructuredData";
@@ -24,7 +27,7 @@ import { HomeDungeons } from "./HomeDungeons";
 import { HomeMotion } from "./HomeMotion";
 
 import { homeGroups, homeVersions, type HomeFeature } from "./homeFeatures";
-import { pageGlyphs, whatsNewGlyph } from "@/components/platform/navigation/SiteGlyphs";
+import { pageGlyphs } from "@/components/platform/navigation/SiteGlyphs";
 const icons = pageGlyphs;
 /** One painting per call to action; the world banner is the Azeroth map of the site in the page language. */
 const bannerArt = {
@@ -42,9 +45,8 @@ type HomeRaid = {
   artwork: string;
   bosses: { slug: string; names: { en: string; ru: string }; anchor?: string }[];
 };
-type HomeRelease = { date: string; en: string; ru: string };
 
-export function WowHome({ lang, raids }: { lang: Lang; raids: HomeRaid[]; news?: HomeRelease[] }) {
+export function WowHome({ lang, raids }: { lang: Lang; raids: HomeRaid[] }) {
   const locale = lang === "ru" ? "ru" : "en";
   const t = wowHomeCopy[locale];
   const href = (path: string) => `${locale === "ru" ? "/ru" : ""}${path}`;
@@ -58,10 +60,10 @@ export function WowHome({ lang, raids }: { lang: Lang; raids: HomeRaid[]; news?:
   const more = (group: (typeof homeGroups)[number]) => <Link href={href(group.lead.href)} prefetch={false} className={styles.more}>{group.lead.label[locale]}<ArrowRight aria-hidden="true" /></Link>;
   const tools = (group: (typeof homeGroups)[number]) => <nav aria-label={group.title[locale]}><ul className={styles.toolRows} data-home-cascade="">{group.tools.filter(link => !link.langs || link.langs.includes(locale)).map(link => <FeatureRow key={link.href} feature={link} locale={locale} />)}</ul></nav>;
 
-  return <AtlasFrame lang={locale} scene="wow" art="" artLayer={<HomeArtwork />} className={styles.page} dataAttributes={{ "data-wow-atlas": true }}>
+  return <ClassicFrame lang={locale} scene="wow" painting={<HomeArtwork />} className={styles.page} dataAttributes={{ "data-wow-atlas": true }}>
     <JsonLd data={homeStructuredData(locale)} />
     <HomeMotion />
-    <AtlasHero align="start" className={styles.hero}
+    <AtlasHero className={styles.hero}
       title={<span className={styles.heroPromise}>{t.title}</span>} lede={t.lede}
       actions={process.env.NEXT_PUBLIC_ARTICLES === "1" ? <AtlasLinkButton href={href("/articles")}>{locale === "ru" ? "Статьи" : "Articles"}</AtlasLinkButton> : undefined}
       aside={<HomeWeeklyMeta locale={locale} />}
@@ -106,10 +108,10 @@ export function WowHome({ lang, raids }: { lang: Lang; raids: HomeRaid[]; news?:
         {group.id === "world" && <nav className={styles.versions} aria-label={t.worldsLabel} data-home-cascade="">{homeVersions.map(portal => <Link key={portal.id} href={portal.href.startsWith("#") ? portal.href : href(portal.href)} prefetch={false}><span data-medallion="" aria-hidden="true"><Image src={`/assets/wow/versions/${portal.id}.png`} alt="" width={44} height={44} unoptimized loading="lazy" /></span><span>{portal.label[locale]}<small>{portal.id === "retail" ? t.midnightContent : portal.id === "forever" ? t.foreverContent : t.mistsContent}</small></span></Link>)}</nav>}
       </div>
     </AtlasSection>)}
-  </AtlasFrame>;
+  </ClassicFrame>;
 }
 
 function FeatureRow({ feature, locale }: { feature: HomeFeature; locale: "en" | "ru" }) {
-  const Icon = feature.href === "/wow/whats-new" ? whatsNewGlyph : icons[feature.icon];
+  const Icon = icons[feature.icon];
   return <li><Link href={`${locale === "ru" ? "/ru" : ""}${feature.href}`} prefetch={false}><span data-medallion="" aria-hidden="true"><Icon /></span><span><strong>{feature.label[locale]}</strong><span>{feature.note[locale]}</span></span></Link></li>;
 }

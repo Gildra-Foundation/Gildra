@@ -3,6 +3,7 @@ import Link from "next/link";
 import { p, t } from "@/lib/i18n";
 import { ANCHORS, anchorHref } from "@/lib/anchors";
 import type { BlockComponentProps } from "@/lib/blocks/types";
+import "./adSlot.css";
 
 export type AdSlotProps = { variant?: "billboard" | "rect" };
 

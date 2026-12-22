@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { barePathOf, currentRealm, realmsFor } from "../../components/platform/navigation/navigationMap.ts";
@@ -67,24 +68,20 @@ describe("navigation: the tab each page lights", () => {
   });
 });
 
-describe("navigation: the menus' lead cards", () => {
-  it("every lead card is one of its realm's pages and its painting exists", async () => {
-    const { existsSync } = await import("node:fs");
-    const { navigationRealms, linksFor } = await import("../../components/platform/navigation/navigationMap.ts");
-    for (const realm of navigationRealms) {
-      const links = linksFor(realm, "en").length > 1 ? linksFor(realm, "en") : linksFor(realm, "ru");
-      if (links.length < 2 && !realm.art) continue;
-      const lead = realm.feature ?? realm.hub;
-      assert.ok(links.some(link => link.href === lead), `${realm.id}: ${lead} is not one of its pages`);
-      assert.ok(realm.art, `${realm.id}: no painting`);
-      const file = realm.art!.startsWith("/maps/tiles/") ? `public${realm.art}/0_0.webp` : `public${realm.art}`;
-      assert.ok(existsSync(new URL(`../../${file}`, import.meta.url)), `${realm.id}: ${file} missing`);
+describe("navigation: the menus", () => {
+  it("every realm's hub is one of its own pages and every page has a drawn icon", async () => {
+    const { foreverRealms, navigationRealms, linksFor } = await import("../../components/platform/navigation/navigationMap.ts");
+    const glyphs = readFileSync(new URL("../../components/platform/navigation/SiteGlyphs.tsx", import.meta.url), "utf8");
+    for (const realm of [...navigationRealms, ...foreverRealms]) {
+      const links = linksFor(realm, "ru");
+      assert.ok(links.some(link => link.href === realm.hub), `${realm.id}: ${realm.hub} is not one of its pages`);
+      for (const link of links) assert.match(glyphs, new RegExp(`\\b${link.icon}:`), `${link.href}: no icon ${link.icon}`);
     }
   });
   it("every page of a menu has a one-line note", async () => {
     const { navigationRealms, linksFor } = await import("../../components/platform/navigation/navigationMap.ts");
     for (const realm of navigationRealms) {
-      if (linksFor(realm, "ru").length < 2 && !realm.art) continue;
+      if (linksFor(realm, "ru").length < 2) continue;
       for (const link of linksFor(realm, "ru")) assert.ok(link.note, `${link.href} has no note`);
     }
   });

@@ -13,8 +13,8 @@ import { wowPortals } from "@/lib/games/wowPortals";
 import type { Lang } from "@/lib/i18n-paths";
 
 export const footerCopy = {
-  ru: { description: "Маршруты, тактики и инструменты World of Warcraft.", navigation: "Навигация в подвале", language: "Язык в подвале", raids: "Рейды", hero: "Ваш герой", economy: "Экономика", world: "Мир и знания", versions: "Версии игры", adventures: "Подземелья и рейды", crafts: "Ремёсла и знания" },
-  en: { description: "World of Warcraft routes, tactics and tools.", navigation: "Footer navigation", language: "Footer language", raids: "Raids", hero: "Your hero", economy: "Economy", world: "World and knowledge", versions: "Game versions", adventures: "Dungeons and raids", crafts: "Crafts and knowledge" },
+  ru: { navigation: "Навигация в подвале", language: "Язык в подвале", raids: "Рейды", hero: "Ваш герой", economy: "Экономика", world: "Мир и знания", versions: "Версии игры", adventures: "Подземелья и рейды", crafts: "Ремёсла и знания" },
+  en: { navigation: "Footer navigation", language: "Footer language", raids: "Raids", hero: "Your hero", economy: "Economy", world: "World and knowledge", versions: "Game versions", adventures: "Dungeons and raids", crafts: "Crafts and knowledge" },
 } as const;
 
 /** Each language named in itself (the footer language links). */
@@ -23,20 +23,20 @@ export const footerLanguageNames = { en: "English", ru: "Русский" } as co
 /** Intent groups consume the shared map; newly added destinations stay visible. */
 export function footerGroups(locale: Lang) {
   const all = navigationRealms.flatMap(realm => linksFor(realm, locale));
-  const select = (icons: string[]) => all.filter(link => icons.includes(link.icon));
+  const select = (icons: string[]) => icons.flatMap(icon => all.filter(link => link.icon === icon));
+  // The reader's characters open from the account button, not from the menus.
+  const characters = { href: "/wow/characters", label: { en: "My characters", ru: "Мои персонажи" } };
   const groups: { id: string; title: string; links: Pick<NavigationLink, "href" | "label">[] }[] = [
-    { id: "mythic", title: "Mythic+", links: select(["atlas", "guide", "meta", "comps", "stats", "leaderboard", "routes"]).filter(link => link.href !== "/tier-lists" && link.href !== "/wow/whats-new" && link.href !== "/wow/map") },
+    { id: "mythic", title: "Mythic+", links: select(["atlas", "guide", "meta", "comps", "stats", "leaderboard", "routes"]) },
     { id: "raids", title: footerCopy[locale].raids, links: select(["journal", "lairs", "raidComp"]) },
-    { id: "hero", title: footerCopy[locale].hero, links: select(["characters", "classes", "transmog"]).concat(all.filter(link => link.href === "/tier-lists")) },
+    { id: "hero", title: footerCopy[locale].hero, links: [characters, ...select(["classes", "tiers", "transmog"])] },
     { id: "economy", title: footerCopy[locale].economy, links: select(["auction", "professions"]) },
-    { id: "world", title: footerCopy[locale].world, links: select(["library", "stories"]).concat(all.filter(link => link.href === "/wow/map")) },
+    { id: "world", title: footerCopy[locale].world, links: select(["library", "map", "stories"]) },
     { id: "versions", title: footerCopy[locale].versions, links: wowPortals.map(portal => ({ href: portal.path, label: portal.label })) },
-    { id: "site", title: "WowArcana", links: [...all.filter(link => link.href === "/wow/whats-new"), { href: "/privacy", label: { en: "Privacy", ru: "Конфиденциальность" } }] },
+    { id: "site", title: "WowArcana", links: [...select(["news"]), { href: "/privacy", label: { en: "Privacy", ru: "Конфиденциальность" } }] },
   ];
   const used = new Set(groups.flatMap(group => group.links.map(link => link.href)));
   groups.find(group => group.id === "world")!.links.push(...all.filter(link => !used.has(link.href)));
-  // The map is not in older menu maps; retain the existing public destination.
-  if (!used.has("/wow/map")) groups.find(group => group.id === "world")!.links.push({ href: "/wow/map", label: { en: "World map", ru: "Карта мира" } });
   return groups;
 }
 

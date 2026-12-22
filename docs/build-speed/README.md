@@ -69,7 +69,7 @@ is reused across revisions by these tools.
 Cherry-pick the handoff commit into the next release source. Do not edit a frozen
 source snapshot or an executing release helper. Existing helper pins its Dockerfile
 outside the source directory but reads this root `.dockerignore` from `git archive`.
-Keep normal typecheck/tests/a11y/design-lock/site-check/rollback/observation gates.
+Keep normal typecheck/tests/a11y/design-density/site-check/rollback/observation gates.
 The next full candidate build is the integration gate; this isolated branch was
 not deployed. Revert this commit to restore context inclusion (no runtime/data
 migration). Reintroduce an excluded path if a future build genuinely consumes it.

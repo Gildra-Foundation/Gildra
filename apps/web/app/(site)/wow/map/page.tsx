@@ -1,5 +1,6 @@
 // routes:mirror — app/ru twin is generated from this page (npm run routes:mirror).
-import { WorldMapPage, worldMapMetadata } from "@/components/wow/worldMap/WorldMapPage";
+import { WorldMapPage } from "@/components/wow/worldMap/WorldMapPage";
+import { worldMapMetadata } from "@/lib/seo/worldMapMetadata";
 
 export const metadata = worldMapMetadata("en", null);
 

@@ -1,6 +1,8 @@
 "use client";
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
+import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { AtlasSkeleton } from "@gildra/atlas-ui/AtlasState";
 import { X } from "lucide-react";
 import type { AuctionMarketItem, AuctionMarketView, AuctionRegion, AuctionResult } from "@/lib/wow/auctionBrowser";
@@ -8,9 +10,7 @@ import { ladderCost, type AuctionLadderStep } from "@/lib/wow/auctionMarketSumma
 import { auctionCopy } from "./auctionCopy";
 import { AuctionDepthChart } from "./AuctionDepthChart";
 import { AuctionListings } from "./AuctionListings";
-import { AuctionButton } from "./AuctionMaterial";
 import { AuctionItemLabel, qualityStyle } from "./AuctionMarketParts";
-import { AuctionMoney } from "./AuctionMoney";
 import { AuctionQuantity } from "./AuctionQuantity";
 import { auctionErrorMessage } from "./auctionErrors";
 import { useAuctionData } from "./useAuctionData";
@@ -20,10 +20,10 @@ export function BuyCost({ ladder, quantity, lang }: { ladder: readonly AuctionLa
   const c = auctionCopy[lang], cost = ladderCost(ladder, quantity);
   if (!quantity || !cost.bought) return null;
   return <dl className={styles.buyCost} aria-live="polite">
-    <div><dt>{c.total}</dt><dd><AuctionMoney value={cost.total} lang={lang} /></dd></div>
-    <div><dt>{c.average}</dt><dd><AuctionMoney value={cost.average} lang={lang} /></dd></div>
+    <div><dt>{c.total}</dt><dd><AtlasMoney value={cost.total} locale={lang} /></dd></div>
+    <div><dt>{c.average}</dt><dd><AtlasMoney value={cost.average} locale={lang} /></dd></div>
     {cost.bought < quantity ? <div><dt>{c.shortfall}</dt><dd>{cost.bought.toLocaleString(lang)} {c.units}</dd></div>
-      : <div><dt>{c.upTo}</dt><dd><AuctionMoney value={cost.highest} lang={lang} /></dd></div>}
+      : <div><dt>{c.upTo}</dt><dd><AtlasMoney value={cost.highest} locale={lang} /></dd></div>}
   </dl>;
 }
 
@@ -33,7 +33,7 @@ const Ladder = memo(function Ladder({ ladder, lang }: { ladder: readonly Auction
   return <table className={styles.ladder}>
     <caption className={styles.ladderTitle}>{c.priceLevels}</caption>
     <thead><tr><th scope="col" data-numeric>{c.unit}</th><th scope="col" data-numeric>{c.quantity}</th><th scope="col" data-numeric>{c.cumulative}</th></tr></thead>
-    <tbody>{rows.map(({ price, qty, total }) => <tr key={price}><td data-numeric><AuctionMoney value={price} lang={lang} /></td><td data-numeric>{qty.toLocaleString(lang)}</td><td data-numeric>{total.toLocaleString(lang)}</td></tr>)}</tbody>
+    <tbody>{rows.map(({ price, qty, total }) => <tr key={price}><td data-numeric><AtlasMoney value={price} locale={lang} /></td><td data-numeric>{qty.toLocaleString(lang)}</td><td data-numeric>{total.toLocaleString(lang)}</td></tr>)}</tbody>
   </table>;
 });
 
@@ -44,14 +44,15 @@ function RealmLots({ itemId, region, realm, lang }: { itemId: number; region: Au
   return <section className={styles.detailLots} aria-label={c.listings}>
     <h3 className={styles.ladderTitle}>{c.listings}</h3>
     {lots.data ? <AuctionListings data={lots.data} lang={lang} query={{ region, realm }} onPage={setPage} />
-      : lots.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(lots.error, lang)}</p><AuctionButton onClick={lots.retry}>{c.retry}</AuctionButton></div>
+      : lots.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(lots.error, lang)}</p><AtlasButton size="sm" onClick={lots.retry}>{c.retry}</AtlasButton></div>
       : <AtlasSkeleton variant="rows" count={3} label={c.loading} />}
   </section>;
 }
 
-/** The item's own view: price summary, what a quantity costs, the depth of the market and its cheapest levels. */
-export function AuctionItemDetail({ itemId, market, region, realm, lang, preview, picked, onToggle, onClose }: {
-  itemId: number; market: "commodities" | "realm"; region: AuctionRegion; realm: string; lang: "ru" | "en";
+/** The item's own view: price summary, what a quantity costs, the depth of the market and its cheapest levels.
+ *  `beside`: a panel next to the list; otherwise a dialog over it. */
+export function AuctionItemDetail({ beside, itemId, market, region, realm, lang, preview, picked, onToggle, onClose }: {
+  beside: boolean; itemId: number; market: "commodities" | "realm"; region: AuctionRegion; realm: string; lang: "ru" | "en";
   preview?: AuctionMarketItem; picked: boolean; onToggle: (item: AuctionMarketItem) => void; onClose: () => void;
 }) {
   const c = auctionCopy[lang], [quantity, setQuantity] = useState(20);
@@ -61,23 +62,25 @@ export function AuctionItemDetail({ itemId, market, region, realm, lang, preview
   const shown = item ?? preview;
   const name = shown?.name ?? c.metadata;
   const reference = `https://www.wowhead.com/${lang === "ru" ? "ru/" : ""}item=${itemId}`;
-  return <AtlasDialog open onClose={onClose} label={name} className={styles.detailDialog}>
-    <div className={styles.detail} style={qualityStyle(shown?.qualityId)}>
+  /* The panel takes the focus when it opens beside the list, so the keyboard reads on from the item; Escape closes it. */
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => { if (beside) panel.current?.focus({ preventScroll: true }); }, [beside]);
+  const body = <>
       <header className={styles.detailHead}>
-        {shown ? <AuctionItemLabel item={shown} lang={lang} size={52} /> : <span className={styles.detailName}>{name}</span>}
+        {shown ? <AuctionItemLabel item={shown} lang={lang} size={40} /> : <span className={styles.detailName}>{name}</span>}
         <button type="button" className={styles.detailClose} onClick={onClose} aria-label={c.closeItem}><X size={18} aria-hidden="true" /></button>
       </header>
       {shown ? <dl className={styles.detailStats}>
-        <div><dt>{c.minPrice}</dt><dd><AuctionMoney value={shown.minPrice} lang={lang} /></dd></div>
-        <div><dt>{c.median}</dt><dd><AuctionMoney value={shown.medianPrice} lang={lang} /></dd></div>
+        <div><dt>{c.minPrice}</dt><dd><AtlasMoney value={shown.minPrice} locale={lang} /></dd></div>
+        <div><dt>{c.median}</dt><dd><AtlasMoney value={shown.medianPrice} locale={lang} /></dd></div>
         <div><dt>{c.available}</dt><dd className={styles.quantity}>{shown.quantity.toLocaleString(lang)}</dd></div>
       </dl> : null}
-      {result.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(result.error, lang)}</p><AuctionButton onClick={result.retry}>{c.retry}</AuctionButton></div>
+      {result.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(result.error, lang)}</p><AtlasButton size="sm" onClick={result.retry}>{c.retry}</AtlasButton></div>
         : !item?.ladder ? (market === "commodities" ? <AtlasSkeleton variant="lines" count={4} label={c.loading} /> : null)
         : <>
           {/* Gear lots differ from each other, so only the region's commodities get the quantity tools. */}
           {market === "commodities" ? <>
-            <div className={styles.buyRow}><AuctionQuantity id={`auction-buy-${itemId}`} value={quantity} onChange={setQuantity} lang={lang} showLabel /><BuyCost ladder={item.ladder} quantity={quantity} lang={lang} /></div>
+            <div className={styles.buyRow}><AuctionQuantity id={`auction-buy-${itemId}`} value={quantity} onChange={setQuantity} lang={lang} /><BuyCost ladder={item.ladder} quantity={quantity} lang={lang} /></div>
             <AuctionDepthChart ladder={item.ladder} median={item.medianPrice} lang={lang} marker={quantity} />
             <Ladder ladder={item.ladder} lang={lang} />
           </> : null}
@@ -85,8 +88,10 @@ export function AuctionItemDetail({ itemId, market, region, realm, lang, preview
       {market === "realm" && realm ? <RealmLots itemId={itemId} region={region} realm={realm} lang={lang} /> : null}
       <footer className={styles.detailActions}>
         <a href={reference} target="_blank" rel="noreferrer">{c.wowhead}</a>
-        {shown ? <AuctionButton onClick={() => onToggle(shown)}>{picked ? c.removeCompare : c.addCompare}</AuctionButton> : null}
+        {shown ? <AtlasButton size="sm" onClick={() => onToggle(shown)}>{picked ? c.removeCompare : c.addCompare}</AtlasButton> : null}
       </footer>
-    </div>
-  </AtlasDialog>;
+  </>;
+  if (beside) return <aside ref={panel} tabIndex={-1} aria-label={name} className={`${styles.detail} ${styles.detailPanel}`} style={qualityStyle(shown?.qualityId)}
+    onKeyDown={event => { if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); onClose(); } }}>{body}</aside>;
+  return <AtlasDialog open onClose={onClose} label={name} className={styles.detailDialog}><div className={styles.detail} style={qualityStyle(shown?.qualityId)}>{body}</div></AtlasDialog>;
 }

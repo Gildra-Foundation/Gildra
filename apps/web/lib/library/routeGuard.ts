@@ -1,5 +1,5 @@
 import { apiInternalUrl } from "../env.ts";
-import { LIBRARY_LOOSE_RECORDS } from "./recordPath.ts";
+import { LIBRARY_LOOSE_RECORDS, LIBRARY_TYPE_DATASET, libraryRecordPath } from "./recordPath.ts";
 import { libraryProduct } from "./product.ts";
 
 type Slugs = ReadonlySet<string>;
@@ -49,4 +49,47 @@ export async function unknownLibraryDataset(pathname: string, product: string | 
   if (!edition) return false;
   const slugs = await load(edition);
   return slugs ? !slugs.has(dataset) : false;
+}
+
+/** Record ids are UUIDs; anything else is an unknown address (the API answers 400 for it). */
+export const RECORD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type RecordAddress = { type: string; id: string; slug?: string | null; externalId: number; product?: string };
+
+/** The record's own address when it is opened under another dataset, the shared "records" path or a stale slug. */
+export function movedRecordAddress(lang: "en" | "ru", dataset: string, slug: string, record: RecordAddress, product = "wow") {
+  const home = LIBRARY_TYPE_DATASET[record.type];
+  const own = record.slug || String(record.externalId);
+  let named = slug;
+  try { named = decodeURIComponent(slug); } catch { /* a malformed escape is not the record's slug */ }
+  return (home && home !== dataset) || named !== own ? libraryRecordPath(lang, record.type, record.id, own, product) : null;
+}
+
+async function readRecord(id: string, lang: "en" | "ru"): Promise<RecordAddress | null | undefined> {
+  try {
+    const response = await fetch(`${apiInternalUrl()}/v1/game/entities/${id}?locale=${lang === "ru" ? "ru_RU" : "en_US"}`, { signal: AbortSignal.timeout(2500), cache: "no-store" });
+    return response.status === 404 ? null : response.ok ? await response.json() as RecordAddress : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * What /library/<dataset>/<id>/<slug> answers before its loading shell streams: "unknown" is a real 404,
+ * a path is where the record moved (308), null leaves the page to answer. An id that is no id is unknown
+ * for everyone; a record is looked up only for crawlers, which index the status — a reader's page says
+ * the same a moment later without a second request. When the catalog cannot be asked, the page decides.
+ */
+export async function libraryRecordAddress(pathname: string, product: string | null, crawler: boolean, load = readRecord): Promise<"unknown" | string | null> {
+  const match = /^(\/ru)?\/library\/([^/]+)\/([^/]+)\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return null;
+  const [, ru, dataset, id, slug] = match;
+  if (!RECORD_ID.test(id)) return RECORD_ID.test(slug) && id in LIBRARY_TYPE_DATASET ? null : "unknown";
+  const edition = libraryProduct(product ?? undefined);
+  if (!crawler || !edition) return null;
+  const lang = ru ? "ru" : "en";
+  const record = await load(id, lang);
+  if (record === undefined) return null;
+  if (!record || (record.product ?? "wow") !== edition) return "unknown";
+  return movedRecordAddress(lang, dataset, slug, record, edition);
 }

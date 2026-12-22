@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
-import { MaterialPlaque, type SectionKit } from "@/components/wow/shared/materialAtlas";
+import { MaterialPlaque } from "@/components/classic/material/MaterialPlaque";
+import type { SectionKit } from "@/components/classic/material/sectionKits";
 
 type Kit = Extract<SectionKit, "arcana">;
 

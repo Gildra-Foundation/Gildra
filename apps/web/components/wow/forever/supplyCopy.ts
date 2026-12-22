@@ -1,4 +1,4 @@
 export const supplyCopy = {
-  ru: { title: "Расходники", schools: "Виды урона в записях боя", advice: "Подбирайте сопротивление под опасную для вас школу. Зелья ниже — варианты для разных ситуаций. Обязательное значение сопротивления не подтверждено.", supplies: "Варианты для нижней границы уровня. Возьмите бинты и воду для восстановления маны.", heal: "Здоровье", mana: "Мана", fire: "Огонь", nature: "Природа", shadow: "Тьма", frost: "Лёд", arcane: "Тайная магия", physical: "Физический", chaos: "Хаос", level: "ур." },
-  en: { title: "Consumables", schools: "Damage schools in recorded fights", advice: "Choose resistance for the school that threatens your group. Potions are alternatives. No mandatory resistance threshold is verified.", supplies: "Options at the minimum suggested level. Pack bandages and water for mana breaks.", heal: "Health", mana: "Mana", fire: "Fire", nature: "Nature", shadow: "Shadow", frost: "Frost", arcane: "Arcane", physical: "Physical", chaos: "Chaos", level: "Lv" },
+  ru: { title: "Зелья", heal: "Здоровье", mana: "Мана", fire: "Огонь", nature: "Природа", shadow: "Тьма", frost: "Лёд", arcane: "Тайная магия" },
+  en: { title: "Potions", heal: "Health", mana: "Mana", fire: "Fire", nature: "Nature", shadow: "Shadow", frost: "Frost", arcane: "Arcane" },
 };

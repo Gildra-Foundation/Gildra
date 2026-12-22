@@ -31,7 +31,7 @@ async function check(browser, ru) {
       submissions.push(r.request().postDataJSON());
       return r.fulfill({ status: 400, json: { error: "fixture" } });
     }
-    return r.fulfill({ json: { houses: [{id:111,faction:1,name:"Alliance"}], profiles: [],
+    return r.fulfill({ json: { houses: [{id:113,faction:2,name:"Horde"}], profiles: [],
       locations: [{id:"ragefire-chasm",name:"Ragefire Chasm",kind:"dungeon",count:12}] } });
   });
   const path = (ru ? "/ru" : "") + "/account/forever/characters/" + alt.id;
@@ -55,7 +55,7 @@ async function check(browser, ru) {
     assert.deepEqual(submissions.at(-1).profile,alt.profile);
     assert.deepEqual(submissions.at(-1).locations,index ? ["ragefire-chasm"] : []);
   }
-  await page.locator('nav[aria-label="My Arcana"] a[href="#builds"]').click();
+  await page.locator('nav[data-account-sections] a[href="#builds"]').click();
   const editor = page.locator('[data-forever-calculator="warrior"]');
   await editor.locator("[data-node]").first().waitFor();
   await fit();

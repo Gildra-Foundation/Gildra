@@ -1,11 +1,9 @@
 .region {
   max-width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--atlas-line);
-  background: var(--atlas-glass-sheen), var(--atlas-glass-fill);
-  -webkit-backdrop-filter: var(--atlas-glass-filter);
-  backdrop-filter: var(--atlas-glass-filter);
-  box-shadow: var(--atlas-shadow-card);
+  border: 1px solid var(--atlas-line-soft);
+  border-radius: var(--atlas-radius-card);
+  background: var(--atlas-surface);
   overscroll-behavior-x: contain;
 }
 
@@ -14,7 +12,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--atlas-text-small);
+  font-size: var(--atlas-text-body);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -29,15 +27,13 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: var(--atlas-space-3) var(--atlas-space-4);
-  color: var(--atlas-text-subtle);
+  padding: var(--atlas-space-2) var(--atlas-space-4);
+  color: var(--atlas-text-muted);
   border-bottom: 1px solid var(--atlas-line);
   background: var(--atlas-surface-raised);
-  font-size: var(--atlas-text-label);
-  font-weight: 650;
-  letter-spacing: .1em;
+  font-size: var(--atlas-text-small);
+  font-weight: 600;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -58,15 +54,28 @@
 
 /* Short tables on phones: every row becomes a card of label: value lines. */
 @media (max-width: 600px) {
-  .cards { overflow: visible; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cards { overflow: visible; border: 0; background: none; }
   .cards .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .cards .table tbody { display: grid; gap: var(--atlas-space-2); }
-  .cards .table tbody tr { display: grid; gap: 2px; padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-glass-edge); background: var(--atlas-glass-sheen), var(--atlas-glass-fill); box-shadow: var(--atlas-shadow-card); -webkit-backdrop-filter: var(--atlas-glass-filter); backdrop-filter: var(--atlas-glass-filter); }
+  .cards .table tbody tr { display: grid; gap: 2px; padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
   .cards .table tbody th,
   .cards .table tbody td { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: var(--atlas-space-3); padding: 2px 0; border: 0; text-align: left; }
   .cards .table tbody th { padding-bottom: var(--atlas-space-1); font-family: var(--atlas-font-display); font-size: var(--atlas-text-title); }
   .cards .table tbody td::before { color: var(--atlas-text-subtle); content: attr(data-label); font-size: var(--atlas-text-meta); }
   .cards .table tbody th { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Long lists on phones: a row is the name and one line of its facts; nothing scrolls sideways. */
+@media (max-width: 600px) {
+  .rows { overflow: visible; border: 0; border-radius: 0; background: none; }
+  .rows .table, .rows .table tbody { display: block; }
+  .rows .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rows .table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--atlas-space-3); padding: var(--atlas-space-1) 0 var(--atlas-space-2) var(--atlas-row-indent, 0px); border-bottom: 1px solid var(--atlas-line-soft); }
+  .rows .table tbody tr > * { padding: 0; border: 0; }
+  .rows .table tbody th { flex: 1 1 calc(100% + var(--atlas-row-indent, 0px)); max-width: calc(100% + var(--atlas-row-indent, 0px)); margin-left: calc(var(--atlas-row-indent, 0px) * -1); }
+  .rows .table tbody td { margin-top: -6px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
+  .rows .table tbody td[data-empty] { display: none; }
+  .rows .table tbody td.numeric[data-label]::before { content: attr(data-label) " "; }
 }
 
 /* Phones: links in cells (item names, sources) are 44 px touch targets. */

@@ -1,11 +1,12 @@
 import type { Lang } from "@/lib/i18n-paths";
 
-export const changesTitle = { ru: "Изменения от 10 декабря 2026", en: "December 10, 2026 changes" };
+export const changesTitle = { ru: "Что изменили правки", en: "Hotfix changes" };
+export const firstDate = { ru: "10 декабря 2026", en: "December 10, 2026" };
 
 export const notes: Record<string, Record<Lang, string>> = {
   "barrow-deeps": {
-    ru: "Урон в ближнем бою снижен на 25%. У матриарха яд срабатывает реже. Рассекающий удар громилы задевает до трёх целей. Значения из журнала ниже приведены без пересчёта. Время каждого замера относительно правок неизвестно.",
-    en: "Melee damage fell by 25%. Matriarch poison ticks less often and the Brute’s cleave hits up to three targets. The log below preserves raw readings. Individual observations cannot be dated relative to the hotfix.",
+    ru: "Урон в ближнем бою снижен на 25%. У матриарха яд срабатывает реже. Рассекающий удар громилы задевает до трёх целей.",
+    en: "Melee damage fell by 25%. Matriarch poison ticks less often and the Brute’s cleave hits up to three targets.",
   },
   "hyjal-summit": {
     ru: "Урон в ближнем бою снижен на 25%. Снежный великан реже даёт залп по группе. Он задевает до десяти игроков, но каждый получает на 20% больше урона. Кольцо льда наносит вдвое меньше урона.",
@@ -64,8 +65,6 @@ export const notes: Record<string, Record<Lang, string>> = {
     en: "Dreamfall deals 10% less damage. The boss could previously skip Dreamfall or Convoke the Spirits. Prepare for both casts.",
   },
 };
-
-export const foreverHotfixes = "https://worldofwarcraft.blizzard.com/en-us/news/24315281";
 
 const dec16 = (en: string, ru: string) => ({
   date: { ru: "16 декабря 2026", en: "December 16, 2026" },

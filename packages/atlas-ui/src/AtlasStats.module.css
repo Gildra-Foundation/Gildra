@@ -1,10 +1,7 @@
-/* atlas:strict — Compact Valyro metric cards retain the hero's quiet counter row. */
-.stats { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--atlas-space-3) var(--atlas-space-6); margin: 0; }
-.stat.stat { display: flex; flex-direction: column-reverse; gap: 6px; min-width: 0; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.stat.stat + .stat { padding-left: var(--atlas-space-6); border-left: 1px solid var(--atlas-line-soft); }
-.stat :global(.ui-stats-card__value) { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: var(--atlas-text-stat); font-weight: var(--atlas-weight-display); font-variant-numeric: lining-nums tabular-nums; line-height: 1; text-shadow: var(--atlas-text-shadow-art); }
-/* Hero stats sit on the painting (bright sky on /wow/classes): body-text colour and a dark halo keep the label readable. */
-.stat :global(.ui-stats-card__label) { color: var(--atlas-text); text-shadow: 0 1px 2px var(--atlas-bg), 0 0 10px var(--atlas-bg); font-size: var(--atlas-text-label); font-weight: 600; letter-spacing: var(--atlas-tracking-label); line-height: 1.2; white-space: normal; overflow: visible; text-transform: uppercase; }
-@media (max-width: 720px) { .stats { gap: var(--atlas-space-3) var(--atlas-space-5); } .stat.stat + .stat { padding-left: var(--atlas-space-5); } }
-
-.stat :global(.ui-stats-card__body) { container-type: normal; }
+/* atlas:strict — a compact row of numbers. */
+.stats { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2) var(--atlas-space-5); margin: 0; }
+.stat { display: flex; flex-direction: column-reverse; min-width: 0; }
+.stat + .stat { padding-left: var(--atlas-space-5); border-left: 1px solid var(--atlas-line); }
+.stat dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
+.stat dd { margin: 0; color: var(--atlas-text-strong); font: 600 var(--atlas-text-stat) / 1.2 var(--atlas-font-ui); font-variant-numeric: lining-nums tabular-nums; }
+@media (max-width: 720px) { .stats { gap: var(--atlas-space-2) var(--atlas-space-4); } .stat + .stat { padding-left: var(--atlas-space-4); } }

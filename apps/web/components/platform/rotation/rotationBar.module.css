@@ -1,0 +1,71 @@
+/* atlas:strict — the action bar of the Rotation Lab: slots with their keys, playback of the simulated fight,
+   the ability list and the key recorder. */
+.deck { display: grid; gap: var(--atlas-space-3); }
+.deck > header { margin-bottom: 0; }
+
+.bar { display: grid; gap: var(--atlas-space-2); }
+.row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--atlas-space-2); }
+.cell { position: relative; min-width: 0; }
+.slot { position: relative; display: grid; place-items: center; width: 100%; height: 76px; padding: 4px 2px 20px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-subtle); cursor: pointer; }
+.slot > svg { width: 18px; height: 18px; }
+.slot kbd { position: absolute; right: 0; bottom: 3px; left: 0; overflow: hidden; color: var(--atlas-text-muted); font: 600 var(--atlas-text-meta) / 1.2 var(--atlas-font-ui); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.slot:hover { border-color: var(--atlas-line-strong); }
+.slot[data-recommended], .cell[data-binding-selected] .slot { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); }
+.slot[data-cast] { border-color: var(--atlas-text-strong); }
+.slot[data-cooldown] img { opacity: .35; }
+.slot > strong { position: absolute; top: 18px; color: var(--atlas-text-strong); font: 650 var(--atlas-text-title) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
+.remove { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--atlas-line-strong); border-radius: 50%; background: var(--atlas-surface-raised); color: var(--atlas-text-strong); cursor: pointer; }
+.remove svg { width: 14px; height: 14px; }
+
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-3); margin: 0; }
+.readout dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.readout dd { margin: 0; overflow: hidden; color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.playback { display: grid; grid-template-columns: 44px 44px auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
+.playback button { display: grid; place-items: center; height: 44px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); cursor: pointer; }
+.playback svg { width: 18px; height: 18px; }
+
+/* ---------- Ability list ---------- */
+.catalog { display: grid; gap: var(--atlas-space-2); padding-top: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); }
+.catalog header { display: flex; align-items: center; gap: var(--atlas-space-3); }
+.catalog header label { display: flex; flex: 0 1 340px; align-items: center; gap: var(--atlas-space-2); min-width: 0; margin-inline-start: auto; }
+.catalog header label svg { flex: none; width: 16px; height: 16px; color: var(--atlas-text-muted); }
+.catalog header input { flex: 1 1 auto; }
+.catalog header button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--atlas-text-muted); cursor: pointer; }
+.catalog header button svg { width: 18px; height: 18px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 4px; }
+.kinds button { min-height: 36px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: transparent; color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.kinds button[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
+.catalog ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0 var(--atlas-space-4); max-height: 420px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.catalog li button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-2); width: 100%; min-height: 48px; padding: 0; border: 0; border-top: 1px solid var(--atlas-line-soft); background: transparent; color: var(--atlas-text); font: 400 var(--atlas-text-body) / 1.25 var(--atlas-font-ui); text-align: start; cursor: grab; }
+.catalog li strong { font-weight: 600; }
+.catalog li button > span:last-child { display: inline-flex; align-items: center; gap: 4px; color: var(--atlas-accent); font-size: var(--atlas-text-small); }
+.catalog li button > span:last-child svg { width: 15px; height: 15px; }
+.catalog li button:hover strong { color: var(--atlas-text-strong); }
+.catalog li button[data-assigned] { cursor: default; }
+.catalog li button[data-assigned] > :is(strong, span:last-child) { color: var(--atlas-text-muted); }
+.catalog > p { margin: 0; color: var(--atlas-text-muted); }
+
+/* ---------- Key recorder ---------- */
+.editor { display: grid; gap: var(--atlas-space-2); padding: var(--atlas-space-3); border: 1px solid var(--atlas-accent); border-radius: var(--atlas-radius); }
+.editor > header { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); color: var(--atlas-text-strong); }
+.editor button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.editor > header button { border: 0; background: transparent; }
+.editor > div, .editor > div > div:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
+.editor p { margin: 0; color: var(--atlas-caution); font-size: var(--atlas-text-small); }
+.capture { display: flex; flex: 1 1 280px; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: 0 var(--atlas-space-3); border: 1px dashed var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-muted); }
+.capture[data-recording] { border-color: var(--atlas-accent); }
+.capture kbd { margin-inline-start: var(--atlas-space-2); color: var(--atlas-text-strong); font: 650 var(--atlas-text-body) / 1 var(--atlas-font-ui); }
+
+@media (max-width: 760px) {
+  .row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .deck > header > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-2); }
+  .readout > :last-child { grid-column: 1 / -1; }
+  .playback { grid-template-columns: 44px 44px auto minmax(0, 1fr); }
+  .playback input { grid-column: 1 / -1; }
+  .playback time { text-align: end; }
+  .catalog header { flex-wrap: wrap; }
+  .catalog header label { flex: 1 0 100%; order: 3; }
+  .catalog header button { margin-inline-start: auto; }
+}
+@media (pointer: coarse), (max-width: 760px) { .remove::before { position: absolute; inset: -8px; content: ""; } .kinds button { min-height: 44px; } }

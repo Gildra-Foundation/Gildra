@@ -1,4 +1,5 @@
 import { FOREVER_TYPES } from "@/lib/forever/database/contract";
+import { publishedArticles } from "@/lib/articles/seo";
 import { siteOrigin, xmlEscape, xmlResponse } from "@/lib/sitemap";
 import { isGameVisible } from "@/lib/games/registry";
 import { runtimeFlags } from "@/lib/flags";
@@ -23,12 +24,24 @@ async function recordSitemaps(): Promise<string[]> {
   }
 }
 
+/** Listed while there is an article to list; a store that cannot be read leaves the other sitemaps in place. */
+function hasArticles() {
+  try {
+    const { en, ru } = publishedArticles();
+    return en.length + ru.length > 0;
+  } catch (error) {
+    console.error("article sitemap unavailable", error);
+    return false;
+  }
+}
+
 export async function GET() {
   // Only sub-sitemaps with URLs: a hidden game's sitemap and a private library's are empty urlsets,
   // so the index lists them only while they are public. /sitemaps/database/* stays an empty urlset.
   const catalogPublic = runtimeFlags().catalogPublic;
   const locations = [
     `${siteOrigin}/sitemaps/static`,
+    ...(hasArticles() ? [`${siteOrigin}/sitemaps/articles`] : []),
     ...FOREVER_TYPES.flatMap(type => ["en", "ru"].map(lang => `${siteOrigin}/sitemaps/forever/${type}/${lang}`)),
     ...(catalogPublic ? [`${siteOrigin}/sitemaps/library`, ...await recordSitemaps()] : []),
     ...(isGameVisible("league-of-legends") ? [`${siteOrigin}/sitemaps/league-of-legends`] : []),

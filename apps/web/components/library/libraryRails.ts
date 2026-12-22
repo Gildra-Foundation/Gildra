@@ -1,6 +1,5 @@
 import type { CatalogCategory } from "@/lib/api/client";
 import type { Lang } from "@/lib/i18n-paths";
-import type { LibraryListLayout } from "@/components/library/LibraryResults";
 import { LIBRARY_INTERNAL_NAME } from "@/lib/library/internalName";
 
 /** One filter (a select) of a dataset page: categories of the dataset's record type picked by a rule. */
@@ -29,13 +28,6 @@ const RULES: Record<string, RailRule[]> = {
   // The game's own achievement categories (General, Quests, Dungeons & Raids and their parts).
   achievements: [{ id: "category", label: { ru: "Категория", en: "Category" }, pick: (category) => category.facet === "category" && category.type === "achievement", limit: 400 }],
 };
-
-/** Datasets whose records are mostly looked at by their icon (gems, collections): square tray tiles; the rest is a table. */
-const TRAY = new Set(["gems", "mounts", "battle-pets", "toys", "currencies", "achievements"]);
-
-export function libraryCardLayout(slug: string): LibraryListLayout {
-  return TRAY.has(slug) ? "tray" : "table";
-}
 
 /**
  * The categories of a record type count every record of the type. A dataset that is a part of the

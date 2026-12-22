@@ -12,9 +12,8 @@ import path from "node:path";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const scanDirs = ["components", "app", "../../packages"];
 const exempt = {
-  "components/platform/home/": "landing scene — its own materials (0 px gate)",
-  "components/wow/audit/": "contents book — its own materials",
-  "components/platform/navigation/bookNavigation.module.css": "contents book dialog — its own materials",
+  "components/platform/home/": "shared parts of the hidden fixture pages",
+  "components/wow/audit/": "character tools — being moved onto tokens",
   "components/platform/rotation/": "rotation lab — per-spec themed workbench (to tokens in roadmap wave 3)",
   "components/platform/profile/": "fixture page — hidden for the WoW MVP",
   "components/platform/patches/": "fixture page — hidden for the WoW MVP",
@@ -23,7 +22,6 @@ const exempt = {
   "components/platform/compare/": "fixture page — hidden for the WoW MVP",
   "components/analytics/": "analytics product skin",
   "components/motion/routeTransition.module.css": "global route chrome, rendered outside the atlas scope",
-  "components/blueprints/": "legacy blueprint skin — to be moved onto tokens (roadmap wave 3)",
   "components/platform/shared/platformAtmosphere.module.css": "atmosphere of the hidden fixture pages",
   "components/wow/season2/": "Season 2 status hub skin — to tokens in roadmap wave 3",
   "components/talents/TalentTreePanel.module.css": "talent tree — class colours of the game",
@@ -35,19 +33,8 @@ const allowedHex = new Set(["#000", "#020303"]);
 const motionExempt = {};
 // Literal times that were already in these files on 21 Dec 2026. The counts only go
 // down: a new one fails the check. Lower or delete a line when you clean its file.
-const motionDebt = {
-  "components/arcana/dashboard.module.css": 5,
-  "components/arcana/equipment.module.css": 2,
-  "components/arcana/foreverTools.module.css": 3,
-  "components/arcana/progress.module.css": 2,
-  "components/arcana/roster.module.css": 3,
-  "components/arcana/skeleton.module.css": 1,
-  "components/wow/audit/characterTalentSimulator.module.css": 4,
-  "components/wow/audit/characterUpgrades.module.css": 1,
-  "components/wow/forever/raids/reset.module.css": 1,
-  "components/wow/forever/shared/forever.module.css": 2,
-};
-const choreographed = [/fel-fallback 1080ms/]; // paired with FEL_RELEASE_MS in components/motion/felMaterial.ts
+const motionDebt = {};
+const choreographed = [];
 const stripFunctions = (value) => { let previous; do { previous = value; value = value.replace(/(?:var|cubic-bezier|linear|steps|calc)\([^()]*\)/g, ""); } while (value !== previous); return value; };
 const retiredAliases = {
   background: "--atlas-bg", title: "--atlas-text-strong", muted: "--atlas-text-muted", "accent-bright": "--atlas-accent-strong",

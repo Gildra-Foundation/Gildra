@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { routeViewerCopy } from "./routeViewerCopy";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ChevronLeft, ChevronRight, Flame, Skull } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { BloodlustIcon, BossIcon, DeathIcon } from "@gildra/atlas-ui/icons/game";
 import { stepPull } from "@/lib/games/wow/mythicPlusRouteSelection";
 import { clock } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { forcesShare, type ReplayPull, type RunReplay } from "@/lib/games/wow/mythicPlusReplayModel";
@@ -24,8 +25,8 @@ export type ReplayEnemyLabel = { name: string; lang?: string; portrait?: string 
 type Props = {
   locale: "en" | "ru";
   replay: RunReplay;
-  /** Dungeon map (planner canvas, 3:2) and its painted frame; absent for dungeons we have no map of. */
-  map?: { image: string; frameStyle: CSSProperties; markerImage: string };
+  /** Dungeon map (planner canvas, 3:2); absent for dungeons we have no map of. */
+  map?: string;
   enemies: Record<number, ReplayEnemyLabel>;
   /** Class colour per player name. */
   colors: Record<string, string | undefined>;
@@ -54,6 +55,7 @@ function spread(pulls: ReplayPull[]) {
 
 export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clearMs }: Props) {
   const copy = communityCopy[locale].replay;
+  const viewer = routeViewerCopy[locale];
   const [selected, setSelected] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -110,19 +112,23 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
     <div className={styles.replay} onKeyDown={event => {
       if (event.target instanceof HTMLInputElement || event.altKey || event.metaKey || event.ctrlKey) return;
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); setPlaying(false); choose(stepPull(replay.pulls.map(p => p.n), selected, event.key === "ArrowRight" ? 1 : -1), true); }
-    }} style={map ? { "--pull-marker-image": `url("${map.markerImage}")` } as CSSProperties : undefined}>
-      <div className={styles.controls}>
-        <button type="button" disabled={selected === replay.pulls[0]?.n} aria-label={copy.previous} onClick={() => { setPlaying(false); choose(stepPull(replay.pulls.map(p => p.n), selected, -1), true); }}>‹</button>
-        <button type="button" aria-pressed={playing} onClick={() => { if (selected === replay.pulls.at(-1)?.n) choose(replay.pulls[0].n, true); setPlaying(!playing); }}>{playing ? (routeViewerCopy[locale].pause) : (routeViewerCopy[locale].play)}</button>
-        <button type="button" disabled={selected === replay.pulls.at(-1)?.n} aria-label={copy.next} onClick={() => { setPlaying(false); choose(stepPull(replay.pulls.map(p => p.n), selected, 1), true); }}>›</button>
-        <button type="button" aria-label={routeViewerCopy[locale].zoomOut} onClick={() => setZoom(z => Math.max(1, z / 1.3))}>−</button>
-        <button type="button" aria-label={routeViewerCopy[locale].zoomIn} onClick={() => setZoom(z => Math.min(4, z * 1.3))}>+</button>
-        <button type="button" onClick={() => { setZoom(1); viewport.current?.scrollTo(0, 0); }}>{routeViewerCopy[locale].reset}</button>
-      </div>
+    }}>
       <div className={styles.workspace} data-map={map ? "" : undefined}>
+        <div className={styles.stage}>
+        <div className={styles.controls}>
+          <button type="button" disabled={selected === replay.pulls[0]?.n} aria-label={copy.previous} title={copy.previous} onClick={() => { setPlaying(false); choose(stepPull(replay.pulls.map(p => p.n), selected, -1), true); }}><ChevronLeft aria-hidden="true" /></button>
+          <button type="button" aria-pressed={playing} aria-label={playing ? viewer.pause : viewer.play} onClick={() => { if (selected === replay.pulls.at(-1)?.n) choose(replay.pulls[0].n, true); setPlaying(!playing); }}>{playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}<span aria-hidden="true">{playing ? viewer.pause : viewer.play}</span></button>
+          <button type="button" disabled={selected === replay.pulls.at(-1)?.n} aria-label={copy.next} title={copy.next} onClick={() => { setPlaying(false); choose(stepPull(replay.pulls.map(p => p.n), selected, 1), true); }}><ChevronRight aria-hidden="true" /></button>
+          {map ? (
+            <span className={styles.zoom}>
+              <button type="button" aria-label={viewer.zoomOut} title={viewer.zoomOut} onClick={() => setZoom(z => Math.max(1, z / 1.3))}><ZoomOut aria-hidden="true" /></button>
+              <button type="button" aria-label={viewer.zoomIn} title={viewer.zoomIn} onClick={() => setZoom(z => Math.min(4, z * 1.3))}><ZoomIn aria-hidden="true" /></button>
+              <button type="button" aria-label={viewer.reset} title={viewer.reset} onClick={() => { setZoom(1); viewport.current?.scrollTo(0, 0); }}><RotateCcw aria-hidden="true" /></button>
+            </span>
+          ) : null}
+        </div>
         {map ? (
-          <figure className={styles.frame} style={map.frameStyle}>
-            <span className={styles.frameArt} aria-hidden="true" />
+          <figure className={styles.frame}>
             <div ref={viewport} className={styles.viewport} role="region" tabIndex={0} aria-label={copy.mapLabel}
               onDoubleClick={() => setZoom(z => Math.min(4, z * 1.5))}
               onPointerDown={event => {
@@ -147,7 +153,7 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
 
               <div className={styles.map} style={{ width: `${zoom * 100}%`, "--map-mobile-width": `${zoom * 600}px` } as CSSProperties}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- the planner canvas keeps its own pixels and marker plane */}
-                <img src={map.image} alt="" width={1680} height={1120} decoding="async" onLoad={() => reveal(selected, false)} />
+                <img src={map} alt="" width={1680} height={1120} decoding="async" onLoad={() => reveal(selected, false)} />
                 <svg className={styles.path} viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true">
                   <defs><marker id="route-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="currentColor" /></marker></defs>
                   <path d={pathTo(Infinity)} className={styles.pathAhead} markerMid="url(#route-arrow)" markerEnd="url(#route-arrow)" />
@@ -172,7 +178,7 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
                       onPointerLeave={() => setHover(null)}
                     >
                       <b aria-hidden="true">{entry.n}</b>
-                      {entry.deaths ? <span className={styles.markerDeaths} aria-hidden="true"><Skull />{entry.deaths > 1 ? entry.deaths : null}</span> : null}
+                      {entry.deaths ? <span className={styles.markerDeaths} aria-hidden="true"><DeathIcon size={14} />{entry.deaths > 1 ? entry.deaths : null}</span> : null}
                     </button>
                   );
                 })}
@@ -180,17 +186,20 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
             </div>
           </figure>
         ) : null}
+        </div>
         <div className={styles.sidebar}>
-        <details className={styles.pullSheet} open>
-          <summary>{copy.pulls}</summary>
+        <section className={styles.pullSheet} aria-labelledby="run-pulls">
+          <h3 id="run-pulls">{copy.pulls}</h3>
           <ol ref={list} className={styles.pullList}>
-            {replay.pulls.map(entry => <li key={entry.n} data-pull={entry.n}><button type="button" aria-pressed={selected === entry.n} onClick={() => { setPlaying(false); choose(entry.n, true); }}>
-              <b>{entry.n}{entry.boss ? " ◆" : ""}</b><span>{entry.boss ?? `${copy.pull} ${entry.n}`}<small>{number.format(forcesShare(entry.forces, replay.totalForces || 1))}% · {clock(entry.toMs - (entry.startMs ?? entry.fromMs))}</small><span className={styles.miniEnemies}>{entry.enemies.map(enemy => <span key={enemy.npcId} title={enemies[enemy.npcId]?.name}>
-              {enemies[enemy.npcId]?.portrait ? <Portrait src={enemies[enemy.npcId].portrait!} alt={enemies[enemy.npcId]?.name ?? ""} size={22} /> : null}×{enemy.count}</span>)}</span></span>
+            {replay.pulls.map(entry => <li key={entry.n} data-pull={entry.n}><button type="button" aria-pressed={selected === entry.n} aria-controls="run-pull" onClick={() => { setPlaying(false); choose(entry.n, true); }}>
+              <b>{entry.n}</b>
+              <span className={styles.pullName}>{entry.boss ? <><BossIcon size={16} />{entry.boss}</> : copy.enemies(entry.enemies.reduce((sum, enemy) => sum + enemy.count, 0))}</span>
+              <span className={styles.pullNumbers}>{number.format(forcesShare(entry.forces, replay.totalForces || 1))}%</span>
+              <span className={styles.pullNumbers}>{clock(entry.toMs - (entry.startMs ?? entry.fromMs))}</span>
             </button></li>)}
           </ol>
-        </details>
-        {pull ? <PullPanel pull={pull} replay={replay} enemies={enemies} colors={colors} copy={copy} number={number} onStep={(n) => { setPlaying(false); choose(n, true); }} /> : null}
+        </section>
+        {pull ? <PullPanel pull={pull} replay={replay} enemies={enemies} colors={colors} copy={copy} number={number} /> : null}
         </div>
       </div>
 
@@ -201,8 +210,8 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
 
 type Copy = (typeof communityCopy)["en"]["replay"];
 
-function PullPanel({ pull, replay, enemies, colors, copy, number, onStep }: {
-  pull: ReplayPull; replay: RunReplay; enemies: Props["enemies"]; colors: Props["colors"]; copy: Copy; number: Intl.NumberFormat; onStep: (n: number) => void;
+function PullPanel({ pull, replay, enemies, colors, copy, number }: {
+  pull: ReplayPull; replay: RunReplay; enemies: Props["enemies"]; colors: Props["colors"]; copy: Copy; number: Intl.NumberFormat;
 }) {
   const deaths = replay.deaths.filter((death) => death.pull === pull.n);
   const count = pull.enemies.reduce((sum, enemy) => sum + enemy.count, 0);
@@ -215,10 +224,6 @@ function PullPanel({ pull, replay, enemies, colors, copy, number, onStep }: {
         <div className={styles.panelTitle}>
           <h3 aria-live="polite" aria-atomic="true">{pull.boss ?? `${copy.pull} ${pull.n}`}</h3>
           <span>{copy.enemies(count)}{replay.totalForces && pull.forces ? ` · ${copy.forces} ${number.format(forcesShare(pull.forces, replay.totalForces))}%` : ""}</span>
-        </div>
-        <div className={styles.panelSteps}>
-          <button type="button" disabled={pull.n <= 1} aria-label={copy.previous} onClick={() => onStep(pull.n - 1)}><ChevronLeft aria-hidden="true" /></button>
-          <button type="button" disabled={pull.n >= replay.pulls.length} aria-label={copy.next} onClick={() => onStep(pull.n + 1)}><ChevronRight aria-hidden="true" /></button>
         </div>
       </header>
       <dl className={styles.panelFacts}>
@@ -243,7 +248,7 @@ function PullPanel({ pull, replay, enemies, colors, copy, number, onStep }: {
         <ul className={styles.deaths}>
           {deaths.map((death, index) => (
             <li key={`${death.player}-${death.atMs}-${index}`}>
-              <Skull aria-hidden="true" />
+              <DeathIcon size={16} />
               <time dateTime={timeAttr(death.atMs)}>{clock(death.atMs)}</time>
               <b style={{ color: colors[death.player] }}>{death.player}</b>
               {death.ability ? (
@@ -319,12 +324,12 @@ function Timeline({ replay, timerMs, clearMs, selected, shown, colors, copy, onC
       <div className={styles.events}>
         {replay.lust.map((ms) => (
           <span key={`l${ms}`} className={styles.lust} style={{ left: percent(at(ms)) }} title={`${copy.lust} · ${clock(ms)}`}>
-            <Flame aria-hidden="true" /><span className={styles.srOnly}>{copy.lust} {clock(ms)}</span>
+            <BloodlustIcon size={16} /><span className={styles.srOnly}>{copy.lust} {clock(ms)}</span>
           </span>
         ))}
         {replay.deaths.map((death, index) => (
           <span key={`d${index}`} className={styles.death} style={{ left: percent(at(death.atMs)), color: colors[death.player] }} title={`${clock(death.atMs)} · ${death.player}${death.ability ? ` · ${death.ability.name}` : ""}`}>
-            <Skull aria-hidden="true" /><span className={styles.srOnly}>{clock(death.atMs)} {death.player}{death.ability ? ` — ${death.ability.name}` : ""}</span>
+            <DeathIcon size={16} /><span className={styles.srOnly}>{clock(death.atMs)} {death.player}{death.ability ? ` — ${death.ability.name}` : ""}</span>
           </span>
         ))}
       </div>
@@ -338,24 +343,9 @@ function Timeline({ replay, timerMs, clearMs, selected, shown, colors, copy, onC
         <li><i className={styles.legendForces} />{copy.forces}</li>
         <li><i className={styles.legendBoss} />{copy.boss}</li>
         {replay.fights.some((fight) => !fight.kill) ? <li><i className={styles.legendWipe} />{copy.wipe}</li> : null}
-        <li><Skull />{copy.deaths}</li>
-        {replay.lust.length ? <li><Flame />{copy.lust}</li> : null}
+        <li><DeathIcon size={14} />{copy.deaths}</li>
+        {replay.lust.length ? <li><BloodlustIcon size={14} />{copy.lust}</li> : null}
       </ul>
     </div>
-  );
-}
-
-/** The dungeon map in its frame without a route (a run with no log). */
-export function MapStill({ image, frameStyle, className }: { image: string; frameStyle: CSSProperties; className?: string }) {
-  return (
-    <figure className={`${styles.frame} ${className ?? ""}`} style={frameStyle} data-still="" aria-hidden="true">
-      <span className={styles.frameArt} />
-      <div className={styles.viewport}>
-        <div className={styles.map}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- same planner canvas as the route map */}
-          <img src={image} alt="" width={1680} height={1120} loading="lazy" decoding="async" />
-        </div>
-      </div>
-    </figure>
   );
 }

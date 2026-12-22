@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import s from "./dashboard.module.css";
+import s from "./navigation.module.css";
 
 // Only a committed section change should move the selection. Hover and focus
 // have separate styles, so a touch or keyboard preview cannot steal the marker.
@@ -19,7 +19,7 @@ function placeMarker(nav: HTMLElement, animate: boolean) {
   marker.style.height = box.height + "px";
 }
 
-export function Navigation({children,active,label}:{children:ReactNode;active:string;label?:string}) {
+export function Navigation({children,active,label,versions=false}:{children:ReactNode;active:string;label:string;versions?:boolean}) {
   const ref = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -40,7 +40,7 @@ export function Navigation({children,active,label}:{children:ReactNode;active:st
     return () => observer.disconnect();
   }, []);
 
-  return <nav ref={ref} aria-label={label??"My Arcana"} className={label?s.versions:s.nav}>
+  return <nav ref={ref} aria-label={label} className={versions?s.versions:s.nav} data-account-sections={versions?undefined:""}>
     <span aria-hidden data-marker="rest" className={s.marker}/>
     {children}
   </nav>;

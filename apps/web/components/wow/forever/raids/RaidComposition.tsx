@@ -1,19 +1,20 @@
-import Image from "next/image";
-import { WOW_UI_TEXTURES } from "@/lib/games/wow/assets";
+import { DamageIcon, HealerIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
 import type { Lang } from "@/lib/i18n-paths";
-import type { RaidId } from "./raidInfo";
-import { roles, composition } from "./composition";
+import { composition, roles } from "./composition";
 import { compositionCopy } from "./compositionCopy";
-import s from "./composition.module.css";
+import type { RaidId } from "./raidInfo";
+import s from "./raid.module.css";
+
+const icons = { tank: TankIcon, healer: HealerIcon, dps: DamageIcon };
 
 export function RaidComposition({ slug, lang }: { slug: RaidId; lang: Lang }) {
   const c = compositionCopy[lang];
-  return <div className={s.lineup}>
+  return <>
     <h3>{c.title}</h3>
-    <dl>{roles.map(role => <div key={role}>
-      <dt><Image src={WOW_UI_TEXTURES.roles[role]} width={28} height={28} unoptimized alt="" />{c[role]}</dt>
-      <dd>{composition[slug][role]}</dd>
-    </div>)}</dl>
+    <dl className={s.lineup}>{roles.map(role => {
+      const Icon = icons[role];
+      return <div key={role}><dt><Icon size={18} />{c[role]}</dt><dd>{composition[slug][role]}</dd></div>;
+    })}</dl>
     <p>{c[slug]}</p>
-  </div>;
+  </>;
 }

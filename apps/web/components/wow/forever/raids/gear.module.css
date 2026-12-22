@@ -1,5 +1,4 @@
-/* atlas:strict */
-.fields { display: grid; width: min(100%, 440px); min-width: 0; gap: var(--atlas-space-2); grid-template-columns: repeat(2, minmax(0,1fr)); }
-.fields > div { min-width: 0; width: 100%; }
-.fields small { grid-column: 1 / -1; color: var(--atlas-text); line-height: var(--atlas-leading-body); font-size: var(--atlas-text-meta); }
-@media (max-width: 550px) { .fields { grid-template-columns: minmax(0,1fr); } }
+/* atlas:strict — the class and specialization of a loot filter. */
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-2); width: min(100%, 440px); min-width: 0; }
+.fields > div { width: 100%; min-width: 0; }
+.fields small { grid-column: 1 / -1; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }

@@ -62,6 +62,8 @@ export const worldMapCopy = {
     },
     type: { cosmic: "Cosmos", world: "World", continent: "Continent", zone: "Zone", city: "City", micro: "Area", dungeon: "Dungeon", orphan: "Area" },
     faction: { alliance: "Alliance", horde: "Horde", neutral: "Neutral" },
+    entrance: "Entrance",
+    entranceNear: "Approx. entrance",
     children: { cosmic: "Worlds", world: "Continents", continent: "Zones", zone: "Cities and areas", city: "Areas", micro: "Areas", dungeon: "Areas", orphan: "Areas" },
     and: (n: number) => ` and ${n} more`,
     line: {
@@ -72,7 +74,6 @@ export const worldMapCopy = {
       cityOn: (continent: string) => `City in ${continent}.`,
     },
     pageTitle: (name: string) => `${name} Map — World of Warcraft — WowArcana`,
-    pageDescription: (name: string) => `Interactive map of ${name} in World of Warcraft.`,
     rootTitle: "World of Warcraft World Map: Azeroth and Beyond — WowArcana",
     rootDescription: "Interactive map of Azeroth and the other worlds: zoom from the Cosmic map to continents, zones and capitals, and see how the world changed from Classic to today.",
   },
@@ -138,6 +139,8 @@ export const worldMapCopy = {
     },
     type: { cosmic: "Космос", world: "Мир", continent: "Континент", zone: "Зона", city: "Город", micro: "Местность", dungeon: "Подземелье", orphan: "Местность" },
     faction: { alliance: "Альянс", horde: "Орда", neutral: "Нейтральная" },
+    entrance: "Вход",
+    entranceNear: "Примерный вход",
     children: { cosmic: "Миры", world: "Континенты", continent: "Зоны", zone: "Города и местности", city: "Местности", micro: "Местности", dungeon: "Местности", orphan: "Местности" },
     and: (n: number) => ` и ещё ${n}`,
     line: {
@@ -148,7 +151,6 @@ export const worldMapCopy = {
       cityOn: (continent: string) => `Город на континенте ${continent}.`,
     },
     pageTitle: (name: string) => `${name} — карта World of Warcraft — WowArcana`,
-    pageDescription: (name: string) => `Интерактивная карта World of Warcraft: ${name}.`,
     rootTitle: "Карта мира World of Warcraft: Азерот и другие миры — WowArcana",
     rootDescription: "Интерактивная карта Азерота и других миров: от космоса к континентам, зонам и столицам — и как мир менялся от Classic до наших дней.",
   },

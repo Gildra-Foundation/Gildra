@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Check, ChevronUp, Trash2, X } from "lucide-react";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import type { AuctionMarketItem, AuctionMarketView, AuctionRegion } from "@/lib/wow/auctionBrowser";
 import { compareTable, formatRatio, type CompareSortKey } from "@/lib/wow/auctionMarketCompare";
 import { auctionCopy } from "./auctionCopy";
-import { AuctionButton } from "./AuctionMaterial";
 import { AuctionIcon, AuctionItemLabel, AuctionItemName, qualityStyle, rankedName } from "./AuctionMarketParts";
-import { AuctionMoney } from "./AuctionMoney";
 import { AuctionQuantity } from "./AuctionQuantity";
 import { auctionErrorMessage } from "./auctionErrors";
 import { useAuctionData } from "./useAuctionData";
@@ -92,9 +92,9 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
     ["median", "asc", `${c.median} ↑`], ["median", "desc", `${c.median} ↓`], ["quantity", "desc", `${c.available} ↓`], ["quantity", "asc", `${c.available} ↑`], ["name", "asc", `${c.item} ↑`], ["name", "desc", `${c.item} ↓`]];
   const sortValue = sort ? `${sort}:${dir}` : "";
 
-  if (result.error) return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(result.error, lang)}</p><AuctionButton onClick={result.retry}>{c.retry}</AuctionButton></div>;
+  if (result.error) return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(result.error, lang)}</p><AtlasButton size="sm" onClick={result.retry}>{c.retry}</AtlasButton></div>;
   return <div className={styles.compare}>
-    {/* Narrow screens stack the rows, so sorting and the units move above the table. */}
+    {/* Narrow screens stack the rows without column heads, so sorting moves here. */}
     <div className={styles.compareToolbar}>
       <label className={styles.compareSort}>
         <span className={styles.fieldLabel}>{c.sortBy}</span>
@@ -103,17 +103,16 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
           {sortOptions.map(([key, order, text]) => <option key={`${key}:${order}`} value={`${key}:${order}`}>{text}</option>)}
         </AtlasSelect>
       </label>
-      <AuctionQuantity id="auction-compare-qty-narrow" value={quantity} onChange={onQuantity} lang={lang} showLabel />
+      <AuctionQuantity id="auction-compare-qty" value={quantity} onChange={onQuantity} lang={lang} />
     </div>
     <div className={styles.compareScroll} role="region" aria-label={c.compareTitle} tabIndex={0} aria-busy={!loaded}>
       <table className={styles.compareTable}>
         <thead><tr>
           {head("name", c.item, false)}{head("min", c.minPrice)}{head("median", c.median)}{head("quantity", c.available)}
-          <th scope="col" data-numeric className={styles.costHead} aria-sort={sort === "cost" ? (dir === "asc" ? "ascending" : "descending") : undefined}>
+          <th scope="col" data-numeric aria-sort={sort === "cost" ? (dir === "asc" ? "ascending" : "descending") : undefined}>
             <button type="button" className={styles.sortButton} data-active={sort === "cost" || undefined} onClick={() => onSort("cost")}>
               <span>{costLabel}</span>{sort === "cost" ? dir === "asc" ? <ArrowUp size={13} aria-hidden="true" /> : <ArrowDown size={13} aria-hidden="true" /> : null}
             </button>
-            <AuctionQuantity id="auction-compare-qty" value={quantity} onChange={onQuantity} lang={lang} />
           </th>
           <th scope="col" data-numeric><span className={styles.headText}>{c.difference}</span></th>
           <th scope="col" className={styles.removeCell}><span className={styles.srOnly}>{c.removeColumn}</span></th>
@@ -124,16 +123,16 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
             return <tr key={item.itemId} className={styles.compareRow} data-absent={item.absent || undefined} data-fresh={fresh === item.itemId || undefined}
               data-grouped={row.group.size > 1 || undefined} data-group-start={row.group.size > 1 && row.group.start || undefined} data-group-end={row.group.size > 1 && row.group.end || undefined}>
               <th scope="row" className={styles.compareItem}>
-                {item.absent ? <span className={styles.itemLabel} style={qualityStyle(item.qualityId)}><AuctionIcon url={item.iconUrl} size={36} /><AuctionItemName item={item} lang={lang} /></span>
-                  : <button type="button" className={styles.itemOpen} onClick={() => onOpen(item)} aria-haspopup="dialog"><AuctionItemLabel item={item} lang={lang} size={36} /></button>}
+                {item.absent ? <span className={styles.itemLabel} style={qualityStyle(item.qualityId)}><AuctionIcon url={item.iconUrl} size={28} /><AuctionItemName item={item} lang={lang} /></span>
+                  : <button type="button" className={styles.itemOpen} onClick={() => onOpen(item)} aria-haspopup="dialog"><AuctionItemLabel item={item} lang={lang} size={28} /></button>}
               </th>
               {item.absent ? <td className={styles.absentCell} colSpan={5} data-label={c.minPrice}>{c.emptyMarket}</td> : <>
-                <td data-numeric data-label={c.minPrice} data-best={row.best.min || undefined}><Metric value={item.minPrice} max={maxPrice} best={row.best.min} lang={lang}><AuctionMoney value={item.minPrice} lang={lang} /></Metric></td>
-                <td data-numeric data-label={c.median} data-best={row.best.median || undefined}><Metric value={item.medianPrice} max={maxPrice} best={row.best.median} lang={lang}><AuctionMoney value={item.medianPrice} lang={lang} /></Metric></td>
+                <td data-numeric data-label={c.minPrice} data-best={row.best.min || undefined}><Metric value={item.minPrice} max={maxPrice} best={row.best.min} lang={lang}><AtlasMoney value={item.minPrice} locale={lang} /></Metric></td>
+                <td data-numeric data-label={c.median} data-best={row.best.median || undefined}><Metric value={item.medianPrice} max={maxPrice} best={row.best.median} lang={lang}><AtlasMoney value={item.medianPrice} locale={lang} /></Metric></td>
                 <td data-numeric data-label={c.available} data-best={row.best.quantity || undefined}><Metric value={item.quantity} max={maxQuantity} best={row.best.quantity} lang={lang}><span className={styles.quantity}>{item.quantity.toLocaleString(lang)}</span></Metric></td>
                 <td data-numeric data-label={costLabel} data-best={row.best.cost || undefined} className={styles.costCell}>
                   {cost ? <>
-                    <Metric value={cost.total} max={maxCost} best={row.best.cost} lang={lang}><AuctionMoney value={cost.total} lang={lang} /></Metric>
+                    <Metric value={cost.total} max={maxCost} best={row.best.cost} lang={lang}><AtlasMoney value={cost.total} locale={lang} /></Metric>
                     {row.short ? <span className={styles.compareNote}>{c.shortfall} {cost.bought.toLocaleString(lang)} {c.units}</span> : null}
                   </> : <span className={styles.cellSkeleton} aria-hidden="true" />}
                 </td>
@@ -195,7 +194,7 @@ export function AuctionCompareTray({ ids, known, lang, onCompare, onClear, onRem
     })}</ul>
     <div className={styles.trayActions}>
       <button type="button" className={`${styles.trayClear} ${styles.trayClearCompact}`} onClick={onClear}><Trash2 size={18} aria-hidden="true" /><span>{c.clear}</span></button>
-      <AuctionButton variant="primary" onClick={onCompare} disabled={ids.length < 2}>{c.compare} · {ids.length}</AuctionButton>
+      <AtlasButton size="sm" variant="primary" onClick={onCompare} disabled={ids.length < 2}>{c.compare} · {ids.length}</AtlasButton>
     </div>
   </div>;
 }

@@ -1,6 +1,7 @@
 import type { Lang } from "@/lib/i18n-paths";
 import { LIBRARY_HIDDEN_DATASETS, LIBRARY_TYPE_DATASET, libraryRecordPath } from "@/lib/library/recordPath";
 import { LIBRARY_INTERNAL_NAME } from "@/lib/library/internalName";
+import { helperRecordSlug } from "@/lib/library/recordSeo";
 import { siteOrigin, xmlEscape } from "@/lib/sitemap";
 
 /**
@@ -43,11 +44,11 @@ export const datasetHasRecordSitemap = (dataset: string) => Boolean(homeDatasetT
 
 /**
  * A record the lists leave out, told by its slug (a sitemap entry has no name): the developers' tags
- * and a leading patch number ("10-2-7-timewalking-season-…"). Its page is `noindex`.
+ * a leading patch number ("10-2-7-timewalking-season-…") and the game's helpers (recordSeo.ts). Its page is `noindex`.
  */
 export function internalRecordSlug(slug: string, type?: string) {
   const words = slug.replaceAll("-", " ");
-  return LIBRARY_INTERNAL_NAME.test(words) || /^\d{1,2} (?:\d{1,2}|x) /.test(words) || Boolean(type && NOT_PLAYABLE_SLUGS[type]?.has(slug));
+  return LIBRARY_INTERNAL_NAME.test(words) || helperRecordSlug(slug, type) || /^\d{1,2} (?:\d{1,2}|x) /.test(words) || Boolean(type && NOT_PLAYABLE_SLUGS[type]?.has(slug));
 }
 
 /**

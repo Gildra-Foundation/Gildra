@@ -8,27 +8,22 @@ import { rotationT as t } from "@/lib/platform/rotation/rotationDictionary";
 import { AbilityIcon } from "./AbilityIcon";
 import { AplConditionEditor, conditionSummary } from "./AplConditionEditor";
 import styles from "./rotationLab.module.css";
-import deferredLabStyles from "./rotationLabDeferred.module.css";
-import shell from "./rotationLabShell.module.css";
 import { priorityEditorCopy } from "./priorityEditorCopy";
 
-export function PriorityEditor({ abilities, rules, aplRules, aplOptions, lang, wide = false, onChange, onAplChange, onReset, interactionsDisabled = false }: {
+/** The rotation itself: abilities from the first to press to the last, with the condition of each. */
+export function PriorityEditor({ abilities, rules, aplRules, aplOptions, lang, onChange, onAplChange, onReset, interactionsDisabled = false }: {
   abilities: RotationAbility[];
   rules: string[];
   aplRules: RotationAplRule[];
   aplOptions: RotationAplOptions;
-  /** Kept for callers; the source is not printed on the list. */
-  sourceLabel?: string;
-  defaults: string[];
   lang: Lang;
-  /** Full-width list (two columns on desktop) while there is no timeline beside it. */
-  wide?: boolean;
   onChange: (rules: string[]) => void;
   onAplChange: (rules: RotationAplRule[]) => void;
   onReset: () => void;
   interactionsDisabled?: boolean;
 }) {
   const tr = t(lang);
+  const copy = priorityEditorCopy[lang];
   const [dragging, setDragging] = useState<string | null>(null);
   const [abilityToAdd, setAbilityToAdd] = useState("");
   const [editingRule, setEditingRule] = useState<string | null>(null);
@@ -41,50 +36,49 @@ export function PriorityEditor({ abilities, rules, aplRules, aplOptions, lang, w
     onChange(next);
   };
   const drop = (target: string) => {
-    if (!dragging || dragging === target) return setDragging(null);
-    move(rules.indexOf(dragging), rules.indexOf(target));
+    if (dragging && dragging !== target) move(rules.indexOf(dragging), rules.indexOf(target));
     setDragging(null);
   };
   const missing = abilities.filter((ability) => ability.id !== "bloodlust" && !rules.includes(ability.id));
   const selectedMissing = missing.find((ability) => ability.id === abilityToAdd) ?? missing[0];
 
   return (
-    <aside className={styles.priorityPanel} aria-labelledby="priority-rules-title">
+    <section className={`${styles.panel} ${styles.priorityPanel}`} aria-labelledby="priority-rules-title">
       <header className={styles.panelHeader}>
-        <div><h2 id="priority-rules-title">{tr("Priority rules")}</h2><small>{tr("Drag to reorder")}</small></div>
-        <button className={deferredLabStyles.iconButton} onClick={onReset} disabled={interactionsDisabled} aria-label={tr("Reset priority rules")} title={tr("Reset priority rules")}><RotateCcw /></button>
+        <h2 id="priority-rules-title">{tr("Priority rules")}</h2>
+        <button type="button" className={styles.quiet} onClick={onReset} disabled={interactionsDisabled}><RotateCcw aria-hidden="true" />{tr("Reset")}</button>
       </header>
-      <ol className={`${styles.ruleList} ${wide ? shell.ruleListWide : ""}`}>
+      <ol className={styles.ruleList}>
         {rules.map((id, index) => {
           const ability = byId.get(id);
           const aplRule = aplRules.find((rule) => rule.abilityId === id);
           if (!ability) return null;
           return (
-            <li
-              key={id}
-              draggable={!interactionsDisabled}
-              onDragStart={() => setDragging(id)}
-              onDragEnd={() => setDragging(null)}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={() => drop(id)}
-              className={dragging === id ? deferredLabStyles.dragging : ""}
-            >
-              <GripVertical aria-hidden="true" />
+            <li key={id} draggable={!interactionsDisabled} onDragStart={() => setDragging(id)} onDragEnd={() => setDragging(null)} onDragOver={(event) => event.preventDefault()} onDrop={() => drop(id)} data-dragging={dragging === id || undefined}>
+              <GripVertical className={styles.grip} aria-hidden="true" />
+              <b>{index + 1}</b>
               <AbilityIcon ability={ability} size="sm" />
-              <span><b>{ability.name}</b>{aplRule?.conditions.length ? <small>{aplRule.conditions.map((condition) => conditionSummary(condition, lang, byId, aplOptions.labels)).join(" · ")}</small> : null}<button type="button" className={styles.conditionToggle} aria-expanded={editingRule === id} onClick={() => setEditingRule((current) => current === id ? null : id)}>{priorityEditorCopy[lang].editConditions}</button></span>
-              <span className={deferredLabStyles.ruleMove}>
-                <button onClick={() => move(index, index - 1)} disabled={interactionsDisabled || index === 0} aria-label={`${tr("Move up")}: ${ability.name}`}><ChevronUp /></button>
-                <button onClick={() => move(index, index + 1)} disabled={interactionsDisabled || index === rules.length - 1} aria-label={`${tr("Move down")}: ${ability.name}`}><ChevronDown /></button>
-                <button onClick={() => onChange(rules.filter((rule) => rule !== id))} disabled={interactionsDisabled || rules.length <= 1} aria-label={`${priorityEditorCopy[lang].removeFromPanel}: ${ability.name}`}><X /></button>
+              <button type="button" className={styles.ruleName} disabled={!aplRule} aria-expanded={aplRule ? editingRule === id : undefined} onClick={() => setEditingRule((current) => current === id ? null : id)}>
+                <strong>{ability.name}</strong>
+                {aplRule?.conditions.length ? <small>{aplRule.conditions.map((condition) => conditionSummary(condition, lang, byId, aplOptions.labels)).join(" · ")}</small> : null}
+                <span>{copy.editConditions}</span>
+              </button>
+              <span className={styles.rowActions}>
+                <button type="button" onClick={() => move(index, index - 1)} disabled={interactionsDisabled || index === 0} aria-label={`${tr("Move up")}: ${ability.name}`}><ChevronUp /></button>
+                <button type="button" onClick={() => move(index, index + 1)} disabled={interactionsDisabled || index === rules.length - 1} aria-label={`${tr("Move down")}: ${ability.name}`}><ChevronDown /></button>
+                <button type="button" onClick={() => onChange(rules.filter((rule) => rule !== id))} disabled={interactionsDisabled || rules.length <= 1} aria-label={`${copy.removeFromPanel}: ${ability.name}`}><X /></button>
               </span>
-              {editingRule === id && aplRule && <AplConditionEditor rule={aplRule} options={aplOptions} abilities={abilities} lang={lang} disabled={interactionsDisabled} onChange={(next) => onAplChange(aplRules.map((item) => item.id === next.id ? next : item))} />}
+              {editingRule === id && aplRule ? <AplConditionEditor rule={aplRule} options={aplOptions} abilities={abilities} lang={lang} disabled={interactionsDisabled} onChange={(next) => onAplChange(aplRules.map((item) => item.id === next.id ? next : item))} /> : null}
             </li>
           );
         })}
       </ol>
       {missing.length ? (
-        <div className={styles.priorityAdd}><select aria-label={priorityEditorCopy[lang].abilityToAdd} value={selectedMissing?.id ?? ""} disabled={interactionsDisabled || rules.length >= 10} onChange={(event) => setAbilityToAdd(event.target.value)}>{missing.map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</select><button className={styles.addRule} disabled={interactionsDisabled || rules.length >= 10 || !selectedMissing} onClick={() => selectedMissing && onChange([...rules, selectedMissing.id])}><Plus /> {tr("Add rule")}</button></div>
+        <div className={styles.inlineForm}>
+          <select aria-label={copy.abilityToAdd} value={selectedMissing?.id ?? ""} disabled={interactionsDisabled || rules.length >= 10} onChange={(event) => setAbilityToAdd(event.target.value)}>{missing.map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</select>
+          <button type="button" disabled={interactionsDisabled || rules.length >= 10 || !selectedMissing} onClick={() => selectedMissing && onChange([...rules, selectedMissing.id])}><Plus aria-hidden="true" />{tr("Add rule")}</button>
+        </div>
       ) : null}
-    </aside>
+    </section>
   );
 }

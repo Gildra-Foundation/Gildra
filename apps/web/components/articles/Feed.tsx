@@ -3,15 +3,17 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { AtlasArticleCard } from "@gildra/atlas-ui/AtlasArticleCard";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
 import { minutes, type Article } from "@/lib/articles/model";
 import { p, type Lang } from "@/lib/i18n-paths";
+import { feedCopy } from "./feedCopy";
 import s from "./articles.module.css";
 type Card = Pick<
   Article,
   "title" | "summary" | "slug" | "category" | "author" | "published" | "cover"
 > & { count: number };
 export function Feed({ items, lang }: { items: Card[]; lang: Lang }) {
-  const ru = lang === "ru";
+  const t = feedCopy[lang];
   const [q, query] = useState("");
   const [category, choose] = useState("");
   const cats = Array.from(
@@ -25,14 +27,16 @@ export function Feed({ items, lang }: { items: Card[]; lang: Lang }) {
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
   );
-  const featured = !category && !q.trim();
+  // A handful of articles is read at a glance: filters come with the rubrics, the search with a longer list.
+  const rubrics = cats.length > 1;
+  const searchable = items.length > 6;
   return (
     <div className={s.feed}>
-      <div className={s.bar}>
-        <div
+      {rubrics || searchable ? <div className={s.bar}>
+        {rubrics ? <div
           className={s.filters}
           role="group"
-          aria-label={ru ? "Рубрики" : "Categories"}
+          aria-label={t.categories}
         >
           {["", ...cats].map((c) => (
             <AtlasButton
@@ -42,24 +46,24 @@ export function Feed({ items, lang }: { items: Card[]; lang: Lang }) {
               variant={category === c ? "primary" : "secondary"}
               onClick={() => choose(c)}
             >
-              {c || (ru ? "Все" : "All")}
+              {c || t.all}
             </AtlasButton>
           ))}
-        </div>
-        <label className={s.search}>
+        </div> : null}
+        {searchable ? <label className={s.search}>
           <Search size={19} aria-hidden="true" />
           <input
             type="search"
             value={q}
-            aria-label={ru ? "Поиск по статьям" : "Search articles"}
-            placeholder={ru ? "Поиск по статьям" : "Search articles"}
+            aria-label={t.search}
+            placeholder={t.search}
             onChange={(e) => query(e.target.value)}
           />
-        </label>
-      </div>
+        </label> : null}
+      </div> : null}
       {shown.length === 0 && (
         <p className={s.empty} role="status">
-          {ru ? "По этому запросу статей нет." : "No matching articles."}{" "}
+          {t.none}{" "}
           <AtlasButton
             size="sm"
             onClick={() => {
@@ -67,18 +71,16 @@ export function Feed({ items, lang }: { items: Card[]; lang: Lang }) {
               choose("");
             }}
           >
-            {ru ? "Сбросить" : "Reset"}
+            {t.reset}
           </AtlasButton>
         </p>
       )}
-      <div className={s.cards}>
+      <AtlasFillGrid as="ul" min={300} max={3} className={s.cards}>
         {shown.map((post, i) => (
           <AtlasArticleCard
             locale={lang}
             key={post.slug}
             headingLevel={2}
-            className={featured && i === 0 ? s.lead : s.standard}
-            layout={featured && i === 0 ? "overlay" : "vertical"}
             priority={i === 0}
             imageSrc={post.cover || "/assets/wow/loading/archive.webp"}
             href={p(lang, "/articles/" + post.slug)}
@@ -90,7 +92,7 @@ export function Feed({ items, lang }: { items: Card[]; lang: Lang }) {
             readingMinutes={minutes(post.count)}
           />
         ))}
-      </div>
+      </AtlasFillGrid>
     </div>
   );
 }

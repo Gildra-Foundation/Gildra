@@ -10,6 +10,7 @@ import { useArcana, updateAccount } from "@/lib/arcana/store";
 import { Skeleton } from "./Skeleton";
 import { accountCopy } from "./accountCopy";
 import s from "./foreverTools.module.css";
+import { visualCopy } from "./visualCopy";
 
 type Data = { cls: TalentClass; snapshot: string };
 type Player = { talentsString?: unknown };
@@ -50,8 +51,8 @@ export default function ForeverTalents({hero,ru}: Props) {
 
   if (data === undefined) return <Skeleton variant="gear" ru={ru} />;
   if (!data) return <div role="alert">
-    <p>{ru ? "Не удалось загрузить таланты." : "Could not load talents."}</p>
-    <AtlasButton onClick={() => {setData(undefined); retry(n => n + 1);}}>{ru ? "Повторить" : "Retry"}</AtlasButton>
+    <p>{visualCopy[ru ? "ru" : "en"].talentsFailed}</p>
+    <AtlasButton onClick={() => {setData(undefined); retry(n => n + 1);}}>{visualCopy[ru ? "ru" : "en"].retry}</AtlasButton>
   </div>;
   return <Editor hero={hero} ru={ru} {...data} />;
 }
@@ -68,9 +69,9 @@ function Editor({hero,ru,cls,snapshot}: Props & Data) {
     : {build: imported ?? emptyBuild(), error:null};
   return <div className={s.tools}>
     {builds.length > 0 && <div className={s.saved}>
-      <button type="button" aria-pressed={!saved} onClick={()=>select("")}>{ru?"Из профиля":"From profile"}</button>
+      <button type="button" aria-pressed={!saved} onClick={()=>select("")}>{visualCopy[ru ? "ru" : "en"].fromProfile}</button>
       {builds.map(b=><div key={b.href}>
-        <AtlasTooltip content={ru?"Открыть в калькуляторе":"Open in calculator"}>
+        <AtlasTooltip content={visualCopy[ru ? "ru" : "en"].openCalculator}>
           <button type="button" aria-pressed={saved===b} onClick={()=>select(b.href)}>{b.title}</button>
         </AtlasTooltip>
         <AtlasTooltip content={copy.remove}>
@@ -81,7 +82,7 @@ function Editor({hero,ru,cls,snapshot}: Props & Data) {
     </div>}
     <section className={s.surface} data-arcana-editor data-forever-calculator={cls.slug}>
       <h3>{copy.calculator} · {hero.name}</h3>
-      {!saved && !imported && <p role="status">{ru?"Таланты из экспорта не подходят этому дереву. Открыт пустой билд.":"The exported talents do not match this tree. Starting with an empty build."}</p>}
+      {!saved && !imported && <p role="status">{visualCopy[ru ? "ru" : "en"].talentsMismatch}</p>}
       <ForeverCalculator key={saved?.href ?? "profile"} character={hero} cls={cls} snapshot={snapshot}
         lang={lang} initial={parsed.build} initialError={parsed.error} />
     </section>

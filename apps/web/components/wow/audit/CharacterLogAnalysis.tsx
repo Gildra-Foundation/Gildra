@@ -1,9 +1,8 @@
 "use client";
 
+import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Check, Clock3, ExternalLink, Link2, LoaderCircle, LogOut, Search, ShieldCheck, Skull, Zap } from "lucide-react";
-import { MaterialButton, MaterialLinkButton } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT } from "@/lib/wow/charactersKit";
 import type { RotationAbility, RotationSimulationResult } from "@/lib/platform/rotation/types";
 import type { WarcraftLogsAnalysis } from "@/lib/wow/warcraftLogsAnalysis";
 import { characterLogsReturnTo } from "@/lib/wow/warcraftLogsRoutes";
@@ -119,7 +118,7 @@ export function CharacterLogAnalysis({ characterSlug, specializationSlug, locale
     const returnTo = characterLogsReturnTo(localePrefix, characterSlug);
     return <section className={`${tools.tool} ${styles.logs}`} id="audit-logs">
       {oauthResult ? <ConnectionNotice result={oauthResult} connected={false} locale={locale} /> : null}
-      <div className={tools.head}><p className={styles.lead}>{t("Подключите Warcraft Logs, чтобы разобрать свой бой.")}</p><MaterialLinkButton kit={CHARACTERS_KIT} fit="stack" variant="primary" href={`/api/wow/logs/connect?returnTo=${encodeURIComponent(returnTo)}`} icon={<Link2 aria-hidden="true" />}>{t("Подключить Warcraft Logs")}</MaterialLinkButton></div>
+      <div className={tools.head}><p className={styles.lead}>{t("Подключите Warcraft Logs, чтобы разобрать свой бой.")}</p><AtlasLinkButton variant="primary" href={`/api/wow/logs/connect?returnTo=${encodeURIComponent(returnTo)}`} icon={<Link2 aria-hidden="true" />}>{t("Подключить Warcraft Logs")}</AtlasLinkButton></div>
     </section>;
   }
 
@@ -128,7 +127,7 @@ export function CharacterLogAnalysis({ characterSlug, specializationSlug, locale
     <div className={tools.fields}>
       {reports.length ? <label className={tools.field}>{t("Мои последние отчёты")}<select value={extractCode(reportInput)} onChange={(event) => setReportInput(event.target.value)}><option value="">{t("Выберите отчёт…")}</option>{reports.map((item) => <option key={item.code} value={item.code}>{item.title} · {item.zone || workspaceVisibility(locale, item.visibility)} · {new Date(item.startTime).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US")}</option>)}</select></label> : null}
       <label className={tools.field}>{t("Ссылка или код отчёта")}<input value={reportInput} onChange={(event) => setReportInput(event.target.value)} placeholder="warcraftlogs.com/reports/…" /></label>
-      <MaterialButton kit={CHARACTERS_KIT} fit="stack" variant={report ? "secondary" : "primary"} type="button" onClick={() => void loadReport()} disabled={busy === "report"} icon={busy === "report" ? <LoaderCircle className={tools.spin} aria-hidden="true" /> : <Search aria-hidden="true" />}>{t("Найти отчёт")}</MaterialButton>
+      <AtlasButton variant={report ? "secondary" : "primary"} type="button" onClick={() => void loadReport()} disabled={busy === "report"} icon={busy === "report" ? <LoaderCircle className={tools.spin} aria-hidden="true" /> : <Search aria-hidden="true" />}>{t("Найти отчёт")}</AtlasButton>
     </div>
     {reportsState === "loading" ? <p className={tools.status} role="status"><LoaderCircle className={tools.spin} aria-hidden="true" />{t("Загружаем ваши последние отчёты…")}</p> : null}
     {reportsState === "error" ? <p className={tools.alert} role="alert"><AlertTriangle aria-hidden="true" />{t("Список отчётов не загрузился.")}</p> : null}
@@ -137,7 +136,7 @@ export function CharacterLogAnalysis({ characterSlug, specializationSlug, locale
       <div className={styles.reportName}><b>{report.report.title}</b><span>{report.actor.name} — {report.actor.server}</span></div>
       <div className={tools.fields}>
         <label className={tools.field}>{t("Бой")}<select value={fightID} onChange={(event) => { setFightID(Number(event.target.value)); setAnalysis(null); }}>{report.fights.map((fight) => <option key={fight.id} value={fight.id}>{fight.name} · {Math.round(fight.durationSeconds)} {t("сек.")} · {fight.kill ? t("победа") : t("поражение")}</option>)}</select></label>
-        <MaterialButton kit={CHARACTERS_KIT} fit="stack" variant="primary" type="button" disabled={!fightID || busy === "analysis"} onClick={() => void analyze()} icon={busy === "analysis" ? <LoaderCircle className={tools.spin} aria-hidden="true" /> : <Zap aria-hidden="true" />}>{t("Разобрать бой")}</MaterialButton>
+        <AtlasButton variant="primary" type="button" disabled={!fightID || busy === "analysis"} onClick={() => void analyze()} icon={busy === "analysis" ? <LoaderCircle className={tools.spin} aria-hidden="true" /> : <Zap aria-hidden="true" />}>{t("Разобрать бой")}</AtlasButton>
       </div>
     </div> : null}
     {analysis ? <>

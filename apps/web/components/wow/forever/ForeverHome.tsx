@@ -2,7 +2,8 @@ import { foreverAuctionUrl } from "@/lib/env";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { AtlasSection, AtlasStats } from "@/components/atlas";
+import { AtlasSection } from "@/components/classic/atlas/AtlasSection";
+import { AtlasStats } from "@/components/classic/atlas/AtlasStats";
 import { pageGlyphs, realmGlyphs } from "@/components/platform/navigation/SiteGlyphs";
 import { foreverRealms, type NavigationLink } from "@/components/platform/navigation/navigationMap";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
@@ -11,14 +12,16 @@ import { FOREVER_TYPES } from "@/lib/forever/database/contract";
 import { professions } from "@/lib/forever/guides/professions";
 import { FOREVER_UI_TEXTURES, classIcon } from "@/lib/games/wow/assets";
 import { p, type Lang } from "@/lib/i18n-paths";
-import { ForeverFrame } from "./ForeverFrame";
-import { ForeverDungeonCards, ForeverRaidCards } from "./ForeverInstances";
+import { ForeverFrame } from "./home/ForeverFrame";
+import { ForeverDungeonCards, ForeverRaidCards } from "./home/ForeverDoors";
 import { foreverCopy } from "./foreverCopy";
 import { foreverRaids, newDungeons, returningDungeonDetails } from "./instanceData";
 import { libraryCopy } from "./library/libraryCopy";
 import { professionIcon } from "./professions/kit";
-import { ForeverArtCard, ForeverArtGrid, ForeverCrest, ForeverCrests, ForeverFeature, ForeverHero, ForeverRow, ForeverRows, ForeverStack } from "./shared";
-import styles from "./foreverHome.module.css";
+import { ForeverArtCard, ForeverArtGrid, ForeverCrest, ForeverCrests, ForeverFeature, ForeverRow, ForeverRows } from "./home/ForeverCards";
+import { ForeverHero } from "./home/ForeverHero";
+import { ForeverStack } from "./home/ForeverPanel";
+import styles from "./home/foreverHome.module.css";
 
 const L = "/assets/wow/loading";
 /** The chapters of the hub in page order: the banner's painting and where «more» leads. */
@@ -46,8 +49,8 @@ export function ForeverHome({ lang }: { lang: Lang }) {
   const copy = foreverCopy[lang];
   const more = (id: (typeof chapters)[number]["id"], href: string) => <Link href={p(lang, href)} prefetch={false} className={styles.more}>{copy.chapters[id].more}<ArrowRight aria-hidden="true" /></Link>;
   const title = (id: (typeof chapters)[number]["id"]) => <><Image src={FOREVER_UI_TEXTURES.marks[id]} alt="" width={32} height={32} unoptimized className={styles.mark} />{copy.chapters[id].title}</>;
-  return <ForeverFrame lang={lang} page="hub" className={styles.page}>
-    <ForeverHero lang={lang} className={styles.hero} title={<span className={styles.promise}>{copy.title}</span>} lede={copy.lede}
+  return <ForeverFrame lang={lang} className={styles.page}>
+    <ForeverHero className={styles.hero} title={<span className={styles.promise}>{copy.title}</span>} lede={copy.lede}
       actions={<AtlasStats items={[
         { value: newDungeons.length + returningDungeonDetails.length, label: copy.stats.dungeons },
         { value: foreverRaids.length, label: copy.stats.raids },

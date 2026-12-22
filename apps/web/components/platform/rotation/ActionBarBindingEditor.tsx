@@ -6,21 +6,21 @@ import {
   bindingFromKeyboardEvent, bindingFromMouseEvent, bindingFromWheelEvent,
   isRiskyActionBinding,
 } from "./actionBarBindings";
-import styles from "./actionBarBinding.module.css";
+import styles from "./rotationBar.module.css";
 import { actionBarBindingEditorCopy } from "./actionBarBindingEditorCopy";
 
 /** Input is captured only in this explicitly focused recorder, never across the page. */
-export function ActionBarBindingEditor({ position, label, bindings, labelAt, ru, manuscript, onApply, onClose }: {
+export function ActionBarBindingEditor({ position, label, bindings, labelAt, ru, onApply, onClose }: {
   position: number;
   label: string;
   bindings: readonly string[];
   labelAt: (position: number) => string;
   ru: boolean;
-  manuscript: boolean;
   onApply: (key: string) => void;
   onClose: () => void;
 }) {
   const id = useId();
+  const copy = actionBarBindingEditorCopy[ru ? "ru" : "en"];
   const captureRef = useRef<HTMLDivElement>(null);
   const applyRef = useRef<HTMLButtonElement>(null);
   const [recording, setRecording] = useState(true);
@@ -54,16 +54,16 @@ export function ActionBarBindingEditor({ position, label, bindings, labelAt, ru,
     return () => node.removeEventListener("wheel", wheel);
   }, [record, recording]);
 
-  return <section className={styles.editor} data-manuscript={manuscript || undefined} data-binding-editor aria-labelledby={`${id}-title`} onKeyDown={(event) => {
+  return <section className={styles.editor} data-binding-editor aria-labelledby={`${id}-title`} onKeyDown={(event) => {
     if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); }
   }}>
     <header>
-      <div><small>{ru ? `ЯЧЕЙКА ${position + 1} · НАЗНАЧЕНИЕ КЛАВИШИ` : `SLOT ${position + 1} · KEY BINDING`}</small><strong id={`${id}-title`}>{label}</strong></div>
-      <button type="button" className={styles.close} onClick={onClose} aria-label={actionBarBindingEditorCopy[ru ? "ru" : "en"].cancelKeyBinding}><X size={18} /></button>
+      <strong id={`${id}-title`}>{ru ? `Ячейка ${position + 1}: ` : `Slot ${position + 1}: `}{label}</strong>
+      <button type="button" onClick={onClose} aria-label={copy.cancelKeyBinding}><X size={18} /></button>
     </header>
-    <div className={styles.captureRow}>
+    <div>
       <div ref={captureRef} role="group" tabIndex={0} className={styles.capture} data-recording={recording || undefined}
-        aria-label={actionBarBindingEditorCopy[ru ? "ru" : "en"].keyRecorder} aria-describedby={`${id}-help`}
+        aria-label={copy.keyRecorder}
         onKeyDown={(event) => {
           if (!recording || event.key === "Escape") return;
           event.preventDefault();
@@ -71,7 +71,7 @@ export function ActionBarBindingEditor({ position, label, bindings, labelAt, ru,
           if (event.repeat || event.nativeEvent.isComposing) return;
           const key = bindingFromKeyboardEvent(event.nativeEvent);
           if (key) record(key);
-          else if (!/^(Shift|Control|Alt|Meta|AltGraph)$/.test(event.key)) setNotice(actionBarBindingEditorCopy[ru ? "ru" : "en"].theBrowserDidNot);
+          else if (!/^(Shift|Control|Alt|Meta|AltGraph)$/.test(event.key)) setNotice(copy.theBrowserDidNot);
         }}
         onMouseDown={(event) => {
           if (!recording) return;
@@ -83,18 +83,17 @@ export function ActionBarBindingEditor({ position, label, bindings, labelAt, ru,
         onAuxClick={(event) => { event.preventDefault(); event.stopPropagation(); }}
         onContextMenu={(event) => event.preventDefault()}>
         <Keyboard size={22} aria-hidden="true" />
-        <span>{recording ? actionBarBindingEditorCopy[ru ? "ru" : "en"].pressAKeyOr : actionBarBindingEditorCopy[ru ? "ru" : "en"].newBinding}<kbd>{recording ? "…" : candidate?.split("+").map((part, index) => <span key={part}>{index > 0 ? "+" : ""}{part}</span>)}</kbd></span>
+        <span>{recording ? copy.pressAKeyOr : copy.newBinding}{!recording && <kbd>{candidate?.split("+").map((part, index) => <span key={part}>{index > 0 ? "+" : ""}{part}</span>)}</kbd>}</span>
       </div>
-      <div className={styles.actions}>
-        {!recording && <button type="button" onClick={() => { setRecording(true); setNotice(""); }}>{actionBarBindingEditorCopy[ru ? "ru" : "en"].recordAgain}</button>}
-        <button ref={applyRef} type="button" disabled={!candidate || recording} onClick={() => candidate && onApply(candidate)}><Check size={15} />{conflict >= 0 ? actionBarBindingEditorCopy[ru ? "ru" : "en"].reassign : actionBarBindingEditorCopy[ru ? "ru" : "en"].assign}</button>
-        <button type="button" disabled={!bindings[position]} onClick={() => onApply("")}>{actionBarBindingEditorCopy[ru ? "ru" : "en"].clearBinding}</button>
+      <div>
+        {!recording && <button type="button" onClick={() => { setRecording(true); setNotice(""); }}>{copy.recordAgain}</button>}
+        <button ref={applyRef} type="button" disabled={!candidate || recording} onClick={() => candidate && onApply(candidate)}><Check size={15} />{conflict >= 0 ? copy.reassign : copy.assign}</button>
+        <button type="button" disabled={!bindings[position]} onClick={() => onApply("")}>{copy.clearBinding}</button>
       </div>
     </div>
-    <div className={styles.message} role="status" aria-live="polite">
-      {conflict >= 0 ? <p>{ru ? `Уже назначено: ${labelAt(conflict)} (ячейка ${conflict + 1}). При подтверждении прежний бинд будет снят.` : `Already assigned: ${labelAt(conflict)} (slot ${conflict + 1}). Confirming will remove that binding.`}</p> : notice || (candidate ? <p>{actionBarBindingEditorCopy[ru ? "ru" : "en"].chooseAssignToSave}</p> : null)}
-      {candidate && isRiskyActionBinding(candidate) && <p>{actionBarBindingEditorCopy[ru ? "ru" : "en"].yourBrowserOrOperating}</p>}
+    <div role="status" aria-live="polite">
+      {conflict >= 0 ? <p>{ru ? `Уже назначено: ${labelAt(conflict)} (ячейка ${conflict + 1}). При назначении клавиша перейдёт сюда.` : `Already assigned: ${labelAt(conflict)} (slot ${conflict + 1}). Assigning moves it here.`}</p> : notice ? <p>{notice}</p> : null}
+      {candidate && isRiskyActionBinding(candidate) && <p>{copy.yourBrowserOrOperating}</p>}
     </div>
-    <p id={`${id}-help`} className={styles.help}>{actionBarBindingEditorCopy[ru ? "ru" : "en"].lettersIncludingNonLatin}</p>
   </section>;
 }

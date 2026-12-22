@@ -2,10 +2,8 @@
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 import { Package } from "lucide-react";
-import { materialStyles } from "@/components/wow/shared/materialAtlas";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import type { AuctionMarketItem } from "@/lib/wow/auctionBrowser";
-import { auctionIconFrameStyle } from "./auctionKit";
 import { auctionCopy } from "./auctionCopy";
 import styles from "./auction.module.css";
 
@@ -14,10 +12,10 @@ export function qualityStyle(qualityId: number | null | undefined): CSSPropertie
   return palette ? { "--auction-quality": palette.frame, "--auction-quality-text": palette.text } as CSSProperties : undefined;
 }
 
-/** Item icon inside the kit's painted frame; a missing icon becomes a quiet crate. */
+/** Item icon edged in the item's quality; a missing icon becomes a quiet crate. */
 export function AuctionIcon({ url, size = 40 }: { url: string | null; size?: number }) {
   const [failed, setFailed] = useState<string | null>(null);
-  return <span className={materialStyles.iconFrame} style={auctionIconFrameStyle(size)} aria-hidden="true">
+  return <span className={styles.icon} style={{ inlineSize: size, blockSize: size }} aria-hidden="true">
     {url && failed !== url ? <Image src={url} alt="" width={size} height={size} unoptimized loading="lazy" onError={() => setFailed(url)} /> : <Package size={Math.round(size / 2)} />}
   </span>;
 }

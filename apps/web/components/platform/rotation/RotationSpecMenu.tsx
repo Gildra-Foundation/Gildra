@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { getTalentSpecTheme, talentSpecClasses } from "@/lib/talentSpecThemes";
 import styles from "./rotationSpecMenu.module.css";
@@ -36,7 +36,7 @@ export function RotationSpecMenu({ activeSlug, lang, copy }: { activeSlug: strin
                     const selected = spec.slug === activeSlug;
                     return (
                       <li key={spec.slug}>
-                        <Link href={`${ru ? "/ru" : ""}/wow/rotation/${spec.slug}`} aria-current={selected ? "page" : undefined} onClick={close} style={{ "--spec-accent-rgb": spec.accentRgb } as CSSProperties}>
+                        <Link href={`${ru ? "/ru" : ""}/wow/rotation/${spec.slug}`} aria-current={selected ? "page" : undefined} onClick={close}>
                           <Image src={spec.iconUrl} alt="" width={32} height={32} loading="lazy" unoptimized />
                           <span><strong>{ru ? spec.specNameRu : spec.specName}</strong><small>{ru ? spec.roleRu : spec.role}</small></span>
                           {selected ? <Check aria-hidden="true" /> : null}

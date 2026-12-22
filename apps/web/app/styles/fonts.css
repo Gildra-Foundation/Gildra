@@ -1,0 +1,9 @@
+/* Azeroth Cyrillic (--atlas-font-title): Latin and Russian only, the rest falls through to the display face. */
+@font-face {
+  font-family: "Gildra Azeroth";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/wow/fonts/azeroth/azeroth-cyrillic.woff2") format("woff2"), url("/assets/wow/fonts/azeroth/azeroth-cyrillic.ttf") format("truetype");
+  unicode-range: U+0020-007E, U+0401, U+0410-044F, U+0451, U+2116;
+}

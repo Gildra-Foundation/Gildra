@@ -1,34 +1,44 @@
-import { routeChoices, routeHeading } from "./routeChoices";
-import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
-import { flag } from "./map/layers";
-import intel from "./dungeonIntel.json";
-import { Roster, type Records } from "./DungeonIntel";
-import vignettes from "./dungeonVignettes.json";
-import { chapter } from "./ChapterTitle";
-import { DungeonNext } from "./DungeonNext";
-import { encounterSource } from "./lootSource";
 import { notFound } from "next/navigation";
 import { AtlasAnchorNav, AtlasSection } from "@/components/atlas";
 import type { Lang } from "@/lib/i18n-paths";
-import { ForeverFrame } from "./ForeverFrame";
-import { ForeverPanel } from "./shared";
-import { instanceName } from "./instanceLocalization";
-import { instanceArt } from "./instanceArt";
-import { dungeonGuideCopy } from "./dungeonGuideCopy";
+import { DungeonNext } from "./DungeonNext";
 import { DungeonPreparation } from "./DungeonPreparation";
-import { hallBosses, hallTrash } from "./hallOfThanes";
-import { dungeonGuides, type DungeonGuide } from "./dungeonGuides";
-import { newDungeons, returningDungeonDetails } from "./instanceData";
-import { InstanceLoot, guideItems, hasInstanceLoot } from "./InstanceLoot";
-import { bossName } from "./encounterNames";
+import { DungeonQuests } from "./DungeonQuests";
 import { DungeonRoute } from "./DungeonRoute";
+import { EncounterList, EncounterRow, EnemyList, EnemyRow, type EncounterSkill } from "./Encounters";
+import { ForeverFrame } from "./ForeverFrame";
 import { InstanceHeading } from "./InstanceHeading";
-import { pullModel } from "./map/pullModel";
-import { unitImage } from "./dungeonMedia";
+import { InstanceLoot, guideItems, hasInstanceLoot } from "./InstanceLoot";
 import { InstanceMaps } from "./InstanceMaps";
+import { Roster } from "./DungeonIntel";
+import { UnitStats } from "./UnitStats";
+import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
+import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
+import { dungeonGuideCopy } from "./dungeonGuideCopy";
+import { dungeonGuides, type DungeonGuide } from "./dungeonGuides";
+import intel from "./dungeonIntel.json";
+import { unitImage } from "./dungeonMedia";
+import vignettes from "./dungeonVignettes.json";
+import { bossName } from "./encounterNames";
 import { hallGuideCopy } from "./hallGuideCopy";
+import { hallBosses, hallTrash } from "./hallOfThanes";
+import { instanceArt } from "./instanceArt";
+import { newDungeons, returningDungeonDetails } from "./instanceData";
+import { instanceName } from "./instanceLocalization";
+import { countsOnly, lootFrequency } from "./lootFrequency";
+import { flag } from "./map/layers";
+import { pullModel, type Stop } from "./map/pullModel";
+import { routeChoices, routeHeading } from "./routeChoices";
+import type { Records } from "./unitStats";
 import styles from "./dungeonGuide.module.css";
 
+const people = intel as Records;
+// Same creature slugs as the journal entries in dungeonIntel.
+const aliases: Record<string, string> = { "Ravasaur Hunters": "Izha'Rel and Tor'Rel", "Handler Ashka": "War Handler Ashka", "Overseer Mugg": "Overlord Mugg" };
+const lootKey = (name: string) => (aliases[name] ?? name).toLowerCase().replace(/[^a-z0-9]/g, "");
+const unitSkills = (unit?: Stop["units"][number]): EncounterSkill[] => (unit?.skills ?? []).map(skill => ({ key: skill.ability, name: skill.label, text: skill.advice, icon: skill.icons.find(Boolean) }));
+
+/** The one page of every Forever dungeon: heading, map with pulls, bosses, enemies, loot, quests, preparation. */
 export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: string }) {
   const guide: DungeonGuide = slug === "hall-of-thanes" ? {
     entrance: { ru: hallGuideCopy.ru.entrance, en: hallGuideCopy.en.entrance },
@@ -37,64 +47,74 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
   const dungeon = [...newDungeons, ...returningDungeonDetails].find(item => item.slug === slug);
   if (!guide || !dungeon) notFound();
   const c = dungeonGuideCopy[lang];
-  const route = pullModel(slug, guide, lang);
-  const encounters = guide.bosses.map(boss => ({ ...boss, portrait: boss.portrait || unitImage(boss.name) }));
-  const bosses = encounters.map(boss => ({ name: boss.name, label: bossName(boss, lang), portrait: boss.portrait }));
-  const painting = instanceArt(slug);
+  const t = dungeonCopy[lang];
+  const { credit, ...route } = pullModel(slug, guide, lang);
   const drops = await guideItems(slug, lang);
-  // Same creature slugs as the journal entries in dungeonIntel.
-  const aliases: Record<string, string> = { "Ravasaur Hunters": "Izha'Rel and Tor'Rel", "Handler Ashka": "War Handler Ashka", "Overseer Mugg": "Overlord Mugg" };
-  const key = (name: string) => (aliases[name] ?? name).toLowerCase().replace(/[^a-z0-9]/g, "");
-  const journal = bosses.map((boss, i) => {
-    const index = route.stops.findIndex(stop => stop.encounter === i + 1);
-    const stop = route.stops[index];
-    const context = vignettes[boss.name as keyof typeof vignettes]?.[lang];
-    const notes = new Set([context, ...(guide.bosses[i].preparation ?? []).map(note => note[lang])]);
-    const rewards = drops.filter(drop => key(drop.boss) === key(boss.name));
+  const bosses = guide.bosses.map((boss, i) => {
+    const pull = route.stops.findIndex(stop => stop.encounter === i + 1);
+    const other = route.otherBosses.find(row => row.encounter === i + 1);
+    const unit = route.stops[pull]?.units.find(row => row.name === boss.name) ?? other?.unit;
+    const plan = [...(route.stops[pull]?.notes ?? other?.plan ?? []), vignettes[boss.name as keyof typeof vignettes]?.[lang], ...(boss.preparation ?? []).map(note => note[lang])];
     return {
-      notes: [...notes].filter((note): note is string => !!note && !stop?.notes.includes(note)),
-      source: encounterSource(rewards), count: rewards.length,
+      name: boss.name, label: bossName(boss, lang), portrait: boss.portrait || unitImage(boss.name), pull: pull + 1,
+      notes: [...new Set(plan.filter((note): note is string => Boolean(note)))], skills: unitSkills(unit),
+      items: drops.filter(drop => lootKey(drop.boss) === lootKey(boss.name)).map(({ id, name, icon, url, external, quality, rate }) => ({
+        id, name: name[lang], icon, href: external ? undefined : url, quality, rate: rate && !countsOnly(rate) ? lootFrequency(rate, lang) : undefined,
+      })),
     };
   });
-  const steps = guide.route?.length ? guide.route : route.stops.flatMap((stop, i) => {
-    if (!stop.encounter) return [];
-    const title = { en: `Pull ${i + 1} · Floor ${stop.floor}`, ru: `Пул ${i + 1} · Этаж ${stop.floor}` };
-    const note = stop.notes[0] ?? "";
-    return [{ title, description: { en: note, ru: note }, bosses: [bosses[stop.encounter - 1].name] }];
-  });
-  const chapters = steps.map(step => {
-    const index = route.stops.findIndex(stop => stop.encounter && step.bosses.includes(bosses[stop.encounter - 1].name));
+  const enemies = new Map<string, { unit: Stop["units"][number]; pulls: number[] }>();
+  const remember = (unit: Stop["units"][number], pull?: number) => {
+    if (guide.bosses.some(boss => boss.name === unit.name)) return;
+    const row = enemies.get(unit.name) ?? { unit, pulls: [] };
+    if (pull) row.pulls.push(pull);
+    enemies.set(unit.name, row);
+  };
+  route.stops.forEach((stop, i) => stop.units.forEach(unit => remember(unit, i + 1)));
+  route.unplaced.forEach(unit => remember(unit));
+  const dangerous = [...enemies.values()].filter(({ unit }) => unit.skills.length || people[unit.name]?.some(person => person.skills.length));
+  const steps = (guide.route ?? []).map(step => {
+    const index = route.stops.findIndex(stop => stop.encounter && step.bosses.includes(guide.bosses[stop.encounter - 1].name));
     return { ...step, pull: index + 1, floor: route.stops[index]?.floor };
   });
   const option = routeChoices[slug];
-  const target = bosses.findIndex(b => b.name === option?.boss);
-  return <ForeverFrame lang={lang} page="dungeons" className={slug === "scholomance" ? styles.scholomance : undefined} dungeon={slug} art={painting?.src} artPosition={painting?.position}>
-    <Roster value={Object.fromEntries([...new Set([
-      ...bosses.map(b => b.name), ...(guide.trash ?? []).map(e => e.name),
-      ...route.stops.flatMap(s => s.units.map(u => u.name)),
-    ])].map(name => [name, (intel as Records)[name]]))}>
+  const target = guide.bosses.findIndex(boss => boss.name === option?.boss);
+  const painting = instanceArt(slug);
+  const pullLink = (pull: number) => <a key={pull} href={`#pull-${pull}`}>{mapCopy[lang].pull} {pull}</a>;
+  return <ForeverFrame lang={lang} page="dungeons" dungeon={slug} art={painting?.src} artPosition={painting?.position}>
     <InstanceHeading floors={route.stops.map(stop => stop.floor)} lang={lang} dungeon={dungeon} />
     <AtlasAnchorNav label={c.sections} items={[
-      { href: "#prepare", label: chapter("prepare", c.preparation) },
-      { href: "#map", label: chapter("map", c.map) },
-      ...(chapters.length ? [{ href: "#route", label: chapter("route", c.route) }] : []),
-      ...(hasInstanceLoot(slug) ? [{ href: "#loot", label: chapter("loot", c.loot) }] : []),
-      { href: "#next", label: chapter("next", dungeonCopy[lang].next) },
+      { href: "#map", label: c.map },
+      { href: "#bosses", label: c.bosses },
+      ...(dangerous.length ? [{ href: "#enemies", label: c.enemies }] : []),
+      ...(hasInstanceLoot(slug) ? [{ href: "#loot", label: c.loot }] : []),
+      { href: "#quests", label: c.quests },
+      { href: "#prepare", label: t.beforeTheRun },
     ]} />
-    <DungeonPreparation slug={slug} guide={guide} lang={lang} />
-    <AtlasSection id="map" title={chapter("map", c.map)}>
-      <ForeverPanel><InstanceMaps journal={journal} flags={(lang === "en" ? route : pullModel(slug, guide, "en")).stops.map(flag)} slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} /></ForeverPanel>
-      {!!chapters.length && <ForeverPanel as="section" id="route" className={styles.routePanel} title={c.route} aria-label={c.route}>
-        {option && target >= 0 && <aside className={styles.choice}>
-          <strong>{routeHeading[lang]}</strong>
-          <p>{option[lang]}</p>
-          <a href={`#encounter-${target + 1}`}>{bosses[target].label} →</a>
-        </aside>}
-        <DungeonRoute steps={chapters} bosses={bosses} lang={lang} />
-      </ForeverPanel>}
+    <AtlasSection id="map" title={c.map}>
+      <Roster value={Object.fromEntries([...new Set([...bosses.map(boss => boss.name), ...enemies.keys()])].map(name => [name, people[name]]))}>
+        <InstanceMaps flags={(lang === "en" ? route : pullModel(slug, guide, "en")).stops.map(flag)} slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} />
+      </Roster>
+      {credit ? <p className={styles.credit}><a href={`https://sreyesmaps.com/mapas/${credit}`} target="_blank" rel="noreferrer">© Santiago Reyes</a></p> : null}
+      {steps.length || option ? <section id="route" className={styles.route}>
+        <h3>{c.route}</h3>
+        {option && target >= 0 ? <p><strong>{routeHeading[lang]}:</strong> {option[lang]} <a href={`#encounter-${target + 1}`}>{bosses[target].label}</a></p> : null}
+        {steps.length ? <DungeonRoute steps={steps} bosses={bosses} lang={lang} /> : null}
+      </section> : null}
     </AtlasSection>
+    <AtlasSection id="bosses" title={c.bosses}>
+      <EncounterList>{bosses.map((boss, i) => <EncounterRow key={boss.name} id={`encounter-${i + 1}`} order={i + 1} lang={lang}
+        name={boss.label} alias={lang === "ru" ? boss.name : undefined} portrait={boss.portrait} notes={boss.notes} skills={boss.skills} items={boss.items}
+        facts={(people[boss.name] ?? []).map(person => <UnitStats key={person.npcId + person.unit} person={person} lang={lang} name={people[boss.name].length > 1 ? person.unitName?.[lang] ?? instanceName(person.unit, lang) : undefined} />)}
+        links={boss.pull ? pullLink(boss.pull) : undefined} />)}</EncounterList>
+    </AtlasSection>
+    {dangerous.length ? <AtlasSection id="enemies" title={c.enemies}>
+      <EnemyList>{dangerous.map(({ unit, pulls }) => <EnemyRow key={unit.name} name={unit.label} portrait={unit.portrait} skills={unitSkills(unit)}
+        links={pulls.slice(0, 4).map(pullLink)} facts={people[unit.name]?.[0] ? <UnitStats person={people[unit.name][0]} lang={lang} /> : undefined} />)}</EnemyList>
+    </AtlasSection> : null}
     <InstanceLoot items={drops} slug={slug} lang={lang} />
+    <AtlasSection id="quests" title={c.quests}><DungeonQuests slug={slug} lang={lang} /></AtlasSection>
+    <DungeonPreparation slug={slug} guide={guide} lang={lang} />
     <DungeonNext slug={slug} total={route.stops.length} lang={lang} />
-    </Roster>
   </ForeverFrame>;
 }

@@ -13,8 +13,6 @@ html[data-motion="reduced"] [data-atlas-scope] *::after {
   scroll-behavior: auto !important;
 }
 
-html[data-motion="reduced"] .gildra-atlas [data-motion-layer] { display: none; }
-
 html[data-motion="reduced"]::view-transition-group(*),
 html[data-motion="reduced"]::view-transition-old(*),
 html[data-motion="reduced"]::view-transition-new(*) {

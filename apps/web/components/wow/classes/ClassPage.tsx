@@ -1,26 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ListOrdered, Repeat, Sparkles } from "lucide-react";
-import { AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
-import { MaterialPlaque, materialIconFrameStyle, materialStyles } from "@/components/wow/shared/materialAtlas";
-import { CHARACTERS_KIT as KIT, TALENTS_KIT } from "@/lib/wow/charactersKit";
+import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasSection } from "@/components/atlas";
 import { getMidnightClassSpecs } from "@/lib/data/wow";
-import { armorWords, classArmor, heroTreeLines, specResource } from "@/lib/data/wow/classFacts";
+import { armorWords, classArmor, heroTreeLines, specResource, specStrengths, strengthWords } from "@/lib/data/wow/classFacts";
 import { loadSpecBoards, loadSpecTiers } from "@/lib/games/wow/classMeta";
-import { routeSections, sectionHref, trail } from "@/lib/routes/registry";
+import { trail } from "@/lib/routes/registry";
 import { classCopy } from "./classCopy";
 import {
-  HeroShares, RoleBadge, TierChip, boardHref, classColorStyle, formatShare, mythicTier, rotationHref, specHref, specName, talentsHref,
+  HeroShares, IconTitle, RoleBadge, SpecLinks, TierChip, classColorStyle, className, formatScore, formatShare, mythicTier, specHref, specName, talentsHref,
   type Locale,
 } from "./ClassParts";
 import styles from "./classCatalog.module.css";
 
-/** /wow/classes/<class>: its specializations (role, resource, tier, hero trees of top players) and its hero talent trees. */
+/** /wow/classes/<class>: its specializations (role, tier, facts, links to the tools) and its hero talent trees. */
 export async function ClassPage({ locale, classSlug }: { locale: Locale; classSlug: string }) {
   const copy = classCopy[locale];
   const specs = getMidnightClassSpecs(classSlug);
   const first = specs[0];
-  const name = locale === "ru" ? first.classNameRu : first.className;
+  const name = className(first, locale);
   const [tiers, boards] = await Promise.all([loadSpecTiers(), loadSpecBoards(specs)]);
   const heroTrees = [...new Map(specs.flatMap((spec) => spec.heroPaths.map((path) => [path.id, path] as const))).values()];
 
@@ -30,58 +27,55 @@ export async function ClassPage({ locale, classSlug }: { locale: Locale; classSl
         <AtlasHero
           breadcrumbs={trail(locale, "classes", { label: name })}
           breadcrumbsLabel={copy.breadcrumbs}
-          emblem={<span className={`${materialStyles.iconFrame} ${styles.classIcon}`} style={materialIconFrameStyle(KIT, 64)}><Image src={first.classIconUrl} alt="" width={64} height={64} priority /></span>}
-          emblemShape="square"
+          title={<IconTitle src={first.classIconUrl}>{name}</IconTitle>}
           eyebrow={`${copy.armor}: ${armorWords[classArmor[first.classKey]][locale]}`}
-          title={name}
           className={styles.classHero}
         />
 
         <AtlasSection id="specs" title={copy.specializations}>
-          <ul className={styles.specGrid}>
+          <AtlasFillGrid as="ul" min={290}>
             {specs.map((spec) => {
               const tier = mythicTier(tiers[spec.slug]);
+              const board = boards[spec.slug];
               return (
-                <MaterialPlaque as="li" kit={KIT} key={spec.slug} className={styles.specCard} aria-labelledby={`${spec.slug}-title`}>
+                <article key={spec.slug} className={styles.panel} aria-labelledby={`${spec.slug}-title`}>
                   <div className={styles.specCardHead}>
-                    <Image src={spec.iconUrl} alt="" width={52} height={52} />
-                    <div className={styles.specCardTitle}>
+                    <Image src={spec.iconUrl} alt="" width={48} height={48} />
+                    <div>
                       <h3 id={`${spec.slug}-title`}><Link href={specHref(locale, spec)}>{specName(spec, locale)}</Link></h3>
                       <RoleBadge role={spec.role} copy={copy} />
                     </div>
-                    {tier ? <span className={styles.tierPair}><span aria-hidden="true">M+</span><TierChip tier={tier.tier} label={copy.tierAria(tier.tier)} size="large" /></span> : null}
+                    {tier ? <span className={styles.tierPair}><span aria-hidden="true">Mythic+</span><TierChip tier={tier.tier} label={copy.tierAria(tier.tier)} /></span> : null}
                   </div>
                   <dl className={styles.facts}>
+                    <dt>{copy.strengths}</dt><dd>{specStrengths[spec.slug]?.map((key) => strengthWords[key][locale]).join(", ")}</dd>
                     <dt>{copy.resource}</dt><dd>{specResource[spec.slug]?.[locale]}</dd>
-                    <dt>{copy.heroTrees}</dt><dd><HeroShares board={boards[spec.slug]} spec={spec} locale={locale} copy={copy} /></dd>
+                    <dt>{copy.heroTrees}</dt><dd><HeroShares board={board} spec={spec} locale={locale} copy={copy} /></dd>
+                    {board?.top ? <><dt>{copy.topPlayer}</dt><dd>{board.top.name} <b>{formatScore(board.top.score, copy)}</b></dd></> : null}
                   </dl>
-                  <ul className={styles.linkRow}>
-                    <li><Link className={styles.textLink} href={talentsHref(locale, spec.slug)} prefetch={false}><Sparkles aria-hidden="true" />{copy.talents}</Link></li>
-                    <li><Link className={styles.textLink} href={rotationHref(locale, spec.slug)} prefetch={false}><Repeat aria-hidden="true" />{copy.rotation}</Link></li>
-                    <li><Link className={styles.textLink} href={boardHref(locale, spec.slug)} prefetch={false}><ListOrdered aria-hidden="true" />{copy.leaderboard}</Link></li>
-                  </ul>
-                </MaterialPlaque>
+                  <SpecLinks spec={spec} locale={locale} copy={copy} />
+                </article>
               );
             })}
-          </ul>
+          </AtlasFillGrid>
         </AtlasSection>
 
         <AtlasSection id="hero-trees" title={copy.heroTrees}>
-          <ul className={styles.heroGrid}>
+          <AtlasFillGrid as="ul" min={260}>
             {heroTrees.map((hero) => {
               const users = specs.filter((spec) => spec.heroPaths.some((path) => path.id === hero.id));
               return (
-                <MaterialPlaque as="li" kit={TALENTS_KIT} key={hero.id} className={styles.heroCard} aria-labelledby={`hero-${hero.id}`}>
-                  <h3 id={`hero-${hero.id}`}>{locale === "ru" ? hero.nameRu : hero.name}</h3>
-                  {heroTreeLines[hero.id] ? <p>{heroTreeLines[hero.id][locale]}</p> : null}
-                  <ul className={styles.heroSpecs} aria-label={copy.usedBy}>
+                <article key={hero.id} className={styles.panel} aria-labelledby={`hero-${hero.id}`}>
+                  <h3 className={styles.panelTitle} id={`hero-${hero.id}`}>{locale === "ru" ? hero.nameRu : hero.name}</h3>
+                  {heroTreeLines[hero.id] ? <p className={styles.text}>{heroTreeLines[hero.id][locale]}</p> : null}
+                  <ul className={styles.heroSpecs} aria-label={copy.specializations}>
                     {users.map((spec) => {
                       const board = boards[spec.slug];
                       const share = board ? board.heroes.find((item) => item.id === hero.id)?.share ?? 0 : undefined;
                       return (
                         <li key={spec.slug}>
                           <Link href={`${talentsHref(locale, spec.slug)}?hero=${hero.id}`} prefetch={false}>
-                            <Image src={spec.iconUrl} alt="" width={20} height={20} />
+                            <Image src={spec.iconUrl} alt="" width={24} height={24} />
                             {specName(spec, locale)}
                             {share !== undefined ? <b>{formatShare(share, copy)}</b> : null}
                           </Link>
@@ -89,13 +83,11 @@ export async function ClassPage({ locale, classSlug }: { locale: Locale; classSl
                       );
                     })}
                   </ul>
-                </MaterialPlaque>
+                </article>
               );
             })}
-          </ul>
+          </AtlasFillGrid>
         </AtlasSection>
-
-        <p className={styles.back}><Link className={styles.textLink} href={sectionHref("classes", locale)}>{routeSections.classes.title[locale]}</Link></p>
       </div>
     </AtlasFrame>
   );

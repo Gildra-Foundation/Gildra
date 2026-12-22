@@ -14,7 +14,8 @@ export function measureInsets(stage: HTMLElement | null, side: HTMLElement | nul
   if (!s) return { top: 0, right: 0, bottom: 120, left: 0 };
   // Phones: the place sheet floats over the map's lower edge; the timeline bar is what the map must clear.
   const narrow = s.width <= 700;
-  const d = ((narrow ? dock?.lastElementChild as HTMLElement | null : null) ?? dock)?.getBoundingClientRect();
+  // (On the map of the worlds the open list stands under the map, not over it.)
+  const d = ((narrow ? dock?.querySelector<HTMLElement>("[data-worlds][data-open]") ?? dock?.lastElementChild as HTMLElement | null : null) ?? dock)?.getBoundingClientRect();
   const bottom = d && d.height > 0 ? Math.max(0, s.bottom - d.top) + 8 : 24;
   const t = side?.getBoundingClientRect();
   if (narrow) return { top: t ? Math.max(0, Math.round(t.bottom - s.top) + 8) : 0, right: 0, bottom, left: 0 };

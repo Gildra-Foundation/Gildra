@@ -1,87 +1,33 @@
-/* atlas:strict — workspace of /library/<dataset>: the search form on the library plaque (search + filter selects + levels, applied-filter chips), the card / tray grids, preview button, paging. Layout only, atlas tokens. */
+/* atlas:strict — workspace of /library/<dataset>: the rail (search, filters, neighbouring datasets), the applied-filter chips and the records. Layout only, atlas tokens. */
 
-/* ---------- Workspace: the search form on the library plaque (like the auction form), records on glass ---------- */
-.workspace {
-  display: grid;
-  gap: var(--atlas-space-5);
-  min-width: 0;
-  margin-top: var(--atlas-space-5);
-}
+.workspace { min-width: 0; margin-top: var(--atlas-space-4); }
 
-/* Above the record table, so the search suggestions open over it. */
-.plaque { position: relative; z-index: 3; display: grid; gap: var(--atlas-space-4); }
-
-.toolbar {
-  display: grid;
-  gap: var(--atlas-space-4);
-}
-
-/* Filter selects: a grid of fields; on phones folded under the "Filters" toggle. */
-.filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  align-items: end;
-  gap: var(--atlas-space-4) var(--atlas-space-3);
-}
+.toolbar { display: grid; gap: var(--atlas-space-3); }
+.search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--atlas-space-2); min-width: 0; }
+.field { min-width: 0; }
+.search .submit.submit { width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+.submit svg { width: 18px; height: 18px; }
+.filters { display: grid; gap: var(--atlas-space-3); }
 
 .filtersToggle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .filtersButton { display: none; }
 
-/* Name search: labelled field + the painted button, the whole form width. */
-.search {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--atlas-space-4);
-  min-width: 0;
-}
+/* Level bounds: from and to in one line. */
+.levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.levels > legend { margin-bottom: 6px; padding: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
 
-.searchField { min-width: 0; }
-.searchField input { font-size: var(--atlas-text-lead); }
+/* ---------- The other datasets of the area ---------- */
+.siblings { padding-top: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); }
+.siblings p { margin: 0 0 var(--atlas-space-1); padding-inline: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
+.siblings ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.siblings a { display: flex; align-items: center; min-height: 36px; padding-inline: var(--atlas-space-2); border-radius: var(--atlas-radius-control); color: var(--atlas-text); font-size: var(--atlas-text-body); text-decoration: none; }
+.siblings a[aria-current] { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); font-weight: 600; }
+@media (hover: hover) { .siblings a:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); } }
 
-.field { min-width: 0; }
-
-/* Item-level bounds: folded until used, the whole toolbar width. */
-.levels {
-  grid-column: 1 / -1;
-  border: 1px solid var(--material-line, var(--atlas-line-soft));
-  background: color-mix(in srgb, var(--atlas-surface-sunken) 70%, transparent);
-}
-
-.levels > summary { display: flex; min-height: 44px; padding: 0 var(--atlas-space-4); color: var(--atlas-text); }
-.levels > summary > span:first-child { display: flex; flex: 1; align-items: center; gap: var(--atlas-space-2); }
-.levels > summary b { color: var(--atlas-accent-strong); font-weight: 600; }
-.levels > summary:hover { color: var(--atlas-text-strong); }
-.levels > div { padding: 0 var(--atlas-space-4) var(--atlas-space-4); }
-
-.levelGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  align-items: end;
-  gap: var(--atlas-space-3);
-}
-
-/* ---------- Applied filters: under the form on the same plaque ---------- */
-.applied {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--atlas-space-2) var(--atlas-space-3);
-  padding-top: var(--atlas-space-4);
-  border-top: 1px solid var(--material-line, var(--atlas-line-soft));
-}
-
-.found {
-  margin: 0;
-  color: var(--atlas-text-subtle);
-  font-size: var(--atlas-text-label);
-  font-weight: 600;
-  letter-spacing: var(--atlas-tracking-label);
-  text-transform: uppercase;
-}
-
-.found b { color: var(--material-light, var(--atlas-accent-strong)); font-variant-numeric: lining-nums tabular-nums; }
+/* ---------- Applied filters ---------- */
+.applied { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); }
+.found { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }
+.found b { color: var(--atlas-text-strong); font-variant-numeric: lining-nums tabular-nums; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
 
 .chip {
@@ -90,111 +36,61 @@
   gap: var(--atlas-space-2);
   min-height: 36px;
   padding: 0 var(--atlas-space-3);
-  border: 1px solid var(--material-line, var(--atlas-accent));
   border-radius: 999px;
   color: var(--atlas-text-strong);
-  background: color-mix(in srgb, var(--material-light, var(--atlas-accent)) 14%, transparent);
+  background: var(--atlas-surface-selected);
   font-size: var(--atlas-text-small);
   font-weight: 600;
   text-decoration: none;
 }
 
 .chip svg { width: 14px; height: 14px; }
-.chip:hover { background: color-mix(in srgb, var(--material-light, var(--atlas-accent)) 24%, transparent); }
-
-.reset {
-  color: var(--material-light, var(--atlas-accent));
-  font-size: var(--atlas-text-small);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.reset:hover { color: var(--atlas-accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+.reset { color: var(--atlas-accent); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; }
+:is(.chip, .reset):hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Records ---------- */
-.results {
-  display: grid;
-  align-content: start;
-  gap: var(--atlas-space-3);
-  min-width: 0;
-  scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-3));
-}
-
-
+.results { display: grid; align-content: start; gap: var(--atlas-space-3); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); }
 /* CatalogBehavior marks the workspace while the next view loads. */
-.results > * { transition: opacity var(--atlas-duration) var(--atlas-ease); }
 .workspace[data-pending] .results > * { opacity: .55; }
 
-.empty {
-  display: grid;
-  gap: 6px;
-  padding: var(--atlas-space-6) var(--atlas-space-5);
-  border: 1px dashed var(--atlas-line-soft);
-  text-align: center;
-}
-
-.empty h3 {
-  margin: 0;
-  color: var(--atlas-text-strong);
-  font-family: var(--atlas-font-display);
-  font-size: var(--atlas-text-h3);
-  font-weight: var(--atlas-weight-display);
-}
-
+.empty { display: grid; gap: var(--atlas-space-1); padding-block: var(--atlas-space-4); }
+.empty h3 { margin: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-h3); font-weight: 600; }
 .empty p { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }
 
-:is(.chip, .reset):focus-visible {
-  outline: 2px solid var(--atlas-accent-strong);
-  outline-offset: 2px;
-}
+.workspace :is(a, label):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 1100px) {
-  .levelGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .levelGrid > :last-child { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 1099px) {
+  .siblings { display: none; }
+  .filters { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
 }
 
 @media (max-width: 760px) {
-  .toolbar { gap: var(--atlas-space-3); }
-  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-3); }
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: var(--atlas-space-2); }
+  .filters { grid-column: 1 / -1; }
   .filtersButton {
     display: inline-flex;
     align-items: center;
-    justify-self: start;
     gap: var(--atlas-space-2);
     min-height: 44px;
-    padding: 0 var(--atlas-space-4);
-    border: 1px solid var(--material-line, var(--atlas-line));
-    border-radius: var(--atlas-radius);
+    padding: 0 var(--atlas-space-3);
+    border-radius: var(--atlas-radius-control);
     color: var(--atlas-text-strong);
-    background: color-mix(in srgb, var(--atlas-surface-sunken) 70%, transparent);
+    background: var(--atlas-surface-raised);
     font-size: var(--atlas-text-small);
     font-weight: 600;
     cursor: pointer;
   }
   .filtersButton svg { width: 16px; height: 16px; }
   .filtersButton b { color: var(--atlas-accent-strong); }
-  .filtersToggle:checked + .filtersButton { border-color: var(--material-light, var(--atlas-accent)); }
+  .filtersToggle:checked + .filtersButton { background: var(--atlas-surface-selected); }
   .filtersToggle:focus-visible + .filtersButton { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
   .filtersToggle:not(:checked) ~ .filters { display: none; }
-  .search { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
-  .searchField input { font-size: var(--atlas-text-body); }
-  .levelGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .levelGrid > :last-child { grid-column: 1 / -1; }
-  .levels > summary,
-  .levels > div { padding-inline: var(--atlas-space-3); }
-  .chip { min-height: 44px; }
+  .chip, .reset { min-height: 44px; }
+  .reset { display: inline-flex; align-items: center; }
 }
 
-
-@media (prefers-reduced-motion: reduce) {
-  .results > * { transition: none; }
-}
-
-@media (forced-colors: active) {
-  .levels { border: 1px solid CanvasText; background: Canvas; }
-  .chip { border: 1px solid ButtonText; background: ButtonFace; color: ButtonText; }
-}
+@media (forced-colors: active) { .chip, .filtersButton { border: 1px solid ButtonText; } }
 
 /* Touch: 16 px fields, so iOS does not zoom on focus. */
-@media (pointer: coarse) { .searchField.searchField :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea), .field.field :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea), .box.box :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { font-size: max(16px, 1em); } }
+@media (pointer: coarse) { .toolbar.toolbar :is(input:not([type=checkbox]), select) { font-size: max(16px, 1em); } }

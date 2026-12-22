@@ -7,32 +7,9 @@
   inherits: false;
   initial-value: 0px;
 }
-.system {
-  --route-accent: #c58b36;
-  --route-soft: #f0cb78;
-  --route-glow: rgba(205, 133, 37, .22);
-  --route-bg: #181108;
-  --route-bg-deep: #050403;
-  min-height: 100vh;
-  background: #080706;
-}
-.frame { min-height: 100vh; }
-/* Inner pages sit below the 64 px top bar: no extra scroll on short pages. */
-:global(.gildra-atlas) > .system,
-:global(.gildra-atlas) .frame { min-height: calc(100dvh - var(--atlas-sticky-top) - var(--cookie-notice-space, 0px)); }
-/* Doubled class: the specificity the old `[data-theme="wow"]` gave (the attribute matched
-   Valyro's theme hooks and reset them under the frame). */
-.frame.frame :global([data-platform-home]) {
-  --ph-gold: #c58b36;
-  --ph-gold-soft: #f0cb78;
-  --ph-line: rgba(172, 120, 46, .46);
-  --ph-line-soft: rgba(148, 104, 42, .25);
-  --ph-bg: #080706;
-  --ph-surface: #12100c;
-}
-/* Page hand-over (RouteTransitionRuntime): the click navigates at once and the
-   old page stays still until the new one is ready; then the new page fades in
-   over it (View Transition, app/styles/route-motion.css). */
+/* The content under the top bar fills the screen; no extra scroll on short pages. */
+.system,
+.frame { min-height: calc(100dvh - var(--atlas-sticky-top) - var(--cookie-notice-space, 0px)); }
 /* A thin line over the top bar while the next page is on its way: it appears
    after 150 ms, runs towards 85 % and is gone when the page is in. */
 .progress {
@@ -59,11 +36,4 @@
     opacity: 1;
     transform: scaleX(.6);
   }
-}
-/* Document theme supplies the materials even outside an atlas page. */
-.system {
-  --route-accent: var(--site-accent);
-  --route-soft: var(--site-accent-strong);
-  --route-glow: rgba(var(--site-accent-rgb), .22);
-  background: var(--site-bg);
 }

@@ -1,73 +1,60 @@
-import { wowSourceName } from "@/lib/wow/sourceLocale";
-import { Clock3, Skull } from "lucide-react";
-import { SeasonCatalog, CardProgress } from "./SeasonCatalog";
-import { getMythicSourceReview } from "@/lib/data/wow/mythicReviews.server";
-import { pullMapModel } from "./pullMapModel";
+import { BossIcon } from "@gildra/atlas-ui/icons/game";
+import { InstanceCard } from "@/components/wow/shared/instanceCard/InstanceCard";
+import { instanceFrame } from "@/components/wow/shared/frames/paintedFrames";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
-import { dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
-import { mythicHubThemes } from "./hub/mythicHubThemes";
-import { PaintedCard } from "./PaintedCard";
+import { getMythicSourceReview } from "@/lib/data/wow/mythicReviews.server";
+import { dungeonArtDirections, dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
+import { wowSourceName } from "@/lib/wow/sourceLocale";
+import { CardProgress, SeasonCatalog } from "./SeasonCatalog";
+import { SeasonEntrance, SeasonStar } from "./SeasonEntrance";
 import { dungeonLocationEn, mythicAtlasCopy } from "./mythicAtlasCopy";
-import { formatHubTimer } from "./mythicHubTimers";
-import cardStyles from "./dungeonCardGrid.module.css";
+import { formatHubTimer, keyCutoffs } from "./mythicHubTimers";
+import { pullMapModel } from "./pullMapModel";
+import styles from "./dungeonCardGrid.module.css";
 
-/** Painted cards of the season's dungeons (picture + plaque); `hrefBase` is the route prefix without /ru. */
-export function DungeonCardGrid({
-  locale,
-  hrefBase,
-  priority = true,
-}: {
-  locale: "ru" | "en";
-  hrefBase: string;
-  priority?: boolean;
-}) {
+/** The season's dungeons as compact cards; `hrefBase` is the route prefix without /ru. */
+export function DungeonCardGrid({ locale, hrefBase }: { locale: "ru" | "en"; hrefBase: string }) {
   const copy = mythicAtlasCopy[locale];
   const prefix = locale === "ru" ? "/ru" : "";
-  const entries = dungeonSlugs.map((slug) => {
-    const d = dungeonRoutes[slug];
-    return {
-      slug,
-      name: wowSourceName(d.name, locale, d.nameRu),
-      alias: d.name + " " + d.nameRu,
-      href: prefix + hrefBase + "/" + slug,
-      total: pullMapModel(getMythicSourceReview(slug).mdt).pulls.length,
-    };
-  });
+  const entries = dungeonSlugs.map((slug) => ({
+    slug,
+    name: wowSourceName(dungeonRoutes[slug].name, locale, dungeonRoutes[slug].nameRu),
+    href: `${prefix}${hrefBase}/${slug}`,
+    total: pullMapModel(getMythicSourceReview(slug).mdt).pulls.length,
+  }));
   return (
     <SeasonCatalog entries={entries} locale={locale}>
-      {dungeonSlugs.map((slug, index) => {
+      {entries.map((entry, index) => {
+        const { slug, name, href } = entry;
         const dungeon = dungeonRoutes[slug];
-        const bosses = dungeon.stops.filter((stop) => stop.kind === "boss");
-        const name = wowSourceName(dungeon.name, locale, dungeon.nameRu);
+        const bosses = dungeon.stops.filter((stop) => stop.kind === "boss").length;
         return (
-          <PaintedCard
+          <InstanceCard
             key={slug}
-            kit={slug}
-            id={`mythic-hub-${slug}`}
-            href={`${prefix}${hrefBase}/${slug}`}
-            scene={dungeonCardScene(slug)}
-            priority={priority && index < 2}
-            location={locale === "ru" ? dungeon.location : dungeonLocationEn[dungeon.location]}
+            href={href}
             title={name}
-            facts={
-              <>
-                <span className={cardStyles.timer} data-hub-card-timer>
-                  <Clock3 aria-hidden="true" />
-                  <span className={cardStyles.srOnly}>{copy.timer}: </span>
-                  <time dateTime={`PT${dungeon.timerSeconds}S`}>{formatHubTimer(dungeon.timerSeconds)}</time>
-                </span>
-                <span>
-                  <Skull aria-hidden="true" />
-                  {copy.bossCount(bosses.length)}
-                </span>
-                <CardProgress entry={entries[index]} locale={locale} />
-              </>
-            }
-            description={mythicHubThemes[slug].description[locale]}
-            action={copy.open}
-            actionLabel={name}
-            cardData={{ "data-hub-dungeon-card": slug, ...(index >= 2 ? { "data-defer-panel": "season" } : {}) }}
-          />
+            image={dungeonCardScene(slug)}
+            alt={name}
+            priority={index < 1}
+            frame={instanceFrame(slug)}
+            accent={dungeonArtDirections[slug].accent}
+            data={{ "data-hub-dungeon-card": slug }}
+            corner={<SeasonStar slug={slug} name={name} locale={locale} />}
+            meta={<>
+              <SeasonEntrance slug={slug} name={name} locale={locale} place={locale === "ru" ? dungeon.location : dungeonLocationEn[dungeon.location]} />
+              <span><BossIcon />{copy.bossCount(bosses)}</span>
+              <CardProgress entry={entry} locale={locale} />
+            </>}
+          >
+            <dl className={styles.timers} data-hub-card-timer>
+              {keyCutoffs(dungeon.timerSeconds).map(({ chests, seconds }) => (
+                <div key={chests}>
+                  <dt>+{chests}</dt>
+                  <dd><time dateTime={`PT${seconds}S`}>{formatHubTimer(seconds)}</time></dd>
+                </div>
+              ))}
+            </dl>
+          </InstanceCard>
         );
       })}
     </SeasonCatalog>

@@ -1,26 +1,19 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { ResilientImage } from "@/components/media/ResilientImage";
-import { CatalogGlyph } from "@/components/database/CatalogGlyph";
+import { CatalogRecordList, CatalogRecordRow, qualityStyle, RecordIcon } from "@/components/database/CatalogRecordRow";
 import { RecordPreviewButton } from "@/components/database/RecordPreviewButton";
-import { LibraryRecordCard } from "@/components/library/LibraryRecordCard";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
-import { libraryListSearch, type LibraryColumn, type LibraryListQuery, type LibraryRecordView } from "@/components/library/libraryRecordView";
-import { itemQualityColors } from "@/lib/atlas/dataPalette";
+import { libraryListSearch, mergeLibraryRows, type LibraryColumn, type LibraryListQuery, type LibraryRecordView } from "@/components/library/libraryRecordView";
 import type { Lang } from "@/lib/i18n-paths";
-import materialStyles from "@/components/wow/shared/material/material.module.css";
-import paint from "./libraryMaterial.module.css";
 import styles from "./libraryResults.module.css";
-
-export type LibraryListLayout = "table" | "tray";
 
 type Props = {
   lang: Lang;
-  layout: LibraryListLayout;
+  /** Facts the records of this dataset have; none — a list of names in two columns. */
   columns: LibraryColumn[];
   rows: LibraryRecordView[];
   /** Cursor of the page after `rows`. */
@@ -30,10 +23,6 @@ type Props = {
   /** Address of the next page for browsers without JavaScript. */
   nextHref?: string;
   iconSymbol?: string;
-  /** `materialIconFrameStyle(libraryKit, …)` for rows and tray tiles, and the kit's button style (computed on the server). */
-  rowFrame: CSSProperties;
-  tileFrame: CSSProperties;
-  buttonStyle: CSSProperties;
 };
 
 type Stored = { first: string; extra: LibraryRecordView[]; next?: string; y?: number };
@@ -60,12 +49,12 @@ function writeStored(value: Stored) {
 
 /**
  * The records of a library dataset: a table (icon, name in its quality colour,
- * the facts the dataset really has as columns, the tooltip button) or the tray
- * of icon tiles for collections. "Show more" appends the next page in place;
+ * the facts the dataset really has as columns, the tooltip button), or two
+ * columns of compact rows for records without such facts. "Show more" appends the next page in place;
  * the loaded rows and the scroll position are kept for the tab session, so
  * coming back from a record lands on the same row.
  */
-export function LibraryResults({ lang, layout, columns, rows: initialRows, next: initialNext, query, nextHref, iconSymbol, rowFrame, tileFrame, buttonStyle }: Props) {
+export function LibraryResults({ lang, columns, rows: initialRows, next: initialNext, query, nextHref, iconSymbol }: Props) {
   const copy = libraryCardCopy[lang];
   const [rows, setRows] = useState(initialRows);
   const [next, setNext] = useState(initialNext);
@@ -119,8 +108,7 @@ export function LibraryResults({ lang, layout, columns, rows: initialRows, next:
       const response = await fetch(`/api/platform/library/records?${libraryListSearch(query, next, lang)}`);
       if (!response.ok) throw new Error(String(response.status));
       const page = await response.json() as { rows: LibraryRecordView[]; next?: string };
-      const known = new Set(rows.map((row) => row.id));
-      const merged = [...rows, ...page.rows.filter((row) => !known.has(row.id))];
+      const merged = mergeLibraryRows(rows, page.rows);
       setRows(merged);
       setNext(page.next);
       setState("idle");
@@ -130,25 +118,17 @@ export function LibraryResults({ lang, layout, columns, rows: initialRows, next:
     }
   }
 
-  const preview = (row: LibraryRecordView, className: string) => (
+  const preview = (row: LibraryRecordView) => (
     <RecordPreviewButton id={row.id} externalId={row.externalId} type={row.type} lang={lang} iconSymbol={iconSymbol} iconUrl={row.iconUrl}
       labels={{ label: copy.previewLabel(row.name), loading: copy.previewLoading, error: copy.previewError, retry: copy.retry }}
-      className={className} errorClassName={styles.previewError} />
+      className={styles.preview} errorClassName={styles.previewError} />
   );
-  const track = (row: LibraryRecordView) => JSON.stringify({ id: row.externalId, type: row.type });
+  const track = (row: LibraryRecordView) => ({ id: row.externalId, type: row.type });
 
   return (
     <div className={styles.list} onClickCapture={onClickCapture}>
-      {layout === "tray" ? (
-        <ul className={styles.tray}>
-          {rows.map((row) => (
-            <LibraryRecordCard key={row.id} id={row.id} href={row.href} name={row.name} lang={lang} layout="tray" iconUrl={row.iconUrl} iconSymbol={iconSymbol}
-              quality={row.quality} itemLevel={row.itemLevel} description={row.description} facts={[]} iconFrameStyle={tileFrame}
-              track={{ event: "catalog_detail_opened", props: { id: row.externalId, type: row.type } }} action={preview(row, styles.preview)} />
-          ))}
-        </ul>
-      ) : (
-        <table className={styles.table} data-columns={columns.length}>
+      {columns.length ? (
+        <table className={styles.table}>
           <thead>
             <tr>
               <th scope="col" className={styles.nameHead}>{copy.columns.name}</th>
@@ -158,46 +138,49 @@ export function LibraryResults({ lang, layout, columns, rows: initialRows, next:
           </thead>
           <tbody>
             {rows.map((row) => {
-              const colour = row.quality !== undefined ? itemQualityColors[row.quality as keyof typeof itemQualityColors] : undefined;
-              const style = colour ? { "--record-quality": colour.frame, "--record-quality-text": colour.text } as CSSProperties : undefined;
+              const colour = qualityStyle(row.quality);
+              const line = subline(row, columns);
               return (
-                <tr key={row.id} className={styles.row} style={style} data-quality={colour ? row.quality : undefined} data-hover-preview={row.id} data-hover-icon={row.iconUrl || undefined}>
+                <tr key={row.id} className={styles.row} style={colour} data-quality={colour ? row.quality : undefined} data-hover-preview={row.id} data-hover-icon={row.iconUrl || undefined}>
                   <th scope="row" className={styles.nameCell}>
                     <div className={styles.nameInner}>
-                    <span className={`${materialStyles.iconFrame} ${styles.icon}`} style={rowFrame} aria-hidden="true">
-                      <ResilientImage src={row.iconUrl} alt="" width={36} height={36} loading="lazy" fallback={<CatalogGlyph symbol={iconSymbol ?? "#ic-gem"} className={styles.glyph} />} />
-                    </span>
-                    <span className={styles.nameText}>
-                      <Link href={row.href} prefetch={false} className={styles.link} data-track="catalog_detail_opened" data-track-props={track(row)}>{row.name}</Link>
-                      {subline(row, columns) ? <span className={styles.description}>{subline(row, columns)}</span> : null}
-                    </span>
+                      <RecordIcon url={row.iconUrl} symbol={iconSymbol} size={32} />
+                      <span className={styles.nameText}>
+                        <Link href={row.href} prefetch={false} className={styles.link} data-track="catalog_detail_opened" data-track-props={JSON.stringify(track(row))}>{row.name}</Link>
+                        {line ? <span className={styles.description}>{line}</span> : null}
+                      </span>
                     </div>
                   </th>
                   {columns.map((column) => {
-                    const value = row[column];
+                    const value = column === "quality" ? copy.quality[row.quality as keyof typeof copy.quality] : row[column];
                     return (
                       <td key={column} className={numeric(column) ? `${styles.fact} ${styles.numeric}` : styles.fact} data-label={numeric(column) ? copy.columns[column] : undefined} data-empty={value === undefined || undefined}>
                         {value ?? <span aria-hidden="true">—</span>}
                       </td>
                     );
                   })}
-                  <td className={styles.actionCell}>{preview(row, styles.preview)}</td>
+                  <td className={styles.actionCell}>{preview(row)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+      ) : (
+        <CatalogRecordList>
+          {rows.map((row) => (
+            <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} iconSymbol={iconSymbol} quality={row.quality} description={row.description}
+              meta={[row.slot]} previewId={row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
+          ))}
+        </CatalogRecordList>
       )}
 
       {next ? (
         <div className={styles.more}>
           {state === "error" ? <p className={styles.moreError} role="alert">{copy.moreError}</p> : null}
-          <span className={paint.painted} style={buttonStyle}>
-            <AtlasButton variant="primary" onClick={() => void showMore()} aria-busy={state === "loading" || undefined} disabled={state === "loading"}
-              iconAfter={<ChevronDown aria-hidden="true" />}>
-              {state === "loading" ? copy.loadingMore : state === "error" ? copy.retry : copy.showMore}
-            </AtlasButton>
-          </span>
+          <AtlasButton variant="secondary" onClick={() => void showMore()} aria-busy={state === "loading" || undefined} disabled={state === "loading"}
+            iconAfter={<ChevronDown aria-hidden="true" />}>
+            {state === "loading" ? copy.loadingMore : state === "error" ? copy.retry : copy.showMore}
+          </AtlasButton>
           {nextHref ? <noscript><a className={styles.nextLink} href={nextHref}>{copy.showMore}</a></noscript> : null}
         </div>
       ) : null}
@@ -206,10 +189,10 @@ export function LibraryResults({ lang, layout, columns, rows: initialRows, next:
   );
 }
 
-/** Under the name: the description when the dataset has no fact columns, else a slot the table left out as a column. */
+/** Under the name: what the record does, or for an item the slot the table left out as a column. */
 function subline(row: LibraryRecordView, columns: LibraryColumn[]) {
-  if (!columns.length) return row.description;
-  return row.type === "item" && !columns.includes("slot") ? row.slot : undefined;
+  if (row.type !== "item") return row.description;
+  return columns.includes("slot") ? undefined : row.slot;
 }
 
 function numeric(column: LibraryColumn) {
