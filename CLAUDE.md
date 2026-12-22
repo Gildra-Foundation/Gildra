@@ -69,17 +69,15 @@ economy (model/effort, quiet builds, reading map, brief template):
 
 ## Hard design rules
 
-- **Fixed reference (5 Nov 2026): `/wow/mythic-plus`, `/wow/mythic-plus/meta`, `/wow/raids`** —
-  [docs/design/reference/README.md](docs/design/reference/README.md) is the first read for any UI task.
-  Do not restyle them; other pages follow them. Shared UI changes must pass
-  `npm run design:lock -- --base <candidate>`; re-capturing the reference is the owner's call.
-- **Brand kit:** logo, colours, type, materials, motion and voice in one place — [docs/brand/BRANDKIT.md](docs/brand/BRANDKIT.md).
+- **Design contract (21 Dec 2026): flat, dense tool pages** — [docs/design/reference/README.md](docs/design/reference/README.md) is the first
+  read for any UI task: density and first-screen numbers, one template per kind of page, phone rules. No painted frames, ornaments or
+  empty space. Check with `npm run design:density -- <base-url> <path…>` (exit 0).
+- **Kit:** components, "which layout when" and a full page example are in [packages/atlas-ui/README.md](packages/atlas-ui/README.md).
+- **Brand kit:** logo, colours, type, icons and voice in one place — [docs/brand/BRANDKIT.md](docs/brand/BRANDKIT.md).
 - **Clean UI:** no junk text (data provenance, explanations, service words, repeats) — follow
-  [.claude/skills/gildra-clean-ui/SKILL.md](.claude/skills/gildra-clean-ui/SKILL.md) on every UI change.
-- Different backgrounds are non-negotiable: cinematic artwork hero, solid
-  `--bg` data body. No full-page fixed artwork.
-- Honest UI only: no `href="#"`; unimplemented things use `.soon`,
-  `.dead-link`, `aria-disabled` states.
+  the skill `gildra-clean-ui` on every UI change.
+- At most one still picture behind or beside the heading, a solid body under it. No full-page fixed layer.
+- Honest UI only: no `href="#"`; unfinished things are not shown.
 - Full rules live in [design.md](design.md) — **read it before UI/design work only**
   (not for backend, deploy or data tasks) and follow the `gildra-design-director` skill workflow
   ([.claude/skills/gildra-design-director/SKILL.md](.claude/skills/gildra-design-director/SKILL.md)).
@@ -88,8 +86,8 @@ economy (model/effort, quiet builds, reading map, brief template):
 
 1. Check current render and `git diff` first; never redesign blind.
 2. Design tasks require baseline and final screenshots
-   (`npm run design:capture`, matrix 1440/1280/768/390 for `/` and
-   `/tier-lists`), plus a critique → fix pass.
+   of the touched pages at 1440 en and 390 ru
+   (`npm run design:density -- <base-url> <path…> --out <dir>` takes both), plus a critique → fix pass.
 3. Audit-only requests use the `design-review` agent
    ([.claude/agents/design-review.md](.claude/agents/design-review.md)).
 4. Figma is used only when the user provides a concrete frame/node link (or an
