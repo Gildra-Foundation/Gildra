@@ -2,7 +2,6 @@ export const mistsCopy = {
   en: {
     title: "Mists of Pandaria Classic",
     description: "Mists of Pandaria Classic classes and specializations with roles, and a talent calculator for every class.",
-    breadcrumbs: "Breadcrumbs",
     talents: "Talents",
     calculator: "Talent calculator",
     classTalents: (name: string) => `${name} talents`,
@@ -17,7 +16,6 @@ export const mistsCopy = {
   ru: {
     title: "Mists of Pandaria Classic",
     description: "Классы и специализации Mists of Pandaria Classic с ролями и калькулятор талантов для каждого класса.",
-    breadcrumbs: "Навигация",
     talents: "Таланты",
     calculator: "Калькулятор талантов",
     classTalents: (name: string) => `Таланты: ${name}`,

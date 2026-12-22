@@ -1,5 +1,5 @@
 /* atlas:strict — rotation training: the ability to press now, what comes next, the bar with your keys and the score. */
-.trainer { display: grid; gap: var(--atlas-space-3); outline: none; }
+.trainer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); outline: none; }
 .trainer > header { margin-bottom: 0; }
 .validation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2) var(--atlas-space-3); padding: var(--atlas-space-2) var(--atlas-space-3); border: 1px solid var(--atlas-caution); border-radius: var(--atlas-radius); }
 
@@ -55,10 +55,11 @@
   .stage { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   .queue ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .queue li:nth-child(n + 5) { display: none; }
-  .bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .trainer > header > div { width: 100%; }
-  .trainer > header label { flex: 1 1 140px; }
-  .trainer > header label select { flex: 1 1 auto; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; }
+  .trainerSkill { flex: 1 1 23%; hyphens: auto; }
+  .trainer > header > div { width: 100%; min-width: 0; }
+  .trainer > header label { flex: 1 1 140px; min-width: 0; }
+  .trainer > header label select { flex: 1 1 auto; min-width: 0; }
   .trainer > header button { flex: 1 1 auto; }
   .dialog header, .dialog footer { padding-inline: var(--atlas-space-3); }
   .dialog ol { padding-inline: var(--atlas-space-3); }
