@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatHubTimer, hubTimerPercent, hubTimerCopy } from '../../components/wow/mythic/mythicHubTimers.ts';
+import { formatHubTimer, keyCutoffs } from '../../components/wow/mythic/mythicHubTimers.ts';
 import { dungeonRoutes, dungeonSlugs } from '../../lib/data/wow/mythic/dungeonRoutes.ts';
 
 test('key durations retain minutes and two-digit seconds without decimal or clock coercion', () => {
@@ -15,14 +15,10 @@ test('invalid durations never print NaN, negative values, or fractional seconds'
   }
 });
 
-test('comparison widths share one zero-based scale, and malformed widths remain contained', () => {
-  assert.equal(hubTimerPercent(1680, 2040), 1680 / 2040 * 100);
-  assert.equal(hubTimerPercent(2040, 2040), 100);
-  assert.equal(hubTimerPercent(4000, 2040), 100);
-  assert.equal(hubTimerPercent(-2, 2040), 0);
-  assert.equal(hubTimerPercent(30, 0), 0);
-  assert.equal(hubTimerPercent(NaN, 2040), 0);
-  assert.equal(hubTimerPercent(30, Infinity), 0);
+test('upgrade cut-offs are 100, 80 and 60 percent of the timer, in whole seconds', () => {
+  assert.deepEqual(keyCutoffs(1680), [{ chests: 1, seconds: 1680 }, { chests: 2, seconds: 1344 }, { chests: 3, seconds: 1008 }]);
+  assert.deepEqual(keyCutoffs(1800).map(({ seconds }) => formatHubTimer(seconds)), ['30:00', '24:00', '18:00']);
+  for (const slug of dungeonSlugs) for (const { seconds } of keyCutoffs(dungeonRoutes[slug].timerSeconds)) assert.match(formatHubTimer(seconds), /^\d{2}:\d{2}$/);
 });
 
 test('all eight hub durations use the same valid limits as their detail pages', () => {
@@ -34,7 +30,6 @@ test('all eight hub durations use the same valid limits as their detail pages', 
     assert.match(formatHubTimer(seconds), /^\d{2,}:\d{2}$/);
     assert(seconds > 0);
     if (index) assert(seconds >= dungeonRoutes[sorted[index-1]].timerSeconds);
-    for (const locale of ['ru', 'en']) assert(hubTimerCopy[locale].duration(seconds).includes(String(Math.floor(seconds/60))));
   }
   assert.equal(JSON.stringify(dungeonSlugs), before);
 });
