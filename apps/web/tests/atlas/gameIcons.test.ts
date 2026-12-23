@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import type { ForeverSummary } from "../../lib/forever/database/contract.ts";
 import { wowIconUrl } from "../../lib/games/wow/assets.ts";
 import { strict as assert } from "node:assert";
 import { existsSync } from "node:fs";
@@ -73,4 +76,15 @@ test("Retail healer rotations and Eyestalker use available local textures", () =
   for (const name of ["inv_121_trinket_raid_ulatek_ritualvessel", "spell_priest_power-word", "unknown_8284180"]) {
     local(wowIconUrl(name));
   }
+});
+
+test("Every Forever database summary resolves to an installed icon", () => {
+  const sources = new Set<string>();
+  for (const type of ["item", "spell", "npc", "quest", "recipe"]) {
+    const file = readFileSync(`data/wow/forever/database/${type}/index.json.gz`);
+    const rows: ForeverSummary[] = JSON.parse(gunzipSync(file).toString("utf8"));
+    assert.ok(rows.length);
+    for (const row of rows) sources.add(recordIcon(row));
+  }
+  for (const src of sources) local(src);
 });
