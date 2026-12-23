@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { gunzip } from "node:zlib";
 import { promisify } from "node:util";
 import path from "node:path";
-import { FOREVER_BUILD, FOREVER_TYPES, isForeverType, type ForeverRecord, type ForeverSummary, type ForeverType } from "./contract";
+import illustrations from "./illustrations.json";
+import { FOREVER_BUILD, FOREVER_TYPES, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverSummary, type ForeverType } from "./contract";
 
 // Runtime-only files: never import this module from a client component.
 const root = path.join(process.cwd(), "data/wow/forever/database");
@@ -87,16 +88,8 @@ function rememberOffsets(key: string, offsets: Uint32Array) {
   offsetBytes += offsets.byteLength;
 }
 
-export async function foreverSearch(query: ForeverQuery) {
-  const type = isForeverType(query.type) ? query.type : "item";
-  const terms = normalizeSearch((query.q ?? "").trim().slice(0, 120)).split(/\s+/).filter(Boolean);
-  // All words are required, so let the longest word narrow the scan before
-  // checking short, frequent words on each candidate. Keep index order.
-  if (terms.length > 1) terms.sort((a, b) => b.length - a.length);
-  const quality = /^\d$/.test(query.quality ?? "") ? Number(query.quality) : undefined;
-  const min = /^\d{1,3}$/.test(query.minLevel ?? "") ? Number(query.minLevel) : undefined;
-  const max = /^\d{1,3}$/.test(query.maxLevel ?? "") ? Number(query.maxLevel) : undefined;
-  const { index, names, starts, categories } = await read(`${type}/index.json.gz`, value => {
+function searchIndex(type: ForeverType) {
+  return read(`${type}/index.json.gz`, value => {
     const index = value as ForeverSummary[];
     if(index.some(record=>record.edition!=="forever" || record.build!==FOREVER_BUILD)) throw new Error("Forever snapshot identity mismatch");
     // Terms are split on whitespace, so a match can never span a newline.
@@ -110,6 +103,108 @@ export async function foreverSearch(query: ForeverQuery) {
     const categories = [...new Set(index.map(x => x.category).filter((x): x is string => Boolean(x)))].sort();
     return { index, names, starts, categories };
   }, true);
+}
+
+// One ordering per type and language for the immutable snapshot. Keep references
+// to the search rows, never resort the search index or load neighboring shards.
+function browseIndex(rows: ForeverSummary[], lang: ForeverLocale) {
+  const collator = new Intl.Collator(lang, { sensitivity: "base", numeric: true });
+  const ordered = rows.slice().sort((a, b) =>
+    (a.slotId ?? 0) - (b.slotId ?? 0) ||
+    (a.category ?? "").localeCompare(b.category ?? "") ||
+    (a.level ?? 0) - (b.level ?? 0) ||
+    collator.compare(a.name[lang] || a.name.en, b.name[lang] || b.name.en) ||
+    a.id - b.id);
+  return { ordered, positions: new Map(ordered.map((row, i) => [row.id, i])) };
+}
+
+const browsing = new Map<string, ReturnType<typeof browseIndex>>();
+
+// Group cosmetic variants as well as spells that share a game texture.
+// Generic artwork (temp, engineering, question mark) is not a family.
+
+const spellArt: Record<number, number> = illustrations.spell;
+function spellFamily(row: ForeverSummary) {
+  // An editorial illustration shared by variants is separate from the
+  // original icon of an unrelated spell (e.g. a mount and a hunter skill).
+  if (spellArt[row.id]) return -spellArt[row.id];
+  const icon = row.icon;
+  return icon && ![134400, 136235, 136243].includes(icon) ? icon : undefined;
+}
+
+let families: Map<number, ForeverSummary[]> | undefined;
+function spellFamilies(rows: ForeverSummary[]) {
+  if (families) return families;
+  families = new Map();
+  for (const row of rows) {
+    const key = spellFamily(row);
+    if (!key) continue;
+    const group = families.get(key) ?? [];
+    group.push(row);
+    families.set(key, group);
+  }
+  return families;
+}
+
+export async function libraryNeighbors(record: ForeverRecord, lang: ForeverLocale, limit: number) {
+  if (limit <= 0) return [];
+  const { type, id } = record;
+  const { index } = await searchIndex(type);
+  const key = type + lang;
+  let browse = browsing.get(key);
+  if (!browse) {
+    browse = browseIndex(index, lang);
+    browsing.set(key, browse);
+  }
+  const { ordered, positions } = browse;
+  const center = positions.get(id);
+  const result: ForeverSummary[] = [];
+  if (center === undefined) return result;
+  const excluded = new Set(record.relations.filter(edge => edge.type === type).map(edge => edge.id));
+  const label = (row: ForeverSummary) => normalizeSearch(row.name[lang] || row.name.en);
+  const seen = new Set([label(record)]);
+  const add = (row: ForeverSummary) => {
+    if (excluded.has(row.id)) return;
+    const name = label(row);
+    if (seen.has(name)) return;
+    seen.add(name);
+    result.push(row);
+  };
+  const family = type === "spell" && spellFamily(record);
+  if (family) {
+    for (const row of spellFamilies(index).get(family) ?? []) {
+      if (row.category === record.category) add(row);
+      if (result.length === limit) return result;
+    }
+  }
+  // One name per link even when dozens of hidden ranks share that name.
+  const alternatives: ForeverSummary[] = [];
+  for (let distance = 1; distance <= 256 && result.length < limit; distance++) {
+    for (const offset of [center + distance, center - distance]) {
+      const row = ordered[offset];
+      if (!row) continue;
+      if (row.slotId !== record.slotId || row.category !== record.category) alternatives.push(row);
+      else add(row);
+      if (result.length === limit) break;
+    }
+  }
+  for (const row of alternatives) {
+    if (result.length === limit) break;
+    add(row);
+  }
+  return result;
+}
+
+export async function foreverSearch(query: ForeverQuery) {
+  const type = isForeverType(query.type) ? query.type : "item";
+  const terms = normalizeSearch((query.q ?? "").trim().slice(0, 120)).split(/\s+/).filter(Boolean);
+  // All words are required, so let the longest word narrow the scan before
+  // checking short, frequent words on each candidate. Keep index order.
+  if (terms.length > 1) terms.sort((a, b) => b.length - a.length);
+  const quality = /^\d$/.test(query.quality ?? "") ? Number(query.quality) : undefined;
+  const min = /^\d{1,3}$/.test(query.minLevel ?? "") ? Number(query.minLevel) : undefined;
+  const max = /^\d{1,3}$/.test(query.maxLevel ?? "") ? Number(query.maxLevel) : undefined;
+  const { index, names, starts, categories } = await searchIndex(type);
   let related: Set<number> | undefined;
   if (query.related) {
     const [kind, id] = query.related.split(":");

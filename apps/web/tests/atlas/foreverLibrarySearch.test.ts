@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { FOREVER_TYPES, type ForeverSummary } from "../../lib/forever/database/contract.ts";
-import { foreverSearch } from "../../lib/forever/database/server.ts";
+import { foreverRecord, foreverSearch, libraryNeighbors } from "../../lib/forever/database/server.ts";
 
 const normalize = (value: string) => value.normalize("NFKC").toLocaleLowerCase().replace(/ё/g, "е").replace(/[’`]/g, "'");
 
@@ -38,4 +38,28 @@ it("isolates quality, level, relation and category filters in the search cache",
   assert.equal((await foreverSearch({ ...query, minLevel: "80", maxLevel: "1" })).total, 0);
   assert.equal((await foreverSearch({ ...query, related: "invalid" })).total, 0);
   assert.deepEqual(await foreverSearch(query), filtered);
+});
+
+it("offers distinct localized links without changing list order or duplicating direct relations", async () => {
+  for (const [type, id] of [["item", 10590], ["item", 272001], ["spell", 1216350], ["npc", 46], ["quest", 9], ["recipe", 2149]] as const) {
+    const current = await foreverRecord(type, id);
+    assert.ok(current);
+    const first = await foreverSearch({ type });
+    for (const lang of ["en", "ru"] as const) {
+      const neighbors = await libraryNeighbors(current, lang, 12);
+      assert.equal(neighbors.length, 12);
+      assert.equal(new Set([current, ...neighbors].map(row => normalize(row.name[lang] || row.name.en))).size, 13);
+      assert.ok(neighbors.every(row => row.type === type && row.id !== id));
+      assert.ok(!neighbors.some(row => current.relations.some(edge => edge.type === type && edge.id === row.id)));
+    }
+    assert.deepEqual(await foreverSearch({ type }), first);
+  }
+});
+
+it("keeps mount variants first and skips a variant already linked from the card", async () => {
+  const mount = await foreverRecord("spell", 1309346);
+  assert.ok(mount);
+  const links = await libraryNeighbors({ ...mount, relations: [{ type: "spell", id: 1309347, kind: "variant" }] }, "ru", 3);
+  assert.deepEqual(links.map(row => row.id), [1309348, 1309349, 1309350]);
+  assert.deepEqual(await libraryNeighbors(mount, "en", 0), []);
 });
