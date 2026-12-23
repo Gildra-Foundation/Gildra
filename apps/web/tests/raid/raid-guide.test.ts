@@ -36,6 +36,12 @@ test("every mechanic says in a word what to do, and no tag names a mechanic that
   }
 });
 
+test("every raid mechanic has game art, including phase summaries without a spell link", () => {
+  for (const boss of bosses) for (const mechanic of boss.mechanics) {
+    assert.ok(mechanic.icon?.startsWith("/assets/wow/"), `${boss.id}/${mechanic.id}`);
+  }
+});
+
 test("pictures of a guide are files of the site", () => {
   const files = guides.flatMap(({ guide }) => [guide.art, ...guide.bosses.flatMap((boss) => [boss.image, ...boss.mechanics.map((item) => item.icon), ...boss.enemies.map((enemy) => enemy.portrait), ...boss.arena.views.map((view) => view.src)]), ...(guide.route?.floors.map((floor) => floor.src) ?? [])]);
   for (const file of new Set(files)) if (file) assert.ok(existsSync(new URL(`../../public${file}`, import.meta.url)), file);

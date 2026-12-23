@@ -69,6 +69,11 @@ function journalBoss(slug: RaidHubSlug, id: string, guide: JournalBoss, extra: {
   };
 }
 
+function voidspireIcon(spellId?: number, iconSpellId?: number) {
+  const reviewed = iconSpellId ?? (spellId && String(spellId) in voidspireRecords.spells ? spellId : undefined);
+  return reviewed ? `/assets/wow/raids/reviewed-mechanics/${reviewed}.jpg` : spellIcon(spellId);
+}
+
 function voidspireBosses(): RaidGuideBoss[] {
   return getMidnightRaid("the-voidspire")!.bosses.map((boss): RaidGuideBoss => {
     const guide = voidspireVideoGuides.find((item) => item.slug === boss.slug)!;
@@ -85,7 +90,7 @@ function voidspireBosses(): RaidGuideBoss[] {
       priorities: beginner.priorities.map((item) => ({ title: item.title, body: item.detail, mechanic: item.mechanicId })),
       mechanics: guide.mechanics.map((item) => ({
         id: item.id, name: item.name, spellId: item.spellId, tags: tagsFor(boss.slug, item.id),
-        icon: item.spellId && String(item.spellId) in voidspireRecords.spells ? `/assets/wow/raids/reviewed-mechanics/${item.spellId}.jpg` : spellIcon(item.spellId),
+        icon: voidspireIcon(item.spellId, item.iconSpellId),
         signal: item.trigger, response: item.response, heroic: item.heroic,
         roleActions: voidspireRoleActions[boss.slug]?.[item.id],
         counters: item.counters ?? [], counterRoles: item.counterRoles ?? [],
