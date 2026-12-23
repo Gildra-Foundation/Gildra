@@ -70,3 +70,16 @@
 /* The class and the share stay on one line under the name of the specialization. */
 .standout { min-width: 210px; }
 @media (max-width: 900px) { .standout { min-width: 160px; } }
+
+.guides p { margin: 0 0 var(--atlas-space-4); color: var(--atlas-text-muted); }
+.guides h2 { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-h3)/var(--atlas-leading-tight) var(--atlas-font-display); }
+.guides ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 0 var(--atlas-space-5); margin: var(--atlas-space-3) 0 0; padding: 0; list-style: none;
+}
+.guides a {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3);
+  min-height: 52px; border-top: 1px solid var(--atlas-line); color: var(--atlas-text-strong); text-decoration: none;
+}
+.guides a:is(:hover, :focus-visible) { color: var(--atlas-accent-strong); }
+.guides a span:last-child { white-space: nowrap; color: var(--atlas-text-muted); font-variant-numeric: tabular-nums; }

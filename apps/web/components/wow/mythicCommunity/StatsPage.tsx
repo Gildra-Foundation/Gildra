@@ -1,3 +1,5 @@
+import { getDungeonSelectorOptions } from "@/lib/data/wow/mythic/dungeonRoutes";
+import { wowSourceName } from "@/lib/wow/sourceLocale";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AtlasDisclosure, AtlasSection, AtlasSplit, AtlasTabs } from "@/components/atlas";
@@ -49,7 +51,16 @@ export async function StatsPage({ locale, query }: { locale: Locale; query: Runs
     >
       {data ? <StaleNotice data={data} copy={copy} /> : null}
       <Filters data={data} query={{ region: query.region, dungeon: query.dungeon }} copy={copy} base={base} fields={["dungeon"]} locale={locale} everywhere={text.world} />
-      {!ctx ? <LoadState result={result} copy={copy} resetHref={base} /> : (
+      {result.state === "empty" ? <section className={styles.guides}>
+        <p role="status">{copy.emptyTitle}</p>
+        <h2>{locale === "ru" ? "Подземелья сезона" : "Season dungeons"}</h2>
+        <ul>{getDungeonSelectorOptions().map(dungeon => <li key={dungeon.slug}>
+          <Link prefetch={false} href={`${prefix}/wow/mythic-plus/midnight-season-2/${dungeon.slug}`}>
+            <span>{wowSourceName(dungeon.name, locale, dungeon.nameRu)}</span>
+            <span>{Math.floor(dungeon.timerSeconds / 60)} {locale === "ru" ? "мин" : "min"}</span>
+          </Link>
+        </li>)}</ul>
+      </section> : !ctx ? <LoadState result={result} copy={copy} resetHref={base} /> : (
         <>
           <AtlasSplit weights={[2, 1]}>
             <div className={styles.column}>
