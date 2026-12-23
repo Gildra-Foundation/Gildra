@@ -1,7 +1,7 @@
 /* atlas:strict — library record page (/library/<dataset>/<id>/<slug>): title line, the rail (picture, tooltip or facts), the 3D model. Layout only, atlas tokens. */
 
 .hero { position: relative; }
-.lookup { display: flex; gap: var(--atlas-space-2); align-items: center; width: min(390px, 100%); }
+.lookup { display: flex; gap: var(--atlas-space-2); align-items: center; width: 100%; }
 .lookup .query { min-width: 0; flex: 1; }
 
 /* ---------- Title: the record's icon (quality on its edge) and the name ---------- */
@@ -20,6 +20,16 @@
 /* Label line over the name: quality in its colour · slot · type, separated by thin dots. */
 .label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--atlas-space-2); }
 .label > span + span::before { margin-inline-end: var(--atlas-space-2); color: var(--atlas-text-subtle); content: "·"; }
+
+/* Short library records keep the title, facts and local search together.
+   Related lists can start at the top even if the description wraps. */
+main:has(> .detailGrid) { flex-grow: 0; }
+.detailGrid { display: grid; align-items: start; gap: var(--atlas-space-5) var(--atlas-space-6); grid-template-columns: minmax(0, 1fr); }
+.summary, .content { display: grid; gap: var(--atlas-space-4); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.summary > * { min-width: 0; }
+@media (min-width: 961px) {
+  .detailGrid:has(> :nth-child(2)) { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+}
 
 .record { margin-top: var(--atlas-space-4); }
 .record:not(:has(> [data-sticky])) { display: grid; gap: var(--atlas-space-4); }

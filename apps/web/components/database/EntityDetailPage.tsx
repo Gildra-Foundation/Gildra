@@ -1,3 +1,4 @@
+import { RecordSearch } from "./RecordSearch";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { AtlasFrame, AtlasHero, AtlasWorkbench } from "@/components/atlas";
@@ -131,7 +132,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
       </figure>
     ) : null}
     {tooltipEntity ? (
-      <div className={styles.tooltipPlaque} style={heroStyle}>
+      <div data-answer className={styles.tooltipPlaque} style={heroStyle}>
         <div data-atlas-scope className={tooltipClassName(tooltipEntity, "page")} role="region" aria-labelledby={`tooltip-name-${entity.id}`}>
           <TooltipBody entity={tooltipEntity} lang={lang} iconSymbol={iconSymbol} />
         </div>
@@ -155,24 +156,40 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
     </Suspense>
   </>;
 
+  const heading = (
+    <AtlasHero
+      breadcrumbs={breadcrumbs}
+      breadcrumbsLabel={copy.breadcrumbsLabel}
+      className={styles.hero}
+      toolbar={<span className={styles.share}><AtlasShareButton title={displayName} locale={lang === "ru" ? "ru" : "en"} /></span>}
+      eyebrow={label}
+      title={(
+        <span className={styles.heroTitle} style={heroStyle} data-quality={qualityColour ? quality : undefined}>
+          <RecordIcon url={entity.iconUrl} symbol={iconSymbol} size={56} />
+          <span className={styles.heroName}>{displayName}</span>
+        </span>
+      )}
+      lede={text && !long ? text : undefined}
+    />
+  );
+
   return (
     <PageShell lang={lang} frame>
       <AtlasFrame lang={lang} scene="archiveDeep" dataAttributes={{ "data-database-entity": true }}>
-        <AtlasHero
-          breadcrumbs={breadcrumbs}
-          breadcrumbsLabel={copy.breadcrumbsLabel}
-          className={styles.hero}
-          toolbar={<span className={styles.share}><AtlasShareButton title={displayName} locale={lang === "ru" ? "ru" : "en"} /></span>}
-          eyebrow={label}
-          title={(
-            <span className={styles.heroTitle} style={heroStyle} data-quality={qualityColour ? quality : undefined}>
-              <RecordIcon url={entity.iconUrl} symbol={iconSymbol} size={56} />
-              <span className={styles.heroName}>{displayName}</span>
-            </span>
-          )}
-          lede={text && !long ? text : undefined}
-        />
-        {rail ? <AtlasWorkbench className={styles.record} width={380} rail={rail}>{main}</AtlasWorkbench> : <div className={styles.record}>{main}</div>}
+        {libraryDataset ? (
+          <div className={styles.detailGrid}>
+            <div className={styles.summary}>
+              {heading}
+              {rail}
+              <RecordSearch lang={lang} section={libraryDataset.name}
+                action={`${prefix}/library/${encodeURIComponent(libraryDataset.slug)}`} product={entity.product} />
+            </div>
+            <div className={styles.content}>{main}</div>
+          </div>
+        ) : <>
+          {heading}
+          {rail ? <AtlasWorkbench className={styles.record} width={380} rail={rail}>{main}</AtlasWorkbench> : <div className={styles.record}>{main}</div>}
+        </>}
       </AtlasFrame>
     </PageShell>
   );

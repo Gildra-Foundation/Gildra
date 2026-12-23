@@ -13,7 +13,7 @@ import {
 } from "@/components/database/recordSections";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
-import { libraryRecordViews } from "@/components/library/libraryRecordView";
+import { libraryRecordViews, mergeLibraryRows } from "@/components/library/libraryRecordView";
 import { getCatalogCategories, getCatalogEntity, getCatalogPage, getCatalogRelationships, type GameEntity } from "@/lib/api/client";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { withCatalogIcon } from "@/lib/games/wow/assets";
@@ -34,7 +34,7 @@ const ROOT_ID = "record-related";
 const PROFESSION_SAMPLE = 12;
 /** Rows of a group shown at once; the rest open under them (they are in the HTML all the same). */
 const GROUP_ROWS = 12;
-const NEIGHBOURS = 8;
+const NEIGHBOURS = 12;
 const locale = (lang: Lang) => (lang === "ru" ? "ru_RU" as const : "en_US" as const);
 const href = (lang: Lang, record: RelatedRecord) => libraryRecordPath(lang, record.type, record.id, record.slug || record.externalId, record.product);
 const shownName = (lang: Lang, record: RelatedRecord) => catalogLocaleView({ ...record, name: record.name ?? "" }, lang).name || record.name || `${entityTypeLabel(record.type, lang)} #${record.externalId}`;
@@ -92,15 +92,19 @@ async function namesakeBosses(entity: GameEntity, lang: Lang): Promise<RelatedRe
 
 /**
  * Records the game numbered next to this one: things added together (the items of one set, the quests of
- * one chain, the mounts of one patch) carry neighbouring ids. One indexed lookup, cached like the page.
+ * one chain, the mounts of one patch) carry neighbouring ids. For sparse ID ranges, complete the list from the open dataset.
  */
-async function neighbourRecords(entity: GameEntity, lang: Lang, known: Set<string>) {
+async function neighbourRecords(entity: GameEntity, lang: Lang, known: Set<string>, dataset: string) {
   const distance = (id: number) => Math.abs(id - entity.externalId);
   const externalIds = Array.from({ length: 81 }, (_, index) => entity.externalId - 40 + index).filter((id) => id > 0 && id !== entity.externalId);
   const page = await getCatalogPage({ externalIds, type: entity.type, product: entity.product, locale: locale(lang), limit: 100, timeoutMs: 4000 }).catch(() => null);
   const near = (page?.data ?? []).filter((record) => record.id !== entity.id && !known.has(record.id) && record.name !== entity.name)
     .sort((left, right) => distance(left.externalId) - distance(right.externalId));
-  return libraryRecordViews(near, lang, entity.product).slice(0, NEIGHBOURS);
+  const views = libraryRecordViews(near, lang, entity.product);
+  if (!page || views.length >= NEIGHBOURS || known.size >= NEIGHBOURS) return views.slice(0, NEIGHBOURS);
+  const extra = await getCatalogPage({ dataset, product: entity.product, locale: locale(lang), limit: 24, timeoutMs: 2000 }).catch(() => null);
+  const other = (extra?.data ?? []).filter(record => record.id !== entity.id && !known.has(record.id) && record.name !== entity.name);
+  return mergeLibraryRows(views, libraryRecordViews(other, lang, entity.product)).slice(0, NEIGHBOURS);
 }
 
 /** /library/recipes filtered by the profession, when the recipe list has that profession as a filter. */
@@ -136,8 +140,10 @@ export async function RecordSections({ entity, relationships: related, lang, dat
       : Promise.resolve(new Map<string, RelatedRecord | undefined>()),
     entity.type === "creature" ? namesakeBosses(entity, lang) : Promise.resolve([] as RelatedRecord[]),
     entity.type === "profession" ? professionRecipesHref(entity, lang) : Promise.resolve(undefined),
-    // Bosses have their own steps through the instance; classes and specializations are a handful.
-    dataset && !["encounter", "class", "specialization"].includes(entity.type) ? neighbourRecords(entity, lang, new Set(relationships.map((entry) => entry.entity.id))) : Promise.resolve([]),
+    // Keep instance navigation for bosses. An encounter with no steps still needs a way back into the catalog.
+    dataset && !["class", "specialization"].includes(entity.type) && (entity.type !== "encounter" || relationships.length < 3)
+      ? neighbourRecords(entity, lang, new Set(relationships.map((entry) => entry.entity.id)), dataset.slug)
+      : Promise.resolve([]),
   ]);
   const namesakeInstances = namesakes.length ? await bossInstances(namesakes, lang) : new Map<string, RelatedRecord | undefined>();
 
