@@ -48,7 +48,7 @@ export function RaidRoute({ slug, lang }: { slug: RaidId; lang: Lang }) {
     ...(floors[slug].length > 1 ? connections.flatMap(([at, x, y, to]) => at === floor ? [{ x, y, label: floors[slug][to][lang], sign: to > at ? <ArrowDown size={16} /> : <ArrowUp size={16} />, go: () => change(to) }] : []) : []),
     ...doors[slug].flatMap(([at, x, y], i) => at === floor ? [{ x, y, label: doors[slug].length > 1 ? c.starts[i] : c.start, sign: <EntranceIcon size={16} /> }] : []),
   ];
-  return <div className={`${map.workspace} ${s.route}`}>
+  return <div data-answer className={`${map.workspace} ${s.route}`}>
     <MapViewport key={page.art} frame={page.builtInFrame ? undefined : foreverFrame(slug, 22)} src={base + page.art} width={1024} height={683} label={page[lang]} lang={lang} showOriginal={false}
       activePoint={stop ? { x: stop[2], y: stop[3] } : gate}
       tools={<>

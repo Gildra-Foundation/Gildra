@@ -45,7 +45,7 @@ export async function ForeverRaidGuide({ lang, slug }: { lang: Lang; slug: RaidI
       { href: "#loot", label: g.loot },
       { href: "#map", label: c.entrance },
     ]} />
-    <AtlasSection id="route" title={g.map}>
+    <AtlasSection id="route" title={g.map} titleHidden>
       <RaidRoute slug={slug} lang={lang} />
       {slug === "onyxias-lair" ? null : <p className={s.credit}><a href="https://github.com/Checkov23/ForeverDungeonRoutes" rel="noreferrer" target="_blank">ForeverDungeonRoutes</a>, <a href="/images/wow/forever/raids/interior/source.zip" download>GPL v3+</a></p>}
     </AtlasSection>
