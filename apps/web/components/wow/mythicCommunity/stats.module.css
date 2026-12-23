@@ -71,7 +71,8 @@
 .standout { min-width: 210px; }
 @media (max-width: 900px) { .standout { min-width: 160px; } }
 
-.guides p { margin: 0 0 var(--atlas-space-4); color: var(--atlas-text-muted); }
+.guides > div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: var(--atlas-space-2); }
+.guides p { margin: 0; color: var(--atlas-text-muted); }
 .guides h2 { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-h3)/var(--atlas-leading-tight) var(--atlas-font-display); }
 .guides ul {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
@@ -79,7 +80,13 @@
 }
 .guides a {
   display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3);
-  min-height: 52px; border-top: 1px solid var(--atlas-line); color: var(--atlas-text-strong); text-decoration: none;
+  min-height: 84px; border-top: 1px solid var(--atlas-line); color: var(--atlas-text-strong); text-decoration: none;
 }
 .guides a:is(:hover, :focus-visible) { color: var(--atlas-accent-strong); }
 .guides a span:last-child { white-space: nowrap; color: var(--atlas-text-muted); font-variant-numeric: tabular-nums; }
+.guides a span:first-child { display: flex; align-items: center; gap: var(--atlas-space-3); }
+.guides img { flex: none; object-fit: cover; border-radius: var(--atlas-radius-control); }
+@media (max-width: 600px) {
+  .guides img { width: 56px; height: 48px; }
+  .guides a { min-height: 64px; }
+}
