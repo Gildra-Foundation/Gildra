@@ -15,7 +15,7 @@ export const notFoundMetadata: Metadata = {
 export function NotFoundPage({ locale }: { locale?: "en" | "ru" }) {
   return (
     // The 404 of unmatched URLs learns its language only from the URL after hydration: its legal line carries both.
-    <AtlasFrame lang={locale} scene="lost" footer={locale ? { language: <FooterLanguage locale={locale} missing /> } : {
+    <AtlasFrame lang={locale} scene="lost" footer={locale ? { links: <NotFoundFooterLinks locale={locale} />, language: <FooterLanguage locale={locale} missing /> } : {
       legal: <NotFoundText en={atlasLegal("en")} ru={atlasLegal("ru")} />,
       language: <NotFoundFooterLanguage />,
       links: <NotFoundFooterLinks />,

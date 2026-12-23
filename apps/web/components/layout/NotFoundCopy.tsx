@@ -67,10 +67,11 @@ export function NotFoundText({ en, ru }: Words) {
 }
 
 /** The footer links (components/atlas/footerLinks.ts) in the URL's language. */
-export function NotFoundFooterLinks() {
-  const ruUrl = useSyncExternalStore(subscribe, isRussianUrl, () => false);
+export function NotFoundFooterLinks({ locale }: { locale?: Locale }) {
+  const ruUrl = useSyncExternalStore(subscribe, isRussianUrl, () => locale === "ru");
+  const forever = useSyncExternalStore(subscribe, () => /^\/(ru\/)?wow\/forever(\/|$)/.test(location.pathname), () => false);
   const lang = ruUrl ? "ru" : "en";
-  return <FooterNavigation locale={lang} />;
+  return <FooterNavigation locale={lang} forever={forever} />;
 }
 
 /** The footer's "Less motion" switch in the URL's language. */

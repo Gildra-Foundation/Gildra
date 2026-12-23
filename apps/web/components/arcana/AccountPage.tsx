@@ -1,3 +1,4 @@
+import { FooterNavigation } from "@/components/atlas/FooterNavigation";
 import { AtlasFrame } from "@/components/atlas";
 import type { Edition } from "@/lib/arcana/model";
 import { raidHubEntries } from "@/components/wow/raid/raidHubData";
@@ -17,7 +18,8 @@ export function AccountPage({lang,edition,characterId}:{lang:"en"|"ru";edition?:
       bosses:raidEncounters[r.id].map(b=>({id:r.id+"/"+b,name:lang==="ru"?tactics[b]?.ru??b:b}))
     }))
   };
-  return <AtlasFrame lang={lang} scene={edition==="forever"?"forever":"wow"}>
+  return <AtlasFrame lang={lang} scene={edition==="forever"?"forever":"wow"}
+    footer={{ links: <FooterNavigation locale={lang} forever={edition === "forever"} /> }}>
     <Dashboard characterId={characterId} lang={lang} version={edition} raids={raids}/>
   </AtlasFrame>;
 }

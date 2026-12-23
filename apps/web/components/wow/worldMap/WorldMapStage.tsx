@@ -1,4 +1,6 @@
 "use client";
+import { usePortalPath } from "@/components/platform/navigation/toolbarPath";
+import { FooterNavigation } from "@/components/atlas/FooterNavigation";
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
@@ -144,4 +146,9 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
       {start ? <WorldMapViewer stage={stage} handle={handle} lang={lang} mapId={mapId} homeId={homeId} bundleUrl={bundleUrl} /> : null}
     </section>
   );
+}
+
+export function WorldMapFooterLinks({ lang }: { lang: Lang }) {
+  const path = usePortalPath();
+  return <FooterNavigation locale={lang} forever={path.endsWith("/wow/forever")} />;
 }

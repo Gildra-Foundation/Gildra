@@ -3,7 +3,7 @@ import { routeSections } from "@/lib/routes/registry";
 import { mapPagePath, type AtlasMap, type Lang } from "@/lib/wow/worldMap/bundle";
 import { worldMapBundle, worldMapChain, worldMapChildren, worldMapHome, worldMapVersion } from "@/lib/wow/worldMap/data.server";
 import { levelSize, levelTiles, tileUrl } from "./engine/tiles";
-import { WorldMapStage, type StageCrumb, type StagePlace, type StagePoster } from "./WorldMapStage";
+import { WorldMapFooterLinks, WorldMapStage, type StageCrumb, type StagePlace, type StagePoster } from "./WorldMapStage";
 import { mapLine } from "./worldMapModel";
 import { worldMapCopy } from "./worldMapCopy";
 import styles from "./worldMap.module.css";
@@ -80,6 +80,6 @@ export function WorldMapPage({ lang, map: requested }: { lang: Lang; map?: Atlas
         bundleUrl={`${routeSections.worldMap.path}/atlas/${lang}?v=${worldMapVersion()}`}
       />
     </main>
-    <AtlasLegalFooter lang={lang} />
+    <AtlasLegalFooter lang={lang} links={<WorldMapFooterLinks lang={lang} />} />
   </>);
 }
