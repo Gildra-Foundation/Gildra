@@ -7,7 +7,7 @@ const words: Readonly<Record<string, string>> = {
   "Any Pet": "Любой питомец", Cat: "Кошка", Bear: "Медведь", Boar: "Вепрь", Bird: "Птица", Crab: "Краб", Crocilisk: "Кроколиск", Gorilla: "Горилла",
   Horse: "Лошадь", Raptor: "Ящер", Scorpion: "Скорпид", Spider: "Паук", "Tall Strider": "Долгоног", Turtle: "Черепаха", Wolf: "Волк", Pig: "Свинья",
   Trap: "Ловушка", Bow: "Лук",
-  Physical: "Физический урон", Holy: "Свет", Fire: "Огонь", Nature: "Природа", Frost: "Лед", Shadow: "Тьма", Arcane: "Тайная магия",
+  Physical: "Физическая школа", Holy: "Свет", Fire: "Огонь", Nature: "Природа", Frost: "Лед", Shadow: "Тьма", Arcane: "Тайная магия",
   Mana: "маны", Energy: "энергии", Rage: "ярости", Focus: "концентрации", Health: "здоровья",
 };
 const word = (value: string) => Object.hasOwn(words, value) ? words[value] : undefined;
