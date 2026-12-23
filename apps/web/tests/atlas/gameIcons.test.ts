@@ -8,6 +8,7 @@ import test from "node:test";
 import { localGameIcon } from "../../lib/games/wow/gameIcon.ts";
 import { guideIcon, recordIcon } from "../../lib/forever/database/recordIcon.ts";
 import { foreverRecord } from "../../lib/forever/database/server.ts";
+import illustrations from "../../lib/forever/database/illustrations.json";
 import localIcons from "../../lib/forever/database/localIcons.json";
 import quests from "../../components/wow/forever/questFacts.json";
 import timeline from "../../components/wow/forever/raids/timeline.json";
@@ -84,7 +85,27 @@ test("Every Forever database summary resolves to an installed icon", () => {
     const file = readFileSync(`data/wow/forever/database/${type}/index.json.gz`);
     const rows: ForeverSummary[] = JSON.parse(gunzipSync(file).toString("utf8"));
     assert.ok(rows.length);
-    for (const row of rows) sources.add(recordIcon(row));
+    for (const row of rows) {
+      const src = recordIcon(row);
+      if (type === "item" || type === "spell") assert.ok(!src.includes("/type-"), type + row.id);
+      sources.add(src);
+    }
   }
   for (const src of sources) local(src);
+});
+
+test("Forever substitutes resolve locally only for the intended records", async () => {
+  for (const type of ["item", "spell"] as const) {
+    for (const [key, fileId] of Object.entries(illustrations[type])) {
+      const row = await foreverRecord(type, Number(key));
+      assert.ok(row, type + key);
+      const src = recordIcon(row);
+      local(src);
+      assert.equal(src.split("/").pop()?.split(".")[0], String(fileId), type + key);
+      assert.equal(guideIcon(type, row.id), undefined);
+      assert.equal(recordIcon({ ...row, localIcon: "/original.webp" }), "/original.webp");
+      assert.equal(recordIcon({ ...row, icon: localIcons[0] }), `/images/wow/forever/icons/${localIcons[0]}.webp`);
+    }
+  }
+  assert.ok(recordIcon({ type: "spell", id: 1217 }).endsWith("type-spell.webp"));
 });
