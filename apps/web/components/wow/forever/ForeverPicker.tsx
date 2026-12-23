@@ -439,6 +439,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
     if (next==="loot" && mode==="enhanced") setMode("full");
   }
   const [randomProperties,setRandomProperties]=useState(false);
+  const [editLocations, setEditLocations] = useState(!dungeon);
   const [locations,setLocations]=useState<string[]>([]);
   const available=useMemo(()=>options?.locations?.filter(x=>x.count>0)??[],[options]);
   const groups=useMemo(()=>[true,false].map(raid=>({
@@ -632,17 +633,22 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
   const locationGrid=useMemo(()=><>
         {source!=="market" && <fieldset className={styles.pick}>
           <legend>{t("Locations","Локации")} · {locations.length}</legend>
-          <AtlasButton type="button" variant="ghost" onClick={()=>setLocations(locations.length===available.length?[]:available.map(x=>x.id))}>
-            {locations.length===available.length?t("Clear locations","Снять все локации"):t("Select all locations","Выбрать все локации")}
-          </AtlasButton>
           {locations.length > 0 && locations.length <= 3 && <div>
             {available.filter(place => locations.includes(place.id)).map(place =>
               <AtlasButton key={place.id} type="button" variant="ghost"
                 aria-label={t("Remove", "Убрать") + " " + instanceName(place.name,lang)}
-                onClick={() => setLocations(old => old.filter(id => id !== place.id))}>
+                onClick={() => { setEditLocations(true); setLocations(old => old.filter(id => id !== place.id)); }}>
                 {instanceName(place.name,lang)} ×
               </AtlasButton>)}
           </div>}
+          {dungeon && locations.length > 0 && <AtlasButton type="button" variant="ghost"
+            aria-expanded={editLocations} onClick={() => setEditLocations(!editLocations)}>
+            {editLocations ? t("Hide locations", "Скрыть локации") : t("Change locations", "Изменить локации")}
+          </AtlasButton>}
+          {(!dungeon || editLocations || !locations.length) && <>
+          <AtlasButton type="button" variant="ghost" onClick={()=>{setEditLocations(true);setLocations(locations.length===available.length?[]:available.map(x=>x.id))}}>
+            {locations.length===available.length?t("Clear locations","Снять все локации"):t("Select all locations","Выбрать все локации")}
+          </AtlasButton>
           {groups.map(({raid,places})=>{
             if(!places.length)return null;
             const ids=places.map(x=>x.id);
@@ -657,6 +663,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
                 onCheckedChange={on=>setLocations(old=>on?[...old,x.id]:old.filter(id=>id!==x.id))}/>)}
             </div>;
           })}
+          </>}
           {hasRolls&&<AtlasCheckbox id="fa-random-properties" checked={randomProperties}
             label={copy.randomOption}
             onCheckedChange={setRandomProperties}/>}
@@ -664,7 +671,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
             {t("Awaiting verified drops","Ждём подтверждения добычи")} · {options.locations.filter(x=>!x.count).map(x=>instanceName(x.name,lang)).join(", ")}
           </p>}
         </fieldset>}
-  </>,[source,locations,available,groups,lang,hasRolls,randomProperties,options,copy,t,setLocations,setRandomProperties]);
+  </>,[dungeon,editLocations,source,locations,available,groups,lang,hasRolls,randomProperties,options,copy,t,setLocations,setRandomProperties]);
   const slotGrid=useMemo(()=>
         <fieldset className={styles.pick} id="fa-slots">
           <legend>{t("Slots","Слоты")} · {selected.length}/{slots.length}</legend>
