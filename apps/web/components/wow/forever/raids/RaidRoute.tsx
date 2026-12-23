@@ -86,7 +86,7 @@ function Markers({ pins }: { pins: Pin[] }) {
     {pins.map((pin, i) => {
       const style = { left: spots[i].x, top: spots[i].y, width: radius * 2, height: radius * 2 };
       return pin.go ? <button type="button" key={pin.label} className={map.pin} data-boss={pin.boss ? "" : undefined} aria-pressed={Boolean(pin.active)}
-        aria-label={pin.label} title={pin.label} onClick={pin.go} style={style}><strong>{pin.sign}</strong></button>
+        aria-label={typeof pin.sign === "number" ? `${pin.sign}. ${pin.label}` : pin.label} title={pin.label} onClick={pin.go} style={style}><strong>{pin.sign}</strong></button>
         : <span key={pin.label} className={map.pin} role="img" aria-label={pin.label} title={pin.label} style={style}>{pin.sign}</span>;
     })}
   </div>;

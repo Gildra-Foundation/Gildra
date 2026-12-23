@@ -278,8 +278,8 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
   return (
     <div id="rotation-lab-content" data-spec={preset.slug} className={styles.lab}>
       <div id="rotation-lab-modes" className={styles.modes} role="group" aria-label={copy.modeLabel}>
-        <button type="button" aria-pressed={labMode === "simulation"} aria-controls="lab-simulation-panel" onClick={() => setLabMode("simulation")}><BarChart3 aria-hidden="true" />{copy.modeSimulation}</button>
-        <button type="button" aria-pressed={labMode === "training"} aria-controls="lab-training-panel" onClick={() => setLabMode("training")}><Dumbbell aria-hidden="true" />{copy.modeTraining}</button>
+        <button type="button" aria-pressed={labMode === "simulation"} aria-controls={labMode === "simulation" ? "lab-simulation-panel" : undefined} onClick={() => setLabMode("simulation")}><BarChart3 aria-hidden="true" />{copy.modeSimulation}</button>
+        <button type="button" aria-pressed={labMode === "training"} aria-controls={labMode === "training" ? "lab-training-panel" : undefined} onClick={() => setLabMode("training")}><Dumbbell aria-hidden="true" />{copy.modeTraining}</button>
       </div>
 
       {labMode === "training" ? (

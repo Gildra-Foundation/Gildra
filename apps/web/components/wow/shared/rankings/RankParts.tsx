@@ -64,7 +64,7 @@ export { AtlasMeter as Meter, AtlasMeterValue as MeterValue, AtlasChange as Chan
 export function LinkSegment({ label, items }: { label: string; items: Array<{ key: string; label: string; title?: string; href: string; current: boolean }> }) {
   return (
     <AtlasGlide className={styles.segment} aria-label={label}>
-      {items.map((item) => <Link key={item.key} href={item.href} prefetch={false} scroll={false} title={item.title} aria-label={item.title} aria-current={item.current ? "true" : undefined}>{item.label}</Link>)}
+      {items.map((item) => <Link key={item.key} href={item.href} prefetch={false} scroll={false} title={item.title} aria-label={item.title && !item.title.includes(item.label) ? `${item.label}, ${item.title}` : item.title} aria-current={item.current ? "true" : undefined}>{item.label}</Link>)}
     </AtlasGlide>
   );
 }

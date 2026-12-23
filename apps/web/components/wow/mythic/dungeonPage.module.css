@@ -46,6 +46,7 @@
 .bossHead h3 { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-weight: var(--atlas-weight-display); font-size: var(--atlas-text-h3); line-height: 1.25; }
 .bossHead h3 a { color: inherit; text-decoration: none; }
 .bossHead p { display: flex; gap: var(--atlas-space-4); font-size: var(--atlas-text-small); }
+.bossHead p a { display: inline-flex; align-items: center; min-height: 28px; }
 .bossUnits { display: grid; gap: var(--atlas-space-4); min-width: 0; }
 .bossUnits > div { display: grid; gap: var(--atlas-space-3); }
 .bossUnits h4 { color: var(--atlas-text-muted); font-size: var(--atlas-text-body); font-weight: 600; }
