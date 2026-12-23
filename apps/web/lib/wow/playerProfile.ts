@@ -8,6 +8,7 @@ import { BattleNetCharacterDataError, getBattleNetCharacterDetails, getBattleNet
 import type { BattleNetCharacter } from "./battleNetCharacters";
 import { toCharacterAuditSnapshot } from "./battleNetAuditSnapshot";
 import { bestRunsByDungeon, raidProgress, ratingColor, type PlayerBestRun, type PlayerKey, type PlayerRaid, type RaiderIoRun, type RawSeasonProfile } from "./playerProfileView";
+import { withDeadline } from "@/lib/withDeadline";
 
 /**
  * Public profile of any character (/wow/players/<region>/<realm>/<name>) from the
@@ -57,7 +58,7 @@ let pendingToken: Promise<string> | null = null;
 /** Client-credentials token of the site (Blizzard issues it for a day; renewed an hour early). */
 export async function battleNetAppToken(): Promise<string> {
   if (appToken && appToken.expires > Date.now()) return appToken.value;
-  pendingToken ??= (async () => {
+  pendingToken ??= withDeadline((async () => {
     const id = process.env.BATTLENET_CLIENT_ID, secret = process.env.BATTLENET_CLIENT_SECRET;
     if (!id || !secret) throw new Error("Battle.net client credentials are not configured");
     const response = await fetch("https://oauth.battle.net/token", {
@@ -70,7 +71,7 @@ export async function battleNetAppToken(): Promise<string> {
     if (!result.access_token || !result.expires_in) throw new Error("Battle.net token response is incomplete");
     appToken = { value: result.access_token, expires: Date.now() + Math.max(60, result.expires_in - 3600) * 1000 };
     return result.access_token;
-  })().finally(() => { pendingToken = null; });
+  })(), 15_000, "Battle.net token").finally(() => { pendingToken = null; });
   return pendingToken;
 }
 

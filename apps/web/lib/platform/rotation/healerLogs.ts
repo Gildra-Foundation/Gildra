@@ -9,6 +9,7 @@ import {
   chooseFights, healerEncounters, healerLogSpecs, healerProfile, rankedFights, summarizeFight,
   type FightLog, type HealerProfile, type LogAbility, type LogMode, type RankedFight,
 } from "./healerLogModel";
+import { withDeadline } from "@/lib/withDeadline";
 
 /**
  * The healers' rotation from the logs of their best players: the simulation has no healers. The best ranked fight of
@@ -113,7 +114,7 @@ async function refresh(slug: string): Promise<HealerLogs | null> {
   return answer;
 }
 function refreshOnce(slug: string) {
-  const request = running.get(slug) ?? refresh(slug).finally(() => running.delete(slug));
+  const request = running.get(slug) ?? withDeadline(refresh(slug), 300_000, `Healer logs ${slug}`).catch((error) => { console.error(error); return known.get(slug)?.value ?? null; }).finally(() => running.delete(slug));
   running.set(slug, request);
   return request;
 }

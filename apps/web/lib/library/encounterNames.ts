@@ -1,6 +1,7 @@
 import "server-only";
 import { getCatalogPage, type CatalogRecord } from "@/lib/api/client";
 import { nameKey } from "@/components/database/recordSections";
+import { withDeadline } from "@/lib/withDeadline";
 
 type Names = ReadonlyMap<string, CatalogRecord[]>;
 type Locale = "en_US" | "ru_RU";
@@ -37,7 +38,7 @@ export async function encountersNamed(name: string, locale: Locale, product: str
   if (known && Date.now() - known.at < TTL_MS) return known.names.get(wanted) ?? [];
   let read = loading.get(key);
   if (!read) {
-    read = readNames(locale, product)
+    read = withDeadline(readNames(locale, product), 120_000, "Encounter names")
       .then((names) => { kept.set(key, { names, at: Date.now() }); return names; })
       .finally(() => loading.delete(key));
     read.catch((error: unknown) => console.error("encounter names unavailable", error instanceof Error ? error.message : error));

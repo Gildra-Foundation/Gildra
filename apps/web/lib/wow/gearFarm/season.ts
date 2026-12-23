@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { withDeadline } from "@/lib/withDeadline";
 
 // Only public static tables are requested. No profile, item selection or
 // Blizzard authorization header ever leaves the application for this feed.
@@ -72,7 +73,7 @@ async function refresh() {
 export async function getFarmSeason(signal: AbortSignal) {
   signal.throwIfAborted();
   if (cache && cache.expires > Date.now()) return cache.data;
-  pending ??= refresh().finally(() => { pending = undefined; });
+  pending ??= withDeadline(refresh(), 25_000, "Farm season").finally(() => { pending = undefined; });
   const result = await pending;
   signal.throwIfAborted();
   return result;

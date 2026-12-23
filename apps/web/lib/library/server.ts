@@ -6,6 +6,7 @@ import { getCatalogPage, getCatalogProducts, getLibraryDatasets, type CatalogRec
 import { withCatalogIcon } from "@/lib/games/wow/assets";
 import { runtimeFlags } from "@/lib/flags";
 import { isInternalRecord } from "@/lib/library/internalName";
+import { withDeadline } from "@/lib/withDeadline";
 
 /**
  * Catalog reads are private in the current owner-approved deployment. Keep the
@@ -80,7 +81,7 @@ async function listedCount(locale: "en_US" | "ru_RU", product: string, dataset: 
   if (known && Date.now() - known.at < LISTED_COUNT_TTL) return known.count;
   let counting = listedCounting.get(key);
   if (!counting) {
-    counting = countListedRecords(locale, product, dataset)
+    counting = withDeadline(countListedRecords(locale, product, dataset), 120_000, `Listed count ${dataset}`)
       .then((count) => { listedCounts.set(key, { count, at: Date.now() }); return count; })
       .catch((error: unknown) => { console.error("library listed count unavailable", dataset, error); return known?.count; })
       .finally(() => listedCounting.delete(key));

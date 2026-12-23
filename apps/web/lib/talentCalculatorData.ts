@@ -5,6 +5,7 @@ import { defaultTalentSpecTheme, getTalentSpecTheme, talentSpecThemes, type Tale
 import { formatRussianTalentText, type TalentTextSpec } from "@/lib/talentText";
 import { getLocalizedTalentSpells } from "@/lib/wow/localizedTalentSpells";
 import { talentCalculatorDataCopy } from "./talentCalculatorDataCopy";
+import { withDeadline } from "@/lib/withDeadline";
 
 export type TalentKind = "class" | "hero" | "spec";
 export type TalentNodeType = "single" | "choice" | "tiered" | "subtree";
@@ -352,7 +353,7 @@ const catalogRememberedForMs = 3_600_000;
 function remember<K, T>(store: Map<K, Remembered<T>>, key: K, load: () => Promise<T>, keepMs = rememberedForMs): Promise<T> {
   const hit = store.get(key);
   if (hit && hit.expiresAt > Date.now()) return hit.value;
-  const value = load().catch((error) => {
+  const value = withDeadline(load(), 45_000, `Talent data ${String(key)}`).catch((error) => {
     if (store.get(key)?.value === value) store.delete(key);
     throw error;
   });
@@ -669,9 +670,8 @@ function getRaidbotsTalentSnapshot(): Promise<RaidbotsTalentSnapshot> {
   if (cache.request && (fresh || !cache.last)) return cache.request;
   if (cache.last && (fresh || cache.request)) return Promise.resolve(cache.last);
   const previous = cache.last;
-  const request = fetch("https://www.raidbots.com/static/data/live/metadata.json", {
-    cache: "force-cache",
-    next: { revalidate: 300 },
+  const read = fetch("https://www.raidbots.com/static/data/live/metadata.json", {
+    cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   }).then(async (metadataResponse) => {
     if (!metadataResponse.ok) throw new Error("Raidbots talent snapshot is unavailable");
@@ -688,7 +688,8 @@ function getRaidbotsTalentSnapshot(): Promise<RaidbotsTalentSnapshot> {
     if (!talentsResponse.ok) throw new Error("Raidbots talent snapshot is unavailable");
     const records = await talentsResponse.json() as unknown[];
     return { buildVersion: metadata.wowBuild, generatedAt: metadata.generatedAt, contentHash: metadata.contentHash, records };
-  }).then((snapshot) => {
+  });
+  const request = withDeadline(read, 25_000, "Raidbots talent snapshot").then((snapshot) => {
     cache.last = snapshot;
     cache.expiresAt = Date.now() + RAIDBOTS_SNAPSHOT_TTL_MS;
     cache.request = null;
@@ -861,15 +862,7 @@ async function loadMidnightWarriorTalentData(lang: TalentLang): Promise<TalentCa
 
 const midnightWarriorTalentDataPromises = new Map<TalentLang, Remembered<TalentCalculatorData>>();
 
-function loadCatalogWithDeadline(lang: TalentLang, milliseconds = 15_000) {
-  return new Promise<TalentCalculatorData>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("Local talent catalog did not answer in time")), milliseconds);
-    loadMidnightWarriorTalentData(lang).then(
-      (data) => { clearTimeout(timer); resolve(data); },
-      (error) => { clearTimeout(timer); reject(error); },
-    );
-  });
-}
+const loadCatalogWithDeadline = (lang: TalentLang) => withDeadline(loadMidnightWarriorTalentData(lang), 15_000, "Local talent catalog");
 
 export function getMidnightWarriorTalentData(lang: TalentLang = "ru"): Promise<TalentCalculatorData> {
   return remember(midnightWarriorTalentDataPromises, lang, () => loadCatalogWithDeadline(lang)
@@ -896,7 +889,7 @@ export function getMidnightTalentPageData(specSlug: string, heroPathId?: number,
     // available. Other trees use the public Raidbots snapshot as before.
     if (theme.specId === specId && requestedHeroId === heroSubtreeId) {
       try {
-        return await loadMidnightWarriorTalentData(lang);
+        return await loadCatalogWithDeadline(lang);
       } catch {
         // Fall back to the provenance-marked community snapshot below.
       }
