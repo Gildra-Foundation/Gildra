@@ -1,3 +1,5 @@
+import { guideIcon } from "@/lib/forever/database/recordIcon";
+import { AbilityIcon } from "../DungeonIcon";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { MapPin } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
@@ -39,7 +41,7 @@ export function RaidEnemies({ slug, lang }: { slug: RaidId; lang: Lang }) {
         { key: "level", header: c.level, numeric: true, cell: row => row.levels.map(entry => <div key={entry.level}>{entry.level}</div>) },
         { key: "health", header: c.health, numeric: true, cell: row => row.levels.map(entry => <div key={entry.level}>{format.format(entry.health)}</div>) },
         { key: "melee", header: c.melee, numeric: true, cell: row => row.levels.map(entry => <div key={entry.level}>{entry.melee ? `${format.format(entry.melee.low)}–${format.format(entry.melee.high)}` : "—"}</div>) },
-        { key: "casts", header: c.casts, cell: row => row.casts.length ? <ul className={s.casts}>{row.casts.map(cast => <li key={cast.id} id={`npc-${row.id}-spell-${cast.id}`}>{cast.name[lang]} <SpellCategory id={cast.id} lang={lang} /></li>)}</ul> : "—" },
+        { key: "casts", header: c.casts, cell: row => row.casts.length ? <ul className={s.casts}>{row.casts.map(cast => <li key={cast.id} id={`npc-${row.id}-spell-${cast.id}`}><AbilityIcon src={guideIcon("spell", cast.id)} />{cast.name[lang]} <SpellCategory id={cast.id} lang={lang} /></li>)}</ul> : "—" },
       ]} />
       <p className={s.credit}><a href="https://efficient.games" rel="noreferrer" target="_blank">Efficient Games</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
     </details> : null}

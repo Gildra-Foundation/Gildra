@@ -1,3 +1,5 @@
+import { guideIcon } from "@/lib/forever/database/recordIcon";
+import { AbilityIcon } from "../DungeonIcon";
 import type { Lang } from "@/lib/i18n-paths";
 import { SpellCategory } from "../SpellCategory";
 import { GuideValue } from "../shared/GuideValue";
@@ -26,7 +28,7 @@ export function RaidTimeline({ boss, row, lang }: { boss: string; row: string; l
     <ol className={s.events}>{block.events.map((event, i) => <li id={`${row}-ability-${i + 1}`} key={i}>
       <b>{event.at}</b>
       <div>
-        <strong>{event.name[lang]}</strong>
+        <strong>{"spell" in event && event.spell && <AbilityIcon src={guideIcon("spell", event.spell.id)} />}{event.name[lang]}</strong>
         {"spell" in event && event.spell && <>
           {"aura" in event && event.aura ? <>
             <small data-raid-spell={event.spell.id}>{c.bossCast} · {event.spell.cast.toLocaleString(lang)} {c.seconds}</small>
@@ -38,7 +40,7 @@ export function RaidTimeline({ boss, row, lang }: { boss: string; row: string; l
       <div>
         <p>{event.action[lang]}</p>
         {"related" in event && event.related?.map(skill => <div key={skill.spell.id} id={`${row}-ability-${i + 1}-${skill.spell.id}`}>
-          <strong>{skill.name[lang]}</strong> {skill.action[lang]}
+          <strong><AbilityIcon src={guideIcon("spell", skill.spell.id)} />{skill.name[lang]}</strong> {skill.action[lang]}
           <SpellFacts spell={skill.spell} lang={lang} />
           <SpellCategory id={skill.spell.id} lang={lang} />
         </div>)}

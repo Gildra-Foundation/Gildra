@@ -100,3 +100,6 @@
   .events { grid-template-columns: minmax(0, 1fr); }
   .events li { grid-template-columns: 3.4em minmax(0, 1fr); }
 }
+.events strong img, .casts img {
+  width: 24px; height: 24px; margin-inline-end: var(--atlas-space-2); vertical-align: middle;
+}

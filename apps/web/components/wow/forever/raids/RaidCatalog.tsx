@@ -1,3 +1,4 @@
+import { guideIcon } from "@/lib/forever/database/recordIcon";
 import previews from "./spellPreview.json";
 import { accessCopy } from "./accessCopy";
 import records from "./combatLog.json";
@@ -42,7 +43,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
       for (const cast of actor.casts) {
         observations.push({
           name: cast.name, spell: cast.id, note: title + " · " + actor.name[lang],
-          href: href + "-spell-" + cast.id, icon: entry.icon,
+          href: href + "-spell-" + cast.id, icon: guideIcon("spell", cast.id),
         });
       }
     }
@@ -62,11 +63,11 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
         const note = title + " · " + name[lang];
         const related = "related" in event ? event.related ?? [] : [];
         const entries: RaidResult[] = related.map(skill => ({
-          name: skill.name, spell: skill.spell.id, note, href: href + "-" + skill.spell.id, icon,
+          name: skill.name, spell: skill.spell.id, note, href: href + "-" + skill.spell.id, icon: guideIcon("spell", skill.spell.id),
         }));
         if (events.findIndex(e => e.name.en === event.name.en) === eventIndex) entries.unshift({
           name: event.name, spell: "spell" in event ? event.spell?.id : undefined,
-          aura: "aura" in event ? event.aura?.id : undefined, note, href, icon,
+          aura: "aura" in event ? event.aura?.id : undefined, note, href, icon: "spell" in event && event.spell ? guideIcon("spell", event.spell.id) : icon,
         });
         return entries;
       });
