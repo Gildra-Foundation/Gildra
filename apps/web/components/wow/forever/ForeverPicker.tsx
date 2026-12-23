@@ -878,7 +878,10 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
               return <td key={step}>{w ? <>{formatDps(w.dpsPerUnit,lang,3)}<small> ± {formatDps(w.standardError,lang,3)}</small></> : "—"}</td>;
             })}</tr>)}</tbody></table>
       </details>}
-      {!!unresolved && <p className={styles.note}>{t("Listings excluded because their exact item variant is unknown","Пропущено лотов, у которых не удалось определить точную версию предмета")} · {unresolved.toLocaleString(lang)}</p>}
+      {!!unresolved && <details className={styles.note}>
+        <summary>{t("Auction data for all slots","Данные аукциона по всем слотам")}</summary>
+        <p>{t("Listings excluded before slot selection because the exact item variant was unknown","До отбора по слотам исключены лоты с неопределённым вариантом предмета")} · {unresolved.toLocaleString(lang)}</p>
+      </details>}
     </AtlasSection>}
     <CombatComparison slotName={slot=>foreverSlotLabel(slot,ru)} edition="forever" ru={ru} result={job?.state==="done"&&(!job.combatPolicy||previous)&&job.comparisonKey&&job.rotationEncounter&&job.bestDps&&job.baselineDps!==undefined?{
       jobId:job.id,replay:submitted?.id===job.id?submitted.replay:undefined,
