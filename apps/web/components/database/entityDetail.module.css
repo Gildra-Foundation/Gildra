@@ -1,6 +1,8 @@
 /* atlas:strict — library record page (/library/<dataset>/<id>/<slug>): title line, the rail (picture, tooltip or facts), the 3D model. Layout only, atlas tokens. */
 
 .hero { position: relative; }
+.lookup { display: flex; gap: var(--atlas-space-2); align-items: center; width: min(390px, 100%); }
+.lookup .query { min-width: 0; flex: 1; }
 
 /* ---------- Title: the record's icon (quality on its edge) and the name ---------- */
 .heroTitle {

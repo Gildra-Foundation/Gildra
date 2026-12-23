@@ -4,8 +4,8 @@ import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
-import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
+import { RecordSearch } from "@/components/database/RecordSearch";
+import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { AtlasSection } from "@/components/atlas";
@@ -215,11 +215,7 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
         </span>
         <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
       </span>}
-      aside={<form className={styles.lookup} role="search" aria-label={t.types[type]} action={base(lang)} method="get">
-        <input type="hidden" name="type" value={type} />
-        <AtlasInput type="search" name="q" maxLength={120} placeholder={t.hints[type]} aria-label={t.search} enterKeyHint="search" />
-        <AtlasButton type="submit">{sharedCopy[lang].search}</AtlasButton>
-      </form>}
+      aside={<RecordSearch lang={lang} action={base(lang)} type={type} section={t.types[type]} placeholder={t.hints[type]} />}
       actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined} />
     <div className={styles.record} data-dungeon-quest={dungeonQuest || undefined}>
     {dungeonQuest && typeof record.facts.dungeonGuide === "string"
