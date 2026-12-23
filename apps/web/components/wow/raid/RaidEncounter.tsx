@@ -97,19 +97,23 @@ function Cell({ label, answer, children }: { label: string; answer?: boolean; ch
 function Mechanic({ boss, item, deadly, locale }: { boss: string; item: RaidGuideMechanic; deadly: boolean; locale: RaidLocale }) {
   const t = raidGuideCopy[locale];
   const Fallback = mechanicIcons[item.tags[0]];
+  // When the phase occupies the second line under the spell, group action tags with the response.
+  const hasStages = Boolean(item.stages?.length);
+  const tags = <ul className={styles.tags}>
+    {item.tags.map((tag) => { const Icon = mechanicIcons[tag]; return <li key={tag} data-tag={tag}><Icon size={16} />{t.tags[tag]}</li>; })}
+  </ul>;
   return <li id={`mechanic-${boss}-${item.id}`} tabIndex={-1} data-raid-mechanic={item.id} data-heroic={item.heroicOnly || undefined}>
     <div className={styles.subject}>
       {item.icon ? <Image src={item.icon} alt="" width={40} height={40} /> : <span className={styles.noIcon}><Fallback size={20} /></span>}
       <div>
         <h3>{item.spellId ? <a {...recordLink(spellHref(item.spellId, locale))}>{item.name[locale]}</a> : item.name[locale]}{deadly ? <span className={styles.deadly} role="img" aria-label={t.deadly} title={t.deadly}><DeathIcon size={16} /></span> : null}</h3>
-        <ul className={styles.tags}>
-          {item.tags.map((tag) => { const Icon = mechanicIcons[tag]; return <li key={tag} data-tag={tag}><Icon size={16} />{t.tags[tag]}</li>; })}
-        </ul>
+        {hasStages ? null : tags}
         {item.heroicOnly || item.stages ? <small>{[item.heroicOnly ? t.heroic : "", ...(item.stages?.map((stage) => stage[locale]) ?? [])].filter(Boolean).join(" · ")}</small> : null}
       </div>
     </div>
     <Cell label={t.happens}><p>{item.signal[locale]}</p></Cell>
     <Cell label={t.answer} answer>
+      {hasStages ? tags : null}
       <p>{item.response[locale]}</p>
       {item.casters ? <p><b>{t.interruptTarget}:</b> {item.casters.map((caster) => caster[locale]).join(", ")}</p> : null}
       {ROLES.map((role) => item.roleActions?.[role] ? <p key={role} className={styles.roleAction} data-role-action={role}><b>{t.roles[role]}:</b> {item.roleActions[role][locale]}</p> : null)}
