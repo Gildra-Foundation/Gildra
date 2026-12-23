@@ -18,8 +18,8 @@ export function RaidRouteMap({ raid, floors }: { raid: string; floors: RaidGuide
   // A floor picked by hand holds until another boss or pull is chosen.
   const floor = (picked?.place === place && floors.find((item) => item.id === picked.floor)) || home;
   return <div className={styles.routeMap}>
-    <RaidPicture key={floor.id} framed sizes="(max-width: 1099px) 100vw, 780px" view={{
-      image: floor, alt: t.mapAlt(floor.name[locale]), pins: floor.pins, route: floor, sketchKey: `gildra:raid-sketch:v1:${raid}:map:${floor.id}`,
+    <RaidPicture key={floor.id} sizes="(max-width: 1099px) 100vw, 780px" view={{
+      kind: "map", image: floor, alt: t.mapAlt(floor.name[locale]), pins: floor.pins, route: floor, sketchKey: `gildra:raid-sketch:v1:${raid}:map:${floor.id}`,
     }}>
       {floors.length > 1 ? <div className={styles.floors}>
         <span>{t.floor}</span>

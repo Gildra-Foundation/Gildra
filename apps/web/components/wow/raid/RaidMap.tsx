@@ -17,6 +17,7 @@ const bounded = (value: number) => Math.max(0, Math.min(100, value));
 const arrows: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 export type RaidMapView = {
+  kind: "map" | "arena";
   image: RaidMapImage;
   alt: string;
   /** Where the reader's own path is kept (localStorage). */
@@ -25,15 +26,13 @@ export type RaidMapView = {
   route?: Pick<RaidGuideFloor, "path" | "markers" | "links">;
 };
 type Props = RaidMapView & {
-  /** The raid's thin frame. A picture inside a framed block goes without it. */
-  framed?: boolean;
   /** Zoom, grid, route and drawing under the map; without them it is a picture with pins. */
   tools?: boolean;
   sizes: string;
 };
 
 /** A map or an arena seen from above: boss pins, pull numbers, the way between them and the reader's own path. */
-export function RaidMap({ image, alt, sketchKey, framed = false, tools = false, pins = [], route, sizes }: Props) {
+export function RaidMap({ kind, image, alt, sketchKey, tools = false, pins = [], route, sizes }: Props) {
   const { locale, bosses, selection } = useRaidGuide();
   const t = raidGuideCopy[locale].map;
   const [zoom, setZoom] = useState(1);
@@ -46,7 +45,8 @@ export function RaidMap({ image, alt, sketchKey, framed = false, tools = false, 
   const hasWay = Boolean(route && (route.path || route.links.length));
 
   return <div data-raid-map={image.id}>
-    <div className={framed ? plate.rim : undefined}>
+    {/* Floor artwork includes its own border. Only standalone arena diagrams need a rim. */}
+    <div className={tools && kind === "arena" ? plate.rim : undefined}>
       <div className={styles.viewport} tabIndex={zoom > 1 ? 0 : undefined} role={zoom > 1 ? "group" : undefined} aria-label={zoom > 1 ? t.pan : undefined}>
         <div className={styles.canvas} style={{ "--map-zoom": zoom, aspectRatio: `${image.width} / ${image.height}` } as CSSProperties} data-grid={grid || undefined}>
           <Image src={image.src} alt={alt} width={image.width} height={image.height} sizes={sizes} unoptimized={zoom > 1} draggable={false} />
