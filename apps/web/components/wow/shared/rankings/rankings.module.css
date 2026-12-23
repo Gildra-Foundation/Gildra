@@ -128,3 +128,6 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
   .meter { border: 1px solid CanvasText; }
   .meter > span { background: Highlight; }
 }
+@media (max-width: 480px) {
+  .form { grid-template-columns: minmax(0, 1fr); }
+}
