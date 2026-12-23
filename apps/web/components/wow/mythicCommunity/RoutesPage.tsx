@@ -116,7 +116,7 @@ function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
           { key: "time", header: copy.routes.clear, numeric: true, className: styles.nowrap, cell: (run) => <><b className={shared.strong}>{clock(run.clearMs)}</b> <span className={`${shared.muted} ${styles.timer}`}>/ {clock(run.timerMs)}</span><Below>{region(run)} · {date(run)}</Below></> },
           { key: "left", header: copy.timeLeft, numeric: true, className: rankColumns.wide, cell: (run) => percent(run.timeLeft, locale) },
           { key: "group", header: copy.comps.group, className: rankColumns.wide, cell: (run) => <GroupIcons group={run.group} specs={specs} /> },
-          { key: "region", header: copy.region, className: rankColumns.wide, cell: region },
+          { key: "region", header: copy.region, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: region },
           { key: "date", header: copy.routes.date, numeric: true, className: rankColumns.wide, cell: date },
         ]}
       />

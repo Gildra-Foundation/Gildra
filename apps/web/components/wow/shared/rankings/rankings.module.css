@@ -31,6 +31,7 @@
 .board.board .fill { width: 40%; }
 .below { display: none; }
 @container (max-width: 1079px) { .extra { display: none; } }
+@container (max-width: 779px) { .roomy { display: none; } }
 @container (max-width: 639px) {
   .wide { display: none; }
   .below { display: block; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; line-height: var(--atlas-leading-snug); }
@@ -106,8 +107,8 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
 }
 @media (min-width: 721px) and (max-width: 1100px) {
   /* A tablet: the fields take a row of their own, wide enough to read the choice. */
-  .form { flex: 1 1 100%; }
-  .form > * { flex: 1 1 108px; max-width: 240px; }
+  .form { flex: 1 1 100%; flex-wrap: wrap; }
+  .form > * { flex: 1 1 160px; max-width: 300px; }
   .form > :is(button, a, .link) { flex: none; }
 }
 @media (max-width: 720px) {

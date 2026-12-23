@@ -51,9 +51,16 @@
 
 :is(.region, .dungeon):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
+/* Next to the table of specializations the cutoffs have no room for two halves until the page is wider. */
+@media (min-width: 1100px) and (max-width: 1180px) {
+  .cutoffs { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 720px) {
   .cutoffs { grid-template-columns: minmax(0, 1fr); }
   .legend { display: none; }
+}
+@media (max-width: 400px) {
+  .cutoffs.cutoffs :is(th, td) { padding-inline: var(--atlas-space-2); }
 }
 @media (forced-colors: active) {
   .stack > span { border-inline-end: 1px solid CanvasText; background: Canvas; }
@@ -62,3 +69,4 @@
 
 /* The class and the share stay on one line under the name of the specialization. */
 .standout { min-width: 210px; }
+@media (max-width: 900px) { .standout { min-width: 160px; } }

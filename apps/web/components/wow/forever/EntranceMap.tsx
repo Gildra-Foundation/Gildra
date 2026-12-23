@@ -24,7 +24,7 @@ export function EntranceMap({ slug, lang }: { slug: string; lang: Lang }) {
   return <>
     <AtlasButton icon={<MapPin />} aria-haspopup="dialog" onClick={() => {
       setOpen(true); setZoom(false); dialog.current?.showModal();
-    }}>{label} · {gate.x}, {gate.y}</AtlasButton>
+    }}>{label}<span data-point> · {gate.x}, {gate.y}</span></AtlasButton>
     <EntranceLink slug={slug} lang={lang} />
     <dialog ref={dialog} className={styles.modal} aria-label={label} onClose={() => setOpen(false)}>
       <div className={styles.bar}>

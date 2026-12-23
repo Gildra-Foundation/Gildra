@@ -22,7 +22,7 @@
 .paletteSpec:hover { background: var(--class-color); }
 .paletteSpec:focus-visible { outline: 2px solid var(--atlas-accent-strong); }
 .specIcon { display: block; border-radius: 6px; pointer-events: none; user-select: none; }
-.paletteSpec .specIcon { width: 100%; height: 100%; }
+.paletteSpec .specIcon { width: 100%; height: 100%; object-fit: cover; }
 
 /* Players and roles in one line. */
 .summary { display: flex; flex: 1; flex-wrap: wrap; gap: var(--atlas-space-1) var(--atlas-space-5); margin: 0; font-size: var(--atlas-text-body); }

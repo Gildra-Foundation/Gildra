@@ -126,7 +126,7 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 | `AtlasFrameFooter` | The footer alone, for a page outside the frame | `locale`, `legal`, `links`, `brand` |
 | `AtlasHero` | Breadcrumbs, the page's `h1`, one line, actions, up to four numbers. `emblem` only for a real picture (a spec icon). `align="center"` only for short service pages (404, sign-in) | `title`, `breadcrumbs`, `lede`, `emblem`, `stats`, `actions`, `aside` |
 | `AtlasBreadcrumbs` | The trail (built into the hero), with its JSON-LD | `items` |
-| `AtlasSection` | Titled block, `h2` or `h3`; `aside` holds the filter or link of this block | `id`, `title`, `description`, `aside`, `level` |
+| `AtlasSection` | Titled block, `h2` or `h3`; `aside` holds the filter or link of this block | `id`, `title`, `titleHidden` (the block names itself, e.g. a map), `description`, `aside`, `level` |
 | `AtlasAnchorNav` | Links to the sections of a long page, the current one marked | `items`, `label` |
 | `AtlasRelatedLinks` | One compact row of links to neighbour pages | `label`, `links: {href, label, icon}[]` |
 

@@ -51,6 +51,11 @@
   .full { display: none; }
   .short { display: inline; }
 }
+/* A tablet held upright: the names stay, the emblems give their room to the language and the menu. */
+@media (min-width: 768px) and (max-width: 860px) {
+  .strip[data-variant="bar"] .emblem { display: none; }
+  .strip[data-variant="bar"] .version { padding-inline: var(--atlas-space-2); }
+}
 /* The phone sheet: the versions share the row by their names, so the longest keeps its edges. */
 .strip[data-variant="sheet"] .list { height: 52px; }
 .strip[data-variant="sheet"] .list > li { flex: 1 1 auto; min-width: 0; }

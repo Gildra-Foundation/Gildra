@@ -72,7 +72,7 @@ function TopCompositions({ data, query, copy, locale, base, prefix, specs }: Ctx
             { key: "share", header: copy.share, className: rankColumns.wide, cell: (row) => <MeterValue value={row.share} max={top}>{percent(row.share, locale)}</MeterValue> },
             { key: "highest", header: copy.highestKey, numeric: true, className: rankColumns.wide, cell: (row) => <span className={shared.key}>+{row.maxLevel}</span> },
             { key: "median", header: copy.medianKey, numeric: true, className: rankColumns.wide, cell: (row) => `+${number(row.medianLevel, locale, 1)}` },
-            { key: "left", header: copy.timeLeft, numeric: true, className: rankColumns.wide, cell: (row) => percent(row.medianTimeLeft, locale) },
+            { key: "left", header: copy.timeLeft, numeric: true, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: (row) => percent(row.medianTimeLeft, locale) },
             {
               key: "runs", header: copy.comps.openRuns, numeric: true, cell: (row) => (
                 <>

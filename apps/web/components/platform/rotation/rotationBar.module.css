@@ -6,8 +6,10 @@
 .bar { display: grid; gap: var(--atlas-space-2); }
 .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--atlas-space-2); }
 .cell { position: relative; min-width: 0; }
-.slot { position: relative; display: grid; place-items: center; width: 100%; height: 76px; padding: 4px 2px 20px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-subtle); cursor: pointer; }
+.slot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; width: 100%; height: 76px; padding: 4px 2px 20px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-subtle); cursor: pointer; }
 .slot > svg { width: 18px; height: 18px; }
+/* Six slots across a phone are narrower than the 48 px sign. */
+.slot > span[data-size] { block-size: auto; max-inline-size: 100%; aspect-ratio: 1; }
 .slot kbd { position: absolute; right: 0; bottom: 3px; left: 0; overflow: hidden; color: var(--atlas-text-muted); font: 600 var(--atlas-text-meta) / 1.2 var(--atlas-font-ui); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .slot:hover { border-color: var(--atlas-line-strong); }
 .slot[data-recommended], .cell[data-binding-selected] .slot { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); }

@@ -94,6 +94,8 @@
   .card[data-framed]:has(.corner) .head { padding-inline-end: 52px; }
   .card[data-framed] :is(.text, .more) { padding-top: var(--atlas-space-2); }
 }
+/* Three small cards in a row on a tablet: a long name keeps whole words. */
+@media (min-width: 641px) and (max-width: 960px) { .links[data-art][data-columns="2"] a { font-size: var(--atlas-text-small); } }
 @media (max-width: 640px) {
   .links[data-columns="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Two narrow columns: the names matter more than thumbnails. */

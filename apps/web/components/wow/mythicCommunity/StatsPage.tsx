@@ -289,7 +289,7 @@ function Dungeons({ data, copy, text, locale, specs, query, prefix }: Ctx) {
             },
           },
           { key: "key", header: copy.highestKey, numeric: true, cell: (row) => <span className={shared.key}>+{row.maxLevel}{row.runsAtMax ? <Below>{text.atHighest(row.runsAtMax, number(row.runsAtMax, locale))}</Below> : null}</span> },
-          { key: "runs", header: text.runsAtHighest, numeric: true, className: rankColumns.wide, cell: (row) => row.runsAtMax ? number(row.runsAtMax, locale) : "—" },
+          { key: "runs", header: text.runsAtHighest, numeric: true, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: (row) => row.runsAtMax ? number(row.runsAtMax, locale) : "—" },
           { key: "margin", header: text.bestMargin, numeric: true, className: rankColumns.wide, cell: (row) => row.bestTimeLeft !== undefined ? percent(row.bestTimeLeft, locale) : "—" },
           {
             key: "levels", header: text.levelMix, className: `${rankColumns.wide} ${rankColumns.fill}`, cell: (row) => row.levels?.length ? (

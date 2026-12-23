@@ -27,10 +27,10 @@ export function RaidComparison({ lang }: { lang: Lang }) {
     ...roles.map((role): AtlasColumn<Raid> => {
       const Icon = roleIcons[role];
       const label = compositionCopy[lang][role];
-      return { key: role, header: <span className={s.role}><Icon size={16} />{label}</span>, label, numeric: true, cell: raid => composition[raid.id][role] };
+      return { key: role, header: <span className={s.role}><Icon size={16} /><span className={s.roleName}>{label}</span></span>, label, numeric: true, cell: raid => composition[raid.id][role] };
     }),
     { key: "access", header: c.access, cell: raid => <span className={s.access}>{accessCopy[lang][raid.id].gate}</span> },
     { key: "entrance", header: raidCopy[lang].gate, cell: raid => <EntranceLink slug={raid.id} lang={lang} /> },
   ];
-  return <AtlasTable columns={columns} rows={foreverRaids} rowKey={raid => raid.id} label={c.prepare} layout="rows" />;
+  return <AtlasTable columns={columns} rows={foreverRaids} rowKey={raid => raid.id} label={c.prepare} layout="rows" className={s.comparison} />;
 }
