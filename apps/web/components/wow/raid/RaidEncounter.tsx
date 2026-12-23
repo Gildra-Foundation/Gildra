@@ -8,7 +8,7 @@ import { RaidArena } from "./RaidArena";
 import { RaidBossPanel, RaidBossTabs, RaidCounterTools, RaidOwnRole } from "./RaidGuideShell";
 import { raidGuideCopy } from "./raidGuideCopy";
 import { ABILITIES } from "./raidGuideState";
-import { npcHref, spellHref } from "@/lib/data/wow/raid/raidLibraryLinks";
+import { npcHref, spellHref, spellIcon } from "@/lib/data/wow/raid/raidLibraryLinks";
 import { mechanicIcons, roleIcons } from "./raidMechanicIcons";
 import type { GuideRole, GuideText, RaidGuideArena, RaidGuideBoss, RaidGuideEnemy, RaidGuideMechanic, RaidGuideRoleAdvice, RaidGuideStep, RaidLocale } from "./raidGuideTypes";
 import plate from "@/components/wow/shared/frames/plate.module.css";
@@ -149,6 +149,7 @@ function RoleAdvice({ role, locale }: { role: RaidGuideRoleAdvice; locale: RaidL
 
 function Enemy({ enemy, locale }: { enemy: RaidGuideEnemy; locale: RaidLocale }) {
   const t = raidGuideCopy[locale];
+  const castIcon = spellIcon(enemy.cast?.spellId);
   const meta = [enemy.heroicOnly ? t.heroic : "", enemy.label?.[locale] ?? ""].filter(Boolean).join(" · ");
   return <li data-raid-enemy={enemy.id} data-heroic={enemy.heroicOnly || undefined}>
     <div className={styles.subject}>
@@ -161,7 +162,7 @@ function Enemy({ enemy, locale }: { enemy: RaidGuideEnemy; locale: RaidLocale })
     <Cell label={t.happens}>
       <p>{enemy.description[locale]}</p>
       {enemy.spells ? <p><b>{t.spells}:</b> {enemy.spells[locale]}</p> : null}
-      {enemy.cast ? <p className={styles.cast}>{enemy.cast.interrupt ? <InterruptIcon size={16} /> : null}<span><a {...recordLink(spellHref(enemy.cast.spellId, locale))}>{enemy.cast.name[locale]}</a>. {enemy.cast.description[locale]}</span></p> : null}
+      {enemy.cast ? <p className={styles.cast}>{enemy.cast.interrupt ? <InterruptIcon size={16} /> : null}<span>{castIcon && <Image src={castIcon} alt="" width={24} height={24} className={styles.castIcon} />}<a {...recordLink(spellHref(enemy.cast.spellId, locale))}>{enemy.cast.name[locale]}</a>. {enemy.cast.description[locale]}</span></p> : null}
       {enemy.death ? <p className={styles.cast}><DeathIcon size={16} /><span>{enemy.death[locale]}</span></p> : null}
     </Cell>
     <Cell label={t.answer} answer>

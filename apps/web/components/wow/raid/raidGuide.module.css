@@ -201,3 +201,4 @@
   .pictureDialog.pictureDialog:global(.ui-dialog) { width: 100vw; }
   .pullBody { padding-left: 0; }
 }
+.castIcon { vertical-align: middle; margin-inline-end: var(--atlas-space-2); border-radius: var(--atlas-radius-control); }
