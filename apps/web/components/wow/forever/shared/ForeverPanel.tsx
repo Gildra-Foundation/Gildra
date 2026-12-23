@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
-import Image from "next/image";
+import { ResilientImage } from "@/components/media/ResilientImage";
+import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import { MaterialPlaque, materialIconFrameStyle, materialStyles } from "@/components/wow/shared/materialAtlas";
 import { FOREVER_KIT } from "../foreverKit";
 import styles from "./forever.module.css";
@@ -28,7 +29,7 @@ export function ForeverStack({ children, gap = "normal", className }: { children
 /** A game icon (class, spell, item, profession) with one thin ring. Decor next to its name: alt stays empty. */
 export function ForeverIcon({ src, size = 52, alt = "" }: { src: string; size?: number; alt?: string }) {
   return <span className={materialStyles.iconFrame} style={materialIconFrameStyle(FOREVER_KIT, size)}>
-    <Image src={src} alt={alt} width={size} height={size} unoptimized />
+    <ResilientImage src={src} alt={alt} width={size} height={size} loading="lazy" fallback={<CatalogGlyph symbol="#ic-book" />} />
   </span>;
 }
 

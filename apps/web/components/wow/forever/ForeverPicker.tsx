@@ -37,7 +37,8 @@ import { AtlasCheckbox, AtlasField, AtlasInput, AtlasSelect } from "@gildra/atla
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
 import { ResilientImage } from "@/components/media/ResilientImage";
-import { foreverIconUrl, type ForeverRecord } from "@/lib/forever/database/contract";
+import { recordIcon } from "@/lib/forever/database/recordIcon";
+import { type ForeverRecord } from "@/lib/forever/database/contract";
 import { RecordTooltip } from "./library/RecordTooltip";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { AuctionProgress } from "@/components/wow/shared/AuctionProgress";
@@ -235,7 +236,7 @@ function SwapItem({name,record,lang,item}:{item?:WornItem;name?:string|null;reco
   return <AtlasTooltip content={<div className={styles.tip}><RecordTooltip record={details} lang={lang}/>
     {(item?.randomSuffix||item?.enchant)?<small>{foreverPickerCopy[lang].baseStats}</small>:null}</div>} focusable>
     <span className={styles.item} aria-label={label} role="img">
-      <ResilientImage width={40} height={40} alt="" src={record.localIcon??foreverIconUrl(record.icon)} fallback={<span>{label}</span>}/>
+      <ResilientImage width={40} height={40} alt="" src={recordIcon(record)} fallback={<span>{label}</span>}/>
     </span>
   </AtlasTooltip>;
 }

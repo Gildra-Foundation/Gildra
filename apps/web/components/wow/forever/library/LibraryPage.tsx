@@ -13,7 +13,8 @@ import detail from "@/components/database/entityDetail.module.css";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
-import { FOREVER_TYPES, foreverIconUrl, foreverRecordPath, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverRelation, type ForeverSummary, type ForeverType } from "@/lib/forever/database/contract";
+import { recordIcon } from "@/lib/forever/database/recordIcon";
+import { FOREVER_TYPES, foreverRecordPath, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverRelation, type ForeverSummary, type ForeverType } from "@/lib/forever/database/contract";
 import { withRussianEffects } from "@/lib/forever/database/effects";
 import { foreverRecord, foreverSearch, foreverTotals, type ForeverQuery } from "@/lib/forever/database/server";
 import { spellRank, spellSchool } from "@/lib/forever/database/spellFacts";
@@ -121,7 +122,7 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
       {result.records.length === 0 ? <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty> : type === "item"
         ? <AtlasTable layout="rows" label={t.types.item} rows={result.records} rowKey={record => String(record.id)} className={styles.items} columns={[
           { key: "name", header: t.search, rowHeader: true, cell: record => <Link href={foreverRecordPath(record.type, record.id, lang)} prefetch={false} style={{ color: qualityColour(record.quality)?.text }}>
-            {record.icon ? <Image src={foreverIconUrl(record.icon)!} alt="" width={36} height={36} unoptimized loading="lazy" /> : null}{shownName(record, lang)}</Link> },
+            <ResilientImage src={recordIcon(record)} alt="" width={36} height={36} loading="lazy" fallback={<CatalogGlyph symbol={typeSymbol(record.type)} />} />{shownName(record, lang)}</Link> },
           { key: "slot", header: t.slot, cell: record => record.slotId ? slotNames[lang][record.slotId] ?? "—" : "—" },
           { key: "quality", header: t.quality, className: styles.wide, cell: record => record.quality === undefined ? "—" : t.qualities[record.quality] },
           { key: "level", header: t.itemLevel, numeric: true, className: styles.wide, cell: record => record.level ?? "—" },
@@ -129,7 +130,7 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
         ]} />
         : <ForeverList label={t.types[type]} className={styles.records}>
           {result.records.map(record => <ForeverListRow key={record.id} href={foreverRecordPath(record.type, record.id, lang)} title={shownName(record, lang)}
-            icon={record.icon ? <ForeverIcon src={foreverIconUrl(record.icon)!} size={36} /> : undefined} values={type === "recipe" && query.category ? undefined : recordLine(record, lang).filter(Boolean).join(" · ") || undefined} />)}
+            icon={<ForeverIcon src={recordIcon(record)} size={36} />} values={type === "recipe" && query.category ? undefined : recordLine(record, lang).filter(Boolean).join(" · ") || undefined} />)}
         </ForeverList>}
       <ForeverPager lang={lang} label={t.types[type]} page={result.page} pages={result.pages}
         prev={result.page > 1 ? pageUrl(result.page - 1) : undefined} next={result.page < result.pages ? pageUrl(result.page + 1) : undefined} />
@@ -180,7 +181,7 @@ function RelatedRow({ target, edge, lang }: { target: ForeverRecord; edge: Forev
   const line = note.filter(Boolean).join(" · ");
   const amount = edge.quantityRange ? edge.quantityRange.join("–") : edge.quantity;
   return <ForeverListRow href={foreverRecordPath(target.type, target.id, lang)}
-    icon={target.icon ? <ForeverIcon src={foreverIconUrl(target.icon)!} size={36} /> : undefined}
+    icon={<ForeverIcon src={recordIcon(target)} size={36} />}
     title={colour ? <span style={{ color: colour.text }}>{shownName(target, lang)}</span> : shownName(target, lang)}
     note={line || undefined} values={amount ? <span>× {amount}</span> : undefined} />;
 }
@@ -223,7 +224,7 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
       title={<span className={detail.heroTitle} style={quality}>
         {/* The record's own icon is its identity, so it stays on phones too. */}
         <span className={`${foreverPanelStyles.iconFrame} ${detail.heroIcon}`} style={foreverIconFrame(56)} aria-hidden="true">
-          <ResilientImage src={foreverIconUrl(record.icon)} alt="" width={56} height={56} fallback={<CatalogGlyph symbol={typeSymbol(type)} className={detail.glyph} />} />
+          <ResilientImage src={recordIcon(record)} alt="" width={56} height={56} fallback={<CatalogGlyph symbol={typeSymbol(type)} className={detail.glyph} />} />
         </span>
         <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
       </span>}
@@ -248,7 +249,7 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
     </AtlasSection>}
     {similar.length > 0 && <AtlasSection id="similar" title={t.similar}>
       <ForeverList label={t.similar} className={styles.similar}>{similar.map(item => <ForeverListRow key={item.id} href={foreverRecordPath(item.type, item.id, lang)}
-        icon={item.icon ? <ForeverIcon src={foreverIconUrl(item.icon)!} size={36} /> : undefined}
+        icon={<ForeverIcon src={recordIcon(item)} size={36} />}
         title={<span style={{ color: qualityColour(item.quality)?.text }}>{shownName(item, lang)}</span>}
         note={[item.level ? libraryCardCopy[lang].levelShort(item.level) : null, ...recordLine(item, lang)].filter(Boolean).join(" · ")} />)}</ForeverList>
     </AtlasSection>}

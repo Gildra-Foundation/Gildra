@@ -3,7 +3,8 @@ import { ResilientImage } from "@/components/media/ResilientImage";
 import { CatalogGlyph, TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
 import { tooltipContentCopy } from "@/components/database/tooltipContentCopy";
 import "@/components/database/catalogTooltip.css";
-import { foreverIconUrl, type ForeverLocale, type ForeverRecord, type ForeverType } from "@/lib/forever/database/contract";
+import { recordIcon } from "@/lib/forever/database/recordIcon";
+import { type ForeverLocale, type ForeverRecord, type ForeverType } from "@/lib/forever/database/contract";
 import { spellCost, spellRank } from "@/lib/forever/database/spellFacts";
 import { instanceName } from "../instanceLocalization";
 import { libraryCopy } from "./libraryCopy";
@@ -114,7 +115,7 @@ export function RecordTooltip({ record, lang }: { record: ForeverRecord; lang: F
   const name = record.name[lang] || record.name.en;
   return <div data-atlas-scope className={`db-wow-tooltip quality-${record.quality ?? 0} is-detail-page`} role="region" aria-label={`${libraryCopy[lang].tooltip}: ${name}`}>
     <span className="db-tooltip-icon" aria-hidden="true">
-      <ResilientImage src={record.localIcon??foreverIconUrl(record.icon)} alt="" fallback={<CatalogGlyph symbol={typeSymbol(record.type)} className="i" />} />
+      <ResilientImage src={recordIcon(record)} alt="" fallback={<CatalogGlyph symbol={typeSymbol(record.type)} className="i" />} />
     </span>
     <div className="db-tooltip-panel">
       <div className="db-tooltip-name">{name}</div>
