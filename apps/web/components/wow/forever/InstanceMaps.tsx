@@ -130,7 +130,7 @@ export function InstanceMaps({ unplaced, otherBosses, flags, slug, maps, stops, 
     </MapViewport>;
   }
   return <div ref={root} role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined}
-    aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-floor={floor} data-expanded={expanded}>
+    aria-label={expanded ? name : undefined} className={styles.atlas} data-instance-map data-answer data-floor={floor} data-expanded={expanded}>
     <RunControls title={name} bosses={stops.filter(s => s.kind === "boss").length}
       slug={slug} ru={lang === "ru"} total={stops.length} index={index} visible={visible}
       next={select} expanded={expanded} expand={() => setExpanded(!expanded)} />

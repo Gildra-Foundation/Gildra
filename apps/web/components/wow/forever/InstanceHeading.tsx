@@ -16,7 +16,7 @@ export function InstanceHeading({ lang, dungeon, floors }: { floors: number[]; l
   const entry = entries[dungeon.slug as keyof typeof entries];
   const access = dungeonAccess(dungeon.slug, lang);
   return <ForeverHero lang={lang} title={facts.name} eyebrow={facts.location || undefined}
-    lede={access ? access[1] + " " + entry.intro[lang] : entry.intro[lang]}
+    className={styles.heading} lede={access?.[1]}
     trail={[{ label: t.dungeons, href: p(lang, "/wow/forever/dungeons") }, { label: facts.name }]}
     stats={[
       { value: `${dungeon.min}–${dungeon.max}`, label: t.level },

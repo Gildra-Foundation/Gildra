@@ -29,3 +29,7 @@
   /* The point is on the map this button opens. */
   .actions [data-point] { display: none; }
 }
+
+.heading.heading > div:last-child { row-gap: var(--atlas-space-3); padding-top: 0; }
+.heading.heading + nav { margin-top: var(--atlas-space-2); }
+.heading + nav + section { margin-top: var(--atlas-space-3); }

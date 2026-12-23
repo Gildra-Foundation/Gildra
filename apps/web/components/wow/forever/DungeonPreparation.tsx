@@ -1,3 +1,4 @@
+import entries from "./dungeonEntry.json";
 import { AtlasSection } from "@/components/atlas";
 import { AtlasSplit } from "@gildra/atlas-ui/AtlasSplit";
 import type { Lang } from "@/lib/i18n-paths";
@@ -34,6 +35,7 @@ export function DungeonPreparation({ slug, guide, lang }: { slug: string; guide:
     <AtlasSplit className={styles.prepare} weights={[3, 2]}>
       <div>
         <h3>{c.accessAndSupplies}</h3>
+        <p>{entries[slug as keyof typeof entries].intro[lang]}</p>
         <p>{guide.entrance[lang]}</p>
         {access[slug] && <p>{access[slug][lang === "ru" ? 1 : 0]}</p>}
         {guide.preparation?.map(note => <p key={note.en}>{note[lang]}</p>)}
