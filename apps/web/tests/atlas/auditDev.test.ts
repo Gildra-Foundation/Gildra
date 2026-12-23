@@ -1,3 +1,4 @@
+import { unknownForeverRoute } from "../../lib/forever/routeGuard.ts";
 import { strict as assert } from "node:assert";
 import test from "node:test";
 import { realmsFor, linksFor } from "../../components/platform/navigation/navigationMap.ts";
@@ -15,6 +16,9 @@ test("Every dungeon quest resolves in Forever, even outside the catalog", async 
     for (const quest of dungeon.quests) {
       const key = quest.url.split("/").pop()!;
       const info = facts[key as keyof typeof facts];
+      for (const prefix of ["", "/ru"]) {
+        assert.equal(await unknownForeverRoute(`${prefix}/wow/forever/library/quest/${info.id}`), false);
+      }
       const result = await foreverRecord("quest", info.id);
       assert.equal(result?.edition, "forever");
       assert.equal(result?.id, info.id);
@@ -29,6 +33,7 @@ test("Every dungeon quest resolves in Forever, even outside the catalog", async 
   assert.equal(ids.size, 102);
   assert.equal((await foreverRecord("quest", 1654))?.facts.dungeonGuide, undefined);
   assert.equal(await foreverRecord("quest", 999999999), null);
+  assert.equal(await unknownForeverRoute("/ru/wow/forever/library/quest/999999999"), true);
   assert.equal(entranceTarget("hyjal-summit")?.kind, "raids");
 });
 

@@ -39,7 +39,11 @@ export async function unknownForeverRoute(pathname: string, ids = recordIds): Pr
   const record = /^(?:\/ru)?\/wow\/forever\/library\/([^/]+)\/([^/]+)\/?$/.exec(pathname);
   if (!record) return false;
   if (!isForeverType(record[1]) || !/^[1-9]\d{0,9}$/.test(record[2])) return true;
-  try { return !(await ids(record[1])).has(Number(record[2])); }
+  const id = Number(record[2]);
+  try {
+    if ((await ids(record[1])).has(id)) return false;
+    return record[1] !== "quest" || !(await import("./database/dungeonQuest")).dungeonQuest(id);
+  }
   // A temporarily unavailable snapshot is handled by the page's error boundary, never mislabeled missing.
   catch { return false; }
 }
