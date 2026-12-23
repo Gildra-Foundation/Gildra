@@ -625,6 +625,8 @@ export const sourceNames: Record<string, string> = {
   "Thunderhead": "Громоголов",
   "Thunderous Stomp": "Громыхающий топот",
   "Tidebound Grotto": "Приливный грот",
+  "The Tidebound Grotto": "Приливный грот",
+  "The Unbinding of Kith’ix": "Освобождение Кит’икса",
   "Tidebound Sorcereress's Robes": "Одеяние заклинательницы прилива",
   "Tidebound Sorceress's Robes": "Одеяние заклинательницы прилива",
   "Tidepiercer's Bubble Popper": "Протыкатель пузырей волнореза",

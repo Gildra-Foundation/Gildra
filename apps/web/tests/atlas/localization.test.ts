@@ -182,3 +182,11 @@ test("all built-in caster labels use English on English routes", () => {
     if (ability.source) assert.equal(/[А-Яа-яЁё]/.test(wowRouteText(ability.source, "en")), false, `${slug} ${ability.name}`);
   }
 });
+
+test("Retail raid progress recognizes full journal titles and both apostrophes", () => {
+  assert.equal(wowSourceName("The Tidebound Grotto", "ru"), "Приливный грот");
+  for (const name of ["The Unbinding of Kith'ix", "The Unbinding of Kith’ix"]) {
+    assert.equal(wowSourceName(name, "ru"), "Освобождение Кит’икса");
+    assert.equal(wowSourceName(name, "en"), name);
+  }
+});

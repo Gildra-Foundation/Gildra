@@ -22,3 +22,9 @@ test("every zone of a Forever trainer has a Russian name", () => {
 test("names of rotation effects are Russian", () => {
   assert.ok(Object.values(buffs).every(name => /^[А-ЯЁа-яё !-]+$/.test(name)));
 });
+
+test("the Forever picker uses the guide name for the temple", () => {
+  const name = "The Temple of Atal'Hakkar";
+  assert.equal(instanceName(name, "ru"), instanceName("Sunken Temple", "ru"));
+  assert.equal(instanceName(name, "en"), name);
+});

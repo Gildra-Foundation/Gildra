@@ -41,6 +41,7 @@ const names: Record<string, string> = {
   "Stratholme": "Стратхольм",
   "Scholomance": "Некроситет",
   "Sunken Temple": "Затонувший храм",
+  "The Temple of Atal’Hakkar": "Затонувший храм",
   "Alterac Mountains": "Альтеракские горы",
   // Forever NPC pages at warcraft-forever.ru/npc/{id}/, checked 2026-12-08.
   // Zone labels at warcraft-forever.ru/npc/250483/ and /npc/261319/.
