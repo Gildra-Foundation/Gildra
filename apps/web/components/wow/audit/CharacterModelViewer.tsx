@@ -227,7 +227,7 @@ export function CharacterModelViewer({ classic=false, appearance, characterName,
     <div
       className={styles.viewer}
       data-model-state={status}
-      role="img"
+      role="group"
       aria-label={`${copy.model3d}: ${characterName}`}
       tabIndex={status === "ready" ? 0 : -1}
       onKeyDown={onKeyDown}
@@ -235,7 +235,7 @@ export function CharacterModelViewer({ classic=false, appearance, characterName,
       onPointerLeave={() => { engagedRef.current = false; }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) engagedRef.current = false; }}
     >
-      <div ref={hostRef} className={styles.viewerHost} aria-hidden="true" />
+      <div ref={hostRef} className={styles.viewerHost} role="img" aria-label={characterName} aria-hidden={status !== "ready"} />
       {status === "ready" ? <div className={styles.touchShield} aria-hidden="true" onPointerDown={onTouchDown} onPointerMove={onTouchMove} onPointerUp={onTouchEnd} onPointerCancel={onTouchEnd} /> : null}
       {status === "ready" ? <button type="button" className={styles.viewerReset} onClick={reset} aria-label={copy.modelReset} title={copy.modelReset}><RotateCcw aria-hidden="true" /></button> : null}
       {status === "loading" ? <span className={styles.viewerBusy} role="status"><LoaderCircle aria-hidden="true" className={styles.spin} /><span className={styles.srOnly}>{copy.modelLoading}</span></span> : null}

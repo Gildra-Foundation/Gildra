@@ -92,7 +92,7 @@ function CharacterFigure({ snapshot, copy, lang, modelItemsUrl }: { snapshot: Ch
   return <figure className={styles.figure} data-figure={model ? "model" : render ? "render" : "empty"} data-shown={shown}>
     <div className={styles.stage}>
       {render
-        ? <span className={styles.renderFrame} aria-hidden="true"><img className={styles.render} src={render} onError={() => setFailed(render)} alt="" loading="lazy" decoding="async" /></span>
+        ? <span className={styles.renderFrame} aria-hidden={shown !== "picture"}><img className={styles.render} src={render} onError={() => setFailed(render)} alt={snapshot.character.name} loading="lazy" decoding="async" /></span>
         : <span className={styles.emblem} aria-hidden="true"><img src={snapshot.specialization.iconUrl} alt="" loading="lazy" /></span>}
       {model ? <CharacterModelViewer lang={lang} appearance={snapshot.appearance} characterName={snapshot.character.name} characterSlug={snapshot.slug} modelItemsUrl={modelItemsUrl} onStatus={setModelState} /> : null}
     </div>
