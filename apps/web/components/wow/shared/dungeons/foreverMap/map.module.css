@@ -14,6 +14,7 @@
 .status button { width: auto; padding-inline: var(--atlas-space-3); }
 
 .framed { position: relative; min-width: 0; }
+.framed[data-frame="rail"] { padding: var(--map-frame-inset, 0); }
 .viewport { overflow: auto; min-width: 0; width: 100%; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); scrollbar-width: none; overscroll-behavior: contain; cursor: grab; }
 .viewport:active { cursor: grabbing; }
 .canvas { position: relative; transform-origin: top left; }

@@ -1,7 +1,7 @@
 import type { RaidId } from "./raidInfo";
 import { raidEncounters } from "../instanceData.ts";
 
-type Floor = { art: string; overlay?: number; en: string; ru: string };
+type Floor = { art: string; builtInFrame?: boolean; overlay?: number; en: string; ru: string };
 export const floors: Record<RaidId, Floor[]> = {
   "barrow-deeps": [{ art: "barrowdeeps.webp", overlay: 1030521, en: "The prison", ru: "Узилище" }],
   "hyjal-summit": [
@@ -10,7 +10,7 @@ export const floors: Record<RaidId, Floor[]> = {
     { art: "hyjalsummit_rootspire.webp", overlay: 1029813, en: "The Rootspire", ru: "Корневой шпиль" },
     { art: "hyjalsummit_pinnacle.webp", en: "Dreambound Pinnacle", ru: "Пик сновидений" },
   ],
-  "onyxias-lair": [{ art: "onyxia.jpg", overlay: 248, en: "Onyxia’s Lair", ru: "Логово Ониксии" }],
+  "onyxias-lair": [{ art: "onyxia.jpg", builtInFrame: true, overlay: 248, en: "Onyxia’s Lair", ru: "Логово Ониксии" }],
 };
 
 // Keep existing ?boss= links stable. The route uses the recorded run order.

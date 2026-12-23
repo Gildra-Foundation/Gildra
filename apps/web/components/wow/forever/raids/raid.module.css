@@ -1,5 +1,5 @@
 /* atlas:strict — what a raid page adds to the dungeon page: the list beside the plan, the week, the folded lists. */
-.route { align-items: start; }
+.route { align-items: start; --map-frame-inset: var(--atlas-space-3); }
 .lines { position: absolute; inset: 0; background-size: 100% 100%; pointer-events: none; }
 /* The list is as tall as the plan: its rows share the height. */
 .stops { display: grid; grid-auto-rows: minmax(40px, 1fr); align-self: stretch; margin: 0; padding: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); list-style: none; }

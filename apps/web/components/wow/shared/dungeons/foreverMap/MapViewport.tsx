@@ -100,7 +100,7 @@ export function MapViewport({ src, width, height, label, lang, children, activeP
       {showOriginal && <a href={src} target="_blank" rel="noreferrer" aria-label={t.original} title={t.original}><ExternalLink aria-hidden="true" /></a>}
     </div>
     {state !== "ready" && <div className={styles.status} role="status">{state === "loading" ? t.loading : <>{t.error} <button type="button" onClick={() => { setState("loading"); setAttempt(value => value + 1); }}>{t.retry}</button></>}</div>}
-    <div className={styles.framed}>
+    <div className={styles.framed} data-frame={frame?.kind}>
     <div ref={viewport} className={styles.viewport} style={{ aspectRatio: `${width} / ${height}` }} tabIndex={0} role="region" aria-label={label}
       onKeyDown={event => {
         if (event.target !== event.currentTarget) return;
