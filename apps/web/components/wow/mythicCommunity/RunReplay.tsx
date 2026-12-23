@@ -1,5 +1,7 @@
 "use client";
 
+import { ResilientImage } from "@/components/media/ResilientImage";
+import { Sparkles } from "lucide-react";
 import Image from "next/image";
 import { routeViewerCopy } from "./routeViewerCopy";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -253,8 +255,8 @@ function PullPanel({ pull, replay, enemies, colors, copy, number }: {
               <b style={{ color: colors[death.player] }}>{death.player}</b>
               {death.ability ? (
                 <span className={styles.killer} lang={death.ability.lang}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- game icon from Blizzard's render CDN, as the affixes */}
-                  {death.ability.icon ? <img src={`https://render.worldofwarcraft.com/eu/icons/56/${death.ability.icon}.jpg`} alt="" width={18} height={18} loading="lazy" decoding="async" /> : null}
+                  <ResilientImage src={/^[a-z0-9_]+$/.test(death.ability.icon ?? "") ? `https://render.worldofwarcraft.com/eu/icons/56/${death.ability.icon}.jpg` : undefined}
+                width={18} height={18} alt="" loading="lazy" fallback={<Sparkles size={18} aria-hidden="true" />} />
                   {death.ability.name}
                 </span>
               ) : null}

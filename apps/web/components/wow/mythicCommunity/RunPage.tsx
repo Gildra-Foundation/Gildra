@@ -1,3 +1,5 @@
+import { ResilientImage } from "@/components/media/ResilientImage";
+import { Sparkles } from "lucide-react";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight, Clapperboard } from "lucide-react";
 import { AtlasEmpty, AtlasError, AtlasSection, AtlasSplit } from "@/components/atlas";
@@ -49,8 +51,8 @@ export function RunPage({ locale, load, id }: { locale: Locale; load: RunLoad; i
         <ul className={styles.affixes} aria-label={copy.run.affixes}>
           {run.affixes.map((affix) => (
             <li key={affix.slug || affix.name} lang={wowSourceNameLang(affix.name, locale)}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- game icon from Blizzard's render CDN */}
-              {/^[a-z0-9_]+$/.test(affix.icon) ? <img src={`https://render.worldofwarcraft.com/eu/icons/56/${affix.icon}.jpg`} alt="" width={20} height={20} loading="lazy" decoding="async" /> : null}
+              <ResilientImage src={/^[a-z0-9_]+$/.test(affix.icon ?? "") ? `https://render.worldofwarcraft.com/eu/icons/56/${affix.icon}.jpg` : undefined}
+                width={20} height={20} alt="" loading="lazy" fallback={<Sparkles size={20} aria-hidden="true" />} />
               {wowSourceName(affix.name, locale)}
             </li>
           ))}
