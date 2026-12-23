@@ -54,7 +54,7 @@ const within = (path: string, prefix: string) => path === prefix || path.startsW
 
 /** The version a page belongs to. */
 export function wowPortalFor(path: string): WowPortal {
-  const page = bare(path);
+  const page = bare(path).replace(/^\/account\/forever(?=\/|$)/, "/wow/forever");
   return wowPortals.find((portal) => portal.id !== "retail" && within(page, portal.path)) ?? wowPortals[0];
 }
 

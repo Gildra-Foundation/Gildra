@@ -798,7 +798,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
           </svg>
         ) : null}
         <div className={styles.markers}>
-          <div ref={pin} hidden className={styles.entrancePin}><a ref={pinLabel} /><MapPin aria-hidden /></div>
+          <div ref={pin} hidden className={styles.entrancePin}><a data-map-ui ref={pinLabel} /><MapPin aria-hidden /></div>
           {markers.map((marker) => {
             const ref = (el: HTMLElement | null) => {
               if (!el) { markerEls.current.delete(marker.key); return; }

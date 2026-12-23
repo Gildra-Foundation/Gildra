@@ -6,7 +6,7 @@ import { wowPortalFor, wowPortalHref, wowPortalSection, wowPortals } from "../..
 const portal = (id: string) => wowPortals.find(item => item.id === id)!;
 
 test("the version follows localized paths with a segment boundary", () => {
-  for (const path of ["/wow/forever", "/ru/wow/forever", "/wow/forever/", "/ru/wow/forever/raids"]) assert.equal(wowPortalFor(path).id, "forever");
+  for (const path of ["/ru/account/forever", "/account/forever", "/wow/forever", "/ru/wow/forever", "/wow/forever/", "/ru/wow/forever/raids"]) assert.equal(wowPortalFor(path).id, "forever");
   for (const path of ["/wow/mists", "/ru/wow/mists/talents/mage?talents=123"]) assert.equal(wowPortalFor(path).id, "mists");
   for (const path of ["/", "/ru", "/wow", "/wow/raids", "/ru/library", "/wow/forevermore", "/wow/mistsy"]) assert.equal(wowPortalFor(path).id, "retail");
 });
