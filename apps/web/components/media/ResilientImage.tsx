@@ -1,6 +1,6 @@
 "use client";
 
-import { localGameIcon } from "./gameIcon";
+import { localGameIcon } from "@/lib/games/wow/gameIcon";
 import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 
 type ResilientImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt"> & {

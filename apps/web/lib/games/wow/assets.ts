@@ -1,3 +1,5 @@
+import { localGameIcon } from "./gameIcon";
+
 /**
  * Центральный резолвер игровых ассетов.
  * Единственная точка правды для маппинга «спек/класс → официальная иконка»
@@ -220,7 +222,7 @@ const WOW_PRODUCT = /^wow(?:_[a-z0-9]+)*$/;
 export function wowIconUrl(iconName: unknown): string | undefined {
   if (typeof iconName !== "string") return undefined;
   const name = iconName.trim().toLowerCase();
-  return ICON_NAME.test(name) ? `https://render.worldofwarcraft.com/eu/icons/56/${name}.jpg` : undefined;
+  return ICON_NAME.test(name) ? localGameIcon(`https://render.worldofwarcraft.com/eu/icons/56/${name}.jpg`) : undefined;
 }
 
 export function isWowProduct(product: unknown): boolean {

@@ -1,7 +1,8 @@
+import { wowIconUrl } from "../../lib/games/wow/assets.ts";
 import { strict as assert } from "node:assert";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { localGameIcon } from "../../components/media/gameIcon.ts";
+import { localGameIcon } from "../../lib/games/wow/gameIcon.ts";
 import { guideIcon, recordIcon } from "../../lib/forever/database/recordIcon.ts";
 import { foreverRecord } from "../../lib/forever/database/server.ts";
 import localIcons from "../../lib/forever/database/localIcons.json";
@@ -66,4 +67,10 @@ test("Retail mount aliases apply only to known Blizzard filenames", () => {
   }
   assert.equal(localGameIcon(root + "unknown_1.jpg"), root + "unknown_1.jpg");
   assert.equal(localGameIcon("/v1/media/unknown_7754350.jpg"), "/v1/media/unknown_7754350.jpg");
+});
+
+test("Retail healer rotations and Eyestalker use available local textures", () => {
+  for (const name of ["inv_121_trinket_raid_ulatek_ritualvessel", "spell_priest_power-word", "unknown_8284180"]) {
+    local(wowIconUrl(name));
+  }
 });
