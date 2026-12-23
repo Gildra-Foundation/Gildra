@@ -10,12 +10,13 @@ import type { SiteSearchGroup } from "@/lib/search/siteIndex";
 import { knownLibraryHits, libraryQueryKey, loadLibraryHits, type LibraryHit } from "./librarySuggest";
 import { readRecentPages, readRecentQueries, rememberQuery } from "./recentPages";
 import { indexFailed, loadedIndex, loadIndex, subscribeIndex, type SiteIndex } from "./siteSearchIndex";
+import { pageGlyphs } from "../navigation/SiteGlyphs";
 import { siteSearchCopy, type SiteSearchLang } from "./siteSearchCopy";
 import { matchRanges, prepareIndex, searchIndex } from "./siteSearchMatch";
 import styles from "./siteSearch.module.css";
 
 type RowIcon = "recent" | "library" | "librarySearch" | SiteSearchGroup;
-type Row = { key: string; href: string; title: string; detail?: string; icon?: RowIcon; image?: string; query?: string };
+type Row = { key: string; href: string; title: string; detail?: string; icon?: RowIcon; image?: string; query?: string; page?: string };
 type Group = { id: string; label: string; rows: Row[] };
 
 /** Results per group while typing: the best few of each kind, the rest one keystroke away. */
@@ -32,6 +33,23 @@ const groupIcons: Partial<Record<RowIcon, ReactNode>> = {
   boss: <Skull size={16} strokeWidth={1.8} />,
   dungeon: <Castle size={16} strokeWidth={1.8} />,
 };
+
+/** The sections with the sign they carry in the menu, the most used first: the first ones greet an empty search. */
+const sectionSigns: Record<string, keyof typeof pageGlyphs> = {
+  "/wow/mythic-plus": "atlas", "/wow/raids": "journal", "/tier-lists": "tiers", "/wow/classes": "classes", "/wow/mythic-plus/meta": "meta",
+  "/wow/auction": "auction", "/wow/professions": "professions", "/wow/transmog": "transmog", "/library": "library", "/wow/map": "map",
+  "/wow/mythic-plus/comps": "comps", "/wow/mythic-plus/routes": "routes", "/wow/mythic-plus/stats": "stats", "/wow/mythic-plus/leaderboard": "leaderboard",
+  "/wow/raids/composition": "raidComp", "/wow/characters": "characters", "/wow/stories": "stories", "/articles": "stories",
+  "/wow/forever/dungeons": "atlas", "/wow/forever/raids": "journal", "/wow/forever/classes": "classes", "/wow/forever/talent-calc": "talents",
+  "/wow/forever/tier-lists": "tiers", "/wow/forever/professions": "professions", "/wow/forever/library": "library", "/wow/forever/changes": "changes",
+};
+const signOrder = Object.keys(sectionSigns);
+
+function RowSign({ row }: { row: Row }) {
+  if (row.query !== undefined) return <History size={16} strokeWidth={1.8} />;
+  const Sign = row.page ? pageGlyphs[sectionSigns[row.page]] : undefined;
+  return Sign ? <Sign size={18} /> : groupIcons[row.icon ?? "section"] ?? <Compass size={16} strokeWidth={1.8} />;
+}
 
 type IdleDeadline = { timeRemaining: () => number };
 type IdleWindow = Window & { requestIdleCallback?: (callback: (deadline: IdleDeadline) => void, options?: { timeout: number }) => number };
@@ -99,7 +117,7 @@ const Option = memo(function Option({ row, id, index, selected, query, events }:
     >
       <span className={styles.optionIcon} data-image={row.image ? "" : undefined} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element -- a 32 px thumbnail, already sized by the index */}
-        {row.image ? <img src={row.image} alt="" width={32} height={32} loading="lazy" decoding="async" /> : row.query !== undefined ? <History size={16} strokeWidth={1.8} /> : groupIcons[row.icon ?? "section"] ?? <Compass size={16} strokeWidth={1.8} />}
+        {row.image ? <img src={row.image} alt="" width={32} height={32} loading="lazy" decoding="async" /> : <RowSign row={row} />}
       </span>
       <span className={styles.optionText}>
         <span className={styles.optionTitle}><Highlighted text={row.title} query={row.icon === "librarySearch" || row.query !== undefined ? "" : query} /></span>
@@ -200,8 +218,9 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
       const queryRows: Row[] = queries.slice(0, 3).map((text) => ({ key: `q${text}`, href: "", title: text, icon: "recent", query: text }));
       const recentRows: Row[] = recent.filter(page => !forever || /^\/wow\/forever(?:\/|$)/.test(page.h)).slice(0, 4).map((page) => ({ key: `r${page.h}`, href: localized(page.h), title: page.t, icon: "recent" }));
       // Outside Forever the first suggestions are the sections of the current game, not seven Forever pages.
-      const sectionRows: Row[] = entries.filter((entry) => entry.g === "section" && (forever || !/^\/wow\/forever(?:\/|$)/.test(entry.h))).slice(0, SECTION_SUGGESTIONS)
-        .map((entry) => ({ key: `s${entry.h}`, href: localized(entry.h), title: entry.t, icon: "section" }));
+      const sectionRows: Row[] = entries.filter((entry) => entry.g === "section" && signOrder.includes(entry.h) && (forever || !/^\/wow\/forever(?:\/|$)/.test(entry.h)))
+        .sort((a, b) => signOrder.indexOf(a.h) - signOrder.indexOf(b.h)).slice(0, SECTION_SUGGESTIONS)
+        .map((entry) => ({ key: `s${entry.h}`, href: localized(entry.h), title: entry.t, icon: "section", page: entry.h }));
       return [
         ...(queryRows.length ? [{ id: "queries", label: copy.recentQueries, rows: queryRows }] : []),
         ...(recentRows.length ? [{ id: "recent", label: copy.recent, rows: recentRows }] : []),
@@ -215,7 +234,7 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
       const group = hit.g ?? "section";
       const rows = byGroup.get(group) ?? [];
       if (rows.length >= GROUP_LIMIT) continue;
-      rows.push({ key: `h${hit.h}${hit.t}`, href: localized(hit.h), title: hit.t, detail: hit.d, icon: group, image: hit.i });
+      rows.push({ key: `h${hit.h}${hit.t}`, href: localized(hit.h), title: hit.t, detail: hit.d, icon: group, image: hit.i, page: group === "section" ? hit.h : undefined });
       byGroup.set(group, rows);
     }
     return [

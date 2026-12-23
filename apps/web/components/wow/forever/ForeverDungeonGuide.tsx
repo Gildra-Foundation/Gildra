@@ -92,7 +92,7 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
       { href: "#quests", label: c.quests },
       { href: "#prepare", label: t.beforeTheRun },
     ]} />
-    <AtlasSection id="map" title={c.map}>
+    <AtlasSection id="map" title={c.map} titleHidden>
       <Roster value={Object.fromEntries([...new Set([...bosses.map(boss => boss.name), ...enemies.keys()])].map(name => [name, people[name]]))}>
         <InstanceMaps flags={(lang === "en" ? route : pullModel(slug, guide, "en")).stops.map(flag)} slug={slug} {...route} name={instanceName(dungeon.name, lang)} lang={lang} />
       </Roster>

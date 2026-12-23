@@ -146,6 +146,7 @@
 ```bash
 npm run design:density -- http://127.0.0.1:3000 /wow/raids /wow/mythic-plus            # 1440 en и 390 ru
 npm run design:density -- https://wowarcana.com /wow/raids --out .artifacts/density    # ещё снимки и density.json
+npm run design:widths -- https://wowarcana.com /ru/wow/raids                          # планшет и ноутбук: 390, 768, 834, 1100, 1280
 ```
 
 Код выхода 1 — страница вышла за числа §2, не открылась или на ней не один `h1`. Скрипт считает содержимым видимый текст, картинки и

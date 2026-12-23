@@ -48,7 +48,8 @@
   background: var(--atlas-surface);
   cursor: pointer;
 }
-.classPick { flex: 1 1 auto; }
+/* One full row on a wide screen; where the row breaks, the last classes keep their size. */
+@media (min-width: 1200px) { .classPick { flex: 1 1 auto; } }
 :is(.classPick, .spec) img { flex: none; border-radius: 4px; }
 :is(.classPick, .spec, .reset:not(:disabled)):hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
 .classPick[aria-current], .spec[aria-pressed="true"] { color: var(--atlas-text-strong); border-color: color-mix(in srgb, var(--class-color) 75%, var(--atlas-line)); background: var(--atlas-surface-selected); }

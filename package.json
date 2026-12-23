@@ -115,6 +115,7 @@
     "generate:api": "npm run generate:api -w @gildra/web --",
     "design:capture": "npm run design:capture -w @gildra/web --",
     "design:density": "npm run design:density -w @gildra/web --",
+    "design:widths": "npm run design:widths -w @gildra/web --",
     "components:export": "node scripts/components-repo/export.mjs",
     "design:compare": "npm run design:compare -w @gildra/web --",
     "visual:diff": "npm run visual:diff -w @gildra/web --",

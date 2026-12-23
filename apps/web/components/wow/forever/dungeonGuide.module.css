@@ -24,6 +24,8 @@
   .routeBoss { min-height: 44px; }
   /* The run takes a row, the two ways to the entrance share the next one. */
   .actions { width: 100%; }
-  .actions > * { flex: 1 1 calc(50% - var(--atlas-space-2)); min-width: 0; padding-inline: var(--atlas-space-2); }
+  .actions > * { flex: 1 1 auto; min-width: 0; padding-inline: var(--atlas-space-2); }
   .actions > :first-child { flex-basis: 100%; }
+  /* The point is on the map this button opens. */
+  .actions [data-point] { display: none; }
 }

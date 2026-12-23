@@ -14,7 +14,7 @@ export const roleIcons = { tank: TankIcon, healer: HealerIcon, dps: DamageIcon }
 const face = (color: string | undefined) => ({ "--class-color": color }) as CSSProperties;
 
 /** Columns that leave the table when its box gets narrow; their numbers move to the `below` line of a cell. */
-export const rankColumns = { rank: styles.rankCol, mid: styles.mid, wide: styles.wide, extra: styles.extra, fill: styles.fill } as const;
+export const rankColumns = { rank: styles.rankCol, mid: styles.mid, wide: styles.wide, roomy: styles.roomy, extra: styles.extra, fill: styles.fill } as const;
 
 /** The one table of the Mythic+ statistics pages: dense rows, quiet rules, numbers to the right. */
 export function RankTable<T>({ className, ...props }: ComponentProps<typeof AtlasTable<T>>) {

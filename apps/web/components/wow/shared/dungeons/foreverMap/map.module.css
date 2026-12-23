@@ -50,7 +50,7 @@
 .strip button[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-surface-raised); color: var(--atlas-text-strong); }
 .strip b { color: var(--atlas-accent-strong); font-variant-numeric: tabular-nums; }
 .strip button[data-cleared="true"] b { color: var(--atlas-positive); }
-.strip button > span { overflow: hidden; max-width: 18ch; text-overflow: ellipsis; white-space: nowrap; }
+.strip button > span { overflow: hidden; max-width: 32ch; text-overflow: ellipsis; white-space: nowrap; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: var(--atlas-space-5); }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); min-width: 0; padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); color: var(--atlas-text); scroll-margin-block-start: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-5)); }
 .panel p { margin: 0; font-size: var(--atlas-text-body); line-height: 1.5; }
@@ -65,15 +65,26 @@
 .floor { display: inline-flex; align-items: center; gap: var(--atlas-space-2); font-size: var(--atlas-text-small); }
 .floor select { max-width: 220px; }
 
-.atlas[data-expanded="true"] { position: fixed; inset: 0; z-index: 9999; box-sizing: border-box; align-content: start; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(12px, 2vw, 32px); border: 0; background: var(--atlas-bg); color: var(--atlas-text); }
+.atlas[data-expanded="true"] { position: fixed; inset: 0; z-index: 9999; box-sizing: border-box; align-content: start; grid-auto-rows: max-content; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(12px, 2vw, 32px); border: 0; background: var(--atlas-bg); color: var(--atlas-text); }
 
 @media (min-width: 1001px) {
+  /* What to show on the left, the run on the right: one row over the pulls. */
+  .atlas { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--atlas-space-5); align-items: center; }
+  .atlas > * { grid-column: 1 / -1; min-width: 0; }
+  .atlas > .layers { grid-area: 1 / 1; }
+  .atlas > :first-child:not(:only-child) { grid-area: 1 / 2; }
   .workspace > .root { position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
 }
 @media (max-width: 1000px) { .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); } }
 @media (max-width: 700px) {
   .layers { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .layers button { flex: none; }
+  /* The plan comes first; the progress of the run stands between it and the open pull. */
+  .atlas:not([data-expanded="true"]) > .workspace { display: contents; }
+  .atlas:not([data-expanded="true"]) .root { order: 1; }
+  .atlas:not([data-expanded="true"]) > :first-child { order: 2; }
+  .atlas:not([data-expanded="true"]) .panel { order: 3; }
+  .atlas:not([data-expanded="true"]) > .workspace ~ * { order: 4; }
   .panel { padding: var(--atlas-space-3); }
   .floor select { max-width: 138px; }
   .zoom output, .floor > svg { display: none; }

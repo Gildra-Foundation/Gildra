@@ -98,6 +98,7 @@
     "generate:api": "openapi-typescript ../../backend/api/openapi.yaml -o lib/api/schema.d.ts",
     "design:capture": "node scripts/capture-design.mjs",
     "design:density": "node scripts/design-density.mjs",
+    "design:widths": "node scripts/design-widths.mjs",
     "design:compare": "node scripts/compare-design.mjs",
     "visual:diff": "node scripts/visual-diff.mjs",
     "qa:a11y": "node scripts/qa-a11y.mjs",

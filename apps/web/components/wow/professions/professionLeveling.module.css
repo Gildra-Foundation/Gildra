@@ -113,15 +113,14 @@
   .learn > svg { margin-top: 2px; }
 }
 
-@media (min-width: 1100px) {
-  .leveling { grid-template-columns: minmax(0, 1fr) 400px; }
+@media (min-width: 1280px) {
+  .leveling { grid-template-columns: minmax(0, 1fr) 460px; }
   .summary.summary { grid-column: 2; position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); max-height: calc(100dvh - var(--atlas-sticky-top) - var(--atlas-space-5)); }
   .route { grid-column: 1; grid-row: 1; }
   .shopScroll { min-height: 9rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 }
-@media (min-width: 1280px) { .leveling { grid-template-columns: minmax(0, 1fr) 460px; } }
 /* One column: the list opens under the controls, so the road starts on the first screen. */
-@media (max-width: 1099px) {
+@media (max-width: 1279px) {
   .listToggle { display: grid; width: 44px; height: 44px; margin-block: -4px; }
   .listToggle::after { position: absolute; inset: 0; content: ""; }
   .listToggle:focus-visible { outline: none; }

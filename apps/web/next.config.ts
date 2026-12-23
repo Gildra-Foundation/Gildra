@@ -168,6 +168,9 @@ const nextConfig: NextConfig = {
       { source: "/ru/wow", destination: "/ru", permanent: true },
       { source: "/lairs", destination: "/wow/raids", permanent: true },
       { source: "/ru/lairs", destination: "/ru/wow/raids", permanent: true },
+      // A rotation belongs to a specialization: the list of classes leads to each.
+      { source: "/wow/rotation", destination: "/wow/classes", permanent: false },
+      { source: "/ru/wow/rotation", destination: "/ru/wow/classes", permanent: false },
       { source: "/wow/mythic", destination: "/wow/mythic-plus", permanent: true },
       { source: "/ru/wow/mythic", destination: "/ru/wow/mythic-plus", permanent: true },
       { source: "/wow/mythic/:dungeon", destination: "/wow/mythic-plus/midnight-season-2/:dungeon", permanent: true },

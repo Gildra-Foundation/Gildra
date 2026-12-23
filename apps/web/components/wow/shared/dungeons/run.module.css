@@ -3,6 +3,12 @@
 .track { display: flex; flex: 1 1 15rem; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); margin-inline-end: auto; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
 .track span { display: inline-flex; align-items: center; gap: var(--atlas-space-1); color: var(--atlas-text-muted); }
 .track progress { flex: 1 1 6rem; width: 100%; max-width: 24rem; height: 6px; accent-color: var(--atlas-accent); }
+/* A phone: the count over its bar on the left, the buttons keep to the same row. */
+@media (max-width: 700px) {
+  .bar:has(> .track) { flex-wrap: nowrap; }
+  .track { flex-basis: 0; min-width: 0; gap: var(--atlas-space-1) var(--atlas-space-2); }
+  .track progress { flex-basis: 100%; }
+}
 .modal { position: fixed; inset: 0; box-sizing: border-box; width: min(94vw, 880px); max-height: 92dvh; margin: auto; padding: var(--atlas-space-4); overscroll-behavior: contain; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-card); background: var(--atlas-bg); color: var(--atlas-text); font: 400 var(--atlas-text-body) / 1.45 var(--atlas-font-ui); text-align: start; }
 .modal::backdrop { background: var(--atlas-dungeon-backdrop); }
 .modal strong { margin-inline-end: auto; }
