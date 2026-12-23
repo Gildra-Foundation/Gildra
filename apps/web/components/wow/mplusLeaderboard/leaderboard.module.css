@@ -66,3 +66,8 @@
   .leader .who { display: grid; justify-items: start; }
   .leader .playerName { min-height: 0; }
 }
+
+@media (min-width: 900px) {
+  .list[data-empty] { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .list[data-empty] :global(.ui-empty-state)[data-size] { flex-direction: row; align-items: center; }
+}

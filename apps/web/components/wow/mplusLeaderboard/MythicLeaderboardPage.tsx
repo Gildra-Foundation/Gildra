@@ -43,14 +43,14 @@ export async function MythicLeaderboardPage({ locale, searchParams }: { locale: 
       {page?.status === "stale" ? <AtlasNotice tone="caution">{copy.stale}</AtlasNotice> : null}
       {page?.leaders ? <Leaders page={page} locale={locale} copy={copy} action={action} /> : null}
       <AtlasSection id="list" title={page ? copy.listTitle : undefined}>
-        <div className={styles.list}>
+        <div className={styles.list} data-empty={!page || undefined}>
           {filters}
           {page ? (
             <>
               <LeaderboardTable page={page} locale={locale} copy={copy} prefix={prefix} />
               <LeaderboardPager page={page} query={query} action={action} copy={copy} />
             </>
-          ) : <LeaderboardState state={result.state === "error" ? "error" : "empty"} copy={copy} />}
+          ) : <div data-answer role="status"><LeaderboardState state={result.state === "error" ? "error" : "empty"} copy={copy} /></div>}
         </div>
       </AtlasSection>
       <AtlasSection id="specs" title={copy.specsTitle}>
