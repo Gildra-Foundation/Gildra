@@ -41,7 +41,7 @@
 .layout { display: grid; gap: var(--atlas-space-5); align-items: start; margin-top: var(--atlas-space-4); }
 .withGames { grid-template-columns: 220px minmax(0, 1fr); }
 
-.games h2 { margin: 0 0 var(--atlas-space-2); color: var(--atlas-text-strong); font: 600 var(--atlas-text-h3) / 1.4 var(--atlas-font-ui); }
+.games h2 { margin: 0 0 var(--atlas-space-2); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / 1.4 var(--atlas-font-display); }
 .games label { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--atlas-text); font-size: var(--atlas-text-body); }
 .games label span { flex: 1; min-width: 0; }
 .games input { width: 18px; height: 18px; accent-color: var(--atlas-accent); }
@@ -62,7 +62,7 @@
 
 /* The rows and, under them, "show more" (as under the library lists). */
 .found { display: grid; gap: var(--atlas-space-5); min-width: 0; }
-.groupTitle { margin: 0 0 var(--atlas-space-1); padding-inline: var(--atlas-space-2); color: var(--atlas-text-strong); font: 600 var(--atlas-text-h3) / 1.5 var(--atlas-font-ui); }
+.groupTitle { margin: 0 0 var(--atlas-space-1); padding-inline: var(--atlas-space-2); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / 1.5 var(--atlas-font-display); }
 .groupTitle small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
 .more { display: grid; justify-items: center; gap: var(--atlas-space-2); }
 .moreError { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }

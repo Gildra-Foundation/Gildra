@@ -91,7 +91,7 @@
   max-width: 100%;
   overflow: hidden;
   font-size: 0.71875rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -.005em;
   white-space: nowrap;
@@ -216,7 +216,7 @@
 .peekText { display: grid; min-width: 0; }
 .peekText strong { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: 1rem; font-weight: var(--atlas-weight-display); line-height: 1.2; }
 .peekMeta { color: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-text-muted)); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; }
-.peekHead { color: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-text-muted)); font-size: var(--atlas-text-label); font-weight: 650; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; font-variant-numeric: tabular-nums lining-nums; }
+.peekHead { color: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-text-muted)); font-size: var(--atlas-text-label); font-weight: 600; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; font-variant-numeric: tabular-nums lining-nums; }
 .peekMore { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); padding-left: 30px; }
 .peekJump { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--atlas-radius); background: none; color: var(--atlas-text-muted); cursor: pointer; }
 .peekJump:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); }

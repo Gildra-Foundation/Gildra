@@ -3,7 +3,7 @@
 .header { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 32px; }
 .header img { flex: none; width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
 .header h2 { min-width: 0; margin: 0; overflow: hidden; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); text-overflow: ellipsis; white-space: nowrap; }
-.header span { margin-inline-start: auto; color: var(--atlas-text-strong); font: 650 var(--atlas-text-body) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
+.header span { margin-inline-start: auto; color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
 .header span[data-full] b { color: var(--tc-spec-hot, var(--atlas-accent-strong)); }
 .header i { color: var(--atlas-text-muted); font-style: normal; font-weight: 500; }
 

@@ -9,7 +9,7 @@
   white-space: normal;
   text-align: center;
 }
-.button:global(.ui-button[data-size="sm"]) { min-height: 36px; padding: var(--atlas-space-2) var(--atlas-space-3); }
+.button:global(.ui-button[data-size="sm"]) { min-height: var(--atlas-control-compact); padding: var(--atlas-space-2) var(--atlas-space-3); }
 .button:global(.ui-button[data-variant="ghost"]) { padding-inline: 0; }
 .button:global(.ui-button[data-variant="ghost"]):hover { background: transparent; color: var(--atlas-accent-strong); }
 /* Labels wrap between words; a word is split only when it cannot fit at all

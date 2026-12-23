@@ -21,9 +21,9 @@ export type ForeverChip = {
   active?: boolean;
 } & ({ href: string; onClick?: never } | { href?: never; onClick: () => void });
 
-/** Quick choices (roles, classes, categories): links on a server page, buttons where a client component owns the state. */
+/** Quick choices (roles, classes, categories): links on a server page, buttons where a client component owns the state. One row that scrolls on a phone. */
 export function ForeverChips({ label, chips, className }: { label: string; chips: readonly ForeverChip[]; className?: string }) {
-  return <ul className={className ? `${styles.chips} ${className}` : styles.chips} aria-label={label}>
+  return <AtlasGlide as="ul" mark='[aria-current], [aria-pressed="true"]' className={className ? `${styles.chips} ${className}` : styles.chips} data-strip="" aria-label={label}>
     {chips.map((chip, index) => {
       // eslint-disable-next-line @next/next/no-img-element -- a 28 px game icon from the icon host, served as is
       const body = <>{chip.icon ? <img src={chip.icon} alt="" width={28} height={28} loading="lazy" decoding="async" /> : null}<span>{chip.label}</span></>;
@@ -33,5 +33,5 @@ export function ForeverChips({ label, chips, className }: { label: string; chips
           : <button type="button" className={styles.chip} aria-pressed={Boolean(chip.active)} onClick={chip.onClick}>{body}</button>}
       </li>;
     })}
-  </ul>;
+  </AtlasGlide>;
 }

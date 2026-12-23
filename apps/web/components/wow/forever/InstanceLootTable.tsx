@@ -65,8 +65,8 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
     <ForeverFilters lang={lang} live inline onReset={filtered ? reset : undefined}
       search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => updateGuide({ lootSearch: e.target.value, raidItem: "", lootFrom: boss })} />}>
       <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => updateGuide({ lootSlot: e.target.value ? String(items.find(row => (t.slots[row.slot] || t.other) === e.target.value)?.slot) : "" })} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
-      <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => updateGuide({ lootFrom: e.target.value, raidItem: "" })} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
       {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ lootLevel: e.target.value })} />}
+      <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => updateGuide({ lootFrom: e.target.value, raidItem: "" })} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
     </ForeverFilters>
     <div className={styles.tools}>
       <RaidGearFields lang={lang} value={gear} change={value => updateGuide({ ...value, showDrops: "", lootSpec: "" })} />

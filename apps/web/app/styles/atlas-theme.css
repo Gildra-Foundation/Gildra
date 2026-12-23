@@ -104,7 +104,9 @@
   --atlas-radius-control: 8px;
   /* Panels, cards and pictures. */
   --atlas-radius-card: 12px;
+  /* Two sizes of buttons, fields and tabs: the main one, and a compact one for rows and picture corners (44 px under a finger). */
   --atlas-control-height: 44px;
+  --atlas-control-compact: 36px;
   /* Reading width: one comfortable line of body text, and of longer notes */
   --atlas-measure: 68ch;
   --atlas-measure-wide: 72ch;

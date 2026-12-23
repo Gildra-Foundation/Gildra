@@ -68,10 +68,10 @@
 .identity { grid-area: identity; display: grid; gap: 2px; min-width: 0; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-1) var(--atlas-space-2); min-width: 0; }
 .identity small { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-.identity b { min-width: 0; overflow: hidden; color: var(--item-quality, var(--atlas-text-strong)); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.identity b { min-width: 0; overflow: hidden; color: var(--item-quality, var(--atlas-text-strong)); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .level { grid-area: level; display: grid; justify-items: end; gap: 0; font-variant-numeric: tabular-nums; }
 .level strong { color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); }
-.level small { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-weight: 650; }
+.level small { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-weight: 600; }
 .row[data-tone="behind"] .level small { color: var(--atlas-caution); }
 .row[data-tone="critical"] .level small { color: var(--atlas-negative); }
 .fix {

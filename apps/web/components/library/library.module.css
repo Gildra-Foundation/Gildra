@@ -12,7 +12,7 @@
 /* Areas flow through columns: a short area does not leave a hole beside a long one. */
 .groups { margin-top: var(--atlas-space-5); columns: 3 320px; column-gap: var(--atlas-space-5); }
 .group { break-inside: avoid; padding-bottom: var(--atlas-space-5); }
-.group > h2 { margin: 0 0 var(--atlas-space-2); padding-inline: var(--atlas-space-2); color: var(--atlas-text-strong); font: 600 var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-ui); }
+.group > h2 { margin: 0 0 var(--atlas-space-2); padding-inline: var(--atlas-space-2); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
 .list { margin: 0; padding: 0; list-style: none; }
 .row { display: flex; align-items: center; gap: var(--atlas-space-3); min-height: 44px; padding: var(--atlas-space-1) var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; text-decoration: none; }
 .row > svg { flex: none; width: 28px; height: 28px; padding: 4px; color: var(--atlas-accent); }

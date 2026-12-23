@@ -2,7 +2,7 @@
 .unit { min-width: 0; border-top: 1px solid var(--atlas-line-soft); }
 .head { display: flex; align-items: center; gap: var(--atlas-space-3); min-height: 60px; list-style: none; cursor: pointer; }
 .head::-webkit-details-marker { display: none; }
-.name { display: flex; flex: 1; align-items: center; gap: var(--atlas-space-2); min-width: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; line-height: var(--atlas-leading-snug); overflow-wrap: anywhere; }
+.name { display: flex; flex: 1; align-items: center; gap: var(--atlas-space-2); min-width: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); overflow-wrap: anywhere; }
 .name svg { flex: none; color: var(--atlas-accent-strong); }
 .arrow { flex: none; color: var(--atlas-text-muted); }
 .unit[open] > .head .arrow { rotate: 180deg; }

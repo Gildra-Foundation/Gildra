@@ -78,7 +78,7 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
 
 /* ---------- Panel with rows (beside a table) ---------- */
 .panel { min-width: 0; padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
-.panelTitle { display: flex; align-items: center; gap: var(--atlas-space-2); margin: 0 0 var(--atlas-space-1); color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / var(--atlas-leading-snug) var(--atlas-font-ui); }
+.panelTitle { display: flex; align-items: center; gap: var(--atlas-space-2); margin: 0 0 var(--atlas-space-1); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); }
 .panelTitle svg { flex: none; inline-size: 16px; block-size: 16px; color: var(--atlas-text-muted); }
 .rows { margin: 0; padding: 0; list-style: none; }
 .row { display: grid; align-items: center; gap: var(--atlas-space-3); min-height: 44px; border-top: 1px solid var(--atlas-line-soft); }

@@ -46,7 +46,7 @@
 .chip { display: inline-flex; align-items: center; gap: var(--atlas-space-2); height: 36px; padding: 0 var(--atlas-space-3) 0 var(--atlas-space-1); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text); font: 500 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
 .chip:not(:has(img)) { padding-inline-start: var(--atlas-space-3); }
 .chip img { width: 26px; height: 26px; border-radius: 50%; }
-.chip b { color: var(--atlas-text-strong); font-weight: 650; font-variant-numeric: tabular-nums; }
+.chip b { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
 .chip span { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
 .chip[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }

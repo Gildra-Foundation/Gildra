@@ -70,7 +70,7 @@
 
 /* ---------- Chips: quick choices with a game icon ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
-.chip { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 40px; padding: 5px var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: 600 var(--atlas-text-small) / var(--atlas-leading-snug) var(--atlas-font-ui); text-decoration: none; cursor: pointer; }
+.chip { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: var(--atlas-control-compact); padding: 5px var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: 600 var(--atlas-text-small) / var(--atlas-leading-snug) var(--atlas-font-ui); text-decoration: none; cursor: pointer; }
 .chip:has(img) { padding-left: 5px; }
 .chip img { flex: none; width: 28px; height: 28px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); }
 .chip:is([aria-pressed="true"], [aria-current]) { border-color: var(--atlas-accent); background: color-mix(in srgb, var(--atlas-accent) 16%, var(--atlas-bg)); color: var(--atlas-text-strong); }
@@ -131,11 +131,11 @@ a.listRow:hover { background: var(--atlas-surface-raised); color: var(--atlas-te
   /* A phone reads the bar top to bottom, two fields in a row. */
   .filters, .filters:not([data-lead]), .filters[data-inline] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); }
   .filters > *, .filters:not([data-lead]) > .filterFields, .filters[data-inline] > .filterFields { order: 0; grid-column: 1 / -1; }
-  .filterFields, .filters[data-inline] > .filterFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filterFields, .filters[data-inline] > .filterFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
   .filterFields > *, .filterFields > .levelField, .filters[data-inline] .selectField { width: auto; }
   .filters[data-inline] > .filterFields { flex: initial; max-width: none; }
   .filters[data-inline] > .filterAction { margin-left: 0; }
-  .filterFields > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .filterFields:not(:has(> [data-wide])) > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
   /* A list with a long choice takes the whole row, and so does a field left alone before it. */
   .filterFields > [data-wide], .filterFields > :nth-child(odd):has(+ [data-wide]) { grid-column: 1 / -1; }
   .filterAction button[type=submit] { width: 100%; }

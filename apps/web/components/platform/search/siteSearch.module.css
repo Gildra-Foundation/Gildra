@@ -110,7 +110,7 @@
   margin: 0;
   padding: var(--atlas-space-2) var(--atlas-space-3) 6px;
   color: var(--atlas-text-subtle);
-  font: 650 var(--atlas-text-label) / 1.2 var(--atlas-font-ui);
+  font: 600 var(--atlas-text-label) / 1.2 var(--atlas-font-ui);
   letter-spacing: var(--atlas-tracking-label);
   text-transform: uppercase;
 }
@@ -159,7 +159,7 @@
 .optionTitle mark {
   color: var(--atlas-text-strong);
   background: none;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: underline 1px var(--atlas-accent);
   text-underline-offset: 3px;
 }

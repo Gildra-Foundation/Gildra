@@ -94,7 +94,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: var(--atlas-control-compact);
   padding: 0 12px;
   color: var(--atlas-text-strong);
   font: 600 var(--atlas-text-small) / 1.2 var(--atlas-font-ui);

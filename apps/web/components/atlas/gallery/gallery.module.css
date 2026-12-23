@@ -11,4 +11,4 @@
 .h2 { color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h2) / var(--atlas-leading-tight) var(--atlas-font-display); letter-spacing: var(--atlas-tracking-display); }
 .h3 { color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / var(--atlas-leading-snug) var(--atlas-font-display); }
 .body { max-width: var(--atlas-measure); color: var(--atlas-text); font: var(--atlas-text-body) / var(--atlas-leading-body) var(--atlas-font-ui); }
-.label { color: var(--atlas-text-subtle); font: 650 var(--atlas-text-label) / 1.2 var(--atlas-font-ui); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }
+.label { color: var(--atlas-text-subtle); font: 600 var(--atlas-text-label) / 1.2 var(--atlas-font-ui); letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; }

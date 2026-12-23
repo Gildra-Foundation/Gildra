@@ -60,11 +60,10 @@ export function EncounterLoot({ items, lang, visible = VISIBLE_ITEMS }: { items:
 }
 
 /**
- * One boss of a dungeon, the same on every page: who it is, what to do, what it drops.
+ * One boss of a dungeon, the same on every page: who it is, what to do, what it drops. EncounterStage lays the rows out.
  * Everything is in the server HTML; `tools` are the client parts (progress, 3D, timeline).
  */
-export function EncounterRow({ id, order, name, alias, portrait, facts, links, notes = [], skills, items = [], tools, lang }: {
-  id: string;
+export function EncounterRow({ order, name, alias, portrait, facts, links, notes = [], skills, items = [], tools, lang }: {
   order: number;
   name: string;
   /** The game's English name under a translated one. */
@@ -78,7 +77,7 @@ export function EncounterRow({ id, order, name, alias, portrait, facts, links, n
   tools?: ReactNode;
   lang: Lang;
 }) {
-  return <li id={id} className={styles.boss} data-loot={items.length ? "" : undefined}>
+  return <>
     <div className={styles.who}>
       {portrait ? <DungeonPortrait src={portrait} size={72} shape="square" /> : null}
       <div>
@@ -94,11 +93,7 @@ export function EncounterRow({ id, order, name, alias, portrait, facts, links, n
       {tools}
     </div>
     <EncounterLoot items={items} lang={lang} visible={4} />
-  </li>;
-}
-
-export function EncounterList({ children }: { children: ReactNode }) {
-  return <ol className={styles.bosses}>{children}</ol>;
+  </>;
 }
 
 /** The dangerous enemies between the bosses, two in a row. */

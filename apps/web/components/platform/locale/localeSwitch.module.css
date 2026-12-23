@@ -48,7 +48,7 @@
   padding: 0 var(--atlas-space-2);
   border-radius: calc(var(--atlas-radius-control) - 3px);
   color: var(--atlas-text-subtle);
-  font: 650 var(--atlas-text-label) / 1 var(--atlas-font-ui);
+  font: 600 var(--atlas-text-label) / 1 var(--atlas-font-ui);
   letter-spacing: var(--atlas-tracking-label);
   text-decoration: none;
   transition: color var(--atlas-duration) var(--atlas-ease);

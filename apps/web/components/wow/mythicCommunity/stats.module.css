@@ -17,7 +17,7 @@
 .chartGrid text, .chartAxis { fill: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
 .chartLine { fill: none; stroke: var(--tone-color); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chartEnd circle { fill: var(--tone-color); }
-.chartEnd text { fill: var(--tone-color); font-size: var(--atlas-text-meta); font-weight: 650; }
+.chartEnd text { fill: var(--tone-color); font-size: var(--atlas-text-meta); font-weight: 600; }
 .chart [data-tone="0"] { --tone-color: var(--atlas-text-strong); }
 .chart [data-tone="1"] { --tone-color: var(--atlas-accent); }
 .chart [data-tone="2"] { --tone-color: var(--atlas-accent-2); }

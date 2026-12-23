@@ -20,12 +20,12 @@
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
 .facts { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2) var(--atlas-space-5); }
 .facts dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
-.facts dd { color: var(--atlas-text-strong); font-size: var(--atlas-text-h3); font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.facts dd { color: var(--atlas-text-strong); font-size: var(--atlas-text-h3); font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .nav { margin-bottom: var(--atlas-space-3); }
 
 /* Shared pieces */
 .icon { flex: none; align-self: flex-start; border-radius: var(--atlas-radius-control); object-fit: cover; background: var(--atlas-surface-raised); }
-.portrait { display: grid; flex: none; place-items: center; border-radius: 50%; object-fit: cover; color: var(--atlas-text-muted); background: var(--atlas-surface-raised); font-weight: 650; }
+.portrait { display: grid; flex: none; place-items: center; border-radius: 50%; object-fit: cover; color: var(--atlas-text-muted); background: var(--atlas-surface-raised); font-weight: 600; }
 .duty { display: inline-flex; align-items: center; gap: 5px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 500; }
 .duty svg { flex: none; }
 .duty:is([data-action="interrupt"], [data-action="stop"]) { color: var(--atlas-caution); }
@@ -43,7 +43,7 @@
 /* Bosses */
 .bosses > li { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--atlas-space-4) var(--atlas-space-5); padding-block: var(--atlas-space-4); border-top: 1px solid var(--atlas-line-soft); scroll-margin-top: calc(var(--atlas-sticky-top) + 56px); }
 .bossHead { display: flex; align-items: center; align-self: start; gap: var(--atlas-space-3); }
-.bossHead h3 { color: var(--atlas-text-strong); font-weight: 650; font-size: var(--atlas-text-h3); line-height: 1.25; }
+.bossHead h3 { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-weight: var(--atlas-weight-display); font-size: var(--atlas-text-h3); line-height: 1.25; }
 .bossHead h3 a { color: inherit; text-decoration: none; }
 .bossHead p { display: flex; gap: var(--atlas-space-4); font-size: var(--atlas-text-small); }
 .bossUnits { display: grid; gap: var(--atlas-space-4); min-width: 0; }
@@ -59,7 +59,7 @@
 .enemies > li { break-inside: avoid; padding-block: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); scroll-margin-top: calc(var(--atlas-sticky-top) + 56px); }
 .enemies article { display: grid; gap: var(--atlas-space-2); }
 .enemyHead { display: flex; align-items: center; gap: var(--atlas-space-3); }
-.enemyHead h3 { flex: 1; min-width: 0; color: var(--atlas-text-strong); font-weight: 650; font-size: var(--atlas-text-title); line-height: 1.3; }
+.enemyHead h3 { flex: 1; min-width: 0; color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-weight: var(--atlas-weight-display); font-size: var(--atlas-text-title); line-height: 1.3; }
 .enemyHead a { max-width: 45%; font-size: var(--atlas-text-small); text-align: end; }
 .anchor { position: absolute; }
 .enemyFacts { border: 0; }

@@ -31,7 +31,7 @@
 .table [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table tbody .groupRow th { padding-top: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
 .table caption { display: none; }
-.table tbody .profit { color: var(--atlas-positive); font-weight: 650; }
+.table tbody .profit { color: var(--atlas-positive); font-weight: 600; }
 .profit [data-money] { color: inherit; }
 .profits.profits { margin-top: var(--atlas-space-4); }
 .tableFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-2) var(--atlas-space-4); padding: var(--atlas-space-2); }
@@ -79,15 +79,15 @@
 .specSummary > svg { flex: none; color: var(--atlas-text-muted); }
 .specNode[open] > .specSummary > svg { rotate: 90deg; }
 .specSummary:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: -2px; }
-.specName { flex: 1; margin: 0; color: var(--atlas-text-strong); font: 650 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
+.specName { flex: 1; margin: 0; color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
 .specRanks { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .specBody { display: grid; gap: var(--atlas-space-3); padding: 0 var(--atlas-space-4) var(--atlas-space-4); }
 .specText { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-body); white-space: pre-line; }
 .perks { display: grid; margin: 0; padding: 0; list-style: none; }
 .perk { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--atlas-space-3); padding: 6px 0; border-top: 1px solid var(--atlas-line-soft); font-size: var(--atlas-text-body); }
-.perkAt { color: var(--atlas-accent); font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.perkAt { color: var(--atlas-accent); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .perkText { display: grid; gap: 2px; color: var(--atlas-text); line-height: 1.45; }
-.perkRecipe { color: var(--atlas-text-strong); font-weight: 650; }
+.perkRecipe { color: var(--atlas-text-strong); font-weight: 600; }
 .specChildren { display: grid; gap: var(--atlas-space-2); }
 
 /* ---------- Gathered goods: both qualities of one item on one row ---------- */

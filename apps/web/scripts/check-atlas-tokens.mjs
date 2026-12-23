@@ -26,6 +26,7 @@ const exempt = {
   "components/wow/season2/": "Season 2 status hub skin — to tokens in roadmap wave 3",
   "components/talents/TalentTreePanel.module.css": "talent tree — class colours of the game",
 };
+const allowedWeights = new Set(["400", "500", "600", "700"]);
 const allowedHex = new Set(["#000", "#020303"]);
 // Motion: UI tempo comes from the --atlas-duration-* tokens (app/styles/atlas-theme.css).
 // Literal times of 2 s and more are scene loops (mist, sway) with their own slow tempo;
@@ -66,11 +67,20 @@ for (const dir of scanDirs) {
     const strict = marked || (rel.endsWith(".module.css") && !Object.keys(exempt).some((prefix) => rel.startsWith(prefix)));
     if (!strict) continue;
     checked += 1;
+    // Headings of a page, a section or a block speak in the display face; names inside lists stay in the UI face (15 px and less).
+    for (const match of source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " ")).matchAll(/([^{};]*)\{([^{}]*)\}/g)) {
+      if (!/(?:^|[\s>+~])h[1-4]\s*(?:,|$)/.test(match[1].trim()) || !/--atlas-text-(?:hero|h2|h3|title)\b/.test(match[2])) continue;
+      const line = source.slice(0, match.index + match[1].length).split("\n").length;
+      if (/\bfont\s*:/.test(match[2]) && !match[2].includes("--atlas-font-display")) problems.push(`${rel}:${line}  heading in the UI face — use var(--atlas-font-display)`);
+    }
     source.split("\n").forEach((line, index) => {
       const code = line.replace(/\/\*.*?\*\//g, "");
       const where = `${rel}:${index + 1}`;
       for (const match of code.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
         if (!allowedHex.has(match[0].toLowerCase())) problems.push(`${where}  colour ${match[0]} — use a --atlas-* colour token`);
+      }
+      for (const match of code.matchAll(/(?:font-weight|font)\s*:\s*([1-9]\d{2})\b/g)) {
+        if (!allowedWeights.has(match[1]) && !rel.startsWith("components/classic/")) problems.push(`${where}  font weight ${match[1]} — use 400, 500, 600 or 700`);
       }
       const family = code.match(/font-family\s*:\s*([^;]+)/);
       if (family && !family[1].includes("var(--atlas-font")) problems.push(`${where}  font-family "${family[1].trim()}" — use var(--atlas-font-display) or var(--atlas-font-ui)`);

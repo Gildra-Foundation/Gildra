@@ -10,6 +10,7 @@ import { pauseViewer, resizeViewer, setViewerPose } from "@/lib/wow/transmog/vie
 import { animationLabel, availableAnimations, shortcuts, type AnimatedActor } from "./dungeonAnimations";
 import { DungeonPortrait } from "./DungeonPortrait";
 import styles from "./dungeonModel.module.css";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 type Props = { retail?: boolean; display: number; label: string; portrait: string; lang: Lang; loaded: (ready: boolean) => void };
 type Camera = { distance: number; zenith: number; azimuth: number };
@@ -113,9 +114,9 @@ export default function DungeonModelStage({ retail, display, lang, label, portra
           aria-pressed={name === pose}>{animationLabel(name, lang)}</button>)}
       </div>
       <div className={styles.row}>
-        <select aria-label={dungeonText(ru).allAnimations} value={pose} onChange={event => play(event.target.value)}>
+        <AtlasSelect aria-label={dungeonText(ru).allAnimations} value={pose} onChange={event => play(event.target.value)}>
           {animations.map(name => <option value={name} key={name}>{animationLabel(name, lang)}</option>)}
-        </select>
+        </AtlasSelect>
         <button type="button" title={motion} aria-label={motion} onClick={() => {
           pauseViewer(viewer.current, !paused); pause(!paused);
         }}>{paused ? <Play /> : <Pause />}</button>

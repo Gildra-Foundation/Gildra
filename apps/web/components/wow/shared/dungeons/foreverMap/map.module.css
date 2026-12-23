@@ -1,7 +1,7 @@
 /* atlas:strict — a floor plan with its toolbar, the pulls on it and the panel of the open pull. */
 .root { display: grid; gap: var(--atlas-space-2); min-width: 0; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
-.controls :is(button, a), .status button { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text-strong); text-decoration: none; cursor: pointer; }
+.controls :is(button, a), .status button { display: inline-grid; place-items: center; flex: none; width: var(--atlas-control-height); height: var(--atlas-control-height); padding: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text-strong); text-decoration: none; cursor: pointer; }
 .controls :is(button, a):not(:disabled):hover { border-color: var(--atlas-line-strong); }
 .controls button[aria-pressed="true"] { border-color: var(--atlas-accent); color: var(--atlas-accent-strong); }
 .controls button:disabled { opacity: .4; cursor: default; }
@@ -41,7 +41,7 @@
 /* ---------- The workbench: pulls above, the plan and the open pull side by side ---------- */
 .atlas { display: grid; gap: var(--atlas-space-3); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
 .layers { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
-.layers button { min-height: 40px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.layers button { min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
 .layers button:hover { border-color: var(--atlas-line-strong); }
 .layers button[aria-pressed="true"] { border-color: var(--atlas-accent); color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
 .strip { position: relative; display: flex; gap: var(--atlas-space-2); overflow-x: auto; padding-bottom: var(--atlas-space-2); scrollbar-width: thin; }
@@ -63,7 +63,7 @@
 .note { padding-inline-start: var(--atlas-space-3); border-inline-start: 2px solid var(--atlas-positive); }
 .extra > summary { min-height: 44px; padding-block: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); font-weight: 600; cursor: pointer; }
 .floor { display: inline-flex; align-items: center; gap: var(--atlas-space-2); font-size: var(--atlas-text-small); }
-.floor select { min-width: 0; max-width: 220px; height: 40px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: inherit; }
+.floor select { max-width: 220px; }
 
 .atlas[data-expanded="true"] { position: fixed; inset: 0; z-index: 9999; box-sizing: border-box; align-content: start; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(12px, 2vw, 32px); border: 0; background: var(--atlas-bg); color: var(--atlas-text); }
 
@@ -73,10 +73,9 @@
 @media (max-width: 1000px) { .workspace { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); } }
 @media (max-width: 700px) {
   .layers { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .layers button { flex: none; min-height: 44px; }
+  .layers button { flex: none; }
   .panel { padding: var(--atlas-space-3); }
   .floor select { max-width: 138px; }
   .zoom output, .floor > svg { display: none; }
 }
-@media (pointer: coarse) { .controls :is(button, a), .floor select { height: 44px; } .controls :is(button, a) { width: 44px; } }
 @media (forced-colors: active) { .pin, .strip button, .panel { border: 1px solid ButtonText; } .pin[aria-pressed="true"] { outline: 3px solid Highlight; } }

@@ -1,4 +1,5 @@
 /* atlas:strict — bosses and enemies of every Forever dungeon and raid: rows of who, what to do, what drops. */
+.strip { display: none; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-2)); }
 .bosses { display: grid; margin: 0; padding: 0; list-style: none; }
 .boss { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); align-items: start; gap: var(--atlas-space-3) var(--atlas-space-5); padding-block: var(--atlas-space-5); border-top: 1px solid var(--atlas-line-soft); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
 .boss[data-loot] { grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(220px, 300px); }
@@ -38,7 +39,7 @@
 .enemies > li > div { display: grid; gap: var(--atlas-space-2); min-width: 0; }
 .enemies header { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); min-height: 32px; }
 .enemies header > .links { flex: none; }
-.enemies h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--atlas-space-3); margin: 0; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; }
+.enemies h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--atlas-space-3); margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
 
 @media (max-width: 1100px) {
   .boss[data-loot] { grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); }
@@ -47,6 +48,11 @@
 @media (max-width: 760px) {
   .boss, .boss[data-loot], .enemies { grid-template-columns: minmax(0, 1fr); }
   .loot { grid-column: auto; }
+  /* One boss at a time under the strip of names, like the raids. */
+  .boss[data-away] { display: none; }
+  .boss { padding-block: var(--atlas-space-4) 0; border-top: 0; }
+  .strip { display: block; }
+  .strip > nav { position: static; }
   .links a, .items li > *, .loot summary { min-height: 44px; }
   .loot summary { line-height: 44px; }
 }

@@ -12,6 +12,7 @@ import { actionBindingLabel } from "./actionBarBindings";
 import lab from "./rotationLab.module.css";
 import styles from "./rotationTrainer.module.css";
 import { rotationTrainerCopy } from "./rotationTrainerCopy";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 const clock = (ms: number) => { const seconds = Math.ceil(ms / 1000); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; };
 const compactDps = (value: number | null) => value === null ? "—" : value >= 1_000_000 ? `${(value / 1_000_000).toFixed(2)}M` : value >= 1_000 ? `${Math.round(value / 1_000)}K` : String(value);
@@ -88,8 +89,8 @@ export function RotationTrainer({ abilities, rules, slug, lang, storageScope, ch
       <header className={lab.panelHeader}>
         <h2 id="rotation-trainer-title">{comboName ?? tr("Rotation training ground")}</h2>
         <div className={lab.buttonRow}>
-          <label><span>{tr("Drill")}</span><select value={trainer.drill} disabled={active || !trainer.hydrated} onChange={(event) => trainer.setDrill(event.target.value as "combo" | "burst" | "priority")}>{comboSequence?.length ? <option value="combo">{comboName ?? copy.savedCombo}</option> : null}<option value="burst">{tr("Burst opener")}</option><option value="priority">{tr("Priority recall")}</option></select></label>
-          <label><span>{tr("Duration")}</span><select value={trainer.duration} disabled={active || !trainer.hydrated} onChange={(event) => trainer.setDuration(Number(event.target.value))}>{[30, 60, 120].map((value) => <option key={value} value={value}>{value} {copy.unitS}</option>)}</select></label>
+          <label><span>{tr("Drill")}</span><AtlasSelect value={trainer.drill} disabled={active || !trainer.hydrated} onChange={(event) => trainer.setDrill(event.target.value as "combo" | "burst" | "priority")}>{comboSequence?.length ? <option value="combo">{comboName ?? copy.savedCombo}</option> : null}<option value="burst">{tr("Burst opener")}</option><option value="priority">{tr("Priority recall")}</option></AtlasSelect></label>
+          <label><span>{tr("Duration")}</span><AtlasSelect value={trainer.duration} disabled={active || !trainer.hydrated} onChange={(event) => trainer.setDuration(Number(event.target.value))}>{[30, 60, 120].map((value) => <option key={value} value={value}>{value} {copy.unitS}</option>)}</AtlasSelect></label>
           <button type="button" disabled={active || !trainer.hydrated} aria-haspopup="dialog" aria-expanded={configOpen} onClick={() => setConfigOpen(true)}><Settings2 aria-hidden="true" />{tr("Configure bar")}</button>
           {running ? <button type="button" onClick={trainer.pause}><Pause aria-hidden="true" />{tr("Pause")}</button> : null}
           {trainer.state.phase === "paused" ? <button type="button" data-primary="" onClick={trainer.resume}><Play aria-hidden="true" />{tr("Resume")}</button> : null}

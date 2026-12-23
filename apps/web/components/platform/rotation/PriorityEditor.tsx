@@ -9,6 +9,7 @@ import { AbilityIcon } from "./AbilityIcon";
 import { AplConditionEditor, conditionSummary } from "./AplConditionEditor";
 import styles from "./rotationLab.module.css";
 import { priorityEditorCopy } from "./priorityEditorCopy";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 /** The rotation itself: abilities from the first to press to the last, with the condition of each. */
 export function PriorityEditor({ abilities, rules, aplRules, aplOptions, lang, onChange, onAplChange, onReset, interactionsDisabled = false }: {
@@ -75,7 +76,7 @@ export function PriorityEditor({ abilities, rules, aplRules, aplOptions, lang, o
       </ol>
       {missing.length ? (
         <div className={styles.inlineForm}>
-          <select aria-label={copy.abilityToAdd} value={selectedMissing?.id ?? ""} disabled={interactionsDisabled || rules.length >= 10} onChange={(event) => setAbilityToAdd(event.target.value)}>{missing.map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</select>
+          <AtlasSelect aria-label={copy.abilityToAdd} value={selectedMissing?.id ?? ""} disabled={interactionsDisabled || rules.length >= 10} onChange={(event) => setAbilityToAdd(event.target.value)}>{missing.map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</AtlasSelect>
           <button type="button" disabled={interactionsDisabled || rules.length >= 10 || !selectedMissing} onClick={() => selectedMissing && onChange([...rules, selectedMissing.id])}><Plus aria-hidden="true" />{tr("Add rule")}</button>
         </div>
       ) : null}

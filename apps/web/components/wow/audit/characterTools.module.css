@@ -7,19 +7,19 @@
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); min-width: 0; }
 .fields { display: flex; flex-wrap: wrap; align-items: end; gap: var(--atlas-space-3); min-width: 0; }
 .field { display: grid; flex: 1 1 200px; gap: var(--atlas-space-1); min-width: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
-.field :is(input, select) {
+.field input {
   width: 100%;
   min-width: 0;
   min-height: var(--atlas-control-height);
   padding: var(--atlas-space-2) var(--atlas-space-3);
   border: 1px solid var(--atlas-line);
   border-radius: var(--atlas-radius);
-  background: var(--atlas-surface-sunken);
+  background: var(--atlas-surface);
   color: var(--atlas-text-strong);
   font: var(--atlas-text-body) var(--atlas-font-ui);
 }
-.field :is(input, select):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
-.field :is(input, select):disabled { opacity: .6; }
+.field input:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.field input:disabled { opacity: .6; }
 .quiet {
   display: inline-flex;
   align-items: center;
@@ -53,5 +53,4 @@
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .progress > i { transition: none; } }
 @media (max-width: 600px) { .field, .fields > .actions, .head > .actions { flex-basis: 100%; } }
 
-.field select { padding-inline-end: 2rem; }
 @container auditPage (max-width: 600px) { .fields > .actions, .actions .findGear { width: 100%; } }

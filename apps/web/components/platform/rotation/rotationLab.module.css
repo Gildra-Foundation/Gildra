@@ -9,7 +9,7 @@
 
 .panel { min-width: 0; padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text); font: 400 var(--atlas-text-body) / 1.4 var(--atlas-font-ui); }
 .panel h2, .panel h3 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
-.panel h3 { font: 650 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
+.panel h3 { font: 600 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
 .panelHeader { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); min-height: 44px; margin-bottom: var(--atlas-space-2); }
 .panelHeader > :last-child:not(h2) { margin-inline-start: auto; }
 .muted { margin: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
@@ -26,17 +26,17 @@
 
 .buttonRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); min-width: 0; }
 .buttonRow label { display: flex; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font: 500 var(--atlas-text-small) / 1 var(--atlas-font-ui); }
-.buttonRow :is(button, a), .run button, .inlineForm button, .libraryTools button { display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-2); min-height: 40px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.15 var(--atlas-font-ui); text-decoration: none; cursor: pointer; }
+.buttonRow :is(button, a), .run button, .inlineForm button, .libraryTools button { display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-2); min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.15 var(--atlas-font-ui); text-decoration: none; cursor: pointer; }
 :is(.buttonRow, .run, .inlineForm, .libraryTools, .quiet) svg { flex: none; width: 16px; height: 16px; }
 .lab button:disabled { opacity: .45; cursor: default; }
 :is(.buttonRow, .run, .inlineForm, .libraryTools) :is(button, a):hover:not(:disabled) { border-color: var(--atlas-line-strong); background: var(--atlas-surface-selected); }
 .buttonRow button[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); }
 .lab button[data-primary] { border-color: var(--atlas-accent); background: var(--atlas-accent); color: var(--atlas-bg); }
 .lab button[data-primary]:hover:not(:disabled) { background: var(--atlas-accent-strong); }
-.quiet { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.quiet { display: inline-flex; align-items: center; gap: 6px; min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
 .quiet:hover { color: var(--atlas-text-strong); }
 
-.lab :is(select, textarea, input:not([type="range"])) { min-width: 0; min-height: 40px; padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-strong); font: 500 var(--atlas-text-small) / 1.3 var(--atlas-font-ui); }
+.lab :is(textarea, input:not([type="range"])) { min-width: 0; min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 400 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
 .lab textarea { padding-block: var(--atlas-space-2); resize: vertical; }
 .lab input[type="range"] { min-width: 0; accent-color: var(--atlas-accent); }
 .lab :is(button, a, select, input, textarea, summary):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
@@ -51,11 +51,11 @@
 .run { display: grid; gap: var(--atlas-space-2); }
 .run button { min-height: 44px; }
 .run progress { width: 100%; height: 6px; accent-color: var(--atlas-accent); }
-.inlineForm { display: flex; gap: var(--atlas-space-2); min-width: 0; }
-.inlineForm > :first-child { flex: 1 1 auto; }
+.inlineForm { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); min-width: 0; }
+.inlineForm > :first-child { flex: 1 1 200px; }
 
 /* ---------- Ability icon ---------- */
-.abilityIcon { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; overflow: hidden; border-radius: 6px; background: var(--atlas-surface-raised); color: var(--atlas-text-muted); font: 650 var(--atlas-text-small) / 1 var(--atlas-font-ui); }
+.abilityIcon { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; overflow: hidden; border-radius: 6px; background: var(--atlas-surface-raised); color: var(--atlas-text-muted); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); }
 .abilityIcon[data-size="sm"] { width: 32px; height: 32px; }
 .abilityIcon[data-size="lg"] { width: 48px; height: 48px; }
 .abilityIcon img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -83,7 +83,7 @@
 .conditionEditor { display: grid; grid-column: 1 / -1; gap: var(--atlas-space-2); padding: var(--atlas-space-2) 0 var(--atlas-space-3) 52px; }
 .conditionRow, .conditionAdd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .conditionRow input { width: 84px; }
-.conditionEditor button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; min-height: 40px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-accent); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.conditionEditor button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--atlas-control-height); min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-accent); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
 .conditionEditor svg { width: 16px; height: 16px; }
 
 /* ---------- Result ---------- */
@@ -92,7 +92,7 @@
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: var(--atlas-space-3) var(--atlas-space-4); margin: 0; }
 .metrics > div { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-width: 0; }
 .metrics dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.25; }
-.metrics dd { margin: 0; color: var(--atlas-text-strong); font: 650 1.25rem / 1.2 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
+.metrics dd { margin: 0; color: var(--atlas-text-strong); font: 600 1.25rem / 1.2 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
 .metrics [data-lead] dd { font-size: 1.75rem; }
 .metrics dd small { margin-inline-start: 6px; font-size: var(--atlas-text-small); }
 .metrics small[data-tone="up"] { color: var(--atlas-positive); }
@@ -151,7 +151,7 @@
 .stamps button { min-width: 40px; min-height: 32px; padding: 0 6px; border: 0; border-radius: 4px; background: var(--atlas-surface-raised); color: var(--atlas-accent); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; cursor: pointer; }
 
 /* ---------- Search explanation and saved rotations ---------- */
-.panel > summary { min-height: 32px; color: var(--atlas-text-strong); font: 650 var(--atlas-text-body) / 32px var(--atlas-font-ui); cursor: pointer; }
+.panel > summary { min-height: 32px; color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 32px var(--atlas-font-ui); cursor: pointer; }
 .optimizerDetails, .comboLibrary { display: block; }
 .optimizerDetails > p { margin: var(--atlas-space-1) 0 var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .libraryTools { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); padding-block: var(--atlas-space-2) var(--atlas-space-1); }
@@ -189,7 +189,7 @@
   .libraryTools .inlineForm { margin-inline-start: 0; }
 }
 @media (pointer: coarse), (max-width: 760px) {
-  .buttonRow :is(button, a), .inlineForm button, .libraryTools button, .quiet, :is(.modes, .segments) button, .lab :is(select, input:not([type="range"])), .lab input[type="range"], .conditionEditor button { min-height: 44px; }
+  .buttonRow :is(button, a), .inlineForm button, .libraryTools button, .quiet, :is(.modes, .segments) button, .lab input:not([type="range"]), .lab input[type="range"], .conditionEditor button { min-height: 44px; }
   .stamps button { min-height: 40px; }
   .lab :is(select, textarea, input) { font-size: 16px; }
 }

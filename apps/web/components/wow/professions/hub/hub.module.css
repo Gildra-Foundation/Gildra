@@ -37,7 +37,7 @@
 .hubBest { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px var(--atlas-space-2); margin: 0; padding-top: var(--atlas-space-3); border-top: 1px solid var(--material-line, var(--atlas-line-soft)); font-size: var(--atlas-text-small); }
 .hubBest svg { color: var(--atlas-positive); }
 .hubBestName { grid-row: 2; grid-column: 1 / -1; color: var(--atlas-text-strong); font-weight: 600; }
-.hubBestValue { grid-row: 1; grid-column: 3; display: inline-flex; justify-self: end; color: var(--atlas-positive); font-weight: 650; }
+.hubBestValue { grid-row: 1; grid-column: 3; display: inline-flex; justify-self: end; color: var(--atlas-positive); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .hubIcon { transition: none; }
   .hubCard:hover .hubIcon { transform: none; }

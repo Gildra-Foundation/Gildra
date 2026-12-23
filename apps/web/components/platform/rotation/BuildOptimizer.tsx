@@ -17,6 +17,7 @@ import { useCharacterWorkspaceDocument } from "@/lib/wow/useCharacterWorkspaceDo
 import { mergeRotationAbility, rotationComboName, rotationScenarioLabel } from "@/lib/platform/rotation/locale";
 import { buildOptimizerCopy } from "./buildOptimizerCopy";
 import { copyText } from "@gildra/atlas-ui/clipboard";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 type StoredStudio = { builds: RotationBuildProfile[]; combos: SavedRotationCombo[]; selectedBuildId?: string };
 type OptimizerScore = { candidateId: string; label: string; reason: string; mutation: "baseline" | "priority" | "threshold" | "state"; dps: number; rules: string[]; aplRules: RotationAplRule[]; result: RotationSimulationResult; verified?: boolean; verificationDelta?: number; meaningfulGain?: number };
@@ -413,7 +414,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
           <button type="button" className={styles.quiet} onClick={onReset} disabled={simulating || optimizing}><RotateCcw aria-hidden="true" />{copy.reset}</button>
         </header>
 
-        <label className={styles.field}><span>{copy.talentLoadout}</span><select value={selectedBuildId} disabled={optimizing || buildEditor !== null} onChange={(event) => { setSelectedBuildId(event.target.value); setScores([]); setReadyComboId(null); setError(""); }}>{builds.map((build) => <option key={build.id} value={build.id}>{build.name}</option>)}</select></label>
+        <label className={styles.field}><span>{copy.talentLoadout}</span><AtlasSelect value={selectedBuildId} disabled={optimizing || buildEditor !== null} onChange={(event) => { setSelectedBuildId(event.target.value); setScores([]); setReadyComboId(null); setError(""); }}>{builds.map((build) => <option key={build.id} value={build.id}>{build.name}</option>)}</AtlasSelect></label>
         {!buildEditor && selectedBuild ? <div className={styles.buttonRow}>
           <Link href={talentCalculatorHref} prefetch={false}><TalentsIcon aria-hidden="true" />{copy.chooseTalents}</Link>
           <button type="button" onClick={selectedBuild.source === "reference" ? openNewBuild : openBuildEdit}>{selectedBuild.source === "reference" ? <ClipboardPaste aria-hidden="true" /> : <Edit3 aria-hidden="true" />}{copy.pasteString}</button>
@@ -432,8 +433,8 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
           {(["single-target", "aoe", "execute"] as const).map((item) => <button key={item} type="button" role="radio" aria-checked={scenario === item} onClick={() => { setScores([]); setReadyComboId(null); onScenarioChange(item); }} disabled={optimizing}>{item === "single-target" ? copy.singleTarget : item === "aoe" ? copy.aoe : copy.execute}</button>)}
         </div>
         <div className={styles.pair}>
-          <label className={styles.field}><span>{copy.duration}</span><select value={fightLength} disabled={optimizing} onChange={(event) => { setScores([]); setReadyComboId(null); onFightLengthChange(Number(event.target.value)); }}><option value="60">1:00</option><option value="120">2:00</option><option value="180">3:00</option><option value="300">5:00</option></select></label>
-          <label className={styles.field}><span>{copy.targets}</span><select value={targetCount} disabled={optimizing || scenario !== "aoe"} onChange={(event) => { setScores([]); setReadyComboId(null); onTargetsChange(Number(event.target.value)); }}>{(scenario === "aoe" ? [2, 3, 5, 8] : [1]).map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+          <label className={styles.field}><span>{copy.duration}</span><AtlasSelect value={fightLength} disabled={optimizing} onChange={(event) => { setScores([]); setReadyComboId(null); onFightLengthChange(Number(event.target.value)); }}><option value="60">1:00</option><option value="120">2:00</option><option value="180">3:00</option><option value="300">5:00</option></AtlasSelect></label>
+          <label className={styles.field}><span>{copy.targets}</span><AtlasSelect value={targetCount} disabled={optimizing || scenario !== "aoe"} onChange={(event) => { setScores([]); setReadyComboId(null); onTargetsChange(Number(event.target.value)); }}>{(scenario === "aoe" ? [2, 3, 5, 8] : [1]).map((value) => <option key={value} value={value}>{value}</option>)}</AtlasSelect></label>
         </div>
 
         <div className={styles.run}>
@@ -479,7 +480,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
         {buildCombos.length ? <ul className={styles.combos}>{buildCombos.map((combo) => editingComboId === combo.id ? <li key={combo.id} className={styles.comboEditor}>
           <label className={styles.field}><span>{copy.comboName}</span><input value={comboName} maxLength={64} onChange={(event) => setComboName(event.target.value)} /></label>
           <ol>{comboSequence.map((abilityId, index) => { const ability = byId.get(abilityId); return ability ? <li key={`${abilityId}-${index}`}><b>{index + 1}</b><AbilityIcon ability={ability} size="sm" /><span>{ability.name}</span><span className={styles.rowActions}><button type="button" aria-label={`${copy.moveUp}: ${ability.name}`} disabled={index === 0} onClick={() => moveComboStep(index, -1)}><ArrowUp /></button><button type="button" aria-label={`${copy.moveDown}: ${ability.name}`} disabled={index === comboSequence.length - 1} onClick={() => moveComboStep(index, 1)}><ArrowDown /></button><button type="button" aria-label={`${copy.remove}: ${ability.name}`} disabled={comboSequence.length <= 1} onClick={() => setComboSequence((current) => current.filter((_, step) => step !== index))}><X /></button></span></li> : null; })}</ol>
-          <div className={styles.inlineForm}><select aria-label={copy.abilityToAdd} value={addAbility} onChange={(event) => setAddAbility(event.target.value)}>{abilities.filter((ability) => ability.id !== "bloodlust").map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</select><button type="button" onClick={() => addAbility && setComboSequence((current) => [...current, addAbility])}><Plus aria-hidden="true" />{copy.addStep}</button></div>
+          <div className={styles.inlineForm}><AtlasSelect aria-label={copy.abilityToAdd} value={addAbility} onChange={(event) => setAddAbility(event.target.value)}>{abilities.filter((ability) => ability.id !== "bloodlust").map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</AtlasSelect><button type="button" onClick={() => addAbility && setComboSequence((current) => [...current, addAbility])}><Plus aria-hidden="true" />{copy.addStep}</button></div>
           <div className={styles.buttonRow}><button type="button" data-primary="" onClick={saveCombo}><Save aria-hidden="true" />{copy.saveChanges}</button><button type="button" onClick={() => setEditingComboId(null)}>{copy.cancel}</button></div>
         </li> : <li key={combo.id} className={styles.comboCard}>
           <div><strong>{comboLabel(combo)}</strong><small>{combo.dps > 0 ? `${compactDps(combo.dps)} DPS` : copy.dpsNotSimulated}{combo.verified ? ` · ${copy.verified}` : ""} · {rotationScenarioLabel(combo.scenario, lang, combo.targetCount)} · {new Date(combo.updatedAt).toLocaleDateString(copy.numberLocale)}</small></div>

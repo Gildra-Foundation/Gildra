@@ -9,10 +9,10 @@
 .target > span::first-letter { text-transform: uppercase; }
 .target > div { display: flex; align-items: center; gap: var(--atlas-space-3); }
 .target > div > strong { color: var(--atlas-text-strong); font-size: 1.25rem; }
-.target kbd { min-width: 36px; margin-inline-start: auto; padding: 6px 8px; border: 1px solid var(--atlas-line-strong); border-radius: 6px; color: var(--atlas-text-strong); font: 650 var(--atlas-text-title) / 1 var(--atlas-font-ui); text-align: center; }
+.target kbd { min-width: 36px; margin-inline-start: auto; padding: 6px 8px; border: 1px solid var(--atlas-line-strong); border-radius: 6px; color: var(--atlas-text-strong); font: 600 var(--atlas-text-title) / 1 var(--atlas-font-ui); text-align: center; }
 .target > small { color: var(--atlas-positive); font-size: var(--atlas-text-small); }
 .target > small[data-miss] { color: var(--atlas-caution); }
-.countdown { color: var(--atlas-text-strong); font: 650 2.5rem / 48px var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
+.countdown { color: var(--atlas-text-strong); font: 600 2.5rem / 48px var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
 .queue { display: grid; gap: var(--atlas-space-2); min-width: 0; }
 .queue ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
 .queue li { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; text-align: center; }
@@ -21,7 +21,7 @@
 .bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: var(--atlas-space-2); }
 .trainerSkill { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; min-height: 112px; padding: var(--atlas-space-2) 4px; border: 2px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text); font: 500 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); cursor: pointer; }
 .trainer .trainerSkill:disabled { opacity: .8; }
-.trainerSkill kbd { color: var(--atlas-text-strong); font: 650 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); }
+.trainerSkill kbd { color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); }
 .trainerSkill > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
 .trainerSkill[data-pressed="hit"] { border-color: var(--atlas-positive); }
 .trainerSkill[data-pressed="miss"] { border-color: var(--atlas-caution); }
@@ -42,7 +42,7 @@
 .dialog li + li { border-top: 1px solid var(--atlas-line-soft); }
 .dialog li > b { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
 .dialog li select { width: 100%; }
-.dialog button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; min-height: 40px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.1 var(--atlas-font-ui); cursor: pointer; }
+.dialog button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.1 var(--atlas-font-ui); cursor: pointer; }
 .dialog button svg { width: 16px; height: 16px; }
 .dialog :is(header, li) button:not(.key) { padding: 0; border: 0; background: transparent; color: var(--atlas-text-muted); }
 .dialog header button { width: 44px; height: 44px; }

@@ -53,10 +53,10 @@
 .categories[hidden] { display: none; }
 .groupTitle { margin: 0 0 var(--atlas-space-1); padding-inline: var(--atlas-space-2); }
 .categoryList { margin: 0; padding: 0; list-style: none; }
-.category { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 34px; padding: 4px var(--atlas-space-2); border-radius: var(--atlas-radius-control); color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.2; text-decoration: none; }
+.category { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: var(--atlas-control-compact); padding: 4px var(--atlas-space-2); border-radius: var(--atlas-radius-control); color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.2; text-decoration: none; }
 .category img { flex: none; width: 24px; height: 24px; border-radius: 4px; }
 .category:hover { background: var(--atlas-surface-selected); color: var(--atlas-text-strong); }
-.category[aria-current] { background: var(--atlas-accent-wash); color: var(--atlas-text-strong); font-weight: 650; }
+.category[aria-current] { background: var(--atlas-accent-wash); color: var(--atlas-text-strong); font-weight: 600; }
 .category:focus-visible, .itemOpen:focus-visible, .itemTrigger:focus-visible, .sortButton:focus-visible, .categoriesToggle:focus-visible, .qtyPreset:focus-visible,
 .trayClear:focus-visible, .trayRemove:focus-visible, .trayToggle:focus-visible, .compareRemove:focus-visible, .detailClose:focus-visible, .compareScroll:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
 
@@ -197,7 +197,7 @@
 .metricTrack > span { display: block; height: 100%; margin-inline-start: auto; background: var(--atlas-text-subtle); }
 td[data-best] .metricTrack > span { background: var(--atlas-accent); }
 .compareNote { display: block; margin-top: 2px; color: var(--atlas-caution); font-size: var(--atlas-text-small); white-space: normal; }
-.ratio { color: var(--atlas-text); font-weight: 650; }
+.ratio { color: var(--atlas-text); font-weight: 600; }
 .ratio[data-high] { color: var(--atlas-caution); }
 .cheapestTag { color: var(--atlas-accent); font-weight: 700; }
 .compareTable .removeCell { width: 44px; padding-inline: 0; text-align: center; }
@@ -209,10 +209,10 @@ td[data-best] .metricTrack > span { background: var(--atlas-accent); }
 /* Units to buy: presets and a typed amount. */
 .qty { min-width: 0; }
 .qtyRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.qtyPreset { min-width: 40px; min-height: 34px; padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text); font: inherit; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; cursor: pointer; }
+.qtyPreset { min-width: 40px; min-height: var(--atlas-control-compact); padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: transparent; color: var(--atlas-text); font: inherit; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; cursor: pointer; }
 .qtyPreset:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
 .qtyPreset[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-accent-wash); color: var(--atlas-text-strong); }
-.qtyInput { width: 5.5rem; min-height: 34px; padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: right; }
+.qtyInput { width: 5.5rem; min-height: var(--atlas-control-compact); padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: right; }
 .qtyInput:focus-visible { border-color: var(--atlas-accent-strong); outline: none; box-shadow: var(--atlas-ring-focus); }
 
 /* Without room for seven columns every item is a stacked row: name, three values, then the cost and the difference. */

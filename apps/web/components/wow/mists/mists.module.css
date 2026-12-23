@@ -92,7 +92,7 @@
 .inlineDetail { display: none; margin-block-start: 6px; }
 .cardHead { display: flex; align-items: center; gap: var(--atlas-space-3); }
 .cardHead img { flex: none; border-radius: 6px; }
-.cardHead h2 { margin: 0; color: var(--atlas-text-strong); font: 650 var(--atlas-text-title) / 1.25 var(--atlas-font-ui); }
+.cardHead h2 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.25 var(--atlas-font-display); }
 .meta { display: flex; flex-wrap: wrap; gap: 4px var(--atlas-space-3); margin: 0; padding: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); list-style: none; }
 .description { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.5; white-space: pre-line; }
 

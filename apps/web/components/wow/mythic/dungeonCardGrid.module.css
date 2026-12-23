@@ -3,7 +3,7 @@
 .timers > div { display: inline-flex; align-items: baseline; gap: 5px; }
 .timers dt { color: var(--atlas-text-subtle); font-size: var(--atlas-text-small); }
 .timers dd { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); }
-.timers > div:first-child dd { color: var(--atlas-text-strong); font-weight: 650; }
+.timers > div:first-child dd { color: var(--atlas-text-strong); font-weight: 600; }
 
 .place { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; color: var(--atlas-text-muted); border: 0; background: none; font: inherit; text-align: start; text-decoration: underline dotted; text-decoration-color: var(--atlas-line-strong); text-underline-offset: 4px; cursor: pointer; }
 .place:hover { color: var(--atlas-text-strong); }
@@ -11,7 +11,7 @@
 .progress { color: var(--atlas-accent-strong); font-weight: 600; text-underline-offset: 4px; }
 .progress[data-done] { color: var(--atlas-positive); }
 
-.star { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--atlas-text-strong); border: 0; border-radius: var(--atlas-radius-control); background: var(--atlas-scrim); cursor: pointer; }
+.star { display: grid; place-items: center; width: var(--atlas-control-height); height: var(--atlas-control-height); padding: 0; color: var(--atlas-text-strong); border: 0; border-radius: var(--atlas-radius-control); background: var(--atlas-scrim); cursor: pointer; }
 .star[aria-pressed="true"] { color: var(--atlas-accent-2); }
 .star[aria-pressed="true"] svg { fill: currentColor; }
 .star:hover { background: var(--atlas-surface-selected); }

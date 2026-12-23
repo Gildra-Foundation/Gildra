@@ -10,6 +10,7 @@ import { characterPageCopy } from "./characterPageCopy";
 import { characterWorkspaceCopy, workspaceLocale, workspaceNumber, workspaceVisibility, type WorkspaceLocale } from "./characterWorkspaceCopy";
 import styles from "./characterLogAnalysis.module.css";
 import tools from "./characterTools.module.css";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 type Status = { configured: boolean; connected: boolean; error?: string };
 type Report = { report: { code: string; title: string; visibility: string; zone: string }; actor: { id: number; name: string; server: string; class: string }; fights: Array<{ id: number; name: string; encounterID: number; durationSeconds: number; kill: boolean; difficulty?: number; specialization: string }> };
@@ -125,7 +126,7 @@ export function CharacterLogAnalysis({ characterSlug, specializationSlug, locale
   return <section className={`${tools.tool} ${styles.logs}`} id="audit-logs" aria-label="Warcraft Logs">
     {oauthResult === "connected" ? <ConnectionNotice result="connected" connected locale={locale} /> : null}
     <div className={tools.fields}>
-      {reports.length ? <label className={tools.field}>{t("Мои последние отчёты")}<select value={extractCode(reportInput)} onChange={(event) => setReportInput(event.target.value)}><option value="">{t("Выберите отчёт…")}</option>{reports.map((item) => <option key={item.code} value={item.code}>{item.title} · {item.zone || workspaceVisibility(locale, item.visibility)} · {new Date(item.startTime).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US")}</option>)}</select></label> : null}
+      {reports.length ? <label className={tools.field}>{t("Мои последние отчёты")}<AtlasSelect value={extractCode(reportInput)} onChange={(event) => setReportInput(event.target.value)}><option value="">{t("Выберите отчёт…")}</option>{reports.map((item) => <option key={item.code} value={item.code}>{item.title} · {item.zone || workspaceVisibility(locale, item.visibility)} · {new Date(item.startTime).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-US")}</option>)}</AtlasSelect></label> : null}
       <label className={tools.field}>{t("Ссылка или код отчёта")}<input value={reportInput} onChange={(event) => setReportInput(event.target.value)} placeholder="warcraftlogs.com/reports/…" /></label>
       <AtlasButton variant={report ? "secondary" : "primary"} type="button" onClick={() => void loadReport()} disabled={busy === "report"} icon={busy === "report" ? <LoaderCircle className={tools.spin} aria-hidden="true" /> : <Search aria-hidden="true" />}>{t("Найти отчёт")}</AtlasButton>
     </div>
@@ -135,7 +136,7 @@ export function CharacterLogAnalysis({ characterSlug, specializationSlug, locale
     {report ? <div className={styles.selector}>
       <div className={styles.reportName}><b>{report.report.title}</b><span>{report.actor.name} — {report.actor.server}</span></div>
       <div className={tools.fields}>
-        <label className={tools.field}>{t("Бой")}<select value={fightID} onChange={(event) => { setFightID(Number(event.target.value)); setAnalysis(null); }}>{report.fights.map((fight) => <option key={fight.id} value={fight.id}>{fight.name} · {Math.round(fight.durationSeconds)} {t("сек.")} · {fight.kill ? t("победа") : t("поражение")}</option>)}</select></label>
+        <label className={tools.field}>{t("Бой")}<AtlasSelect value={fightID} onChange={(event) => { setFightID(Number(event.target.value)); setAnalysis(null); }}>{report.fights.map((fight) => <option key={fight.id} value={fight.id}>{fight.name} · {Math.round(fight.durationSeconds)} {t("сек.")} · {fight.kill ? t("победа") : t("поражение")}</option>)}</AtlasSelect></label>
         <AtlasButton variant="primary" type="button" disabled={!fightID || busy === "analysis"} onClick={() => void analyze()} icon={busy === "analysis" ? <LoaderCircle className={tools.spin} aria-hidden="true" /> : <Zap aria-hidden="true" />}>{t("Разобрать бой")}</AtlasButton>
       </div>
     </div> : null}

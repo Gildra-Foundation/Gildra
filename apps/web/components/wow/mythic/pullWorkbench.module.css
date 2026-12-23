@@ -12,7 +12,7 @@
 .strip { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .strip > li { flex: 1 0 44px; }
 .strip > li[hidden] { display: none; }
-.strip button { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 40px; padding: 0; color: var(--atlas-text); border: 0; border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); font: 650 var(--atlas-text-body) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--atlas-duration) var(--atlas-ease); }
+.strip button { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: var(--atlas-control-height); padding: 0; color: var(--atlas-text); border: 0; border-radius: var(--atlas-radius-control); background: var(--atlas-surface-raised); font: 600 var(--atlas-text-body) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--atlas-duration) var(--atlas-ease); }
 .strip button:hover { background: var(--atlas-accent-wash-strong); }
 .strip button[data-boss] { color: var(--atlas-caution); }
 .strip button[data-cleared] { opacity: .5; }
@@ -62,7 +62,7 @@
 .units > li { padding-block: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); }
 .units > li:first-child { border-top: 0; }
 .unitHead { display: flex; align-items: center; gap: var(--atlas-space-3); }
-.unitHead h4 { flex: 1; min-width: 0; font-weight: 650; font-size: var(--atlas-text-title); line-height: 1.3; }
+.unitHead h4 { flex: 1; min-width: 0; font-family: var(--atlas-font-display); font-weight: var(--atlas-weight-display); font-size: var(--atlas-text-title); line-height: 1.3; }
 .unitHead h4 a { color: var(--atlas-text-strong); text-decoration: none; }
 .units .note { margin-top: var(--atlas-space-2); font-size: var(--atlas-text-body); line-height: 1.45; }
 .casts { composes: casts from "./dungeonPage.module.css"; }

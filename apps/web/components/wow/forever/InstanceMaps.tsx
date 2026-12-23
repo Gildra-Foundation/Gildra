@@ -25,6 +25,7 @@ import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/
 import type { Stop } from "./map/pullModel";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import styles from "../shared/dungeons/foreverMap/map.module.css";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
@@ -116,10 +117,10 @@ export function InstanceMaps({ unplaced, otherBosses, flags, slug, maps, stops, 
       label={`${name} · ${floorName(map, i)}`} lang={lang} activePoint={active?.floor === i + 1 ? active : undefined}
       tools={<>
         {maps.length > 1 && <label className={styles.floor}><Layers size={16} aria-hidden="true" />
-          <select aria-label={t.floor} value={floor} onChange={event => {
+          <AtlasSelect aria-label={t.floor} value={floor} onChange={event => {
             const next = Number(event.target.value);
             navigateDungeon(`#map-floor-${next}`, next);
-          }}>{maps.map((entry, index) => <option key={entry.src} value={index + 1}>{floorName(entry, index)}</option>)}</select>
+          }}>{maps.map((entry, index) => <option key={entry.src} value={index + 1}>{floorName(entry, index)}</option>)}</AtlasSelect>
         </label>}
         {!!map.lines?.length && <button type="button" aria-pressed={showRoute} title={t.route} aria-label={t.route}
           onClick={() => setShowRoute(value => !value)}><RouteIcon size={18} /></button>}

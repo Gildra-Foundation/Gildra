@@ -13,7 +13,7 @@
 .slot[data-recommended], .cell[data-binding-selected] .slot { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); }
 .slot[data-cast] { border-color: var(--atlas-text-strong); }
 .slot[data-cooldown] img { opacity: .35; }
-.slot > strong { position: absolute; top: 18px; color: var(--atlas-text-strong); font: 650 var(--atlas-text-title) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
+.slot > strong { position: absolute; top: 18px; color: var(--atlas-text-strong); font: 600 var(--atlas-text-title) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
 .remove { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--atlas-line-strong); border-radius: 50%; background: var(--atlas-surface-raised); color: var(--atlas-text-strong); cursor: pointer; }
 .remove svg { width: 14px; height: 14px; }
 
@@ -54,7 +54,7 @@
 .editor p { margin: 0; color: var(--atlas-caution); font-size: var(--atlas-text-small); }
 .capture { display: flex; flex: 1 1 280px; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: 0 var(--atlas-space-3); border: 1px dashed var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-muted); }
 .capture[data-recording] { border-color: var(--atlas-accent); }
-.capture kbd { margin-inline-start: var(--atlas-space-2); color: var(--atlas-text-strong); font: 650 var(--atlas-text-body) / 1 var(--atlas-font-ui); }
+.capture kbd { margin-inline-start: var(--atlas-space-2); color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1 var(--atlas-font-ui); }
 
 @media (max-width: 760px) {
   .row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }

@@ -105,8 +105,10 @@
 .center .eyebrow, .center .actions { justify-content: center; }
 .center .lede { margin-inline: auto; }
 
-/* Phones: a lone share icon ends the breadcrumbs' line, not a line of its own. */
+/* Phones: a lone share icon ends the breadcrumbs' line, not a line of its own; other tools follow the name of the page. */
 @media (max-width: 640px) {
+  .topRow:not(:has(> .toolbar > [data-share]:only-child)) { display: contents; }
+  .toolbar:not(:has(> [data-share]:only-child)) { order: 1; }
   .topRow:has(> .toolbar > [data-share]:only-child) { flex-wrap: nowrap; }
   .topRow:has(> .toolbar > [data-share]:only-child) > :first-child { flex: 1 1 0; min-width: 0; }
   .toolbar > [data-share]:only-child { margin-block: -10px; margin-inline-end: -10px; min-width: 44px; }

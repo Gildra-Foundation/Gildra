@@ -18,6 +18,7 @@ import type { RaidId } from "./raidInfo";
 import { raidPortrait } from "./raidPortrait";
 import { routeCopy } from "./routeCopy";
 import s from "./raid.module.css";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 const base = "/images/wow/forever/raids/interior/";
 const gate = { x: 65.5, y: 53 };
@@ -52,9 +53,9 @@ export function RaidRoute({ slug, lang }: { slug: RaidId; lang: Lang }) {
       activePoint={stop ? { x: stop[2], y: stop[3] } : gate}
       tools={<>
         {floors[slug].length > 1 && <label className={map.floor}><Layers size={16} aria-hidden="true" />
-          <select aria-label={c.floor} value={floor} onChange={event => change(Number(event.target.value))}>
+          <AtlasSelect aria-label={c.floor} value={floor} onChange={event => change(Number(event.target.value))}>
             {floors[slug].map((entry, i) => <option key={entry.art} value={i}>{entry[lang]}</option>)}
-          </select>
+          </AtlasSelect>
         </label>}
         {page.overlay && <button type="button" aria-pressed={lines} title={mapCopy[lang].route} aria-label={c.path} onClick={() => trace(!lines)}><RouteIcon size={18} /></button>}
       </>}>

@@ -34,7 +34,7 @@
 .help { position: absolute; right: 0; bottom: 0; left: 0; z-index: 3; padding: var(--atlas-space-2) var(--atlas-space-3); color: var(--atlas-text); background: color-mix(in srgb, var(--atlas-surface) 88%, transparent); font-size: var(--atlas-text-small); pointer-events: none; }
 
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: var(--atlas-space-1); }
-.tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--atlas-radius-control); color: var(--atlas-text-muted); background: transparent; font: inherit; font-size: var(--atlas-text-small); cursor: pointer; }
+.tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--atlas-control-height); min-height: var(--atlas-control-height); padding: 0 10px; border: 0; border-radius: var(--atlas-radius-control); color: var(--atlas-text-muted); background: transparent; font: inherit; font-size: var(--atlas-text-small); cursor: pointer; }
 .tools button:hover:not(:disabled) { color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
 .tools button[aria-pressed="true"] { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); }
 .tools button:disabled { opacity: .4; cursor: default; }

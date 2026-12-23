@@ -1,11 +1,18 @@
+/* The links of a long page look like the tabs of the kit: one row, the current one underlined. */
 .nav {
   position: sticky;
   z-index: 5;
   top: var(--atlas-sticky-top);
   margin-top: var(--atlas-space-4);
-  border: 1px solid var(--atlas-line);
-  /* Near-opaque instead of a backdrop blur: a sticky blur re-filters the page under it on every scroll frame. */
-  background: color-mix(in srgb, var(--atlas-bg) 94%, transparent);
+  border-bottom: 1px solid var(--atlas-line);
+}
+/* Near-opaque instead of a backdrop blur: a sticky blur re-filters the page under it on every scroll frame. */
+.nav ul { background: color-mix(in srgb, var(--atlas-bg) 94%, transparent); }
+/* Over the picture of the heading the row has no plate of its own: it appears when the row sticks. */
+@supports (container-type: scroll-state) {
+  .nav { container-type: scroll-state; }
+  .nav ul { background: none; }
+  @container scroll-state(stuck: top) { .nav ul { background: color-mix(in srgb, var(--atlas-bg) 94%, transparent); } }
 }
 
 /* Under this strip too: a control reached with Tab clears the bar and the strip. */
@@ -35,30 +42,19 @@
   align-items: center;
   gap: 8px;
   min-height: var(--atlas-control-height);
-  padding: 0 var(--atlas-space-4);
-  border-right: 1px solid var(--atlas-line-soft);
+  padding: 0 var(--atlas-space-3);
   color: var(--atlas-text-muted);
-  font-size: var(--atlas-text-meta);
-  font-weight: 650;
-  letter-spacing: .1em;
+  font: 600 var(--atlas-text-body) / 1.2 var(--atlas-font-ui);
   text-decoration: none;
-  text-transform: uppercase;
   transition: color var(--atlas-duration) var(--atlas-ease), background-color var(--atlas-duration) var(--atlas-ease);
 }
 
-.nav a:hover { color: var(--atlas-accent-strong); background: var(--atlas-accent-wash); }
-.nav a[aria-current="location"] { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); box-shadow: inset 0 -2px 0 var(--atlas-accent); }
+.nav a:hover { color: var(--atlas-text-strong); }
+.nav a[aria-current="location"] { color: var(--atlas-text-strong); box-shadow: inset 0 -2px 0 var(--atlas-accent); }
 .nav a:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 
 .nav b {
-  display: inline-grid;
-  min-width: 22px;
-  height: 20px;
-  place-items: center;
-  padding: 0 5px;
-  color: var(--atlas-accent-ink);
-  background: var(--atlas-accent);
-  font-size: var(--atlas-text-label);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+  color: var(--atlas-text-subtle);
+  font-size: var(--atlas-text-small);
+  font-variant-numeric: lining-nums tabular-nums;
 }

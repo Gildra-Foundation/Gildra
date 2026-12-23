@@ -33,7 +33,7 @@
 .summary > [data-role="ranged"] { --role: var(--atlas-caution); }
 .summary dt { display: inline-flex; align-items: center; gap: 6px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .summary svg { width: 18px; height: 18px; color: var(--role); }
-.summary dd { margin: 0; color: var(--atlas-text-strong); font-weight: 650; font-variant-numeric: tabular-nums; }
+.summary dd { margin: 0; color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Groups: 4 (Mythic) or 6 (Heroic, Normal) of five places. */
 .groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--atlas-space-3); }
@@ -62,7 +62,7 @@
 /* Coverage: columns of lists on a wide screen, folding groups with their score on a phone. */
 .coverage { columns: 3 230px; column-gap: var(--atlas-space-5); }
 .coverageGroup, .armorGroup { margin: 0 0 var(--atlas-space-3); break-inside: avoid; }
-.coverage h3 { margin: 0; color: var(--atlas-text-strong); font: 650 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
+.coverage h3 { margin: 0; color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
 .coverageGroup > summary { display: flex; align-items: center; gap: var(--atlas-space-2); min-height: 32px; cursor: pointer; list-style: none; }
 .coverageGroup > summary::-webkit-details-marker { display: none; }
 .coverageGroup > summary svg { width: 18px; height: 18px; margin-inline-start: auto; color: var(--atlas-text-subtle); }
@@ -110,6 +110,7 @@ a.itemName:focus-visible { outline: 2px solid var(--atlas-accent-strong); outlin
   .classCard { display: grid; justify-content: stretch; gap: 2px; }
   .classIcon { width: 18px; height: 18px; }
   .paletteSpec { width: 40px; height: 44px; }
+  .head { justify-content: space-between; }
   .summary { flex-basis: 100%; order: 1; gap: var(--atlas-space-1) var(--atlas-space-4); }
   .groups, .groups[data-groups="6"] { gap: var(--atlas-space-3) var(--atlas-space-2); }
   .slotButton { gap: 6px; padding-inline-start: 7px; }

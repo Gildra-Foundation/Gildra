@@ -4,7 +4,7 @@
 .sections > * { min-width: 0; }
 
 .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--atlas-space-4); margin-bottom: var(--atlas-space-1); }
-.head h2 { margin: 0; color: var(--atlas-text-strong); font: 600 var(--atlas-text-h3) / 1.6 var(--atlas-font-ui); }
+.head h2 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / 1.6 var(--atlas-font-display); }
 .head a { display: inline-flex; align-items: center; gap: var(--atlas-space-1); color: var(--atlas-accent); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; }
 .head h2 a { font-size: inherit; }
 .head a:hover { text-decoration: underline; text-underline-offset: 3px; }

@@ -5,7 +5,8 @@ import { DungeonNext } from "./DungeonNext";
 import { DungeonPreparation } from "./DungeonPreparation";
 import { DungeonQuests } from "./DungeonQuests";
 import { DungeonRoute } from "./DungeonRoute";
-import { EncounterList, EncounterRow, EnemyList, EnemyRow, type EncounterSkill } from "./Encounters";
+import { EncounterRow, EnemyList, EnemyRow, type EncounterSkill } from "./Encounters";
+import { EncounterStage } from "./EncounterStage";
 import { ForeverFrame } from "./ForeverFrame";
 import { InstanceHeading } from "./InstanceHeading";
 import { InstanceLoot, guideItems, hasInstanceLoot } from "./InstanceLoot";
@@ -103,10 +104,10 @@ export async function ForeverDungeonGuide({ lang, slug }: { lang: Lang; slug: st
       </section> : null}
     </AtlasSection>
     <AtlasSection id="bosses" title={c.bosses}>
-      <EncounterList>{bosses.map((boss, i) => <EncounterRow key={boss.name} id={`encounter-${i + 1}`} order={i + 1} lang={lang}
+      <EncounterStage label={c.bosses} bosses={bosses.map((boss, i) => ({ name: boss.label, loot: boss.items.length > 0, row: <EncounterRow order={i + 1} lang={lang}
         name={boss.label} alias={lang === "ru" ? boss.name : undefined} portrait={boss.portrait} notes={boss.notes} skills={boss.skills} items={boss.items}
         facts={(people[boss.name] ?? []).map(person => <UnitStats key={person.npcId + person.unit} person={person} lang={lang} name={people[boss.name].length > 1 ? person.unitName?.[lang] ?? instanceName(person.unit, lang) : undefined} />)}
-        links={boss.pull ? pullLink(boss.pull) : undefined} />)}</EncounterList>
+        links={boss.pull ? pullLink(boss.pull) : undefined} /> }))} />
     </AtlasSection>
     {dangerous.length ? <AtlasSection id="enemies" title={c.enemies}>
       <EnemyList>{dangerous.map(({ unit, pulls }) => <EnemyRow key={unit.name} name={unit.label} portrait={unit.portrait} skills={unitSkills(unit)}

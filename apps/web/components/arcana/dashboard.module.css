@@ -3,7 +3,7 @@
 .wrap :is(h1, h2, h3) { margin: 0; color: var(--atlas-text-strong); line-height: var(--atlas-leading-snug); text-wrap: balance; }
 .wrap h1 { font: var(--atlas-weight-display-hero) var(--atlas-text-hero) / var(--atlas-leading-tight) var(--atlas-font-display); }
 .wrap h2 { margin-bottom: var(--atlas-space-3); font: var(--atlas-weight-display) var(--atlas-text-h2) / var(--atlas-leading-snug) var(--atlas-font-display); }
-.wrap h3 { font: 600 var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-ui); }
+.wrap h3 { font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); }
 .wrap p { max-width: var(--atlas-measure); margin: 0 0 var(--atlas-space-3); color: var(--atlas-text-muted); line-height: var(--atlas-leading-body); }
 .wrap a { color: var(--atlas-accent); text-underline-offset: .2em; }
 .wrap a:hover { color: var(--atlas-accent-strong); }
@@ -25,7 +25,7 @@
 .gives { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--atlas-space-3); width: 100%; margin: 0; padding: 0; list-style: none; }
 .gives li { display: grid; align-content: start; grid-template-columns: 20px minmax(0, 1fr); gap: 2px var(--atlas-space-3); padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .gives svg { grid-row: 1 / span 2; margin-top: 2px; color: var(--atlas-accent); }
-.gives h2 { margin: 0; font: 600 var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-ui); }
+.gives h2 { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); }
 .gives span { color: var(--atlas-text-muted); }
 
 .panel { min-width: 0; }

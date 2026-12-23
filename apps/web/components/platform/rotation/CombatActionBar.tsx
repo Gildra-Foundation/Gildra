@@ -12,6 +12,7 @@ import { RotationCursorValueContext, useRotationCursorRef } from "./rotationCurs
 import lab from "./rotationLab.module.css";
 import styles from "./rotationBar.module.css";
 import { combatActionBarCopy } from "./combatActionBarCopy";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 const ActionBarBindingEditor = dynamic(
   () => import("./ActionBarBindingEditor").then((module) => module.ActionBarBindingEditor),
@@ -294,7 +295,7 @@ export function CombatActionBar({
             <footer className={styles.playback}>
               <button type="button" disabled={stale} onClick={() => { if (cursor >= duration) onCursor(0); setPlaying((value) => !value); }} aria-label={playing ? copy.pause : copy.play}>{playing ? <Pause /> : <Play />}</button>
               <button type="button" onClick={() => { setPlaying(false); onCursor(0); }} aria-label={copy.restart}><RotateCcw /></button>
-              <select value={speed} onChange={(event) => setSpeed(Number(event.target.value))} aria-label={copy.playbackSpeed}><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+              <AtlasSelect value={speed} onChange={(event) => setSpeed(Number(event.target.value))} aria-label={copy.playbackSpeed}><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></AtlasSelect>
               <time>{stamp(cursor)}</time>
               <input type="range" aria-label={copy.simulationPosition} min="0" max={duration} step="0.1" value={Math.min(cursor, duration)} onChange={(event) => { setPlaying(false); onCursor(Number(event.target.value)); }} />
               <time>{stamp(duration)}</time>

@@ -211,6 +211,17 @@ decoration, no emoji.
 | Unit or caption next to larger text | `--atlas-text-meta`, `--atlas-text-label` | 12, 11 px |
 
 Headings use `--atlas-font-display`, everything else `--atlas-font-ui`. Prose is at most `--atlas-measure` (68 characters) wide.
+
+A heading names a block: a section, a card, a class, a boss, a pull, an enemy. It is set in the display font, 16–24 px. The names
+inside a list (abilities, buffs, talents, steps) are rows, not headings to the eye: `--atlas-font-ui`, 600, `--atlas-text-body`,
+even when the element is an `h3` or `h4`. Weights are 400, 500, 600 and 700 only. `npm run atlas:check` guards both rules.
+
+Controls have two heights: `--atlas-control-height` (44 px) for the ones that stand alone or in a filter bar, and
+`--atlas-control-compact` (36 px) for `size="sm"`, chips and the tools inside a panel. Under `pointer: coarse` the compact ones
+grow to 44 px. A list of choices is always `AtlasSelect`, never a bare `<select>`.
+
+On a phone a row of choices (tabs, chips, anchors) stays one row and scrolls: `AtlasGlide` opens it at the chosen option. The tools
+of `AtlasHero` stand under the title; a lone share icon stays beside it.
 <!-- export:end -->
 
 ## In this repository

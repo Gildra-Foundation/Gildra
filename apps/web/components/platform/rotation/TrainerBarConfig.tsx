@@ -10,6 +10,7 @@ import { actionBindingLabel, bindingFromKeyboardEvent, bindingFromMouseEvent, bi
 import { ACTION_BAR_SLOT_COUNT, type TrainerSlot } from "./actionBarLayout";
 import styles from "./rotationTrainer.module.css";
 import { trainerBarConfigCopy } from "./trainerBarConfigCopy";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
 export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, onClose, onUpdateSlot, onMoveSlot, onRemoveSlot, onAddSlot, onReset }: {
   open: boolean;
@@ -101,7 +102,7 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
               <li key={`${slot.abilityId}-${index}`}>
                 <b>{slot.position + 1}</b>
                 <AbilityIcon ability={ability} size="sm" />
-                <label><span className="sr-only">{tr("Ability")}</span><select value={slot.abilityId} onChange={(event) => onUpdateSlot(index, { abilityId: event.target.value })}>{abilities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                <label><span className="sr-only">{tr("Ability")}</span><AtlasSelect value={slot.abilityId} onChange={(event) => onUpdateSlot(index, { abilityId: event.target.value })}>{abilities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</AtlasSelect></label>
                 <button type="button" data-binding-capture-index={index} className={styles.key} data-capturing={capturingSlot === index || undefined} aria-label={`${tr("Bind key")}: ${ability.name}`} aria-pressed={capturingSlot === index} onClick={() => { capturedMouseSlot.current = null; setCapturingSlot(index); setBindingNotice(""); }} onKeyDown={(event) => captureBinding(event, index)} onMouseDown={(event) => captureMouseBinding(event, index)} onContextMenu={(event) => { if (capturingSlot === index || capturedMouseSlot.current === index) event.preventDefault(); }} onAuxClick={(event) => { if (capturingSlot === index || capturedMouseSlot.current === index) event.preventDefault(); }} onBlur={() => { setCapturingSlot(null); capturedMouseSlot.current = null; }}><span>{capturingSlot === index ? tr("Press any key") : tr("Key")}</span><kbd title={slot.key}>{actionBindingLabel(slot.key)}</kbd></button>
                 <button type="button" disabled={!slot.key} aria-label={`${tr("Clear key")}: ${ability.name}`} onClick={() => onUpdateSlot(index, { key: "" })}><X /></button>
                 <div className={styles.slotActions}>

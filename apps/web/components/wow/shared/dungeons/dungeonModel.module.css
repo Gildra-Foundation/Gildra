@@ -1,6 +1,6 @@
 /* atlas:strict — the 3D viewer of a creature: the button that opens it and its dialog. */
-.launch, .dialog button, .dialog select { display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-1); min-height: 40px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.3 var(--atlas-font-ui); cursor: pointer; }
-button.launch { flex: none; min-height: 32px; padding: 0 var(--atlas-space-2); }
+.launch, .dialog button { display: inline-flex; align-items: center; justify-content: center; gap: var(--atlas-space-1); min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.3 var(--atlas-font-ui); cursor: pointer; }
+button.launch { flex: none; min-height: var(--atlas-control-compact); padding: 0 var(--atlas-space-2); }
 .launch:hover, .dialog button:hover { border-color: var(--atlas-line-strong); }
 .dialog button[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-surface-raised); }
 .launch:focus-visible, .dialog :is(button, select):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }

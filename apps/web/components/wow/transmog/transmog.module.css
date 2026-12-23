@@ -230,7 +230,7 @@
 .pickerBody .slotNow { margin: 2px 0 0; overflow: hidden; hyphens: manual; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); white-space: nowrap; text-overflow: ellipsis; }
 .slotActions { display: flex; gap: 2px; }
 .slotAction:global(.ui-button) {
-  width: 40px; min-width: 40px; min-height: 40px; padding: 0; justify-content: center; border: 0; border-radius: var(--atlas-radius-control);
+  width: var(--atlas-control-height); min-width: var(--atlas-control-height); min-height: var(--atlas-control-height); padding: 0; justify-content: center; border: 0; border-radius: var(--atlas-radius-control);
   background: transparent; color: var(--atlas-text-muted); font-size: var(--atlas-text-meta);
 }
 .slotAction:global(.ui-button):hover:not(:disabled) { background: var(--atlas-accent-wash); color: var(--atlas-text-strong); }
