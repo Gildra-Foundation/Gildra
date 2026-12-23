@@ -91,7 +91,9 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   ] as const;
   const intro = (guest || firstVisit) && <div className={styles.intro} data-guest={guest && edition === "forever" || undefined}>
     <p>{edition==="retail"
-      ? t("Sign in with Battle.net to see your characters: gear, talents and weekly progress.","Войдите через Battle.net, чтобы увидеть своих персонажей: экипировку, таланты и прогресс недели.")
+      ? guest
+        ? t("Sign in with Battle.net, choose a character and select gear slots to find upgrades from the auction house, dungeons or raids.","Войдите через Battle.net, выберите персонажа и слоты экипировки. Ищите улучшения на аукционе, в подземельях или рейдах.")
+        : t("Choose a character to see gear, talents and weekly progress.","Выберите персонажа, чтобы увидеть экипировку, таланты и прогресс недели.")
       : t("Sign in and import a WoWSims character to see its gear and talents.","Войдите и импортируйте героя WoWSims, чтобы увидеть его экипировку и таланты.")}</p>
     {guest
       ? <AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>
