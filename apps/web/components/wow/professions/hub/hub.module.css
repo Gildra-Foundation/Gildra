@@ -62,3 +62,4 @@
   .categories { gap: var(--atlas-space-1); }
   .categories a { padding-inline: var(--atlas-space-2); font-size: var(--atlas-text-small); }
 }
+@media (min-width: 960px) { .page main > section > div:first-child h2 { text-align: center; } }
