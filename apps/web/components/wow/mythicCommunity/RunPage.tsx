@@ -23,10 +23,10 @@ import styles from "./run.module.css";
 const duration = (ms: number) => `PT${Math.round(ms / 1000)}S`;
 
 /** /wow/mythic-plus/routes/<id>: one top run — its numbers, the route on the map, the group and the bosses. */
-export function RunPage({ locale, load }: { locale: Locale; load: RunLoad }) {
+export function RunPage({ locale, load, id }: { locale: Locale; load: RunLoad; id: number }) {
   const copy = communityCopy[locale];
   const prefix = locale === "ru" ? "/ru" : "";
-  if (load.state !== "ready") return <Unavailable locale={locale} copy={copy} finder={`${prefix}/wow/mythic-plus/routes`} />;
+  if (load.state !== "ready") return <Unavailable id={id} locale={locale} copy={copy} finder={`${prefix}/wow/mythic-plus/routes`} />;
 
   const { run } = load;
   const slug = run.dungeon.slug;
@@ -218,10 +218,10 @@ function Player({ player, copy, locale, prefix }: { player: RunPlayer; copy: Com
 
 const compact = (value: number, locale: Locale) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(value);
 
-function Unavailable({ locale, copy, finder }: { locale: Locale; copy: CommunityCopy; finder: string }) {
+function Unavailable({ locale, copy, finder, id }: { locale: Locale; copy: CommunityCopy; finder: string; id: number }) {
   return (
     <RankingsPage locale={locale} current="routes" breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.unavailableTitle })} title={copy.run.unavailableTitle}>
-      <AtlasError title={copy.run.unavailable} actions={<a className={shared.link} href={finder}>{copy.run.toFinder}</a>} />
+      <AtlasError title={copy.run.unavailable} actions={<><a className={shared.link} href={`${finder}/${id}`}>{locale === "ru" ? "Повторить" : "Retry"}</a><a className={shared.link} href={finder}>{copy.run.toFinder}</a></>} />
     </RankingsPage>
   );
 }

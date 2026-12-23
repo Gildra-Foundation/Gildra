@@ -16,5 +16,5 @@ export default async function Page({ params }: Props) {
   if (!id) notFound();
   const load = await loadMythicPlusRun(id);
   if (load.state === "missing") notFound();
-  return <RunPage locale="ru" load={load} />;
+  return <RunPage id={id} locale="ru" load={load} />;
 }
