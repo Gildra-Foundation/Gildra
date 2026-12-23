@@ -92,11 +92,11 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
   const intro = (guest || firstVisit) && <div className={styles.intro}>
     <p>{edition==="retail"
       ? t("Sign in with Battle.net to see your characters: gear, talents and weekly progress.","Войдите через Battle.net, чтобы увидеть своих персонажей: экипировку, таланты и прогресс недели.")
-      : t("Sign in and import a WoWSims character to see its gear, talents and weekly progress.","Войдите и импортируйте героя WoWSims, чтобы увидеть его экипировку, таланты и прогресс недели.")}</p>
+      : t("Sign in and import a WoWSims character to see its gear and talents.","Войдите и импортируйте героя WoWSims, чтобы увидеть его экипировку и таланты.")}</p>
     {guest
       ? <AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>
       : <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")}</a>}
-    <ul className={styles.gives}>{gives.map(([id,text])=><li key={id}><SectionIcon section={id}/><h2>{sections[id][ru?1:0]}</h2><span>{text}</span></li>)}</ul>
+    <ul className={styles.gives}>{gives.filter(([id]) => edition === "retail" || (id !== "weekly" && id !== "alts" && id !== "history")).map(([id,text])=><li key={id}><SectionIcon section={id}/><h2>{sections[id][ru?1:0]}</h2><span>{text}</span></li>)}</ul>
   </div>;
   if (!guest && !ready && status!=="error") return <Skeleton ru={ru}/>;
   if (characterId && ready && !hero) return <div className={styles.wrap}>
