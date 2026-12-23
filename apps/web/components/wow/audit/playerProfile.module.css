@@ -31,7 +31,8 @@ a.run:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-off
 
 /* ---------- Raids ---------- */
 .raid { display: grid; gap: var(--atlas-space-2); min-width: 0; padding: var(--atlas-space-3); }
-.raidName { color: var(--atlas-text-strong); font-weight: 600; text-decoration: none; }
+.raidName img { flex: none; border-radius: 4px; object-fit: cover; }
+.raidName { display: flex; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-strong); font-weight: 600; text-decoration: none; }
 a.raidName:hover { color: var(--atlas-accent-strong); text-decoration: underline; }
 a.raidName:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 .modes { display: grid; gap: var(--atlas-space-1); margin: 0; padding: 0; list-style: none; }

@@ -1,3 +1,4 @@
+import { raidHubEntries } from "../raid/raidHubData";
 import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import Image from "next/image";
 import type { CSSProperties } from "react";
@@ -144,23 +145,29 @@ function RaidProgress({ raids, locale, copy }: { raids: PlayerRaid[]; locale: Lo
   return (
     <AtlasSection id="raids" title={copy.raids} className={styles.section}>
         <ul className={styles.raids}>
-          {raids.map((raid) => (
-            <li key={raid.id} className={styles.raid}>
-              {raid.slug
-                ? <a className={styles.raidName} href={`${prefix}/wow/raids/${raid.slug}`} lang={wowSourceNameLang(raid.name, locale)}>{wowSourceName(raid.name, locale)}</a>
-                : <span className={styles.raidName} lang={wowSourceNameLang(raid.name, locale)}>{wowSourceName(raid.name, locale)}</span>}
-              <ul className={styles.modes}>
-                {raid.modes.map((mode) => (
-                  <li key={mode.difficulty} className={styles.mode} data-difficulty={mode.difficulty.toLowerCase()} data-complete={mode.killed >= mode.total || undefined}>
-                    <span className={styles.modeLabel} title={copy.difficulty[mode.difficulty]}><abbr title={copy.difficulty[mode.difficulty]}>{copy.difficultyShort[mode.difficulty]}</abbr></span>
-                    <span className={styles.modeBar} aria-hidden="true"><span style={{ inlineSize: `${Math.min(100, (mode.killed / mode.total) * 100)}%` }} /></span>
-                    <b className={styles.modeCount}>{mode.killed}/{mode.total}</b>
-                    <span className={styles.srOnly}>{copy.difficulty[mode.difficulty]}</span>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+          {raids.map((raid) => {
+            const scene = raidHubEntries.find(entry => entry.slug === raid.slug);
+            return (
+              <li key={raid.id} className={styles.raid}>
+                {raid.slug
+                  ? <a className={styles.raidName} href={`${prefix}/wow/raids/${raid.slug}`} lang={wowSourceNameLang(raid.name, locale)}>
+                      {scene && <Image src={scene.sceneArt ?? scene.artwork} width={48} height={32} alt="" />}
+                      {wowSourceName(raid.name, locale)}
+                    </a>
+                  : <span className={styles.raidName} lang={wowSourceNameLang(raid.name, locale)}>{wowSourceName(raid.name, locale)}</span>}
+                <ul className={styles.modes}>
+                  {raid.modes.map((mode) => (
+                    <li key={mode.difficulty} className={styles.mode} data-difficulty={mode.difficulty.toLowerCase()} data-complete={mode.killed >= mode.total || undefined}>
+                      <span className={styles.modeLabel} title={copy.difficulty[mode.difficulty]}><abbr title={copy.difficulty[mode.difficulty]}>{copy.difficultyShort[mode.difficulty]}</abbr></span>
+                      <span className={styles.modeBar} aria-hidden="true"><span style={{ inlineSize: `${Math.min(100, (mode.killed / mode.total) * 100)}%` }} /></span>
+                      <b className={styles.modeCount}>{mode.killed}/{mode.total}</b>
+                      <span className={styles.srOnly}>{copy.difficulty[mode.difficulty]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
     </AtlasSection>
   );
