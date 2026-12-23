@@ -232,9 +232,19 @@ sys.exit(1 if sys.argv[-1]==os.environ.get('FAIL_URL') else 0)
         def git(*args):
             if args[0] == 'diff':
                 return changed
+            if args[0] in ('rev-parse', 'log'):
+                return args[0]
             return config if args[1].endswith('config.go') else mod if args[1].startswith('live') or new_mod is None else new_mod
-        return self.functions('api_base', re=re, git=git, worktree='.', inspect=lambda _: {'Config': {'Labels': {'org.opencontainers.image.revision': 'live'}}},
+        return self.functions('contains', 'api_base', re=re, git=git, worktree='.', inspect=lambda _: {'Config': {'Labels': {'org.opencontainers.image.revision': 'live'}}},
                               subprocess=Mock(run=lambda *a, **k: Mock(returncode=contains)))['api_base']('new')
+
+    def test_release_holds_live_by_hash_or_by_the_same_files(self):
+        def contains(ancestor, trees):
+            git = lambda *args: 'tree1' if args[0] == 'rev-parse' else trees
+            return self.functions('contains', git=git, worktree='.', subprocess=Mock(run=lambda *a, **k: Mock(returncode=0 if ancestor else 1)))['contains']('new', 'live')
+        self.assertTrue(contains(True, ''))
+        self.assertTrue(contains(False, 'tree3\ntree1\ntree0'))
+        self.assertFalse(contains(False, 'tree3\ntree2'))
 
     def test_api_release_refuses_anything_that_touches_the_database(self):
         self.assertEqual(self.api_base()[1], 'live')

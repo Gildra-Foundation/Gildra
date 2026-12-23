@@ -178,12 +178,21 @@ def build_report(log):
     return report
 
 
+def contains(rev, live_rev):
+    """Whether the release holds what runs now. The authors of old commits were rewritten on 2026-12-23, so a running
+    image may carry a hash that is no longer in master: a commit of the release with exactly the same files counts too."""
+    if subprocess.run(['git', '-C', worktree, 'merge-base', '--is-ancestor', live_rev, rev]).returncode == 0:
+        return True
+    tree = git('rev-parse', f'{live_rev}^{{tree}}').strip()
+    return tree in git('log', '-4000', '--format=%T', rev).split()
+
+
 def live_base(rev):
     """Production web right now; the release must contain its revision."""
     live = inspect('gildra-web-1')
     live_rev = (live['Config'].get('Labels') or {}).get('org.opencontainers.image.revision', '')
     if live_rev:
-        assert subprocess.run(['git', '-C', worktree, 'merge-base', '--is-ancestor', live_rev, rev]).returncode == 0, \
+        assert contains(rev, live_rev), \
             f'{rev[:8]} does not contain LIVE {live_rev[:8]}: rebase on LIVE first'
     return live, live_rev
 
@@ -625,7 +634,7 @@ def api_base(rev):
     """The live API; the release must contain it and must not need anything from the database."""
     live = inspect('gildra-api-1')
     live_rev = live['Config']['Labels'].get('org.opencontainers.image.revision', '')
-    assert live_rev and subprocess.run(['git', '-C', worktree, 'merge-base', '--is-ancestor', live_rev, rev]).returncode == 0, \
+    assert live_rev and contains(rev, live_rev), \
         f'{rev[:8]} does not contain the LIVE API {live_rev[:8]}: rebase on it first'
     schema = git('diff', '--name-only', live_rev, rev, '--', 'backend/migrations', 'backend/entrypoint.sh')
     assert not schema, 'changes the database, use the full release:\n' + schema
