@@ -89,7 +89,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
     ["history",t("How item level, rating and talents changed","Как менялись уровень предметов, рейтинг и таланты")],
     ["favorites",t("Guides and items you saved","Сохранённые гайды и предметы")],
   ] as const;
-  const intro = (guest || firstVisit) && <div className={styles.intro}>
+  const intro = (guest || firstVisit) && <div className={styles.intro} data-guest={guest && edition === "forever" || undefined}>
     <p>{edition==="retail"
       ? t("Sign in with Battle.net to see your characters: gear, talents and weekly progress.","Войдите через Battle.net, чтобы увидеть своих персонажей: экипировку, таланты и прогресс недели.")
       : t("Sign in and import a WoWSims character to see its gear and talents.","Войдите и импортируйте героя WoWSims, чтобы увидеть его экипировку и таланты.")}</p>
@@ -97,6 +97,12 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
       ? <AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>
       : <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")}</a>}
     <ul className={styles.gives}>{gives.filter(([id]) => edition === "retail" || (id !== "weekly" && id !== "alts" && id !== "history")).map(([id,text])=><li key={id}><SectionIcon section={id}/><h2>{sections[id][ru?1:0]}</h2><span>{text}</span></li>)}</ul>
+    {guest && edition === "forever" && <nav className={styles.publicTools} aria-label={t("Without signing in", "Без входа")}>
+      <Link href={prefix+"/wow/forever/auction"}>{t("Gear finder","Подбор экипировки")}</Link>
+      <Link href={prefix+"/wow/forever/dungeons"}>{t("Dungeons","Подземелья")}</Link>
+      <Link href={prefix+"/wow/forever/raids"}>{t("Raids","Рейды")}</Link>
+      <Link href={prefix+"/wow/forever/library"}>{t("Library","Библиотека")}</Link>
+    </nav>}
   </div>;
   if (!guest && !ready && status!=="error") return <Skeleton ru={ru}/>;
   if (characterId && ready && !hero) return <div className={styles.wrap}>
