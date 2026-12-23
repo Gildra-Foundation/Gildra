@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { instanceArt } from "../instanceArt";
 import Link from "next/link";
 import { AtlasTable, type AtlasColumn } from "@gildra/atlas-ui/AtlasTable";
 import { DamageIcon, HealerIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
@@ -21,7 +23,13 @@ type Raid = typeof foreverRaids[number];
 export function RaidComparison({ lang }: { lang: Lang }) {
   const c = catalogCopy[lang];
   const columns: AtlasColumn<Raid>[] = [
-    { key: "raid", header: c.raid, rowHeader: true, cell: raid => <Link className={s.raid} href={p(lang, raidPath(raid.id))} prefetch={false}>{instanceName(raid.name, lang)}</Link> },
+    { key: "raid", header: c.raid, rowHeader: true, cell: raid => {
+      const art = instanceArt(raid.id);
+      return <Link className={s.raid} href={p(lang, raidPath(raid.id))} prefetch={false}>
+        {art && <Image src={art.src} alt="" width={32} height={32} style={{ objectPosition: art.position }} />}
+        {instanceName(raid.name, lang)}
+      </Link>;
+    } },
     { key: "players", header: raidCopy[lang].players, numeric: true, cell: raid => raid.players },
     { key: "bosses", header: instanceCopy[lang].bosses, numeric: true, cell: raid => raid.bosses },
     ...roles.map((role): AtlasColumn<Raid> => {
