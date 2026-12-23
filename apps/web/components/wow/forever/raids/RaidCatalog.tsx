@@ -40,7 +40,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     const observations: RaidResult[] = [];
     for (const actor of records.filter(row => row.raid === raid.id)) {
       const href = path + "#npc-" + actor.id;
-      observations.push({ name: actor.name, npc: actor.id, note: title, href, icon: entry.icon });
+      observations.push({ name: actor.name, npc: actor.id, note: (lang === "ru" ? "НПС" : "NPC") + " · " + title, href, icon: entry.icon });
       for (const cast of actor.casts) {
         observations.push({
           name: cast.name, spell: cast.id, note: title + " · " + actor.name[lang],
@@ -80,7 +80,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
           href: url + "#preview-" + skill.id,
         });
       }
-      return { result: { name, note: preview ? title + " · " + accessCopy[lang].gated : title, href, icon, encounter: encounterId, npc: npcId ?? undefined }, drops, skills };
+      return { result: { name, note: (lang === "ru" ? "Тактика" : "Strategy") + " · " + title + (preview ? " · " + accessCopy[lang].gated : ""), href, icon, encounter: encounterId, npc: npcId ?? undefined }, drops, skills };
     });
     for (const { result, drops, skills } of roster) {
       bosses.push(result);
