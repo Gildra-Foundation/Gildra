@@ -31,7 +31,4 @@ export function classSpellPath(id: number | undefined): string | null {
   return Number.isSafeInteger(id) && (id ?? 0) > 0 ? `/wow/forever/library/spell/${id}` : null;
 }
 
-/** Same native-file resolver as DATA; coordinator can replace with its shared helper. */
-export function classChangeIconUrl(fileId: number | undefined): string | undefined {
-  return Number.isSafeInteger(fileId) && (fileId ?? 0) > 0 ? `https://foreverdb.net/icons/${fileId}.webp` : undefined;
-}
+export { fileIcon as classChangeIconUrl } from "@/lib/forever/database/recordIcon";
