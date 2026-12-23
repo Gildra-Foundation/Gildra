@@ -113,5 +113,9 @@
 }
 @media (min-width: 1151px) {
   .form[data-source="loot"] > .wide { grid-column: span 2; }
-  .form .action > button { width: 100%; }
+  .form[data-source="loot"] .pick:has(> button[aria-expanded="false"]) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2);
+  }
+  .pick > button[aria-expanded="false"] { margin-inline-start: auto; }
+  .form[data-source="loot"] > details:not([open]):has(+ .compare:not([open])) { grid-column: span 2; }
 }
