@@ -106,3 +106,12 @@
   .form { grid-template-columns:minmax(0,1fr) }
   .pick .tiles { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
+
+.pick .selectedPlaces {
+  display: inline-flex; flex-wrap: wrap; max-width: 100%; vertical-align: middle;
+  gap: var(--atlas-space-2); margin: 0 var(--atlas-space-2) 0 0;
+}
+@media (min-width: 1151px) {
+  .form[data-source="loot"] > .wide { grid-column: span 2; }
+  .form .action > button { width: 100%; }
+}

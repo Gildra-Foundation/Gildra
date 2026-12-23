@@ -633,7 +633,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
   const locationGrid=useMemo(()=><>
         {source!=="market" && <fieldset className={styles.pick}>
           <legend>{t("Locations","Локации")} · {locations.length}</legend>
-          {locations.length > 0 && locations.length <= 3 && <div>
+          {locations.length > 0 && locations.length <= 3 && <div className={styles.selectedPlaces}>
             {available.filter(place => locations.includes(place.id)).map(place =>
               <AtlasButton key={place.id} type="button" variant="ghost"
                 aria-label={t("Remove", "Убрать") + " " + instanceName(place.name,lang)}
@@ -696,7 +696,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
   </AtlasSection>;
   return <div className={styles.body}>
     <AtlasSection id="auction-search">
-      <form className={styles.form} inert={!options} onSubmit={submit}>
+      <form className={styles.form} data-source={source} inert={!options} onSubmit={submit}>
         {!hero && <AtlasField className={styles.wide} htmlFor="fa-profile" label={t("Character","Персонаж")}>
           <AtlasSelect id="fa-profile" disabled={!options} value={useMain?"main":demo} onChange={e=>{resetImport(null);choose(e.target.value);}}>
             {!options && <option value={demo}>{t("Loading…","Загрузка…")}</option>}
