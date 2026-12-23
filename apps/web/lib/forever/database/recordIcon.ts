@@ -1,6 +1,7 @@
 import { FOREVER_UI_TEXTURES } from "@/lib/games/wow/assets";
 import { foreverIconUrl, type ForeverSummary } from "./contract";
 import guideIcons from "./guideIcons.json";
+import illustrations from "./illustrations.json";
 import files from "./bundledIcons.json";
 import localIcons from "./localIcons.json";
 
@@ -16,6 +17,9 @@ export function fileIcon(id?: number) {
 }
 const byId: Record<"item" | "spell", Record<number, string>> = guideIcons;
 
+// Curated substitutes only. Keep these out of the original media and spell ID maps.
+const artwork: Record<"item" | "spell", Record<number, number>> = illustrations;
+
 export function guideIcon(type: "item" | "spell", id: number) {
   return byId[type][id];
 }
@@ -25,5 +29,8 @@ export function recordIcon({ type, id, localIcon, icon }: Pick<ForeverSummary, "
   if (localIcon) return localIcon;
   if (icon && bundled.has(icon)) return bundled.get(icon)!;
   const guide = type === "item" || type === "spell" ? guideIcon(type, id) : undefined;
-  return guide ?? fileIcon(icon) ?? FOREVER_UI_TEXTURES.types[type];
+  const original = guide ?? fileIcon(icon);
+  if (original) return original;
+  const substitute = type === "item" || type === "spell" ? bundled.get(artwork[type][id]) : undefined;
+  return substitute ?? FOREVER_UI_TEXTURES.types[type];
 }
