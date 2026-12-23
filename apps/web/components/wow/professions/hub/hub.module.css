@@ -2,8 +2,9 @@
    transparent lines on the plaque face; item names keep their quality colour; shell colour is the theme accent. */
 
 .page { --atlas-container: 1320px; --atlas-frame-tint: var(--atlas-info-wash, var(--atlas-accent-glow)); }
-.hero { padding-bottom: var(--atlas-space-5); }
-.hero h1 { max-width: 15ch; }
+.page .hero { gap: var(--atlas-space-1); padding-bottom: var(--atlas-space-2); }
+.page .hero > div:last-child { padding-block: var(--atlas-space-2); }
+.page .hero h1 { max-width: 15ch; font-size: var(--atlas-text-h2); }
 .hero p { max-width: 52ch; }
 
 /* Hub and the strip of other professions. */
