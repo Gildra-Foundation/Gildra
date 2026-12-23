@@ -85,6 +85,6 @@ describe("rotation: abilities and search engines", () => {
     assert.deepEqual(russian.abilities, [{ ...ability, name: "Метка жнеца" }]);
     assert.equal(russian.gameLabels?.reapersmark, "Метка жнеца");
     // Without a record the worker's name stays, in the game's spelling.
-    assert.deepEqual(identifyRotationAbility("havoc-demon-hunter", { id: "pick-up-fragment", name: "Pick Up Fragment", hint: "x", iconUrl: "" }), { id: "pick-up-fragment", name: "Pick Up Fragment", hint: "", iconUrl: "" });
+    assert.deepEqual(identifyRotationAbility("havoc-demon-hunter", { id: "pick-up-fragment", name: "Pick Up Fragment", hint: "x", iconUrl: "" }), { id: "pick-up-fragment", name: "Pick Up Fragment", hint: "", iconUrl: "/images/wow/catalog-icons/ability_demonhunter_shatteredsouls.jpg" });
   });
 });

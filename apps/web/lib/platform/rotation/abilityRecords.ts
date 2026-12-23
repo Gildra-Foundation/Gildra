@@ -21,9 +21,13 @@ export function rotationAbilityRecord(slug: string, abilityId: string): Rotation
 export function identifyRotationAbility(slug: string, entry: RotationAbility): RotationAbility {
   const record = rotationAbilityRecord(slug, entry.id);
   const spellId = resolveRotationAbilitySpellId(entry.id, entry.spellId || record?.spellId);
+  // The simulator action collects a soul fragment. Show Shattered Souls (204254)
+  // without turning the action into a cast or assigning it a spell ID.
+  const fragment = slug === "havoc-demon-hunter" && entry.id === "pick-up-fragment"
+    ? "/images/wow/catalog-icons/ability_demonhunter_shatteredsouls.jpg" : "";
   // The worker's hint names only the engine: nothing a player can use. No real ability icon → empty:
   // AbilityIcon draws a neutral placeholder instead of repeating the specialization portrait on every ability.
-  return { ...entry, hint: "", name: record?.en ?? gameAbilityName(entry.name), iconUrl: entry.iconUrl || wowIconUrl(record?.icon) || abilityIcon(entry.id) || "", ...(spellId ? { spellId } : {}) };
+  return { ...entry, hint: "", name: record?.en ?? gameAbilityName(entry.name), iconUrl: entry.iconUrl || wowIconUrl(record?.icon) || abilityIcon(entry.id) || fragment, ...(spellId ? { spellId } : {}) };
 }
 
 /** Russian names of a preset's abilities by spell, in the shape of localizeRotationCatalog. */
