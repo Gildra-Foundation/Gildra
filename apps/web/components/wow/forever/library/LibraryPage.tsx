@@ -4,7 +4,8 @@ import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
+import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { AtlasSection } from "@/components/atlas";
@@ -16,7 +17,7 @@ import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { recordIcon } from "@/lib/forever/database/recordIcon";
 import { FOREVER_TYPES, foreverRecordPath, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverRelation, type ForeverSummary, type ForeverType } from "@/lib/forever/database/contract";
 import { withRussianEffects } from "@/lib/forever/database/effects";
-import { foreverRecord, foreverSearch, foreverTotals, type ForeverQuery } from "@/lib/forever/database/server";
+import { foreverRecord, foreverSearch, foreverTotals, libraryNeighbors, type ForeverQuery } from "@/lib/forever/database/server";
 import { spellRank, spellSchool } from "@/lib/forever/database/spellFacts";
 import { professionBySlug } from "@/lib/forever/guides/professions";
 import { FOREVER_UI_TEXTURES } from "@/lib/games/wow/assets";
@@ -157,22 +158,6 @@ function relatedGroups(record: ForeverRecord, lang: ForeverLocale) {
 
 const RELATED_SHOWN = 20;
 
-/** What else fits the slot at about the same level: the next step from an item with no records of its own. */
-async function similarItems(record: ForeverRecord): Promise<ForeverSummary[]> {
-  const { type, slotId, level, quality = 0 } = record;
-  if (type !== "item" || !slotId || !level) return [];
-  const away = (item: ForeverSummary) => Math.abs((item.level ?? 0) - level);
-  const ofQuality = async (wanted: number) => {
-    const query = { type: "item", quality: String(wanted), minLevel: String(Math.max(0, level - 10)), maxLevel: String(level + 10) };
-    const first = await foreverSearch(query);
-    const rest = await Promise.all(Array.from({ length: Math.min(first.pages, 8) - 1 }, (_, i) => foreverSearch({ ...query, page: String(i + 2) })));
-    return [first, ...rest].flatMap(page => page.records).filter(item => item.id !== record.id && item.slotId === slotId).sort((a, b) => away(a) - away(b));
-  };
-  const same = await ofQuality(quality);
-  // A legendary item has hardly any peers: the epic ones stand beside it.
-  return (same.length < 6 && quality > 0 ? [...same, ...await ofQuality(quality - 1)] : same).slice(0, 12);
-}
-
 /** One related record as a line: its icon, the name in the quality colour, where it is or what it asks, the amount. */
 function RelatedRow({ target, edge, lang }: { target: ForeverRecord; edge: ForeverRelation; lang: ForeverLocale }) {
   const colour = qualityColour(target.quality);
@@ -198,9 +183,11 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
     records: (await Promise.all(group.edges.slice(0, RELATED_SHOWN).map(async edge => ({ edge, target: await foreverRecord(edge.type, edge.id) })))).filter((row): row is { edge: ForeverRelation; target: ForeverRecord } => Boolean(row.target)),
   })));
   const shown = groups.filter(group => group.records.length > 0);
-  // A record with a link or two still leaves the reader somewhere to go.
-  const few = shown.reduce((sum, group) => sum + group.records.length, 0) < 5;
-  const similar = few ? await similarItems(record) : [];
+  const dungeonQuest = record.type === "quest" && typeof record.facts.dungeonGuide === "string";
+  const linked = shown.reduce((sum, group) => sum + group.records.length, 0);
+  const similar = dungeonQuest || linked >= 12 ? [] : await libraryNeighbors(record, lang, 12 - 2 * Math.floor(linked / 2));
+  const heading = record.type === "item" && record.slotId && similar.every(row => row.slotId === record.slotId)
+    ? t.similar : t.more[type];
   const colour = qualityColour(record.quality);
   const text = (key: string) => (record.facts[key] ? String(record.facts[key]) : undefined);
   // The label line: quality in its colour and the slot of an item, rank and school of a spell, the level, the profession.
@@ -228,18 +215,23 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
         </span>
         <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
       </span>}
+      aside={<form className={styles.lookup} role="search" aria-label={t.types[type]} action={base(lang)} method="get">
+        <input type="hidden" name="type" value={type} />
+        <AtlasInput type="search" name="q" maxLength={120} placeholder={t.hints[type]} aria-label={t.search} enterKeyHint="search" />
+        <AtlasButton type="submit">{sharedCopy[lang].search}</AtlasButton>
+      </form>}
       actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined} />
-    <div className={styles.record} data-dungeon-quest={record.type === "quest" && typeof record.facts.dungeonGuide === "string" || undefined}>
-    {record.type === "quest" && typeof record.facts.dungeonGuide === "string"
+    <div className={styles.record} data-dungeon-quest={dungeonQuest || undefined}>
+    {dungeonQuest && typeof record.facts.dungeonGuide === "string"
       ? <DungeonQuests slug={record.facts.dungeonGuide} lang={lang} questId={record.id} />
       : hasTooltip(record, lang) ? <ForeverPanel data-answer className={clsx(detail.tooltipPlaque, styles.tooltip)} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
     {shown.length + similar.length > 0 && <div className={styles.lists}>
     {shown.length > 0 && <AtlasSection id="related" title={t.related}>
-      <div className={styles.related} data-single={shown.length === 1 ? "" : undefined}>
+      <div className={styles.related}>
         {shown.map(group => {
           const all = group.kinds.size === 1 && group.edges.length > RELATED_SHOWN
             ? `${base(lang)}?${new URLSearchParams({ type: group.type, related: `${type}:${id}`, edge: [...group.kinds][0] })}` : undefined;
-          return <section key={`${group.label}|${group.type}`}>
+          return <section key={`${group.label}|${group.type}`} data-wide={group.records.length >= 4 || undefined}>
             <h3>{group.label}</h3>
             <ForeverList label={group.label}>{group.records.map(({ edge, target }) => <RelatedRow key={`${edge.kind}:${target.id}`} target={target} edge={edge} lang={lang} />)}</ForeverList>
             {all ? <a className={foreverPanelStyles.link} href={all}>{t.showAll} {group.edges.length}</a> : null}
@@ -247,11 +239,11 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
         })}
       </div>
     </AtlasSection>}
-    {similar.length > 0 && <AtlasSection id="similar" title={t.similar}>
-      <ForeverList label={t.similar} className={styles.similar}>{similar.map(item => <ForeverListRow key={item.id} href={foreverRecordPath(item.type, item.id, lang)}
+    {similar.length > 0 && <AtlasSection id="similar" title={heading}>
+      <ForeverList label={heading} className={styles.similar}>{similar.map(item => <ForeverListRow key={item.id} href={foreverRecordPath(item.type, item.id, lang)}
         icon={<ForeverIcon src={recordIcon(item)} size={36} />}
         title={<span style={{ color: qualityColour(item.quality)?.text }}>{shownName(item, lang)}</span>}
-        note={[item.level ? libraryCardCopy[lang].levelShort(item.level) : null, ...recordLine(item, lang)].filter(Boolean).join(" · ")} />)}</ForeverList>
+        note={[item.type === "item" && item.level ? libraryCardCopy[lang].levelShort(item.level) : null, ...recordLine(item, lang)].filter(Boolean).join(" · ")} />)}</ForeverList>
     </AtlasSection>}
     </div>}
     </div>
