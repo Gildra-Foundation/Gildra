@@ -472,7 +472,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
       setLocations(places);
       setRandomProperties(!!previous?.randomProperties);
       pendingSlots.current = restored?.slots ? undefined : previous?.id;
-      setSelected(restored?.slots ?? (guide ? slots.map((_,i)=>i) : []));
+      setSelected(restored?.slots ?? []);
       if(previous) {
         if(previous.mode) setMode(previous.enhanced ? "enhanced" : previous.mode);
         if(previous.house) setHouse(previous.house);
