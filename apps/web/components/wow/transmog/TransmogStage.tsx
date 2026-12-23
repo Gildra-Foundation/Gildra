@@ -336,8 +336,8 @@ export function TransmogStage({ ref, requested, modelId, items, pose, paused, as
       <div className={styles.stageBackground} style={backgroundStyle} aria-hidden="true" />
       {background.kind === "scene" ? <div className={styles.stageVignette} aria-hidden="true" /> : null}
       <div className={styles.stageShadow} aria-hidden="true" />
-      {poster ? <img className={styles.poster} src={poster} alt="" aria-hidden="true" fetchPriority="high" decoding="async" data-poster-hidden={status === "ready" || undefined} /> : null}
-      <div ref={hostRef} className={styles.stageHost} aria-hidden="true" data-host-ready={status === "ready" || undefined} />
+      {poster ? <img className={styles.poster} src={poster} alt={label} aria-hidden={status === "ready"} fetchPriority="high" decoding="async" data-poster-hidden={status === "ready" || undefined} /> : null}
+      <div ref={hostRef} className={styles.stageHost} role="img" aria-label={label} aria-hidden={status !== "ready"} data-host-ready={status === "ready" || undefined} />
       {status === "ready" ? (
         <div className={styles.touchShield} aria-hidden="true" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} />
       ) : null}
