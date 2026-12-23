@@ -1,3 +1,4 @@
+import { Crosshair, Footprints, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Lang } from "@/lib/i18n-paths";
@@ -36,7 +37,7 @@ export function EncounterSkills({ skills }: { skills: EncounterSkill[] }) {
     <dt>
       {skill.sign ?? (skill.icon
         // eslint-disable-next-line @next/next/no-img-element -- a 28 px game icon served as is
-        ? <img src={skill.icon} alt="" width={28} height={28} loading="lazy" decoding="async" /> : null)}
+        ? <img src={skill.icon} alt="" width={28} height={28} loading="lazy" decoding="async" /> : skill.key === "pull" ? <Footprints size={18} aria-hidden /> : skill.key === "priority" ? <Crosshair size={18} aria-hidden /> : <Sparkles size={18} aria-hidden />)}
       {skill.name}
     </dt>
     {skill.text ? <dd>{skill.text}</dd> : null}

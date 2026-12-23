@@ -1,3 +1,4 @@
+import { raidPortrait } from "./raidPortrait";
 import { guideIcon } from "@/lib/forever/database/recordIcon";
 import previews from "./spellPreview.json";
 import { accessCopy } from "./accessCopy";
@@ -49,10 +50,10 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     }
     const items = await raidLoot(raid.id);
     const roster = dropsByRaid[raid.id].map(({ boss, encounterId, npcId }, i) => {
-      const { ru, notes } = tactics[boss];
+      const { ru } = tactics[boss];
       const name = { en: boss, ru };
       const url = path + "?boss=" + (i + 1);
-      const icon = notes ? "/images/wow/forever/raids/" + boss.toLowerCase().replaceAll("’", "").replaceAll(" ", "-") + ".webp" : undefined;
+      const icon = raidPortrait(boss);
       const href = url + "#bosses";
       const drops = items.filter(row => row.boss === boss).map(row => ({
         name: row.name, note: title + " · " + (row.disputed?.[lang] ?? name[lang]), href: url + "&raidItem=" + row.id + "#loot", icon: row.icon, item: row.id,
