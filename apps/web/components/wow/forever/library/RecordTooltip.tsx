@@ -81,7 +81,7 @@ function tooltipLines(record: ForeverRecord, lang: ForeverLocale): ReactNode[] {
     pair("cast", cast === undefined ? undefined : cast > 0 ? `${span(cast, lang)} ${copy.cast}` : copy.instant, cooldown ? `${span(cooldown, lang)} ${copy.cooldown}` : undefined);
     if (record.requiredLevel && record.requiredLevel > 1) add("required", `${copy.requiresLevel} ${record.requiredLevel}`);
     if (description) add("description", description, "db-tooltip-spell-description");
-    if (duration) add("duration", `${copy.duration}: ${span(duration, lang)}`, "db-tooltip-mechanic");
+    if (duration && duration > 0) add("duration", `${copy.duration}: ${span(duration, lang)}`, "db-tooltip-mechanic");
     return lines;
   }
 
