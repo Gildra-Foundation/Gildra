@@ -166,7 +166,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
       title={(
         <span className={styles.heroTitle} style={heroStyle} data-quality={qualityColour ? quality : undefined}>
           <RecordIcon url={entity.iconUrl} symbol={iconSymbol} size={56} />
-          <span className={styles.heroName}>{displayName}</span>
+          <span className={styles.heroName} data-long={displayName.length > 34 || undefined}>{displayName}</span>
         </span>
       )}
       lede={text && !long ? text : undefined}

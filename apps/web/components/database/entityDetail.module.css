@@ -23,10 +23,11 @@
 
 /* Short library records keep the title, facts and local search together.
    Related lists can start at the top even if the description wraps. */
-main:has(> .detailGrid) { flex-grow: 0; }
+[data-atlas-frame] main:has(> .detailGrid) { flex-grow: 0; }
 .detailGrid { display: grid; align-items: start; gap: var(--atlas-space-5) var(--atlas-space-6); grid-template-columns: minmax(0, 1fr); }
 .summary, .content { display: grid; gap: var(--atlas-space-4); min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .summary > * { min-width: 0; }
+.summary h1:has([data-long]) { font-size: var(--atlas-text-h2); }
 @media (min-width: 961px) {
   .detailGrid:has(> :nth-child(2)) { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
 }
