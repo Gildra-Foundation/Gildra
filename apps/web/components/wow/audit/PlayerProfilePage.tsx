@@ -54,7 +54,7 @@ export function PlayerProfilePage({ locale, profile, talentData }: { locale: Loc
           <img className={auditStyles.avatar} src={snapshot.media?.avatar ?? snapshot.specialization.iconUrl} alt="" width={56} height={56} decoding="async" />
           <div>
             <h1>{character.name}</h1>
-            <p>{[snapshot.specialization.specName, character.className, `${copy.level} ${character.level}`, character.race, `${profile.realmName} (${key.region.toUpperCase()})`, profile.guild ? `‹${profile.guild}›` : ""].filter(Boolean).join(" · ")}</p>
+            <p>{[snapshot.specialization.specName, snapshot.specialization.className, `${copy.level} ${character.level}`, character.race, `${profile.realmName} (${key.region.toUpperCase()})`, profile.guild ? `‹${profile.guild}›` : ""].filter(Boolean).join(" · ")}</p>
           </div>
         </div>
         <div className={auditStyles.side}>

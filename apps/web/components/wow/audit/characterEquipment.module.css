@@ -166,6 +166,7 @@
   /* Stats, every slot with its name, then the figure. */
   .middle { display: contents; }
   .stats { order: -1; margin: 0 var(--atlas-space-2) var(--atlas-space-1); }
+  .stats > div { flex-direction: column; align-items: flex-start; justify-content: space-between; }
   .column[data-column="right"] { border-top: 1px solid var(--atlas-line-soft); }
   .figure { order: 1; margin-top: var(--atlas-space-2); }
 }
