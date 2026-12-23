@@ -24,7 +24,6 @@
 .lines .shape:nth-child(3n) { width: 72% !important; }
 .lines .shape:nth-child(3n + 2) { width: 88% !important; }
 .cards .shape { aspect-ratio: 16 / 11; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .state > *, .shape, .shape::after { animation: none; }
 }

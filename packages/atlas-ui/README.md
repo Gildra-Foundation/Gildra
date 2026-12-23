@@ -148,7 +148,7 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 
 | Component | Use for | Key props |
 | --- | --- | --- |
-| `AtlasTable` | The data table: sticky header, row headers, numbers to the right. `layout="cards"` turns rows into labelled blocks on a phone (short tables) | `columns`, `rows`, `rowKey`, `label`, `layout`, `maxWidth` |
+| `AtlasTable` | The data table: sticky header, row headers, numbers to the right. `layout="cards"` turns rows into labelled blocks on a phone (short tables), `layout="rows"` keeps a long list dense; a column with `sort` gets a sort button in its header | `columns`, `rows`, `rowKey`, `label`, `layout`, `bare`, `rowProps` |
 | `AtlasCard` | A link with a picture: raid, dungeon, boss. `layout="feature"` for one wide entry | `href`, `title`, `image`, `eyebrow`, `description`, `meta`, `accent` |
 | `AtlasTile` | A link with an icon, no picture. `index` gives an ordered step its number | `href`, `icon`, `title`, `text`, `index` |
 | `AtlasTimeline` | Dated entries: the date in a narrow column, the text beside it | `entries: {id, title, children}[]` |
@@ -197,6 +197,7 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 | Name | Use for |
 | --- | --- |
 | `AtlasEmpty`, `AtlasError`, `AtlasSkeleton` | Nothing found, a failure with an action, loading in the shape of the coming content |
+| `AtlasHidden` | Words for the screen reader only; `as` renders a heading or a caption. No copies of this CSS |
 | `AtlasNotice` | One line the player must know before acting |
 | `AtlasSwap`, `settle` | Content replaced in place (a filtered list, a panel): it brightens and rises 8 px in 200 ms |
 | `AtlasGlide`, `useGlide` | The mark of a switch (tabs, segments, versions) slides to the new choice; the mark is the `::before` of the chosen option |

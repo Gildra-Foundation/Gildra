@@ -16,6 +16,5 @@
 .ruler i { position: absolute; bottom: 0; translate: -50% 0; color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); font-style: normal; font-variant-numeric: tabular-nums; }
 .ruler i:first-child { translate: 0; }
 .track:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 600px) { .phases, .lane, .ruler { grid-template-columns: 104px minmax(var(--track-width), 1fr); } }
 @media (forced-colors: active) { .lane li { background: Highlight; } }

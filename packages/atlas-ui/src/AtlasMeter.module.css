@@ -9,7 +9,6 @@
 .spark { display: block; overflow: visible; }
 .spark polyline { fill: none; stroke: var(--meter-color, var(--atlas-accent)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .spark circle { fill: var(--meter-color, var(--atlas-accent)); }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (forced-colors: active) {
   .meter { border: 1px solid CanvasText; }
   .meter > span { background: Highlight; }

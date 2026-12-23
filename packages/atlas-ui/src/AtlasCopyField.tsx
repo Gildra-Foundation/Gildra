@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import clsx from "clsx";
 import { copyText } from "./clipboard";
+import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasCopyField.module.css";
 
 const words = { en: { copy: "Copy", done: "Copied", failed: "Select the text and copy it" }, ru: { copy: "Скопировать", done: "Скопировано", failed: "Выделите текст и скопируйте" } };
@@ -31,7 +32,7 @@ export function AtlasCopyField({ value, label, lines, children, locale = "en", c
     <div className={clsx(styles.field, className)} data-lines={lines || undefined}>
       <pre tabIndex={0} aria-label={label}><code>{children ?? value}</code></pre>
       <button type="button" onClick={copy} aria-label={`${text.copy}: ${label}`} title={text[state]} data-state={state}>{state === "done" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}</button>
-      <span className={styles.srOnly} role="status">{state === "copy" ? "" : text[state]}</span>
+      <AtlasHidden role="status">{state === "copy" ? "" : text[state]}</AtlasHidden>
     </div>
   );
 }

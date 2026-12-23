@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
+import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasPhaseTrack.module.css";
 
 export type AtlasTrackMark = { at: number; label: string; length?: number };
@@ -34,7 +35,7 @@ export function AtlasPhaseTrack({ label, duration, phases, lanes, step = 30, cla
           <ol>
             {lane.marks.map((mark) => (
               <li key={mark.at} style={{ left: place(mark.at), width: mark.length ? place(mark.length) : undefined }} data-long={mark.length ? "" : undefined} title={`${clock(mark.at)} ${mark.label}`}>
-                <span className={styles.srOnly}>{clock(mark.at)} {mark.label}</span>
+                <AtlasHidden>{clock(mark.at)} {mark.label}</AtlasHidden>
               </li>
             ))}
           </ol>

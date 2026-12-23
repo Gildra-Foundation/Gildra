@@ -11,7 +11,7 @@ import styles from "./AtlasInstanceCard.module.css";
  * With a `frame` the picture stands in the painted frame of its instance and the text on a quiet panel behind it.
  * `tile` puts the picture on top (a phone turns it into a dense row), `row` puts it beside the text.
  */
-export function AtlasInstanceCard({ href, title, titleLang, image, imagePosition, imageZoom, alt = "", sizes, priority = false, accent, frame, layout = "tile", meta, text, corner, children, className, data }: {
+export function AtlasInstanceCard({ href, title, titleLang, image, imagePosition, imageZoom, alt = "", sizes, priority = false, accent, frame, layout = "tile", meta, text, corner, children, headingLevel = 3, className, data }: {
   href: string;
   title: string;
   titleLang?: string;
@@ -33,16 +33,19 @@ export function AtlasInstanceCard({ href, title, titleLang, image, imagePosition
   /** A control over the picture's corner (favourite). */
   corner?: ReactNode;
   children?: ReactNode;
+  /** Level of the title; 2 when no section title stands above the cards. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
   data?: Record<`data-${string}`, string | undefined>;
 }) {
+  const Heading = `h${headingLevel}` as const;
   const width = sizes ?? "(max-width: 640px) 128px, (max-width: 1100px) 50vw, 320px";
   const picture = <Image src={image} alt={alt} fill priority={priority} sizes={width} style={{ objectPosition: imagePosition, scale: imageZoom }} />;
   return (
     <article className={clsx(styles.card, className)} data-layout={layout} data-framed={frame ? "" : undefined} style={accent ? { "--instance-accent": accent } as CSSProperties : undefined} {...data}>
       {frame ? <AtlasPictureFrame frame={frame} className={styles.framed} sizes={width}>{picture}</AtlasPictureFrame> : <div className={styles.art}>{picture}</div>}
       <div className={styles.head}>
-        <h3 className={styles.title} lang={titleLang}><Link href={href} prefetch={false}>{title}</Link></h3>
+        <Heading className={styles.title} lang={titleLang}><Link href={href} prefetch={false}>{title}</Link></Heading>
         {meta ? <div className={styles.meta}>{meta}</div> : null}
       </div>
       {text ? <p className={styles.text}>{text}</p> : null}

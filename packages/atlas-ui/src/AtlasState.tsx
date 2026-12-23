@@ -2,21 +2,44 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 import { EmptyState } from "./valyro-ui/data-display/EmptyState";
 import { Skeleton } from "./valyro-ui/basic/Skeleton";
+import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasState.module.css";
 
 /** Shared Valyro states retain the atlas' public props and honest status text. */
-export function AtlasEmpty({ title, children, action, className }: { title: ReactNode; children?: ReactNode; action?: ReactNode; className?: string }) {
+export function AtlasEmpty({ title, titleAs, children, action, className }: {
+  /** What is missing, in a few words. */
+  title: ReactNode;
+  /** `h2` or `h3` by its place on the page (h3 by default); `p` when it is not a heading. */
+  titleAs?: "h2" | "h3" | "p";
+  /** What to do about it. */
+  children?: ReactNode;
+  /** A button or a link that helps. */
+  action?: ReactNode;
+  className?: string;
+}) {
   return <EmptyState
     className={clsx(styles.state, styles.empty, className)}
-    role="status" size="sm" title={title} description={children}
+    role="status" size="sm" title={title} titleAs={titleAs} description={children}
     primaryAction={action ? <div className={styles.actions}>{action}</div> : undefined}
   />;
 }
 
-export function AtlasError({ title, children, actions, code, className }: { title: ReactNode; children?: ReactNode; actions?: ReactNode; /** Error digest for support. */ code?: string; className?: string }) {
+export function AtlasError({ title, titleAs, children, actions, code, className }: {
+  /** What went wrong, in a few words. */
+  title: ReactNode;
+  /** As in `AtlasEmpty`. */
+  titleAs?: "h2" | "h3" | "p";
+  /** What the reader can do. */
+  children?: ReactNode;
+  /** Try again, go elsewhere. */
+  actions?: ReactNode;
+  /** Error digest for support. */
+  code?: string;
+  className?: string;
+}) {
   return <EmptyState
     className={clsx(styles.state, styles.error, className)}
-    role="alert" size="sm" title={title}
+    role="alert" size="sm" title={title} titleAs={titleAs}
     icon={<span className={styles.mark} />}
     description={<>{children}{code ? <span className={styles.code}>{code}</span> : null}</>}
     primaryAction={actions ? <div className={styles.actions}>{actions}</div> : undefined}
@@ -28,7 +51,7 @@ export function AtlasSkeleton({ variant = "lines", count = 3, label, className }
   return (
     <div className={clsx(styles.skeleton, styles[variant], className)} role="status" aria-live="polite" aria-busy="true">
       {Array.from({ length: count }, (_, index) => <Skeleton key={index} className={styles.shape} height={variant === "lines" ? 14 : variant === "rows" ? 64 : "auto"} />)}
-      <span className={styles.srOnly}>{label}</span>
+      <AtlasHidden>{label}</AtlasHidden>
     </div>
   );
 }

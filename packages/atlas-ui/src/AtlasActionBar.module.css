@@ -14,5 +14,4 @@ button.slot:hover { border-color: var(--atlas-line-strong); }
 button.slot:is(:disabled, [aria-disabled]) { cursor: default; }
 button.slot:disabled { opacity: .45; }
 .slot:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 720px) { .bar { grid-template-columns: repeat(var(--bar-half), minmax(0, 1fr)); gap: 6px; } }

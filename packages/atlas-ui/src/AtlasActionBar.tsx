@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
+import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasActionBar.module.css";
 
 export type AtlasAction = {
@@ -38,7 +39,7 @@ export function AtlasActionBar({ label, slots, onUse, columns = 12, className }:
               {slot.image ? <img src={slot.image} alt="" width={48} height={48} loading="lazy" draggable={false} /> : slot.icon}
               {left > 0 ? <b>{left < 10 ? left.toFixed(1) : Math.ceil(left)}</b> : null}
             </span>
-            <span className={styles.srOnly}>{slot.name}</span>
+            <AtlasHidden>{slot.name}</AtlasHidden>
             {slot.hotkey ? <kbd>{slot.hotkey}</kbd> : null}
           </>
         );

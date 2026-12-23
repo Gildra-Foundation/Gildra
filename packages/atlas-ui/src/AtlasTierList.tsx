@@ -2,6 +2,7 @@
 
 import { useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import clsx from "clsx";
+import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasTierList.module.css";
 
 export type AtlasTier = { id: string; label: ReactNode; name?: string; color?: string };
@@ -96,7 +97,7 @@ export function AtlasTierList({ label, tiers, items, order, onOrderChange, names
             <ul className={styles.items} aria-label={nameOf(row)}>
               {row.ids.map((id) => {
                 const item = byId.get(id)!;
-                const face = <><span className={styles.face}>{item.image ? <img src={item.image} alt="" width={56} height={56} loading="lazy" draggable={false} /> : <b aria-hidden="true">{item.name.slice(0, 2)}</b>}</span><span className={names ? styles.name : styles.srOnly}>{item.name}</span></>;
+                const face = <><span className={styles.face}>{item.image ? <img src={item.image} alt="" width={56} height={56} loading="lazy" draggable={false} /> : <b aria-hidden="true">{item.name.slice(0, 2)}</b>}</span>{names ? <span className={styles.name}>{item.name}</span> : <AtlasHidden>{item.name}</AtlasHidden>}</>;
                 return (
                   <li key={id} style={{ "--item-color": item.color } as CSSProperties}>
                     {editable
@@ -111,7 +112,7 @@ export function AtlasTierList({ label, tiers, items, order, onOrderChange, names
           ) : <p className={styles.empty}>{text.empty}</p>}
         </div>
       ))}
-      <span className={styles.srOnly} aria-live="polite">{said}</span>
+      <AtlasHidden aria-live="polite">{said}</AtlasHidden>
     </div>
   );
 }

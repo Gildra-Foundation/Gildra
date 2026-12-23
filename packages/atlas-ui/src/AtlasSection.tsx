@@ -13,13 +13,13 @@ export type AtlasSectionProps = {
   aside?: ReactNode;
   id?: string;
   /** Heading level; the page h1 lives in AtlasHero. */
-  level?: 2 | 3;
+  level?: 2 | 3 | 4;
   className?: string;
 };
 
 /** A titled block of the page body (roster, list, guide chapter). */
 export function AtlasSection({ children, title, titleHidden, eyebrow, description, aside, id, level = 2, className }: AtlasSectionProps) {
-  const Heading = level === 2 ? "h2" : "h3";
+  const Heading = `h${level}` as const;
   const headingId = id ? `${id}-title` : undefined;
   const hasHeader = Boolean(title || eyebrow || aside);
   return (
@@ -28,7 +28,7 @@ export function AtlasSection({ children, title, titleHidden, eyebrow, descriptio
         <div className={clsx(styles.header, titleHidden && !aside && styles.hiddenHeader)}>
           <div className={styles.headingCopy}>
             {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-            {title ? <Heading id={headingId} className={clsx(styles.title, level === 3 && styles.titleSmall)}>{title}</Heading> : null}
+            {title ? <Heading id={headingId} className={clsx(styles.title, level > 2 && styles.titleSmall)}>{title}</Heading> : null}
             {description ? <p className={styles.description}>{description}</p> : null}
           </div>
           {aside ? <div className={styles.aside}>{aside}</div> : null}

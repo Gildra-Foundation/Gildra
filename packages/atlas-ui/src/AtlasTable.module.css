@@ -52,6 +52,25 @@
 .table tbody tr:hover { background: var(--atlas-accent-wash); }
 .table .numeric { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 
+.bare { border: 0; border-radius: 0; background: none; }
+.bare .table thead th { background: none; }
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.sort:hover, .table thead th[aria-sort$="ending"] .sort { color: var(--atlas-text-strong); }
+.sort:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.sort svg { width: 14px; height: 14px; flex: none; }
+
 /* Short tables on phones: every row becomes a card of label: value lines. */
 @media (max-width: 600px) {
   .cards { overflow: visible; border: 0; background: none; }

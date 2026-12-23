@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import clsx from "clsx";
+import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasCard.module.css";
 import { artPlaceholder } from "./placeholders";
 
@@ -33,13 +34,14 @@ export type AtlasCardProps = {
   layout?: "vertical" | "feature";
   /** Aspect ratio of the artwork in the vertical layout (default "16 / 9"; portraits look better at "4 / 3.4"). */
   artRatio?: string;
-  headingLevel?: 2 | 3;
+  /** Level of the title; 2 when no section title stands above the cards. */
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 };
 
 /** Illustrated entry of an atlas list: raid, dungeon, boss, lair. */
 export function AtlasCard({ href, title, image, artBadge, artCaption, eyebrow, subtitle, description, children, meta, cta, accent, layout = "vertical", artRatio, headingLevel = 3, className }: AtlasCardProps) {
-  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const Heading = `h${headingLevel}` as const;
   const style = { "--atlas-card-accent": accent, "--atlas-card-art-ratio": artRatio } as CSSProperties;
   const picture = image ? (
     <Image
@@ -69,7 +71,7 @@ export function AtlasCard({ href, title, image, artBadge, artCaption, eyebrow, s
           {meta?.length || cta ? (
             <div className={styles.footer}>
               {meta?.length ? <span className={styles.meta}>{meta.map((item, metaIndex) => <span key={metaIndex}>{item.icon}{item.label}</span>)}</span> : null}
-              {cta ? <span className={styles.cta}><span className={styles.srOnly}>{cta}</span><ArrowRight aria-hidden="true" /></span> : null}
+              {cta ? <span className={styles.cta}><AtlasHidden>{cta}</AtlasHidden><ArrowRight aria-hidden="true" /></span> : null}
             </div>
           ) : null}
         </div>

@@ -30,6 +30,7 @@ export { AtlasTimeline } from "./AtlasTimeline";
 export { AtlasMoney } from "./AtlasMoney";
 export { AtlasRelatedLinks, type AtlasRelatedLink } from "./AtlasRelatedLinks";
 export { AtlasDisclosure } from "./AtlasDisclosure";
+export { AtlasHidden } from "./AtlasHidden";
 export { AtlasTable, type AtlasColumn } from "./AtlasTable";
 export { AtlasTabs, type AtlasTab } from "./AtlasTabs";
 export { AtlasField, AtlasInput, AtlasSelect, AtlasCheckbox, AtlasRange } from "./AtlasField";

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import clsx from "clsx";
 import styles from "./AtlasTable.module.css";
 
@@ -12,6 +13,8 @@ export type AtlasColumn<T> = {
   rowHeader?: boolean;
   /** Numbers: tabular figures, aligned to the end. */
   numeric?: boolean;
+  /** Makes the header a sort button: which way it is sorted now (`none` when by another column) and what a press does. */
+  sort?: { direction: "ascending" | "descending" | "none"; onSort: () => void };
   className?: string;
 };
 
@@ -23,29 +26,46 @@ export type AtlasColumn<T> = {
  * the name on its line, the other cells as one quiet line under it (numbers with their label, empty
  * cells left out; `--atlas-row-indent` is the width of the icon before the name); `scroll` keeps the grid.
  */
-export function AtlasTable<T>({ columns, rows, rowKey, label, caption, layout = "scroll", maxWidth, className, testId }: {
-  columns: AtlasColumn<T>[];
+export function AtlasTable<T>({ columns, rows, rowKey, label, caption, layout = "scroll", bare = false, rowProps, maxWidth, className, testId }: {
+  /** The columns: how each cell is drawn and what it is called. */
+  columns: readonly AtlasColumn<T>[];
   rows: readonly T[];
   rowKey: (row: T, index: number) => string;
   /** Accessible name of the scroll region. */
   label: string;
   caption?: ReactNode;
+  /** What a phone does with it. */
   layout?: "scroll" | "cards" | "rows";
+  /** No border and no fill: the table already stands on a panel. */
+  bare?: boolean;
+  /** Attributes of a row: `data-*` for its state, a class, a handler. */
+  rowProps?: (row: T, index: number) => HTMLAttributes<HTMLTableRowElement> & { [key: `data-${string}`]: string | undefined };
   /** Cap the width of narrow tables (CSS length). */
   maxWidth?: string;
   className?: string;
   testId?: string;
 }) {
   return (
-    <div className={clsx(styles.region, layout === "cards" && styles.cards, layout === "rows" && styles.rows, className)} role="group" aria-label={label} tabIndex={0} style={maxWidth ? { maxWidth } : undefined}>
+    <div className={clsx(styles.region, layout === "cards" && styles.cards, layout === "rows" && styles.rows, bare && styles.bare, className)} role="group" aria-label={label} tabIndex={0} style={maxWidth ? { maxWidth } : undefined}>
       <table className={styles.table} data-testid={testId}>
         {caption ? <caption className={styles.caption}>{caption}</caption> : null}
         <thead>
-          <tr>{columns.map((column) => <th key={column.key} scope="col" className={clsx(column.numeric && styles.numeric, column.className)}>{column.header}</th>)}</tr>
+          <tr>
+            {columns.map((column) => (
+              <th key={column.key} scope="col" aria-sort={column.sort?.direction} className={clsx(column.numeric && styles.numeric, column.className)}>
+                {column.sort ? (
+                  <button type="button" className={styles.sort} onClick={column.sort.onSort}>
+                    {column.header}
+                    {column.sort.direction === "ascending" ? <ArrowUp aria-hidden="true" /> : column.sort.direction === "descending" ? <ArrowDown aria-hidden="true" /> : null}
+                  </button>
+                ) : column.header}
+              </th>
+            ))}
+          </tr>
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={rowKey(row, index)}>
+            <tr key={rowKey(row, index)} {...rowProps?.(row, index)}>
               {columns.map((column) => {
                 const Cell = column.rowHeader ? "th" : "td";
                 const content = column.cell(row, index);

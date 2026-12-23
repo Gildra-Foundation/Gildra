@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasMeter.module.css";
 
 type Bar = { value: number; max: number; color?: string };
@@ -24,7 +25,7 @@ export function AtlasChange({ value, locale, digits = 0, hint }: { value: number
   return (
     <span className={styles.change} data-tone={tone} title={hint}>
       <span aria-hidden="true">{tone === "flat" ? "±0" : `${tone === "up" ? "▲" : "▼"} ${size}`}</span>
-      <span className={styles.srOnly}>{tone === "flat" ? "±0" : `${tone === "up" ? "+" : "−"}${size}`} {hint}</span>
+      <AtlasHidden>{tone === "flat" ? "±0" : `${tone === "up" ? "+" : "−"}${size}`} {hint}</AtlasHidden>
     </span>
   );
 }

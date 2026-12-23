@@ -42,7 +42,6 @@
 .meta svg { width: 14px; height: 14px; color: var(--atlas-accent); }
 .cta { display: inline-flex; align-items: center; margin-left: auto; color: var(--atlas-accent); }
 .cta svg { width: 18px; height: 18px; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Feature: one wide entry (the current lair, the current raid). */
 .feature .link { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto; }
