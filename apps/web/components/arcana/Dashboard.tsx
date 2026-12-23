@@ -89,7 +89,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
     ["history",t("How item level, rating and talents changed","Как менялись уровень предметов, рейтинг и таланты")],
     ["favorites",t("Guides and items you saved","Сохранённые гайды и предметы")],
   ] as const;
-  const intro = (guest || firstVisit) && <div className={styles.intro} data-guest={guest && edition === "forever" || undefined}>
+  const intro = (guest || firstVisit) && <div className={styles.intro} data-guest={guest || undefined}>
     <p>{edition==="retail"
       ? guest
         ? t("Sign in with Battle.net, choose a character and select gear slots to find upgrades from the auction house, dungeons or raids.","Войдите через Battle.net, выберите персонажа и слоты экипировки. Ищите улучшения на аукционе, в подземельях или рейдах.")
