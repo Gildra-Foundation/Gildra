@@ -26,7 +26,7 @@ type Copy = {
   slotButton: (slot: string, item: string | null, hidden: boolean) => string;
   searchItemsIn: (slot: string) => string; armorFilter: string; trying: (name: string) => string;
   loadingPart: (percent: number) => string; weight: (mb: number) => string;
-  downloadShort: string; downloadWait: string; camera: string; weapons: string;
+  saving: string; downloadShort: string; downloadWait: string; camera: string; weapons: string;
 };
 
 export const transmogCopy: Record<"ru" | "en", Copy> = {
@@ -68,7 +68,7 @@ export const transmogCopy: Record<"ru" | "en", Copy> = {
     trying: (name) => `Примерка: ${name}`,
     loadingPart: (percent) => `Загружаем 3D${percent > 0 && percent < 100 ? ` · ${percent} %` : ""}`,
     weight: (mb) => `≈ ${mb} МБ`,
-    downloadShort: "Скачать", downloadWait: "Скачать можно после загрузки 3D",
+    saving: "Сохраняем…", downloadShort: "Скачать", downloadWait: "Скачать можно после загрузки 3D",
     camera: "Камера", weapons: "Оружие",
   },
   en: {
@@ -109,7 +109,7 @@ export const transmogCopy: Record<"ru" | "en", Copy> = {
     trying: (name) => `Trying on: ${name}`,
     loadingPart: (percent) => `Loading 3D${percent > 0 && percent < 100 ? ` · ${percent}%` : ""}`,
     weight: (mb) => `≈ ${mb} MB`,
-    downloadShort: "Download", downloadWait: "Download is available once 3D has loaded",
+    saving: "Saving…", downloadShort: "Download", downloadWait: "Download is available once 3D has loaded",
     camera: "Camera", weapons: "Weapons",
   },
 };

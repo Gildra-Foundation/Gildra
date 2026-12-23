@@ -40,8 +40,8 @@ function homeCamera(renderer: FramedRenderer, aspect: number): Camera {
   return { ...BASE_CAMERA, distance };
 }
 
-async function defaultCustomization(modelId: number) {
-  const response = await fetch(`${ZAM_CONTENT_PATH}meta/charactercustomization/${modelId}.json`);
+async function defaultCustomization(modelId: number, signal: AbortSignal) {
+  const response = await fetch(`${ZAM_CONTENT_PATH}meta/charactercustomization/${modelId}.json`, { signal });
   if (!response.ok) throw new Error("character customization unavailable");
   const customization = await response.json() as Customization;
   return customization.Options.filter((option) => option.Choices.length > 0).map((option) => ({ optionId: option.Id, choiceId: option.Choices[0].Id }));
@@ -112,12 +112,15 @@ export function TransmogStage({ ref, requested, modelId, items, pose, paused, as
       return;
     }
     let cancelled = false;
+    const controller = new AbortController();
     host.replaceChildren();
     report("loading");
     const boot = async () => {
       await prepareZamViewer();
-      const charOptions = await defaultCustomization(modelId);
-      await loadZamViewerScript();
+      const [charOptions] = await Promise.all([
+        defaultCustomization(modelId, controller.signal),
+        loadZamViewerScript(),
+      ]);
       if (cancelled || !hostRef.current) return;
       const initial = [...itemsRef.current.entries()];
       const viewer = createZamViewer(hostRef.current, {
@@ -145,6 +148,7 @@ export function TransmogStage({ ref, requested, modelId, items, pose, paused, as
     // Bound the entire boot, including script and customization requests before the renderer starts.
     const timeout = window.setTimeout(() => {
       cancelled = true;
+      controller.abort();
       viewerRef.current?.destroy?.();
       viewerRef.current = null;
       host.replaceChildren();
@@ -155,6 +159,7 @@ export function TransmogStage({ ref, requested, modelId, items, pose, paused, as
     return () => {
       window.clearTimeout(timeout);
       cancelled = true;
+      controller.abort();
       viewerRef.current?.destroy?.();
       viewerRef.current = null;
       appliedRef.current = new Map();

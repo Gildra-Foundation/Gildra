@@ -291,7 +291,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
 
   const format = frameFormat(state.format);
   const backgroundDef = backgroundOf(state.background);
-  const onStatus = useCallback((status: StageStatus, progress: number) => { if (status !== "loading") setSlow(false); setStage({ status, progress }); }, []);
+  const onStatus = useCallback((status: StageStatus, progress: number) => { if (status !== "loading") setSlow(false); setStage(previous => previous.status === status && previous.progress === progress ? previous : { status, progress }); }, []);
   const onBusy = useCallback((busy: boolean) => {
     if (busy) { setBusySlots(pendingRef.current); pendingRef.current = []; } else setBusySlots([]);
   }, []);
@@ -301,6 +301,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
     if (!handle || exportState === "busy") return;
     const scale = Math.min(output.scale, maxScale);
     const width = format.width * scale, height = format.height * scale;
+    setNotice("");
     setExportState("busy");
     setExportMessage(c.exporting);
     // Let the busy state paint before the viewer renders the full-size frame.
@@ -427,12 +428,12 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
             <AtlasButton variant="primary" className={styles.download} icon={<Download aria-hidden />} onClick={() => void exportFrame()} disabled={!ready3d || exportState === "busy"}
               aria-busy={exportState === "busy" || undefined}
               title={ready3d ? `${c.download(downloadLabel)} · ${format.width * Math.min(output.scale, maxScale)}×${format.height * Math.min(output.scale, maxScale)}` : c.downloadWait} data-transmog-download>
-              {c.downloadShort}<span className={styles.actionFormat}> {downloadLabel}</span>
+              {exportState === "busy" ? c.saving : <>{c.downloadShort}<span className={styles.actionFormat}> {downloadLabel}</span></>}
             </AtlasButton>
           </div>
         </div>
       </div>
-      <p className={styles.notice} role="status" aria-live="polite">{notice || exportMessage}</p>
+      <p className={styles.notice} role="status" aria-live="polite">{exportState === "busy" ? c.exporting : notice || exportMessage}</p>
 
       <div className={styles.wardrobe} style={{ "--stage-aspect": String(format.width / format.height) } as CSSProperties}>
         <div className={styles.dollPane}>
