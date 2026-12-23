@@ -1,6 +1,6 @@
 # WowArcana artwork
 
-Frames, panels, buttons, ornaments and scenes made for [wowarcana.com](https://wowarcana.com). React components that wear them: [Gildra-Foundation/components](https://github.com/Gildra-Foundation/components).
+Frames, panels, buttons, ornaments and scenes made for [wowarcana.com](https://wowarcana.com). React components that wear them: [components.wowarcana.com](https://components.wowarcana.com).
 
 ![Frames](preview.webp)
 
@@ -8,7 +8,13 @@ Frames, panels, buttons, ornaments and scenes made for [wowarcana.com](https://w
 | --- | --- | --- |
 <!-- folders -->
 
-`manifest.json` lists the size and SHA-256 of every file.
+`manifest.json` lists the size and SHA-256 of every file. `frames.json` holds the measures of the frames and panels:
+
+- `picture`: a whole painting. `window` is its opening in per cent (top, right, bottom, left), `clip` the outline of the opening.
+- `rail`: a frame cut into nine parts. `bands` is the thickness of its sides in pixels of the file.
+- `plate`: a panel cut into nine parts. `slice` is where the corners end, `rail` the thickness between them, `carved` a pattern to repeat.
+
+`AtlasPictureFrame`, `AtlasFrameRail` and `AtlasPlate` of the component library take these numbers. All files with live examples: [components.wowarcana.com/artwork](https://components.wowarcana.com/artwork/).
 
 ## Use
 

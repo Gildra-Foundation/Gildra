@@ -135,12 +135,14 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 | Component | Use for | Key props |
 | --- | --- | --- |
 | `AtlasInstanceCard`, `AtlasInstanceLinks` | The one card of a dungeon, a raid or a lair on every hub: picture, name, one line of facts, its bosses as links with numbers and paintings | `layout` (`tile`, `row`), `frame`, `accent`, `meta`, `text`, `corner`; links: `ordered`, `columns`, `art`, `image`, `aside` |
-| `AtlasPictureFrame`, `AtlasFrameRail` | One picture or map in a painted frame the app describes (`AtlasFrameKit`); never a frame inside a frame | `frame`, `sizes` |
+| `AtlasPictureFrame`, `AtlasFrameRail` | One picture or map in a painted frame the app describes (`AtlasFrameKit`); never a frame inside a frame | `frame` (`atlasPictureFrame`, `atlasRailFrame`), `sizes` |
+| `AtlasPlate` | The key block of a page on its thin painted plate; `variant="rim"` draws only the rails over a map | `art`, `scale`, `variant` |
 | `AtlasFillGrid` | Cards without a half-empty last row: 13 cards become 3 · 3 · 3 · 2 · 2 | `min`, `max`, `gap`, `as`, `label` |
 | `AtlasSplit` | Short sections side by side from 1100 px, stacked below | `weights` |
 | `AtlasWorkbench` | A tool: controls in a sticky rail, the answer beside it; under 1100 px the rail stands above | `rail`, `side`, `width`, `sticky` |
 | `AtlasGrid` | A plain grid for a number of cards you control | `min`, `fit`, `gap`, `as` |
 | `AtlasPanel` | A surface for a form or a summary. Never a panel in a panel | `tone`, `padding`, `as` |
+| `AtlasStepStrip` | Numbered steps in one line that stays under the header: the bosses of a raid. The chosen one stays in sight | `items`, `current`, `end`, `onSelect` |
 
 ### Content
 
@@ -154,9 +156,25 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 | `AtlasStats` | Two to four numbers in a row (built into the hero) | `items`, `label` |
 | `AtlasMoney` | A price in gold, silver and copper, read out in words | `value` (copper), `locale`, `coins` |
 | `AtlasChart` | Bars in plain HTML; rows can link | `data`, `label`, `max`, `unit` |
+| `AtlasMeter`, `AtlasMeterValue`, `AtlasChange`, `AtlasSparkline` | A bar beside a number, a change with its arrow, the line of a series in one cell | `value`, `max`, `color`; `values` |
+| `AtlasCompare` | Two builds, items or players side by side; the better number is bright | `sides`, `rows` |
+| `AtlasItemCard` | What a tooltip of the game says about an item | `name`, `color`, `level`, `kind`, `stats`, `effects` |
+| `AtlasStars` | Stars of a run or a rating | `value`, `max`, `label` |
+| `AtlasCountdown` | Time left to a reset or a start | `to`, `done` |
 | `AtlasBadge` | A one- or two-word label | `tone`, `icon` |
 | `AtlasDisclosure` | Folded detail that stays in the HTML | `summary`, `open` |
 | `AtlasEmblem` | A holder for an identity picture | `size` |
+
+### Game tools
+
+| Component | Use for | Key props |
+| --- | --- | --- |
+| `AtlasTierList` | A tier list to read, or to sort by dragging, by two presses or by keyboard | `tiers`, `items`, `order`, `onOrderChange` |
+| `AtlasNodeTree` | A talent tree: ranks, links, points; keeps the build possible | `nodes`, `ranks`, `onRanksChange`, `points` |
+| `AtlasActionBar` | Abilities with their keys and cooldowns | `slots`, `onUse`, `columns` |
+| `AtlasViewport` | A map or floor plan to zoom and drag, with marks on it | `src`, `width`, `height`, `children`, `activePoint` |
+| `AtlasPhaseTrack` | A fight by the second: phases on top, one line for every ability | `duration`, `phases`, `lanes` |
+| `AtlasCopyField` | A talent string, a macro or code to take away | `value`, `label`, `lines` |
 
 ### Controls
 

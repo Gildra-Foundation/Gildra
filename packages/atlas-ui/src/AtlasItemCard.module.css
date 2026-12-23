@@ -1,0 +1,16 @@
+/* atlas:strict — an item as the game's tooltip shows it. */
+.card { display: grid; align-content: start; gap: var(--atlas-space-2); box-sizing: border-box; min-width: 0; max-width: 340px; padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid color-mix(in srgb, var(--item-color, var(--atlas-line)) 45%, var(--atlas-line-soft)); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); color: var(--atlas-text); font-size: var(--atlas-text-small); line-height: 1.45; }
+.card header { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--atlas-space-3); }
+.card header > div { display: grid; min-width: 0; }
+.card header strong, .card header a { color: var(--item-color, var(--atlas-text-strong)); font-size: var(--atlas-text-title); font-weight: 600; line-height: var(--atlas-leading-snug); text-decoration: none; overflow-wrap: anywhere; }
+.card header a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.card header span { color: var(--atlas-accent-2); }
+.art { display: grid; place-items: center; overflow: hidden; width: 44px; height: 44px; box-sizing: border-box; border: 1px solid var(--item-color, var(--atlas-line)); border-radius: 8px; background: var(--atlas-surface-sunken); }
+.art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kind { display: flex; justify-content: space-between; gap: var(--atlas-space-3); margin: 0; color: var(--atlas-text-strong); }
+.card dl { margin: 0; }
+.card dl > div { display: flex; justify-content: space-between; gap: var(--atlas-space-3); }
+.card dt { color: var(--atlas-text-muted); }
+.card dd { margin: 0; color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+.card ul { display: grid; gap: var(--atlas-space-1); margin: 0; padding: 0; color: var(--atlas-positive); list-style: none; }
+.card footer { padding-top: var(--atlas-space-2); border-top: 1px solid var(--atlas-line-soft); color: var(--atlas-text-muted); }

@@ -1,4 +1,4 @@
-/* atlas:strict — the thin painted plate of a raid, a dungeon or a section (paintedFrames.ts plateStyle). */
+/* atlas:strict — the thin painted plate of the key block (AtlasPlate.tsx). */
 .plate, .rim { position: relative; min-width: 0; }
 .plate { isolation: isolate; padding: var(--atlas-space-4) var(--atlas-space-5); }
 .plate::before, .rim::after {

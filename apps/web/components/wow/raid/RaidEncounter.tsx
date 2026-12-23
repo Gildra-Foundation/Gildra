@@ -11,7 +11,7 @@ import { ABILITIES } from "./raidGuideState";
 import { npcHref, spellHref, spellIcon } from "@/lib/data/wow/raid/raidLibraryLinks";
 import { mechanicIcons, roleIcons } from "./raidMechanicIcons";
 import type { GuideRole, GuideText, RaidGuideArena, RaidGuideBoss, RaidGuideEnemy, RaidGuideMechanic, RaidGuideRoleAdvice, RaidGuideStep, RaidLocale } from "./raidGuideTypes";
-import plate from "@/components/wow/shared/frames/plate.module.css";
+import plate from "@gildra/atlas-ui/AtlasPlate.module.css";
 import styles from "./raidGuide.module.css";
 
 const ROLES: GuideRole[] = ["tank", "healer", "melee", "ranged"];

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 import type { TalentKind } from "@/lib/talentCalculatorData";
 import { plateStyle } from "@/components/wow/shared/frames/paintedFrames";
-import plate from "@/components/wow/shared/frames/plate.module.css";
+import plate from "@gildra/atlas-ui/AtlasPlate.module.css";
 import styles from "./TalentTreePanel.module.css";
 
 type TalentTreePanelProps = {

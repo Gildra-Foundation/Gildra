@@ -1,0 +1,10 @@
+/* atlas:strict — text to copy with its button. */
+.field { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--atlas-control-height); min-width: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); }
+.field pre { overflow-x: auto; margin: 0; padding: var(--atlas-space-3); color: var(--atlas-text); font: 400 var(--atlas-text-small) / 1.55 var(--atlas-font-mono); white-space: pre; scrollbar-width: thin; }
+.field:not([data-lines]) pre { padding-block: 0; line-height: var(--atlas-control-height); scrollbar-width: none; }
+.field button { display: grid; place-items: center; width: var(--atlas-control-height); height: var(--atlas-control-height); padding: 0; border: 0; border-radius: inherit; background: none; color: var(--atlas-text-muted); cursor: pointer; }
+.field button:hover { color: var(--atlas-text-strong); }
+.field button[data-state="done"] { color: var(--atlas-positive); }
+.field button svg { width: 18px; height: 18px; }
+.field :focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

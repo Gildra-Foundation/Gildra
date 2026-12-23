@@ -1,24 +1,4 @@
-/* atlas:strict — a floor plan with its toolbar, the pulls on it and the panel of the open pull. */
-.root { display: grid; gap: var(--atlas-space-2); min-width: 0; }
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
-.controls :is(button, a), .status button { display: inline-grid; place-items: center; flex: none; width: var(--atlas-control-height); height: var(--atlas-control-height); padding: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text-strong); text-decoration: none; cursor: pointer; }
-.controls :is(button, a):not(:disabled):hover { border-color: var(--atlas-line-strong); }
-.controls button[aria-pressed="true"] { border-color: var(--atlas-accent); color: var(--atlas-accent-strong); }
-.controls button:disabled { opacity: .4; cursor: default; }
-.controls svg { width: 18px; height: 18px; }
-.zoom { display: flex; align-items: center; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
-.zoom button { border: 0; background: none; }
-.zoom output { min-width: 3.4em; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: center; }
-.spacer { flex: 1; }
-.status { padding: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
-.status button { width: auto; padding-inline: var(--atlas-space-3); }
-
-.framed { position: relative; min-width: 0; }
-.framed[data-frame="rail"] { padding: var(--map-frame-inset, 0); }
-.viewport { overflow: auto; min-width: 0; width: 100%; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); scrollbar-width: none; overscroll-behavior: contain; cursor: grab; }
-.viewport:active { cursor: grabbing; }
-.canvas { position: relative; transform-origin: top left; }
-.canvas > img { display: block; width: 100%; max-width: none; height: auto; user-select: none; }
+/* atlas:strict — the pulls on a floor plan (AtlasViewport of the kit) and the panel of the open pull. */
 .path { position: absolute; inset: 0; pointer-events: none; fill: none; stroke: var(--atlas-bg); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
 .path polyline + polyline { stroke: var(--atlas-accent); stroke-width: 3; stroke-dasharray: 6 6; }
 .path [data-patrol] polyline + polyline { stroke: var(--atlas-positive); stroke-dasharray: none; }
@@ -37,7 +17,7 @@
 .markers[data-compact="true"] .pin { border-width: 1px; font-size: 12px; }
 .markers[data-compact="true"] .pin span { top: calc(100% - 3px); min-width: 16px; height: 12px; padding-inline: 1px; font-size: 11px; }
 .markers[data-compact="true"] .pin span svg { width: 9px; height: 9px; }
-:is(.controls, .status, .layers, .strip, .head) :focus-visible, .viewport:focus-visible, .pin:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+:is(.layers, .strip, .head) :focus-visible, .pin:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
 /* ---------- The workbench: pulls above, the plan and the open pull side by side ---------- */
 .atlas { display: grid; gap: var(--atlas-space-3); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-3)); }
@@ -88,6 +68,6 @@
   .atlas:not([data-expanded="true"]) > .workspace ~ * { order: 4; }
   .panel { padding: var(--atlas-space-3); }
   .floor select { max-width: 138px; }
-  .zoom output, .floor > svg { display: none; }
+  .floor > svg { display: none; }
 }
 @media (forced-colors: active) { .pin, .strip button, .panel { border: 1px solid ButtonText; } .pin[aria-pressed="true"] { outline: 3px solid Highlight; } }

@@ -21,7 +21,7 @@ After a token change look at one page of each kind (reference §4) at 1440 and 3
 ## Change one component everywhere
 
 Edit `packages/atlas-ui/src/<Component>.module.css` (look) or `.tsx` (structure). Keep props compatible. Update its row in the kit's
-README and its example in `scripts/components-repo/template/gallery/Gallery.tsx`.
+README and its example in `scripts/components-repo/template/gallery/demos/<Name>.tsx`.
 
 ## Build a page
 

@@ -9,7 +9,7 @@ import { useRaidGuide } from "./RaidGuideShell";
 import { readMapPreference, saveMapPreference, sketchPoints, subscribeMapPreferences } from "./raidMapPreferences";
 import type { RaidGuideFloor } from "./raidGuideTypes";
 import type { RaidMapImage, RaidMapPin } from "./raidPullTypes";
-import plate from "@/components/wow/shared/frames/plate.module.css";
+import plate from "@gildra/atlas-ui/AtlasPlate.module.css";
 import styles from "./raidMap.module.css";
 
 type Point = { x: number; y: number };

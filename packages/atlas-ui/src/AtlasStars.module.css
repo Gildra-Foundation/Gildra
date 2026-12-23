@@ -1,0 +1,6 @@
+/* atlas:strict — stars of a run: outlines, the earned ones filled over them. */
+.stars { position: relative; display: inline-flex; vertical-align: middle; color: var(--atlas-text-subtle); }
+.stars > span { display: inline-flex; }
+.stars svg { flex: none; }
+.lit { position: absolute; inset: 0; color: var(--atlas-accent-2); }
+.lit svg { fill: currentcolor; }

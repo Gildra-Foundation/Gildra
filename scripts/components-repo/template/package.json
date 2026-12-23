@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Flat, dense React components for game tools: page frame, layouts without empty space, tables, controls, states and icons on CSS tokens.",
   "license": "MIT",
+  "homepage": "https://components.wowarcana.com",
   "repository": { "type": "git", "url": "git+https://github.com/Gildra-Foundation/components.git" },
   "type": "module",
   "files": ["src", "README.md", "LICENSE", "THIRD_PARTY.md"],
@@ -23,8 +24,10 @@
     "./*": "./src/*.tsx"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "art": "node gallery/art.mjs",
+    "dev": "node gallery/art.mjs && vite",
+    "build": "node gallery/art.mjs && vite build && vite build --ssr entry-server.tsx && node gallery/prerender.mjs",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -46,6 +49,7 @@
     "next": "^16.3.8",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "sharp": "^0.34.5",
     "typescript": "^5.9.3",
     "vite": "^8.4.5"
   }

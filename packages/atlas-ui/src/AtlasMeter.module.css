@@ -1,0 +1,16 @@
+/* atlas:strict — a number, its bar, its change and its history. */
+.meter { display: block; inline-size: 100%; block-size: 4px; overflow: hidden; border-radius: 2px; background: var(--atlas-line-soft); }
+.meter > span { display: block; block-size: 100%; border-radius: inherit; background: var(--meter-color, var(--atlas-accent)); }
+.value { display: grid; gap: 5px; min-width: var(--meter-min, 64px); }
+.value b { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+.change { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.change[data-tone="up"] { color: var(--atlas-positive); }
+.change[data-tone="down"] { color: var(--atlas-negative); }
+.spark { display: block; overflow: visible; }
+.spark polyline { fill: none; stroke: var(--meter-color, var(--atlas-accent)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--meter-color, var(--atlas-accent)); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  .meter { border: 1px solid CanvasText; }
+  .meter > span { background: Highlight; }
+}

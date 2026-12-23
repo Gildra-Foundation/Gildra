@@ -1,0 +1,3 @@
+/* atlas:strict — time left: numbers of one width, so the line does not jump. */
+.countdown { display: inline-flex; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-body); white-space: nowrap; }
+.countdown b { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }

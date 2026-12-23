@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import type { AtlasFrameKit } from "@gildra/atlas-ui/AtlasPictureFrame";
+import { atlasPictureFrame, atlasRailFrame, type AtlasFrameKit } from "@gildra/atlas-ui/AtlasPictureFrame";
+import { atlasPlateStyle, type AtlasPlateArt } from "@gildra/atlas-ui/AtlasPlate";
 import forever from "./foreverFrames.json";
 import painted from "./paintedFrames.json";
 import plates from "./plates.json";
@@ -21,8 +22,7 @@ const worn: Record<string, string> = { "march-on-queldanas": "murder-row" };
 /** Frame of a Midnight raid or Mythic+ dungeon by its slug. */
 export function instanceFrame(slug: string): AtlasFrameKit | undefined {
   const frame = (painted as Record<string, Picture>)[worn[slug] ?? slug];
-  if (!frame) return;
-  return { kind: "picture", src: frame.src, style: { "--frame-window": frame.window.map((side) => `${side}%`).join(" "), "--frame-clip": `polygon(${frame.clip})` } as CSSProperties };
+  return frame && atlasPictureFrame(frame);
 }
 
 /** Forever raids wear the frame of the dungeon closest in spirit. */
@@ -32,34 +32,14 @@ const foreverRaidFrames: Record<string, string> = { "barrow-deeps": "blackfathom
 export function foreverFrame(slug: string, rail = 16): AtlasFrameKit | undefined {
   const art = foreverRaidFrames[slug] ?? slug;
   const frame = (forever as Record<string, { w: number; h: number; bands: number[] }>)[art];
-  if (!frame) return;
-  // Cut past the corner fittings, so a stretched rail never touches them.
-  const x = Math.floor(frame.w * .4), y = Math.floor(frame.h * .46), scale = rail / Math.max(...frame.bands);
-  const px = (value: number) => `${(value * scale).toFixed(2)}px`;
-  return { kind: "rail", style: {
-    "--frame-image": `url("/images/wow/forever/map-frames/${art}.webp")`,
-    "--frame-slice": `${y} ${x}`,
-    "--frame-border": `${px(y)} ${px(x)}`,
-    "--frame-window": frame.bands.map(px).join(" "),
-  } as CSSProperties };
+  return frame && atlasRailFrame({ src: `/images/wow/forever/map-frames/${art}.webp`, width: frame.w, height: frame.h, bands: frame.bands }, rail);
 }
 
-type Plate = { src: string; slice: number[]; rail: number[]; carved?: boolean };
-
 /**
- * The thin painted plate of a kit: `plate` (with its material) under a key block, `rim` (rails only) over a map or
- * a scene. Both classes read these variables. One plate or rim per block, never one inside another.
- * Carved rails repeat their pattern; plain ones stretch without a seam.
+ * The thin painted plate of a kit for AtlasPlate.module.css: `plate` (with its material) under a key block, `rim`
+ * (rails only) over a map or a scene. One plate or rim per block, never one inside another.
  */
-export function plateStyle(kit: string, scale = .14): CSSProperties | undefined {
-  const plate = (plates as Record<string, Plate>)[worn[kit] ?? kit];
-  if (!plate) return;
-  const sides = ["top", "right", "bottom", "left"] as const;
-  return {
-    "--plate-image": `url("${plate.src}")`, "--plate-slice": plate.slice.join(" "), "--plate-repeat": plate.carved ? "round" : "stretch",
-    ...Object.fromEntries(sides.flatMap((side, index) => [
-      [`--plate-${side}`, `${(plate.slice[index] * scale).toFixed(2)}px`],
-      [`--plate-rail-${side}`, `${(plate.rail[index] * scale).toFixed(2)}px`],
-    ])),
-  } as CSSProperties;
+export function plateStyle(kit: string, scale?: number): CSSProperties | undefined {
+  const art = (plates as unknown as Record<string, AtlasPlateArt>)[worn[kit] ?? kit];
+  return art && atlasPlateStyle(art, scale);
 }

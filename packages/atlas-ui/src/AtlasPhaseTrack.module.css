@@ -1,0 +1,21 @@
+/* atlas:strict — the timeline of a fight: phases, a line per ability, the ruler. */
+.track { overflow-x: auto; min-width: 0; padding-block: var(--atlas-space-2); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); scrollbar-width: thin; }
+.phases, .lane, .ruler { display: grid; grid-template-columns: 150px minmax(var(--track-width), 1fr); min-width: max-content; padding-inline-end: var(--atlas-space-5); }
+.phases > :first-child, .name, .ruler > :first-child { position: sticky; left: 0; z-index: 1; background: var(--atlas-surface); }
+.phases ol, .lane ol { position: relative; margin: 0; padding: 0; list-style: none; }
+.phases ol { height: 28px; }
+.phases li { position: absolute; box-sizing: border-box; height: 100%; padding-inline: var(--atlas-space-2); overflow: hidden; border-inline-start: 2px solid var(--atlas-accent); background: var(--atlas-accent-wash); color: var(--atlas-text-strong); font-size: var(--atlas-text-small); font-weight: 600; line-height: 28px; text-overflow: ellipsis; white-space: nowrap; }
+.phases li:nth-child(even) { background: var(--atlas-accent-wash-strong); }
+.lane { min-height: 36px; }
+.name { display: flex; align-items: center; gap: var(--atlas-space-2); padding-inline: var(--atlas-space-3) var(--atlas-space-2); color: var(--atlas-text); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); }
+.name svg, .name img { flex: none; width: 18px; height: 18px; color: var(--lane-color, var(--atlas-text-muted)); }
+.lane ol::before { position: absolute; inset: 50% 0 auto; height: 1px; background: var(--atlas-line-soft); content: ""; }
+.lane li { position: absolute; top: 50%; box-sizing: border-box; width: 12px; height: 12px; translate: -50% -50%; border: 2px solid var(--atlas-surface); border-radius: 50%; background: var(--lane-color, var(--atlas-accent)); }
+.lane li[data-long] { height: 14px; translate: 0 -50%; border: 0; border-radius: 4px; }
+.ruler div { position: relative; height: 22px; }
+.ruler i { position: absolute; bottom: 0; translate: -50% 0; color: var(--atlas-text-subtle); font-size: var(--atlas-text-label); font-style: normal; font-variant-numeric: tabular-nums; }
+.ruler i:first-child { translate: 0; }
+.track:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) { .phases, .lane, .ruler { grid-template-columns: 104px minmax(var(--track-width), 1fr); } }
+@media (forced-colors: active) { .lane li { background: Highlight; } }

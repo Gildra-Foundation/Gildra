@@ -23,7 +23,7 @@ import { playerProfileKey } from "./playerProfileKey";
 import type { PullRoleSelection } from "./pullRoleStorage";
 import { usePullRole } from "./usePullRole";
 import { plateStyle } from "../shared/frames/paintedFrames";
-import plate from "../shared/frames/plate.module.css";
+import plate from "@gildra/atlas-ui/AtlasPlate.module.css";
 import page from "./dungeonPage.module.css";
 import styles from "./pullWorkbench.module.css";
 

@@ -30,3 +30,6 @@ address="$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
 git -C "$clone" -c user.name="$login" -c user.email="$address" commit --quiet -m "Artwork of the site at $(git -C "$here" rev-parse --short=12 HEAD)"
 remote_git -C "$clone" push --quiet origin main
 echo "assets sync: pushed $(git -C "$clone" rev-parse --short HEAD)"
+# The catalogue of the components shows this artwork: build it again.
+[[ "$remote" == *Gildra-Foundation/asset.git ]] && gh workflow run ci.yml --repo Gildra-Foundation/components >/dev/null && echo "assets sync: components.wowarcana.com is being rebuilt"
+exit 0

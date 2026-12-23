@@ -1,0 +1,13 @@
+/* atlas:strict — two sides of one comparison with their bars from the middle. */
+.compare { width: 100%; border-collapse: collapse; table-layout: fixed; color: var(--atlas-text-muted); font-size: var(--atlas-text-body); }
+.compare thead th { padding: 0 0 var(--atlas-space-2); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); text-align: left; }
+.compare thead th:last-child, .compare tr > td:last-child { text-align: right; }
+.compare tbody tr { border-top: 1px solid var(--atlas-line-soft); }
+.compare tbody :is(th, td) { padding: var(--atlas-space-2) 0; vertical-align: middle; }
+.compare tbody th { padding-inline: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; text-align: center; }
+.compare b { display: block; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+.compare [data-best] b { color: var(--atlas-text-strong); }
+.compare td > span { display: block; height: 4px; margin-top: var(--atlas-space-1); border-radius: 2px; background: var(--right, var(--atlas-accent-2)); opacity: .5; }
+.compare td:first-child > span { margin-inline-start: auto; background: var(--left, var(--atlas-accent)); }
+.compare [data-best] > span { opacity: 1; }
+@media (forced-colors: active) { .compare td > span { background: CanvasText; } }

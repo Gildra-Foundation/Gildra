@@ -1,0 +1,23 @@
+/* atlas:strict — a picture to zoom and drag, with its toolbar and the marks that lie on it. */
+.root { display: grid; gap: var(--atlas-space-2); min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); }
+.controls :is(button, a), .status button { display: inline-grid; place-items: center; flex: none; width: var(--atlas-control-height); height: var(--atlas-control-height); padding: 0; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text-strong); text-decoration: none; cursor: pointer; }
+.controls :is(button, a):not(:disabled):hover { border-color: var(--atlas-line-strong); }
+.controls button[aria-pressed="true"] { border-color: var(--atlas-accent); color: var(--atlas-accent-strong); }
+.controls button:disabled { opacity: .4; cursor: default; }
+.controls svg { width: 18px; height: 18px; }
+.zoom { display: flex; align-items: center; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
+.zoom button { border: 0; background: none; }
+.zoom output { min-width: 3.4em; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: center; }
+.spacer { flex: 1; }
+.status { padding: var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.status button { width: auto; padding-inline: var(--atlas-space-3); }
+
+.framed { position: relative; min-width: 0; }
+.framed[data-frame="rail"] { padding: var(--viewport-frame-inset, 0); }
+.viewport { overflow: auto; min-width: 0; width: 100%; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); scrollbar-width: none; overscroll-behavior: contain; cursor: grab; }
+.viewport:active { cursor: grabbing; }
+.canvas { position: relative; transform-origin: top left; }
+.canvas > img { display: block; width: 100%; max-width: none; height: auto; user-select: none; }
+:is(.controls, .status) :focus-visible, .viewport:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+@media (max-width: 700px) { .zoom output { display: none; } }

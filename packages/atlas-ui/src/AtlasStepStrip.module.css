@@ -1,4 +1,4 @@
-/* atlas:strict — the bosses of a raid in one line; it stays under the site header while its boss is read. */
+/* atlas:strict — numbered steps in one line; it stays under the site header while its step is read. */
 .strip { position: sticky; top: var(--atlas-sticky-top); z-index: 5; min-width: 0; border-bottom: 1px solid var(--atlas-line); background: var(--atlas-surface); }
 .strip ol { display: flex; margin: 0; padding: 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
 .strip li { flex: 1 1 auto; }
@@ -8,7 +8,7 @@
 .strip a:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .strip b { color: inherit; font-variant-numeric: tabular-nums; }
 .strip .map { flex: none; border-left: 1px solid var(--atlas-line); }
-/* A long raid: two rows of a wide screen, so every name is read whole. */
+/* Many steps: two rows of a wide screen, so every name is read whole. */
 @media (min-width: 1100px) {
   .strip[data-many] ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .strip[data-many] a { justify-content: start; height: 100%; min-height: 44px; padding: 4px 10px; box-sizing: border-box; font-size: var(--atlas-text-small); }

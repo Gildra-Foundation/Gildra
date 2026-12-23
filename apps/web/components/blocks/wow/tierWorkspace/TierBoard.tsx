@@ -9,7 +9,7 @@ import { specIcon } from "@/lib/games/wow/assets";
 import { groupByTier, type BoardEntry } from "./tierBoardRows";
 import { classStyle, tierClass, tierStyle } from "./tierVisuals";
 import { plateStyle } from "@/components/wow/shared/frames/paintedFrames";
-import plate from "@/components/wow/shared/frames/plate.module.css";
+import plate from "@gildra/atlas-ui/AtlasPlate.module.css";
 import styles from "./tierWorkspace.module.css";
 
 export type TierBoardLabels = { tier: (tier: string) => string; talents: string; close: string };

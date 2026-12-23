@@ -15,7 +15,7 @@ import { ForeverEmpty, ForeverHero, ForeverTabs, foreverPanelStyles } from '../s
 import { PersonalRanking } from './PersonalRanking';
 import { copy, names } from './tierListsCopy';
 import { plateStyle } from '../../shared/frames/paintedFrames';
-import plate from '../../shared/frames/plate.module.css';
+import plate from '@gildra/atlas-ui/AtlasPlate.module.css';
 import styles from './tierLists.module.css';
 
 const TIERS = ['S', 'A', 'B', 'C'] as const;

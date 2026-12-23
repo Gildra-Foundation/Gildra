@@ -27,10 +27,15 @@
     { "to": "planner", "from": ["assets/wow/raids/voidspire-planner"], "about": "Voidspire set of the raid planner" },
     { "to": "planner/icons", "from": ["assets/wow/raids/voidspire-planner/icons"], "about": "Icons of the raid planner" },
     { "to": "home", "from": ["assets/wow/home/arcana"], "about": "Panel and button of the home page" },
-    { "to": "scenes/hubs", "from": ["assets/wow/mythic/hub", "assets/wow/raids/hub", "assets/wow/auction"], "skip": "^continuation", "about": "Backgrounds of the Mythic+, raid and auction pages" },
+    { "to": "scenes/hubs", "from": ["assets/wow/mythic/hub", "assets/wow/raids/hub", "assets/wow/auction"], "about": "Backgrounds of the Mythic+, raid and auction pages" },
     { "to": "scenes/raids", "byFolder": true, "from": ["assets/wow/raids/sporefall/scene.webp", "assets/wow/raids/voidspire-page/scene-extended-4x.webp"], "about": "Backgrounds of the raid pages" },
     { "to": "scenes/forever", "from": ["images/wow/forever/scenes"], "about": "Scenes of the Forever dungeons and raids" },
     { "to": "book", "from": ["assets/wow/character-book"], "skip": "^(arthas|illidan|book-base|grimoire-gryphon|icecrown)|-(optimized|fast|reduced)\\.", "about": "Materials of the character book, full size" },
-    { "to": "brand", "from": ["brand"], "skip": "^og-card|optimized", "about": "Logo, seal and helmet of WowArcana" }
+    { "to": "crests/specializations", "webp": 92, "drop": "-v1$", "from": ["assets/wow/character-book/spec-emblems"], "about": "Emblems of the 40 specializations" },
+    { "to": "scenes/raid-hub", "from": ["assets/wow/raids/hub/polish/continuation.webp"], "about": "Lower background of the raid list" },
+    { "to": "brand", "from": ["brand"], "skip": "^og-card|optimized", "about": "Logo, seal and helmet of WowArcana" },
+    { "to": "brand/lockups", "root": "docs/brand/logo", "sizes": true, "from": ["."], "about": "Logo with the name, on clear and dark ground; the mark at 1024 px" },
+    { "to": "brand/icons", "root": "apps/web/app", "from": ["favicon.ico", "apple-icon.png", "icon.png"], "about": "Browser tab and phone icons" },
+    { "to": "brand/cards", "from": ["brand/og-card.png"], "about": "Link card, 1200 × 630" }
   ]
 }

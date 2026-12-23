@@ -32,11 +32,13 @@ export type AtlasHeroProps = {
   titleId?: string;
   /** A loading state's stand-in for the heading: drawn like the title, but not a heading (the page that replaces it brings the one <h1>). */
   placeholder?: boolean;
+  /** "h2" only for a page shown inside another page: an example, a preview. */
+  as?: "h1" | "h2";
   className?: string;
 };
 
 /** Page heading of every atlas route: emblem, eyebrow, title, lede, counters. */
-export function AtlasHero({ title, eyebrow, lede, emblem, stats, statsLabel, breadcrumbs, breadcrumbsLabel = "Breadcrumbs", actions, toolbar, aside, variant = "open", align = "start", titleId, placeholder = false, className }: AtlasHeroProps) {
+export function AtlasHero({ title, eyebrow, lede, emblem, stats, statsLabel, breadcrumbs, breadcrumbsLabel = "Breadcrumbs", actions, toolbar, aside, variant = "open", align = "start", titleId, placeholder = false, as: Heading = "h1", className }: AtlasHeroProps) {
   const side = aside ?? (stats?.length ? <AtlasStats items={stats} label={statsLabel} className={styles.stats} /> : null);
   return (
     <header className={clsx(styles.hero, styles[variant], align === "center" && styles.center, className)} data-placeholder={placeholder ? "" : undefined}>
@@ -50,7 +52,7 @@ export function AtlasHero({ title, eyebrow, lede, emblem, stats, statsLabel, bre
         {emblem ? <AtlasEmblem className={styles.emblem}>{emblem}</AtlasEmblem> : null}
         <div className={styles.copy}>
           {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-          {placeholder ? <p className={styles.title}>{title}</p> : <h1 id={titleId} className={styles.title}>{title}</h1>}
+          {placeholder ? <p className={styles.title}>{title}</p> : <Heading id={titleId} className={styles.title}>{title}</Heading>}
           {lede ? <p className={styles.lede}>{lede}</p> : null}
           {actions ? <div className={styles.actions}>{actions}</div> : null}
         </div>

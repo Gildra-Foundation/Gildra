@@ -1,4 +1,6 @@
 node_modules/
 gallery-dist/
+gallery/public/art/
+gallery/public/thumbs/
 *.tsbuildinfo
 .DS_Store

@@ -4,9 +4,9 @@
 
 | Command | What it does |
 | --- | --- |
-| `npm run components:export -- --out <dir>` | Writes the standalone package: sources, icons, `src/tokens.css`, README, gallery, CI |
+| `npm run components:export -- --out <dir>` | Writes the standalone package: sources, icons, `src/tokens.css`, README, the site, CI |
 | `scripts/components-repo/sync.sh --dry-run` | Shows what the next sync would change |
-| `scripts/components-repo/sync.sh` | Export, typecheck, gallery build, commit `Sync from Gildra <sha>`, push. Run at the end of a release; does nothing without changes |
+| `scripts/components-repo/sync.sh` | Export, typecheck, build of the site, commit `Sync from Gildra <sha>`, push. Run at the end of a release; does nothing without changes |
 | `node scripts/components-repo/refresh-valyro-licences.mjs` | After `valyro:add` / `valyro:update`: renews the list of files that may be published |
 
 **What stays out.** Every ValyroUI Pro file and every component that needs one. `valyro-free-files.json` is an allow list taken
@@ -17,8 +17,13 @@ internal addresses and personal data. The guard at the end of `export.mjs` check
 `NEXT_PUBLIC_SITE_URL`, the package name becomes `@gildra/components`. The README comes from the part of
 `packages/atlas-ui/README.md` between the `export` marks.
 
-**A new component** needs an example in `template/gallery/Gallery.tsx` (`--strict`, which the sync uses, fails without it) and a
-row in the kit's README.
+**A new component** needs a row in the kit's README and an example `template/gallery/demos/<Name>.tsx`, where `<Name>` is the first
+name of the row (`--strict`, which the sync uses, fails without it). `export const wide = true` gives the example a whole line.
 
-**Dependencies of the gallery** live in `template/package.json`. After a change: export, `npm install` in the export, copy its
+**The site** [components.wowarcana.com](https://components.wowarcana.com) is `template/gallery`: a ready HTML page for every
+row of the README, the props read from the types, the artwork and its measures from `Gildra-Foundation/asset`. A push to `main`
+builds it and publishes it with GitHub Pages; the address is a CNAME to `gildra-foundation.github.io`.
+`scripts/assets-repo/sync.sh` starts the same build after new artwork.
+
+**Dependencies of the site** live in `template/package.json`. After a change: export, `npm install` in the export, copy its
 `package-lock.json` back to `template/`.

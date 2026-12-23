@@ -1,0 +1,18 @@
+/* atlas:strict — abilities in their slots: the sign, its cooldown, its key. */
+.bar { display: grid; grid-template-columns: repeat(var(--bar-columns), minmax(0, 1fr)); gap: var(--atlas-space-2); margin: 0; padding: 0; list-style: none; }
+.bar > li { min-width: 0; }
+.slot { display: grid; justify-items: center; align-content: center; gap: var(--atlas-space-1); box-sizing: border-box; width: 100%; min-height: 76px; padding: var(--atlas-space-1) 2px; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius); background: var(--atlas-surface-sunken); color: var(--atlas-text-muted); }
+.slot[data-empty] { border-style: dashed; }
+.slot[data-next] { border-color: var(--atlas-accent); background: var(--atlas-surface-selected); }
+.art { position: relative; display: grid; place-items: center; overflow: hidden; width: 48px; max-width: 100%; aspect-ratio: 1; border-radius: 6px; background: var(--atlas-surface-raised); color: var(--atlas-text-strong); }
+.art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.art[data-cooling]::after { position: absolute; inset: 0; background: conic-gradient(transparent calc(360deg - var(--cooldown)), var(--atlas-scrim) 0); opacity: .82; content: ""; }
+.art b { position: absolute; z-index: 1; color: var(--atlas-text-strong); font: 700 var(--atlas-text-title) / 1 var(--atlas-font-ui); font-variant-numeric: tabular-nums; }
+.slot kbd { overflow: hidden; max-width: 100%; font: 600 var(--atlas-text-label) / 1.2 var(--atlas-font-ui); text-overflow: ellipsis; white-space: nowrap; }
+button.slot { cursor: pointer; touch-action: manipulation; }
+button.slot:hover { border-color: var(--atlas-line-strong); }
+button.slot:is(:disabled, [aria-disabled]) { cursor: default; }
+button.slot:disabled { opacity: .45; }
+.slot:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 720px) { .bar { grid-template-columns: repeat(var(--bar-half), minmax(0, 1fr)); gap: 6px; } }

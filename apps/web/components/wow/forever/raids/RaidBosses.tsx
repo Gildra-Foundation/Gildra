@@ -6,7 +6,7 @@ import type { Lang } from "@/lib/i18n-paths";
 import { DungeonModel } from "../../shared/dungeons/DungeonModel";
 import { DungeonPortrait } from "../../shared/dungeons/DungeonPortrait";
 import { plateStyle } from "../../shared/frames/paintedFrames";
-import plate from "../../shared/frames/plate.module.css";
+import plate from "@gildra/atlas-ui/AtlasPlate.module.css";
 import { EncounterLoot, EncounterSkills, type EncounterSkill } from "../Encounters";
 import { Formation } from "../Formation";
 import { fightLayouts, formationCopy } from "../formationCopy";

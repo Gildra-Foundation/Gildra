@@ -8,9 +8,12 @@ pull request that we carry over.
 
 ## Look at it
 
+**[components.wowarcana.com](https://components.wowarcana.com)**: every component at work with its code and props, the icons, the
+colours and all painted frames.
+
 ```bash
 npm install
-npm run dev        # the gallery with every component
+npm run dev        # the same site on your machine; brings the artwork from Gildra-Foundation/asset
 npm run typecheck && npm run build
 ```
 
@@ -46,7 +49,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 - **Fonts:** define `--font-atlas-display` (headings) and `--font-ui` (text).
 - **Breadcrumb JSON-LD:** set `NEXT_PUBLIC_SITE_URL` to your address.
 - **Coins of `AtlasMoney`:** copy `gallery/public/coins` into your `public/coins`, or pass your own folder as `coins`.
-- **Other bundlers:** alias `next/link`, `next/image` and `next/dynamic`, as `vite.config.ts` does for the gallery.
+- **Other bundlers:** alias `next/link`, `next/image` and `next/dynamic`, as `vite.config.ts` does for the site.
 
 <!-- guide -->
 

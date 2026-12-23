@@ -49,7 +49,7 @@
   .board.board tbody th { width: 100%; }
   .board.board tbody td { white-space: nowrap; }
   .board.board thead th { white-space: normal; }
-  .board.board .meterValue { min-width: 52px; }
+  .board table { --meter-min: 52px; }
   .board.board .mark { gap: var(--atlas-space-2); }
 }
 
@@ -64,16 +64,7 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
 .markSub { font-size: var(--atlas-text-small); font-weight: 400; color: var(--atlas-text-muted); }
 .markClass { color: color-mix(in srgb, var(--class-color, var(--atlas-text-muted)) 60%, var(--atlas-text)); }
 .group { display: inline-flex; gap: var(--atlas-space-1); vertical-align: middle; }
-.meter { display: block; inline-size: 100%; block-size: 4px; overflow: hidden; border-radius: 2px; background: var(--atlas-line-soft); }
-.meter > span { display: block; block-size: 100%; border-radius: inherit; background: var(--meter-color, var(--atlas-accent)); }
-.meterValue { display: grid; gap: 5px; min-width: 64px; }
-.meterValue b, .strong { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
-.change { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-.change[data-tone="up"] { color: var(--atlas-positive); }
-.change[data-tone="down"] { color: var(--atlas-negative); }
-.spark { display: block; overflow: visible; }
-.spark polyline { fill: none; stroke: var(--class-color, var(--atlas-accent)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-.spark circle { fill: var(--class-color, var(--atlas-accent)); }
+.strong { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
 .key { color: var(--atlas-text-strong); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .muted { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 
@@ -125,8 +116,6 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
 }
 @media (forced-colors: active) {
   .segment a[aria-current], .pageLink[aria-current] { outline: 2px solid Highlight; }
-  .meter { border: 1px solid CanvasText; }
-  .meter > span { background: Highlight; }
 }
 @media (max-width: 480px) {
   .form { grid-template-columns: minmax(0, 1fr); }
