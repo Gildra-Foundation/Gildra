@@ -49,3 +49,16 @@
 .money { display: inline-flex; justify-content: flex-end; gap: var(--atlas-space-2); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--atlas-text-strong); }
 .coin { display: inline-flex; align-items: center; gap: 3px; }
 .coin img { display: inline-block; flex-shrink: 0; }
+
+.page .hero + section { margin-top: var(--atlas-space-3); }
+.categories { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
+.categories a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--atlas-space-3);
+  border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control);
+  background: var(--atlas-surface); color: var(--atlas-text-strong); text-decoration: none;
+}
+.categories a:is(:hover, :focus-visible) { border-color: var(--atlas-accent); }
+@media (max-width: 720px) {
+  .categories { gap: var(--atlas-space-1); }
+  .categories a { padding-inline: var(--atlas-space-2); font-size: var(--atlas-text-small); }
+}

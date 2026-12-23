@@ -41,7 +41,10 @@ export async function ProfessionsHubPage({ lang }: { lang: Lang }) {
   const facts = new Map<string, ProfessionHubFacts>((await loadProfessionHubFacts("eu")).map((f) => [f.slug, f]));
   return <ClassicFrame lang={lang} scene="articles" className={styles.page} dataAttributes={{ "data-professions-hub": true }}>
     <JsonLd data={itemListLd(c.hubTitle, professionList.map((profession) => ({ name: profession.name[lang], href: `${prefix}/wow/professions/${profession.slug}` })), false)} />
-    <AtlasHero className={styles.hero} title={c.hubTitle} lede={c.hubLede} breadcrumbs={trail(lang, "professions")} breadcrumbsLabel={trailLabel(lang)} />
+    <AtlasHero className={styles.hero} title={c.hubTitle} lede={c.hubLede}
+      aside={<nav className={styles.categories} aria-label={c.hubTitle}>
+        {kinds.map(kind => <a key={kind} href={`#${kind}`}>{c.kinds[kind]}</a>)}
+      </nav>} breadcrumbs={trail(lang, "professions")} breadcrumbsLabel={trailLabel(lang)} />
     {kinds.map((kind) => <AtlasSection key={kind} id={kind} title={c.kinds[kind]}>
       <ul className={styles.hubGrid}>
         {professionList.filter((p) => p.kind === kind).map((p) => {
