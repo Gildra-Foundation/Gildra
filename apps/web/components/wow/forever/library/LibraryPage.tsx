@@ -1,6 +1,5 @@
 import { DungeonQuests } from "../DungeonQuests";
 import type { CSSProperties, ReactNode } from "react";
-import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -185,7 +184,9 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
   const shown = groups.filter(group => group.records.length > 0);
   const dungeonQuest = record.type === "quest" && typeof record.facts.dungeonGuide === "string";
   const linked = shown.reduce((sum, group) => sum + group.records.length, 0);
-  const similar = dungeonQuest || linked >= 12 ? [] : await libraryNeighbors(record, lang, 12 - 2 * Math.floor(linked / 2));
+  // Long spell descriptions need more room beside them. Keep pairs of links together.
+  const capacity = (record.description?.[lang] || record.description?.en || "").length > 500 ? 20 : 12;
+  const similar = dungeonQuest || linked >= capacity ? [] : await libraryNeighbors(record, lang, capacity - 2 * Math.floor(linked / 2));
   const heading = record.type === "item" && record.slotId && similar.every(row => row.slotId === record.slotId)
     ? t.similar : t.more[type];
   const colour = qualityColour(record.quality);
@@ -204,44 +205,48 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
   const craft = record.type === "recipe" && record.category && professionBySlug(record.category)?.recipes.some(recipe => recipe.id === record.id)
     ? p(lang, `/wow/forever/professions/${record.category}/${record.id}`) : undefined;
   const quality = colour ? { "--record-quality": colour.frame, "--record-quality-text": colour.text } as CSSProperties : undefined;
+  const lookup = <RecordSearch lang={lang} action={base(lang)} type={type} section={t.types[type]} placeholder={t.hints[type]} />;
   return <ForeverFrame lang={lang} page="library">
-    <ForeverHero lang={lang}
-      trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type], href: typeUrl(lang, type) }, { label: name }]}
-      eyebrow={label.length ? <span className={detail.label}>{label.map((part, index) => <span key={index}>{part}</span>)}</span> : undefined}
-      title={<span className={detail.heroTitle} style={quality}>
-        {/* The record's own icon is its identity, so it stays on phones too. */}
-        <span className={`${foreverPanelStyles.iconFrame} ${detail.heroIcon}`} style={foreverIconFrame(56)} aria-hidden="true">
-          <ResilientImage src={recordIcon(record)} alt="" width={56} height={56} fallback={<CatalogGlyph symbol={typeSymbol(type)} className={detail.glyph} />} />
-        </span>
-        <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
-      </span>}
-      aside={<RecordSearch lang={lang} action={base(lang)} type={type} section={t.types[type]} placeholder={t.hints[type]} />}
-      actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined} />
-    <div className={styles.record} data-dungeon-quest={dungeonQuest || undefined}>
-    {dungeonQuest && typeof record.facts.dungeonGuide === "string"
-      ? <DungeonQuests slug={record.facts.dungeonGuide} lang={lang} questId={record.id} />
-      : hasTooltip(record, lang) ? <ForeverPanel data-answer className={clsx(detail.tooltipPlaque, styles.tooltip)} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
-    {shown.length + similar.length > 0 && <div className={styles.lists}>
-    {shown.length > 0 && <AtlasSection id="related" title={t.related}>
-      <div className={styles.related}>
-        {shown.map(group => {
-          const all = group.kinds.size === 1 && group.edges.length > RELATED_SHOWN
-            ? `${base(lang)}?${new URLSearchParams({ type: group.type, related: `${type}:${id}`, edge: [...group.kinds][0] })}` : undefined;
-          return <section key={`${group.label}|${group.type}`} data-wide={group.records.length >= 4 || undefined}>
-            <h3>{group.label}</h3>
-            <ForeverList label={group.label}>{group.records.map(({ edge, target }) => <RelatedRow key={`${edge.kind}:${target.id}`} target={target} edge={edge} lang={lang} />)}</ForeverList>
-            {all ? <a className={foreverPanelStyles.link} href={all}>{t.showAll} {group.edges.length}</a> : null}
-          </section>;
-        })}
+    <div className={detail.detailGrid}>
+      <div className={detail.summary}>
+        <ForeverHero lang={lang}
+          trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type], href: typeUrl(lang, type) }, { label: name }]}
+          eyebrow={label.length ? <span className={detail.label}>{label.map((part, index) => <span key={index}>{part}</span>)}</span> : undefined}
+          title={<span className={detail.heroTitle} style={quality}>
+            {/* The record's own icon is its identity, so it stays on phones too. */}
+            <span className={`${foreverPanelStyles.iconFrame} ${detail.heroIcon}`} style={foreverIconFrame(56)} aria-hidden="true">
+              <ResilientImage src={recordIcon(record)} alt="" width={56} height={56} fallback={<CatalogGlyph symbol={typeSymbol(type)} className={detail.glyph} />} />
+            </span>
+            <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
+          </span>}
+          aside={dungeonQuest ? lookup : undefined} />
+        {dungeonQuest && typeof record.facts.dungeonGuide === "string"
+          ? <DungeonQuests slug={record.facts.dungeonGuide} lang={lang} questId={record.id} />
+          : hasTooltip(record, lang) ? <ForeverPanel data-answer className={detail.tooltipPlaque} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
+        {craft && <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton>}
+        {!dungeonQuest && lookup}
       </div>
-    </AtlasSection>}
-    {similar.length > 0 && <AtlasSection id="similar" title={heading}>
-      <ForeverList label={heading} className={styles.similar}>{similar.map(item => <ForeverListRow key={item.id} href={foreverRecordPath(item.type, item.id, lang)}
-        icon={<ForeverIcon src={recordIcon(item)} size={36} />}
-        title={<span style={{ color: qualityColour(item.quality)?.text }}>{shownName(item, lang)}</span>}
-        note={[item.type === "item" && item.level ? libraryCardCopy[lang].levelShort(item.level) : null, ...recordLine(item, lang)].filter(Boolean).join(" · ")} />)}</ForeverList>
-    </AtlasSection>}
-    </div>}
+      {shown.length + similar.length > 0 && <div className={styles.lists}>
+        {shown.length > 0 && <AtlasSection id="related" title={t.related}>
+          <div className={styles.related}>
+            {shown.map(group => {
+              const all = group.kinds.size === 1 && group.edges.length > RELATED_SHOWN
+                ? `${base(lang)}?${new URLSearchParams({ type: group.type, related: `${type}:${id}`, edge: [...group.kinds][0] })}` : undefined;
+              return <section key={`${group.label}|${group.type}`} data-wide={group.records.length >= 4 || shown.length === 1 || undefined}>
+                <h3>{group.label}</h3>
+                <ForeverList label={group.label}>{group.records.map(({ edge, target }) => <RelatedRow key={`${edge.kind}:${target.id}`} target={target} edge={edge} lang={lang} />)}</ForeverList>
+                {all ? <a className={foreverPanelStyles.link} href={all}>{t.showAll} {group.edges.length}</a> : null}
+              </section>;
+            })}
+          </div>
+        </AtlasSection>}
+      {similar.length > 0 && <AtlasSection id="similar" title={heading}>
+        <ForeverList label={heading} className={styles.similar}>{similar.map(item => <ForeverListRow key={item.id} href={foreverRecordPath(item.type, item.id, lang)}
+          icon={<ForeverIcon src={recordIcon(item)} size={36} />}
+          title={<span style={{ color: qualityColour(item.quality)?.text }}>{shownName(item, lang)}</span>}
+          note={[item.type === "item" && item.level ? libraryCardCopy[lang].levelShort(item.level) : null, ...recordLine(item, lang)].filter(Boolean).join(" · ")} />)}</ForeverList>
+      </AtlasSection>}
+      </div>}
     </div>
   </ForeverFrame>;
 }
