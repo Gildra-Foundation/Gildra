@@ -623,7 +623,11 @@
   color: var(--atlas-text-strong);
   filter: drop-shadow(0 2px 3px var(--atlas-bg));
 }
-.entrancePin span {
+.entrancePin a {
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   display: block;
   width: max-content;
   max-width: min(230px, 70vw);

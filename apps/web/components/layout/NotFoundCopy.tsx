@@ -47,6 +47,11 @@ export function NotFoundLede({ locale }: { locale?: Locale }) {
 
 export function NotFoundActions({ locale }: { locale?: Locale }) {
   const { text, prefix } = useNotFoundCopy(locale);
+  const forever = useSyncExternalStore(subscribe, () => /^\/(ru\/)?wow\/forever(\/|$)/.test(location.pathname), () => false);
+  if (forever) return <>
+    <AtlasLinkButton variant="primary" href={prefix + "/wow/forever"}>Forever</AtlasLinkButton>
+    <AtlasLinkButton href={prefix + "/wow/forever/library"}>{prefix ? "Библиотека" : "Library"}</AtlasLinkButton>
+  </>;
   return <>
     <AtlasLinkButton variant="primary" href={prefix || "/"} iconAfter={<ArrowRight aria-hidden="true" />}>{text.hub}</AtlasLinkButton>
     <AtlasLinkButton href={`${prefix}/wow/mythic-plus`}>{text.mythic}</AtlasLinkButton>

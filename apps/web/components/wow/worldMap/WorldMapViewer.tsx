@@ -108,7 +108,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   // The first picture of the link (its era), then the link's own requests: an event to fly to, a comparison.
   const entrance = useRef<ReturnType<typeof entranceTarget>>(null);
   const pin = useRef<HTMLDivElement>(null);
-  const pinLabel = useRef<HTMLSpanElement>(null);
+  const pinLabel = useRef<HTMLAnchorElement>(null);
   const firstSet = useRef(true);
   const startedRef = useRef(false);
   const startEvent = useRef<AtlasEvent | null>(null);
@@ -239,6 +239,8 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
         if (pin.current.dataset.slug !== gate.slug) {
           pin.current.dataset.slug = gate.slug;
           const prefix = gate.approximate ? worldMapCopy[lang].entranceNear : worldMapCopy[lang].entrance;
+          const section = gate.kind;
+          pinLabel.current.href = (lang === "ru" ? "/ru" : "") + `/wow/forever/${section}/${gate.slug}`;
           pinLabel.current.textContent = prefix + " · " + instanceName(gate.name, lang);
         }
       }
@@ -396,6 +398,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     }
     const q = readQuery();
     entrance.current = q.entrance;
+    window.dispatchEvent(new Event("wow-map-entrance"));
     const ordered = orderedEras(bundle.eras);
     const startEra = eraFromParam(q.era, ordered, bundle.art);
     if (q.at !== null) setPosition(Math.max(0, Math.min(restOf(ordered, ordered[ordered.length - 1]), q.at)));
@@ -795,7 +798,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
           </svg>
         ) : null}
         <div className={styles.markers}>
-          <div ref={pin} hidden className={styles.entrancePin}><span ref={pinLabel} /><MapPin aria-hidden /></div>
+          <div ref={pin} hidden className={styles.entrancePin}><a ref={pinLabel} /><MapPin aria-hidden /></div>
           {markers.map((marker) => {
             const ref = (el: HTMLElement | null) => {
               if (!el) { markerEls.current.delete(marker.key); return; }

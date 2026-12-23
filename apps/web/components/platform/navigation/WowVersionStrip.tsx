@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRef, type MouseEvent } from "react";
 import { useGlide } from "@gildra/atlas-ui/AtlasGlide";
 import { wowPortalFor, wowPortalHref, wowPortals, type WowPortalId } from "@/lib/games/wowPortals";
-import { useToolbarPath } from "./toolbarPath";
+import { usePortalPath } from "./toolbarPath";
 import { useChosen } from "./useChosen";
 import styles from "./wowVersionStrip.module.css";
 
@@ -13,7 +13,7 @@ import styles from "./wowVersionStrip.module.css";
  * The plate slides to the chosen version on the click, before its page arrives.
  */
 export function WowVersionStrip({ variant = "bar" }: { variant?: "bar" | "sheet" }) {
-  const path = useToolbarPath();
+  const path = usePortalPath();
   const lang = /^\/ru(?:\/|$)/.test(path) ? "ru" : "en";
   const current = wowPortalFor(path);
   const [shown, setShown] = useChosen<WowPortalId>(path, current.id);

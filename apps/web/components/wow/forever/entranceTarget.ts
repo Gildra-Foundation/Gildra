@@ -10,7 +10,7 @@ export function entranceTarget(slug: string | null) {
   if (raid) {
     const { gate, map } = approach[raid.id];
     const hyjal = map === "mount-hyjal";
-    return { slug: raid.id, name: raid.name, map: hyjal ? 198 : 70, era: hyjal ? "cataclysm" : "vanilla",
+    return { kind: "raids", slug: raid.id, name: raid.name, map: hyjal ? 198 : 70, era: hyjal ? "cataclysm" : "vanilla",
       x: gate[0] / 100, y: gate[1] / 100, approximate: hyjal };
   }
   const dungeon = dungeons.find(row => row.slug === slug);
@@ -18,7 +18,7 @@ export function entranceTarget(slug: string | null) {
   const key = dungeon.slug as keyof typeof entries;
   const { id } = approaches[key];
   const gate = entries[key];
-  return { slug: key, name: dungeon.name, era: "vanilla", approximate: false,
+  return { kind: "dungeons", slug: key, name: dungeon.name, era: "vanilla", approximate: false,
     map: id === "river" ? 2548 : id === "classic-1416" ? 9000000 : Number(id),
     x: Number(gate.x) / 100, y: Number(gate.y) / 100 };
 }

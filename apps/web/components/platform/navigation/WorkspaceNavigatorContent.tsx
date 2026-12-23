@@ -20,7 +20,7 @@ import { pageGlyphs, realmGlyphs } from "./SiteGlyphs";
 import { pickGlyphs } from "./pickGlyphs";
 import { warmWhenIdle, WIDE } from "./barMode";
 import { useChosen } from "./useChosen";
-import { useToolbarPath } from "./toolbarPath";
+import { usePortalPath, useToolbarPath } from "./toolbarPath";
 import toolbarStyles from "./atlasToolbar.module.css";
 
 
@@ -205,7 +205,7 @@ const RealmNav = memo(function RealmNav({ path, lang, picks, rows, sheetState, o
   onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const ru = lang === "ru";
-  const barePath = barePathOf(path);
+  const barePath = barePathOf(usePortalPath());
   const current = currentRealm(barePath);
   const currentId = current?.realm.id ?? null;
   const [open, setOpen] = useState<OpenMenu | null>(null);

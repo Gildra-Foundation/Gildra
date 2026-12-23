@@ -1,7 +1,8 @@
 "use client";
+import { usePortalPath } from "@/components/platform/navigation/toolbarPath";
 
 import { memo, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { BookOpen, Castle, ChevronDown, Clock3, Compass, CornerDownLeft, History, MapPin, Search, Skull, Swords, X } from "lucide-react";
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
@@ -153,7 +154,7 @@ const ResultList = memo(function ResultList({ groups, id, current, query, events
 export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origin }: { open: boolean; onClose: () => void; lang: SiteSearchLang; initialQuery?: string; origin?: DOMRect | null }) {
   const copy = siteSearchCopy[lang];
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePortalPath();
   const forever = /^\/(?:ru\/)?wow\/forever(?:\/|$)/.test(pathname ?? "");
   const id = useId();
   const input = useRef<HTMLInputElement>(null);

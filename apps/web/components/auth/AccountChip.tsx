@@ -1,7 +1,8 @@
 "use client";
+import { usePortalPath } from "@/components/platform/navigation/toolbarPath";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+
 import { accountPath, editionFor } from "@/lib/arcana/model";
 import { connectAccount, reloadAccount, useArcana } from "@/lib/arcana/store";
 import dynamic from "next/dynamic";
@@ -81,7 +82,7 @@ export function AccountChip({
 }) {
   const w = words[lang];
   const menuId = useId();
-  const path = usePathname();
+  const path = usePortalPath();
   const { account } = useArcana();
   const hero = account[editionFor(path, account.edition)];
   const [status, setStatus] = useState<Status>({ state: "loading" });
