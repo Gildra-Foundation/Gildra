@@ -635,6 +635,14 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
           <AtlasButton type="button" variant="ghost" onClick={()=>setLocations(locations.length===available.length?[]:available.map(x=>x.id))}>
             {locations.length===available.length?t("Clear locations","Снять все локации"):t("Select all locations","Выбрать все локации")}
           </AtlasButton>
+          {locations.length > 0 && locations.length <= 3 && <div>
+            {available.filter(place => locations.includes(place.id)).map(place =>
+              <AtlasButton key={place.id} type="button" variant="ghost"
+                aria-label={t("Remove", "Убрать") + " " + instanceName(place.name,lang)}
+                onClick={() => setLocations(old => old.filter(id => id !== place.id))}>
+                {instanceName(place.name,lang)} ×
+              </AtlasButton>)}
+          </div>}
           {groups.map(({raid,places})=>{
             if(!places.length)return null;
             const ids=places.map(x=>x.id);
