@@ -38,3 +38,6 @@
   .wide { display: none; }
   .type li a { min-height: 44px; }
 }
+
+.record[data-dungeon-quest] { grid-template-columns: minmax(0, 1fr); }
+main:has(> .record[data-dungeon-quest]) { flex-grow: 0; }

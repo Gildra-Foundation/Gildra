@@ -4,3 +4,16 @@
 .quest a { color: var(--atlas-text-strong); font-weight: 600; }
 .quest span { font-family: var(--atlas-font-ui); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
 .lines { display: grid; gap: 2px; font-size: var(--atlas-text-small); line-height: 1.4; }
+
+.more { grid-column: 1 / -1; }
+.more h2 { margin: 0; font: var(--atlas-weight-display) var(--atlas-text-h3)/var(--atlas-leading-tight) var(--atlas-font-display); }
+.more ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 0 var(--atlas-space-5); margin: var(--atlas-space-2) 0 0; padding: 0; list-style: none;
+}
+.more a {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3);
+  min-height: 44px; border-top: 1px solid var(--atlas-line); color: var(--atlas-accent-strong); text-decoration: none;
+}
+.more a:is(:hover, :focus-visible) { text-decoration: underline; }
+.more span { white-space: nowrap; color: var(--atlas-text-muted); }

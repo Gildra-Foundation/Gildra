@@ -228,7 +228,7 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
         <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
       </span>}
       actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined} />
-    <div className={styles.record}>
+    <div className={styles.record} data-dungeon-quest={record.type === "quest" && typeof record.facts.dungeonGuide === "string" || undefined}>
     {record.type === "quest" && typeof record.facts.dungeonGuide === "string"
       ? <DungeonQuests slug={record.facts.dungeonGuide} lang={lang} questId={record.id} />
       : hasTooltip(record, lang) ? <ForeverPanel data-answer className={clsx(detail.tooltipPlaque, styles.tooltip)} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}

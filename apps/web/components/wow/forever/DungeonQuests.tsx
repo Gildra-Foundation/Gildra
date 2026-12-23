@@ -27,14 +27,17 @@ const quests: Record<string, Quest> = facts;
 export async function DungeonQuests({ slug, lang, questId }: { slug: string; lang: Lang; questId?: number }) {
   const c = questCopy[lang];
   const dungeon = questId ? [...newDungeons, ...returningDungeonDetails].find(row => row.slug === slug) : null;
-  const rows = entries[slug as keyof typeof entries].quests.map(quest => ({ name: quest[lang], info: quests[quest.url.split("/").pop()!] })).filter(row => !questId || row.info.id === questId);
+  const all = entries[slug as keyof typeof entries].quests.map(quest => ({ name: quest[lang], info: quests[quest.url.split("/").pop()!] }));
+  const others = questId ? all.filter(row => row.info.id !== questId) : [];
+  const rows = all.filter(row => !questId || row.info.id === questId);
   const rewards = new Set(await Promise.all(rows.flatMap(row => row.info.items.map(async item =>
     await foreverRecord("item", item.id) ? item.id : null))));
   const place = (spot: Place) => <>{spot[lang]}{spot.coords ? ` (${spot.coords.map(value => value.toLocaleString(lang)).join(", ")})` : ""}</>;
   const steps: Record<string, string> = { lead: c.lead, both: c.bothRequired, variant: c.variant, linked: c.linked };
   const coins = (copper: number) => [Math.floor(copper / 10000), Math.floor(copper / 100) % 100, copper % 100]
     .map((value, index) => value ? `${value} ${[c.gold, c.silver, c.copper][index]}` : "").filter(Boolean).join(" ");
-  return <AtlasTable className={styles.table} label={dungeonGuideCopy[lang].quests} layout="cards" rows={rows} rowKey={row => String(row.info.id)} columns={[
+  return <>
+  <AtlasTable className={styles.table} label={dungeonGuideCopy[lang].quests} layout="cards" rows={rows} rowKey={row => String(row.info.id)} columns={[
     { key: "quest", header: dungeonGuideCopy[lang].quest, rowHeader: true, cell: ({ name, info }) => <div className={styles.quest}>
       {questId ? <Link href={`${lang === "ru" ? "/ru" : ""}/wow/forever/dungeons/${slug}#quests`}>{dungeon ? instanceName(dungeon.name, lang) : dungeonGuideCopy[lang].quests} ↗</Link>
         : <Link href={foreverRecordPath("quest", info.id, lang)} prefetch={false}>{name}</Link>}
@@ -56,5 +59,14 @@ export async function DungeonQuests({ slug, lang, questId }: { slug: string; lan
       {info.benefit ? <span>{info.benefit[lang]}</span> : null}
       <span>{[info.baseXp ? `${info.baseXp.toLocaleString(lang)} ${c.xp}` : c.noXp, info.copper ? coins(info.copper) : ""].filter(Boolean).join(" · ")}</span>
     </div> },
-  ]} />;
+  ]} />
+  {others.length > 0 && <section className={styles.more}>
+    <h2>{lang === "ru" ? "Другие задания подземелья" : "Other dungeon quests"}</h2>
+    <ul>{others.map(({ name, info }) => <li key={info.id}>
+      <Link href={foreverRecordPath("quest", info.id, lang)} prefetch={false}>
+        {name}<span>{c.level} {info.guideMin ?? info.min}</span>
+      </Link>
+    </li>)}</ul>
+  </section>}
+  </>;
 }
