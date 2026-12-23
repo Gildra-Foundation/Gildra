@@ -64,6 +64,7 @@ export async function foreverRecord(type: ForeverType, id: number): Promise<Fore
   const shard = await read<Record<string, ForeverRecord>>(`${type}/${id % 64}.json.gz`);
   const record=shard[String(id)] ?? null;
   if(record && (record.edition!=="forever" || record.build!==FOREVER_BUILD)) throw new Error("Forever snapshot identity mismatch");
+  if (!record && type === "quest") return (await import("./dungeonQuest")).dungeonQuest(id);
   return record;
 }
 export interface ForeverQuery { type?: string; q?: string; page?: string; quality?: string; category?: string; minLevel?: string; maxLevel?: string; related?: string; edge?: string }

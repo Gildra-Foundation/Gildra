@@ -1,3 +1,4 @@
+import { foreverRecord } from "@/lib/forever/database/server";
 import Link from "next/link";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
@@ -21,16 +22,19 @@ type Quest = {
 const quests: Record<string, Quest> = facts;
 
 /** The quests of a dungeon: what to do, who gives them and what they pay. */
-export function DungeonQuests({ slug, lang }: { slug: string; lang: Lang }) {
+export async function DungeonQuests({ slug, lang, questId }: { slug: string; lang: Lang; questId?: number }) {
   const c = questCopy[lang];
-  const rows = entries[slug as keyof typeof entries].quests.map(quest => ({ name: quest[lang], info: quests[quest.url.split("/").pop()!] }));
+  const rows = entries[slug as keyof typeof entries].quests.map(quest => ({ name: quest[lang], info: quests[quest.url.split("/").pop()!] })).filter(row => !questId || row.info.id === questId);
+  const rewards = new Set(await Promise.all(rows.flatMap(row => row.info.items.map(async item =>
+    await foreverRecord("item", item.id) ? item.id : null))));
   const place = (spot: Place) => <>{spot[lang]}{spot.coords ? ` (${spot.coords.map(value => value.toLocaleString(lang)).join(", ")})` : ""}</>;
   const steps: Record<string, string> = { lead: c.lead, both: c.bothRequired, variant: c.variant, linked: c.linked };
   const coins = (copper: number) => [Math.floor(copper / 10000), Math.floor(copper / 100) % 100, copper % 100]
     .map((value, index) => value ? `${value} ${[c.gold, c.silver, c.copper][index]}` : "").filter(Boolean).join(" ");
   return <AtlasTable className={styles.table} label={dungeonGuideCopy[lang].quests} layout="cards" rows={rows} rowKey={row => String(row.info.id)} columns={[
     { key: "quest", header: dungeonGuideCopy[lang].quest, rowHeader: true, cell: ({ name, info }) => <div className={styles.quest}>
-      <Link href={foreverRecordPath("quest", info.id, lang)} prefetch={false}>{name}</Link>
+      {questId ? <Link href={`${lang === "ru" ? "/ru" : ""}/wow/forever/dungeons/${slug}#quests`}>{dungeonGuideCopy[lang].quests} ↗</Link>
+        : <Link href={foreverRecordPath("quest", info.id, lang)} prefetch={false}>{name}</Link>}
       <span>{info.objective[lang]}</span>
       {info.before ? <span>{steps[info.before.kind] ?? c.previous}: {info.before[lang]}</span> : null}
     </div> },
@@ -45,7 +49,7 @@ export function DungeonQuests({ slug, lang }: { slug: string; lang: Lang }) {
     </div> },
     { key: "reward", header: c.receive, cell: ({ info }) => <div className={styles.lines}>
       {info.items.length ? <span>{info.items.filter(item => item.choice).length > 1 ? `${c.choose}: ` : ""}{info.items.map((item, index) => <span key={item.id}>{index ? ", " : ""}
-        <Link href={foreverRecordPath("item", item.id, lang)} prefetch={false}>{item[lang]}</Link>{item.qty > 1 ? ` × ${item.qty}` : ""}</span>)}</span> : null}
+        {rewards.has(item.id) ? <Link href={foreverRecordPath("item", item.id, lang)} prefetch={false}>{item[lang]}</Link> : item[lang]}{item.qty > 1 ? ` × ${item.qty}` : ""}</span>)}</span> : null}
       {info.benefit ? <span>{info.benefit[lang]}</span> : null}
       <span>{[info.baseXp ? `${info.baseXp.toLocaleString(lang)} ${c.xp}` : c.noXp, info.copper ? coins(info.copper) : ""].filter(Boolean).join(" · ")}</span>
     </div> },

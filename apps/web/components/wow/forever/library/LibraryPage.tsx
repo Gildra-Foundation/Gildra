@@ -1,3 +1,4 @@
+import { DungeonQuests } from "../DungeonQuests";
 import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
 import Image from "next/image";
@@ -228,7 +229,9 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
       </span>}
       actions={craft ? <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton> : undefined} />
     <div className={styles.record}>
-    {hasTooltip(record, lang) ? <ForeverPanel data-answer className={clsx(detail.tooltipPlaque, styles.tooltip)} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
+    {record.type === "quest" && typeof record.facts.dungeonGuide === "string"
+      ? <DungeonQuests slug={record.facts.dungeonGuide} lang={lang} questId={record.id} />
+      : hasTooltip(record, lang) ? <ForeverPanel data-answer className={clsx(detail.tooltipPlaque, styles.tooltip)} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
     {shown.length + similar.length > 0 && <div className={styles.lists}>
     {shown.length > 0 && <AtlasSection id="related" title={t.related}>
       <div className={styles.related} data-single={shown.length === 1 ? "" : undefined}>
