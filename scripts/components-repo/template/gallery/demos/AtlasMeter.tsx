@@ -8,9 +8,9 @@ const specs = [
 
 export default function Example() {
   return (
-    <AtlasTable label="Specializations" rows={specs} rowKey={(spec) => spec.name} columns={[
+    <AtlasTable label="Specializations" layout="cards" rows={specs} rowKey={(spec) => spec.name} columns={[
       { key: "name", header: "Specialization", rowHeader: true, cell: (spec) => spec.name },
-      { key: "score", header: "Score", numeric: true, cell: (spec) => <AtlasMeterValue value={spec.score} max={3500} color={spec.color}>{spec.score}</AtlasMeterValue> },
+      { key: "score", header: "Score", numeric: true, cell: (spec) => <AtlasMeterValue value={spec.score} max={3500} color={spec.color}>{spec.score.toLocaleString("en")}</AtlasMeterValue> },
       { key: "share", header: "Groups", numeric: true, cell: (spec) => <>{spec.share}%<AtlasMeter value={spec.share} max={10} /></> },
       { key: "change", header: "Place", numeric: true, cell: (spec) => <AtlasChange value={spec.change} locale="en" hint="since last week" /> },
       { key: "weeks", header: "Weeks", cell: (spec) => <AtlasSparkline values={spec.weeks} label={`${spec.name}, six weeks`} color={spec.color} /> },

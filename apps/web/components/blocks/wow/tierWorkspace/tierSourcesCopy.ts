@@ -51,5 +51,3 @@ export const tierSourcesCopy = {
     ladder: "PvP leaderboards",
   },
 } satisfies Record<Lang, unknown>;
-
-export type TierSourcesCopy = (typeof tierSourcesCopy)["en"];

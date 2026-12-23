@@ -1,35 +1,25 @@
+import type { ReactNode } from "react";
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import "./valyro-ui/navigation/Pagination.css";
+import { pageRange } from "./pageRange";
 import styles from "./AtlasPageLinks.module.css";
 
-/** Page numbers with ellipses, the same shape as Valyro's getPaginationRange (constant length once collapsing). */
-function pageRange(page: number, count: number, siblings = 1): Array<number | "start-ellipsis" | "end-ellipsis"> {
-  const total = siblings * 2 + 5;
-  if (count <= total) return Array.from({ length: count }, (_, i) => i + 1);
-  const left = Math.max(page - siblings, 2);
-  const right = Math.min(page + siblings, count - 1);
-  const showLeft = left > 3;
-  const showRight = right < count - 2;
-  if (!showLeft) return [...Array.from({ length: total - 2 }, (_, i) => i + 1), "end-ellipsis", count];
-  if (!showRight) return [1, "start-ellipsis", ...Array.from({ length: total - 2 }, (_, i) => count - (total - 3) + i)];
-  return [1, "start-ellipsis", ...Array.from({ length: right - left + 1 }, (_, i) => left + i), "end-ellipsis", count];
-}
-
-/**
- * Numbered paging as plain links on Valyro's Pagination styles: works without
- * JavaScript, every page has its own URL (`href(page)`), and the server renders it.
- */
+/** Numbered pages of a long list as plain links: every page has its own address and works without a script. For one step back and forth take `AtlasPagination`. */
 export function AtlasPageLinks({ page, pageCount, href, label, labels, className }: {
+  /** The page being shown, from 1. */
   page: number;
+  /** Pages in all; a single one draws nothing. */
   pageCount: number;
+  /** Address of a page. */
   href: (page: number) => string;
   label: string;
+  /** Words for screen readers. */
   labels: { previous: string; next: string; page: (n: number) => string };
   className?: string;
 }) {
   if (pageCount <= 1) return null;
-  const step = (target: number, rel: "prev" | "next", text: string, icon: React.ReactNode) =>
+  const step = (target: number, rel: "prev" | "next", text: string, icon: ReactNode) =>
     target < 1 || target > pageCount ? (
       <span className="ui-pagination__item" data-kind="step" aria-disabled="true" aria-label={text}>{icon}</span>
     ) : (

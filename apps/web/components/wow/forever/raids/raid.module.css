@@ -25,7 +25,6 @@
 .week p { margin: 0; }
 .week strong { color: var(--atlas-text-strong); font-variant-numeric: tabular-nums; }
 .week details { flex-basis: 100%; }
-.week summary { color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; cursor: pointer; }
 .fight { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-4); scroll-margin-top: calc(var(--atlas-sticky-top) + 64px); }
 .fight[hidden] { display: none; }
 .brief.brief { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--atlas-space-4) var(--atlas-space-6); padding-block: var(--atlas-space-5); }
@@ -45,9 +44,7 @@
 .text a { color: var(--atlas-accent-strong); text-underline-offset: 3px; }
 .related { margin-top: var(--atlas-space-6); }
 
-.fold > summary { min-height: 44px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; line-height: 44px; cursor: pointer; }
-.fold > p { max-width: 75ch; margin: 0 0 var(--atlas-space-3); font-size: var(--atlas-text-body); line-height: 1.5; }
-.fold > ul { margin: 0 0 var(--atlas-space-3); padding: 0; font-size: var(--atlas-text-body); list-style: none; }
+.fold p { max-width: 75ch; margin: 0; font-size: var(--atlas-text-body); line-height: 1.5; }
 .fold a { color: var(--atlas-accent-strong); text-underline-offset: 3px; }
 .fold .credit a { color: var(--atlas-text-muted); }
 .clock { margin: 0 0 var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }

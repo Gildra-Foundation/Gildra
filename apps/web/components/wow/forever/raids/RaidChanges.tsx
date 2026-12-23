@@ -1,3 +1,4 @@
+import { AtlasDisclosure } from "@gildra/atlas-ui/AtlasDisclosure";
 import type { Lang } from "@/lib/i18n-paths";
 import { changesTitle, firstDate, latestChanges, notes } from "./raidChangesCopy";
 import s from "./raid.module.css";
@@ -17,8 +18,7 @@ export function RaidChangeNotes({ subject, lang }: { subject: string; lang: Lang
 /** The same, folded, under the enemies of the raid. */
 export function RaidChanges({ subject, lang }: { subject: string; lang: Lang }) {
   if (!hasRaidChanges(subject, lang)) return null;
-  return <details className={s.fold} data-raid-changes={subject}>
-    <summary>{changesTitle[lang]}</summary>
+  return <AtlasDisclosure className={s.fold} summary={changesTitle[lang]}>
     <RaidChangeNotes subject={subject} lang={lang} />
-  </details>;
+  </AtlasDisclosure>;
 }

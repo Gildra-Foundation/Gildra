@@ -8,23 +8,25 @@ export type AtlasAction = {
   name: string;
   /** The key that presses it. */
   hotkey?: string;
+  /** Address of a square picture; `icon` stands in without it. */
   image?: string;
   icon?: ReactNode;
   /** Seconds left and the length of the whole cooldown. */
   cooldown?: { left: number; of: number };
   /** The next one to press. */
   next?: boolean;
+  /** Cannot be used now for another reason than its cooldown. */
   disabled?: boolean;
 };
 
-/** A row of abilities with their keys. `null` is an empty slot; on a phone the row breaks in half. */
+/** A row of abilities with their keys and cooldowns: a rotation, a macro bar, a trainer. On a phone the row breaks in half. */
 export function AtlasActionBar({ label, slots, onUse, columns = 12, className }: {
   label: string;
   /** The abilities in order; `null` leaves the slot empty. */
   slots: ReadonlyArray<AtlasAction | null>;
   /** Makes the slots buttons; not called while an ability cools down. */
   onUse?: (id: string) => void;
-  /** Slots in one row. */
+  /** Slots in one row of a wide screen. */
   columns?: number;
   className?: string;
 }) {

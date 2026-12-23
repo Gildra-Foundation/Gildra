@@ -11,6 +11,7 @@ import { ACTION_BAR_SLOT_COUNT, type TrainerSlot } from "./actionBarLayout";
 import styles from "./rotationTrainer.module.css";
 import { trainerBarConfigCopy } from "./trainerBarConfigCopy";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 
 export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, onClose, onUpdateSlot, onMoveSlot, onRemoveSlot, onAddSlot, onReset }: {
   open: boolean;
@@ -26,21 +27,11 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
   onReset: () => void;
 }) {
   const tr = t(lang);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
   const [capturingSlot, setCapturingSlot] = useState<number | null>(null);
   const [bindingNotice, setBindingNotice] = useState("");
   const capturedMouseSlot = useRef<number | null>(null);
   const byId = new Map(abilities.map((ability) => [ability.id, ability]));
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      window.requestAnimationFrame(() => closeRef.current?.focus());
-    } else if (!open && dialog.open) dialog.close();
-  }, [open]);
 
   const applyBinding = (binding: string, index: number) => {
     const normalized = normalizeActionBinding(binding);
@@ -52,7 +43,7 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
   };
   useEffect(() => {
     if (!open || capturingSlot === null) return;
-    const button = dialogRef.current?.querySelector<HTMLButtonElement>(`[data-binding-capture-index="${capturingSlot}"]`);
+    const button = editorRef.current?.querySelector<HTMLButtonElement>(`[data-binding-capture-index="${capturingSlot}"]`);
     if (!button) return;
     const captureWheel = (event: WheelEvent) => {
       if (document.activeElement !== button) return;
@@ -89,11 +80,11 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
   };
 
   return (
-    <dialog ref={dialogRef} className={styles.dialog} onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={onClose} aria-labelledby="trainer-config-title">
-      <div data-binding-editor>
+    <AtlasDialog open={open} onClose={onClose} label={tr("Action bar setup")} className={styles.dialog}>
+      <div ref={editorRef} data-binding-editor>
         <header>
-          <h2 id="trainer-config-title">{tr("Action bar setup")}</h2>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label={tr("Close action bar setup")}><X /></button>
+          <h2>{tr("Action bar setup")}</h2>
+          <button type="button" onClick={onClose} aria-label={tr("Close action bar setup")}><X /></button>
         </header>
         <ol>
           {slots.map((slot, index) => {
@@ -102,7 +93,7 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
               <li key={`${slot.abilityId}-${index}`}>
                 <b>{slot.position + 1}</b>
                 <AbilityIcon ability={ability} size="sm" />
-                <label><span className="sr-only">{tr("Ability")}</span><AtlasSelect value={slot.abilityId} onChange={(event) => onUpdateSlot(index, { abilityId: event.target.value })}>{abilities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</AtlasSelect></label>
+                <AtlasSelect aria-label={tr("Ability")} value={slot.abilityId} onChange={(event) => onUpdateSlot(index, { abilityId: event.target.value })}>{abilities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</AtlasSelect>
                 <button type="button" data-binding-capture-index={index} className={styles.key} data-capturing={capturingSlot === index || undefined} aria-label={`${tr("Bind key")}: ${ability.name}`} aria-pressed={capturingSlot === index} onClick={() => { capturedMouseSlot.current = null; setCapturingSlot(index); setBindingNotice(""); }} onKeyDown={(event) => captureBinding(event, index)} onMouseDown={(event) => captureMouseBinding(event, index)} onContextMenu={(event) => { if (capturingSlot === index || capturedMouseSlot.current === index) event.preventDefault(); }} onAuxClick={(event) => { if (capturingSlot === index || capturedMouseSlot.current === index) event.preventDefault(); }} onBlur={() => { setCapturingSlot(null); capturedMouseSlot.current = null; }}><span>{capturingSlot === index ? tr("Press any key") : tr("Key")}</span><kbd title={slot.key}>{actionBindingLabel(slot.key)}</kbd></button>
                 <button type="button" disabled={!slot.key} aria-label={`${tr("Clear key")}: ${ability.name}`} onClick={() => onUpdateSlot(index, { key: "" })}><X /></button>
                 <div className={styles.slotActions}>
@@ -121,6 +112,6 @@ export function TrainerBarConfig({ open, lang, abilities, slots, storageLabel, o
           <button type="button" data-primary="" onClick={onClose}>{tr("Done")}</button>
         </footer>
       </div>
-    </dialog>
+    </AtlasDialog>
   );
 }

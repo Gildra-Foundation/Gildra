@@ -2,13 +2,19 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 import styles from "./AtlasTimeline.module.css";
 
-export type AtlasTimelineEntry = { id: string; title: ReactNode; children: ReactNode };
+export type AtlasTimelineEntry = {
+  /** Anchor of the entry. */
+  id: string;
+  /** The date, or a short name. */
+  title: ReactNode;
+  children: ReactNode;
+};
 
-/** Dated entries: the date in a narrow column, what happened across the rest of the row (two columns when wide). */
+/** Dated entries, newest first: the changes of a class, the history of a season. The dates stand in a column of their own and stay in sight while their entry is read. */
 export function AtlasTimeline({ entries, headingLevel = 2, className }: {
-  /** What happened, newest first; `id` is the anchor of the entry. */
+  /** What happened, newest first. */
   entries: readonly AtlasTimelineEntry[];
-  /** Level of the entry titles; 3 inside a titled section. */
+  /** Level of the dates as headings; 3 inside a titled section. */
   headingLevel?: 2 | 3 | 4;
   className?: string;
 }) {

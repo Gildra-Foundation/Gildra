@@ -2,7 +2,7 @@
 
 .link {
   display: grid;
-  grid-template-columns: minmax(120px, 220px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(120px, 30%) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--atlas-space-3);
   min-height: var(--atlas-control-height);

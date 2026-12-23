@@ -1,3 +1,4 @@
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { ChevronsUp, Droplet, Heart, Shield } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
@@ -16,6 +17,6 @@ export function UnitStats({ person, lang, name }: { person: Person; lang: Lang; 
   return <p className={styles.stats} data-npc-id={person.npcId}>
     {name ? <strong>{name}</strong> : null}
     {kind ? <span>{kind}</span> : null}
-    {values.map(([label, value, Icon]) => value ? <span key={label} title={label.trim()}><Icon aria-hidden="true" /><span className="sr-only">{label} </span>{value}</span> : null)}
+    {values.map(([label, value, Icon]) => value ? <span key={label} title={label.trim()}><Icon aria-hidden="true" /><AtlasHidden>{label} </AtlasHidden>{value}</span> : null)}
   </p>;
 }

@@ -5,6 +5,7 @@ import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "re
 import { Check, ChevronDown, FlaskConical, GitBranch, GraduationCap, Info, ScrollText, Skull, Store } from "lucide-react";
 import { MaterialPlaque } from "@/components/classic/material/MaterialPlaque";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import {
@@ -203,7 +204,7 @@ export function ProfessionLeveling(props: Props) {
           onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value)) setFrom(Math.min(maxSkill - 1, Math.max(1, Math.floor(value)))); }} />
       </label>
       <fieldset className={styles.sources}>
-        <legend className={shared.visuallyHidden}>{c.recipesFrom}</legend>
+        <AtlasHidden as="legend">{c.recipesFrom}</AtlasHidden>
         {available.map((source) => {
           const Icon = SOURCE_ICONS[source];
           return <label key={source} className={styles.chip}>
@@ -223,7 +224,7 @@ export function ProfessionLeveling(props: Props) {
         </div>
         <div className={styles.shopScroll} id={listId} data-open={listOpen || undefined}>
           <table className={styles.shopTable}>
-            <thead className={shared.visuallyHidden}><tr><th scope="col">{c.item}</th><th scope="col" className={styles.needCell}>{c.need}</th><th scope="col">{c.have}</th>{route.priced ? <th scope="col">{c.cost}</th> : null}</tr></thead>
+            <AtlasHidden as="thead"><tr><th scope="col">{c.item}</th><th scope="col" className={styles.needCell}>{c.need}</th><th scope="col">{c.have}</th>{route.priced ? <th scope="col">{c.cost}</th> : null}</tr></AtlasHidden>
             {groups.map((group, index) => <tbody key={group.key}>
               <tr className={styles.groupRow}><th scope="rowgroup">{group.title}</th><td data-numeric className={styles.needCell}>{index ? null : c.need}</td><td data-numeric>{index ? null : c.have}</td>{route.priced ? <td data-numeric>{index ? null : c.cost}</td> : null}</tr>
               {group.rows.map(({ entry, cost }) => {

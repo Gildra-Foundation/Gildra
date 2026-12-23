@@ -6,26 +6,32 @@ import { useGlide } from "./AtlasGlide";
 import { settle, stepBetween } from "./motion";
 import styles from "./AtlasTabs.module.css";
 
-export type AtlasTab = { id: string; label: ReactNode; content: ReactNode; count?: ReactNode };
+export type AtlasTab = {
+  id: string;
+  label: ReactNode;
+  content: ReactNode;
+  /** A quiet number after the name. */
+  count?: ReactNode;
+};
 
 /**
- * Tabs of the atlas (difficulties, roles, seasons). Every panel is rendered on
- * the server and inactive ones are `hidden`, so content stays in the HTML. The
- * tab list follows the ARIA pattern: arrows / Home / End move and select,
- * one tab stop. `segmented` is the compact pill group for two–four options.
- * The new panel is in place on the press and settles from the side of its tab; the mark slides over.
+ * Two to six views of the same thing: difficulties, roles, seasons. Every panel stays in the HTML, arrows move between
+ * the tabs. To filter one list take `AtlasSegmented`.
  */
 export function AtlasTabs({ tabs, label, defaultTab, value, variant = "underline", orientation = "horizontal", className, onChange }: {
+  /** The views in their order. */
   tabs: AtlasTab[];
-  /** Accessible name of the tab list. */
   label: string;
+  /** `id` of the tab that is open first; the first one unless given. */
   defaultTab?: string;
-  /** Controlled selection: the parent owns the active tab (with onChange). */
+  /** `id` of the open tab when the page holds the choice, together with `onChange`. */
   value?: string;
+  /** `segmented` is a compact group for two to four short names. */
   variant?: "underline" | "segmented";
-  /** Match the visible tab-list layout; vertical lists use Up/Down arrows. */
+  /** `vertical` puts the names one under another. */
   orientation?: "horizontal" | "vertical";
   className?: string;
+  /** Gets the `id` of the chosen tab. */
   onChange?: (id: string) => void;
 }) {
   const base = useId();

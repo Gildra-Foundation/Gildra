@@ -30,9 +30,8 @@ function trackStrip(nav: Element) {
 }
 
 /**
- * Marks the chapter the reader is in: the link of the last section whose top
- * has passed under the sticky bars gets aria-current="location", and on phones
- * the scrolling strip keeps that link in view. Mounted inside AtlasAnchorNav.
+ * The moving part of `AtlasAnchorNav`: the link of the last section whose top has passed under the sticky bars gets
+ * aria-current="location", and on a phone the strip keeps that link in view.
  */
 export function AtlasAnchorSpy() {
   const marker = useRef<HTMLSpanElement>(null);

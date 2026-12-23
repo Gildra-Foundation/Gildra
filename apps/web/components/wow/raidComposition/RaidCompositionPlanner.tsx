@@ -8,6 +8,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasShareButton } from "@gildra/atlas-ui/AtlasShareButton";
 import { AtlasWorkbench } from "@gildra/atlas-ui/AtlasWorkbench";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { classColors } from "@/lib/atlas/dataPalette";
@@ -310,7 +311,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
             </section>
           ))}
         </div>
-        <p className={styles.srOnly} role="status" aria-live="polite">{message}</p>
+        <AtlasHidden as="p" role="status" aria-live="polite">{message}</AtlasHidden>
       </section>
 
       <section className={styles.panel} aria-labelledby="raid-coverage-title">
@@ -341,7 +342,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
                         {libraryOpen ? <a className={styles.itemName} href={href}>{name}</a> : <span className={styles.itemName}>{name}</span>}
                         <span className={styles.itemWho}>{providerLine(item, providers, lang, copy)}</span>
                       </span>
-                      <span className={styles.srOnly}>{has ? copy.covered : copy.missing}</span>
+                      <AtlasHidden>{has ? copy.covered : copy.missing}</AtlasHidden>
                     </li>
                   );
                 })}

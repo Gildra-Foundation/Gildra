@@ -70,9 +70,8 @@ vendor files. When a vendor edit is unavoidable:
 Current adaptations: theme roots `:root` / `html[data-theme]` → `.gd-valyro` (portals
 stay inside the Characters token scope; no ThemeProvider mutates the document theme),
 atlas spring and follow easing tokens in `styles/motion.css` scoped to
-`.gildra-atlas, [data-atlas-scope]`, and the Pro `AnalyticsFilterBar` `showCompare` /
-`showGranularity` flags (manual merge: re-add the two optional props with `true`
-defaults).
+`.gildra-atlas, [data-atlas-scope]`. Files the kit does not use
+are deleted; `valyro:update` brings them back, so delete them again after it.
 
 After an update of `atlas`, `valyro-public-theme.css` must stay a small derivative
 (`scripts/test-public-valyro-theme.mjs` fails above 30 % of the theme); a computed

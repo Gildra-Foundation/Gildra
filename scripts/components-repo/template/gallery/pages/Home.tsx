@@ -4,7 +4,7 @@ import { Words } from "../words";
 
 const Card = ({ entry: { slug, title, use, Demo } }: { entry: Entry }) => (
   <article className="card">
-    <header><h3><a href={`/${slug}/`}>{title}</a></h3><p><Words text={use} /></p></header>
+    <header className="intro"><h3><a href={`/${slug}/`}>{title}</a></h3><p><Words text={use} /></p></header>
     <Demo />
   </article>
 );

@@ -2,14 +2,10 @@
   "registry": "https://valyro.xyz/r",
   "retrievedAt": "2026-10-23T12:10:08.886Z",
   "components": [
-    "stats-card",
     "badge",
-    "data-table",
     "empty-state",
     "skeleton",
     "button",
-    "analytics-filter-bar",
-    "bar-chart",
     "select",
     "styles",
     "theme",
@@ -17,7 +13,6 @@
     "icons",
     "icon-button",
     "spinner",
-    "button-group",
     "tooltip",
     "text-input",
     "toast",
@@ -25,30 +20,17 @@
     "alert",
     "segmented-control",
     "checkbox",
-    "card",
     "switch",
     "separator",
     "tier-list",
-    "page-transition",
     "article-card",
-    "pagination",
-    "article-toc",
-    "avatar",
-    "byline",
-    "key-points",
-    "editor-note"
+    "pagination"
   ],
   "proComponents": [
-    "analytics-filter-bar",
     "tier-list",
-    "article-card",
-    "article-toc",
-    "byline",
-    "key-points",
-    "editor-note"
+    "article-card"
   ],
   "adaptations": {
-    "charts/AnalyticsFilterBar.tsx": "Optional showCompare/showGranularity flags; hide unsupported analytics controls.",
     "styles/tokens.css": "Scope :root to .gd-valyro.",
     "styles/themes/vercel.css": "Scope :root to .gd-valyro.",
     "styles/base.css": "Scope html[data-theme] to .gd-valyro[data-theme]. Trim trailing blank line.",
@@ -77,18 +59,6 @@
       "path": "basic/Button.tsx",
       "registrySha256": "3a0c3810a6afc028b44b56c04716e0c3548d2e77ce59f35b3404c58552cb85ee",
       "installedSha256": "3a0c3810a6afc028b44b56c04716e0c3548d2e77ce59f35b3404c58552cb85ee",
-      "adapted": false
-    },
-    {
-      "path": "basic/ButtonGroup.css",
-      "registrySha256": "30340aec445e4dffeca82cfd6c4a4f2232178292317f440338c2fb4b48ba8e71",
-      "installedSha256": "30340aec445e4dffeca82cfd6c4a4f2232178292317f440338c2fb4b48ba8e71",
-      "adapted": false
-    },
-    {
-      "path": "basic/ButtonGroup.tsx",
-      "registrySha256": "628ff0302cc355642654b0ee2192879ddb319bb813a0e1d80451c8218c57e860",
-      "installedSha256": "628ff0302cc355642654b0ee2192879ddb319bb813a0e1d80451c8218c57e860",
       "adapted": false
     },
     {
@@ -140,96 +110,6 @@
       "adapted": false
     },
     {
-      "path": "charts/AnalyticsFilterBar.css",
-      "registrySha256": "d6b1091857698115174c940dd87841210d708b24653acc66f4cbf2bbe8b147c9",
-      "installedSha256": "d6b1091857698115174c940dd87841210d708b24653acc66f4cbf2bbe8b147c9",
-      "adapted": false
-    },
-    {
-      "path": "charts/AnalyticsFilterBar.tsx",
-      "registrySha256": "63719312684686b345ab567a8b269e5183dd0df2f10f642ba04c0a60679a8b49",
-      "installedSha256": "99cc03411f42bdfd41c48de26b81b804b9f9458ecbffce94e85a78feef2821f3",
-      "adapted": true
-    },
-    {
-      "path": "charts/BarChart.css",
-      "registrySha256": "73caea41bd45a8798a3dc65fc29a7fcc0b54c3a8023a097ed04fd1a91588aecd",
-      "installedSha256": "73caea41bd45a8798a3dc65fc29a7fcc0b54c3a8023a097ed04fd1a91588aecd",
-      "adapted": false
-    },
-    {
-      "path": "charts/BarChart.tsx",
-      "registrySha256": "bc0d1e6662a4a1eb9dfbb05bb2d0384b01ab2086d7d3e22554a6a6425312ae5c",
-      "installedSha256": "bc0d1e6662a4a1eb9dfbb05bb2d0384b01ab2086d7d3e22554a6a6425312ae5c",
-      "adapted": false
-    },
-    {
-      "path": "charts/Chart.css",
-      "registrySha256": "e722f0134e9b5e8a9093718d28a2e155e760429e640b63763c81c7217b861d76",
-      "installedSha256": "e722f0134e9b5e8a9093718d28a2e155e760429e640b63763c81c7217b861d76",
-      "adapted": false
-    },
-    {
-      "path": "charts/ChartDataTable.tsx",
-      "registrySha256": "1bac354417df4d80c4a66b48ee86b91b88ea800e8b7ecc22e2896c66052c7a19",
-      "installedSha256": "1bac354417df4d80c4a66b48ee86b91b88ea800e8b7ecc22e2896c66052c7a19",
-      "adapted": false
-    },
-    {
-      "path": "charts/ChartLegend.tsx",
-      "registrySha256": "7d442fff50c235448b95241be0808cf5b8f2c7a734d07426188d80d9a01c269a",
-      "installedSha256": "7d442fff50c235448b95241be0808cf5b8f2c7a734d07426188d80d9a01c269a",
-      "adapted": false
-    },
-    {
-      "path": "charts/ChartTooltip.tsx",
-      "registrySha256": "385f5b9b83a1977505d37289b3146f83eb4049d0ffc789999b3765b5161bf6bc",
-      "installedSha256": "385f5b9b83a1977505d37289b3146f83eb4049d0ffc789999b3765b5161bf6bc",
-      "adapted": false
-    },
-    {
-      "path": "charts/XYChart.tsx",
-      "registrySha256": "308f3ad4385cf287d7f59b2f795bbfaa59da76ac6a4b1bb124b5ed004f3d8168",
-      "installedSha256": "308f3ad4385cf287d7f59b2f795bbfaa59da76ac6a4b1bb124b5ed004f3d8168",
-      "adapted": false
-    },
-    {
-      "path": "charts/cartesian.tsx",
-      "registrySha256": "753c4a8f4cabe77f4f174b637f3060941d8280a8c60f2d6edb5ba74ce6ab47f6",
-      "installedSha256": "753c4a8f4cabe77f4f174b637f3060941d8280a8c60f2d6edb5ba74ce6ab47f6",
-      "adapted": false
-    },
-    {
-      "path": "charts/scale.ts",
-      "registrySha256": "68c88b4ae173b16b3fbeb919e87a5e74363a4740815d9523e986cf39b1b90a53",
-      "installedSha256": "68c88b4ae173b16b3fbeb919e87a5e74363a4740815d9523e986cf39b1b90a53",
-      "adapted": false
-    },
-    {
-      "path": "charts/useChartSize.ts",
-      "registrySha256": "ec849b61ed30ad9835512b07ea83668aa8e874fc6e6c09f6ffe9fd59a14e0e0d",
-      "installedSha256": "ec849b61ed30ad9835512b07ea83668aa8e874fc6e6c09f6ffe9fd59a14e0e0d",
-      "adapted": false
-    },
-    {
-      "path": "charts/utils.ts",
-      "registrySha256": "6bd907c6aaee8f13fb1fa3672d190104883a2ac9ebc32ca8146678d8c4a3eafa",
-      "installedSha256": "6bd907c6aaee8f13fb1fa3672d190104883a2ac9ebc32ca8146678d8c4a3eafa",
-      "adapted": false
-    },
-    {
-      "path": "data-display/DataTable.css",
-      "registrySha256": "063dfe315acbd48d91b4e54d9f68d353d920670584fb66a4433c194838d35dea",
-      "installedSha256": "063dfe315acbd48d91b4e54d9f68d353d920670584fb66a4433c194838d35dea",
-      "adapted": false
-    },
-    {
-      "path": "data-display/DataTable.tsx",
-      "registrySha256": "41342c793175449edb32549a6c1de26d5b065d6dea6c1ef32d3650e331374ab3",
-      "installedSha256": "41342c793175449edb32549a6c1de26d5b065d6dea6c1ef32d3650e331374ab3",
-      "adapted": false
-    },
-    {
       "path": "data-display/EmptyState.css",
       "registrySha256": "d67a50758ebf00fff56b46d5948256746358349aac5da8d2653d27fe1da822c7",
       "installedSha256": "d67a50758ebf00fff56b46d5948256746358349aac5da8d2653d27fe1da822c7",
@@ -242,33 +122,9 @@
       "adapted": false
     },
     {
-      "path": "data-display/StatsCard.css",
-      "registrySha256": "b4320532254414877604f61c0a7dfb91eaff23de6ea2da791e26cbfe307b020d",
-      "installedSha256": "b4320532254414877604f61c0a7dfb91eaff23de6ea2da791e26cbfe307b020d",
-      "adapted": false
-    },
-    {
-      "path": "data-display/StatsCard.tsx",
-      "registrySha256": "c597ba899f3147a0020c95b028a5ba6caf7ebbef145ec2512dfff64ce67ebd04",
-      "installedSha256": "c597ba899f3147a0020c95b028a5ba6caf7ebbef145ec2512dfff64ce67ebd04",
-      "adapted": false
-    },
-    {
-      "path": "data-display/data-table.ts",
-      "registrySha256": "2ba6eba2a5508184eb34fab1a16682da463f40b2fc5eb96186c47a92ffed1c30",
-      "installedSha256": "2ba6eba2a5508184eb34fab1a16682da463f40b2fc5eb96186c47a92ffed1c30",
-      "adapted": false
-    },
-    {
       "path": "forms/Listbox.css",
       "registrySha256": "fd9a0e2733309ec49db279e42f8443762e6a389be2379d3c9941ec69a180759f",
       "installedSha256": "fd9a0e2733309ec49db279e42f8443762e6a389be2379d3c9941ec69a180759f",
-      "adapted": false
-    },
-    {
-      "path": "forms/Listbox.tsx",
-      "registrySha256": "ec97eaae2b33a4b3344bc7a2cba17d805762e49f9fbb6f51c465a4083a21a1cf",
-      "installedSha256": "ec97eaae2b33a4b3344bc7a2cba17d805762e49f9fbb6f51c465a4083a21a1cf",
       "adapted": false
     },
     {
@@ -518,12 +374,6 @@
       "adapted": false
     },
     {
-      "path": "data-display/useDataTable.ts",
-      "registrySha256": "5c6ba1026c5a5650111eacaee3ceee62c762fe95050db55b1383fdf4eb2c36b8",
-      "installedSha256": "5c6ba1026c5a5650111eacaee3ceee62c762fe95050db55b1383fdf4eb2c36b8",
-      "adapted": false
-    },
-    {
       "path": "forms/listbox-items.ts",
       "registrySha256": "720750e8286e01efc971770ea4515d9de356a0090e48688444a9c44cc1649f93",
       "installedSha256": "720750e8286e01efc971770ea4515d9de356a0090e48688444a9c44cc1649f93",
@@ -566,12 +416,6 @@
       "adapted": false
     },
     {
-      "path": "primitives/HiddenRange.tsx",
-      "registrySha256": "e45234033a6e00ecb8e20a7a3fd8cc89f5d55718eaeda2d0b72b0d4122f6ba27",
-      "installedSha256": "e45234033a6e00ecb8e20a7a3fd8cc89f5d55718eaeda2d0b72b0d4122f6ba27",
-      "adapted": false
-    },
-    {
       "path": "primitives/ariaHideOutside.ts",
       "registrySha256": "04d45c9385f053174ac03436dd42d7368ee40de79a6e0e2a800bab5eb6003904",
       "installedSha256": "04d45c9385f053174ac03436dd42d7368ee40de79a6e0e2a800bab5eb6003904",
@@ -605,12 +449,6 @@
       "path": "primitives/useDisclosure.ts",
       "registrySha256": "3ad1e9ace6c1063f27ccee840e80ea02375b34f833ddf463a29f23e6f05c8e47",
       "installedSha256": "3ad1e9ace6c1063f27ccee840e80ea02375b34f833ddf463a29f23e6f05c8e47",
-      "adapted": false
-    },
-    {
-      "path": "primitives/useFold.ts",
-      "registrySha256": "042740384e83112d520a5a3ed4e60d0e5507c958d672a947856654681727e5a5",
-      "installedSha256": "042740384e83112d520a5a3ed4e60d0e5507c958d672a947856654681727e5a5",
       "adapted": false
     },
     {
@@ -716,18 +554,6 @@
       "adapted": false
     },
     {
-      "path": "data-display/Card.css",
-      "registrySha256": "0a8ef133717e335af998caf25c0241f30ea47e4fdb5c27d4b30aed6a1728d7b8",
-      "installedSha256": "0a8ef133717e335af998caf25c0241f30ea47e4fdb5c27d4b30aed6a1728d7b8",
-      "adapted": false
-    },
-    {
-      "path": "data-display/Card.tsx",
-      "registrySha256": "6be782ef89e177d3ba883ab21ac549feb246485105335f7dd4d381c67dcc3940",
-      "installedSha256": "6be782ef89e177d3ba883ab21ac549feb246485105335f7dd4d381c67dcc3940",
-      "adapted": false
-    },
-    {
       "path": "forms/Checkbox.css",
       "registrySha256": "e0629d41cb0bfb33825fd8a6c1f8aba39d9edebd63e07f975aa96363a554138b",
       "installedSha256": "e0629d41cb0bfb33825fd8a6c1f8aba39d9edebd63e07f975aa96363a554138b",
@@ -830,60 +656,6 @@
       "adapted": false
     },
     {
-      "path": "motion-kit/PageTransition.css",
-      "registrySha256": "58e87c48798672e7f47bccc4d2c8811fad2e05a34d9d8e882021b45c95a8ec82",
-      "installedSha256": "58e87c48798672e7f47bccc4d2c8811fad2e05a34d9d8e882021b45c95a8ec82",
-      "adapted": false
-    },
-    {
-      "path": "motion-kit/PageTransition.tsx",
-      "registrySha256": "957269d92a2d0a333c463c27b2775655997008af14f42015002a549f4bdb7ece",
-      "installedSha256": "957269d92a2d0a333c463c27b2775655997008af14f42015002a549f4bdb7ece",
-      "adapted": false
-    },
-    {
-      "path": "motion-kit/page-transitions.ts",
-      "registrySha256": "fe4dbfe8483acb80665cf05fd1a0c9f3d6234f386d58303d1acc3487ad2cf572",
-      "installedSha256": "fe4dbfe8483acb80665cf05fd1a0c9f3d6234f386d58303d1acc3487ad2cf572",
-      "adapted": false
-    },
-    {
-      "path": "motion-kit/preference.ts",
-      "registrySha256": "06a79432d10afd23cc756419db8210b1d73da98fff3763b701b30430a3a1cfb8",
-      "installedSha256": "06a79432d10afd23cc756419db8210b1d73da98fff3763b701b30430a3a1cfb8",
-      "adapted": false
-    },
-    {
-      "path": "motion-kit/profile.ts",
-      "registrySha256": "8f935224840dc0f364bc1ed69cd6c0408c128b09677ebb2122935e36375b1cf3",
-      "installedSha256": "8f935224840dc0f364bc1ed69cd6c0408c128b09677ebb2122935e36375b1cf3",
-      "adapted": false
-    },
-    {
-      "path": "motion-kit/render-tier.ts",
-      "registrySha256": "ffca8f6ed8059f4ae655d28ff34b53f1b50819a34d005a38cad78777ff0d6b9e",
-      "installedSha256": "ffca8f6ed8059f4ae655d28ff34b53f1b50819a34d005a38cad78777ff0d6b9e",
-      "adapted": false
-    },
-    {
-      "path": "motion-kit/view-transition.ts",
-      "registrySha256": "903221318b9fabb68553485a5ca23f166b3e777659a5ec5f8d92875a8ba15894",
-      "installedSha256": "903221318b9fabb68553485a5ca23f166b3e777659a5ec5f8d92875a8ba15894",
-      "adapted": false
-    },
-    {
-      "path": "basic/Avatar.css",
-      "registrySha256": "f60617003e6405cb4babced1c17a65fa34a244114baceca54e2198a32d3c0a10",
-      "installedSha256": "f60617003e6405cb4babced1c17a65fa34a244114baceca54e2198a32d3c0a10",
-      "adapted": false
-    },
-    {
-      "path": "basic/Avatar.tsx",
-      "registrySha256": "f28aa9cbe7559d78fbbc8e3411d3fbedbd2e19f8942594f7428478bfda28c631",
-      "installedSha256": "f28aa9cbe7559d78fbbc8e3411d3fbedbd2e19f8942594f7428478bfda28c631",
-      "adapted": false
-    },
-    {
       "path": "commerce/utils.ts",
       "registrySha256": "2d7961bff7627413cfdb2f40f37f4f67f3ffaf64b85f7dcaae340d8ebfee8d35",
       "installedSha256": "2d7961bff7627413cfdb2f40f37f4f67f3ffaf64b85f7dcaae340d8ebfee8d35",
@@ -902,54 +674,6 @@
       "adapted": false
     },
     {
-      "path": "editorial/ArticleToc.css",
-      "registrySha256": "47a104e7ed3a12486992c4c85e84ae03f483d2cf1198abca9c93389537e6c9d3",
-      "installedSha256": "47a104e7ed3a12486992c4c85e84ae03f483d2cf1198abca9c93389537e6c9d3",
-      "adapted": false
-    },
-    {
-      "path": "editorial/ArticleToc.tsx",
-      "registrySha256": "c80ca5cbdd5db1cffeb26011baf997207780f4908d14f5a5b6454a32beaa4474",
-      "installedSha256": "c80ca5cbdd5db1cffeb26011baf997207780f4908d14f5a5b6454a32beaa4474",
-      "adapted": false
-    },
-    {
-      "path": "editorial/Byline.css",
-      "registrySha256": "6afc4724db09f47a889cfcc6a99bea3434cfbe162c425cee0c8db6078e1dc4a6",
-      "installedSha256": "6afc4724db09f47a889cfcc6a99bea3434cfbe162c425cee0c8db6078e1dc4a6",
-      "adapted": false
-    },
-    {
-      "path": "editorial/Byline.tsx",
-      "registrySha256": "53f85f57a23a049b324c27e05e40f4ae334a820f95e34e8ca02e03db76ac3744",
-      "installedSha256": "53f85f57a23a049b324c27e05e40f4ae334a820f95e34e8ca02e03db76ac3744",
-      "adapted": false
-    },
-    {
-      "path": "editorial/EditorNote.css",
-      "registrySha256": "582c89e8fc8c5f7d2a041e7c8fd2c8bbb94621853400688b682bbf7658eb4766",
-      "installedSha256": "582c89e8fc8c5f7d2a041e7c8fd2c8bbb94621853400688b682bbf7658eb4766",
-      "adapted": false
-    },
-    {
-      "path": "editorial/EditorNote.tsx",
-      "registrySha256": "8995e8c3e96d9e4b4496a2d91ec45488577b6b85bdb4d9b477f8e44c69cc8495",
-      "installedSha256": "8995e8c3e96d9e4b4496a2d91ec45488577b6b85bdb4d9b477f8e44c69cc8495",
-      "adapted": false
-    },
-    {
-      "path": "editorial/KeyPoints.css",
-      "registrySha256": "b5a057d83e22071f9933b9fc5f1da6e007325b2043cbb09bcc2a58ea0e67ad16",
-      "installedSha256": "b5a057d83e22071f9933b9fc5f1da6e007325b2043cbb09bcc2a58ea0e67ad16",
-      "adapted": false
-    },
-    {
-      "path": "editorial/KeyPoints.tsx",
-      "registrySha256": "9a07f159bcb42a79a798a969d1ca8321366916361b2a5acad719054b3c1d89b9",
-      "installedSha256": "9a07f159bcb42a79a798a969d1ca8321366916361b2a5acad719054b3c1d89b9",
-      "adapted": false
-    },
-    {
       "path": "editorial/utils.ts",
       "registrySha256": "489dce18626da1927f41f4e1f6bd1a1d99bf93236a33a3fcb0b62052e285be12",
       "installedSha256": "489dce18626da1927f41f4e1f6bd1a1d99bf93236a33a3fcb0b62052e285be12",
@@ -959,18 +683,6 @@
       "path": "navigation/Pagination.css",
       "registrySha256": "954a9c0c8ac9182e2908f7845a966cb6aae1d664725543c468ed26b836ad3bbd",
       "installedSha256": "954a9c0c8ac9182e2908f7845a966cb6aae1d664725543c468ed26b836ad3bbd",
-      "adapted": false
-    },
-    {
-      "path": "navigation/Pagination.tsx",
-      "registrySha256": "a889db5cecbb20042acee0f197e3898611820b852d639defc906c4d9eb0bb5b2",
-      "installedSha256": "a889db5cecbb20042acee0f197e3898611820b852d639defc906c4d9eb0bb5b2",
-      "adapted": false
-    },
-    {
-      "path": "navigation/usePagination.ts",
-      "registrySha256": "74099093e4d2e9fc5823f356749ee475ad213491e9c083f529867414939834f3",
-      "installedSha256": "74099093e4d2e9fc5823f356749ee475ad213491e9c083f529867414939834f3",
       "adapted": false
     }
   ],

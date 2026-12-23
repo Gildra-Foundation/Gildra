@@ -14,7 +14,7 @@
 .wordmark {
   align-self: center;
   width: 177px;
-  color: var(--ph-gold-soft) !important;
+  color: var(--ph-gold-soft);
   font: 400 35px/1 var(--ph-display);
   letter-spacing: .22em;
   text-shadow: 0 0 18px rgba(218, 139, 43, .12);

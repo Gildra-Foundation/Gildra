@@ -21,11 +21,6 @@
 .toc a[data-sub="true"] {
   padding-inline-start: 1.25rem;
 }
-.block summary,
-.controls summary {
-  color: var(--atlas-accent);
-  cursor: pointer;
-}
 .block code {
   user-select: all;
   white-space: pre-wrap;
@@ -126,6 +121,9 @@
   color: var(--atlas-accent-ink);
   z-index: 1;
 }
+.select {
+  max-width: 26rem;
+}
 .controls .results {
   display: grid;
   gap: 0.35rem;
@@ -146,9 +144,6 @@
   flex: 1;
   min-width: 6rem;
   width: 6rem;
-}
-.controls[open] > * {
-  margin-top: 0.8rem;
 }
 .drop {
   padding: 1rem;

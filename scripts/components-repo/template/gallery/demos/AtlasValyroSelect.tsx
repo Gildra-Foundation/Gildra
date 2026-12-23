@@ -1,10 +1,19 @@
 import { useState } from "react";
-import { AtlasField } from "../../src";
+import { AtlasField, AtlasGrid } from "../../src";
 import { AtlasValyroSelect } from "../../src/AtlasValyroSelect";
+import { DamageIcon, HealerIcon, TankIcon } from "../../src/icons/game";
 
-const weapons = [{ value: "shield", label: "Sword and shield" }, { value: "bow", label: "Bow" }, { value: "staff", label: "Staff" }];
+const specs = [
+  { label: "Paladin", options: [{ value: "protection", label: "Protection", icon: <TankIcon size={18} /> }, { value: "holy", label: "Holy", icon: <HealerIcon size={18} /> }, { value: "retribution", label: "Retribution", icon: <DamageIcon size={18} /> }] },
+  { label: "Mage", options: [{ value: "frost", label: "Frost", icon: <DamageIcon size={18} /> }, { value: "fire", label: "Fire", icon: <DamageIcon size={18} />, disabled: true }] },
+];
 
 export default function Example() {
-  const [weapon, setWeapon] = useState("shield");
-  return <AtlasField label="Weapon" htmlFor="weapon"><AtlasValyroSelect id="weapon" aria-label="Weapon" value={weapon} onValueChange={(value: string) => setWeapon(value)} options={weapons} /></AtlasField>;
+  const [spec, setSpec] = useState("holy");
+  return (
+    <AtlasGrid min={220} fit>
+      <AtlasField label="Specialization" htmlFor="spec"><AtlasValyroSelect id="spec" aria-label="Specialization" value={spec} onValueChange={(value: string) => setSpec(value)} options={specs} /></AtlasField>
+      <AtlasField label="Region" htmlFor="region"><AtlasValyroSelect id="region" aria-label="Region" disabled placeholder="Choose a realm first" options={[]} /></AtlasField>
+    </AtlasGrid>
+  );
 }

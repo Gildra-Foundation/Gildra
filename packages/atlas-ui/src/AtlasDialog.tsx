@@ -6,19 +6,20 @@ import { Dialog } from "./valyro-ui/feedback/Dialog";
 import styles from "./AtlasDialog.module.css";
 
 /**
- * Modal of the atlas on Valyro's Dialog: focus trap, scroll lock, Esc and the
- * backdrop close it, focus returns to the opener. On phones (≤ 480px) it is a
- * bottom sheet; `sheet` keeps that sheet up to 720px.
+ * A window over the page for one short task: a name, a choice, a picture. Focus stays inside and returns to the opener;
+ * Escape and a press outside close it. On a phone it rises from the lower edge.
  */
 export function AtlasDialog({ open, onClose, label, children, variant = "panel", className, initialFocusRef }: {
+  /** Whether it is shown. */
   open: boolean;
+  /** Asks to close: Escape, a press outside. Set `open` to false here. */
   onClose: () => void;
-  /** Accessible name of the dialog. */
   label: string;
   children: ReactNode;
+  /** `sheet` stands at the lower edge up to 720 px, `panel` only up to 480 px. */
   variant?: "panel" | "sheet";
   className?: string;
-  /** What takes focus on opening (default: the first Tab stop, found by measuring every candidate). */
+  /** What takes focus on opening; the first control unless given. */
   initialFocusRef?: RefObject<HTMLElement | null>;
 }) {
   return (

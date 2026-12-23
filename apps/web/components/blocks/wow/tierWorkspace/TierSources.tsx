@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import clsx from "clsx";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
+import { AtlasTable, type AtlasColumn } from "@gildra/atlas-ui/AtlasTable";
 import type { Lang } from "@/lib/i18n-paths";
 import type { TierEntry, TierRole } from "@/lib/platform/games/intelligence";
 import { tierSourcesCopy } from "./tierSourcesCopy";
 import { listParams, sourceKey, type ListQuery, type SourceSlice, type TierMode, type TierSourceSlices } from "./tierSourceKeys";
+import { SpecCell } from "./TierList";
+import { tierStyle } from "./tierVisuals";
 import styles from "./tierWorkspace.module.css";
 
 const ROLES = ["dps", "healer", "tank"] as const;
@@ -101,13 +106,11 @@ export function useTierCompare(params: { mode: TierMode; role: TierRole; bracket
 type Spec = { specName: string; className: string; classSlug: string; specSlug: string };
 
 /** Spec rows (consensus order) × the consensus tier and every source's own tier, with how far they agree. */
-export function SourceCompare({ lang, caption, data, sourceLabel, classStyle, tierStyle, renderSpec, specNames, href, busy }: {
+export function SourceCompare({ lang, caption, data, sourceLabel, renderSpec, specNames, href, busy }: {
   lang: Lang;
   caption: string;
   data: CompareResponse;
   sourceLabel: (source: string) => string;
-  classStyle: (slug: string) => CSSProperties;
-  tierStyle: (tier: string) => CSSProperties;
   renderSpec: (entry: Spec) => ReactNode;
   specNames: (entry: TierEntry) => Spec;
   href: (entry: Spec) => string | undefined;
@@ -123,50 +126,26 @@ export function SourceCompare({ lang, caption, data, sourceLabel, classStyle, ti
   }), [columns, data.consensus, specNames]);
 
   return (
-    <div className={styles.tableBox} data-scrollbox aria-busy={busy} data-loading={busy || undefined}>
-      <table className={`${styles.table} ${styles.compareTable}`}>
-        <caption className={styles.srOnly}>{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col" className={styles.compareRank}>#</th>
-            <th scope="col" className={styles.compareSpecHead}>{copy.spec}</th>
-            <th scope="col" className={`${styles.compareCol} ${styles.compareConsensus}`}>{copy.consensus}</th>
-            {columns.map((column) => <th key={column.source} scope="col" className={styles.compareCol}>{sourceLabel(column.source)}</th>)}
-            <th scope="col" className={`${styles.num} ${styles.compareAgree}`}>{copy.agreement}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ entry, spec, tiers, agree, known }, index) => {
-            const link = href(spec);
-            const name = <><span className={styles.specName}>{spec.specName}</span><span className={styles.className}>{spec.className}</span></>;
-            return (
-              <tr key={`${entry.classSlug}:${entry.specSlug}`}>
-                <td className={styles.compareRank}>{index + 1}</td>
-                <th scope="row" className={styles.specCell}>
-                  <span className={styles.specInner}>
-                    {renderSpec(spec)}
-                    {link ? <a className={styles.specLink} href={link} style={classStyle(entry.classSlug)}>{name}</a> : <span className={styles.specButton} style={classStyle(entry.classSlug)}>{name}</span>}
-                  </span>
-                </th>
-                <td className={`${styles.compareCol} ${styles.compareConsensus}`}>
-                  <span className={`${styles.tierChip} ${styles.tierChipStrong}`} style={tierStyle(entry.tier)}><span className={styles.srOnly}>{copy.consensus} </span>{entry.tier}</span>
-                </td>
-                {tiers.map((tier, column) => (
-                  <td key={columns[column].source} className={styles.compareCol}>
-                    {tier ? <span className={styles.tierChip} style={tierStyle(tier)}><span className={styles.srOnly}>{sourceLabel(columns[column].source)} </span>{tier}</span> : <span className={styles.compareNone} aria-label={copy.noTier}>—</span>}
-                  </td>
-                ))}
-                <td className={`${styles.num} ${styles.compareAgree}`}>
-                  <span className={styles.agreeMeter} aria-label={copy.agreeSome(agree, known)} title={copy.agreeSome(agree, known)}>
-                    <span className={styles.agreeTrack} aria-hidden="true"><span style={{ inlineSize: `${known ? Math.round(agree / known * 100) : 0}%` }} /></span>
-                    <span aria-hidden="true">{agree}/{known}</span>
-                  </span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className={clsx(styles.tableBox, styles.compareTable)} aria-busy={busy} data-loading={busy || undefined}>
+      <AtlasTable label={caption} rows={rows} rowKey={({ entry }) => `${entry.classSlug}:${entry.specSlug}`} columns={[
+        { key: "rank", header: "#", className: styles.compareRank, cell: (_row, index) => index + 1 },
+        { key: "spec", header: copy.spec, rowHeader: true, className: styles.compareSpec, cell: ({ spec }) => <SpecCell entry={spec} href={href(spec)} icon={renderSpec(spec)} /> },
+        { key: "consensus", header: copy.consensus, className: clsx(styles.compareCol, styles.compareConsensus), cell: ({ entry }) => <TierChip strong tier={entry.tier} label={copy.consensus} /> },
+        ...columns.map((column, index): AtlasColumn<(typeof rows)[number]> => ({
+          key: column.source, header: sourceLabel(column.source), className: styles.compareCol,
+          cell: ({ tiers }) => tiers[index] ? <TierChip tier={tiers[index]} label={sourceLabel(column.source)} /> : <span className={styles.compareNone} aria-label={copy.noTier}>—</span>,
+        })),
+        { key: "agree", header: copy.agreement, numeric: true, className: styles.compareAgree, cell: ({ agree, known }) => (
+          <span className={styles.agreeMeter} aria-label={copy.agreeSome(agree, known)} title={copy.agreeSome(agree, known)}>
+            <span className={styles.agreeTrack} aria-hidden="true"><span style={{ inlineSize: `${known ? Math.round(agree / known * 100) : 0}%` }} /></span>
+            <span aria-hidden="true">{agree}/{known}</span>
+          </span>
+        ) },
+      ]} />
     </div>
   );
 }
+
+const TierChip = ({ tier, label, strong }: { tier: string; label: string; strong?: boolean }) => (
+  <span className={clsx(styles.tierChip, strong && styles.tierChipStrong)} style={tierStyle(tier)}><AtlasHidden>{label} </AtlasHidden>{tier}</span>
+);

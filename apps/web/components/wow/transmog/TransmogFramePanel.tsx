@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { AtlasInput, AtlasRange, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { backgrounds, frameFormats, poses, type BackgroundDef, type FrameFormatId, type Pose } from "@/lib/wow/transmog/model";
 import { transmogTextLimit } from "@/lib/wow/transmog/state";
 import { transmogCopy } from "./transmogCopy";
@@ -80,9 +81,9 @@ export function TransmogFramePanel({ lang, settings, onChange, maxScale }: {
       <fieldset className={styles.group}>
         <legend className={styles.groupLabel}>{c.caption}</legend>
         <div className={styles.twoColumns}>
-          <label><span className={styles.visuallyHidden}>{c.captionTitle}</span>
+          <label><AtlasHidden>{c.captionTitle}</AtlasHidden>
             <AtlasInput value={settings.title} maxLength={transmogTextLimit} placeholder={c.captionTitle} onChange={(event) => onChange({ title: event.target.value })} data-caption-title /></label>
-          <label><span className={styles.visuallyHidden}>{c.captionSubtitle}</span>
+          <label><AtlasHidden>{c.captionSubtitle}</AtlasHidden>
             <AtlasInput value={settings.subtitle} maxLength={transmogTextLimit} placeholder={c.captionSubtitle} onChange={(event) => onChange({ subtitle: event.target.value })} /></label>
         </div>
         <label className={styles.checkRow}>

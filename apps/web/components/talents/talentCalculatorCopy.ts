@@ -39,7 +39,7 @@ const ru = {
   popularTitle: "Билды лучших игроков",
   talentsCrumb: "Таланты",
   popularBuildName: (hero: string, player: string) => `${hero}: ${player}`,
-  popularAria: (hero: string, share: string, player: string) => `${hero}, ${share} лучших игроков, как у ${player}`,
+  popularAria: (hero: string, share: string, player: string) => `${share} ${player}: ${hero}, доля среди лучших игроков`,
   talentFallback: (nodeId: number) => `талант #${nodeId}`,
   chooseOne: (name: string) => `Выберите «${name}»`,
   chooseAnyOf: (names: string[]) => `Выберите один из: ${names.map((name) => `«${name}»`).join(", ")}`,
@@ -174,7 +174,7 @@ const en: TalentCalculatorCopy = {
   popularTitle: "Top players' builds",
   talentsCrumb: "Talents",
   popularBuildName: (hero, player) => `${hero}: ${player}`,
-  popularAria: (hero, share, player) => `${hero}, ${share} of top players, as played by ${player}`,
+  popularAria: (hero, share, player) => `${share} ${player}: ${hero}, share of top players`,
   talentFallback: (nodeId) => `talent #${nodeId}`,
   chooseOne: (name) => `Select “${name}”`,
   chooseAnyOf: (names) => `Select one of: ${names.map((name) => `“${name}”`).join(", ")}`,
@@ -287,10 +287,6 @@ const en: TalentCalculatorCopy = {
 };
 
 export const talentCalculatorCopy: Record<TalentCopyLang, TalentCalculatorCopy> = { ru, en };
-
-export function getTalentCalculatorCopy(lang: TalentCopyLang) {
-  return talentCalculatorCopy[lang];
-}
 
 /** Spec/class names follow the page language; game terms stay as Blizzard ships them. */
 export function talentThemeNames(theme: TalentSpecTheme, lang: TalentCopyLang) {

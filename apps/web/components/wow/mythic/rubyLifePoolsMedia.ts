@@ -26,10 +26,6 @@ export type AbilityMedia = {
   lastVerifiedAt?: string;
 };
 
-function officialSpellIcon(iconName: string) {
-  return `https://render.worldofwarcraft.com/us/icons/56/${encodeURIComponent(iconName.toLowerCase())}.jpg`;
-}
-
 // NPC IDs follow the live Ruby Life Pools data set. Portraits are lightweight
 // local crops so opening combat intel never waits on full-size external images.
 // Spell icons are served by Gildra's content-addressed catalog media cache.
@@ -105,21 +101,3 @@ export const abilityMedia: Record<string, AbilityMedia> = {
   "Winds of Change": { spellId: 381517, iconName: "spell_nature_purge", iconUrl: "/v1/media/f20a9e9b-9aa8-4e4f-874c-61e7f238591d" },
   ...(seasonTwoAbilityMedia as Record<string, AbilityMedia>),
 };
-
-export function resolveAbilityMedia(name: string, _action?: string): { media: AbilityMedia; exact: boolean } | undefined {
-  const exact = abilityMedia[name];
-  if (exact) {
-    return {
-      media: {
-        ...exact,
-        // Content-addressed catalog UUIDs change when media is re-imported.
-        // The official Blizzard CDN path is stable for a verified icon name.
-        iconUrl: exact.iconUrl.startsWith("/v1/media/") ? officialSpellIcon(exact.iconName) : exact.iconUrl,
-      },
-      exact: true,
-    };
-  }
-  // A neutral component placeholder is safer than a semantically wrong spell
-  // icon. Never rotate a generic action icon into an unrelated mechanic.
-  return undefined;
-}

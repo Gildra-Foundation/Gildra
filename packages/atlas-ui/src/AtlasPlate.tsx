@@ -6,6 +6,7 @@ type Sides = readonly [top: number, right: number, bottom: number, left: number]
 
 /** A painted nine-slice plate as its owner measured it, in pixels of the picture. */
 export type AtlasPlateArt = {
+  /** Address of the painting. */
   src: string;
   /** Where the corners end. */
   slice: Sides;
@@ -27,10 +28,14 @@ export function atlasPlateStyle({ src, slice, rail, carved }: AtlasPlateArt, sca
   } as CSSProperties;
 }
 
-/**
- * The key block of a page in its thin painted plate. `plate` lays the material under the content, `rim` draws only
- * the rails over a map or a picture. One per block, never one inside another.
- */
-export function AtlasPlate({ art, scale, variant = "plate", className, style, ...rest }: HTMLAttributes<HTMLDivElement> & { art: AtlasPlateArt; scale?: number; variant?: "plate" | "rim" }) {
+/** The key block of a page on its thin painted plate: a boss, a map, a tier list. One on a page, never one inside another. */
+export function AtlasPlate({ art, scale = .14, variant = "plate", className, style, ...rest }: HTMLAttributes<HTMLDivElement> & {
+  /** The painting and its measures. */
+  art: AtlasPlateArt;
+  /** Pixels of the page for one pixel of the painting: a smaller number, a thinner rail. */
+  scale?: number;
+  /** `plate` lays the material under the content, `rim` draws only the rails over a map or a picture. */
+  variant?: "plate" | "rim";
+}) {
   return <div {...rest} className={clsx(variant === "rim" ? styles.rim : styles.plate, className)} style={{ ...atlasPlateStyle(art, scale), ...style }} />;
 }

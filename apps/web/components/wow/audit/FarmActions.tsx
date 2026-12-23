@@ -1,6 +1,7 @@
 import {RouteJournal} from "../shared/RouteJournal";
 import {useProgress} from "@/lib/wow/gear/useProgress";
 import {useState} from "react";
+import { copyText } from "@gildra/atlas-ui/clipboard";
 import {actionList,dungeonPriority,otherSources,routeTarget} from "@/lib/wow/gearFarm/itinerary";
 import type {GearFarmResult,FarmTarget} from "@/lib/wow/gearFarm/types";
 import {formatGold} from "./auctionFormat";
@@ -18,7 +19,7 @@ export function FarmTodo({result,ru,checks}:{result:GearFarmResult;ru:boolean;ch
   const text=actionList(result,done,ru,n=>formatGold(n,ru?"ru":"en"),t=>expense(t,ru));
   return <>
     {text && <button className={tools.quiet} data-copy-plan type="button" onClick={async()=>{
-      try{await navigator.clipboard.writeText(text);setCopied(text);setManual("");}catch{setManual(text);}
+      try{await copyText(text);setCopied(text);setManual("");}catch{setManual(text);}
     }}>{text===copied ? ru?"Скопировано":"Copied" : ru?"Скопировать маршрут и покупки":"Copy route and shopping list"}</button>}
     {text && manual===text && <textarea readOnly aria-label={ru?"Список для копирования":"List to copy"} value={text} onFocus={e=>e.currentTarget.select()}/>}
     {!result.settings?.vault && order.length>0 && <RouteJournal sync={checks} key={result.checkedAt} ru={ru} places={order.map(({activity})=>({

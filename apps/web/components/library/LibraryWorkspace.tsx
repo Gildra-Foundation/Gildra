@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
 import type { CatalogCategory, CatalogEntityType, CatalogPage, CatalogProduct, LibraryDataset } from "@/lib/api/client";
-import { AtlasButton, AtlasField, AtlasInput, AtlasSelect, AtlasWorkbench } from "@/components/atlas";
+import { AtlasButton, AtlasError, AtlasField, AtlasHidden, AtlasInput, AtlasSelect, AtlasWorkbench } from "@/components/atlas";
 import { CatalogBehavior } from "@/components/database/CatalogBehavior";
 import { databaseCopy, FACET_LABELS, formatCount } from "@/components/database/databaseCopy";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
@@ -95,7 +95,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
       <AtlasWorkbench width={280} rail={<>
         <form className={styles.toolbar} role="search" action={base} method="get" data-catalog-form data-track="catalog_search_submitted" data-track-props={JSON.stringify({ type: dataset.entityType })}>
           <div className={styles.search}>
-            <label className="sr-only" htmlFor="library-dataset-search">{copy.searchLabel(dataset.name)}</label>
+            <AtlasHidden><label htmlFor="library-dataset-search">{copy.searchLabel(dataset.name)}</label></AtlasHidden>
             <LibrarySearchBox key={query} lang={lang} id="library-dataset-search" defaultValue={query} placeholder={copy.searchPlaceholder} dataset={dataset.slug} product={selectedProduct} />
             <AtlasButton type="submit" variant="primary" className={styles.submit} aria-label={copy.searchSubmit}><Search aria-hidden="true" /></AtlasButton>
           </div>
@@ -151,19 +151,19 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
           <div className={styles.applied} aria-live="polite">
             {query.trim() ? null : <p className={styles.found}>{copy.found}: <b>{totalCount ?? "—"}</b></p>}
             <ul className={styles.chips} aria-label={copy.appliedLabel}>
-              {query.trim() ? <li><a className={styles.chip} href={link({ q: "" })} data-catalog-nav>«{query.trim()}»<X aria-hidden="true" /><span className="sr-only">{copy.remove}</span></a></li> : null}
+              {query.trim() ? <li><a className={styles.chip} href={link({ q: "" })} data-catalog-nav>«{query.trim()}»<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden></a></li> : null}
               {facets.map((facet) => (
                 <li key={facet}><a className={styles.chip} href={link({ facets: facets.filter((entry) => entry !== facet) })} data-catalog-nav>
-                  {known.get(facet) ? categoryName(known.get(facet)!, lang) : facet.split("/").pop()}<X aria-hidden="true" /><span className="sr-only">{copy.remove}</span>
+                  {known.get(facet) ? categoryName(known.get(facet)!, lang) : facet.split("/").pop()}<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden>
                 </a></li>
               ))}
-              {levelCount ? <li><a className={styles.chip} href={link({ minLevel: "", maxLevel: "", minRequiredLevel: "", maxRequiredLevel: "" })} data-catalog-nav>{copy.levelsTitle}<X aria-hidden="true" /><span className="sr-only">{copy.remove}</span></a></li> : null}
+              {levelCount ? <li><a className={styles.chip} href={link({ minLevel: "", maxLevel: "", minRequiredLevel: "", maxRequiredLevel: "" })} data-catalog-nav>{copy.levelsTitle}<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden></a></li> : null}
             </ul>
             <a className={styles.reset} href={href(base, { product: selectedProduct, q: "", cursor: "", facets: [], minLevel: "", maxLevel: "", minRequiredLevel: "", maxRequiredLevel: "" })} data-catalog-nav>{copy.reset}</a>
           </div>
         ) : null}
         {/* Record names are row headers (h1 → h2 for screen readers, the table carries the rest). */}
-        <h2 className="sr-only">{copy.resultsLabel(dataset.name)}</h2>
+        <AtlasHidden as="h2">{copy.resultsLabel(dataset.name)}</AtlasHidden>
         {rows.length || next ? (
           <>
             {/* A new query is a new list: the key drops the rows "show more" added to the previous one. */}
@@ -171,9 +171,12 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
               rows={rows} next={next} query={listQuery} nextHref={next ? link({ cursor: next }) : undefined} iconSymbol={entityType?.iconSymbol} />
             <LibraryHoverPreview rootId={RESULTS_ID} lang={lang} iconSymbol={entityType?.iconSymbol} loadingLabel={libraryCardCopy[lang].hoverLoading} />
           </>
+        ) : failed ? (
+          <AtlasError title={libraryCardCopy[lang].moreError} titleAs="h3"
+            actions={<AtlasButton data-catalog-retry>{libraryCardCopy[lang].retry}</AtlasButton>} />
         ) : (
           <div className={styles.empty} role="status">
-            {failed ? <p>{libraryCardCopy[lang].moreError}</p> : dataset.entityCount === 0 ? <p>{dataset.applicability === "not_applicable"
+            {dataset.entityCount === 0 ? <p>{dataset.applicability === "not_applicable"
               ? libraryCopy[lang].unavailableProduct
               : libraryCopy[lang].emptyProduct}</p>
               : <><h3>{copy.emptyTitle}</h3><p>{copy.emptyText}</p></>}

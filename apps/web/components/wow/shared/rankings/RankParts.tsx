@@ -2,7 +2,7 @@ import Image from "next/image";
 import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
 import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { AtlasTable, type AtlasColumn } from "@/components/atlas";
+import { type AtlasColumn, AtlasHidden, AtlasTable } from "@/components/atlas";
 import { DamageIcon, HealerIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
 import styles from "./rankings.module.css";
 
@@ -30,7 +30,7 @@ export function SpecIcon({ spec, size = 28, label }: { spec: Pick<SpecFace, "ico
   return (
     <span className={styles.specIcon} style={{ ...face(spec.color), "--size": `${size}px` } as CSSProperties} title={label}>
       {spec.icon ? <Image src={spec.icon} alt="" width={size} height={size} sizes={`${size}px`} /> : null}
-      {label ? <span className={styles.srOnly} lang={spec.lang}>{label}</span> : null}
+      {label ? <AtlasHidden lang={spec.lang}>{label}</AtlasHidden> : null}
     </span>
   );
 }
@@ -74,5 +74,5 @@ export const FilterRow = ({ children }: { children: ReactNode }) => <div classNa
 
 export const rankingsStyles = {
   panel: styles.panel, panelTitle: styles.panelTitle, rows: styles.rows, row: styles.row, link: styles.link,
-  srOnly: styles.srOnly, note: styles.note, key: styles.key, strong: styles.strong, muted: styles.muted,
+  note: styles.note, key: styles.key, strong: styles.strong, muted: styles.muted,
 } as const;

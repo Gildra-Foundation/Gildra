@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { copyText } from "@gildra/atlas-ui/clipboard";
 import styles from "./professions.module.css";
 
@@ -12,8 +13,9 @@ export function CopyCommand({ text, copy, copied, failed, children }: { text: st
     window.setTimeout(() => setState("idle"), 1800);
   };
   return <button type="button" className={styles.copyButton} data-state={state} onClick={run} title={text.length <= 80 ? text : undefined}>
-    <span className={styles.visuallyHidden}>{copy}: </span>{children}
+    <AtlasHidden>{copy}: </AtlasHidden>{children}
     {state === "done" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-    <span className={state === "error" ? styles.copyError : styles.visuallyHidden} role="status">{state === "done" ? copied : state === "error" ? failed : ""}</span>
+    {state === "error" ? <span className={styles.copyError} aria-hidden="true">{failed}</span> : null}
+    <AtlasHidden role="status">{state === "done" ? copied : state === "error" ? failed : ""}</AtlasHidden>
   </button>;
 }

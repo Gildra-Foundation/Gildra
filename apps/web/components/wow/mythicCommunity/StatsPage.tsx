@@ -3,7 +3,7 @@ import { wowSourceName } from "@/lib/wow/sourceLocale";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { AtlasDisclosure, AtlasSection, AtlasSplit, AtlasTabs } from "@/components/atlas";
+import { AtlasDisclosure, AtlasHidden, AtlasSection, AtlasSplit, AtlasTabs } from "@/components/atlas";
 import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
 import { Below, Change, Meter, MeterValue, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecMark, Sparkline, type RankColumn } from "@/components/wow/shared/rankings/RankParts";
 import { loadMythicPlusStats } from "@/lib/games/wow/mythicPlusRuns";
@@ -217,7 +217,7 @@ function Specs({ data, copy, text, locale, specs, prefix }: Ctx) {
     ];
     if (cohorts.size) columns.push(
       { key: "title", header: text.inTitle, className: rankColumns.wide, cell: (row) => row.cohort ? <MeterValue value={row.cohort.titleShare} max={topTitle} color={specs.get(row.spec)?.color}>{shareOf(row.cohort.titleShare, row.cohort.title, locale)}</MeterValue> : "—" },
-      { key: "trend", header: <span className={shared.srOnly}>{text.trend}</span>, label: text.trend, className: rankColumns.wide, cell: (row) => row.cohort ? <Sparkline values={row.cohort.trend} color={specs.get(row.spec)?.color} width={76} label={`${specLabel(specs.get(row.spec))}: ${row.cohort.trend.map((value) => number(value, locale)).join(", ")}`} /> : null },
+      { key: "trend", header: <AtlasHidden>{text.trend}</AtlasHidden>, label: text.trend, className: rankColumns.wide, cell: (row) => row.cohort ? <Sparkline values={row.cohort.trend} color={specs.get(row.spec)?.color} width={76} label={`${specLabel(specs.get(row.spec))}: ${row.cohort.trend.map((value) => number(value, locale)).join(", ")}`} /> : null },
       { key: "top1", header: <abbr className={styles.abbr} title={text.specTop1Hint}>{text.specTop1}</abbr>, label: text.specTop1, numeric: true, cell: (row) => row.cohort ? <b className={shared.strong}>{number(row.cohort.p1, locale)}</b> : "—" },
     );
     return <RankTable label={`${text.specsTitle}: ${copy.rolesPlural[role]}`} rows={rows} rowKey={(row) => String(row.spec)} columns={columns} />;

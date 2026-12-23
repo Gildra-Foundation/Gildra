@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import type { Lang } from "@/lib/i18n-paths";
 import type { LibraryRecordView } from "@/components/library/libraryRecordView";
 import { buildTheme, buildLink, inspectBuild } from "./Build";
@@ -149,7 +150,8 @@ function MapEditor({ lang, insert }: Props) {
       </label>
       {map ? (
         <>
-          <select
+          <AtlasSelect
+            className={s.select}
             aria-label={ru ? "Карта зоны" : "Zone map"}
             value={map.id}
             disabled={!!pins.length}
@@ -160,7 +162,7 @@ function MapEditor({ lang, insert }: Props) {
                 {m.name} · {m.id}
               </option>
             ))}
-          </select>
+          </AtlasSelect>
           <label>
             {ru ? "Подпись метки" : "Pin label"}
             <input
@@ -373,14 +375,15 @@ function Upload({
   }
   return (
     <>
-      <select
+      <AtlasSelect
+        className={s.select}
         aria-label={ru ? "Куда добавить" : "Destination"}
         value={mode ? "cover" : "body"}
         onChange={(e) => choose(e.target.value === "cover")}
       >
         <option value="body">{ru ? "В текст статьи" : "In the article"}</option>
         <option value="cover">{ru ? "На обложку" : "As cover"}</option>
-      </select>
+      </AtlasSelect>
       {!mode && (
         <label>
           {ru ? "Описание изображения" : "Image description"}

@@ -91,6 +91,7 @@
 .learn { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-inline-start: auto; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
 .learn > svg { flex: none; }
 .learn button { min-height: 24px; margin-inline: 2px; vertical-align: middle; }
+.learn button::after { inset-block: -10px; }
 .cost { display: inline-flex; flex-wrap: wrap; gap: 2px var(--atlas-space-2); vertical-align: bottom; }
 .currency { display: inline-flex; align-items: center; gap: 4px; }
 .currency img { border-radius: 3px; }
@@ -154,8 +155,6 @@
   .number, .have, .chip span { min-height: 44px; }
   .number, .have { font-size: max(16px, 1em); }
   .legendButton { width: 44px; height: 44px; }
-  .learn button { min-height: 32px; }
-  .learn button::after { inset-block: -7px; }
   .reagent { min-height: 32px; }
   .stepName a, .reagent a, .shopTable a { position: relative; }
   .stepName a::after { position: absolute; inset: -11px 0; content: ""; }

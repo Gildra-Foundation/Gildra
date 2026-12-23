@@ -3,6 +3,7 @@
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { copyText } from "@gildra/atlas-ui/clipboard";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { TalentBuildCalculator } from "@/components/wow/shared/TalentBuildCalculator";
 import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
@@ -18,7 +19,7 @@ export function PlayerTalents({ data, specSlug, loadout, calculatorHref, localeP
   useEffect(() => () => clearTimeout(timer.current), []);
   const copyBuild = async () => {
     try {
-      await navigator.clipboard.writeText(loadout);
+      await copyText(loadout);
       setCopied(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1800);

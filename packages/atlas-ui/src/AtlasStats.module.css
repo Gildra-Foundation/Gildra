@@ -1,7 +1,8 @@
 /* atlas:strict — a compact row of numbers. */
-.stats { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2) var(--atlas-space-5); margin: 0; }
-.stat { display: flex; flex-direction: column-reverse; min-width: 0; }
-.stat + .stat { padding-left: var(--atlas-space-5); border-left: 1px solid var(--atlas-line); }
+/* The line before the first number of every row falls outside and is clipped. */
+.stats { --_gap: var(--atlas-space-5); display: flex; flex-wrap: wrap; gap: var(--atlas-space-2) calc(2 * var(--_gap)); overflow-x: clip; margin: 0; }
+.stat { position: relative; display: flex; flex-direction: column-reverse; min-width: 0; }
+.stat::before { position: absolute; inset: 0 auto 0 calc(-1 * var(--_gap)); border-left: 1px solid var(--atlas-line); content: ""; }
 .stat dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.4; }
 .stat dd { margin: 0; color: var(--atlas-text-strong); font: 600 var(--atlas-text-stat) / 1.2 var(--atlas-font-ui); font-variant-numeric: lining-nums tabular-nums; }
-@media (max-width: 720px) { .stats { gap: var(--atlas-space-2) var(--atlas-space-4); } .stat + .stat { padding-left: var(--atlas-space-4); } }
+@media (max-width: 720px) { .stats { --_gap: var(--atlas-space-4); } }

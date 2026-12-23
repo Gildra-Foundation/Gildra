@@ -4,7 +4,7 @@ import type { Lang } from "@/lib/i18n-paths";
 import { sharedCopy } from "./sharedCopy";
 import styles from "./forever.module.css";
 
-/** Nothing matched: one short line and, when filters are applied, the way back. Sits inside the list's <ForeverPanel>. */
+/** Nothing matched: one short line and, when filters are applied, the way back. Sits inside the list's panel. */
 export function ForeverEmpty({ lang, title, children, reset }: { lang: Lang; title?: ReactNode; children?: ReactNode; /** Address without the filters. */ reset?: string }) {
   const t = sharedCopy[lang];
   return <AtlasEmpty className={styles.state} title={title ?? t.empty} action={reset ? <a className={styles.link} href={reset}>{t.reset}</a> : undefined}>

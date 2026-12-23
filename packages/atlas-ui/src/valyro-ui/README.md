@@ -6,8 +6,9 @@ provenance, original/installed SHA-256 values and adaptations. Add and update
 files only with `npm run valyro:add` / `npm run valyro:update` (configuration in
 `../../valyro.json`; see `docs/llm/valyro-cli.md`).
 This package uses source modules directly; there is no registry connection or
-credential requirement at runtime. The stored Pro analytics component is not
-imported by the public site.
+credential requirement at runtime. Only files the kit imports are kept, besides the
+whole `styles` and `theme` items: `add` and `update` bring back complete items, so
+delete what nothing imports afterwards, together with its manifest records.
 
 The Atlas adapters use Button/Slot, TextInput, Tooltip, Select and shared motion
 primitives while keeping the site's public component contracts. Valyro theme
@@ -16,12 +17,6 @@ scope keeps portaled layers in the Characters token scope; the separate
 declared once, on `<html>` (`atlasRoot.ts`, rendered by the root layouts), and only
 portaled scopes re-declare them; controls inherit and never re-declare the set. Native AtlasSelect stays
 available for plain forms and existing select-event handlers.
-
-`motion-kit/` (`page-transition`, added with `npm run valyro:add`) serves the
-route veil through `src/motionTier.ts`: its render-tier detection gives GPU
-machines the full sweep and CPU-composited ones a one-layer dissolve. The
-`PageTransition` component itself is not mounted — it keeps the leaving page
-rendered under a key, while the App Router shell never remounts page content.
 
 Run adapter SSR/provenance tests from the repository root:
 

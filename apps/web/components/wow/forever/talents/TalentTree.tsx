@@ -4,7 +4,7 @@ import type { CSSProperties, KeyboardEvent } from "react";
 import { RotateCcw } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
-import { ForeverIcon } from "@/components/wow/forever/shared/ForeverPanel";
+import { ForeverIcon } from "@/components/wow/forever/shared/ForeverIcon";
 import { requirementsMet, treePoints } from "@/lib/forever/talents/engine";
 import { foreverTalentIcon } from "@/lib/forever/talents/links";
 import type { TalentBuild, TalentNode, TalentTree as Tree } from "@/lib/forever/talents/types";

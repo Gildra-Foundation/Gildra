@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AtlasLegalFooter } from "@/components/atlas";
+import { AtlasHidden, AtlasLegalFooter } from "@/components/atlas";
 import { pageOpenGraph, SITE_CARD } from "@/lib/seo/metadata";
 import { storyLibraryCopy as copy } from "./storyLibraryCopy";
 import styles from "./storyLibrary.module.css";
@@ -23,7 +23,7 @@ export function storyLibraryMetadata(): Metadata {
 export function StoryLibrary() {
   return <>
     <main id="main-content" className={styles.library} lang="ru">
-      <h1 className={styles.srOnly}>{copy.heading}</h1>
+      <AtlasHidden as="h1">{copy.heading}</AtlasHidden>
       <iframe className={styles.room} src="/story-library/index.html" title={copy.frameTitle} data-cookie-notice-space />
     </main>
     <AtlasLegalFooter lang="ru" />

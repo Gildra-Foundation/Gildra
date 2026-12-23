@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { AtlasButton, AtlasFrame, AtlasHero } from "@/components/atlas";
+import { AtlasButton, AtlasFrame, AtlasHero, AtlasHidden } from "@/components/atlas";
 import type { CatalogProduct, CatalogRecord, LibraryDataset } from "@/lib/api/client";
 import { LibraryUnavailable } from "@/components/library/LibraryUnavailable";
 import { libraryCopy } from "@/components/library/libraryCopy";
@@ -39,7 +39,7 @@ export function LibraryLanding({ lang, datasets, products, samples, selectedProd
         actions={unavailable ? undefined : (
           // The whole library is searched on /search; a plain GET form works without JavaScript, the field suggests as you type.
           <form id="library-search" className={styles.search} role="search" aria-label={copy.searchTitle} action={`${prefix}/search`} method="get">
-            <label className="sr-only" htmlFor="library-search-input">{copy.searchFieldLabel}</label>
+            <AtlasHidden><label htmlFor="library-search-input">{copy.searchFieldLabel}</label></AtlasHidden>
             <LibrarySearchBox lang={lang} id="library-search-input" placeholder={copy.searchPlaceholder} product={selectedProduct} sections={sections} required />
             <AtlasButton type="submit" variant="primary" icon={<Search aria-hidden="true" />}>{copy.searchSubmit}</AtlasButton>
           </form>

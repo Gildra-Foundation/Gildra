@@ -1,12 +1,12 @@
 "use client";
 import { memo } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import type { AuctionMarketItem } from "@/lib/wow/auctionBrowser";
 import type { AuctionSortKey } from "@/lib/wow/auctionMarketSummary";
 import { auctionCopy } from "./auctionCopy";
-import { AuctionItemLabel, rankedName } from "./AuctionMarketParts";
+import { AuctionItemLabel, AuctionSortHead, rankedName } from "./AuctionMarketParts";
 import styles from "./auction.module.css";
 
 type SortHandler = (key: AuctionSortKey | "", dir?: "asc" | "desc") => void;
@@ -33,17 +33,11 @@ export function AuctionMarketTable({ items, lang, sort, dir, onSort, selected, o
   opened: string | null; beside: boolean;
 }) {
   const c = auctionCopy[lang];
-  const head = (key: AuctionSortKey, text: string, numeric = true) => {
-    const active = sort === key;
-    return <th scope="col" data-numeric={numeric || undefined} aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : undefined}>
-      <button type="button" className={styles.sortButton} data-active={active || undefined} onClick={() => onSort(key)}>
-        <span>{text}</span>{active ? dir === "asc" ? <ArrowUp size={13} aria-hidden="true" /> : <ArrowDown size={13} aria-hidden="true" /> : null}
-      </button>
-    </th>;
-  };
+  const head = (key: AuctionSortKey, text: string, numeric = true) =>
+    <AuctionSortHead direction={sort === key ? dir : null} onSort={() => onSort(key)} numeric={numeric}>{text}</AuctionSortHead>;
   return <table className={styles.marketTable} aria-label={label}>
     <thead><tr>
-      <th scope="col" className={styles.pickCell}><span className={styles.srOnly}>{c.select}</span></th>
+      <th scope="col" className={styles.pickCell}><AtlasHidden>{c.select}</AtlasHidden></th>
       {head("name", c.item, false)}{head("min", c.minPrice)}{head("median", c.median)}{head("quantity", c.available)}
     </tr></thead>
     <tbody>{items.map(item => { const key = `${item.market}:${item.itemId}`; return <MarketRow key={key} item={item} lang={lang} picked={selected.includes(item.itemId)} mixed={mixed} onToggle={onToggle} onOpen={onOpen} opened={opened === key} beside={beside} />; })}</tbody>

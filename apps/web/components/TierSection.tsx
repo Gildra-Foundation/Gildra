@@ -7,6 +7,7 @@ import { MythicPlusIcon, RaidsIcon } from "@gildra/atlas-ui/icons/sections";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasSwap } from "@gildra/atlas-ui/AtlasSwap";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ANCHORS } from "@/lib/anchors";
 import type { GameIntelligence, TierContext, TierEntry, TierRole } from "@/lib/platform/games/intelligence";
@@ -61,11 +62,11 @@ const isTargets = (value: number): value is SimTargets => (SIM_TARGETS as readon
 function Trend({ value, change, copy }: { value?: number; change?: "up" | "down"; copy: TierCopy }) {
   if (!value && change) {
     const up = change === "up";
-    return <span className={up ? styles.trendUp : styles.trendDown}><span aria-hidden="true">{up ? "▲" : "▼"}</span><span className={styles.srOnly}>{up ? copy.trendUp(1) : copy.trendDown(1)}</span></span>;
+    return <span className={up ? styles.trendUp : styles.trendDown}><span aria-hidden="true">{up ? "▲" : "▼"}</span><AtlasHidden>{up ? copy.trendUp(1) : copy.trendDown(1)}</AtlasHidden></span>;
   }
-  if (!value) return <span className={styles.trendFlat}><span aria-hidden="true">—</span><span className={styles.srOnly}>{copy.trendFlat}</span></span>;
+  if (!value) return <span className={styles.trendFlat}><span aria-hidden="true">—</span><AtlasHidden>{copy.trendFlat}</AtlasHidden></span>;
   const up = value > 0;
-  return <span className={up ? styles.trendUp : styles.trendDown}><span aria-hidden="true">{up ? "▲" : "▼"} {Math.abs(value)}</span><span className={styles.srOnly}>{up ? copy.trendUp(value) : copy.trendDown(-value)}</span></span>;
+  return <span className={up ? styles.trendUp : styles.trendDown}><span aria-hidden="true">{up ? "▲" : "▼"} {Math.abs(value)}</span><AtlasHidden>{up ? copy.trendUp(value) : copy.trendDown(-value)}</AtlasHidden></span>;
 }
 
 /**
@@ -231,7 +232,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
           <span className={styles.className}>{entry.className}{entry.group && sourceCopy.group[entry.group] ? ` · ${sourceCopy.group[entry.group]}` : ""}</span>
         </span>
         <span className={styles.tipRank}>
-          <span className={styles.tierChip} style={tierStyle(entry.tier)}><span className={styles.srOnly}>{copy.tier} </span>{entry.tier}</span>
+          <span className={styles.tierChip} style={tierStyle(entry.tier)}><AtlasHidden>{copy.tier} </AtlasHidden>{entry.tier}</span>
           <span>{copy.rank}{entry.rank}</span>
           {entry.rankChange || entry.change ? <Trend value={entry.rankChange} change={entry.change} copy={copy} /> : null}
         </span>
@@ -341,8 +342,8 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   /** One bordered control: the quiet label stands inside, before the value ("Source  WowArcana"). */
   const select = (id: string, label: string, value: string, onChange: (value: string) => void, options: ReactNode, quiet = false) => (
     <span className={styles.control}>
-      <label className={quiet ? styles.srOnly : styles.label} htmlFor={id}>{label}</label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>{options}</select>
+      {quiet ? null : <label className={styles.label} htmlFor={id}>{label}</label>}
+      <select id={id} aria-label={quiet ? label : undefined} value={value} onChange={(event) => onChange(event.target.value)}>{options}</select>
       <ChevronDown aria-hidden="true" />
     </span>
   );
@@ -386,9 +387,8 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
           : null}
         {!compare ? (
           <span className={`${styles.control} ${styles.searchControl}`}>
-            <label className={styles.srOnly} htmlFor="tier-search">{copy.searchLabel}</label>
             <Search aria-hidden="true" />
-            <input id="tier-search" type="search" placeholder={copy.searchPlaceholder} value={q} onChange={(event) => setQ(event.target.value)} />
+            <input type="search" aria-label={copy.searchLabel} placeholder={copy.searchPlaceholder} value={q} onChange={(event) => setQ(event.target.value)} />
           </span>
         ) : null}
       </div>
@@ -410,7 +410,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const ranking = compare ? (
     comparisonShown ? (
       <SourceCompare lang={lang} caption={`${title}: ${copy.modes[mode]} · ${copy.roles[role]}`} data={comparisonShown} sourceLabel={sourceLabel}
-        classStyle={classStyle} tierStyle={tierStyle} renderSpec={(entry) => <SpecIcon entry={entry} size={36} />} specNames={compareSpec}
+        renderSpec={(entry) => <SpecIcon entry={entry} size={36} />} specNames={compareSpec}
         href={talentsHref} busy={busy} />
     ) : comparison.loading ? <div className={styles.boardEmpty} aria-busy="true" /> : <p className={styles.empty}>{copy.empty}</p>
   ) : layout === "list" ? (

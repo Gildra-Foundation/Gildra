@@ -68,10 +68,9 @@ export function SearchPage({
         className={styles.hero}
         actions={<>
           <SearchRouteForm className={styles.searchForm} action={`${prefix}/search`} role="search">
-            <label className="sr-only" htmlFor="platform-search-input">{t.inputLabel}</label>
             <span className={styles.searchField}>
               <Search className={styles.searchIcon} aria-hidden="true" />
-              <input id="platform-search-input" name="q" type="search" defaultValue={query} placeholder={t.placeholder} autoComplete="off" autoFocus={!query} />
+              <input name="q" type="search" aria-label={t.inputLabel} defaultValue={query} placeholder={t.placeholder} autoComplete="off" autoFocus={!query} />
               {kind !== "all" ? <input type="hidden" name="type" value={kind} /> : null}
               {selectedGames.length < catalogGames.length ? selectedGames.map((game) => <input key={game} type="hidden" name="game" value={game} />) : null}
               {query

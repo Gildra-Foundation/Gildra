@@ -148,10 +148,10 @@ export function KeysPage({ locale, dungeons, rewards }: Props) {
 
 | Component | Use for | Key props |
 | --- | --- | --- |
-| `AtlasTable` | The data table: sticky header, row headers, numbers to the right. `layout="cards"` turns rows into labelled blocks on a phone (short tables), `layout="rows"` keeps a long list dense; a column with `sort` gets a sort button in its header | `columns`, `rows`, `rowKey`, `label`, `layout`, `bare`, `rowProps` |
+| `AtlasTable` | The data table: sticky header, row headers, numbers to the right. `layout="cards"` turns rows into labelled blocks on a phone (short tables), `layout="rows"` keeps a long list dense; a column with `sort` gets a sort button in its header, and a phone keeps these buttons above the rows | `columns`, `rows`, `rowKey`, `label`, `layout`, `bare`, `rowProps` |
 | `AtlasCard` | A link with a picture: raid, dungeon, boss. `layout="feature"` for one wide entry | `href`, `title`, `image`, `eyebrow`, `description`, `meta`, `accent` |
 | `AtlasTile` | A link with an icon, no picture. `index` gives an ordered step its number | `href`, `icon`, `title`, `text`, `index` |
-| `AtlasTimeline` | Dated entries: the date in a narrow column, the text beside it | `entries: {id, title, children}[]` |
+| `AtlasTimeline` | Dated entries: a column as wide as its longest date, the text beside it | `entries: {id, title, children}[]` |
 | `AtlasMetaList` | Facts as label and value | `items`, `columns` |
 | `AtlasStats` | Two to four numbers in a row (built into the hero) | `items`, `label` |
 | `AtlasMoney` | A price in gold, silver and copper, read out in words | `value` (copper), `locale`, `coins` |

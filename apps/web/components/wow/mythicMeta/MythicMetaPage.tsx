@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { AtlasEmpty, AtlasError } from "@/components/atlas";
+import { AtlasEmpty, AtlasError, AtlasHidden } from "@/components/atlas";
 import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
 import { Change, MeterValue, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecMark, Sparkline, type RankColumn } from "@/components/wow/shared/rankings/RankParts";
 import { loadMythicPlusMeta } from "@/lib/games/wow/mythicPlusMeta";
@@ -117,7 +117,7 @@ function Role({ role, parts, copy, locale, heroes }: { role: MetaRole; parts: Me
       },
     }] : []),
     {
-      key: "links", header: <span className={shared.srOnly}>{copy.links}</span>, label: copy.links, className: rankColumns.extra, cell: (spec) => {
+      key: "links", header: <AtlasHidden>{copy.links}</AtlasHidden>, label: copy.links, className: rankColumns.extra, cell: (spec) => {
         const theme = themeFor(spec);
         return theme ? (
           <span className={styles.links}>

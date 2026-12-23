@@ -1,4 +1,4 @@
-.field { display: grid; gap: 6px; min-width: 0; }
+.field { display: grid; align-content: start; gap: 6px; min-width: 0; }
 
 .label {
   color: var(--atlas-text-muted);

@@ -12,9 +12,6 @@ export function bracketOfSlug(slug: string): PvpBracket | null {
   return PVP_BRACKETS.find((bracket) => BRACKET_SLUGS[bracket] === slug && slug !== "") ?? null;
 }
 
-/** Brackets with an address of their own (the arena page is 3v3). */
-export const ARENA_BRACKET_SLUGS = PVP_BRACKETS.map((bracket) => BRACKET_SLUGS[bracket]).filter(Boolean);
-
 /** Language-less path of a mode (and arena bracket). */
 export function tierModePath(mode: TierMode, bracket: PvpBracket = "3v3") {
   if (mode === "raid") return "/tier-lists/raid";

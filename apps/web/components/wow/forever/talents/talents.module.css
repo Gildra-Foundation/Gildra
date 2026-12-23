@@ -113,7 +113,7 @@
   .workspace { display: block; }
   .tree { --cell: 48px; --row: 64px; }
   .detail { top: auto; bottom: 0; z-index: 3; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--atlas-space-2) var(--atlas-space-3); max-height: 42svh; margin-top: var(--atlas-space-3); padding: var(--atlas-space-3) var(--atlas-space-3) calc(var(--atlas-space-2) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--atlas-line-soft); border-left: 0; background: var(--atlas-surface); }
-  .detail > span:first-child { --material-icon-size: 44px !important; }
+  .detail > span:first-child { --forever-icon: 44px !important; }
   /* The name takes the whole first line; the rank and the two buttons share the second. */
   .detailName { display: contents; }
   .detailName h2 { grid-column: 2 / -1; align-self: center; font-size: var(--atlas-text-title); }

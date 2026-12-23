@@ -1,11 +1,10 @@
 import type { ComponentProps, ReactNode } from "react";
-import { FOREVER_KIT } from "../foreverKit";
 import { MaterialPlaque } from "@/components/classic/material/MaterialPlaque";
 import styles from "./forever.module.css";
 
 /** The painted Forever plaque around live HTML; panels are never nested. */
 export function ForeverPanel(plaque: Omit<ComponentProps<typeof MaterialPlaque>, "kit">) {
-  return <MaterialPlaque kit={FOREVER_KIT} {...plaque} />;
+  return <MaterialPlaque kit="forever" {...plaque} />;
 }
 
 /** The blocks of one section one under another with the section's step. */

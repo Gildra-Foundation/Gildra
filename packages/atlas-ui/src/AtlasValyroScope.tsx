@@ -11,13 +11,18 @@ import "./valyro-ui/styles/base.css";
 import "./valyro-public-motion.css";
 import bridge from "./valyroAtlasBridge.module.css";
 
-/**
- * Keeps Valyro components and popovers in the site's token scope.
- * `root`: the page-wide scope under an <html> carrying `atlasRootAttributes` (./atlasRoot.ts); it inherits the tokens
- * and only paints text and hosts portaled layers. Without it (portals into <body>, nested themes)
- * the scope re-declares the theme for its subtree.
- */
-export function AtlasValyroScope({ children, locale, className, root }: { children: ReactNode; locale?: string; className?: string; root?: boolean }) {
+/** The theme of the kit, once around the app with `root`: menus, tooltips and dialogs open inside it with the same colours. */
+export function AtlasValyroScope({ children, locale, className, root }: {
+  children: ReactNode;
+  /** Language of dates and numbers in the controls: "en-GB", "ru-RU". */
+  locale?: string;
+  className?: string;
+  /**
+   * The scope of the whole page, under an `<html>` with `atlasRootAttributes`. Without it the scope declares the theme
+   * again for its own part of the page: a layer in `<body>`, another theme.
+   */
+  root?: boolean;
+}) {
   if (root) return <AtlasRootScope locale={locale} className={className}>{children}</AtlasRootScope>;
   return <ThemeScope theme="vercel" mode="dark" locale={locale} data-atlas-scope className={clsx(bridge.scope, bridge.root, className)}>{children}</ThemeScope>;
 }

@@ -29,7 +29,7 @@ const ru: Partial<TierListLabels> = {
 
 const en: Partial<TierListLabels> = { edit: "Your order" };
 
-/** Tier board on Valyro's Pro TierList: read the tiers, or drag your own order and export it. */
+/** A tier list with roles, a mode of reading and one of sorting, and an export of the order. Without those `AtlasTierList` is enough. */
 export function AtlasTierBoard({ locale, className, labels, ...props }: TierListProps & { locale: "en" | "ru" }) {
   return <TierList {...props} labels={{ ...(locale === "ru" ? ru : en), ...labels }} className={clsx(styles.board, className)} />;
 }

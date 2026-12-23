@@ -6,6 +6,8 @@ import { Dices, Download, Eraser, EyeOff, Link2, LocateFixed, Pause, Play, Undo2
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
+import { copyText } from "@gildra/atlas-ui/clipboard";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import {
   armoredSlots, background as backgroundOf, chrModelId, classIds, dollLeft, dollRight, dollWeapons, frameFormat, singleBody, transmogRaces, transmogSlots,
   type TransmogAppearance, type TransmogClass, type TransmogGender, type TransmogRace, type TransmogSetSummary, type TransmogSlot,
@@ -84,7 +86,7 @@ const lessMotion = () => document.documentElement.dataset.motion === "reduced" |
 
 /** One of the studio's glass icon tools: the label is the tooltip and the accessible name. */
 function ToolButton({ label, icon, ...rest }: { label: string; icon: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string>) {
-  return <AtlasButton variant="ghost" className={styles.tool} icon={icon} title={label} {...rest}><span className={styles.visuallyHidden}>{label}</span></AtlasButton>;
+  return <AtlasButton variant="ghost" className={styles.tool} icon={icon} title={label} {...rest}><AtlasHidden>{label}</AtlasHidden></AtlasButton>;
 }
 
 export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) {
@@ -262,7 +264,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
   };
   const share = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await copyText(window.location.href);
       setNotice(c.copied);
     } catch {
       setNotice(c.copyFailed);
@@ -399,7 +401,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
         <div className={styles.toolbar}>
           <div className={styles.identity}>
             <label className={styles.toolbarField} data-field="race">
-              <span className={styles.visuallyHidden}>{c.race}</span>
+              <AtlasHidden>{c.race}</AtlasHidden>
               <AtlasSelect value={state.race} aria-label={c.race} onChange={(event) => patch({ race: event.target.value as TransmogRace })} data-transmog-race>
                 {transmogRaces.map((race) => <option key={race.id} value={race.id}>{c.races[race.id]}</option>)}
               </AtlasSelect>
@@ -411,7 +413,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
               </div>
             )}
             <label className={styles.toolbarField} data-field="class">
-              <span className={styles.visuallyHidden}>{c.cls}</span>
+              <AtlasHidden>{c.cls}</AtlasHidden>
               <AtlasSelect value={state.cls} aria-label={c.cls} onChange={(event) => patch({ cls: event.target.value as TransmogClass | "" })} data-transmog-class>
                 <option value="">{c.anyClass}</option>
                 {classIds.map((entry) => <option key={entry.slug} value={entry.slug}>{c.classes[entry.slug]}</option>)}
@@ -493,7 +495,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
           onFocusCapture={(event) => { if (!sheetOpen && phone() && !(event.target as HTMLElement).closest("[data-sheet-handle], [role=tab]")) openSheet(); }}>
           <button type="button" className={styles.sheetHandle} data-sheet-handle aria-expanded={sheetOpen} aria-controls={sheetId} onClick={() => (sheetOpen ? setSheetOpen(false) : openSheet())}>
             <span className={styles.grabber} aria-hidden="true" />
-            <span className={styles.visuallyHidden}>{sheetOpen ? c.closePicker : c.openPicker}</span>
+            <AtlasHidden>{sheetOpen ? c.closePicker : c.openPicker}</AtlasHidden>
           </button>
           <AtlasTabs label={c.title} value={tab} onChange={(id) => { setTab(id); openSheet(); }} className={styles.tabs} tabs={[
             { id: "items", label: c.tabs.items, content: <ItemPicker lang={lang} slot={selected} cls={state.cls} current={looks[selected]} hidden={state.hidden.includes(selected)}

@@ -1,9 +1,9 @@
-/** Copies text, with the textarea fallback for browsers without the async clipboard. Throws when both fail. */
+/** Copies text, with the textarea fallback where the async clipboard is missing or blocked. Throws when both fail. */
 export async function copyText(text: string) {
-  if (navigator.clipboard?.writeText) {
+  try {
     await navigator.clipboard.writeText(text);
     return;
-  }
+  } catch { /* No API, or it is blocked: the old way still works after a press. */ }
   const textarea = document.createElement("textarea");
   textarea.value = text;
   textarea.setAttribute("readonly", "");

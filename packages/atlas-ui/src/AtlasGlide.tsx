@@ -26,8 +26,13 @@ export function useGlide(list: RefObject<HTMLElement | null>, mark: string) {
   });
 }
 
-/** A row of links rendered on the server whose mark slides when the choice changes; a row that scrolls on a phone opens at the choice. */
-export function AtlasGlide({ as: Element = "nav", mark = "[aria-current]", ...props }: ComponentPropsWithoutRef<"nav"> & { as?: "nav" | "div" | "ul"; mark?: string }) {
+/** A switch of your own whose mark slides to the new choice. Draw the mark as the `::before` of the chosen option; `AtlasTabs` and `AtlasSegmented` have theirs already. */
+export function AtlasGlide({ as: Element = "nav", mark = "[aria-current]", ...props }: ComponentPropsWithoutRef<"nav"> & {
+  /** `nav` for links, `div` for buttons. */
+  as?: "nav" | "div" | "ul";
+  /** Selector of the chosen option. */
+  mark?: string;
+}) {
   const list = useRef<HTMLElement>(null);
   useGlide(list, mark);
   return <Element {...props} ref={list as RefObject<HTMLDivElement & HTMLUListElement>} />;

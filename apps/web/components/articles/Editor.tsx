@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import {
   Eye,
   Columns2,
@@ -13,16 +14,16 @@ import {
 } from "lucide-react";
 import ui from "./editor.module.css";
 import { p, type Lang } from "@/lib/i18n-paths";
-import { permission, updateArticle } from "@/lib/articles/actions";
+import { updateArticle } from "@/lib/articles/actions";
 import type { Candidate } from "@/lib/articles/access";
 import {
   initial,
-  slugFor,
   limits,
   type Draft,
   type Fields,
 } from "@/lib/articles/model";
-import { Templates, Covers, Versions } from "./Tools";
+import { Templates, Covers } from "./Tools";
+import { AccessPanel, PublishPanel, SearchPanel, TextField } from "./EditorPanels";
 import { wordCount, minutes } from "@/lib/articles/model";
 import dynamic from "next/dynamic";
 import { Body } from "./Body";
@@ -51,12 +52,6 @@ export function Editor({
     entries.find((d) => d.fields.slug === slug) || empty,
   );
   const [f, set] = useState(current.fields);
-  const [date, when] = useState("");
-  const [zone, setZone] = useState("");
-  useEffect(
-    () => setZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
-    [],
-  );
   const [busy, working] = useState(false);
   const [preview, show] = useState(false);
   const [status, say] = useState("");
@@ -162,7 +157,6 @@ export function Editor({
     )
       return;
     forget();
-    when("");
     side(false);
     concentrate(false);
     setCurrent(next);
@@ -174,22 +168,10 @@ export function Editor({
     set({ ...f, [key]: value });
     say("");
   }
-  function field(key: keyof Fields, label: string, placeholder = "") {
-    return (
-      <label>
-        {label}
-        <input
-          name={key}
-          value={f[key]}
-          placeholder={placeholder}
-          readOnly={key === "slug" && !!current.locked}
-          maxLength={limits[key]}
-          onChange={(e) => change(key, e.target.value)}
-        />
-      </label>
-    );
-  }
-  async function submit(action: string) {
+  const field = (name: keyof Fields, label: string, placeholder?: string) => (
+    <TextField {...{ f, change, name, label, placeholder }} />
+  );
+  async function submit(action: string, date = "") {
     if (busy) return;
     if (action === "schedule" && !(+new Date(date) > Date.now())) {
       say(ru ? "Выберите время в будущем" : "Choose a future time");
@@ -248,7 +230,6 @@ export function Editor({
         return;
       }
       forget();
-      when("");
       setCurrent(draft);
       set(draft.fields);
       setAll([draft, ...all.filter((d) => d.id !== draft.id)]);
@@ -304,7 +285,8 @@ export function Editor({
       <fieldset disabled={busy} className={s.stack}>
         <div className={ui.command}>
           <div className={ui.pick}>
-            <select
+            <AtlasSelect
+              className={ui.choice}
               aria-label={ru ? "Выбрать статью" : "Choose article"}
               value={current.id}
               onChange={(e) =>
@@ -328,7 +310,7 @@ export function Editor({
                   · {d.fields.title}
                 </option>
               ))}
-            </select>
+            </AtlasSelect>
             <AtlasButton
               icon={<Plus size={16} aria-hidden />}
               onClick={() => select(empty)}
@@ -537,150 +519,24 @@ export function Editor({
                 />
               )}
             </div>
-            <details className={ui.panel} open>
-              <summary>{ru ? "Поиск и SEO" : "Search and SEO"}</summary>
-              <div className={s.stack}>
-                {field(
-                  "slug",
-                  ru ? "Адрес статьи" : "URL slug",
-                  slugFor(f.title),
-                )}
-                {field(
-                  "seo",
-                  ru ? "Заголовок для поиска" : "SEO title",
-                  f.title,
-                )}
-                <label>
-                  {ru ? "Описание для поиска" : "Meta description"}
-                  <textarea
-                    name="description"
-                    rows={3}
-                    value={f.description}
-                    maxLength={limits.description}
-                    placeholder={f.summary}
-                    onChange={(e) => change("description", e.target.value)}
-                  />
-                </label>
-                <div className={s.snippet}>
-                  <span>
-                    {ru ? "В поиске" : "Search preview"} ·{" "}
-                    {(f.seo || f.title).length + 12} /{" "}
-                    {(f.description || f.summary).length}{" "}
-                    {ru ? "знаков" : "characters"}
-                  </span>
-                  <small>
-                    {host}{root}/{f.slug || slugFor(f.title)}
-                  </small>
-                  <strong>{f.seo || f.title} — WowArcana</strong>
-                  {f.description || f.summary}
-                </div>
-              </div>
-            </details>
-            <div className={ui.panel}>
-              <h2>{ru ? "Публикация" : "Publishing"}</h2>
-              <details className={s.stack} key={current.id + "-schedule"}>
-                <summary>
-                  {ru ? "Публикация по расписанию" : "Schedule publication"}
-                  {current.scheduled && zone
-                    ? " · " +
-                      new Date(current.scheduled).toLocaleString(lang) +
-                      " " +
-                      zone
-                    : ""}
-                </summary>
-                <div className={s.row}>
-                  <label>
-                    {ru ? "Дата и время" : "Date and time"} · {zone}
-                    <input
-                      type="datetime-local"
-                      value={date}
-                      onChange={(e) => when(e.target.value)}
-                    />
-                  </label>
-                  <AtlasButton
-                    disabled={!date}
-                    onClick={() => submit("schedule")}
-                  >
-                    {current.scheduled
-                      ? ru
-                        ? "Обновить расписание"
-                        : "Reschedule"
-                      : ru
-                        ? "Запланировать"
-                        : "Schedule"}
-                  </AtlasButton>
-                  {current.scheduled && (
-                    <AtlasButton onClick={() => submit("cancel")}>
-                      {ru ? "Отменить расписание" : "Cancel schedule"}
-                    </AtlasButton>
-                  )}
-                </div>
-                <small>
-                  {ru
-                    ? "Выйдет версия на момент планирования. Чтобы включить новые правки, обновите расписание. Публикация вручную отменит таймер."
-                    : "The scheduled snapshot is fixed. Reschedule to include edits. Publishing manually cancels the schedule."}
-                </small>
-              </details>
-              {current.id && (
-                <Versions
-                  key={current.id + current.revision}
-                  lang={lang}
-                  draft={current}
-                  restore={replace}
-                />
-              )}
-              {current.live && (
-                <AtlasButton
-                  size="sm"
-                  onClick={() => {
-                    const fields = { ...initial };
-                    for (const key of Object.keys(initial) as (keyof Fields)[])
-                      fields[key] = current.live?.[key] ?? "";
-                    replace(fields);
-                  }}
-                >
-                  {ru
-                    ? "Вернуть опубликованный текст"
-                    : "Restore published version"}
-                </AtlasButton>
-              )}
-              {current.live && (
-                <AtlasButton onClick={() => submit("withdraw")}>
-                  {ru ? "Снять с публикации" : "Withdraw"}
-                </AtlasButton>
-              )}
-            </div>
+            <SearchPanel
+              lang={lang}
+              f={f}
+              change={change}
+              host={host}
+              locked={current.locked}
+            />
+            <PublishPanel
+              key={current.id}
+              lang={lang}
+              current={current}
+              submit={submit}
+              restore={replace}
+            />
           </aside>
         </div>
       </fieldset>
-      {pending && (
-        <details className={ui.panel}>
-          <summary>{ru ? "Доступ к редактору" : "Editor access"}</summary>
-          <form className={s.row} action={permission}>
-            <span>
-              {pending.character
-                .split("--")
-                .pop()
-                ?.replace(/^./, (c) => c.toUpperCase())}{" "}
-              · {pending.tag}
-            </span>
-            <input type="hidden" name="tag" value={pending.tag} />
-            <AtlasButton
-              type="submit"
-              name="allow"
-              value={pending.approved ? "no" : "yes"}
-            >
-              {pending.approved
-                ? ru
-                  ? "Отозвать доступ"
-                  : "Revoke access"
-                : ru
-                  ? "Дать доступ к редактору"
-                  : "Grant editor access"}
-            </AtlasButton>
-          </form>
-        </details>
-      )}
+      {pending && <AccessPanel lang={lang} pending={pending} />}
     </div>
   );
 }

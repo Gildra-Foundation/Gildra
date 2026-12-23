@@ -71,10 +71,18 @@
 .sort:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 .sort svg { width: 14px; height: 14px; flex: none; }
 
-/* Short tables on phones: every row becomes a card of label: value lines. */
 @media (max-width: 600px) {
-  .cards { overflow: visible; border: 0; background: none; }
-  .cards .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cards, .rows { overflow: visible; border: 0; border-radius: 0; background: none; }
+  :is(.cards, .rows) .table thead:not(:has(.sort)),
+  :is(.cards, .rows) .table thead th:not([aria-sort]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Sort buttons stay in reach: one line above the rows. */
+  :is(.cards, .rows) .table thead:has(.sort) { display: block; }
+  :is(.cards, .rows) .table thead:has(.sort) tr { position: relative; display: flex; gap: var(--atlas-space-4); overflow-x: auto; scrollbar-width: none; }
+  :is(.cards, .rows) .table thead th[aria-sort] { position: static; padding: 0; border: 0; background: none; }
+  .sort { min-height: var(--atlas-control-height); }
+
+  /* Short tables: every row becomes a card of label and value lines. */
   .cards .table tbody { display: grid; gap: var(--atlas-space-2); }
   .cards .table tbody tr { display: grid; gap: 2px; padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
   .cards .table tbody th,
@@ -82,13 +90,11 @@
   .cards .table tbody th { padding-bottom: var(--atlas-space-1); font-family: var(--atlas-font-display); font-size: var(--atlas-text-title); }
   .cards .table tbody td::before { color: var(--atlas-text-subtle); content: attr(data-label); font-size: var(--atlas-text-meta); }
   .cards .table tbody th { grid-template-columns: minmax(0, 1fr); }
-}
+  .cards .table tbody td > * { grid-column: 2; }
 
-/* Long lists on phones: a row is the name and one line of its facts; nothing scrolls sideways. */
-@media (max-width: 600px) {
-  .rows { overflow: visible; border: 0; border-radius: 0; background: none; }
+  /* Long lists: a row is the name and one line of its facts; nothing scrolls sideways.
+     --atlas-row-indent is the width of an icon before the name. */
   .rows .table, .rows .table tbody { display: block; }
-  .rows .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .rows .table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--atlas-space-3); padding: var(--atlas-space-1) 0 var(--atlas-space-2) var(--atlas-row-indent, 0px); border-bottom: 1px solid var(--atlas-line-soft); }
   .rows .table tbody tr > * { padding: 0; border: 0; }
   .rows .table tbody th { flex: 1 1 calc(100% + var(--atlas-row-indent, 0px)); max-width: calc(100% + var(--atlas-row-indent, 0px)); margin-left: calc(var(--atlas-row-indent, 0px) * -1); }

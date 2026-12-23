@@ -2,7 +2,7 @@ import { ResilientImage } from "@/components/media/ResilientImage";
 import { Sparkles } from "lucide-react";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight, Clapperboard } from "lucide-react";
-import { AtlasEmpty, AtlasError, AtlasSection, AtlasSplit } from "@/components/atlas";
+import { AtlasEmpty, AtlasError, AtlasHidden, AtlasSection, AtlasSplit } from "@/components/atlas";
 import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
 import { rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecIcon, type RankColumn } from "@/components/wow/shared/rankings/RankParts";
@@ -186,7 +186,7 @@ function Group({ run, copy, locale, prefix, stats, links }: { run: RunDetail; co
     ...(has(output) ? [{ key: "output", header: `${copy.run.dps} / ${copy.run.hps}`, numeric: true, cell: (player: RunPlayer) => { const value = output(player); return value === undefined ? null : <b className={shared.strong}>{compact(value, locale)}</b>; } }] : []),
     ...(has(interrupts) ? [{ key: "interrupts", header: copy.run.interrupts, numeric: true, className: rankColumns.wide, cell: (player: RunPlayer) => { const value = interrupts(player); return value === undefined ? null : number(value, locale); } }] : []),
     ...(has(deaths) ? [{ key: "deaths", header: copy.run.deaths, numeric: true, className: rankColumns.mid, cell: (player: RunPlayer) => { const value = deaths(player); return value === undefined ? null : number(value, locale); } }] : []),
-    ...(run.players.some((player) => player.loadout) ? [{ key: "talents", header: <span className={shared.srOnly}>{copy.run.talents}</span>, numeric: true, cell: (player: RunPlayer) => {
+    ...(run.players.some((player) => player.loadout) ? [{ key: "talents", header: <AtlasHidden>{copy.run.talents}</AtlasHidden>, numeric: true, cell: (player: RunPlayer) => {
       const spec = leaderboardSpec(player.specId);
       return spec && player.loadout ? <a className={`${shared.link} ${styles.talents}`} href={talentsUrl(spec, player.loadout, player.heroId, prefix)} aria-label={copy.run.talentsOf(player.name)}><TalentsIcon size={18} /><span>{copy.run.talents}</span></a> : null;
     } }] : []),
@@ -205,7 +205,7 @@ function Player({ player, copy, locale, prefix }: { player: RunPlayer; copy: Com
   const specText = spec ? (locale === "ru" ? `${spec.theme.specNameRu} · ${spec.theme.classNameRu}` : `${spec.theme.specName} ${spec.theme.className}`) : "";
   return (
     <span className={styles.player} style={{ "--class-color": spec?.color } as CSSProperties}>
-      <span className={styles.role} title={copy.roles[player.role]}><Icon size={18} /><span className={shared.srOnly}>{copy.roles[player.role]}</span></span>
+      <span className={styles.role} title={copy.roles[player.role]}><Icon size={18} /><AtlasHidden>{copy.roles[player.role]}</AtlasHidden></span>
       {spec ? <SpecIcon spec={spec} size={32} /> : null}
       <span className={styles.who}>
         <span className={styles.nameLine}>

@@ -34,13 +34,24 @@ export function atlasRailFrame({ src, width, height, bands }: { src: string; wid
   } as CSSProperties };
 }
 
-/** The rails alone, over a map that fills its box. */
-export function AtlasFrameRail({ frame }: { frame: AtlasFrameKit }) {
+/** Only the rails, laid over a map that already fills its box. The box needs `position: relative`. */
+export function AtlasFrameRail({ frame }: {
+  /** Made with `atlasRailFrame`. */
+  frame: AtlasFrameKit;
+}) {
   return <span className={styles.rail} style={frame.style} aria-hidden="true" />;
 }
 
-/** One picture in its painted frame. A frame holds a picture or a map, never another frame. */
-export function AtlasPictureFrame({ frame, children, className, sizes }: { frame: AtlasFrameKit; children: ReactNode; className?: string; sizes: string }) {
+/** One picture or map in a painted frame: the key block of a page. Never a frame inside a frame. */
+export function AtlasPictureFrame({ frame, children, className, sizes }: {
+  /** Made with `atlasPictureFrame` or `atlasRailFrame`. */
+  frame: AtlasFrameKit;
+  /** The picture, filling its box. */
+  children: ReactNode;
+  className?: string;
+  /** Width of the frame on the page, as in `next/image`: "480px". */
+  sizes: string;
+}) {
   return (
     <div className={clsx(styles.frame, className)} data-frame={frame.kind} style={frame.style}>
       <div className={styles.window}>{children}</div>

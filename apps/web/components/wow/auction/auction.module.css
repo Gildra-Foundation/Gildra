@@ -1,7 +1,6 @@
 /* atlas:strict — Auction House: search and categories in the rail, prices beside them, the item next to the list.
    Colour is the theme's accent; item names keep their quality colour. */
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fieldLabel, .groupTitle, .detailStats dt, .buyCost dt, .depthTitle, .ladderTitle { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
 .fieldLabel { display: block; margin-bottom: 6px; }
 
@@ -256,12 +255,10 @@ td[data-best] .metricTrack > span { background: var(--atlas-accent); }
 .depthLine { fill: none; stroke: var(--atlas-accent); stroke-width: 2; }
 .depthMarker { stroke: var(--atlas-text-strong); stroke-width: 1; stroke-dasharray: 3 3; }
 .depthAxis { display: flex; justify-content: space-between; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
-.ladder { width: 100%; border-collapse: collapse; font-size: var(--atlas-text-small); }
-.ladder caption { margin-bottom: var(--atlas-space-1); }
-.ladder th { padding: 4px var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line); color: var(--atlas-text-muted); font-weight: 600; }
-.ladder td { padding: 5px var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
-.ladder tr:last-child td { border-bottom: 0; }
-.ladder [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Twelve price levels fit the panel beside the chart: small rows. */
+.ladder.ladder table { font-size: var(--atlas-text-small); }
+.ladder.ladder :is(th, td) { padding: 5px var(--atlas-space-2); white-space: nowrap; }
+.ladder.ladder caption { padding: 0 0 var(--atlas-space-1); font-weight: 600; }
 .detailLots { display: grid; gap: var(--atlas-space-2); min-width: 0; }
 .detailActions, .itemActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); }
 .detailActions a, .itemActions a { color: var(--atlas-accent); font-size: var(--atlas-text-body); }

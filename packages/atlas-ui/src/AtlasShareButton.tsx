@@ -12,12 +12,12 @@ const copy = {
   ru: { share: "Поделиться", copied: "Ссылка скопирована", failed: "Не удалось скопировать ссылку" },
 } as const;
 
-/**
- * "Share" for entity pages (bosses, lairs, database entries): the system share
- * sheet on touch devices, otherwise the page link goes to the clipboard and a
- * Valyro toast confirms it. Shares the page's address; see `shareUrl`.
- */
-export function AtlasShareButton({ title, locale }: { title: string; locale: "en" | "ru" }) {
+/** Shares the address of the page: the share sheet of the system on a phone, a copied link elsewhere. Goes into `toolbar` of `AtlasHero`. */
+export function AtlasShareButton({ title, locale }: {
+  /** Name of the page in the share sheet. */
+  title: string;
+  locale: "en" | "ru";
+}) {
   const t = copy[locale];
   async function share() {
     const url = shareUrl(location);

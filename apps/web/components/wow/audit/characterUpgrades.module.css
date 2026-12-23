@@ -8,7 +8,6 @@
 .sources [role="tab"] svg { flex: none; width: 18px; height: 18px; }
 .overview { display: grid; gap: var(--atlas-space-2); min-width: 0; padding-top: var(--atlas-space-3); border-top: 1px solid var(--atlas-line); }
 .selection { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.count { font-size: var(--atlas-text-small); color: var(--atlas-text-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   .sources > [role="tablist"] { width: 100%; }
   .sources [role="tab"] { flex: 1 1 0; padding-inline: var(--atlas-space-1); font-size: var(--atlas-text-small); }
@@ -89,7 +88,6 @@
 .fix svg { flex: none; width: 12px; height: 12px; }
 @media (max-width: 600px) {
   .selection button { padding-inline: var(--atlas-space-1); }
-  .count { font-size: var(--atlas-text-meta); }
   .filters, .choice, .slotLabel, .swap { gap: var(--atlas-space-2); }
   .filter { padding-inline: var(--atlas-space-2); gap: var(--atlas-space-1); }
   .choice, .row[data-replacement] { padding-inline: var(--atlas-space-2); }

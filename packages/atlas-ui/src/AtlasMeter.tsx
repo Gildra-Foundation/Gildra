@@ -2,22 +2,40 @@ import type { CSSProperties, ReactNode } from "react";
 import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasMeter.module.css";
 
-type Bar = { value: number; max: number; color?: string };
+type Bar = {
+  /** The length of the bar. */
+  value: number;
+  /** The value of a full bar. */
+  max: number;
+  /** Colour of the bar: a class, a tier. */
+  color?: string;
+};
 const tint = (color: string | undefined) => ({ "--meter-color": color }) as CSSProperties;
 
-/** A thin bar under or beside a number; the number itself is always printed. */
+/** A thin bar under a number of a table. Print the number too: screen readers do not see the bar. */
 export function AtlasMeter({ value, max, color }: Bar) {
   const share = Math.max(0, Math.min(100, (value / Math.max(max, 1e-9)) * 100));
   return <span className={styles.meter} aria-hidden="true"><span style={{ inlineSize: `${share.toFixed(1)}%`, ...tint(color) }} /></span>;
 }
 
-/** Number with its bar: the bar grows with the cell. */
-export function AtlasMeterValue({ children, ...bar }: Bar & { children: ReactNode }) {
+/** A number with its bar under it, for a column to compare at a glance. */
+export function AtlasMeterValue({ children, ...bar }: Bar & {
+  /** The number as it is read: "3,412". */
+  children: ReactNode;
+}) {
   return <span className={styles.value}><b>{children}</b><AtlasMeter {...bar} /></span>;
 }
 
-/** ▲ / ▼ with the size of the change; `hint` says over what period (title and screen readers). */
-export function AtlasChange({ value, locale, digits = 0, hint }: { value: number | null | undefined; locale: "en" | "ru"; digits?: number; hint: string }) {
+/** ▲ or ▼ with the size of a change: a place in a ranking, a price since yesterday. */
+export function AtlasChange({ value, locale, digits = 0, hint }: {
+  /** Above zero is up and green; null prints nothing. */
+  value: number | null | undefined;
+  locale: "en" | "ru";
+  /** Digits after the point. */
+  digits?: number;
+  /** Over what period, for the title and screen readers: "since last week". */
+  hint: string;
+}) {
   if (value === null || value === undefined) return null;
   const rounded = Number(value.toFixed(digits));
   const tone = rounded > 0 ? "up" : rounded < 0 ? "down" : "flat";
@@ -30,8 +48,19 @@ export function AtlasChange({ value, locale, digits = 0, hint }: { value: number
   );
 }
 
-/** Tiny server-rendered line of a series; null breaks it. */
-export function AtlasSparkline({ values, label, color, width = 96, height = 26, zero = false }: { values: Array<number | null>; label: string; color?: string; width?: number; height?: number; zero?: boolean }) {
+/** The line of a series in one cell of a table: weeks of a rating, days of a price. Shows the shape, not the numbers. */
+export function AtlasSparkline({ values, label, color, width = 96, height = 26, zero = false }: {
+  /** From the oldest to the newest; null leaves a gap. */
+  values: Array<number | null>;
+  label: string;
+  color?: string;
+  /** Width of the drawing, px. */
+  width?: number;
+  /** Height of the drawing, px. */
+  height?: number;
+  /** Starts the scale at zero, not at the lowest value. */
+  zero?: boolean;
+}) {
   const known = values.filter((value): value is number => value !== null);
   if (known.length < 2) return null;
   const low = zero ? 0 : Math.min(...known);

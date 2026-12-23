@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { AtlasError } from "@gildra/atlas-ui/AtlasState";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasPanel } from "@gildra/atlas-ui/AtlasPanel";
 import type { Lang } from "@/lib/i18n-paths";
 import { ForeverFrame } from "../ForeverFrame";
 import { ForeverHero } from "./ForeverHero";
-import { ForeverPanel } from "./ForeverPanel";
 import type { ForeverPageId } from "./foreverScenes";
 import { sharedCopy } from "./sharedCopy";
 import styles from "./forever.module.css";
@@ -17,10 +17,10 @@ export function ForeverError({ lang, page, title, reset, children }: { lang: Lan
   const t = sharedCopy[lang];
   return <ForeverFrame lang={lang} page={page}>
     <ForeverHero lang={lang} title={title} />
-    <ForeverPanel>
+    <AtlasPanel>
       <AtlasError className={styles.state} title={t.error} actions={<AtlasButton onClick={reset} icon={<RotateCcw aria-hidden="true" />}>{t.retry}</AtlasButton>}>
         {children ?? t.errorText}
       </AtlasError>
-    </ForeverPanel>
+    </AtlasPanel>
   </ForeverFrame>;
 }

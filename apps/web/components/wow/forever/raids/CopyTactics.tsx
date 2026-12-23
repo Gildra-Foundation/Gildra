@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { copyText } from "@gildra/atlas-ui/clipboard";
 import type { Lang } from "@/lib/i18n-paths";
 import { usePartyRole } from "../../shared/dungeons/useDungeonSave";
 import { briefCopy } from "../briefCopy";
@@ -17,7 +18,7 @@ export function CopyTactics({ lang, title, lines }: { lang: Lang; title: string;
   return <>
     <AtlasButton size="sm" icon={copied ? <Check /> : <Copy />} onClick={async () => {
       try {
-        await navigator.clipboard.writeText(text);
+        await copyText(text);
         set({ text, ok: true });
       } catch { set({ text, ok: false }); }
     }}><span aria-live="polite" data-copy="">{copied ? c.copied : c.copy}</span></AtlasButton>

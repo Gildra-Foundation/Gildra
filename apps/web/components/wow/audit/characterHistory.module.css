@@ -104,7 +104,6 @@
 .ghostRow span:nth-child(2) { width: min(100%, 22rem); }
 .ghostRow:nth-child(2n) span:nth-child(2) { width: min(100%, 15rem); }
 
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .spin { animation: spin var(--atlas-duration-spin) linear infinite; }
 
 @keyframes spin { to { transform: rotate(360deg); } }

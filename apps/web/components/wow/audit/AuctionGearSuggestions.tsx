@@ -1,5 +1,6 @@
 "use client";
 
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { useId, useState } from "react";
 import { auctionGearPricePerDps, type AuctionGearRecommendationGroup } from "@/lib/wow/auctionGearRecommendations";
 import { auctionGearVariantSelectionKey } from "@/lib/wow/auctionGearExclusions";
@@ -49,7 +50,7 @@ function SlotSuggestion({ group, locale, excluded, excludedVariantKeys, running,
   return <li className={styles.slotSuggestion} data-auction-slot={group.slotType}>
     <h5 className={styles.slotName}>{slotName(group.slotType)}</h5>
     {row(group.best, true)}
-    {group.alternatives.length ? <><button className={tools.quiet} type="button" aria-expanded={expanded} aria-controls={alternativesId} onClick={() => setExpanded(value => !value)}>{expanded ? t("Скрыть альтернативы", "Hide alternatives") : t("Альтернативы", "Alternatives")} · {group.alternatives.length}<span className={styles.srOnly}> · {slotName(group.slotType)}</span></button>
+    {group.alternatives.length ? <><button className={tools.quiet} type="button" aria-expanded={expanded} aria-controls={alternativesId} onClick={() => setExpanded(value => !value)}>{expanded ? t("Скрыть альтернативы", "Hide alternatives") : t("Альтернативы", "Alternatives")} · {group.alternatives.length}<AtlasHidden> · {slotName(group.slotType)}</AtlasHidden></button>
       <div id={alternativesId}>{expanded ? <ul className={styles.alternatives}>{group.alternatives.map(item => <li key={item.optionId}>{row(item, false)}</li>)}</ul> : null}</div>
     </> : null}
   </li>;

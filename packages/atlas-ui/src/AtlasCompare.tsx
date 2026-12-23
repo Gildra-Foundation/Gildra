@@ -2,13 +2,20 @@ import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
 import styles from "./AtlasCompare.module.css";
 
-/** Two builds, items or players side by side: bars grow from the middle, the better number is bright. */
+/** Two builds, items or players side by side: bars grow from the middle, the better number is bright. For three and more take `AtlasTable`. */
 export function AtlasCompare({ label, sides, rows, className }: {
   label: string;
   /** The two names above the columns, with their colours. */
   sides: readonly [{ name: ReactNode; color?: string }, { name: ReactNode; color?: string }];
   /** What is compared, both numbers and how to write them. */
-  rows: ReadonlyArray<{ label: string; values: readonly [number, number]; format?: (value: number) => string; /** The smaller number wins: time, deaths. */ lower?: boolean }>;
+  rows: ReadonlyArray<{
+    label: string;
+    values: readonly [number, number];
+    /** How a number is written: 184 as "184k". */
+    format?: (value: number) => string;
+    /** The smaller number wins: time, deaths. */
+    lower?: boolean;
+  }>;
   className?: string;
 }) {
   return (

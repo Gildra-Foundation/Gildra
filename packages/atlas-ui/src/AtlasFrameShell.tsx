@@ -10,17 +10,19 @@ export type AtlasFrameShellProps = {
   children: ReactNode;
   /** One still picture behind the heading; it fades into the page colour. */
   art?: string;
-  /** Focal point of the picture, CSS object-position (default "center 18%"). */
+  /** Part of the picture to keep, CSS `object-position`; "center 18%" unless given. */
   artPosition?: string;
-  /** Rendered element (default <main>). Use "div" when the route already owns <main>. */
+  /** `div` when the page already has its `<main>`. */
   as?: "main" | "div";
   className?: string;
+  /** Variables for the frame and its picture. */
   sceneStyle?: CSSProperties;
+  /** Language of the page; also of the built-in words of the footer. */
   lang?: string;
   id?: string;
-  /** Extra attributes for page-level hooks (data-*). */
+  /** `data-*` attributes of the frame. */
   dataAttributes?: Record<`data-${string}`, string | boolean | undefined>;
-  /** Grouped site footer with optional brand, description and language links. */
+  /** What the footer holds, as in `AtlasFrameFooter`; `false` leaves it out. */
   footer?: { legal: ReactNode; links: ReactNode; brand?: ReactNode; description?: ReactNode; language?: ReactNode; motion?: ReactNode } | false;
 };
 
@@ -52,12 +54,8 @@ function FrameArt({ art, position }: { art: string; position?: string }) {
   </>;
 }
 
-/**
- * Page frame of every inner atlas route: the picture band, the content column
- * and the footer. Pages compose AtlasHero / AtlasSection inside it. The app wraps
- * it as `AtlasFrame` (components/atlas), which resolves section scenes and
- * supplies the legal line.
- */
+// The app wraps it as `AtlasFrame` (components/atlas), which knows the scenes of the sections and the legal line.
+/** The wrapper of a page, once around everything: a still picture behind the heading, one column of content, the footer. `AtlasHero` and the sections go inside. */
 export function AtlasFrameShell({ children, art, artPosition, as: Element = "main", className, sceneStyle, lang, id, dataAttributes, footer = false }: AtlasFrameShellProps) {
   const locale = lang === "ru" ? "ru" : "en";
   const style = { "--atlas-frame-art-position": artPosition, ...sceneStyle } as CSSProperties;

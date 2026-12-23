@@ -6,9 +6,10 @@ import styles from "./AtlasStepStrip.module.css";
 
 export type AtlasStep = { id: string; href: string; name: ReactNode };
 
-/** Numbered steps in one line that stays under the header: the bosses of a raid, the chapters of a guide. The chosen one stays in sight. */
+/** Numbered steps in one line that stays under the header: the bosses of a raid, the chapters of a guide. For views without an order take `AtlasTabs`. */
 export function AtlasStepStrip({ label, items, current, end, accent, onSelect, className, style, ...rest }: Omit<HTMLAttributes<HTMLElement>, "onSelect"> & {
   label: string;
+  /** The steps in their order; more than eight take two rows of a wide screen. */
   items: AtlasStep[];
   /** `id` of the chosen step. */
   current?: string;
@@ -16,6 +17,7 @@ export function AtlasStepStrip({ label, items, current, end, accent, onSelect, c
   end?: { href: string; label: string; icon: ReactNode };
   /** Colour of the chosen step. */
   accent?: string;
+  /** Shows the step in place: call `event.preventDefault()` here. Without it a step is a plain link. */
   onSelect?: (id: string, event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const list = useRef<HTMLOListElement>(null);

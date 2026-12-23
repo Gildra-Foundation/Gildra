@@ -100,8 +100,8 @@
 .heroActions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 9px; }
 .heroActions a { height: 42px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--hub-line); border-radius: 5px; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
 .heroActions svg { width: 15px; }
-.primaryAction { background: color-mix(in srgb, var(--hub-accent) 16%, #09151a); color: #f1dfca !important; box-shadow: inset 0 1px color-mix(in srgb, var(--hub-accent) 35%, transparent); }
-.secondaryAction { color: #b6a99e !important; }
+.primaryAction { background: color-mix(in srgb, var(--hub-accent) 16%, #09151a); color: #f1dfca; box-shadow: inset 0 1px color-mix(in srgb, var(--hub-accent) 35%, transparent); }
+.secondaryAction { color: #b6a99e; }
 .heroActions a:hover { transform: translateY(-2px); border-color: var(--hub-accent); background: color-mix(in srgb, var(--hub-accent) 11%, #071116); }
 
 .commandCard {
@@ -134,7 +134,7 @@
 .commandStats span:last-child { border: 0; }
 .commandStats small { overflow: hidden; color: #716a64; font-size:10px; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .commandStats b { overflow: hidden; margin-top: 2px; font: 400 14px var(--ph-display); text-overflow: ellipsis; white-space: nowrap; }
-.positive { color: #6fbb70 !important; }
+.positive { color: #6fbb70; }
 
 .statusRail {
   min-height: 58px;
@@ -205,46 +205,10 @@
 
 .signalPanel { grid-column: 1; }
 .signalHeading { min-height: 55px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--ph-line-soft); }
-.signalHeading [role="radiogroup"] { display: flex; gap: 4px; }
-.signalHeading button { height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #766e67; font-size:10px; }
-.signalHeading button:hover, .signalHeading button.rangeActive { border-color: var(--hub-line); color: var(--hub-accent); background: color-mix(in srgb, var(--hub-accent) 5%, transparent); }
-.signalContent { min-height: 198px; padding: 15px 18px; display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 15px; }
-.signalMetric { padding-right: 17px; display: flex; flex-direction: column; border-right: 1px solid var(--ph-line-soft); }
-.signalMetric > small { color: #736c66; font-size:10px; text-transform: uppercase; }
-.signalMetric > strong { margin: 4px 0; font: 400 29px var(--ph-display); }
-.signalMetric > span { font-size: 11px; }
-.signalMetric > span i { display: block; color: #716a64; font-size:10px; font-style: normal; }
-.signalChart { width: 100%; height: 155px; overflow: visible; }
-.chartGrid line { stroke: rgba(138, 118, 94, .13); stroke-dasharray: 4 7; }
-.chartLine { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hub-accent) 35%, transparent)); stroke-dasharray: 1; animation: drawSignal .85s ease both; }
-.signalChart circle { stroke: #061118; stroke-width: 2; }
 
 .sourceState { padding: 5px 8px; border: 1px solid #4c4741; border-radius: 999px; color: #847c74; font-size:10px; font-weight: 800; letter-spacing: .12em; }
 .sourceState.live { border-color: rgba(87, 189, 111, .35); color: #72c986; background: rgba(50, 130, 69, .08); }
 .sourceState.degraded { border-color: rgba(216, 167, 80, .35); color: #d8a750; }
-.tierSignalContent { min-height: 286px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(225px, .62fr); }
-.tierRows { min-width: 0; padding: 5px 15px 7px; }
-.tierEntry { min-height: 34px; display: grid; grid-template-columns: 23px 27px minmax(0, 1fr) 72px 30px; align-items: center; gap: 8px; border-bottom: 1px solid var(--ph-line-soft); color: inherit; transition: background .18s ease, transform .18s ease; }
-.tierEntry:hover { padding-inline: 6px; background: color-mix(in srgb, var(--hub-accent) 5%, transparent); transform: translateX(2px); }
-.tierRank { color: #5e5a55; font: 10px var(--ph-ui); text-align: center; }
-.tierEntry > b { width: 25px; height: 22px; display: grid; place-items: center; border: 1px solid #5e5140; border-radius: 4px; color: #d9b774; background: rgba(180, 132, 60, .07); font: 700 10px var(--ph-ui); }
-.tierEntry > b.tierS, .tierEntry > b.tierSPlus { border-color: color-mix(in srgb, var(--hub-accent) 58%, #6e5737); color: var(--hub-accent); box-shadow: inset 0 0 10px color-mix(in srgb, var(--hub-accent) 8%, transparent); }
-.tierEntry > b.tierA, .tierEntry > b.tierAPlus { color: #e7bb68; }
-.tierEntry > span:nth-child(3) { min-width: 0; display: flex; flex-direction: column; }
-.tierEntry strong { overflow: hidden; color: #d6cbc0; font: 400 13px var(--ph-display); text-overflow: ellipsis; white-space: nowrap; }
-.tierEntry small { overflow: hidden; color: #6e6862; font-size:10px; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.tierEntry em { color: #bfb0a1; font: 400 12px var(--ph-display); text-align: right; }
-.tierEntry > i { color: #706a64; font: 800 10px var(--ph-ui); text-align: right; }
-.tierEntry > i.positive { color: #68bd73 !important; }
-.tierEntry > i.negative { color: #dc665a; }
-.tierTelemetry { min-width: 0; padding: 15px; display: flex; flex-direction: column; border-left: 1px solid var(--ph-line-soft); background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--hub-accent) 6%, transparent), transparent 62%); }
-.tierTelemetry > div { display: flex; flex-direction: column; }
-.tierTelemetry > div small { color: #706963; font-size:10px; letter-spacing: .1em; text-transform: uppercase; }
-.tierTelemetry > div strong { margin-top: 4px; overflow: hidden; color: var(--ph-ivory); font: 400 22px var(--ph-display); text-overflow: ellipsis; white-space: nowrap; }
-.tierTelemetry > div span { color: var(--hub-accent); font-size:11px; }
-.tierTelemetry .signalChart { height: 124px; margin-top: auto; }
-.tierTelemetry > a { min-height: 30px; margin-top: auto; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--ph-line-soft); color: var(--hub-soft); font-size:10px; }
-.tierTelemetry > a svg { width: 12px; }
 
 .catalogSignalContent { min-height: 286px; padding: 13px; display: grid; gap: 12px; }
 .catalogMetrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ph-line-soft); border-radius: 6px; overflow: hidden; }
@@ -289,7 +253,6 @@
 .briefing > svg { width: 15px; color: var(--hub-soft); }
 
 @keyframes signalPulse { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
-@keyframes drawSignal { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (max-width: 1180px) {
   .hero { grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; padding-inline: 20px; }
@@ -313,9 +276,6 @@
   .dashboard { grid-template-columns: minmax(0, 1fr); }
   .sideStack, .signalPanel, .buildPanel, .briefing { grid-column: 1; grid-row: auto; }
   .sideStack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tierSignalContent { grid-template-columns: minmax(0, 1fr); }
-  .tierTelemetry { border-top: 1px solid var(--ph-line-soft); border-left: 0; }
-  .tierTelemetry .signalChart { height: 105px; }
 }
 
 @media (max-width: 560px) {
@@ -344,11 +304,6 @@
   .panelHeading p { text-align: left; }
   .sideStack { grid-template-columns: minmax(0, 1fr); }
   .signalHeading { align-items: flex-start; flex-direction: column; gap: 7px; padding-block: 10px; }
-  .signalContent { grid-template-columns: minmax(0, 1fr); }
-  .signalMetric { padding: 0 0 8px; border-right: 0; border-bottom: 1px solid var(--ph-line-soft); }
-  .signalChart { height: 125px; }
-  .tierEntry { grid-template-columns: 21px 25px minmax(0, 1fr) 52px; }
-  .tierEntry > i { display: none; }
   .catalogMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .catalogMetrics > :nth-child(2) { border-right: 0; }
   .catalogMetrics > :nth-child(-n+2) { border-bottom: 1px solid var(--ph-line-soft); }
@@ -357,143 +312,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eyebrow svg, .chartLine { animation: none; }
+  .eyebrow svg { animation: none; }
   .gameSwitch a, .gameSwitch img, .gameSwitch i, .heroActions a, .moduleCard, .moduleCard > b svg, .briefing { transition: none; }
-}
-
-/* World of Warcraft uses the same forged frame language as the route planner. */
-.shell[data-game="wow"] {
-  --hub-panel: var(--atlas-surface);
-  --hub-panel-deep: var(--atlas-surface);
-  --hub-line: rgba(157, 112, 45, .52);
-  --hub-accent: #d39a3d !important;
-  --hub-soft: #f0c973 !important;
-  background: radial-gradient(ellipse at 58% 8%, rgba(126, 45, 19, .15), transparent 46rem), #080706;
-}
-
-.shell[data-game="wow"] .gameSwitch {
-  min-height: 54px;
-  border: 1px solid #59401d;
-  border-top: 0;
-  background: linear-gradient(180deg, #1b1811, #090806);
-}
-
-.shell[data-game="wow"] .gameSwitch a {
-  color: #94866f;
-  border-color: rgba(112, 81, 35, .42);
-  font-family: var(--atlas-font-display, Georgia, serif);
-}
-
-.shell[data-game="wow"] .gameSwitch a:hover,
-.shell[data-game="wow"] .gameSwitch a.gameActive {
-  color: #f0d59d;
-  background: linear-gradient(180deg, rgba(97, 63, 27, .3), rgba(9, 10, 11, .25));
-}
-
-.shell[data-game="wow"] .gameSwitch i { background: #e0a647; box-shadow: 0 0 10px rgba(224, 145, 46, .55); }
-
-.shell[data-game="wow"] .hero {
-  min-height: 390px;
-  border: 1px solid #765326;
-  border-top: 0;
-  background:
-    linear-gradient(90deg, rgba(9, 10, 11, .98), rgba(9, 10, 11, .78) 51%, rgba(9, 10, 11, .38)),
-    linear-gradient(180deg, transparent 58%, #090705),
-    url("/assets/wow/mythic/ruby-depth-v3-light-fast.webp") center 34% / cover;
-  box-shadow: 0 18px 45px rgba(9, 10, 11, .42), inset 0 1px rgba(255, 231, 183, .05);
-}
-
-.shell[data-game="wow"] .hero::before {
-  right: 13%;
-  border-color: rgba(204, 150, 65, .12);
-  box-shadow: 0 0 0 54px rgba(194, 137, 53, .018), 0 0 0 108px rgba(194, 137, 53, .018);
-}
-
-.shell[data-game="wow"] .eyebrow { color: #e0a647; text-shadow: 0 0 12px rgba(216, 121, 32, .28); }
-.shell[data-game="wow"] .gameIdentity b { color: #eddfc7; font-family: var(--atlas-font-display, Georgia, serif); }
-.shell[data-game="wow"] .gameIdentity small { color: #d39a3d; }
-
-.shell[data-game="wow"] .heroCopy h1 {
-  max-width: 650px;
-  color: #f5ead8;
-  font-family: var(--atlas-font-display, Georgia, serif);
-  font-size: clamp(44px, 4.5vw, 68px);
-  text-shadow: 0 3px 0 #100a04, 0 8px 24px rgba(9, 10, 11, .82);
-}
-
-.shell[data-game="wow"] .heroCopy > p { color: #cdbda5; }
-
-.shell[data-game="wow"] .heroActions a {
-  border-color: #6e4e22;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #251f15, #0c0a07);
-}
-
-.shell[data-game="wow"] .heroActions .primaryAction {
-  color: #281606 !important;
-  border-color: #efc269;
-  background: linear-gradient(180deg, #f0c56d, #aa6523 62%, #793c14);
-  box-shadow: inset 0 1px rgba(255, 255, 232, .58), inset 0 -2px rgba(72, 25, 2, .4), 0 9px 22px rgba(99, 37, 8, .34);
-}
-
-.shell[data-game="wow"] .commandCard,
-.shell[data-game="wow"] .statusRail,
-.shell[data-game="wow"] :is(.modulePanel, .continuePanel, .patchPanel, .signalPanel, .buildPanel, .briefing) {
-  border-color: #68491f;
-  border-radius: 3px;
-  outline: 1px solid #030302;
-  background: linear-gradient(155deg, rgba(9, 10, 11, .985), rgba(9, 10, 11, .995));
-  box-shadow: 0 0 0 2px rgba(174, 126, 50, .08), 0 18px 42px rgba(9, 10, 11, .34), inset 0 1px rgba(255, 231, 181, .04);
-}
-
-.shell[data-game="wow"] .commandCard {
-  background: linear-gradient(155deg, rgba(27, 20, 13, .97), rgba(9, 10, 11, .99));
-}
-
-.shell[data-game="wow"] .focusPortrait,
-.shell[data-game="wow"] :is(.continueBody > img, .briefing > img, .buildBody > img, .entityCard > img, .entityFallback) {
-  border-color: #9f7131;
-  border-radius: 2px;
-  box-shadow: 0 0 0 2px #040302, 0 0 0 3px rgba(173, 127, 55, .24);
-}
-
-.shell[data-game="wow"] :is(.commandFocus h2, .panelHeading h2, .signalHeading h2, .continueBody h2, .patchPanel > header > span, .buildPanel > header > span, .briefing h2, .tierTelemetry > div strong) {
-  color: #eadbc3;
-  font-family: var(--atlas-font-display, Georgia, serif);
-}
-
-.shell[data-game="wow"] .statusRail {
-  background: linear-gradient(180deg, #191610, #090806);
-}
-
-.shell[data-game="wow"] .statusRail > div,
-.shell[data-game="wow"] :is(.panelHeading, .signalHeading, .continuePanel > header, .patchPanel > header, .buildPanel > header) {
-  border-color: rgba(122, 88, 37, .38);
-}
-
-.shell[data-game="wow"] .statusRail svg,
-.shell[data-game="wow"] :is(.panelHeading > div span, .signalHeading > div span, .moduleIcon, .moduleCard > small, .briefing small) { color: #d49a3d; }
-
-.shell[data-game="wow"] .moduleCard {
-  border-color: rgba(116, 83, 35, .38);
-  background: linear-gradient(145deg, #15120e, #090806);
-}
-
-.shell[data-game="wow"] .moduleCard:hover {
-  background: linear-gradient(145deg, #2c2114, #0e0b07);
-}
-
-.shell[data-game="wow"] .moduleIcon {
-  border-color: #815c29;
-  border-radius: 3px;
-  background: radial-gradient(circle, #3b2b18, #090705 72%);
-  box-shadow: 0 0 0 2px #030302;
-}
-
-.shell[data-game="wow"] :is(.signalHeading button, .sourceState, .tierEntry > b, .catalogMetrics, .entityCard) { border-radius: 2px; }
-.shell[data-game="wow"] .chartGrid line { stroke: rgba(176, 130, 61, .14); }
-.shell[data-game="wow"] .signalChart circle { stroke: #080604; }
-
-@media (max-width: 840px) {
-  .shell[data-game="wow"] .hero { min-height: 0; }
 }

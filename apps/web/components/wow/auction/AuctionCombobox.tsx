@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import clsx from "clsx";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import styles from "./auction.module.css";
 
 export type ComboOption = { key: string; label: string; render?: ReactNode };
@@ -30,7 +31,7 @@ export function AuctionCombobox({ id, label, value, onText, options, onPick, onS
     }
   };
   return <div className={clsx(styles.combo, className)}>
-    <label htmlFor={id} className={styles.srOnly}>{label}</label>
+    <label htmlFor={id}><AtlasHidden>{label}</AtlasHidden></label>
     <div className={styles.comboField}>
       {icon ? <span className={styles.comboIcon} aria-hidden="true">{icon}</span> : null}
       <input id={id} className={styles.comboInput} role="combobox" type="text" autoComplete="off" spellCheck={false}

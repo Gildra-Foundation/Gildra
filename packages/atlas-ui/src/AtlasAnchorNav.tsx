@@ -3,10 +3,21 @@ import clsx from "clsx";
 import { AtlasAnchorSpy } from "./AtlasAnchorSpy";
 import styles from "./AtlasAnchorNav.module.css";
 
-export type AtlasAnchor = { href: string; label: ReactNode; count?: ReactNode };
+export type AtlasAnchor = {
+  /** `#id` of the section. */
+  href: string;
+  label: ReactNode;
+  /** A quiet number after the name. */
+  count?: ReactNode;
+};
 
-/** In-page chapter links ("Abilities 6 · Loot 12"); the current chapter is marked as the reader scrolls. Scrolls horizontally on phones. */
-export function AtlasAnchorNav({ items, label, className }: { items: AtlasAnchor[]; label: string; className?: string }) {
+/** Links to the sections of a long page. The strip stays under the header and marks the section being read; on a phone it scrolls sideways. */
+export function AtlasAnchorNav({ items, label, className }: {
+  /** The sections in the order of the page. */
+  items: AtlasAnchor[];
+  label: string;
+  className?: string;
+}) {
   return (
     <nav className={clsx(styles.nav, className)} aria-label={label}>
       <ul>

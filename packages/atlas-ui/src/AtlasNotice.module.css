@@ -28,5 +28,5 @@
 
 @media (max-width: 720px) {
   .notice:global(.ui-alert) { --ui-alert-padding: var(--atlas-space-4); }
-  .notice :global(.ui-alert__action) { flex-basis: 100%; }
+  .notice :global(.ui-alert__action) { flex-basis: 100%; margin-inline-start: calc(20px + var(--atlas-space-4)); }
 }

@@ -19,7 +19,7 @@
 .page *,
 .page *::before,
 .page *::after { box-sizing: border-box; }
-.page a { color: inherit; text-decoration: none; }
+:where(.page) a { color: inherit; text-decoration: none; }
 .page button,
 .page input { font: inherit; }
 .page > main { position: relative; z-index: 1; }

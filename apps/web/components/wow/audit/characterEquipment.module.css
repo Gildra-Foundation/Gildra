@@ -125,7 +125,6 @@
 .viewerError svg { width: 16px; height: 16px; }
 .spin { animation: spin var(--atlas-duration-spin) linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Tooltip content ---------- */
 .tip { --item-quality: var(--atlas-text-strong); display: grid; gap: 8px; }

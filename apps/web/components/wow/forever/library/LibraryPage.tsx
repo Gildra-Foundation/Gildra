@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { RecordSearch } from "@/components/database/RecordSearch";
 import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
+import { AtlasPanel } from "@gildra/atlas-ui/AtlasPanel";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { AtlasSection } from "@/components/atlas";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
@@ -23,7 +24,7 @@ import { FOREVER_UI_TEXTURES } from "@/lib/games/wow/assets";
 import { p } from "@/lib/i18n-paths";
 import { ForeverFrame } from "../ForeverFrame";
 import { instanceName } from "../instanceLocalization";
-import { ForeverEmpty, ForeverFilters, ForeverHero, ForeverIcon, ForeverLevel, ForeverList, ForeverListRow, ForeverPager, ForeverPanel, ForeverSearch, ForeverSelect, ForeverStack, ForeverTabs, foreverIconFrame, foreverPanelStyles, sharedCopy } from "../shared";
+import { ForeverEmpty, ForeverFilters, ForeverHero, ForeverIcon, ForeverLevel, ForeverList, ForeverListRow, ForeverPager, ForeverSearch, ForeverSelect, ForeverStack, ForeverTabs, foreverLink, sharedCopy } from "../shared";
 import { libraryCopy } from "./libraryCopy";
 import { RecordTooltip, hasTooltip, typeSymbol } from "./RecordTooltip";
 import { slotNames } from "./slotNames";
@@ -214,15 +215,13 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
           eyebrow={label.length ? <span className={detail.label}>{label.map((part, index) => <span key={index}>{part}</span>)}</span> : undefined}
           title={<span className={detail.heroTitle} style={quality}>
             {/* The record's own icon is its identity, so it stays on phones too. */}
-            <span className={`${foreverPanelStyles.iconFrame} ${detail.heroIcon}`} style={foreverIconFrame(56)} aria-hidden="true">
-              <ResilientImage src={recordIcon(record)} alt="" width={56} height={56} fallback={<CatalogGlyph symbol={typeSymbol(type)} className={detail.glyph} />} />
-            </span>
+            <ForeverIcon className={detail.heroIcon} size={56} loading="eager" src={recordIcon(record)} fallback={<CatalogGlyph symbol={typeSymbol(type)} className={detail.glyph} />} />
             <span className={detail.heroName} data-long={name.length > 34 || undefined}>{name}</span>
           </span>}
           aside={dungeonQuest ? lookup : undefined} />
         {dungeonQuest && typeof record.facts.dungeonGuide === "string"
           ? <DungeonQuests slug={record.facts.dungeonGuide} lang={lang} questId={record.id} />
-          : hasTooltip(record, lang) ? <ForeverPanel data-answer className={detail.tooltipPlaque} style={quality}><RecordTooltip record={record} lang={lang} /></ForeverPanel> : null}
+          : hasTooltip(record, lang) ? <AtlasPanel data-answer className={detail.tooltipPlaque}><RecordTooltip record={record} lang={lang} /></AtlasPanel> : null}
         {craft && <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton>}
         {!dungeonQuest && lookup}
       </div>
@@ -235,7 +234,7 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
               return <section key={`${group.label}|${group.type}`} data-wide={group.records.length >= 4 || shown.length === 1 || undefined}>
                 <h3>{group.label}</h3>
                 <ForeverList label={group.label}>{group.records.map(({ edge, target }) => <RelatedRow key={`${edge.kind}:${target.id}`} target={target} edge={edge} lang={lang} />)}</ForeverList>
-                {all ? <a className={foreverPanelStyles.link} href={all}>{t.showAll} {group.edges.length}</a> : null}
+                {all ? <a className={foreverLink} href={all}>{t.showAll} {group.edges.length}</a> : null}
               </section>;
             })}
           </div>

@@ -8,13 +8,18 @@ export type AtlasBadgeTone = "accent" | "neutral" | "positive" | "negative" | "i
 
 const colors: Record<AtlasBadgeTone, BadgeColor> = { accent: "amber", neutral: "gray", positive: "green", negative: "red", info: "blue", caution: "amber" };
 
-/**
- * Short label: activity type, difficulty, role, status. Valyro Badge's markup and
- * stylesheet rendered on the server — the vendor component is a client module and
- * would ship its code to every page with a badge (tests/valyro.test.mjs keeps the
- * markup in step with basic/Badge.tsx).
- */
-export function AtlasBadge({ children, tone = "neutral", icon, className, title }: { children: ReactNode; tone?: AtlasBadgeTone; icon?: ReactNode; className?: string; title?: string }) {
+// Valyro Badge's markup and stylesheet rendered on the server: the vendor component is a client module and would
+// ship its code to every page with a badge (tests/valyro.test.mjs keeps the markup in step with basic/Badge.tsx).
+/** A label of one or two words: difficulty, role, status. Not a button. */
+export function AtlasBadge({ children, tone = "neutral", icon, className, title }: {
+  children: ReactNode;
+  /** What the colour means; `neutral` when it means nothing. */
+  tone?: AtlasBadgeTone;
+  icon?: ReactNode;
+  className?: string;
+  /** The label in full, when it is shortened. */
+  title?: string;
+}) {
   return (
     <span className={clsx("ui-badge", styles.badge, className)} data-color={colors[tone]} data-variant="subtle" data-size="md" data-tone={tone} title={title}>
       {icon ? <span className="ui-badge__icon">{icon}</span> : null}

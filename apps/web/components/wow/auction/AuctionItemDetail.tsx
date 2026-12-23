@@ -4,15 +4,15 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { AtlasSkeleton } from "@gildra/atlas-ui/AtlasState";
+import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { X } from "lucide-react";
 import type { AuctionMarketItem, AuctionMarketView, AuctionRegion, AuctionResult } from "@/lib/wow/auctionBrowser";
 import { ladderCost, type AuctionLadderStep } from "@/lib/wow/auctionMarketSummary";
 import { auctionCopy } from "./auctionCopy";
 import { AuctionDepthChart } from "./AuctionDepthChart";
 import { AuctionListings } from "./AuctionListings";
-import { AuctionItemLabel, qualityStyle } from "./AuctionMarketParts";
+import { AuctionError, AuctionItemLabel, qualityStyle } from "./AuctionMarketParts";
 import { AuctionQuantity } from "./AuctionQuantity";
-import { auctionErrorMessage } from "./auctionErrors";
 import { useAuctionData } from "./useAuctionData";
 import styles from "./auction.module.css";
 
@@ -30,11 +30,11 @@ export function BuyCost({ ladder, quantity, lang }: { ladder: readonly AuctionLa
 const Ladder = memo(function Ladder({ ladder, lang }: { ladder: readonly AuctionLadderStep[]; lang: "ru" | "en" }) {
   const c = auctionCopy[lang];
   const rows = ladder.slice(0, 12).map(([price, qty], index, all) => ({ price, qty, total: all.slice(0, index + 1).reduce((sum, [, n]) => sum + n, 0) }));
-  return <table className={styles.ladder}>
-    <caption className={styles.ladderTitle}>{c.priceLevels}</caption>
-    <thead><tr><th scope="col" data-numeric>{c.unit}</th><th scope="col" data-numeric>{c.quantity}</th><th scope="col" data-numeric>{c.cumulative}</th></tr></thead>
-    <tbody>{rows.map(({ price, qty, total }) => <tr key={price}><td data-numeric><AtlasMoney value={price} locale={lang} /></td><td data-numeric>{qty.toLocaleString(lang)}</td><td data-numeric>{total.toLocaleString(lang)}</td></tr>)}</tbody>
-  </table>;
+  return <AtlasTable className={styles.ladder} bare label={c.priceLevels} caption={c.priceLevels} rows={rows} rowKey={row => String(row.price)} columns={[
+    { key: "price", header: c.unit, numeric: true, cell: row => <AtlasMoney value={row.price} locale={lang} /> },
+    { key: "qty", header: c.quantity, numeric: true, cell: row => row.qty.toLocaleString(lang) },
+    { key: "total", header: c.cumulative, numeric: true, cell: row => row.total.toLocaleString(lang) },
+  ]} />;
 });
 
 function RealmLots({ itemId, region, realm, lang }: { itemId: number; region: AuctionRegion; realm: string; lang: "ru" | "en" }) {
@@ -44,7 +44,7 @@ function RealmLots({ itemId, region, realm, lang }: { itemId: number; region: Au
   return <section className={styles.detailLots} aria-label={c.listings}>
     <h3 className={styles.ladderTitle}>{c.listings}</h3>
     {lots.data ? <AuctionListings data={lots.data} lang={lang} query={{ region, realm }} onPage={setPage} />
-      : lots.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(lots.error, lang)}</p><AtlasButton size="sm" onClick={lots.retry}>{c.retry}</AtlasButton></div>
+      : lots.error ? <AuctionError error={lots.error} onRetry={lots.retry} lang={lang} />
       : <AtlasSkeleton variant="rows" count={3} label={c.loading} />}
   </section>;
 }
@@ -78,7 +78,7 @@ export function AuctionItemDetail({ beside, itemId, market, region, realm, lang,
         <div><dt>{c.median}</dt><dd><AtlasMoney value={item.medianPrice} locale={lang} /></dd></div>
         <div><dt>{c.available}</dt><dd className={styles.quantity}>{item.quantity.toLocaleString(lang)}</dd></div>
       </dl> : null}
-      {result.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(result.error, lang)}</p><AtlasButton size="sm" onClick={result.retry}>{c.retry}</AtlasButton></div>
+      {result.error ? <AuctionError error={result.error} onRetry={result.retry} lang={lang} />
         : market === "realm" ? (!realm && <p role="status">{c.realmNeeded}</p>)
         : result.loading ? <AtlasSkeleton variant="lines" count={4} label={c.loading} />
         : !item?.quantity ? <div className={styles.stateBox}>

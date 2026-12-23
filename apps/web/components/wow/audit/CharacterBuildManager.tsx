@@ -1,6 +1,7 @@
 "use client";
 
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { useMemo, useState } from "react";
 import { FolderOpen, Plus, Save, Trash2 } from "lucide-react";
 import { type TalentScenarioId } from "@/lib/wow/testCharacterTalentAudit";
@@ -96,7 +97,7 @@ export function CharacterBuildManager({
       {activeId ? <button type="button" className={tools.quiet} onClick={() => { setActiveId(null); setName(""); setMessage(""); }}><Plus aria-hidden="true" />{talentText(lang, "Новый вариант")}</button> : null}
     </div>
     <form className={styles.saveRow} onSubmit={(event) => { event.preventDefault(); save(); }}>
-      <label className={tools.field} htmlFor="character-build-name"><span className={tools.srOnly}>{talentText(lang, "Название билда")}</span><input id="character-build-name" value={name} maxLength={48} onChange={(event) => setName(event.target.value)} placeholder={talentText(lang, "Название билда")} /></label>
+      <label className={tools.field} htmlFor="character-build-name"><AtlasHidden>{talentText(lang, "Название билда")}</AtlasHidden><input id="character-build-name" value={name} maxLength={48} onChange={(event) => setName(event.target.value)} placeholder={talentText(lang, "Название билда")} /></label>
       <AtlasButton type="submit" icon={<Save aria-hidden="true" />}>{activeId ? talentText(lang, "Обновить") : talentText(lang, "Сохранить")}</AtlasButton>
     </form>
     {builds.length ? <ul className={styles.builds} aria-label={talentText(lang, "Сохранённые билды")}>{builds.map((build) => {

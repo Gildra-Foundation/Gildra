@@ -40,7 +40,6 @@ function useSaved<T>(key: string, initial: T) {
 
 export const useRun = (slug: string) => useSaved<Run>(`forever:run:v1:${slug}`, fresh);
 const empty: number[] = [];
-export const useFavorites = (scope = "forever") => useSaved(`${scope}:loot:v1`, empty);
 
 export type PartyRole = "all" | "tank" | "healer" | "dps";
 const roles: PartyRole[] = ["all", "tank", "healer", "dps"];
@@ -52,7 +51,6 @@ export function usePartyRole() {
     if (index >= 0) save([index]);
   }] as const;
 }
-export const useCollected = (slug: string) => useSaved(`forever:collected:v1:${slug}`, empty);
 
 export function useRunBook(dungeons: readonly { slug: string }[]) {
   const [book, setBook] = useState<Record<string, Run>>({});

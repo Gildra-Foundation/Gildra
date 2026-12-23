@@ -2,15 +2,28 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 import styles from "./AtlasChart.module.css";
 
-export type AtlasChartDatum = { key: string; label: ReactNode; value: number; display?: ReactNode; href?: string };
+export type AtlasChartDatum = {
+  key: string;
+  label: ReactNode;
+  /** The length of the bar. */
+  value: number;
+  /** What is printed instead of the value and its unit. */
+  display?: ReactNode;
+  /** Makes the row a link. */
+  href?: string;
+};
 
-/**
- * Horizontal bar chart of the atlas (roadmap item 19): one row per datum, bars
- * scaled to the largest value (or `max`), values printed at the end. Plain HTML,
- * rendered on the server, so it reads as a list for screen readers (with the
- * `label` as its name) and needs no chart library. Optional `href` links a row.
- */
-export function AtlasChart({ data, label, max, unit, className }: { data: AtlasChartDatum[]; label: string; max?: number; unit?: string; className?: string }) {
+/** Bars one under another with their numbers: a share, a ranking. A plain list in HTML, so it needs no script and reads in order. */
+export function AtlasChart({ data, label, max, unit, className }: {
+  /** The rows, usually the largest first. */
+  data: AtlasChartDatum[];
+  label: string;
+  /** The value of a full bar; the largest one of the rows unless given. */
+  max?: number;
+  /** Printed after every value: "%". */
+  unit?: string;
+  className?: string;
+}) {
   const top = max ?? Math.max(...data.map((datum) => datum.value), 0);
   return (
     <ol className={clsx(styles.chart, className)} aria-label={label}>

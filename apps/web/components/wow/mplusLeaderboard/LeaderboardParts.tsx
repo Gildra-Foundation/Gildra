@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ExternalLink, Search, X } from "lucide-react";
-import { AtlasButton, AtlasEmpty, AtlasError, AtlasInput, AtlasPagination, AtlasSelect } from "@/components/atlas";
+import { AtlasButton, AtlasEmpty, AtlasError, AtlasHidden, AtlasInput, AtlasPagination, AtlasSelect } from "@/components/atlas";
 import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import {
   heroName, leaderboardClasses, leaderboardRegions, leaderboardRoleOf, leaderboardRoles, leaderboardSearch, leaderboardSpec,
@@ -76,7 +76,7 @@ export function LeaderboardTable({ page, locale, copy, prefix, fixedSpec = false
         { key: "ilvl", header: copy.itemLevel, label: copy.itemLevelLabel, numeric: true, className: rankColumns.extra, cell: (entry) => entry.itemLevel ?? dash },
         { key: "score", header: copy.rating, label: copy.ratingLabel, numeric: true, cell: (entry) => <><b className={shared.strong}>{formatScore(entry.score, locale)}</b>{entry.key ? <Below>{copy.key} +{entry.key}</Below> : null}</> },
         {
-          key: "links", header: <span className={shared.srOnly}>{copy.links}</span>, label: copy.links, className: rankColumns.extra, cell: (entry) => {
+          key: "links", header: <AtlasHidden>{copy.links}</AtlasHidden>, label: copy.links, className: rankColumns.extra, cell: (entry) => {
             const spec = leaderboardSpec(entry.specId);
             return (
               <span className={styles.links}>

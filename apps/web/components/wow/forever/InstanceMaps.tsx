@@ -197,12 +197,15 @@ function Markers({ visible, flags, done, stops, floor, active, select }: {
     <svg aria-hidden="true">
       {pins.map((s, j) => <line key={s.i} x1={`${s.x}%`} y1={`${s.y}%`} x2={spots[j].x} y2={spots[j].y} />)}
     </svg>
-    {pins.map((s, j) => <button type="button" key={s.i} className={styles.pin}
+    {pins.map((s, j) => {
+      const mark = done.includes(s.i) ? "✓" : s.kind === "boss" ? "" : `×${s.units.reduce((total, unit) => total + unit.count, 0)}`;
+      return <button type="button" key={s.i} className={styles.pin}
       style={{ left: spots[j].x, top: spots[j].y, width: radius * 2, height: radius * 2 }}
-      title={label(s)} aria-label={`${s.i + 1}. ${label(s)}`} aria-pressed={active === s.i}
+      title={label(s)} aria-label={`${s.i + 1}${mark}. ${label(s)}`} aria-pressed={active === s.i}
       data-danger={flags[s.i].danger} data-boss={s.kind === "boss" ? "" : undefined} data-pull-index={s.i} data-cleared={done.includes(s.i)} onClick={() => select(s.i)}>
       <strong>{s.i + 1}</strong>
-      <span aria-hidden="true">{done.includes(s.i) ? "✓" : s.kind === "boss" ? <BossIcon size={12} /> : `×${s.units.reduce((total, unit) => total + unit.count, 0)}`}</span>
-    </button>)}
+      <span aria-hidden="true">{mark || <BossIcon size={12} />}</span>
+      </button>;
+    })}
   </div>;
 }

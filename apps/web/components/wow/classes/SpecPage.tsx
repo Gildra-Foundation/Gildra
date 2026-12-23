@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { MetaIcon, MythicPlusIcon, RaidsIcon, TalentsIcon } from "@gildra/atlas-ui/icons/sections";
-import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasSection, AtlasSplit } from "@/components/atlas";
+import { AtlasFillGrid, AtlasFrame, AtlasHero, AtlasHidden, AtlasSection, AtlasSplit, AtlasTable } from "@/components/atlas";
 import { getMidnightClassSpecs } from "@/lib/data/wow";
 import { armorWords, classArmor, specResource, specStrengths, strengthWords } from "@/lib/data/wow/classFacts";
 import { loadSpecBoard, loadSpecTiers, type SpecBoard, type SpecTier, type TierActivity, type TierSource } from "@/lib/games/wow/classMeta";
@@ -87,26 +87,15 @@ function TierTable({ tiers, copy }: { tiers: SpecTier[]; copy: ClassCopy }) {
   return (
     <section className={styles.panel} aria-labelledby="spec-tiers">
       <h2 id="spec-tiers" className={styles.panelTitle}>{copy.tiersTitle}</h2>
-      <table className={styles.tierTable}>
-        <thead><tr><td />{columns.map((source) => <th key={source} scope="col">{copy.sources[source]}</th>)}</tr></thead>
-        <tbody>
-          {tierRows.filter((activity) => tiers.some((item) => item.activity === activity)).map((activity) => (
-            <tr key={activity}>
-              <th scope="row">{copy.activities[activity]}</th>
-              {columns.map((source) => {
-                const tier = tiers.find((item) => item.source === source && item.activity === activity);
-                return (
-                  <td key={source}>
-                    {tier
-                      ? <span className={styles.tierCell}><TierChip tier={tier.tier} /><small title={copy.rankOf(tier.rank, tier.total)}><span aria-hidden="true">#{tier.rank}</span><span className={styles.srOnly}>{copy.rankOf(tier.rank, tier.total)}</span></small></span>
-                      : <span className={styles.dash} aria-hidden="true">—</span>}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <AtlasTable bare className={styles.tierTable} label={copy.tiersTitle} rowKey={(activity) => activity}
+        rows={tierRows.filter((activity) => tiers.some((item) => item.activity === activity))}
+        columns={[
+          { key: "activity", header: <AtlasHidden>{copy.activity}</AtlasHidden>, rowHeader: true, cell: (activity) => copy.activities[activity] },
+          ...columns.map((source) => ({ key: source, header: copy.sources[source], cell: (activity: TierActivity) => {
+            const tier = tiers.find((item) => item.source === source && item.activity === activity);
+            return tier ? <span className={styles.tierCell}><TierChip tier={tier.tier} /><small title={copy.rankOf(tier.rank, tier.total)}><span aria-hidden="true">#{tier.rank}</span><AtlasHidden>{copy.rankOf(tier.rank, tier.total)}</AtlasHidden></small></span> : "—";
+          } })),
+        ]} />
     </section>
   );
 }

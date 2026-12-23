@@ -1,16 +1,16 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import clsx from "clsx";
 import styles from "./AtlasDisclosure.module.css";
 
-/**
- * Native `<details>` styled with atlas tokens: long secondary detail stays in the
- * HTML (searchable, no client JS) but is folded until the reader asks for it.
- * Use it instead of deleting real content when a page gets too dense.
- */
-export function AtlasDisclosure({ summary, children, open, className }: { summary: ReactNode; children: ReactNode; open?: boolean; className?: string }) {
+/** Long secondary detail, folded until the reader asks for it. A native `<details>`: the text stays in the HTML and needs no script. Takes the attributes of `<details>`: `open`, `onToggle`, `data-*`. */
+export function AtlasDisclosure({ summary, children, className, ...props }: Omit<ComponentProps<"details">, "children"> & {
+  /** The line that is always seen: what is inside. */
+  summary: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <details className={clsx(styles.disclosure, className)} open={open}>
+    <details {...props} className={clsx(styles.disclosure, className)}>
       <summary className={styles.summary}>
         <span>{summary}</span>
         <ChevronDown className={styles.chevron} aria-hidden="true" />

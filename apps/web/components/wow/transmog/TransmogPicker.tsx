@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Shirt, X } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasInput, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import {
   armoredSlots, armorTypes, classArmor, classId, classIds,
@@ -179,13 +180,13 @@ export function ItemPicker({ lang, slot, cls, current, hidden, onPick, onPreview
           <p className={styles.slotNow}>{current ? current.name : c.empty}{hidden ? ` · ${c.hiddenTag}` : ""}</p>
         </div>
         <div className={styles.slotActions}>
-          <AtlasButton variant="ghost" className={styles.slotAction} icon={hidden ? <Eye aria-hidden /> : <EyeOff aria-hidden />} onClick={onToggleHidden} aria-pressed={hidden} aria-keyshortcuts="H" title={`${hidden ? c.show : c.hide} (H)`}><span className={styles.visuallyHidden}>{hidden ? c.show : c.hide}</span></AtlasButton>
-          <AtlasButton variant="ghost" className={styles.slotAction} icon={<X aria-hidden />} onClick={onRemove} disabled={!current} title={c.remove}><span className={styles.visuallyHidden}>{c.remove}</span></AtlasButton>
+          <AtlasButton variant="ghost" className={styles.slotAction} icon={hidden ? <Eye aria-hidden /> : <EyeOff aria-hidden />} onClick={onToggleHidden} aria-pressed={hidden} aria-keyshortcuts="H" title={`${hidden ? c.show : c.hide} (H)`}><AtlasHidden>{hidden ? c.show : c.hide}</AtlasHidden></AtlasButton>
+          <AtlasButton variant="ghost" className={styles.slotAction} icon={<X aria-hidden />} onClick={onRemove} disabled={!current} title={c.remove}><AtlasHidden>{c.remove}</AtlasHidden></AtlasButton>
         </div>
       </div>
       <div className={armoredSlots.has(slot) ? styles.filters : undefined}>
         <label className={styles.searchLabel}>
-          <span className={styles.visuallyHidden}>{c.searchItemsIn(c.slots[slot])}</span>
+          <AtlasHidden>{c.searchItemsIn(c.slots[slot])}</AtlasHidden>
           <AtlasInput type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={c.search} maxLength={80} data-transmog-search enterKeyHint="search" aria-keyshortcuts="/" />
           <kbd className={styles.searchKey} aria-hidden="true">/</kbd>
         </label>
@@ -280,11 +281,11 @@ export function SetPicker({ lang, cls, wearing, onWear }: { lang: Lang; cls: Tra
     <div className={styles.pickerBody}>
       <div className={styles.filters}>
         <label className={styles.searchLabel}>
-          <span className={styles.visuallyHidden}>{c.searchSets}</span>
+          <AtlasHidden>{c.searchSets}</AtlasHidden>
           <AtlasInput type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={c.searchSets} maxLength={80} enterKeyHint="search" />
         </label>
         <label>
-          <span className={styles.visuallyHidden}>{c.classFilter}</span>
+          <AtlasHidden>{c.classFilter}</AtlasHidden>
           <AtlasSelect value={setClass} onChange={(event) => setSetClass(Number(event.target.value))} aria-label={c.classFilter}>
             <option value={0}>{c.allClasses}</option>
             {classIds.map((entry) => <option key={entry.id} value={entry.id}>{c.classes[entry.slug]}</option>)}
@@ -329,7 +330,7 @@ function SearchState({ state, empty, lang, onRetry, onClear, glyph }: {
   if (state === "error") {
     return <div className={styles.listState} role="alert"><p>{c.error}</p><AtlasButton size="sm" onClick={onRetry}>{c.retry}</AtlasButton></div>;
   }
-  if (!empty) return <p className={styles.visuallyHidden} aria-live="polite" />;
+  if (!empty) return <AtlasHidden as="p" aria-live="polite" />;
   if (state === "ready") {
     return (
       <div className={styles.listState} aria-live="polite">

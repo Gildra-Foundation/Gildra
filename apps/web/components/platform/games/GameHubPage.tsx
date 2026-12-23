@@ -2,27 +2,16 @@ import Link from "next/link";
 import { Database, Clock3, Radio, TrendingUp } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import type { PlatformGameId, PlatformHomeData } from "@/lib/platform/home/types";
-import type { GameIntelligence, TierEntry, TierRole } from "@/lib/platform/games/intelligence";
+import type { GameIntelligence } from "@/lib/platform/games/intelligence";
 import { gameHubHref, gameHubIds, getGameHubDefinition } from "@/lib/platform/games/config";
 import { PlatformHeader } from "@/components/platform/home/PlatformHeader";
 import { PlatformMotion } from "@/components/platform/home/PlatformMotion";
 import { PlatformAtmosphere } from "@/components/platform/shared/PlatformAtmosphere";
 import { GameHero } from "./GameHero";
 import { GameDashboard } from "./GameDashboard";
-import { preloadSharedWowBackdrop } from "@/lib/wow/sharedBackdropPreload";
 import homeStyles from "@/components/platform/home/rotationPageShell.module.css";
 import styles from "./gameHub.module.css";
 import { gameHubPageCopy } from "./gameHubPageCopy";
-
-type RoleSignalData = Record<TierRole, { entries: TierEntry[]; series: number[] }>;
-
-function roleSignalData(entries: TierEntry[], metrics: GameIntelligence["metrics"]) {
-  const series = entries.slice(0, 12).map((entry) => entry.score ?? entry.maxKey ?? Math.max(1, 100 - entry.rank * 3));
-  return {
-    entries: entries.slice(0, 8),
-    series: series.length > 1 ? series : metrics.map((metric) => metric.value).slice(0, 12),
-  };
-}
 
 export function GameHubPage({ data, intelligence, lang, gameId }: { data: PlatformHomeData; intelligence: GameIntelligence; lang: Lang; gameId: PlatformGameId }) {
   const baseDefinition = getGameHubDefinition(gameId, lang);
@@ -40,16 +29,10 @@ export function GameHubPage({ data, intelligence, lang, gameId }: { data: Platfo
   const build = data.savedBuilds.find((item) => item.gameId === gameId);
   const patch = data.patchPulse.find((item) => item.gameId === gameId);
   const recommendation = data.recommendations.find((item) => item.gameId === gameId);
-  const roleSignals: RoleSignalData | undefined = intelligence.roles ? {
-    dps: roleSignalData(intelligence.roles.dps, intelligence.metrics),
-    healer: roleSignalData(intelligence.roles.healer, intelligence.metrics),
-    tank: roleSignalData(intelligence.roles.tank, intelligence.metrics),
-  } : undefined;
   const updated = Date.parse(intelligence.updatedAt) > 0
     ? new Intl.DateTimeFormat(gameHubPageCopy[lang].dateLocale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(intelligence.updatedAt))
     : "—";
   const primaryMetric = intelligence.metrics[0];
-  if (gameId === "wow") preloadSharedWowBackdrop();
 
   return (
     <div className={`${homeStyles.page} ${styles.shell}`} data-platform-home data-game={gameId} style={{ "--hub-accent": definition.accent, "--hub-soft": definition.accentSoft } as React.CSSProperties}>
@@ -70,7 +53,7 @@ export function GameHubPage({ data, intelligence, lang, gameId }: { data: Platfo
           <div><Clock3 /><span><small>{definition.copy.updated}</small><b>{updated} UTC</b></span></div>
         </section>
 
-        <GameDashboard definition={definition} intelligence={intelligence} lang={lang} meta={meta} active={active} build={build} patch={patch} recommendation={recommendation} roleSignals={roleSignals} />
+        <GameDashboard definition={definition} intelligence={intelligence} lang={lang} meta={meta} active={active} build={build} patch={patch} recommendation={recommendation} />
       </main>
     </div>
   );

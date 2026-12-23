@@ -6,6 +6,7 @@
 .route > h3, .prepare h3 { margin: 0 0 var(--atlas-space-2); color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.2 var(--atlas-font-display); }
 .route > p { max-width: 75ch; margin: 0 0 var(--atlas-space-4); font-size: var(--atlas-text-body); line-height: 1.5; }
 .route > p a, .prepare a { color: var(--atlas-accent-strong); text-underline-offset: 3px; }
+.route > p a, .prepare p a { text-decoration: underline 1px; }
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-6); margin: 0; padding: 0; list-style: none; }
 .step { position: relative; display: grid; align-content: start; gap: var(--atlas-space-1); padding: var(--atlas-space-3) 0 var(--atlas-space-3) 40px; border-top: 1px solid var(--atlas-line-soft); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-control-height) + var(--atlas-space-4)); }
 .step[data-active="true"] { border-top-color: var(--atlas-accent); }

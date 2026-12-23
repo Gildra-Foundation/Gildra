@@ -6,36 +6,44 @@ import { AtlasPictureFrame, type AtlasFrameKit } from "./AtlasPictureFrame";
 import styles from "./AtlasInstanceCard.module.css";
 
 /**
- * The one card of a dungeon, a raid or a lair boss on every hub. The heading's link covers the card, so there is
- * no second button for the same place; links and controls passed as `children` or `corner` stay above it.
- * With a `frame` the picture stands in the painted frame of its instance and the text on a quiet panel behind it.
- * `tile` puts the picture on top (a phone turns it into a dense row), `row` puts it beside the text.
+ * The card of a dungeon or a raid on a hub: picture, name, one line of facts, its bosses. The link of the title covers the
+ * card; links and controls in `children` and `corner` stay above it. For a list without bosses `AtlasCard` is enough.
  */
 export function AtlasInstanceCard({ href, title, titleLang, image, imagePosition, imageZoom, alt = "", sizes, priority = false, accent, frame, layout = "tile", meta, text, corner, children, headingLevel = 3, className, data }: {
   href: string;
   title: string;
+  /** Language of the title when it differs from the page. */
   titleLang?: string;
+  /** Address of the wide picture. */
   image: string;
+  /** Part of the picture to keep, CSS `object-position`. */
   imagePosition?: string;
   /** Enlarges a picture that has an empty strip at its edge. */
   imageZoom?: number;
+  /** What the picture shows, when the title does not say it. */
   alt?: string;
+  /** As in `next/image`; by default a third of a wide screen. */
   sizes?: string;
+  /** Loads the picture at once: only for a card on the first screen. */
   priority?: boolean;
   /** Colour of the entity; tints only the numbers and highlights of its card. */
   accent?: string;
-  /** The painted frame of the instance around its picture. */
+  /** A painted frame around the picture, made with `atlasPictureFrame` or `atlasRailFrame`. */
   frame?: AtlasFrameKit;
+  /** `tile`: the picture on top; `row`: beside the text. On a phone both are a dense row. */
   layout?: "tile" | "row";
   /** One quiet line under the title: place, bosses. */
   meta?: ReactNode;
+  /** One or two sentences under the facts. */
   text?: ReactNode;
   /** A control over the picture's corner (favourite). */
   corner?: ReactNode;
+  /** The rest of the card: `AtlasInstanceLinks`, buttons. */
   children?: ReactNode;
   /** Level of the title; 2 when no section title stands above the cards. */
   headingLevel?: 2 | 3 | 4;
   className?: string;
+  /** `data-*` attributes of the card. */
   data?: Record<`data-${string}`, string | undefined>;
 }) {
   const Heading = `h${headingLevel}` as const;
@@ -55,10 +63,29 @@ export function AtlasInstanceCard({ href, title, titleLang, image, imagePosition
   );
 }
 
-export type AtlasInstanceLink = { href: string; label: string; lang?: string; image?: string; /** A wide painting of the boss in place of the small picture. */ art?: string; aside?: ReactNode; data?: Record<`data-${string}`, string> };
+export type AtlasInstanceLink = {
+  href: string;
+  label: string;
+  /** Language of the name when it differs from the page. */
+  lang?: string;
+  /** A small square picture. */
+  image?: string;
+  /** A wide painting of the boss in place of the small picture. */
+  art?: string;
+  /** A quiet word at the end of the row: a time, a mark. */
+  aside?: ReactNode;
+  data?: Record<`data-${string}`, string>;
+};
 
-/** The bosses (or dungeons) of a card as a compact list of links; `ordered` numbers them in the order they are met. */
-export function AtlasInstanceLinks({ items, label, ordered = false, columns = 1 }: { items: readonly AtlasInstanceLink[]; label: string; ordered?: boolean; columns?: 1 | 2 | 3 }) {
+/** The bosses of a card as a compact list of links, inside `AtlasInstanceCard`. */
+export function AtlasInstanceLinks({ items, label, ordered = false, columns = 1 }: {
+  items: readonly AtlasInstanceLink[];
+  label: string;
+  /** Numbers the links in the order the bosses are met. */
+  ordered?: boolean;
+  /** Links side by side on a wide screen. */
+  columns?: 1 | 2 | 3;
+}) {
   const List = ordered ? "ol" : "ul";
   return (
     <List className={styles.links} aria-label={label} data-columns={items.length > 1 ? columns : 1} data-art={items.some((item) => item.art) ? "" : undefined}>

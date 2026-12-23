@@ -14,7 +14,6 @@
   --tool-face: var(--atlas-surface);
   display: grid; gap: var(--atlas-space-4); min-width: 0;
 }
-.visuallyHidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 
 /* ---------- Hero row: title left, outfit toolbar right (wraps under the title when there is no room) ---------- */
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--atlas-space-4) var(--atlas-space-6); min-width: 0; }

@@ -112,14 +112,10 @@
 .heroSpecs img { width: 24px; height: 24px; border-radius: 6px; }
 .heroSpecs b { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.tierTable { width: 100%; border-collapse: collapse; font-size: var(--atlas-text-body); }
-.tierTable th, .tierTable td { height: 44px; padding: 4px 8px 4px 0; text-align: start; border-bottom: 1px solid var(--atlas-line-soft); }
-.tierTable thead :is(th, td) { height: 28px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
-.tierTable tbody th { color: var(--atlas-text); font-weight: 600; }
-.tierTable tr:last-child :is(th, td) { border-bottom: 0; }
+/* The table lines up with the panel's title. */
+.tierTable.tierTable :is(th, td) { padding-inline: 0 var(--atlas-space-2); }
 .tierCell { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .tierCell small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
-.dash { color: var(--atlas-text-muted); }
 
 .buildHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-3); }
 .buildShare { color: var(--atlas-text-strong); font-size: var(--atlas-text-h3); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -138,8 +134,6 @@
 .itemText { display: grid; gap: 4px; min-width: 0; }
 .itemText a { overflow: hidden; color: var(--quality-color, var(--atlas-text)); font-size: var(--atlas-text-body); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .itemShare { color: var(--atlas-text); font-size: var(--atlas-text-body); font-variant-numeric: tabular-nums; }
-
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 :is(.className, .rowLinks, .specCardHead, .heroSpecs, .itemText) a:hover, .specName:hover { text-decoration: underline; text-underline-offset: 3px; }
 .linkRow a:hover, .action:hover { border-color: var(--atlas-line-strong); background: var(--atlas-surface-selected); }

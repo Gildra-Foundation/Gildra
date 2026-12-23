@@ -1,11 +1,15 @@
-/* atlas:strict — the shared parts of the Forever section (docs/forever/DESIGN.md): filter bar, tabs, chips, picture
-   cards, rows, class tiles, list lines, states. Flat surfaces on the site's tokens; every part looks the same on every page. */
+/* atlas:strict — the shared parts of the Forever section (docs/forever/DESIGN.md): filter bar, tabs, chips,
+   rows, class tiles, list lines, states. Flat surfaces on the site's tokens; every part looks the same on every page. */
 
 .page a:focus-visible, .page button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 /* ---------- Stack: the blocks of one section one under another with the section's step ---------- */
 .stack { display: grid; gap: var(--atlas-space-3); min-width: 0; }
 .stack[data-gap="wide"] { gap: var(--atlas-space-4); }
 .stack > * { min-width: 0; }
+/* A game icon: a rounded square with one thin ring. */
+.icon { position: relative; display: block; flex: none; overflow: hidden; width: var(--forever-icon, 52px); height: var(--forever-icon, 52px); border-radius: 8px; background: var(--atlas-surface-sunken); }
+.icon > img, .icon > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.icon::after { position: absolute; inset: 0; border: 1px solid var(--atlas-line); border-radius: inherit; content: ""; pointer-events: none; }
 /* A quiet text link (a secondary way, «Reset», «Show all»). */
 .link { display: inline-flex; align-items: center; gap: var(--atlas-space-1); min-height: 44px; color: var(--atlas-accent); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; }
 .link svg { flex: none; width: 14px; height: 14px; }
@@ -75,19 +79,6 @@
 .chip img { flex: none; width: 28px; height: 28px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); }
 .chip:is([aria-pressed="true"], [aria-current]) { border-color: var(--atlas-accent); background: color-mix(in srgb, var(--atlas-accent) 16%, var(--atlas-bg)); color: var(--atlas-text-strong); }
 
-/* ---------- Picture cards: a talent tree, a class view ---------- */
-.artGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--forever-min, 220px)), 1fr)); gap: var(--atlas-space-3); margin: 0; padding: 0; list-style: none; }
-.artGrid > li { min-width: 0; }
-.artCard { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; height: 100%; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); color: var(--atlas-text-strong); text-decoration: none; }
-.artCard:hover { border-color: var(--atlas-line-strong); }
-.artWindow { position: relative; aspect-ratio: var(--forever-ratio, 16 / 9); background: var(--atlas-surface-sunken); }
-.artWindow img { object-fit: cover; }
-.artBody { display: grid; align-items: center; gap: 2px var(--atlas-space-3); padding: var(--atlas-space-3) var(--atlas-space-4); }
-.artBody[data-icon] { grid-template-columns: auto minmax(0, 1fr); }
-.artIcon { grid-row: span 2; width: 40px; height: 40px; border-radius: 8px; }
-.artTitle { hyphens: manual; font: var(--atlas-weight-display) var(--atlas-text-title) / var(--atlas-leading-snug) var(--atlas-font-display); overflow-wrap: break-word; }
-.artNote { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); }
-
 /* ---------- Rows: a tool or a record on one line ---------- */
 .row { display: flex; align-items: center; gap: var(--atlas-space-3); width: 100%; height: 100%; min-height: 60px; padding: var(--atlas-space-2) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); color: var(--atlas-text-strong); text-decoration: none; }
 .row:hover { border-color: var(--atlas-line-strong); }
@@ -151,8 +142,6 @@ a.listRow:hover { background: var(--atlas-surface-raised); color: var(--atlas-te
   .crests { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .crest { min-height: 76px; }
   .crest img { width: 32px; height: 32px; }
-  .artCard { grid-template-columns: 112px minmax(0, 1fr); }
-  .artWindow { aspect-ratio: auto; min-height: 72px; }
   .listRow { padding-inline: 0; }
 }
 /* Touch: 16 px fields (no zoom on focus) and 44 px chips. */
@@ -161,6 +150,6 @@ a.listRow:hover { background: var(--atlas-surface-raised); color: var(--atlas-te
   .chip { min-height: 44px; }
 }
 @media (forced-colors: active) {
-  .artCard, .row, .crest, .chip { border-color: CanvasText; }
+  .row, .crest, .chip { border-color: CanvasText; }
   .chip:is([aria-pressed="true"], [aria-current]), .tabs a[aria-current="page"], .crest[aria-current="page"] { border: 2px solid CanvasText; }
 }

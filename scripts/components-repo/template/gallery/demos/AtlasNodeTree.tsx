@@ -17,7 +17,7 @@ const start: AtlasTreeRanks = { guard: 1, kick: 2, strike: 1 };
 export default function Example() {
   const [ranks, setRanks] = useState(start);
   return (
-    <div className="stack">
+    <div className="stack tree">
       <AtlasNodeTree label="Talents" nodes={nodes} ranks={ranks} onRanksChange={setRanks} points={9} aspect="4 / 3" />
       <div className="row"><AtlasButton size="sm" onClick={() => setRanks({})}>Clear</AtlasButton><AtlasButton size="sm" variant="ghost" onClick={() => setRanks(start)}>Example build</AtlasButton></div>
     </div>

@@ -5,6 +5,7 @@ import { AlertTriangle, Check, Link2, LoaderCircle, Shield, Sparkles, Swords, Un
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { copyText } from "@gildra/atlas-ui/clipboard";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import type { CharacterRunKind, CharacterRunRecord } from "@/lib/wow/characterRunHistory";
 import { characterWorkspaceCopy, workspaceKind, workspaceLocale, workspaceNumber, workspaceRunLabel, workspaceScenarioSize, type WorkspaceLocale } from "./characterWorkspaceCopy";
 import styles from "./characterHistory.module.css";
@@ -143,7 +144,7 @@ export function CharacterHistory({ characterSlug, specializationSlug, fingerprin
       <span className={styles.kind} data-kind={run.kind} title={workspaceKind(locale, run.kind)}><Icon aria-hidden="true" /></span>
       <div className={styles.body}>
         <p className={styles.label}>
-          <span className={styles.srOnly}>{workspaceKind(locale, run.kind)}: </span>
+          <AtlasHidden>{workspaceKind(locale, run.kind)}: </AtlasHidden>
           {workspaceRunLabel(locale, run)}
           {run.stale ? <span className={styles.stale} title={t("Профиль изменился — пересчитайте")}>{t("Устарел")}</span> : null}
         </p>
@@ -170,7 +171,7 @@ export function CharacterHistory({ characterSlug, specializationSlug, fingerprin
   return <section className={styles.history} id="audit-history" aria-label={t("Сохранённые расчёты")} aria-busy={state === "loading"}>
     {state === "loading" && !runs.length ? <div className={styles.skeleton} role="status">
       {Array.from({ length: 4 }, (_, index) => <div key={index} className={styles.ghostRow} aria-hidden="true"><span /><span /><span /><span /></div>)}
-      <span className={styles.srOnly}>{t("Загружаем историю…")}</span>
+      <AtlasHidden>{t("Загружаем историю…")}</AtlasHidden>
     </div> : null}
 
     {state === "error" ? <div className={styles.state} role="alert">

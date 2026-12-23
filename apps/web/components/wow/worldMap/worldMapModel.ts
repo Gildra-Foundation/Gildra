@@ -87,7 +87,6 @@ export function hiddenAt(maps: Iterable<Pick<AtlasMap, "id" | "samePlace" | "pla
 export function orderedEras(eras: AtlasEra[]) {
   return [...eras].sort((a, b) => comparePatch(a.range[0], b.range[0]));
 }
-export const currentEra = (eras: AtlasEra[]) => orderedEras(eras).at(-1) ?? null;
 
 /** The era a timeline position falls into (else the last one that started before it). */
 export function eraAt(eras: AtlasEra[], position: number) {

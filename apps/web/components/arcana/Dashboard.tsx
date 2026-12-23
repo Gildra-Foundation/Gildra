@@ -106,7 +106,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
       <Link href={prefix+"/wow/forever/library"}>{t("Library","Библиотека")}</Link>
     </nav>}
   </div>;
-  if (!guest && !ready && status!=="error") return <Skeleton ru={ru}/>;
+  if (!guest && !ready && status!=="error") return <Skeleton ru={ru} title={t("My characters","Мои персонажи")}/>;
   if (characterId && ready && !hero) return <div className={styles.wrap}>
     <h1>{t("Character unavailable","Персонаж недоступен")}</h1>
     <a href={rosterPath}>← {sections.characters[ru?1:0]}</a>

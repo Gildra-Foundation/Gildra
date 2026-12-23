@@ -7,8 +7,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AtlasButton, AtlasLinkButton } from "../src/AtlasButton.tsx";
 import { AtlasBadge } from "../src/AtlasBadge.tsx";
 import { AtlasNotice } from "../src/AtlasNotice.tsx";
+import { AtlasEmpty, AtlasSkeleton } from "../src/AtlasState.tsx";
 import { Badge } from "../src/valyro-ui/basic/Badge.tsx";
 import { Alert } from "../src/valyro-ui/feedback/Alert.tsx";
+import { EmptyState } from "../src/valyro-ui/data-display/EmptyState.tsx";
+import { Skeleton } from "../src/valyro-ui/basic/Skeleton.tsx";
 import { AtlasInput, AtlasSelect } from "../src/AtlasField.tsx";
 import { AtlasValyroSelect } from "../src/AtlasValyroSelect.tsx";
 import { AtlasValyroScope } from "../src/AtlasValyroScope.tsx";
@@ -125,4 +128,14 @@ test("AtlasNotice renders Valyro Alert's markup on the server, without a live re
   assert.deepEqual(valyroShape(ours), valyroShape(vendor));
   assert.match(ours, /role="note"/);
   assert.doesNotMatch(render(AtlasNotice, { children: "Info" }), /role=/);
+});
+
+test("AtlasEmpty and AtlasSkeleton render Valyro's markup on the server", () => {
+  const action = createElement("a", { href: "/x" }, "Clear");
+  const ours = render(AtlasEmpty, { title: "No runs", children: "Choose another week", action });
+  const vendor = render(EmptyState, { size: "sm", icon: createElement("svg"), title: "No runs", description: "Choose another week", primaryAction: action });
+  assert.deepEqual(valyroShape(ours), valyroShape(vendor));
+  assert.match(ours, /<h3 class="ui-empty-state__title">No runs<\/h3>/);
+  assert.match(render(AtlasEmpty, { title: "No runs", titleAs: "p" }), /<p class="ui-empty-state__title">/);
+  assert.ok(valyroShape(render(AtlasSkeleton, { count: 1, label: "Loading" })).includes(valyroShape(render(Skeleton, {}))[0]));
 });

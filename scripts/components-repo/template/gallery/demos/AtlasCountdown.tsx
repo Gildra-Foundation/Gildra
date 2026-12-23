@@ -1,4 +1,4 @@
-import { AtlasCountdown } from "../../src";
+import { AtlasCountdown, AtlasMetaList } from "../../src";
 
 /** Wednesday, 07:00 UTC. */
 function nextReset(now = new Date()) {
@@ -6,6 +6,12 @@ function nextReset(now = new Date()) {
   return at > now.getTime() ? at : at + 7 * 86_400_000;
 }
 
+const nextHour = () => Math.ceil(Date.now() / 3_600_000) * 3_600_000;
+
 export default function Example() {
-  return <p className="row">Weekly reset in <AtlasCountdown to={nextReset()} done="Open" /></p>;
+  return <AtlasMetaList columns={3} items={[
+    { label: "Weekly reset", value: <AtlasCountdown to={nextReset()} /> },
+    { label: "Next hour", value: <AtlasCountdown to={nextHour()} done="Now" /> },
+    { label: "North gate", value: <AtlasCountdown to="2026-03-09T07:00:00Z" done="Open" /> },
+  ]} />;
 }

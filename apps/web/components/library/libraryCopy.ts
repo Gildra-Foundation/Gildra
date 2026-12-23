@@ -19,7 +19,6 @@ export const libraryCopy = {
     unavailableTitle: "Библиотека временно закрыта",
     unavailableText: "Данные не удалены — откройте страницу немного позже.",
     retry: "Обновить",
-    site: "Библиотека WowArcana",
     loading: "Загружаем…",
   },
   en: {
@@ -39,7 +38,6 @@ export const libraryCopy = {
     unavailableTitle: "The library is temporarily closed",
     unavailableText: "No data was deleted — open the page again a little later.",
     retry: "Try again",
-    site: "WowArcana Library",
     loading: "Loading…",
   },
 } satisfies Record<Lang, Record<string, unknown>>;

@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { ArrowLeft, ArrowUpRight, RefreshCw } from "lucide-react";
 import { AtlasHero, AtlasSection } from "@/components/atlas";
 import { AtlasBreadcrumbs } from "@gildra/atlas-ui/AtlasBreadcrumbs";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { CharacterEquipment } from "./CharacterEquipment";
 import { defaultTalentSpecTheme, getTalentSpecThemeById } from "@/lib/talentSpecThemes";
 import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
@@ -161,7 +162,7 @@ function RaidProgress({ raids, locale, copy }: { raids: PlayerRaid[]; locale: Lo
                       <span className={styles.modeLabel} title={copy.difficulty[mode.difficulty]}><abbr title={copy.difficulty[mode.difficulty]}>{copy.difficultyShort[mode.difficulty]}</abbr></span>
                       <span className={styles.modeBar} aria-hidden="true"><span style={{ inlineSize: `${Math.min(100, (mode.killed / mode.total) * 100)}%` }} /></span>
                       <b className={styles.modeCount}>{mode.killed}/{mode.total}</b>
-                      <span className={styles.srOnly}>{copy.difficulty[mode.difficulty]}</span>
+                      <AtlasHidden>{copy.difficulty[mode.difficulty]}</AtlasHidden>
                     </li>
                   ))}
                 </ul>

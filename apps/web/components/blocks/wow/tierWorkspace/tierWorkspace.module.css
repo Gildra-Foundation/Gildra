@@ -2,7 +2,6 @@
    Class colours (--c-*) mark only spec identity, tier colours (--tier-accent) only the tier badge and its bars. */
 .frame { font-variant-numeric: lining-nums; }
 .notice { margin-top: var(--atlas-space-3); }
-.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .narrowOnly { display: none; }
 
 .workspace { margin-top: var(--atlas-space-4); scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-4)); }
@@ -93,22 +92,21 @@
 .talentsLink svg, .detailClose svg { width: 18px; height: 18px; }
 
 /* ---------- List and comparison ---------- */
-.tableBox { overflow-x: auto; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); transition: opacity var(--atlas-duration) var(--atlas-ease); }
+.tableBox { transition: opacity var(--atlas-duration) var(--atlas-ease); }
 .tableBox[data-loading] { opacity: .4; transition-delay: var(--atlas-duration-fast); }
-.table { width: 100%; border-collapse: collapse; color: var(--atlas-text); font-size: var(--atlas-text-body); }
-.table thead th { height: 40px; padding: 0 var(--atlas-space-3); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; text-align: start; white-space: nowrap; }
-.table td, .table tbody th { height: 52px; padding: 3px var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); font-weight: inherit; text-align: start; }
-.table .num { text-align: end; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.table :is(.colRank, .compareRank) { width: 44px; color: var(--atlas-text-muted); font-variant-numeric: tabular-nums lining-nums; text-align: center; }
+.tableBox table :is(thead, tbody) :is(th, td) { padding: 3px var(--atlas-space-3); }
+.tableBox tr { height: 52px; }
+.tableBox thead tr { height: 40px; }
+.tableBox table :is(.colRank, .compareRank) { width: 44px; color: var(--atlas-text-muted); text-align: center; }
+.tableBox td { white-space: nowrap; }
 .colTier { width: 64px; }
 .colScore { width: 30%; }
 .specInner { display: flex; align-items: center; gap: var(--atlas-space-3); min-width: 0; }
 .specInner .specIcon { width: 36px; height: 36px; }
-.specLink, .specButton { display: grid; min-width: 0; min-height: 44px; align-content: center; line-height: 1.2; text-decoration: none; }
+.specInner .specLink { display: grid; min-width: 0; min-height: 44px; align-content: center; line-height: 1.2; text-decoration: none; }
 .specName { color: var(--atlas-text-strong); font-weight: 600; }
 
 /* Score / simulated damage: a bar (tier colour, or class colour for the sims), then the number. */
-.scoreCell { white-space: nowrap; }
 .scoreInner { display: grid; grid-template-columns: minmax(80px, 1fr) 7ch; align-items: center; gap: var(--atlas-space-3); }
 .scoreInner b { color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; text-align: end; }
 .bar, .agreeTrack { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: var(--atlas-line-soft); }
@@ -121,15 +119,15 @@
 .trendDown { color: var(--atlas-negative); }
 .trendFlat { color: var(--atlas-text-subtle); }
 
-.compareTable :is(.compareCol) { width: 110px; text-align: center; white-space: nowrap; }
-.compareSpecHead { min-width: 180px; }
+.compareTable table .compareCol { width: 110px; text-align: center; }
+.compareSpec { min-width: 180px; }
 .compareNone { color: var(--atlas-text-subtle); }
 .compareConsensus { background: var(--atlas-surface-raised); }
 .tierChipStrong { min-width: 36px; }
 .agreeMeter { display: inline-grid; grid-template-columns: 56px auto; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-muted); }
 
 @media (hover: hover) and (pointer: fine) {
-  .chip:hover, .table tbody tr:hover { background: var(--atlas-surface-raised); }
+  .chip:hover { background: var(--atlas-surface-raised); }
   .talentsLink:hover { border-color: var(--atlas-line-strong); }
   a.specLink:hover .specName { text-decoration: underline; text-underline-offset: 3px; }
 }
@@ -139,14 +137,14 @@
   .filterRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filterRow > :is(.segmented, .searchControl), .control:only-child, .control:last-child:nth-child(odd):not(.segmented ~ .control) { grid-column: 1 / -1; }
   .secondary, .compareRank, .compareAgree { display: none; }
-  .table thead th, .table td, .table tbody th { padding-inline: var(--atlas-space-2); }
+  .tableBox table :is(thead, tbody) :is(th, td) { padding-inline: var(--atlas-space-2); }
   .colScore { width: auto; }
   .scoreInner { grid-template-columns: auto; }
   .scoreInner .bar { display: none; }
-  .compareTable .compareCol { width: 52px; }
-  .compareSpecHead { min-width: 140px; }
+  .compareTable table .compareCol { width: 52px; }
+  .compareSpec { min-width: 140px; }
   /* The spec column stays put while the source columns scroll under it. */
-  .compareTable :is(.specCell, .compareSpecHead) { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--atlas-surface); }
+  .compareTable table .compareSpec { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--atlas-surface); }
 }
 @media (max-width: 520px) {
   .filterRow { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
@@ -162,7 +160,7 @@
   .chipName { font-size: .75rem; letter-spacing: -.03em; }
   .specInner { gap: var(--atlas-space-2); }
   .specInner .specIcon { width: 32px; height: 32px; }
-  .wideOnly, .table .colRank { display: none; }
+  .wideOnly, .colRank { display: none; }
   .narrowOnly { display: inline; text-decoration: none; }
 }
 /* Touch: 16 px fields, so iOS does not zoom on focus. */

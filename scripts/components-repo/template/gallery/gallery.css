@@ -36,16 +36,17 @@ body { margin: 0; background: var(--atlas-bg); }
 .columns { columns: 2; column-gap: var(--atlas-space-4); }
 .card { min-width: 0; padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .columns .card { break-inside: avoid; margin-bottom: var(--atlas-space-4); }
-.card > header { margin-bottom: var(--atlas-space-4); }
-.card > header h3 { font: 600 var(--atlas-text-title) / 1.4 var(--atlas-font-ui); }
-.card > header a { color: var(--atlas-text-strong); text-decoration: none; }
-.card > header a:hover { color: var(--atlas-accent-strong); }
-.card > header p { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.intro { margin-bottom: var(--atlas-space-4); }
+.intro h3 { font: 600 var(--atlas-text-title) / 1.4 var(--atlas-font-ui); }
+.intro a { color: var(--atlas-text-strong); text-decoration: none; }
+.intro a:hover { color: var(--atlas-accent-strong); }
+.intro p { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 
 /* One component. */
 .stage { min-width: 0; padding: var(--atlas-space-5); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .props { display: grid; gap: var(--atlas-space-2); min-width: 0; }
 .props h3 { font: 600 var(--atlas-text-title) / 1.4 var(--atlas-font-ui); }
+.props p { max-width: var(--atlas-measure); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .props td code, .props th code { white-space: normal; overflow-wrap: anywhere; }
 .props code > span { color: var(--atlas-text-subtle); }
 .props code > b { color: var(--atlas-caution); }
@@ -83,6 +84,9 @@ body { margin: 0; background: var(--atlas-bg); }
 /* Shapes the examples use. */
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-4); min-width: 0; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); }
+.tree { max-width: 640px; }
+.catalogue td > svg { vertical-align: middle; }
+.catalogue .chosen { background: var(--atlas-surface-selected); }
 .framed { position: relative; aspect-ratio: 3 / 2; }
 .framed img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .railed { padding: var(--frame-window); }

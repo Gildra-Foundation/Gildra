@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AtlasDisclosure } from "@/components/atlas";
 import { TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
-import { CatalogRecordList, CatalogRecordRow, qualityStyle, RecordIcon } from "@/components/database/CatalogRecordRow";
+import { CatalogRecordList, CatalogRecordRow, RecordIcon } from "@/components/database/CatalogRecordRow";
 import { recordFacts } from "@/components/database/TooltipContent";
 import { entityDetailCopy, relationTitle, relationshipAttributes } from "@/components/database/entityDetailCopy";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/components/database/recordSections";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
+import { RecordTable } from "@/components/library/RecordTable";
 import { libraryRecordViews, mergeLibraryRows } from "@/components/library/libraryRecordView";
 import { getCatalogCategories, getCatalogEntity, getCatalogPage, getCatalogRelationships, type GameEntity } from "@/lib/api/client";
 import { catalogLocaleView } from "@/lib/catalogLocale";
@@ -23,7 +24,6 @@ import { inventoryTypeName } from "@/components/database/inventoryTypes";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
 import type { Lang } from "@/lib/i18n";
-import table from "@/components/library/libraryResults.module.css";
 import sections from "./recordSections.module.css";
 
 type Props = { entity: GameEntity; relationships: Relationship[]; lang: Lang;
@@ -190,34 +190,9 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   const lootColumns = (["slot", "kind", "itemLevel"] as const).filter((column) => loot.some((entry) => (column === "itemLevel" ? entry.itemLevels.length : entry[column])));
   const lootTable = loot.length ? (
     <Section id="record-loot" title={copy.loot}>
-      <table className={table.table}>
-        <thead>
-          <tr>
-            <th scope="col" className={table.nameHead}>{copy.columns.item}</th>
-            {lootColumns.map((column) => <th key={column} scope="col" className={column === "itemLevel" ? table.numeric : undefined}>{copy.columns[column]}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {loot.map((entry) => (
-            <tr key={entry.id} className={table.row} style={qualityStyle(entry.quality)} data-quality={qualityStyle(entry.quality) ? entry.quality : undefined} data-hover-preview={entry.id} data-hover-icon={entry.iconUrl || undefined}>
-              <th scope="row" className={table.nameCell}>
-                <div className={table.nameInner}>
-                  <RecordIcon url={entry.iconUrl} symbol={TYPE_SYMBOLS.item} size={32} />
-                  <Link href={href(lang, entry)} prefetch={false} className={table.link}>{shownName(lang, entry)}</Link>
-                </div>
-              </th>
-              {lootColumns.map((column) => {
-                const value = column === "itemLevel" ? itemLevelCell(entry.itemLevels) : entry[column];
-                return (
-                  <td key={column} className={column === "itemLevel" ? `${table.fact} ${table.numeric}` : table.fact} data-label={column === "itemLevel" ? copy.columns.itemLevel : undefined} data-empty={value === undefined || undefined}>
-                    {value ?? <span aria-hidden="true">—</span>}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <RecordTable nameLabel={copy.columns.item} columns={lootColumns.map((key) => ({ key, label: copy.columns[key], numeric: key === "itemLevel" }))} iconSymbol={TYPE_SYMBOLS.item}
+        rows={loot.map((entry) => ({ id: entry.id, href: href(lang, entry), name: shownName(lang, entry), iconUrl: entry.iconUrl, quality: entry.quality,
+          facts: { slot: entry.slot, kind: entry.kind, itemLevel: itemLevelCell(entry.itemLevels) } }))} />
     </Section>
   ) : null;
 

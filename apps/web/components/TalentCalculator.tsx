@@ -725,7 +725,7 @@ export function TalentCalculator({ data, theme, lang: langProp, search = "", bui
             const active = presetLoadouts.get(build.loadout)?.signature === currentTreeSignature;
             return <li key={build.loadout}>
               <button type="button" className={bench.chip} aria-pressed={active} aria-label={copy.popularAria(heroLabel, share, player)} title={heroLabel} onClick={() => loadPopularBuild(build)}>
-                {icon ? <img src={icon} alt="" width={22} height={22} decoding="async" /> : null}<b>{share}</b><span>{player}</span>
+                {icon ? <img src={icon} alt="" width={22} height={22} decoding="async" /> : null}<b>{share}</b>{" "}<span>{player}</span>
               </button>
             </li>;
           })}

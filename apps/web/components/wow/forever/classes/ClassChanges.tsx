@@ -4,7 +4,7 @@ import { AtlasDisclosure } from '@gildra/atlas-ui/AtlasDisclosure';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { classChangeIconUrl, classSpellPath, matchesChanges, pageNumber, PAGE_SIZE, type ChangeQuery, type ChangeRank, type ChangeStatus, type ClassChange, type ClassSlug } from '@/lib/data/wow/foreverClasses';
 import { classesSnapshot as snapshot, classTrees, diffWords } from '@/lib/data/wow/foreverClasses';
-import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverPager, ForeverSearch, ForeverSelect, foreverPanelStyles } from '../shared';
+import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverPager, ForeverSearch, ForeverSelect, foreverLink } from '../shared';
 import { classesCopy } from './classesCopy';
 import styles from './classes.module.css';
 
@@ -27,7 +27,7 @@ function ChangeRankView({ rank, lang }: { rank: ChangeRank; lang: Lang }) {
       {after ? <div className={styles.side} data-side="after"><h5>{t.after}</h5><p lang={lang === 'ru' && rank.after!.ru === rank.after!.en ? 'en' : undefined}>{diff ? diff.after.map((token, i) => token.changed ? <ins key={i}>{token.text}</ins> : token.text) : after}</p></div> : null}
     </div> : null}
     {rank.coefficient ? <p className={styles.fact}><span>{t.coefficient}</span><b><span aria-label={t.before}>{percent(rank.coefficient.before)}</span><ArrowRight aria-hidden="true" /><span aria-label={t.after}>{percent(rank.coefficient.after)}</span></b></p> : null}
-    {href ? <a className={foreverPanelStyles.link} href={p(lang, href)}>{t.record}<ArrowRight aria-hidden="true" /></a> : null}
+    {href ? <a className={foreverLink} href={p(lang, href)}>{t.record}<ArrowRight aria-hidden="true" /></a> : null}
   </div>;
 }
 

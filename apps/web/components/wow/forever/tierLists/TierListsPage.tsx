@@ -11,11 +11,12 @@ import { foreverCalculatorPath } from '@/lib/forever/talents/links';
 import { classIcon } from '@/lib/games/wow/assets';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { ForeverFrame } from '../ForeverFrame';
-import { ForeverEmpty, ForeverHero, ForeverTabs, foreverPanelStyles } from '../shared';
+import { ForeverEmpty, ForeverHero, ForeverTabs, foreverLink } from '../shared';
 import { PersonalRanking } from './PersonalRanking';
 import { copy, names } from './tierListsCopy';
 import { plateStyle } from '../../shared/frames/paintedFrames';
 import plate from '@gildra/atlas-ui/AtlasPlate.module.css';
+import { AtlasHidden } from '@gildra/atlas-ui/AtlasHidden';
 import styles from './tierLists.module.css';
 
 const TIERS = ['S', 'A', 'B', 'C'] as const;
@@ -32,16 +33,16 @@ export function TierListsPage({ lang, mode, classSlug }: { lang: Lang; mode?: st
     {/* A tab keeps the chosen class only where the other board ranks it. */}
     <ForeverTabs label={c.mode} tabs={data.boards.map(b => ({ href: `${base}?mode=${b.id}${selected && b.entries.some(e => e.classSlug === selected) ? `&class=${selected}` : ''}#ranking`, label: b.title[lang], current: b.id === board.id }))} />
     <AtlasSection id="ranking" title={board.title[lang]} aside={board.isForecast ? <AtlasBadge tone="caution">{c.forecast}</AtlasBadge> : undefined}>
-      <p className={styles.context}>{board.context[lang]}{selected ? <> <Link className={foreverPanelStyles.link} href={`${base}?mode=${board.id}#ranking`} prefetch={false}>{c.all}</Link></> : null}</p>
+      <p className={styles.context}>{board.context[lang]}{selected ? <> <Link className={foreverLink} href={`${base}?mode=${board.id}#ranking`} prefetch={false}>{c.all}</Link></> : null}</p>
       {entries.length ? <div className={clsx(plate.plate, styles.board)} style={plateStyle('tier-lists')}>{TIERS.filter(tier => entries.some(e => e.tier === tier)).map(tier => <section key={tier} className={styles.tier} style={tierStyle(tier)} aria-labelledby={`tier-${tier}`}>
-        <h3 id={`tier-${tier}`}><span className="sr-only">{c.tierOf(tier)}: </span><b aria-hidden="true">{tier}</b><span className="sr-only">{c.tiers[tier]}</span></h3>
+        <h3 id={`tier-${tier}`}><AtlasHidden>{c.tierOf(tier)}: </AtlasHidden><b aria-hidden="true">{tier}</b><AtlasHidden>{c.tiers[tier]}</AtlasHidden></h3>
         <ul>{entries.filter(e => e.tier === tier).map(e => <li key={e.classSlug} style={{ '--class-color': classColors[e.classSlug as keyof typeof classColors] } as CSSProperties}>
           <Image src={classIcon(names[e.classSlug].icon)!} alt="" width={40} height={40} unoptimized />
           <div>
             <h4><Link href={p(lang, `/wow/forever/classes/${e.classSlug}`)} prefetch={false}>{names[e.classSlug][lang]}</Link></h4>
             <p>{e.rationale[lang]}</p>
           </div>
-          <Link className={foreverPanelStyles.link} href={foreverCalculatorPath(lang, e.classSlug)} prefetch={false} aria-label={c.talentsOf(names[e.classSlug][lang])}>{c.talents}</Link>
+          <Link className={foreverLink} href={foreverCalculatorPath(lang, e.classSlug)} prefetch={false} aria-label={c.talentsOf(names[e.classSlug][lang])}>{c.talents}</Link>
         </li>)}</ul>
       </section>)}</div> : <ForeverEmpty lang={lang} reset={`${base}?mode=${board.id}#ranking`} />}
     </AtlasSection>

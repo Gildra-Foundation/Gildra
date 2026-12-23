@@ -2,7 +2,6 @@
    a run). A table is a box with thin rules; class colours (--class-color) only on specializations and players. */
 
 .page { --atlas-section-gap: var(--atlas-space-6); font-variant-numeric: lining-nums; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .body { display: grid; gap: var(--atlas-space-4); min-width: 0; margin-top: var(--atlas-space-4); }
 .body > * { min-width: 0; }
 .body > section { margin-top: var(--atlas-space-3); }
@@ -41,6 +40,8 @@
   .board.board .rankCol { width: 34px; }
 }
 @container (max-width: 459px) { .mid { display: none; } }
+/* A 360 px phone: the last column stays inside the box. */
+@container (max-width: 339px) { .board.board table :is(th, td), .board.board table :is(th, td):is(:first-child, :last-child) { padding-inline: 5px; } }
 /* A narrow row is two lines high: its link takes the whole cell instead of 44 px of its own. */
 @container (max-width: 639px) {
   .board.board tbody :is(th, td) { position: relative; height: 52px; }

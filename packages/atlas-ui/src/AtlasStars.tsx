@@ -2,10 +2,11 @@ import { Star } from "lucide-react";
 import clsx from "clsx";
 import styles from "./AtlasStars.module.css";
 
-/** How many stars a run or a rating has; halves are drawn, the label says the number. */
+/** Stars of a run or a rating, beside its name or in a table. */
 export function AtlasStars({ value, max = 3, label, size = 16, className }: {
-  /** Halves are fine. */
+  /** Stars earned; halves are drawn. */
   value: number;
+  /** Stars in all. */
   max?: number;
   /** The number in words: "2 of 3 stars". */
   label: string;

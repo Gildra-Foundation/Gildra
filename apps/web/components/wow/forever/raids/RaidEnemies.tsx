@@ -1,5 +1,6 @@
 import { guideIcon } from "@/lib/forever/database/recordIcon";
 import { AbilityIcon } from "../DungeonIcon";
+import { AtlasDisclosure } from "@gildra/atlas-ui/AtlasDisclosure";
 import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { MapPin } from "lucide-react";
 import type { Lang } from "@/lib/i18n-paths";
@@ -32,8 +33,7 @@ export function RaidEnemies({ slug, lang }: { slug: RaidId; lang: Lang }) {
         skills={[{ key: "pull", name: routeCopy[lang].pull, text: pull }, { key: "priority", name: routeCopy[lang].priority, text: priority }]} />;
     })}</EnemyList>
     <RaidChanges subject={slug} lang={lang} />
-    {rows.length ? <details className={s.fold}>
-      <summary>{c.title}</summary>
+    {rows.length ? <AtlasDisclosure className={s.fold} summary={c.title}>
       <p>{c.note}</p>
       <AtlasTable label={c.title} rows={rows} rowKey={row => String(row.id)} columns={[
         { key: "name", header: c.enemy, rowHeader: true, cell: row => <span id={`npc-${row.id}`} className={s.actor}>{row.name[lang]}
@@ -44,6 +44,6 @@ export function RaidEnemies({ slug, lang }: { slug: RaidId; lang: Lang }) {
         { key: "casts", header: c.casts, cell: row => row.casts.length ? <ul className={s.casts}>{row.casts.map(cast => <li key={cast.id} id={`npc-${row.id}-spell-${cast.id}`}><AbilityIcon src={guideIcon("spell", cast.id)} />{cast.name[lang]} <SpellCategory id={cast.id} lang={lang} /></li>)}</ul> : "—" },
       ]} />
       <p className={s.credit}><a href="https://efficient.games" rel="noreferrer" target="_blank">Efficient Games</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
-    </details> : null}
+    </AtlasDisclosure> : null}
   </>;
 }

@@ -19,7 +19,7 @@ import { AuctionCompare, AuctionCompareTray } from "./AuctionCompare";
 import { auctionErrorMessage } from "./auctionErrors";
 import { AuctionItemDetail } from "./AuctionItemDetail";
 import { AuctionMarketTable, AuctionSort } from "./AuctionMarketTable";
-import { AuctionItemLabel } from "./AuctionMarketParts";
+import { AuctionError, AuctionItemLabel } from "./AuctionMarketParts";
 import { currentItems, nextCompareSort, nextSort, readAuctionView, toggleItem, writeAuctionView, type AuctionView } from "./auctionState";
 import { useAuctionData } from "./useAuctionData";
 import styles from "./auction.module.css";
@@ -224,7 +224,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
           {view.compare ? <AuctionCompare key={`${view.region}:${view.realm}`} ids={view.items} region={view.region} realm={view.realm} lang={lang} known={knownItems} onOpen={open} onRemove={removeCompared}
               quantity={view.qty} onQuantity={qty => go({ qty }, "replace")} sort={view.csort} dir={view.cdir} onSort={sortCompareBy} />
             : realmMissing ? <p className={styles.empty}>{c.realmNeeded}</p>
-            : list.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(list.error, lang)}</p><AtlasButton size="sm" onClick={list.retry}>{c.retry}</AtlasButton></div>
+            : list.error ? <AuctionError error={list.error} onRetry={list.retry} lang={lang} />
             : (list.loading || list.data) && !deferred ? <AtlasSkeleton variant="rows" count={12} label={c.loading} className={styles.skeleton} />
             : deferred ? <div className={styles.listWrap} data-pending={list.loading || undefined}>
               {deferred.stale ? <p className={styles.warning} role="status">{c.stale}</p> : null}

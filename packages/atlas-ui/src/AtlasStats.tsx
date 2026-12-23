@@ -4,8 +4,13 @@ import styles from "./AtlasStats.module.css";
 
 export type AtlasStat = { value: ReactNode; label: ReactNode };
 
-/** A row of numbers a player uses (timer, item level, rating): the value over its name. */
-export function AtlasStats({ items, className, label }: { items: AtlasStat[]; className?: string; label?: string }) {
+/** Two to four numbers a player compares: a timer, an item level, a rating. `AtlasHero` draws them from its `stats`. Not for counting what the page holds. */
+export function AtlasStats({ items, className, label }: {
+  /** The value and its name under it. */
+  items: AtlasStat[];
+  className?: string;
+  label?: string;
+}) {
   if (!items.length) return null;
   return (
     <dl className={clsx(styles.stats, className)} aria-label={label}>

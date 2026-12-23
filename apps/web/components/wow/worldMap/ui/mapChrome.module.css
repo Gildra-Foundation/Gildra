@@ -203,8 +203,8 @@
   line-height: var(--atlas-leading-snug);
 }
 .hint { --era-accent: var(--atlas-accent-2); gap: 1px; max-width: 300px; padding: 9px 14px 10px; pointer-events: none; animation: chromeFade var(--atlas-duration-fast) var(--atlas-ease) both; }
-.hint strong { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: 1rem; font-weight: var(--atlas-weight-display); line-height: 1.2; }
-.hintMeta { color: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-text-muted)); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; }
+.hint strong, .peekText strong { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: 1rem; font-weight: var(--atlas-weight-display); line-height: 1.2; }
+.hintMeta, .peekMeta { color: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-text-muted)); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; }
 .hintLine { color: var(--atlas-text); }
 .hintLine:first-of-type { margin-top: 3px; }
 .peek { gap: 6px; min-width: 220px; max-width: 300px; padding: 11px 12px 11px 14px; animation: chromeEnter var(--atlas-duration-fast) var(--atlas-ease) both; }
@@ -214,8 +214,6 @@
 .peekRune { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--era-accent); color: var(--atlas-text-strong); }
 .peekRune svg { width: 12px; height: 12px; }
 .peekText { display: grid; min-width: 0; }
-.peekText strong { color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: 1rem; font-weight: var(--atlas-weight-display); line-height: 1.2; }
-.peekMeta { color: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-text-muted)); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums lining-nums; }
 .peekHead { color: color-mix(in srgb, var(--era-accent) 45%, var(--atlas-text-muted)); font-size: var(--atlas-text-label); font-weight: 600; letter-spacing: var(--atlas-tracking-label); text-transform: uppercase; font-variant-numeric: tabular-nums lining-nums; }
 .peekMore { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); padding-left: 30px; }
 .peekJump { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--atlas-radius); background: none; color: var(--atlas-text-muted); cursor: pointer; }

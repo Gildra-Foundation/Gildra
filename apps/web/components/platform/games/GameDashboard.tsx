@@ -6,9 +6,8 @@ import {
 import type { Lang } from "@/lib/i18n";
 import type { ContinueItem, PatchGroup, PersonalMetaRow, Recommendation, SavedBuild } from "@/lib/platform/home/types";
 import type { GameHubDefinition, HubIcon } from "@/lib/platform/games/config";
-import type { GameIntelligence, TierEntry, TierRole } from "@/lib/platform/games/intelligence";
+import type { GameIntelligence } from "@/lib/platform/games/intelligence";
 import { OptimizedResilientImage } from "@/components/media/OptimizedResilientImage";
-import { GameTierSignal } from "./GameTierSignal";
 import styles from "./gameHub.module.css";
 import { gameDashboardCopy } from "./gameDashboardCopy";
 
@@ -22,8 +21,6 @@ function GameEntityIcon({ src }: { src?: string }) {
   return <OptimizedResilientImage src={src} alt="" width={48} height={48} sizes="48px" loading="lazy" fallback={fallback} />;
 }
 
-type RoleSignalData = Record<TierRole, { entries: TierEntry[]; series: number[] }>;
-
 type Props = {
   definition: GameHubDefinition;
   intelligence: GameIntelligence;
@@ -33,7 +30,6 @@ type Props = {
   build?: SavedBuild;
   patch?: PatchGroup;
   recommendation?: Recommendation;
-  roleSignals?: RoleSignalData;
 };
 
 function localHref(href: string, lang: Lang) {
@@ -41,7 +37,7 @@ function localHref(href: string, lang: Lang) {
   return href.startsWith("/ru/") ? href.slice(3) : href;
 }
 
-export function GameDashboard({ definition, intelligence, lang, meta, active, build, patch, recommendation, roleSignals }: Props) {
+export function GameDashboard({ definition, intelligence, lang, meta, active, build, patch, recommendation }: Props) {
   const prefix = lang === "ru" ? "/ru" : "";
   const compareHref = definition.id === "diablo" ? `${prefix}/profile/arcanist` : `${prefix}/compare?game=${definition.id}`;
   const formatNumber = (value: number) => new Intl.NumberFormat(gameDashboardCopy[lang].numberLocale, { notation: value >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(value);
@@ -77,15 +73,9 @@ export function GameDashboard({ definition, intelligence, lang, meta, active, bu
         </section>
       </aside>
 
-      {intelligence.mode === "tier-list" && roleSignals ? <GameTierSignal
-        accent={definition.accent}
-        signalLabel={definition.copy.metaSignal}
-        lang={lang}
-        providerLabel={intelligence.providerLabel}
-        roles={roleSignals}
-      /> : <section className={styles.signalPanel} data-reveal>
+      <section className={styles.signalPanel} data-reveal>
         <header className={styles.signalHeading}>
-          <div><span>{intelligence.providerLabel}</span><h2>{intelligence.mode === "tier-list" ? gameDashboardCopy[lang].liveMythicTierList : intelligence.mode === "catalog" ? gameDashboardCopy[lang].liveLibrary : gameDashboardCopy[lang].dataConnection}</h2></div>
+          <div><span>{intelligence.providerLabel}</span><h2>{intelligence.mode === "catalog" ? gameDashboardCopy[lang].liveLibrary : gameDashboardCopy[lang].dataConnection}</h2></div>
           <span className={`${styles.sourceState} ${styles[intelligence.status]}`}>{intelligence.status === "live" ? "LIVE" : intelligence.status.toUpperCase()}</span>
         </header>
         {intelligence.mode === "catalog" ? <div className={styles.catalogSignalContent}>
@@ -100,7 +90,7 @@ export function GameDashboard({ definition, intelligence, lang, meta, active, bu
         </div> : <div className={styles.pendingSignal}>
           <Database /><div><strong>{gameDashboardCopy[lang].waitingForAData}</strong><p>{intelligence.message}</p></div>
         </div>}
-      </section>}
+      </section>
 
       <section className={styles.buildPanel} data-reveal>
         <header><span>{definition.copy.activeBuild}</span><small>{build?.updatedAt}</small></header>

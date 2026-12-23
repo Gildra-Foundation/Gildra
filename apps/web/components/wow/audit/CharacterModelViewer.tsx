@@ -1,5 +1,6 @@
 "use client";
 
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { LoaderCircle, RefreshCw, RotateCcw } from "lucide-react";
 import type { CharacterAppearanceProfile } from "@/lib/wow/characterAudit";
@@ -238,7 +239,7 @@ export function CharacterModelViewer({ classic=false, appearance, characterName,
       <div ref={hostRef} className={styles.viewerHost} role="img" aria-label={characterName} aria-hidden={status !== "ready"} />
       {status === "ready" ? <div className={styles.touchShield} aria-hidden="true" onPointerDown={onTouchDown} onPointerMove={onTouchMove} onPointerUp={onTouchEnd} onPointerCancel={onTouchEnd} /> : null}
       {status === "ready" ? <button type="button" className={styles.viewerReset} onClick={reset} aria-label={copy.modelReset} title={copy.modelReset}><RotateCcw aria-hidden="true" /></button> : null}
-      {status === "loading" ? <span className={styles.viewerBusy} role="status"><LoaderCircle aria-hidden="true" className={styles.spin} /><span className={styles.srOnly}>{copy.modelLoading}</span></span> : null}
+      {status === "loading" ? <span className={styles.viewerBusy} role="status"><LoaderCircle aria-hidden="true" className={styles.spin} /><AtlasHidden>{copy.modelLoading}</AtlasHidden></span> : null}
       {status === "error" ? <span className={styles.viewerError} role="alert">
         <span>{copy.modelError}</span>
         <button type="button" onClick={() => { setStatus("loading"); setAttempt((value) => value + 1); }}><RefreshCw aria-hidden="true" />{copy.retry}</button>

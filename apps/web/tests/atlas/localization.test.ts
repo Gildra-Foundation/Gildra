@@ -2,9 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogLocaleView } from "../../lib/catalogLocale.ts";
 import { sourceSpellNames } from "../../lib/wow/sourceSpellNames.ts";
-import { wowRouteText } from "../../lib/wow/routeSourceLocale.ts";
-import { getDungeonSelectorOptions, getDungeonRoute } from "../../lib/data/wow/mythic/dungeonRoutes.ts";
-import { plainLanguage, stopSubtitle } from "../../components/wow/mythic/mythicRouteCopy.ts";
 import { initialStops } from "../../lib/data/wow/mythic/rubyLifePoolsData.ts";
 import { consoleEnglish } from "../../components/api-console/consoleCopy.ts";
 import { rotationResourceLabel } from "../../lib/platform/rotation/locale.ts";
@@ -87,12 +84,6 @@ test("deep route names resolve original identities without changing stored keys"
   assert.equal(wowSpellName("Cold Claws", "ru", 1305234), "Хладные когти");
   assert.equal(wowSpellName("Cold Claws", "en", 1305234), "Cold Claws");
   assert.equal(wowSpellName("Bloodthirsty Gaze", "ru", 1317906), "Bloodthirsty Gaze", "An untranslated spell keeps its English name instead of an ID");
-  assert.equal(wowRouteText("Cinderweaver + Scorchlings", "ru"), "Пеплоплет воинов стихий + Сполох");
-  assert.equal(wowRouteText("Мелидрусса Хладообраз", "ru"), "Мелидрусса Истощенная Холодом");
-  assert.equal(wowRouteText("Radiant Drake · переход", "ru"), "дракон для перелёта · переход");
-  assert.equal(wowRouteText("Adderis и Aspix", "en"), "Adderis and Aspix");
-  assert.equal(wowRouteText("Mirror Images", "ru"), "зеркальные образы");
-  assert.equal(wowRouteText("Primal Serpents + Harrowers", "en"), "Primal Serpents + Harrowers");
   assert.equal(initialStops[0].enemies[0].name, "Flashfrost Chillweaver");
   assert.equal(initialStops[3].title, "Defier Draghar");
   assert.equal(initialStops[3].forces, 7);
@@ -162,25 +153,6 @@ test("an English name under ru_RU is still not a Russian name", () => {
   // A Russian name on an English page is as wrong as before, with or without Latin words beside it.
   assert.equal(catalogLocaleView({ name: "Ювелирное дело Midnight", type: "profession", locale: "en_US" }, "en").name, "");
   assert.equal(catalogLocaleView({ name: "Смертельный удар", type: "spell", locale: "en_US" }, "en").name, "");
-});
-
-test("every built-in route step keeps its Russian display free of untranslated names", () => {
-  for (const { slug } of getDungeonSelectorOptions()) {
-    const route = getDungeonRoute(slug)!;
-    const original = JSON.stringify(route.stops);
-    for (const stop of route.stops) {
-      const text = [wowRouteText(stop.title, "ru"), stopSubtitle(stop.subtitle, "ru", fullWowNameTable, stop.enemies),
-        ...[stop.summary, stop.tank, stop.healer, stop.dps, ...stop.callouts].map((value) => plainLanguage(value, "ru", fullWowNameTable))].join(" ");
-      assert.equal(/[A-Za-z]/.test(text.replace(/\bID\b/g, "")), false, `${slug} step ${stop.id} has untranslated display text`);
-    }
-    assert.equal(JSON.stringify(route.stops), original);
-  }
-});
-
-test("all built-in caster labels use English on English routes", () => {
-  for (const { slug } of getDungeonSelectorOptions()) for (const stop of getDungeonRoute(slug)!.stops) for (const ability of stop.abilities) {
-    if (ability.source) assert.equal(/[А-Яа-яЁё]/.test(wowRouteText(ability.source, "en")), false, `${slug} ${ability.name}`);
-  }
 });
 
 test("Retail raid progress recognizes full journal titles and both apostrophes", () => {

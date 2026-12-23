@@ -9,16 +9,18 @@ import styles from "./AtlasCopyField.module.css";
 
 const words = { en: { copy: "Copy", done: "Copied", failed: "Select the text and copy it" }, ru: { copy: "Скопировать", done: "Скопировано", failed: "Выделите текст и скопируйте" } };
 
-/** A line or a block to take away: a talent string, a macro, code. Without `lines` it stays one line. */
+/** A line or a block to take away with one press: a talent string, a macro, code. */
 export function AtlasCopyField({ value, label, lines, children, locale = "en", className }: {
   /** The text that is copied. */
   value: string;
   label: string;
-  /** Keep the line breaks: a macro, code. */
+  /** Keeps the line breaks: a macro, code. Without it the text stays one scrolling line. */
   lines?: boolean;
   /** The same text drawn another way: coloured code. */
   children?: ReactNode;
-  locale?: "en" | "ru"; className?: string }) {
+  locale?: "en" | "ru";
+  className?: string;
+}) {
   const text = words[locale];
   const [state, setState] = useState<"copy" | "done" | "failed">("copy");
   const timer = useRef(0);

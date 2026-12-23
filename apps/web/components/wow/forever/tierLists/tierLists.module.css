@@ -1,7 +1,7 @@
 /* atlas:strict — Forever tier lists: a row per tier, its letter on the tier's colour, the classes beside it with one reason each.
    --tier-accent and --class-color are game data. */
 .context { max-width: 75ch; margin: 0 0 var(--atlas-space-4); font-size: var(--atlas-text-body); line-height: 1.5; }
-.board { display: grid; gap: 6px; padding: var(--atlas-space-4); }
+.board.board { display: grid; gap: 6px; padding: var(--atlas-space-4); }
 .tier { display: grid; grid-template-columns: 60px minmax(0, 1fr); overflow: clip; border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--tier-accent) 7%, var(--atlas-surface-sunken)); }
 .tier h3 { display: grid; place-items: center; margin: 0; background: var(--tier-accent, var(--atlas-accent)); }
 .tier b { color: var(--atlas-bg); font: 700 1.875rem / 1 var(--atlas-font-display); }
@@ -16,7 +16,7 @@
 .personal { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3) var(--atlas-space-5); }
 .personal p { margin: 0; font-size: var(--atlas-text-body); }
 @media (max-width: 700px) {
-  .board { padding: 14px; }
+  .board.board { padding: 14px; }
   .tier { grid-template-columns: 34px minmax(0, 1fr); }
   .tier b { font-size: 1.375rem; }
   .tier ul { padding: 0 var(--atlas-space-3); }

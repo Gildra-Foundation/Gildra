@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowRight, X } from "lucide-react";
 import clsx from "clsx";
 import { AtlasTooltip } from "@gildra/atlas-ui/AtlasTooltip";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { specIcon } from "@/lib/games/wow/assets";
 import { groupByTier, type BoardEntry } from "./tierBoardRows";
 import { classStyle, tierClass, tierStyle } from "./tierVisuals";
@@ -51,14 +52,14 @@ export function TierBoard({ entries, labels, tip, href, busy, empty }: {
         const openHere = open && row.entries.some((entry) => entry.key === open.key);
         return (
           <section key={row.tier} className={styles.tierRow} data-tier={tierClass(row.tier)} style={tierStyle(row.tier)} aria-labelledby={rowId}>
-            <h3 className={styles.tierBadge} id={rowId}><span className={styles.srOnly}>{labels.tier(row.tier)}</span><span aria-hidden="true">{row.tier}</span></h3>
+            <h3 className={styles.tierBadge} id={rowId}><AtlasHidden>{labels.tier(row.tier)}</AtlasHidden><span aria-hidden="true">{row.tier}</span></h3>
             <ul className={styles.tierSpecs}>
               {row.entries.map((entry) => {
                 const link = href(entry);
                 const face = (
                   <>
                     <SpecIcon entry={entry} size={56} />
-                    <span className={styles.chipName}>{entry.specName}<span className={styles.srOnly}> {entry.className}</span></span>
+                    <span className={styles.chipName}>{entry.specName}<AtlasHidden> {entry.className}</AtlasHidden></span>
                   </>
                 );
                 return (

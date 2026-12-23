@@ -13,26 +13,25 @@ const labels = {
   ru: { zoom: "Масштаб", zoomIn: "Увеличить", zoomOut: "Уменьшить", reset: "Сбросить масштаб", original: "Открыть изображение", loading: "Загрузка карты…", error: "Карта недоступна", retry: "Повторить" },
 };
 
-/**
- * A map or a floor plan to zoom (buttons, + − 0) and drag. `children` lie on the picture and grow with it: place
- * them in per cent of its size. `activePoint` brings a mark to the middle.
- */
+/** A map or a floor plan to zoom with the buttons or + − 0 and to drag. Marks lie on the picture and move with it. */
 export function AtlasViewport({ src, width, height, label, locale = "en", children, activePoint, tools, frame, original = false, className }: {
+  /** Address of the picture. */
   src: string;
-  /** Size of the picture in pixels. */
+  /** Width of the picture, px. */
   width: number;
+  /** Height of the picture, px. */
   height: number;
   label: string;
   locale?: "en" | "ru";
-  /** Marks on the picture, placed in per cent. */
+  /** Marks on the picture: buttons or links placed in per cent of its size. */
   children?: ReactNode;
   /** The place to bring to the middle, in per cent. */
   activePoint?: { x: number; y: number };
   /** More controls of the toolbar. */
   tools?: ReactNode;
-  /** The painted rails around the picture. */
+  /** Painted rails around the picture, made with `atlasRailFrame`. */
   frame?: AtlasFrameKit;
-  /** A link to the picture itself. */
+  /** Adds a link to the picture itself. */
   original?: boolean;
   className?: string;
 }) {

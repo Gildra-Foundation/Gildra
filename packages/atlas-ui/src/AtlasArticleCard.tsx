@@ -9,9 +9,8 @@ const ru: Partial<ArticleCardLabels> = {
 };
 
 /**
- * News/guide card on Valyro's Pro ArticleCard: vertical in a grid, horizontal
- * in a feed, overlay for the lead story. The whole card is the headline link;
- * pass `image` (a next/image element) for responsive covers.
+ * A news or guide card: `vertical` in a grid, `horizontal` in a feed, `overlay` for the lead story.
+ * The whole card is the headline's link; pass `image` (a next/image element) for responsive covers.
  */
 export function AtlasArticleCard({ locale, className, labels, ...props }: ArticleCardProps & { locale: "en" | "ru" }) {
   return (

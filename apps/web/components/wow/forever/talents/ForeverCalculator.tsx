@@ -5,6 +5,7 @@ import { updateAccount, useArcana } from "@/lib/arcana/store";
 import { Copy, RotateCcw, Undo2 } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
+import { copyText } from "@gildra/atlas-ui/clipboard";
 import { ForeverFilters, ForeverSelect } from "@/components/wow/forever/shared/ForeverFilters";
 import { changeRank, decodeBuild, emptyBuild, encodeBuild, gatePoints, pointBudget, requiredLevel, spentPoints, treePoints, validateBuild } from "@/lib/forever/talents/engine";
 import type { Hero } from "@/lib/arcana/model";
@@ -96,7 +97,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   }
   async function share() {
     sync(build);
-    try { await navigator.clipboard.writeText(character ? location.origin + publicPath() : window.location.href); setMessage(t.copied); }
+    try { await copyText(character ? location.origin + publicPath() : window.location.href); setMessage(t.copied); }
     catch { setMessage(t.copyFailed); }
   }
 

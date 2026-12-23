@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
+import { copyText } from "@gildra/atlas-ui/clipboard";
 import { sharedBuildUrl, type SharedTalentBuild } from "./sharedTalentBuilds";
 import { sharedTalentBuildsCopy } from "./sharedTalentBuildsCopy";
 import styles from "./talentBuilds.module.css";
@@ -18,7 +19,7 @@ export function ShareTalentBuild({ locale, build }: { locale: "ru" | "en"; build
     setBusy(true);
     const url = sharedBuildUrl(window.location.href, build);
     setLink(url); setCopied(false);
-    try { await navigator.clipboard.writeText(url); setCopied(true); }
+    try { await copyText(url); setCopied(true); }
     catch { /* Manual copy remains available without clipboard permission. */ }
     finally { setBusy(false); }
   }

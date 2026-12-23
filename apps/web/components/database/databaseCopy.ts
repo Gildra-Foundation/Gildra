@@ -2,7 +2,7 @@ import type { Lang } from "@/lib/i18n";
 
 /**
  * Interface copy of the library dataset workspace (search, filters, cards,
- * paging) and the tooltip preview. Game terms (item, spell, zone names) stay
+ * paging). Game terms (item, spell, zone names) stay
  * English by project convention; numbers and facts come from the catalog API,
  * never from here.
  */
@@ -30,13 +30,8 @@ export const databaseCopy = {
     pagesLabel: "Страницы",
     found: "Найдено",
     back: "Назад",
-    next: "Следующая страница",
     emptyTitle: "Подходящих записей нет",
     emptyText: "Попробуйте другое название или уберите часть фильтров.",
-    previewLabel: (name: string) => `Игровая подсказка: ${name}`,
-    loadingTooltip: "Загружаем подсказку…",
-    tooltipError: "Не удалось загрузить подсказку.",
-    retry: "Повторить",
   },
   en: {
     searchLabel: (name: string) => `Search ${name}`,
@@ -61,23 +56,10 @@ export const databaseCopy = {
     pagesLabel: "Pages",
     found: "Found",
     back: "Back",
-    next: "Next page",
     emptyTitle: "No matching records",
     emptyText: "Try another name or remove some of the filters.",
-    previewLabel: (name: string) => `In-game tooltip: ${name}`,
-    loadingTooltip: "Loading the tooltip…",
-    tooltipError: "Could not load the tooltip.",
-    retry: "Retry",
   },
 } satisfies Record<Lang, Record<string, unknown>>;
-
-export type DatabaseCopy = (typeof databaseCopy)[Lang];
-
-/** Labels the preview button needs on the client (plain strings, no functions). */
-export function previewCopy(lang: Lang) {
-  const copy = databaseCopy[lang];
-  return { loading: copy.loadingTooltip, error: copy.tooltipError, retry: copy.retry };
-}
 
 export const FACET_LABELS: Record<string, [en: string, ru: string]> = {
   category: ["Category", "Категория"],

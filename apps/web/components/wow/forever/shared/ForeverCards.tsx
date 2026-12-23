@@ -3,46 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
-import { ForeverPanel } from "./ForeverPanel";
 import styles from "./forever.module.css";
 
 const tone = (value?: string) => (value ? { "--forever-tone": value } as CSSProperties : undefined);
 
-/* ---------- Picture cards ---------- */
-
-/** A row of picture cards (the talent trees of a class); on a phone each card is a dense line with a thumbnail. */
-export function ForeverArtGrid({ children, label, min = 220, className }: { children: ReactNode; label?: string; min?: number; className?: string }) {
-  return <ul className={className ? `${styles.artGrid} ${className}` : styles.artGrid} aria-label={label} style={{ "--forever-min": `${min}px` } as CSSProperties}>{children}</ul>;
+/** The blocks of one section (a panel, a grid, rows) one under another with the section's step. */
+export function ForeverStack({ children, gap = "normal", className }: { children: ReactNode; gap?: "normal" | "wide"; className?: string }) {
+  return <div className={className ? `${styles.stack} ${className}` : styles.stack} data-gap={gap === "wide" ? "wide" : undefined}>{children}</div>;
 }
 
-/** A picture, a name and one line under it; the whole card is the link. */
-export function ForeverArtCard({ href, art, artPosition, icon, title, note, badge, ratio, sizes = "(max-width: 700px) 112px, (max-width: 1200px) 33vw, 400px" }: {
-  href: string;
-  /** Picture under public/ (decor: the title names the card). */
-  art: string;
-  artPosition?: string;
-  /** A game icon in front of the title (a talent tree, a profession). */
-  icon?: string;
-  title: ReactNode;
-  note?: ReactNode;
-  /** A value the player compares (a level range), in front of the note. */
-  badge?: ReactNode;
-  /** CSS aspect-ratio of the picture (default 16 / 9). */
-  ratio?: string;
-  sizes?: string;
-}) {
-  return <li style={ratio ? { "--forever-ratio": ratio } as CSSProperties : undefined}>
-    <Link className={styles.artCard} href={href} prefetch={false}>
-      <span className={styles.artWindow} aria-hidden="true"><Image src={art} alt="" fill sizes={sizes} loading="lazy" style={{ objectPosition: artPosition }} /></span>
-      <span className={styles.artBody} data-icon={icon ? "" : undefined}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small game icon from the icon host, served as is */}
-        {icon ? <img className={styles.artIcon} src={icon} alt="" width={40} height={40} loading="lazy" decoding="async" /> : null}
-        <strong className={styles.artTitle}>{title}</strong>
-        {badge || note ? <span className={styles.artNote}>{badge}{badge && note ? " · " : null}{note}</span> : null}
-      </span>
-    </Link>
-  </li>;
-}
+/** The section's quiet text link: a secondary way («Show all», «Talents»). */
+export const foreverLink = styles.link;
 
 /* ---------- Rows ---------- */
 
@@ -99,7 +70,7 @@ export function ForeverCrest({ href, icon, label, color, current = false }: {
 
 /* ---------- List rows ---------- */
 
-/** Lines of a list inside a <ForeverPanel>: records, bosses, recipes. */
+/** Lines of a list inside a panel: records, bosses, recipes. */
 export function ForeverList({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
   return <ul className={className ? `${styles.list} ${className}` : styles.list} aria-label={label}>{children}</ul>;
 }
@@ -113,22 +84,4 @@ export function ForeverListRow({ href, icon, title, note, values }: { href?: str
   </>;
   const marks = { className: styles.listRow, "data-icon": icon ? "" : undefined };
   return <li>{href ? <Link {...marks} href={href} prefetch={false}>{body}</Link> : <div {...marks}>{body}</div>}</li>;
-}
-
-/* ---------- Feature ---------- */
-
-/** A large entry: the title link, one sentence and quick links to the pages behind it. */
-export function ForeverFeature({ href, title, text, links, linksLabel }: {
-  href: string;
-  /** Kept for callers that still name a picture; the block is text only. */
-  art?: string;
-  title: ReactNode;
-  text?: ReactNode;
-  links?: readonly { href: string; label: string }[];
-  linksLabel?: string;
-}) {
-  return <ForeverPanel as="article" title={<Link href={href} prefetch={false}>{title}</Link>} headingLevel={3}>
-    {text ? <p>{text}</p> : null}
-    {links?.length ? <nav aria-label={linksLabel}><ul className={styles.chips}>{links.map(link => <li key={link.href}><Link className={styles.chip} href={link.href} prefetch={false}>{link.label}</Link></li>)}</ul></nav> : null}
-  </ForeverPanel>;
 }

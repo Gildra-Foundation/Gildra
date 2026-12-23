@@ -1,10 +1,12 @@
 "use client";
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
-import { Package } from "lucide-react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Package } from "lucide-react";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import type { AuctionMarketItem } from "@/lib/wow/auctionBrowser";
 import { auctionCopy } from "./auctionCopy";
+import { auctionErrorMessage } from "./auctionErrors";
 import styles from "./auction.module.css";
 
 export function qualityStyle(qualityId: number | null | undefined): CSSProperties | undefined {
@@ -46,4 +48,18 @@ export function AuctionItemLabel({ item, lang, size = 40 }: { item: Pick<Auction
     <AuctionIcon url={item.iconUrl} size={size} />
     <AuctionItemName item={item} lang={lang} />
   </span>;
+}
+
+/** Column head that sorts the list and the comparison. */
+export function AuctionSortHead({ direction, onSort, numeric = true, children }: { direction: "asc" | "desc" | null; onSort: () => void; numeric?: boolean; children: ReactNode }) {
+  return <th scope="col" data-numeric={numeric || undefined} aria-sort={direction ? (direction === "asc" ? "ascending" : "descending") : undefined}>
+    <button type="button" className={styles.sortButton} data-active={direction ? true : undefined} onClick={onSort}>
+      <span>{children}</span>{direction ? direction === "asc" ? <ArrowUp size={13} aria-hidden="true" /> : <ArrowDown size={13} aria-hidden="true" /> : null}
+    </button>
+  </th>;
+}
+
+/** What went wrong and the way to ask again. */
+export function AuctionError({ error, onRetry, lang }: { error: string; onRetry: () => void; lang: "ru" | "en" }) {
+  return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(error, lang)}</p><AtlasButton size="sm" onClick={onRetry}>{auctionCopy[lang].retry}</AtlasButton></div>;
 }

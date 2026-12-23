@@ -4,6 +4,7 @@ import { catalogLocaleView } from "@/lib/catalogLocale";
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
 import { Eye } from "lucide-react";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import type { CatalogRecord } from "@/lib/api/client";
 import { trackCatalogEvent } from "@/lib/catalogAnalytics";
 import { catalogIconUrl } from "@/lib/games/wow/assets";
@@ -61,7 +62,7 @@ export function RecordPreviewButton({ id, externalId, type, lang, iconSymbol, ic
         aria-busy={state === "loading" || undefined} data-state={state} onPointerEnter={prefetch} onFocus={prefetch} onClick={() => void openPreview()}>
         <Eye aria-hidden="true" />
       </button>
-      {state === "loading" ? <span className="sr-only" role="status">{labels.loading}</span> : null}
+      {state === "loading" ? <AtlasHidden role="status">{labels.loading}</AtlasHidden> : null}
       {state === "error" ? <p className={errorClassName} role="alert">{labels.error} <button type="button" onClick={() => void openPreview()}>{labels.retry}</button></p> : null}
       {open && entity ? <EntityTooltip entity={entity} lang={lang} iconSymbol={iconSymbol} onClose={close} /> : null}
     </>

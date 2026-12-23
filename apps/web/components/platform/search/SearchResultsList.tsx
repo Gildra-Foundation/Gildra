@@ -3,6 +3,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { CatalogRecordList, CatalogRecordRow } from "@/components/database/CatalogRecordRow";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import type { Lang } from "@/lib/i18n-paths";
@@ -143,7 +144,7 @@ export function SearchResultsList({ lang, rows: initialRows, next: initialNext, 
           {nextHref ? <noscript><a className={styles.nextLink} href={nextHref}>{copy.showMore}</a></noscript> : null}
         </div>
       ) : null}
-      <p className="sr-only" role="status">{state === "loading" ? copy.loadingMore : ""}</p>
+      <AtlasHidden as="p" role="status">{state === "loading" ? copy.loadingMore : ""}</AtlasHidden>
     </div>
   );
 }

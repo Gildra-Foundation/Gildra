@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { AtlasSection, AtlasSplit } from "@/components/atlas";
+import { AtlasHidden, AtlasSection, AtlasSplit } from "@/components/atlas";
 import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
 import { Below, Meter, MeterValue, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecIcon, SpecMark } from "@/components/wow/shared/rankings/RankParts";
 import { loadMythicPlusComps } from "@/lib/games/wow/mythicPlusRuns";
@@ -109,7 +109,7 @@ function Fill({ data, query, copy, locale, base, prefix, specs }: Ctx) {
                   <a className={styles.slot} href={`${hrefWith(base, withoutSpec(query, spec.id))}#fill`} aria-label={copy.remove(specLabel(spec))} title={copy.remove(specLabel(spec))}>
                     <SpecIcon spec={spec} size={44} /><X aria-hidden="true" />
                   </a>
-                ) : <span className={styles.slot} data-empty=""><Icon /><span className={shared.srOnly}>{copy.emptySlot(copy.roles[slot.role])}</span></span>}
+                ) : <span className={styles.slot} data-empty=""><Icon /><AtlasHidden>{copy.emptySlot(copy.roles[slot.role])}</AtlasHidden></span>}
                 <span className={styles.slotRole} aria-hidden="true">{copy.roles[slot.role]}</span>
               </li>
             );

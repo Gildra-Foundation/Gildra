@@ -38,7 +38,6 @@
 .warning { max-width: 68ch; margin: 0; color: var(--atlas-caution); font-size: var(--atlas-text-body); line-height: 1.5; }
 
 /* The game tooltip as text on a flat ground: the title already shows the icon and the name. */
-.heroSide { min-width: 0; }
 .tooltipPlaque { padding: var(--atlas-space-4); border-radius: var(--atlas-radius-card); background: var(--atlas-surface-raised); }
 .tooltipPlaque :global(.db-wow-tooltip.is-detail-page) { grid-template-columns: minmax(0, 1fr); }
 .tooltipPlaque :global(.db-tooltip-icon) { display: none; }

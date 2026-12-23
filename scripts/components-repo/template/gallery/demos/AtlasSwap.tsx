@@ -9,7 +9,7 @@ export default function Example() {
   const [direction, setDirection] = useState(0);
   return (
     <div className="stack">
-      <AtlasSegmented aria-label="Role" value={role} onValueChange={(next) => { setDirection(Math.sign(roles.indexOf(next) - roles.indexOf(role))); setRole(next); }} options={roles.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} />
+      <div className="row"><AtlasSegmented aria-label="Role" value={role} onValueChange={(next) => { setDirection(Math.sign(roles.indexOf(next) - roles.indexOf(role))); setRole(next); }} options={roles.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} /></div>
       <AtlasSwap swapKey={role} direction={direction}><p>{notes[role]}</p></AtlasSwap>
     </div>
   );

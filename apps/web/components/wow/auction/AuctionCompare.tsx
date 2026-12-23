@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Check, ChevronUp, Trash2, X } from "lucide-react";
+import { Check, ChevronUp, Trash2, X } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import type { AuctionMarketItem, AuctionMarketView, AuctionRegion } from "@/lib/wow/auctionBrowser";
 import { compareTable, formatRatio, type CompareSortKey } from "@/lib/wow/auctionMarketCompare";
 import { auctionCopy } from "./auctionCopy";
-import { AuctionIcon, AuctionItemLabel, AuctionItemName, qualityStyle, rankedName } from "./AuctionMarketParts";
+import { AuctionError, AuctionIcon, AuctionItemLabel, AuctionItemName, AuctionSortHead, qualityStyle, rankedName } from "./AuctionMarketParts";
 import { AuctionQuantity } from "./AuctionQuantity";
-import { auctionErrorMessage } from "./auctionErrors";
 import { useAuctionData } from "./useAuctionData";
 import styles from "./auction.module.css";
 
@@ -33,7 +33,7 @@ function Metric({ value, max, best, lang, children }: { value: number; max: numb
   return <span className={styles.metric}>
     <span className={styles.metricValue}>
       {best ? <Check className={styles.bestMark} size={13} aria-hidden="true" /> : null}
-      {children}{best ? <span className={styles.srOnly}> ({auctionCopy[lang].best})</span> : null}
+      {children}{best ? <AtlasHidden> ({auctionCopy[lang].best})</AtlasHidden> : null}
     </span>
     <span className={styles.metricTrack} aria-hidden="true"><span style={{ inlineSize: `${max > 0 && value > 0 ? Math.max(3, (value / max) * 100) : 0}%` }} /></span>
   </span>;
@@ -80,19 +80,13 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
     return () => clearTimeout(timer);
   }, [ids]);
 
-  const head = (key: CompareSortKey, text: string, numeric = true) => {
-    const active = sort === key;
-    return <th scope="col" data-numeric={numeric || undefined} aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : undefined}>
-      <button type="button" className={styles.sortButton} data-active={active || undefined} onClick={() => onSort(key)}>
-        <span>{text}</span>{active ? dir === "asc" ? <ArrowUp size={13} aria-hidden="true" /> : <ArrowDown size={13} aria-hidden="true" /> : null}
-      </button>
-    </th>;
-  };
+  const head = (key: CompareSortKey, text: string, numeric = true) =>
+    <AuctionSortHead direction={sort === key ? dir : null} onSort={() => onSort(key)} numeric={numeric}>{text}</AuctionSortHead>;
   const sortOptions: [CompareSortKey, "asc" | "desc", string][] = [["cost", "asc", `${c.cost} ↑`], ["cost", "desc", `${c.cost} ↓`], ["min", "asc", `${c.minPrice} ↑`], ["min", "desc", `${c.minPrice} ↓`],
     ["median", "asc", `${c.median} ↑`], ["median", "desc", `${c.median} ↓`], ["quantity", "desc", `${c.available} ↓`], ["quantity", "asc", `${c.available} ↑`], ["name", "asc", `${c.item} ↑`], ["name", "desc", `${c.item} ↓`]];
   const sortValue = sort ? `${sort}:${dir}` : "";
 
-  if (result.error) return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(result.error, lang)}</p><AtlasButton size="sm" onClick={result.retry}>{c.retry}</AtlasButton></div>;
+  if (result.error) return <AuctionError error={result.error} onRetry={result.retry} lang={lang} />;
   return <div className={styles.compare}>
     {/* Narrow screens stack the rows without column heads, so sorting moves here. */}
     <div className={styles.compareToolbar}>
@@ -108,14 +102,9 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
     <div className={styles.compareScroll} role="region" aria-label={c.compareTitle} tabIndex={0} aria-busy={!loaded}>
       <table className={styles.compareTable}>
         <thead><tr>
-          {head("name", c.item, false)}{head("min", c.minPrice)}{head("median", c.median)}{head("quantity", c.available)}
-          <th scope="col" data-numeric aria-sort={sort === "cost" ? (dir === "asc" ? "ascending" : "descending") : undefined}>
-            <button type="button" className={styles.sortButton} data-active={sort === "cost" || undefined} onClick={() => onSort("cost")}>
-              <span>{costLabel}</span>{sort === "cost" ? dir === "asc" ? <ArrowUp size={13} aria-hidden="true" /> : <ArrowDown size={13} aria-hidden="true" /> : null}
-            </button>
-          </th>
+          {head("name", c.item, false)}{head("min", c.minPrice)}{head("median", c.median)}{head("quantity", c.available)}{head("cost", costLabel)}
           <th scope="col" data-numeric><span className={styles.headText}>{c.difference}</span></th>
-          <th scope="col" className={styles.removeCell}><span className={styles.srOnly}>{c.removeColumn}</span></th>
+          <th scope="col" className={styles.removeCell}><AtlasHidden>{c.removeColumn}</AtlasHidden></th>
         </tr></thead>
         <tbody>
           {rows.map(row => {
@@ -181,7 +170,7 @@ export function AuctionCompareTray({ ids, known, lang, onCompare, onClear, onRem
   return <div ref={tray} className={styles.tray} role="region" aria-label={c.picked} data-open={open || undefined}>
     <button type="button" className={styles.trayToggle} aria-expanded={open} aria-controls="auction-tray-items" onClick={() => setOpen(value => !value)}>
       <span className={styles.trayStack} aria-hidden="true">{ids.slice(0, 3).map(id => <AuctionIcon key={id} url={known.get(id)?.iconUrl ?? null} size={22} />)}</span>
-      <span className={styles.srOnly}>{c.showPicked}</span>
+      <AtlasHidden>{c.showPicked}</AtlasHidden>
       <ChevronUp size={16} aria-hidden="true" className={styles.trayChevron} />
     </button>
     <ul id="auction-tray-items" className={styles.trayItems}>{ids.map(id => {

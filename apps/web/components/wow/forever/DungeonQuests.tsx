@@ -65,7 +65,7 @@ export async function DungeonQuests({ slug, lang, questId }: { slug: string; lan
     </div> },
   ]} />
   {others.length > 0 && <section className={styles.more}>
-    <h2>{lang === "ru" ? "Другие задания подземелья" : "Other dungeon quests"}</h2>
+    <h2>{c.others}</h2>
     <ul>{others.map(({ name, info }) => <li key={info.id}>
       <Link href={foreverRecordPath("quest", info.id, lang)} prefetch={false}>
         <AbilityIcon src={FOREVER_UI_TEXTURES.types.quest} />{name}<span>{c.level} {info.guideMin ?? info.min}</span>

@@ -7,12 +7,23 @@ import { AtlasHidden } from "./AtlasHidden";
 import styles from "./AtlasCard.module.css";
 import { artPlaceholder } from "./placeholders";
 
-export type AtlasCardImage = { src: string; alt: string; sizes?: string; priority?: boolean; position?: string };
+export type AtlasCardImage = {
+  src: string;
+  /** Empty when the title already says what it shows. */
+  alt: string;
+  /** As in `next/image`; by default four cards in a row of a wide screen. */
+  sizes?: string;
+  /** Loads at once: only for a card on the first screen. */
+  priority?: boolean;
+  /** Part of the picture to keep, CSS `object-position`. */
+  position?: string;
+};
 export type AtlasCardMeta = { icon?: ReactNode; label: ReactNode };
 
 export type AtlasCardProps = {
   href: string;
   title: ReactNode;
+  /** The picture on top, or on the left with `layout="feature"`. */
   image?: AtlasCardImage;
   /** Label on the artwork, top right (activity type). */
   artBadge?: ReactNode;
@@ -22,24 +33,26 @@ export type AtlasCardProps = {
   eyebrow?: ReactNode;
   /** Secondary name, e.g. the original English title. */
   subtitle?: ReactNode;
+  /** One or two quiet lines under the title. */
   description?: ReactNode;
   /** Extra body content. Must not contain links: the whole card is one link. */
   children?: ReactNode;
+  /** Short facts at the foot of the card, each with its sign. */
   meta?: AtlasCardMeta[];
   /** Accessible name of the arrow at the end of the card ("Open route"); not shown as text. */
   cta?: ReactNode;
   /** Illustration colour of this entry; only tints the eyebrow. */
   accent?: string;
-  /** vertical — grid card; feature — wide card with the artwork on the left. */
+  /** `vertical` in a grid; `feature` for one wide entry with its picture on the left. */
   layout?: "vertical" | "feature";
-  /** Aspect ratio of the artwork in the vertical layout (default "16 / 9"; portraits look better at "4 / 3.4"). */
+  /** Shape of the picture in a grid card, "16 / 9" unless given; portraits look better at "4 / 3.4". */
   artRatio?: string;
   /** Level of the title; 2 when no section title stands above the cards. */
   headingLevel?: 2 | 3 | 4;
   className?: string;
 };
 
-/** Illustrated entry of an atlas list: raid, dungeon, boss, lair. */
+/** One entry of a list with its picture: a raid, a dungeon, a boss. The whole card is one link; without a picture take `AtlasTile`. */
 export function AtlasCard({ href, title, image, artBadge, artCaption, eyebrow, subtitle, description, children, meta, cta, accent, layout = "vertical", artRatio, headingLevel = 3, className }: AtlasCardProps) {
   const Heading = `h${headingLevel}` as const;
   const style = { "--atlas-card-accent": accent, "--atlas-card-art-ratio": artRatio } as CSSProperties;

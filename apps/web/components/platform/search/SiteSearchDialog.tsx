@@ -7,6 +7,7 @@ import { BookOpen, Castle, ChevronDown, Clock3, Compass, CornerDownLeft, History
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import type { SiteSearchGroup } from "@/lib/search/siteIndex";
 import { knownLibraryHits, libraryQueryKey, loadLibraryHits, type LibraryHit } from "./librarySuggest";
 import { readRecentPages, readRecentQueries, rememberQuery } from "./recentPages";
@@ -331,13 +332,13 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
         {query ? (
           <button className={styles.clear} type="button" onClick={() => { setQuery(""); input.current?.focus(); }}>
             <X size={16} strokeWidth={1.9} aria-hidden="true" />
-            <span className="sr-only">{copy.clear}</span>
+            <AtlasHidden>{copy.clear}</AtlasHidden>
           </button>
         ) : null}
         <button className={styles.close} type="button" onClick={onClose}>
           <span className={styles.closeKey}>Esc</span>
           <ChevronDown className={styles.closeIcon} size={22} strokeWidth={1.8} aria-hidden="true" />
-          <span className="sr-only">{copy.close}</span>
+          <AtlasHidden>{copy.close}</AtlasHidden>
         </button>
       </div>
       <div className={styles.list} id={`${id}-list`} role="listbox" aria-label={copy.dialog} data-search-reveal>
@@ -345,7 +346,7 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
         {rowsReady ? <ResultList groups={groups} id={id} current={current?.key} query={trimmed} events={events} /> : null}
         {!index && !failed ? <div className={styles.skeleton} aria-hidden="true"><i /><i /><i /><i /></div> : null}
       </div>
-      <span className="sr-only" aria-live="polite">{trimmed && index ? copy.count(hitCount) : ""}</span>
+      <AtlasHidden aria-live="polite">{trimmed && index ? copy.count(hitCount) : ""}</AtlasHidden>
       <div className={styles.foot} aria-hidden="true" data-search-reveal>
         <span>{trimmed && index ? copy.count(hitCount) : ""}</span>
         <span className={styles.hints}>

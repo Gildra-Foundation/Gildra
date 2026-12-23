@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasDisclosure } from "@gildra/atlas-ui/AtlasDisclosure";
+import { copyText } from "@gildra/atlas-ui/clipboard";
 import { loadoutSpecId } from "@/lib/talentPopularBuilds";
 import { getTalentSpecThemeById } from "@/lib/talentSpecThemes";
 import { decodeWoWTalentLoadout } from "@/lib/wowTalentLoadout";
@@ -167,7 +169,7 @@ export function Build({ lang, code }: { lang: Lang; code: string }) {
           size="sm"
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText(code);
+              await copyText(code);
               say(ru ? "Скопировано" : "Copied");
             } catch {
               say(ru ? "Выделите код вручную" : "Select the code manually");
@@ -178,10 +180,9 @@ export function Build({ lang, code }: { lang: Lang; code: string }) {
         </AtlasButton>
         <span role="status">{status}</span>
       </div>
-      <details>
-        <summary>{ru ? "Код импорта" : "Import string"}</summary>
+      <AtlasDisclosure summary={ru ? "Код импорта" : "Import string"}>
         <code>{code}</code>
-      </details>
+      </AtlasDisclosure>
     </section>
   );
 }

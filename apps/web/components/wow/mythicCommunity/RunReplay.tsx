@@ -12,6 +12,7 @@ import { clock } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { forcesShare, type ReplayPull, type RunReplay } from "@/lib/games/wow/mythicPlusReplayModel";
 import { upgradeMarks } from "@/lib/games/wow/mythicPlusRunTypes";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { communityCopy } from "./communityCopy";
 import styles from "./runReplay.module.css";
 
@@ -326,12 +327,12 @@ function Timeline({ replay, timerMs, clearMs, selected, shown, colors, copy, onC
       <div className={styles.events}>
         {replay.lust.map((ms) => (
           <span key={`l${ms}`} className={styles.lust} style={{ left: percent(at(ms)) }} title={`${copy.lust} · ${clock(ms)}`}>
-            <BloodlustIcon size={16} /><span className={styles.srOnly}>{copy.lust} {clock(ms)}</span>
+            <BloodlustIcon size={16} /><AtlasHidden>{copy.lust} {clock(ms)}</AtlasHidden>
           </span>
         ))}
         {replay.deaths.map((death, index) => (
           <span key={`d${index}`} className={styles.death} style={{ left: percent(at(death.atMs)), color: colors[death.player] }} title={`${clock(death.atMs)} · ${death.player}${death.ability ? ` · ${death.ability.name}` : ""}`}>
-            <DeathIcon size={16} /><span className={styles.srOnly}>{clock(death.atMs)} {death.player}{death.ability ? ` — ${death.ability.name}` : ""}</span>
+            <DeathIcon size={16} /><AtlasHidden>{clock(death.atMs)} {death.player}{death.ability ? ` — ${death.ability.name}` : ""}</AtlasHidden>
           </span>
         ))}
       </div>

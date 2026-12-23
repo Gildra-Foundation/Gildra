@@ -14,8 +14,18 @@ function subscribeMotion(callback: () => void) {
   return () => { media.removeEventListener("change", callback); unsubscribe(); };
 }
 
-/** Valyro handles hover/focus, Escape, collision positioning and spring entry. */
-export function AtlasTooltip({ content, children, focusable = false, placement = "top", className }: { content: ReactNode; children: ReactNode; focusable?: boolean; placement?: "top" | "bottom"; className?: string }) {
+/** A short explanation of a word or a sign on hover and focus. Never the only place of an important fact: a phone has no hover. */
+export function AtlasTooltip({ content, children, focusable = false, placement = "top", className }: {
+  /** What is explained: a line, or `AtlasItemCard`. */
+  content: ReactNode;
+  /** One element: the word, the link or the button. */
+  children: ReactNode;
+  /** Lets Tab reach a plain word; links and buttons do not need it. */
+  focusable?: boolean;
+  /** The side it opens on while there is room. */
+  placement?: "top" | "bottom";
+  className?: string;
+}) {
   const reduced = useSyncExternalStore(subscribeMotion, lessMotion, reducedOnServer);
   const trigger = isValidElement<{ className?: string; tabIndex?: number }>(children)
     ? cloneElement(children, { className: clsx(styles.anchor, children.props.className, className), tabIndex: focusable ? 0 : children.props.tabIndex })

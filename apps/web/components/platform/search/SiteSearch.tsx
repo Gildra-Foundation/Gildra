@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { pageTitle, rememberPage } from "./recentPages";
 import { siteSearchCopy, type SiteSearchLang } from "./siteSearchCopy";
 import { loadIndex, OPEN_SITE_SEARCH } from "./siteSearchIndex";
@@ -94,7 +95,7 @@ export function SiteSearch({ hotkeysOnly = false, lang: langProp }: { hotkeysOnl
     {hotkeysOnly ? null : (
       <button ref={trigger} className={styles.trigger} type="button" data-open={open || undefined} onClick={() => show()} onPointerEnter={warm} onPointerDown={warm} onFocus={warm} aria-label={`${copy.button}${copy.buttonRest}`} aria-haspopup="dialog" aria-keyshortcuts={apple ? "Meta+K /" : "Control+K /"}>
         <Search size={16} strokeWidth={1.9} aria-hidden="true" />
-        <span className={styles.triggerLabel}>{copy.button}<span className="sr-only">{copy.buttonRest}</span></span>
+        <span className={styles.triggerLabel}>{copy.button}<AtlasHidden>{copy.buttonRest}</AtlasHidden></span>
         <kbd className={styles.triggerKey} data-key={apple ? "⌘K" : "Ctrl K"} aria-hidden="true" />
       </button>
     )}

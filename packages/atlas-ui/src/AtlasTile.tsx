@@ -4,8 +4,17 @@ import { ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import styles from "./AtlasTile.module.css";
 
-/** Compact link with an icon: quick access, next steps, related tools. */
-export function AtlasTile({ href, icon, title, text, index, className }: { href: string; icon?: ReactNode; title: ReactNode; text?: ReactNode; index?: ReactNode; className?: string }) {
+/** A link without a picture: a section, a tool, a step. With a picture take `AtlasCard`; a few neighbours at the end of a page are `AtlasRelatedLinks`. */
+export function AtlasTile({ href, icon, title, text, index, className }: {
+  href: string;
+  icon?: ReactNode;
+  title: ReactNode;
+  /** One quiet line under the title. */
+  text?: ReactNode;
+  /** The number of an ordered step. */
+  index?: ReactNode;
+  className?: string;
+}) {
   return (
     <Link href={href} className={clsx(styles.tile, className)}>
       {index !== undefined ? <span className={styles.index}>{index}</span> : null}

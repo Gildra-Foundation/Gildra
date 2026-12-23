@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import {
   covers,
   type Draft,
@@ -77,7 +78,7 @@ export function Versions({
         {state && <span role="status">{state}</span>}
         {item && (
           <>
-            <select
+            <AtlasSelect
               aria-label={ru ? "Версия" : "Version"}
               value={selected}
               onChange={(e) => select(Number(e.target.value))}
@@ -87,7 +88,7 @@ export function Versions({
                   №{row.revision} · {new Date(row.saved).toLocaleString(lang)}
                 </option>
               ))}
-            </select>
+            </AtlasSelect>
             <strong>{item.fields.title}</strong>
             <p className={s.past}>{item.fields.body}</p>
             <AtlasButton
@@ -153,8 +154,7 @@ export function Templates({
         ],
       ];
   return (
-    <select
-      className={s.templates}
+    <AtlasSelect
       aria-label={ru ? "Шаблон" : "Template"}
       value=""
       onChange={(e) => {
@@ -167,6 +167,6 @@ export function Templates({
           {title}
         </option>
       ))}
-    </select>
+    </AtlasSelect>
   );
 }

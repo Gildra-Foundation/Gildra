@@ -6,13 +6,11 @@ export type WowNameRecord = { en: string; ru?: string };
 export type WowNameTable = {
   /** Exact source names → Russian, keyed with straight apostrophes. */
   source: Record<string, string>;
-  /** Source names plus shortened route-note aliases, matched inside route prose. */
-  route: Record<string, string>;
   npc: Record<number, WowNameRecord>;
   spell: Record<number, WowNameRecord>;
 };
 
-export const emptyWowNameTable: WowNameTable = { source: {}, route: {}, npc: {}, spell: {} };
+export const emptyWowNameTable: WowNameTable = { source: {}, npc: {}, spell: {} };
 
 export const straightApostrophes = (value: string) => value.replace(/[‘’]/g, "'");
 /** `source` of a table: the source-name dictionary keyed with straight apostrophes. */
@@ -53,10 +51,4 @@ export function npcName(table: Pick<WowNameTable, "source" | "npc">, value: stri
 }
 export function spellName(table: Pick<WowNameTable, "source" | "spell">, value: string, lang: Lang, spellId?: number) {
   return (spellId ? own(table.spell, spellId)?.[lang] : undefined) ?? sourceName(table, value, lang);
-}
-
-/** Display-only route prose: keep English keys, IDs, saved routes and calculations intact. */
-export function routeText(table: Pick<WowNameTable, "route">, value: string, lang: Lang) {
-  if (lang === "en") return value === "Adderis и Aspix" ? "Adderis and Aspix" : value;
-  return replaceNames(table.route, straightApostrophes(value));
 }

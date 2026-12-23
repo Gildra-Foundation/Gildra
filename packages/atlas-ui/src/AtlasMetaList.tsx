@@ -4,8 +4,13 @@ import styles from "./AtlasMetaList.module.css";
 
 export type AtlasMetaItem = { label: ReactNode; value: ReactNode; icon?: ReactNode };
 
-/** Labelled facts in a grid: zone, group size, lockout, reward. */
-export function AtlasMetaList({ items, columns = 3, className }: { items: AtlasMetaItem[]; columns?: 1 | 2 | 3 | 4; className?: string }) {
+/** Facts about one thing as label and value: zone, timer, reward. Two to four numbers in a heading are `AtlasStats`. */
+export function AtlasMetaList({ items, columns = 3, className }: {
+  items: AtlasMetaItem[];
+  /** Facts in a row of a wide screen; a tablet has two at most, a phone one. */
+  columns?: 1 | 2 | 3 | 4;
+  className?: string;
+}) {
   return (
     <dl className={clsx(styles.list, styles[`cols-${columns}`], className)}>
       {items.map((item, index) => (

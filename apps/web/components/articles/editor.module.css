@@ -57,11 +57,8 @@
   flex: 1;
   min-width: 0;
 }
-.pick select {
-  flex: 1;
-  width: auto;
-  min-width: 12rem;
-  max-width: 100%;
+.pick > .choice {
+  flex: 1 1 12rem;
 }
 .command [role="status"] {
   width: 100%;
@@ -130,12 +127,6 @@
   color: var(--atlas-text-muted);
   font-size: 0.9rem;
 }
-.section select {
-  max-width: 100%;
-}
-.settings select {
-  max-width: 100%;
-}
 
 .modes {
   border-top: 1px solid var(--atlas-line);
@@ -170,10 +161,6 @@
 }
 .format button:hover {
   color: var(--atlas-accent-strong);
-}
-
-.studio .tools select {
-  max-width: 100%;
 }
 .preview {
   overflow-wrap: anywhere;
@@ -248,7 +235,7 @@
     padding: 0.65rem 0.4rem;
     height: 100%;
   }
-  .pick select {
+  .pick > .choice {
     flex-basis: 100%;
   }
   .studio :is(input, textarea, select, summary, button) {

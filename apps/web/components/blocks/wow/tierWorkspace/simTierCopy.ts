@@ -44,5 +44,3 @@ export const simTierCopy = {
     loadError: "Could not load the simulations. Try again later.",
   },
 } satisfies Record<Lang, unknown>;
-
-export type SimTierCopy = (typeof simTierCopy)["en"];

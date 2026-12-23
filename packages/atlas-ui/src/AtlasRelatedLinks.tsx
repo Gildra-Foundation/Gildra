@@ -5,11 +5,13 @@ import styles from "./AtlasRelatedLinks.module.css";
 
 export type AtlasRelatedLink = { href: string; label: string; icon?: ReactNode };
 
-/**
- * A compact row of links to the pages next to this one (a spec's talents, leaderboard and tier lists;
- * a profession's auction prices). No heading: the labels say where they lead.
- */
-export function AtlasRelatedLinks({ label, links, className }: { label: string; links: readonly AtlasRelatedLink[]; className?: string }) {
+/** The last row of a page: links to its neighbours, such as the talents and the gear of a class. No heading above it: the labels say where they lead. */
+export function AtlasRelatedLinks({ label, links, className }: {
+  label: string;
+  /** Two to six neighbours; an empty list draws nothing. */
+  links: readonly AtlasRelatedLink[];
+  className?: string;
+}) {
   if (!links.length) return null;
   return (
     <nav aria-label={label} className={clsx(styles.row, className)}>

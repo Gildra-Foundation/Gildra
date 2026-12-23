@@ -2,7 +2,7 @@
 
 import { SegmentedControl, type SegmentedControlProps } from "./valyro-ui/navigation/SegmentedControl";
 
-/** One choice out of a few (filters, modes) on Valyro's SegmentedControl: a radio group with a sliding thumb. */
+/** One of two to four short choices, all in sight: a role, a mode, a filter. Longer lists are `AtlasSelect`; views of a page with their own content are `AtlasTabs`. */
 export function AtlasSegmented({ className, ...props }: SegmentedControlProps) {
   return <SegmentedControl {...props} className={className} />;
 }

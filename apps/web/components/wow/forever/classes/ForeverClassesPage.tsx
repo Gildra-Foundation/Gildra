@@ -13,7 +13,7 @@ import { foreverCalculatorPath } from '@/lib/forever/talents/links';
 import { classIcon } from '@/lib/games/wow/assets';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { ForeverFrame } from '../ForeverFrame';
-import { ForeverChips, ForeverCrest, ForeverCrests, ForeverHero, ForeverIcon, ForeverRow, ForeverRows, foreverPanelStyles } from '../shared';
+import { ForeverChips, ForeverCrest, ForeverCrests, ForeverHero, ForeverIcon, ForeverRow, ForeverRows, foreverLink } from '../shared';
 import { ClassChanges } from './ClassChanges';
 import { ClassRoleFilter } from './ClassRoleFilter';
 import { ComparisonCredit, RoleBadges, rolesOf, treesOf } from './classParts';
@@ -119,7 +119,7 @@ export function ForeverChangesPage({ lang, c, query }: { lang: Lang; c: ForeverC
     <ForeverHero lang={lang} trail={[{ label: t.changes }]} title={t.changes} lede={t.lede} />
     <ForeverChips label={t.class} chips={foreverClasses.map(entry => ({ href: `${base}?class=${entry.slug}#changes`, label: entry.name[lang], icon: classIcon(entry.icon)!, active: entry.slug === c.slug }))} />
     <AtlasSection id="changes" title={c.name[lang]}
-      aside={<Link className={foreverPanelStyles.link} href={p(lang, `/wow/forever/classes/${c.slug}`)} prefetch={false}>{t.aboutClass}<ArrowRight aria-hidden="true" /></Link>}>
+      aside={<Link className={foreverLink} href={p(lang, `/wow/forever/classes/${c.slug}`)} prefetch={false}>{t.aboutClass}<ArrowRight aria-hidden="true" /></Link>}>
       <ClassChanges lang={lang} classSlug={c.slug} query={query} action="/wow/forever/changes" chooseClass />
       <ComparisonCredit lang={lang} />
     </AtlasSection>

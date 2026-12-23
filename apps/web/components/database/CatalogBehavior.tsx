@@ -14,6 +14,7 @@ type CatalogEvent = Parameters<typeof trackCatalogEvent>[0];
  *    a transition, and the root gets `data-pending` while the next page loads;
  *  - GET forms drop empty fields, so URLs stay clean;
  *  - `select[data-autosubmit]` submits its form on change;
+ *  - `[data-catalog-retry]` asks the server for the same page again (a link to the address one is on loads nothing);
  *  - `[data-history-back]` goes back in history (its href is the fallback);
  *  - `[data-scroll-to]` links first bring that element into view (pagination);
  *  - `[data-track]` elements report catalog analytics (consent-gated).
@@ -51,6 +52,10 @@ export function CatalogBehavior({ rootId, lang, zeroResults }: { rootId: string;
       if (back && window.history.length > 1) {
         event.preventDefault();
         router.back();
+        return;
+      }
+      if (event.target.closest("[data-catalog-retry]")) {
+        startTransition(() => router.refresh());
         return;
       }
       const link = event.target.closest<HTMLAnchorElement>("a[data-catalog-nav]");

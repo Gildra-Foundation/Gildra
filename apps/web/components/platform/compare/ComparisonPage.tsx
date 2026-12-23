@@ -12,6 +12,7 @@ import { catalogGames, isAvailableKind, type CatalogGameId, type ComparisonKind,
 import type { PlatformHomeData } from "@/lib/platform/home/types";
 import { ComparisonMetrics } from "./ComparisonMetrics";
 import styles from "./comparePage.module.css";
+import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { copyText } from "@gildra/atlas-ui/clipboard";
 import { notify } from "@gildra/atlas-ui/toast";
 
@@ -170,9 +171,9 @@ export function ComparisonPage({ lang, home, initialGame = "wow", initialKind = 
 
         <section className={styles.controls} data-reveal aria-label={t.scope}>
           <div className={styles.gameDock}><span>{t.game}</span><div role="radiogroup" aria-label={t.game}>{catalogGames.map((option) => <button type="button" role="radio" aria-label={option.name} aria-checked={gameId === option.id} disabled={!option.available} className={gameId === option.id ? styles.gameActive : ""} onClick={() => changeGame(option.id)} key={option.id}><img src={option.iconUrl} alt="" width="25" height="25" /><span>{compactGameName(option.id)}</span>{gameId === option.id ? <Check size={12} /> : null}</button>)}</div></div>
-          <label><span>{t.category}</span><select value={kind} onChange={(event) => changeKind(event.target.value as ComparisonKind)}>
+          <label><span>{t.category}</span><AtlasSelect value={kind} onChange={(event) => changeKind(event.target.value as ComparisonKind)}>
             {game.kinds.map((option) => <option value={option.id} key={option.id}>{displayKind(option.id, lang)}</option>)}
-          </select></label>
+          </AtlasSelect></label>
           <div className={styles.scopeRule}><ShieldCheck /><div><strong>{t.scope}</strong><span>{t.scopeHint}</span></div></div>
         </section>
 

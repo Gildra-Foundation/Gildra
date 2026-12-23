@@ -26,4 +26,3 @@ export const mistsCopy = {
     reset: "Сбросить",
   },
 } as const;
-export type MistsCopy = (typeof mistsCopy)["en" | "ru"];

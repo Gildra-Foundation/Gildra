@@ -480,17 +480,6 @@ test("Melee ranges describe recorded hits and stay separate from spell casts", (
   assert.equal(censusUnits.find(p => p.npcId === 6168)?.census?.melee, undefined);
 });
 
-import { archiveEvidence } from "../../components/wow/forever/creatureEvidence.ts";
-
-test("Archived ability lists retain the caveat only when casts are missing", () => {
-  const seen = { recorded: { count: 2 } };
-  assert.deepEqual(archiveEvidence(["skills"], [seen, seen]), { fields: [], logged: 2 });
-  assert.deepEqual(archiveEvidence(["level", "skills"], [seen]), { fields: ["level"], logged: 1 });
-  assert.deepEqual(archiveEvidence(["skills"], [seen, {}]), { fields: ["skills"], logged: 1 });
-  assert.deepEqual(archiveEvidence(["skills"], []), { fields: ["skills"], logged: 0 });
-  assert.deepEqual(archiveEvidence(undefined, [seen]), { fields: [], logged: 0 });
-});
-
 import { conflictingLevels } from "../../components/wow/forever/creatureEvidence.ts";
 
 test("Creature levels show observations without interpolating or overwriting reference ranges", () => {
@@ -674,17 +663,6 @@ test("formerly unnamed Forever drops keep dungeon-specific sources in the index 
   assert.deepEqual(sources("city-of-dalaran", 3045), ["Arcane Manaling"]);
   assert.deepEqual(sources("city-of-dalaran", 15934), ["Fallen Mage"]);
   assert.deepEqual(sources("shadowfang-keep", 14171), [""]);
-});
-
-test("standalone sightings stay scoped to the individual dropper and never imply a rate", async () => {
-  const { dropSightings } = await import("../../components/wow/forever/dropSightings.ts");
-  const counts = Object.entries(equipment).flatMap(([slug, rows]) =>
-    rows.map(row => dropSightings(slug, row.boss, row.id)).filter(Boolean));
-  assert.equal(counts.length, 11);
-  assert.equal(dropSightings("ragefire-chasm", "Ragefire Trogg", 14722), undefined);
-  assert.equal(dropSightings("shadowfang-keep", "Baron Silverlaine", 3212), undefined);
-  assert.equal(dropSightings("city-of-dalaran", "Seeking Remnant", 9841), 6);
-  assert.equal(dropSightings("shadowfang-keep", "Wolf Master Nandos", 3212), 4);
 });
 
 test("group recordings show counts for the correct NPC and client build", () => {

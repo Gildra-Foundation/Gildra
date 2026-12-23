@@ -31,17 +31,16 @@
 .sessionSummary p { margin: 4px 0 0; color: var(--atlas-text); }
 
 /* ---------- Bar setup ---------- */
-.dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); color: var(--atlas-text); }
-.dialog::backdrop { background: color-mix(in srgb, var(--atlas-bg) 78%, transparent); }
-.dialog > div { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100dvh - 34px); }
+.dialog [data-binding-editor] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+.dialog :global(.ui-dialog__body) { grid-template-rows: minmax(0, 1fr); }
 .dialog header, .dialog footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2); padding: var(--atlas-space-2) var(--atlas-space-4); }
 .dialog header { justify-content: space-between; }
-.dialog footer > span { flex: 1 1 200px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
+.dialog h2 { font-size: var(--atlas-text-body); }
+.dialog footer > span { flex: 1 1 120px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .dialog ol { margin: 0; padding: 0 var(--atlas-space-4); overflow-y: auto; border-block: 1px solid var(--atlas-line-soft); list-style: none; }
 .dialog li { display: grid; grid-template-columns: 24px 32px minmax(0, 1fr) minmax(110px, auto) 40px auto; align-items: center; gap: var(--atlas-space-2); min-height: 52px; }
 .dialog li + li { border-top: 1px solid var(--atlas-line-soft); }
 .dialog li > b { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
-.dialog li select { width: 100%; }
 .dialog button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 600 var(--atlas-text-small) / 1.1 var(--atlas-font-ui); cursor: pointer; }
 .dialog button svg { width: 16px; height: 16px; }
 .dialog :is(header, li) button:not(.key) { padding: 0; border: 0; background: transparent; color: var(--atlas-text-muted); }

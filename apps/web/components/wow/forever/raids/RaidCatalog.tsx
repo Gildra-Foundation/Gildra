@@ -1,3 +1,4 @@
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { raidPortrait } from "./raidPortrait";
 import { guideIcon } from "@/lib/forever/database/recordIcon";
 import previews from "./spellPreview.json";
@@ -26,6 +27,7 @@ import s from "./catalog.module.css";
 
 export async function RaidCatalog({ lang }: { lang: Lang }) {
   const t = instanceCopy[lang];
+  const words = catalogCopy[lang];
   const bosses: RaidResult[] = [];
   const loot: RaidResult[] = [];
   const abilities: RaidResult[] = [];
@@ -40,7 +42,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     const observations: RaidResult[] = [];
     for (const actor of records.filter(row => row.raid === raid.id)) {
       const href = path + "#npc-" + actor.id;
-      observations.push({ name: actor.name, npc: actor.id, note: (lang === "ru" ? "НПС" : "NPC") + " · " + title, href, icon: entry.icon });
+      observations.push({ name: actor.name, npc: actor.id, note: words.npc + " · " + title, href, icon: entry.icon });
       for (const cast of actor.casts) {
         observations.push({
           name: cast.name, spell: cast.id, note: title + " · " + actor.name[lang],
@@ -80,7 +82,7 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
           href: url + "#preview-" + skill.id,
         });
       }
-      return { result: { name, note: (lang === "ru" ? "Тактика" : "Strategy") + " · " + title + (preview ? " · " + accessCopy[lang].gated : ""), href, icon, encounter: encounterId, npc: npcId ?? undefined }, drops, skills };
+      return { result: { name, note: words.strategy + " · " + title + (preview ? " · " + accessCopy[lang].gated : ""), href, icon, encounter: encounterId, npc: npcId ?? undefined }, drops, skills };
     });
     for (const { result, drops, skills } of roster) {
       bosses.push(result);
@@ -94,10 +96,10 @@ export async function RaidCatalog({ lang }: { lang: Lang }) {
     <AtlasSection>
       <div className={s.catalog}>
         <RaidFinder lang={lang} entries={[...groups.map(g => g.entry), ...bosses, ...groups.flatMap(g => g.enemies), ...abilities, ...groups.flatMap(g => g.observations), ...loot]} />
-        <h2 className="sr-only">{t.raids}</h2>
+        <AtlasHidden as="h2">{t.raids}</AtlasHidden>
         <FavoriteRaidCards lang={lang} />
       </div>
     </AtlasSection>
-    <AtlasSection id="prepare" title={catalogCopy[lang].prepare}><RaidComparison lang={lang} /></AtlasSection>
+    <AtlasSection id="prepare" title={words.prepare}><RaidComparison lang={lang} /></AtlasSection>
   </ForeverFrame>;
 }

@@ -24,6 +24,7 @@ import { ForeverEmpty } from "./shared/ForeverStates";
 import { bossCount, instanceCopy } from "./instanceCopy";
 import type { DungeonCardFacts } from "./instanceFacts";
 import { AtlasInstanceCard, AtlasInstanceLinks } from "@gildra/atlas-ui/AtlasInstanceCard";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { instanceLook } from "./InstanceCards";
 import { lootQueryId, createDungeonSearch, matchesLevel } from "./foreverFilters";
 import styles from "./foreverInstances.module.css";
@@ -164,7 +165,7 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
         {upcoming.map(d => <Link key={d.slug} href={p(lang, "/wow/forever/dungeons/" + d.slug)} prefetch={false}>{d.name} · {d.min}–{d.max}</Link>)}
       </p>}
     </div>
-    <h2 className="sr-only">{t.dungeons}</h2>
+    <AtlasHidden as="h2">{t.dungeons}</AtlasHidden>
     <AtlasFillGrid as="ul" min={260} max={4} label={t.dungeons}>
       {rows.map(d => <DungeonTile key={d.slug} d={d} lang={lang} first={d === rows[0]} starred={stars.includes(d.slug)} toggleStar={toggleStar} />)}
     </AtlasFillGrid>

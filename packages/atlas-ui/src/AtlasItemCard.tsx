@@ -2,21 +2,25 @@ import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
 import styles from "./AtlasItemCard.module.css";
 
-/** What a tooltip of the game says about an item: name in the colour of its quality, level, numbers, effects. */
+/** An item as the tooltip of the game shows it: on its page, in a loot list, inside `AtlasTooltip`. */
 export function AtlasItemCard({ name, href, color, image, icon, level, kind, stats = [], effects = [], footer, className }: {
+  /** The name, printed in the colour of the quality. */
   name: ReactNode;
   href?: string;
-  /** Colour of the quality. */
+  /** Colour of the quality: the name and the border. */
   color?: string;
+  /** Address of the item's picture; `icon` stands in without it. */
   image?: string;
   icon?: ReactNode;
   /** "Item level 272". */
   level?: ReactNode;
   /** Slot on the left, type on the right. */
   kind?: readonly [ReactNode, ReactNode?];
+  /** Numbers one under another: armour, stamina. */
   stats?: ReadonlyArray<{ label: ReactNode; value: ReactNode }>;
   /** Lines in the colour of effects: "Equip: …". */
   effects?: readonly ReactNode[];
+  /** A quiet last line: where it drops, its price. */
   footer?: ReactNode;
   className?: string;
 }) {

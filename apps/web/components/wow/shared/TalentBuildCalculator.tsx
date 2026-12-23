@@ -13,6 +13,7 @@ import { TalentDescription } from "@/components/talents/TalentDescription";
 import { talentSimulationMessage } from "@/components/talents/talentSimulationMessages";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { copyText } from "@gildra/atlas-ui/clipboard";
 import tooltipStyles from "@/components/wow/audit/warcraftTooltip.module.css";
 import { talentBuildCalculatorCopy as copy } from "./talentBuildCalculatorCopy";
 import { CharacterBuildManager } from "@/components/wow/audit/CharacterBuildManager";
@@ -303,8 +304,8 @@ export function TalentBuildCalculator({ data, characterSlug = "", specSlug, load
 
   const copyBuild = () => {
     const code = simulationCodes?.candidate;
-    if (!code || !navigator.clipboard) return;
-    void navigator.clipboard.writeText(code).then(() => {
+    if (!code) return;
+    void copyText(code).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     }).catch(() => undefined);

@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { CatalogRecordList, CatalogRecordRow, qualityStyle, RecordIcon } from "@/components/database/CatalogRecordRow";
+import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
+import { CatalogRecordList, CatalogRecordRow } from "@/components/database/CatalogRecordRow";
 import { RecordPreviewButton } from "@/components/database/RecordPreviewButton";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { libraryListSearch, mergeLibraryRows, type LibraryColumn, type LibraryListQuery, type LibraryRecordView } from "@/components/library/libraryRecordView";
+import { RecordTable } from "@/components/library/RecordTable";
 import type { Lang } from "@/lib/i18n-paths";
 import styles from "./libraryResults.module.css";
 
@@ -128,43 +129,11 @@ export function LibraryResults({ lang, columns, rows: initialRows, next: initial
   return (
     <div className={styles.list} onClickCapture={onClickCapture}>
       {columns.length ? (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col" className={styles.nameHead}>{copy.columns.name}</th>
-              {columns.map((column) => <th key={column} scope="col" className={numeric(column) ? styles.numeric : undefined}>{copy.columns[column]}</th>)}
-              <th scope="col" className={styles.actionHead}><span className="sr-only">{copy.preview}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const colour = qualityStyle(row.quality);
-              const line = subline(row, columns);
-              return (
-                <tr key={row.id} className={styles.row} style={colour} data-quality={colour ? row.quality : undefined} data-hover-preview={row.id} data-hover-icon={row.iconUrl || undefined}>
-                  <th scope="row" className={styles.nameCell}>
-                    <div className={styles.nameInner}>
-                      <RecordIcon url={row.iconUrl} symbol={iconSymbol} size={32} />
-                      <span className={styles.nameText}>
-                        <Link href={row.href} prefetch={false} className={styles.link} data-track="catalog_detail_opened" data-track-props={JSON.stringify(track(row))}>{row.name}</Link>
-                        {line ? <span className={styles.description}>{line}</span> : null}
-                      </span>
-                    </div>
-                  </th>
-                  {columns.map((column) => {
-                    const value = column === "quality" ? copy.quality[row.quality as keyof typeof copy.quality] : row[column];
-                    return (
-                      <td key={column} className={numeric(column) ? `${styles.fact} ${styles.numeric}` : styles.fact} data-label={numeric(column) ? copy.columns[column] : undefined} data-empty={value === undefined || undefined}>
-                        {value ?? <span aria-hidden="true">—</span>}
-                      </td>
-                    );
-                  })}
-                  <td className={styles.actionCell}>{preview(row)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <RecordTable nameLabel={copy.columns.name} columns={columns.map((key) => ({ key, label: copy.columns[key], numeric: key === "itemLevel" || key === "requiredLevel" }))}
+          iconSymbol={iconSymbol} actionLabel={copy.preview} rows={rows.map((row) => ({
+            id: row.id, href: row.href, name: row.name, iconUrl: row.iconUrl, quality: row.quality, description: subline(row, columns), track: track(row), action: preview(row),
+            facts: { ...row, quality: copy.quality[row.quality as keyof typeof copy.quality] },
+          }))} />
       ) : (
         <CatalogRecordList>
           {rows.map((row) => (
@@ -184,7 +153,7 @@ export function LibraryResults({ lang, columns, rows: initialRows, next: initial
           {nextHref ? <noscript><a className={styles.nextLink} href={nextHref}>{copy.showMore}</a></noscript> : null}
         </div>
       ) : null}
-      <p className="sr-only" role="status">{state === "loading" ? copy.loadingMore : ""}</p>
+      <AtlasHidden as="p" role="status">{state === "loading" ? copy.loadingMore : ""}</AtlasHidden>
     </div>
   );
 }
@@ -193,8 +162,4 @@ export function LibraryResults({ lang, columns, rows: initialRows, next: initial
 function subline(row: LibraryRecordView, columns: LibraryColumn[]) {
   if (row.type !== "item") return row.description;
   return columns.includes("slot") ? undefined : row.slot;
-}
-
-function numeric(column: LibraryColumn) {
-  return column === "itemLevel" || column === "requiredLevel";
 }

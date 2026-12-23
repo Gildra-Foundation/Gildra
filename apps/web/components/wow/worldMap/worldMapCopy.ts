@@ -156,7 +156,6 @@ export const worldMapCopy = {
   },
 } as const;
 
-export type WorldMapCopy = (typeof worldMapCopy)["en" | "ru"];
 
 /** Expansions of the timeline, in order; names are the game's own. */
 export const EXPANSIONS = [

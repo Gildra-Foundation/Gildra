@@ -20,3 +20,15 @@ export function pluralRu(count: number, one: string, few: string, many: string) 
 export function formatSeason(season: string, locale: AtlasLocale) {
   return locale === "ru" ? season.replace(/\s*Season\s+(\d+)/i, " · Сезон $1") : season.replace(/\s*Season\s+(\d+)/i, " · Season $1");
 }
+
+/** Seconds as a clock of a fight: 65 → "1:05". */
+export function formatClock(seconds: number) {
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+/** Copper as gold, silver and copper coins; a fraction (an average) rounds up to a whole copper. */
+export function moneyParts(copper: number) {
+  const whole = Math.max(0, Math.ceil(copper));
+  return { gold: Math.floor(whole / 10_000), silver: Math.floor(whole / 100) % 100, copper: whole % 100 };
+}

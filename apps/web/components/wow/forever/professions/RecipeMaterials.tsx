@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { itemQualityColors } from '@/lib/atlas/dataPalette';
 import { ForeverList, ForeverListRow } from '../shared/ForeverCards';
 import { ForeverFilters, ForeverLevel } from '../shared/ForeverFilters';
-import { ForeverIcon } from '../shared/ForeverPanel';
+import { ForeverIcon } from '../shared/ForeverIcon';
 import { copy } from './copy';
 
 export type RecipeReagent = { id: number; quantity: number; name: string; icon: string; quality: number; href: string };

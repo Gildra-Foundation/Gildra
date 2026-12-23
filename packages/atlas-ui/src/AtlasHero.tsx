@@ -6,38 +6,44 @@ import { AtlasStats, type AtlasStat } from "./AtlasStats";
 import styles from "./AtlasHero.module.css";
 
 export type AtlasHeroProps = {
+  /** The name of the page: its only `h1`. */
   title: ReactNode;
   /** Small line above the title. */
   eyebrow?: ReactNode;
-  /** One or two sentences that say what the page is for. */
+  /** One line, only when the title does not say what the page is for. */
   lede?: ReactNode;
-  /** Identity image left of the title (a spec icon, a portrait). Decorative glyphs are not used. */
+  /** A real picture of the thing beside its name: a spec icon, a portrait. A phone leaves it out. */
   emblem?: ReactNode;
+  /** Two to four numbers a player compares, on the right. */
   stats?: AtlasStat[];
+  /** Name of the numbers for screen readers. */
   statsLabel?: string;
+  /** The way back, from the outermost page to this one. */
   breadcrumbs?: AtlasCrumb[];
+  /** Name of the trail for screen readers. */
   breadcrumbsLabel?: string;
   /** Buttons under the lede. */
   actions?: ReactNode;
-  /** Small controls on the right of the breadcrumbs row (e.g. AtlasLocaleSwitch). */
+  /** Small controls at the end of the line of breadcrumbs: share, language. */
   toolbar?: ReactNode;
-  /** Replaces the stats column (e.g. a sign-in card). */
+  /** A control or a card on the right, instead of `stats`. */
   aside?: ReactNode;
   /** @deprecated No effect: one square emblem. Removed when its last caller is. */
   emblemShape?: string;
-  /** "open" (default) sits directly on the page; "panel" frames it in a box. */
+  /** `panel` puts the heading in a box. */
   variant?: "panel" | "open";
-  /** "center" only for a short service page (404, sign-in). */
+  /** `center` only for a short service page: 404, sign-in. */
   align?: "start" | "center";
+  /** `id` of the heading, for `aria-labelledby`. */
   titleId?: string;
-  /** A loading state's stand-in for the heading: drawn like the title, but not a heading (the page that replaces it brings the one <h1>). */
+  /** For a loading page: drawn like the title but not a heading, because the page that replaces it brings the `h1`. */
   placeholder?: boolean;
-  /** "h2" only for a page shown inside another page: an example, a preview. */
+  /** `h2` only for a page shown inside another page: an example, a preview. */
   as?: "h1" | "h2";
   className?: string;
 };
 
-/** Page heading of every atlas route: emblem, eyebrow, title, lede, counters. */
+/** The heading of a page, once at its top: the way back, the name, one line, actions, up to four numbers. */
 export function AtlasHero({ title, eyebrow, lede, emblem, stats, statsLabel, breadcrumbs, breadcrumbsLabel = "Breadcrumbs", actions, toolbar, aside, variant = "open", align = "start", titleId, placeholder = false, as: Heading = "h1", className }: AtlasHeroProps) {
   const side = aside ?? (stats?.length ? <AtlasStats items={stats} label={statsLabel} className={styles.stats} /> : null);
   return (

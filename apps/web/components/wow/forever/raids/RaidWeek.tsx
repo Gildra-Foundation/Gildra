@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Check, Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasDisclosure } from "@gildra/atlas-ui/AtlasDisclosure";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasTabs, type AtlasTab } from "@gildra/atlas-ui/AtlasTabs";
 import { regionOf, toggleKill, weekOf } from "@/lib/arcana/progress";
@@ -100,10 +101,9 @@ export function RaidWeek({ slug, lang, children, roles = true }: { slug: RaidId;
       <AtlasButton size="sm" icon={<Star fill={favorite ? "currentColor" : "none"} />} aria-pressed={favorite} onClick={() => toggle(slug)}>{favorite ? c.saved : c.favorite}</AtlasButton>
       {week.reload && <AtlasButton size="sm" onClick={week.reload}>{c.reload}</AtlasButton>}
       {week.temporary && <small role="status">{c.memory}</small>}
-      {week.previous.length > 0 && <details>
-        <summary>{c.history}</summary>
+      {week.previous.length > 0 && <AtlasDisclosure summary={c.history}>
         <ul>{week.previous.map(entry => <li key={entry.reset}>{new Date(entry.reset).toLocaleDateString(lang)} · {entry.kills.length} / {roster.length}: {entry.kills.map(name => lang === "ru" ? tactics[name].ru : name).join(", ")}</li>)}</ul>
-      </details>}
+      </AtlasDisclosure>}
     </div>
     <div data-party={roles ? role : undefined}>{children}</div>
   </Week.Provider>;

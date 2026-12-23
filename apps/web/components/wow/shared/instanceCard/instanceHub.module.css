@@ -1,12 +1,9 @@
 /* atlas:strict — how the instance cards stand on their hubs. */
 /* The hubs of these cards keep their sections close. */
 .hub { --atlas-section-gap: var(--atlas-space-6); }
-/* Two small cards in one cell beside a tall one. */
 /* A raid of many bosses takes the wider share of the row. */
 .lead { display: grid; gap: var(--atlas-space-3); margin-bottom: var(--atlas-space-3); }
 .lead:last-child { margin-bottom: 0; }
 @media (min-width: 1100px) { .lead[data-pair] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 .trio { display: grid; gap: var(--atlas-space-3); }
 @media (min-width: 641px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.stack { display: grid; grid-auto-rows: 1fr; gap: var(--atlas-space-3); min-width: 0; }
-@media (max-width: 640px) { .stack { grid-auto-rows: auto; } }

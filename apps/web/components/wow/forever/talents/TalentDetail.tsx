@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Minus, Plus } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { ForeverIcon } from "@/components/wow/forever/shared/ForeverPanel";
+import { ForeverIcon } from "@/components/wow/forever/shared/ForeverIcon";
 import { foreverTalentIcon, foreverTalentSpellPath } from "@/lib/forever/talents/links";
 import type { TalentNode, TalentTree } from "@/lib/forever/talents/types";
 import { talentCopy } from "./talentCopy";
