@@ -48,7 +48,7 @@ export async function DungeonQuests({ slug, lang, questId }: { slug: string; lan
       {info.turnIn && !info.returnToGiver ? <span>{c.end}: {place(info.turnIn)}</span> : null}
     </div> },
     { key: "reward", header: c.receive, cell: ({ info }) => <div className={styles.lines}>
-      {info.items.length ? <span>{info.items.filter(item => item.choice).length > 1 ? `${c.choose}: ` : ""}{info.items.map((item, index) => <span key={item.id}>{index ? ", " : ""}
+      {info.items.length ? <span className={styles.lines}>{info.items.filter(item => item.choice).length > 1 ? `${c.choose}: ` : ""}{info.items.map(item => <span key={item.id}>
         {rewards.has(item.id) ? <Link href={foreverRecordPath("item", item.id, lang)} prefetch={false}>{item[lang]}</Link> : item[lang]}{item.qty > 1 ? ` × ${item.qty}` : ""}</span>)}</span> : null}
       {info.benefit ? <span>{info.benefit[lang]}</span> : null}
       <span>{[info.baseXp ? `${info.baseXp.toLocaleString(lang)} ${c.xp}` : c.noXp, info.copper ? coins(info.copper) : ""].filter(Boolean).join(" · ")}</span>
