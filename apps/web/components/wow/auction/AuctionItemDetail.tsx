@@ -60,7 +60,10 @@ export function AuctionItemDetail({ beside, itemId, market, region, realm, lang,
   const result = useAuctionData<AuctionMarketView>(url);
   const item = result.data?.items.find(row => row.itemId === itemId && row.market === market);
   const shown = item ?? preview;
-  const name = shown?.name ?? `#${itemId}`;
+  // Only the label survives a region change. Prices always come from the current request.
+  const [lastName, setLastName] = useState<string>();
+  if (item?.name && item.name !== lastName) setLastName(item.name);
+  const name = shown?.name ?? lastName ?? `#${itemId}`;
   const reference = `https://www.wowhead.com/${lang === "ru" ? "ru/" : ""}item=${itemId}`;
   /* The panel takes the focus when it opens beside the list, so the keyboard reads on from the item; Escape closes it. */
   const panel = useRef<HTMLElement>(null);
@@ -88,7 +91,7 @@ export function AuctionItemDetail({ beside, itemId, market, region, realm, lang,
             <AuctionDepthChart ladder={item.ladder} median={item.medianPrice} lang={lang} marker={quantity} />
             <Ladder ladder={item.ladder} lang={lang} />
         </>}
-      {market === "realm" && realm ? <RealmLots itemId={itemId} region={region} realm={realm} lang={lang} /> : null}
+      {market === "realm" && realm ? <RealmLots key={`${region}:${realm}`} itemId={itemId} region={region} realm={realm} lang={lang} /> : null}
       <footer className={styles.detailActions}>
         <a href={reference} target="_blank" rel="noreferrer">{c.wowhead}</a>
         {shown ? <AtlasButton size="sm" onClick={() => onToggle(shown)}>{picked ? c.removeCompare : c.addCompare}</AtlasButton> : null}

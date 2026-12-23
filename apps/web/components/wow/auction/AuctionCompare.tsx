@@ -61,7 +61,7 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
   const loaded = result.data ? compareEntries(result.data.items, ids).map(withRank) : null;
   const items: CompareItem[] = loaded
     ? ids.map(id => loaded.find(item => item.itemId === id) ?? absentItem(id, known?.get(id)))
-    : ids.flatMap(id => { const item = kept?.items.find(row => row.itemId === id && row.market === "commodities") ?? kept?.items.find(row => row.itemId === id) ?? known?.get(id); return item ? [withRank(item)] : []; });
+    : ids.flatMap(id => { const item = kept?.items.find(row => row.itemId === id && row.market === "commodities") ?? kept?.items.find(row => row.itemId === id); return item ? [withRank(item)] : []; });
   const waiting = loaded ? 0 : ids.length - items.length;
   const rows = compareTable(items, quantity, sort, dir, lang);
   const maxPrice = Math.max(0, ...items.map(item => Math.max(item.minPrice, item.medianPrice)));

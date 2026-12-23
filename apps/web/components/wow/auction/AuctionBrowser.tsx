@@ -67,10 +67,13 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   }, [searchParams, memory]);
   const go = useCallback((patch: Partial<AuctionView>, mode: "push" | "replace" = "push") => {
     const next = { ...view, ...patch };
-    const query = writeAuctionView(next).toString().replace(/%2C/g, ","), url = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    const params = writeAuctionView(next);
+    // An explicit EU choice must override a previously remembered non-EU region.
+    if (memory.region && next.region !== memory.region) params.set("region", next.region);
+    const query = params.toString().replace(/%2C/g, ","), url = `${window.location.pathname}${query ? `?${query}` : ""}`;
     if (mode === "push") window.history.pushState(null, "", url); else window.history.replaceState(null, "", url);
     if (patch.region !== undefined || patch.realm !== undefined) remember(next.region, next.realm);
-  }, [view]);
+  }, [view, memory.region]);
 
   const category = auctionCategory(view.category);
   const needsRealm = category?.market === "realm" || view.q !== "" || view.itemMarket === "realm" && view.item !== null;
@@ -102,7 +105,8 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const listUrl = view.compare ? null : view.q ? api({ action: "market", region: view.region, lang, q: view.q, ...(view.realm ? { realm: view.realm } : {}) })
     : category && (category.market === "commodities" || view.realm) ? api({ action: "market", region: view.region, lang, category: category.key, ...(category.market === "realm" ? { realm: view.realm } : {}) }) : null;
   const list = useAuctionData<AuctionMarketView>(listUrl);
-  const deferred = useDeferredValue(list.data);
+  const previousList = useDeferredValue(list.data);
+  const deferred = list.data === previousList ? previousList : null;
   // Reagents of one expansion share an item level; gear levels vary, so gear is never split.
   const split = useMemo(() => category?.group === "gear" && !view.q ? { rows: deferred?.items ?? [], split: false } : currentItems(deferred?.items ?? []), [deferred, category, view.q]);
   const showAll = view.all || Boolean(view.q) || !split.split;
@@ -185,7 +189,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
           if (view.compare && item) { add(item); setFindText(""); return; }
           setFindText(null); open({ itemId: Number(id), market: market === "realm" ? "realm" : "commodities" });
         }} />
-      <AtlasSelect className={styles.regionField} aria-label={c.region} value={view.region} onChange={event => { const region = event.target.value as AuctionRegion; setRealmText(null); go({ region, realm: memory.realms?.[region] ?? "", items: [], compare: false, item: null }); }}>
+      <AtlasSelect className={styles.regionField} aria-label={c.region} value={view.region} onChange={event => { const region = event.target.value as AuctionRegion; setRealmText(null); go({ region, realm: memory.realms?.[region] ?? "" }); }}>
         {auctionRegions.map(region => <option key={region} value={region}>{region.toUpperCase()}</option>)}
       </AtlasSelect>
       {needsRealm ? <AuctionCombobox id="auction-realm" className={styles.realmField} label={c.realm} value={realmText ?? realmName}
@@ -217,7 +221,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
           </div> : null}
         </div>
         <div aria-busy={list.loading}>
-          {view.compare ? <AuctionCompare ids={view.items} region={view.region} realm={view.realm} lang={lang} known={knownItems} onOpen={open} onRemove={removeCompared}
+          {view.compare ? <AuctionCompare key={`${view.region}:${view.realm}`} ids={view.items} region={view.region} realm={view.realm} lang={lang} known={knownItems} onOpen={open} onRemove={removeCompared}
               quantity={view.qty} onQuantity={qty => go({ qty }, "replace")} sort={view.csort} dir={view.cdir} onSort={sortCompareBy} />
             : realmMissing ? <p className={styles.empty}>{c.realmNeeded}</p>
             : list.error ? <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(list.error, lang)}</p><AtlasButton size="sm" onClick={list.retry}>{c.retry}</AtlasButton></div>
