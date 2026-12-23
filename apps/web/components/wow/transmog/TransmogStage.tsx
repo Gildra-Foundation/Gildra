@@ -142,8 +142,18 @@ export function TransmogStage({ ref, requested, modelId, items, pose, paused, as
       if (process.env.NODE_ENV !== "production") (window as unknown as { __transmogViewer?: WowViewer }).__transmogViewer = viewer;
       report("ready");
     };
-    boot().catch(() => { if (!cancelled) report("error"); });
+    // Bound the entire boot, including script and customization requests before the renderer starts.
+    const timeout = window.setTimeout(() => {
+      cancelled = true;
+      viewerRef.current?.destroy?.();
+      viewerRef.current = null;
+      host.replaceChildren();
+      report("error");
+    }, 60_000);
+    boot().catch(() => { if (!cancelled) report("error"); })
+      .finally(() => window.clearTimeout(timeout));
     return () => {
+      window.clearTimeout(timeout);
       cancelled = true;
       viewerRef.current?.destroy?.();
       viewerRef.current = null;

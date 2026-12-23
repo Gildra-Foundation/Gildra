@@ -449,3 +449,4 @@
 
 /* Touch: 44 px tool buttons. */
 @media (pointer: coarse) { .tools .tool:global(.ui-button) { min-height: 44px; } }
+.loader button { pointer-events: auto; }

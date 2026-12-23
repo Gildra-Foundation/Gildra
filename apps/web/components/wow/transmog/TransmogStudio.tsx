@@ -104,6 +104,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
   const [edited, setEdited] = useState(false);
   const [requested, setRequested] = useState(false);
   const [manual, setManual] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [stage, setStage] = useState<{ status: StageStatus; progress: number }>({ status: "idle", progress: 0 });
   const [paused, setPaused] = useState(false);
   const [notice, setNotice] = useState("");
@@ -290,7 +291,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
 
   const format = frameFormat(state.format);
   const backgroundDef = backgroundOf(state.background);
-  const onStatus = useCallback((status: StageStatus, progress: number) => setStage({ status, progress }), []);
+  const onStatus = useCallback((status: StageStatus, progress: number) => { if (status !== "loading") setSlow(false); setStage({ status, progress }); }, []);
   const onBusy = useCallback((busy: boolean) => {
     if (busy) { setBusySlots(pendingRef.current); pendingRef.current = []; } else setBusySlots([]);
   }, []);
@@ -379,6 +380,11 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
   const oneBody = singleBody(state.race);
   const weight = mannequinWeight(state.race, state.gender);
   const stageLabel = c.stage([c.races[state.race], oneBody ? null : state.gender === "f" ? c.female : c.male, state.cls ? c.classes[state.cls] : null].filter(Boolean).join(", "));
+  useEffect(() => {
+    if (stage.status !== "loading") return;
+    const timer = window.setTimeout(() => setSlow(true), 15_000);
+    return () => window.clearTimeout(timer);
+  }, [stage.status]);
   const ready3d = stage.status === "ready";
   const poster = !edited && state.format === "4x5" ? POSTERS[`${state.race}-${state.gender}`] ?? null : null;
   const frameSettings: FrameSettings = { format: state.format, background: state.background, pose: state.pose, ...light, title: state.title, subtitle: state.subtitle, mark: state.mark, ...output };
@@ -446,6 +452,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
                   <div className={styles.loader} data-over-poster={poster ? "" : undefined} role="status" data-stage-pill>
                     <span className={styles.loaderRing} style={{ "--progress": `${Math.max(3, stage.progress)}%` } as CSSProperties} aria-hidden="true" />
                     <span className={styles.loaderText}>{c.loadingPart(stage.progress)}</span>
+                    {slow && <AtlasButton size="sm" onClick={() => stageRef.current?.retry()}>{c.retry}</AtlasButton>}
                   </div>
                 ) : null}
                 {preview && ready3d ? <p className={styles.stagePill} data-preview-pill>{c.trying(preview.look.name)}</p> : null}
