@@ -1,5 +1,6 @@
 "use client";
 
+import { localGameIcon } from "./gameIcon";
 import { useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 
 type ResilientImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt"> & {
@@ -41,5 +42,5 @@ export function ResilientImage({ src, alt, fallback = null, onError, decoding = 
 /** The frontend proxy owns media delivery and works for local/IP deployments too. */
 export function normalizeMediaSrc(src?: string | null) {
   if (!src) return src;
-  return src.replace(/^https:\/\/api\.(?:wowarcana\.com|gildra\.net)(?=\/v1\/media\/)/, "");
+  return localGameIcon(src).replace(/^https:\/\/api\.(?:wowarcana\.com|gildra\.net)(?=\/v1\/media\/)/, "");
 }
