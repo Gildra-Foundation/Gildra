@@ -11,13 +11,13 @@ type Registry = typeof registry;
 
 export type BlockType = keyof Registry;
 
-export type PropsOf<K extends BlockType> =
+type PropsOf<K extends BlockType> =
   Registry[K] extends BlockDef<infer P, infer _D, infer _C> ? P : never;
 
 type IsContainer<K extends BlockType> =
   Registry[K] extends BlockDef<infer _P, infer _D, infer C> ? C : false;
 
-export type Visibility = { langs?: Lang[]; games?: GameSlug[] };
+type Visibility = { langs?: Lang[]; games?: GameSlug[] };
 
 /** Discriminated by `type`: `props` and `children` narrow per block. */
 export type BlockInstance = {

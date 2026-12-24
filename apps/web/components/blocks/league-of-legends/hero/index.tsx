@@ -3,13 +3,13 @@ import { getLeagueStatus, type LeagueStatus } from "@/lib/games/league-of-legend
 import styles from "@/components/league/league.module.css";
 import { t } from "@/lib/i18n";
 
-export type LeagueHeroProps = {
+type LeagueHeroProps = {
   eyebrow: string;
   title: string;
   description: string;
 };
 
-export type LeagueHeroData = { status: LeagueStatus | null };
+type LeagueHeroData = { status: LeagueStatus | null };
 
 /** Catalog hero: title copy + live patch card from the Data Dragon status endpoint. */
 function LeagueHero({ eyebrow, title, description, data, lang }: BlockComponentProps<LeagueHeroProps, LeagueHeroData>) {

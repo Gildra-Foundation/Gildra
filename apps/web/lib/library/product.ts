@@ -1,4 +1,4 @@
-export const LIBRARY_PRODUCTS = ["wow", "wow_classic", "wow_classic_era", "wow_classic_hardcore"] as const;
+const LIBRARY_PRODUCTS = ["wow", "wow_classic", "wow_classic_era", "wow_classic_hardcore"] as const;
 export function libraryProduct(value?: string) {
   return !value ? "wow" : LIBRARY_PRODUCTS.includes(value as typeof LIBRARY_PRODUCTS[number]) ? value : undefined;
 }

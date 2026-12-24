@@ -7,7 +7,7 @@ export type AuctionCategoryKey =
   | "ore" | "herbs" | "cloth" | "leather" | "enchanting" | "gems" | "elemental" | "cooking" | "inscription" | "parts" | "reagents"
   | "potions" | "flasks" | "food" | "enhancements"
   | "weapons" | "armor" | "recipes";
-export type AuctionCategoryGroup = "materials" | "consumables" | "gear";
+type AuctionCategoryGroup = "materials" | "consumables" | "gear";
 export type AuctionCategory = {
   key: AuctionCategoryKey; group: AuctionCategoryGroup; market: "commodities" | "realm";
   /** [item class, item subclass]; no subclass means the whole class. */

@@ -12,10 +12,10 @@ export type LeaderboardRole = "tank" | "healer" | "dps";
 
 export const leaderboardRegions: LeaderboardRegion[] = ["eu", "us", "kr", "tw"];
 export const leaderboardRoles: LeaderboardRole[] = ["tank", "healer", "dps"];
-export const isLeaderboardRegion = (value: unknown): value is LeaderboardRegion => leaderboardRegions.includes(value as LeaderboardRegion);
-export const isLeaderboardRole = (value: unknown): value is LeaderboardRole => leaderboardRoles.includes(value as LeaderboardRole);
+const isLeaderboardRegion = (value: unknown): value is LeaderboardRegion => leaderboardRegions.includes(value as LeaderboardRegion);
+const isLeaderboardRole = (value: unknown): value is LeaderboardRole => leaderboardRoles.includes(value as LeaderboardRole);
 
-export type LeaderboardRealm = { slug: string; name: string; nameRu?: string };
+type LeaderboardRealm = { slug: string; name: string; nameRu?: string };
 export type LeaderboardEntry = {
   rank: number;
   name: string;
@@ -32,7 +32,7 @@ export type LeaderboardEntry = {
   loadout?: string;
 };
 export type LeaderboardItem = { id: number; name: string; nameRu?: string; quality?: string; icon?: string; count: number; share: number };
-export type LeaderboardHero = {
+type LeaderboardHero = {
   id: number;
   name: string;
   count: number;
@@ -136,11 +136,6 @@ export function leaderboardSearch(query: Partial<LeaderboardQuery>, base: Partia
   return text ? `?${text}` : "";
 }
 
-const armoryLocale = { en: { eu: "en-gb", us: "en-us", kr: "ko-kr", tw: "zh-tw" }, ru: { eu: "ru-ru", us: "en-us", kr: "ko-kr", tw: "zh-tw" } } as const;
-const lowerName = (name: string) => encodeURIComponent(name.toLocaleLowerCase());
-
-export const armoryUrl = (region: LeaderboardRegion, entry: { name: string; realm: LeaderboardRealm }, locale: "en" | "ru") =>
-  `https://worldofwarcraft.blizzard.com/${armoryLocale[locale][region]}/character/${region}/${encodeURIComponent(entry.realm.slug)}/${lowerName(entry.name)}`;
 
 export const raiderIoUrl = (region: LeaderboardRegion, entry: { name: string; realm: LeaderboardRealm }) =>
   `https://raider.io/characters/${region}/${encodeURIComponent(entry.realm.slug)}/${encodeURIComponent(entry.name)}`;

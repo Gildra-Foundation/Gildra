@@ -16,7 +16,7 @@ export const relatedCopy = {
   },
 } as const;
 
-export type SpecLinkKey = "spec" | "talents" | "leaderboard" | "mythicTier" | "raidTier" | "meta";
+type SpecLinkKey = "spec" | "talents" | "leaderboard" | "mythicTier" | "raidTier" | "meta";
 
 /** The pages of one specialization and the lists it ranks in, without the page the reader is on. */
 export function specLinkTargets(lang: Lang, spec: { slug: string; classSlug: string }, without: readonly SpecLinkKey[] = []) {

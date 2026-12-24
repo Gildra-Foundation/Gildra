@@ -9,11 +9,11 @@ export const runsRegions = ["us", "eu", "kr", "tw"] as const;
 export type RunsRegion = (typeof runsRegions)[number];
 
 export type RunsSpec = { id: number; class_slug: string; spec_slug: string; class_name: string; spec_name: string; role: RunsRole };
-export type RunsDungeon = { id: number; slug: string; name: string; short_name: string; timer_ms: number };
+type RunsDungeon = { id: number; slug: string; name: string; short_name: string; timer_ms: number };
 export type RunsGroup = { tank: number; healer: number; dps: [number, number, number] };
-export type RunsFilter = { dungeon: string; region: string; minLevel: number; specs: number[] };
-export type RunsSample = { runs: number; minLevel: number; maxLevel: number; dungeons: number; from?: string; to?: string };
-export type RunStats = { runs: number; maxLevel: number; medianLevel: number; medianTimeLeft: number; upgradeShare: number };
+type RunsFilter = { dungeon: string; region: string; minLevel: number; specs: number[] };
+type RunsSample = { runs: number; minLevel: number; maxLevel: number; dungeons: number; from?: string; to?: string };
+type RunStats = { runs: number; maxLevel: number; medianLevel: number; medianTimeLeft: number; upgradeShare: number };
 
 export type RunsEnvelope = {
   game: "wow";
@@ -29,8 +29,8 @@ export type RunsEnvelope = {
   levelRange: { min: number; max: number };
 };
 
-export type Composition = RunsGroup & RunStats & { share: number; dungeons: number };
-export type FillCandidate = { spec: number; runs: number; share: number; medianLevel: number; maxLevel: number };
+type Composition = RunsGroup & RunStats & { share: number; dungeons: number };
+type FillCandidate = { spec: number; runs: number; share: number; medianLevel: number; maxLevel: number };
 export type CompsResponse = RunsEnvelope & {
   minSample: number;
   compositions: Composition[];
@@ -47,7 +47,7 @@ export type RegionCutoffs = {
   milestones: Array<{ score: number; players: number; share: number }>;
   all_timed: Array<{ level: number; score: number; players: number; share: number }>;
 };
-export type LevelCount = { level: number; runs: number };
+type LevelCount = { level: number; runs: number };
 export type DungeonStats = RunStats & {
   slug: string;
   /** Fields below arrive with the stats API of 2026-11-06 (STAT); older responses lack them. */
@@ -57,12 +57,12 @@ export type DungeonStats = RunStats & {
   standout?: { spec: number; presence: number; overall: number; lift: number };
 };
 export type SpecPresence = { spec: number; role: RunsRole; runs: number; presence: number; medianLevel: number; delta?: number };
-export type CompDiversity = { comps: number; specs: number; topShare: number; top10Share: number; effective: number; top: Composition[] };
+type CompDiversity = { comps: number; specs: number; topShare: number; top10Share: number; effective: number; top: Composition[] };
 export type CohortSpec = {
   spec: number; role: RunsRole; population: number; populationShare: number; title: number; titleShare: number;
   p01: number; p1: number; p10: number; trend: number[]; delta?: number;
 };
-export type CohortView = { region: RunsRegion | "world"; updatedAt: string; trendEnd: string; population: number; title: number; specs: CohortSpec[] };
+type CohortView = { region: RunsRegion | "world"; updatedAt: string; trendEnd: string; population: number; title: number; specs: CohortSpec[] };
 export type WorldCutoffs = Pick<RegionCutoffs, "updated_at" | "players" | "tiers" | "history">;
 export type StatsResponse = RunsEnvelope & {
   overall: RunStats;
@@ -81,7 +81,7 @@ export type RunLink = {
   id: number; url: string; dungeon: string; level: number; chests: number; clearMs: number; timerMs: number;
   timeLeft: number; completedAt: string; region: string; group: RunsGroup; video: boolean;
 };
-export type RunsSort = "level" | "fast" | "recent";
+type RunsSort = "level" | "fast" | "recent";
 export const runsSorts: RunsSort[] = ["level", "fast", "recent"];
 export type RunsResponse = RunsEnvelope & { sort: RunsSort; limit: number; runs: RunLink[] };
 

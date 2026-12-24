@@ -22,7 +22,7 @@ type Params = Record<string, string>;
 type Search = Record<string, string | string[] | undefined>;
 type RouteProps<P, S> = { params: Promise<P>; searchParams: Promise<S> };
 
-export type PageCtx<P, S, D> = {
+type PageCtx<P, S, D> = {
   game: GameDefinition;
   lang: Lang;
   apiLocale: ApiLocale;
@@ -31,7 +31,7 @@ export type PageCtx<P, S, D> = {
   data: D;
 };
 
-export type PageDefinition<P extends Params, S extends Search, D> = {
+type PageDefinition<P extends Params, S extends Search, D> = {
   game: GameSlug;
   /** Game-relative canonical path for the given params ("/", "/champions/aatrox"). */
   path: (params: P) => string;
@@ -51,7 +51,7 @@ type RouteExports<P, S> = {
   generateMetadata: (props: RouteProps<P, S>) => Promise<Metadata>;
 };
 
-export type DefinedPage<P, S> = {
+type DefinedPage<P, S> = {
   en: RouteExports<P, S>;
   ru: RouteExports<P, S>;
   generateStaticParams?: () => P[] | Promise<P[]>;

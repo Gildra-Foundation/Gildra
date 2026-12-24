@@ -16,7 +16,7 @@ import { AuctionQuantity } from "./AuctionQuantity";
 import { useAuctionData } from "./useAuctionData";
 import styles from "./auction.module.css";
 
-export function BuyCost({ ladder, quantity, lang }: { ladder: readonly AuctionLadderStep[]; quantity: number; lang: "ru" | "en" }) {
+function BuyCost({ ladder, quantity, lang }: { ladder: readonly AuctionLadderStep[]; quantity: number; lang: "ru" | "en" }) {
   const c = auctionCopy[lang], cost = ladderCost(ladder, quantity);
   if (!quantity || !cost.bought) return null;
   return <dl className={styles.buyCost} aria-live="polite">

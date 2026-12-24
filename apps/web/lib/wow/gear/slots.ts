@@ -5,7 +5,7 @@ export const retailSlots = [
   "LEGS", "FEET", "FINGER_1", "FINGER_2", "TRINKET_1", "TRINKET_2", "MAIN_HAND", "OFF_HAND"
 ] as const;
 export const foreverSlots = [...retailSlots, "RANGED"] as const;
-export const slotsByEdition = {retail:retailSlots, forever:foreverSlots};
+const slotsByEdition = {retail:retailSlots, forever:foreverSlots};
 export type GearSlot = typeof foreverSlots[number];
 export const foreverWireSlots = [
   "Head","Neck","Shoulder","Back","Chest","Wrist","Hands","Waist","Legs","Feet",

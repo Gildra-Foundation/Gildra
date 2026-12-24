@@ -1,6 +1,6 @@
 import { classColors } from "@/lib/atlas/dataPalette";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
-import { raidHubEntries } from "@/components/wow/raid/raidHubData";
+import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
 import { midnightSpecializations, midnightClasses } from "@/lib/data/wow/specializations";
 import { CLASS_ICONS, classIcon } from "@/lib/games/wow/assets";
 import { professionIndex } from "@/lib/data/wow/professionIndex";
@@ -16,7 +16,7 @@ export type NavigationPickGlyph =
   | "quests" | "npcs" | "achievements" | "zones" | "recipes" | "sets" | "instances" | "bosses";
 
 /** One quick link of a realm menu: a dungeon or raid painting, a class or profession icon, or a sign. */
-export type NavigationPick = {
+type NavigationPick = {
   href: string;
   label: { en: string; ru: string };
   image?: string;

@@ -20,7 +20,7 @@ const floorPaths: Record<string, string> = {
 
 export function raidPullRouteModel(plan: RaidPullPlan, background: "map" | "arena", imageId: string) {
   if (plan.slug !== "the-voidspire" || plan.encounter || background !== "map") return undefined;
-  const markers = plan.pulls.flatMap((pull, index) => {
+  const markers = plan.pulls.flatMap((_pull, index) => {
     const point = gatheringPoints[index];
     if (!point || point.floor !== imageId) return [];
     return [{ index, x: point.x, y: point.y }];

@@ -153,5 +153,3 @@ export const initialStops: RouteStop[] = [
   },
 ];
 
-export const mdtRouteUrl = "https://wago.io/IEtQSuWgA";
-export const currentGuideUrl = "https://www.wowhead.com/guide/midnight/ruby-life-pools-dungeon-overview-mythic-plus";

@@ -18,7 +18,7 @@ export type DatasetRun = {
   startedAt: string | null; finishedAt: string | null; pageCount: number;
   recordCount: number; uniqueSpecCount: number; errorSummary: string;
 };
-export type AnalyticsPoint = { hour: string; events: number; uniqueUsers: number };
+type AnalyticsPoint = { hour: string; events: number; uniqueUsers: number };
 export type CatalogHealth = {
   entityCount: number; localizedCount: number; describedCount: number; tooltipCount: number;
   iconCount: number; relationshipCount: number; readModelStatus: "fresh" | "refreshing" | "stale" | "failed";
@@ -28,13 +28,13 @@ export type CatalogHealth = {
   publicationReady: boolean | null; pipelineStartedAt: string | null; pipelineFinishedAt: string | null;
   imports: CatalogImportStatus[];
 };
-export type CatalogImportStatus = {
+type CatalogImportStatus = {
   id: string; source: string; buildVersion: string; status: "RUNNING" | "SUCCEEDED" | "FAILED";
   entityTypes: string[]; locales: string[]; recordsSeen: number; recordsWritten: number;
   liveSourceRecords: number; startedAt: string; finishedAt: string | null;
   lastActivityAt: string | null; errorSummary: string;
 };
-export type CatalogReadinessCheck = {
+type CatalogReadinessCheck = {
   key: string; scope: "data" | "production"; status: "pass" | "warning" | "fail";
   count: number; message: string; blocking: boolean;
 };
@@ -42,18 +42,12 @@ export type CatalogReadiness = {
   product: string; buildId: number; buildVersion: string; generatedAt: string;
   dataReady: boolean; productionReady: boolean; checks: CatalogReadinessCheck[];
 };
-export type DashboardData = {
-  generatedAt: string; user: PanelUser; systems: SystemStatus[]; dataset: DatasetSummary;
-  runs: DatasetRun[]; analytics: { hours: number; events: number; uniqueUsers: number; activeSubscriptions: number; series: AnalyticsPoint[] };
-  catalog: CatalogHealth; catalogReadiness: CatalogReadiness;
-  endpoints: { method: string; path: string; description: string }[];
-};
 export type TierlistEntry = {
   activity: string; role: string; tier: string; rankInTier: number;
   className: string; classSlug: string; specName: string; specSlug: string; badgeSlug: string;
   guideTitle: string; guideUrl: string; sourceUrl: string; description: string; descriptionParagraphs: string[];
 };
-export type ArchonTierAssignment = { tier: string; rank: number };
+type ArchonTierAssignment = { tier: string; rank: number };
 export type ArchonTierlistEntry = {
   activity: string; difficulty: string; role: string; rank: number; tier: string;
   tierAssignments: Record<string, ArchonTierAssignment>; specId: number | null;
@@ -62,7 +56,7 @@ export type ArchonTierlistEntry = {
   hps: number | null; survivability: number | null; popularity: number | null;
   parses: number; maxKey: number | null; sourceUpdatedAt: string;
 };
-export type WowGGTierlistContext = {
+type WowGGTierlistContext = {
   contextKey: string; mode: "mythic_plus" | "raid" | "pvp";
   role: "dps" | "healer" | "tank" | "dungeon_ease";
   addonId: string; addonKey: string; addonName: string;
@@ -82,12 +76,12 @@ export type WowGGTierlistEntry = {
   pvpMaxRating: number | null; pvpMinRating: number | null; maxKey: number | null;
   diffRank: number | null; metricValues: Record<string, number | null>;
 };
-export type WowGGWeek = { week: string; snapshotId: string; sourceFetchedAt: string };
+type WowGGWeek = { week: string; snapshotId: string; sourceFetchedAt: string };
 export type WowGGTierlistResponse = {
   snapshotId: string; contexts: WowGGTierlistContext[]; data: WowGGTierlistEntry[];
   weeks: WowGGWeek[]; count: number;
 };
-export type IcyVeinsTierlistPage = {
+type IcyVeinsTierlistPage = {
   contextKey: string; activity: "mythic_plus" | "raid" | "pvp";
   role: "dps" | "healer" | "tank"; title: string; authorName: string;
   sourceUrl: string; sourceUpdatedAt: string; recordCount: number;
@@ -102,27 +96,6 @@ export type IcyVeinsTierlistEntry = {
 };
 export type IcyVeinsTierlistResponse = {
   snapshotId: string; pages: IcyVeinsTierlistPage[]; data: IcyVeinsTierlistEntry[]; count: number;
-};
-export type PageInfo = { offset: number; limit: number; total: number; hasMore: boolean };
-export type WowClassSummary = {
-  className: string; classSlug: string; specCount: number; guideCount: number;
-  placementCount: number; sourceCount: number; updatedAt: string;
-};
-export type WowSpecSummary = {
-  className: string; classSlug: string; specName: string; specSlug: string;
-  guideCount: number; buildCount: number; placementCount: number; sources: string[];
-};
-export type WowGuide = { sourceName: string; datasetSlug: string; title: string; url: string };
-export type WowPlacement = {
-  datasetSlug: string; sourceName: string; activity: string; role: string;
-  contextKey: string; contextLabel: string; tier: string; rank: number;
-  guideUrl: string; linkKind: "guide" | "build"; sourceUrl: string;
-  description: string; sourceUpdatedAt: string; metricLabel: string; metricValue: number | null;
-};
-export type WowClassListResponse = { data: WowClassSummary[]; count: number; pagination: PageInfo };
-export type WowSpecListResponse = { classSlug: string; data: WowSpecSummary[]; count: number; pagination: PageInfo };
-export type WowSpecializationResponse = {
-  specialization: WowSpecSummary; guides: WowGuide[]; placements: WowPlacement[]; pagination: PageInfo;
 };
 
 // Responses of the split console endpoints (see backend/internal/adminpanel/console.go).

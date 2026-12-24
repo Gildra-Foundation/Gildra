@@ -26,7 +26,7 @@ export type AtlasOgSpec = {
   emblem?: string;
 };
 
-export const OG_SIZE = { width: 1200, height: 630 };
+const OG_SIZE = { width: 1200, height: 630 };
 
 const palette = {
   bg: "#050607",

@@ -16,7 +16,7 @@ const themes = new Map(talentSpecThemes.map((theme) => [theme.specId, theme]));
 
 /** Display data of a spec id: names in the page language, class colour, local icon. */
 export type SpecView = { id: number; role: RunsRole; specName: string; className: string; color: string; icon: string | null; lang: Locale; /** Slug of our specialization pages. */ slug?: string };
-export function specView(spec: RunsSpec, locale: Locale = "en"): SpecView {
+function specView(spec: RunsSpec, locale: Locale = "en"): SpecView {
   const theme = themes.get(spec.id);
   const ru = locale === "ru" && theme;
   return {

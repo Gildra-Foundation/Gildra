@@ -25,6 +25,8 @@
     "valyro:update": "node scripts/valyro.mjs update",
     "valyro:drift": "node scripts/valyro.mjs drift",
     "valyro:login": "npx -y valyro-cli@0.1.0 login",
+    "verify": "npm run verify -w @gildra/web --",
+    "modules:check": "npm run modules:check -w @gildra/web --",
     "atlas:check": "npm run atlas:check -w @gildra/web --",
     "test:atlas": "npm run test:atlas -w @gildra/web --",
     "test:seo": "npm run test:seo -w @gildra/web --",

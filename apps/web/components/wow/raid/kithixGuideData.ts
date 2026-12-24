@@ -1,9 +1,9 @@
 /** Normal/Heroic encounter review: 2026-11-06. See docs/kithix-assets/GUIDE.md.
  * Russian names verified against the localized encounter journal.
  * Positions are tactical relationships, not surveyed arena coordinates. */
-export type KithixLocale = 'ru' | 'en';
-export type KithixPhase = 'swarm' | 'darkness' | 'last-light';
-export type KithixRole = 'tank' | 'healer' | 'dps';
+type KithixLocale = 'ru' | 'en';
+type KithixPhase = 'swarm' | 'darkness' | 'last-light';
+type KithixRole = 'tank' | 'healer' | 'dps';
 type Text = Record<KithixLocale, string>;
 const t = (ru: string, en: string): Text => ({ru, en});
 /** The fight's own words: the goal, the preparation and where groups stand at each stage. */
@@ -35,7 +35,7 @@ export const kithixPhases: {id:KithixPhase; title:Text; trigger:Text; call:Text;
     roles:{tank:t('Сменитесь на «Отрицании». Танк с эффектом касается нуль-врат до истечения дебаффа.','Swap on Negation. The affected tank touches a Null Gate before the debuff expires.'), healer:t('Разделите лечебные способности между затмениями. На входе в фазу «Последний отблеск» исцеляет рейд.','Rotate healing cooldowns across eclipses. Last Light heals the raid at the phase transition.'), dps:t('Все усиления — в босса. Выносите Нуль-врата из группы, оставляя танку проход.','Commit damage cooldowns to the boss. Drop Null Gates outside the group with a clear path for the tank.')},
     heroic:t('Пять эффектов «Уничтожения» смертельны; в обычном режиме — шесть.','Five Nullify stacks are lethal; Normal allows six.')},
 ];
-export type KithixMechanic = {id:string; name:Text; phases:KithixPhase[]; signal:Text; response:Text; heroic?:Text; heroicOnly?:boolean};
+type KithixMechanic = {id:string; name:Text; phases:KithixPhase[]; signal:Text; response:Text; heroic?:Text; heroicOnly?:boolean};
 export const kithixMechanics: KithixMechanic[] = [
   {id:'voidswarm',name:t('Рой Бездны · Присутствие командира','Voidswarm · Commanding Presence'),phases:['swarm'],signal:t('Появляются три вида акиров. Рядом с боссом они защищены.','Three aqir types spawn. The boss protects nearby adds.'),response:t('Разведите босса и аддов на 25 м; добейте рой до 100 энергии.','Keep boss and adds 25 yards apart; finish the swarm before 100 energy.')},
   {id:'extinguish',name:t('Гашение · Объятия света','Extinguish · Light’s Embrace'),phases:['swarm','darkness'],signal:t('Кит’икс готовит удар по всему рейду; Лиадрин создаёт частицы света.','Kith’ix prepares a raid-wide blast; Liadrin creates light motes.'),response:t('Каждый берёт частицу перед ударом. Не нашли — срочно используйте защиту и зовите помощь.','Each player collects a mote before impact. If you miss one, use a defensive and call for help.')},

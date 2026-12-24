@@ -142,7 +142,7 @@ function makeFixture(theme: TalentSpecTheme, index: number): CharacterAuditSnaps
   };
 }
 
-export const testCharacters = talentSpecThemes.map(makeFixture);
+const testCharacters = talentSpecThemes.map(makeFixture);
 
 export function getTestCharacter(slug: string) {
   return testCharacters.find((entry) => entry.slug === slug);

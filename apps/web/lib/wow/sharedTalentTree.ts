@@ -1,9 +1,9 @@
 import type { TalentCalculatorData, TalentKind, TalentNode } from "@/lib/talentCalculatorData";
 import { decodeMythicTalentTree, talentImportSnapshot, type ImportedTalentNode } from "@/components/wow/mythic/mythicTalentImport";
 
-export type SharedTalentTreeData = Pick<TalentCalculatorData, "specId" | "heroSubtreeId" | "heroName" | "fullNodeOrder" | "trees" | "source" | "buildVersion">;
-export type ViewedTalentNode = { node: TalentNode; selection?: ImportedTalentNode };
-export type ViewedTalentTrees = Record<TalentKind, ViewedTalentNode[]>;
+type SharedTalentTreeData = Pick<TalentCalculatorData, "specId" | "heroSubtreeId" | "heroName" | "fullNodeOrder" | "trees" | "source" | "buildVersion">;
+type ViewedTalentNode = { node: TalentNode; selection?: ImportedTalentNode };
+type ViewedTalentTrees = Record<TalentKind, ViewedTalentNode[]>;
 
 /** Never project a build onto a different topology or silently omit a selected node. */
 export function projectSharedTalentTree(data: SharedTalentTreeData, code: string): ViewedTalentTrees {

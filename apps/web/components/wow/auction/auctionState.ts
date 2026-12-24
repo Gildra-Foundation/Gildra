@@ -17,7 +17,7 @@ export type AuctionView = {
   qty: number; csort: CompareSortKey | ""; cdir: "asc" | "desc";
 };
 export const DEFAULT_CATEGORY: AuctionCategoryKey = "ore";
-export const defaultAuctionView: AuctionView = { region: "eu", realm: "", category: DEFAULT_CATEGORY, q: "", items: [], compare: false, item: null, itemMarket: "commodities", sort: "", dir: "asc", all: false, qty: COMPARE_QUANTITY_DEFAULT, csort: "", cdir: "asc" };
+const defaultAuctionView: AuctionView = { region: "eu", realm: "", category: DEFAULT_CATEGORY, q: "", items: [], compare: false, item: null, itemMarket: "commodities", sort: "", dir: "asc", all: false, qty: COMPARE_QUANTITY_DEFAULT, csort: "", cdir: "asc" };
 
 const id = (value: string) => /^\d{1,8}$/.test(value) && Number(value) > 0 ? Number(value) : null;
 

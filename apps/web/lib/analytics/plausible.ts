@@ -12,7 +12,7 @@
  * API navigations, so Next client-side route changes are counted as pageviews.
  * The tracker renders in production builds only, so local dev/tests send nothing.
  */
-export type TrackerConfig = { src: string; domain: string; api?: string } | null;
+type TrackerConfig = { src: string; domain: string; api?: string } | null;
 
 /** `data-api` value: a root-relative path or an https URL whose path ends in /event. */
 function eventEndpoint(value: string | undefined): string | null {

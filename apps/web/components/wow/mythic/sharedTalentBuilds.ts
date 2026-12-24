@@ -3,7 +3,7 @@ import { maxBuildNameLength } from "./savedTalentBuilds";
 
 export const sharedBuildPrefix = "#mythic-build=";
 export type SharedTalentBuild = { name: string; code: string };
-export type SharedBuildResult = { ok: true; build: SharedTalentBuild } | { ok: false } | null;
+type SharedBuildResult = { ok: true; build: SharedTalentBuild } | { ok: false } | null;
 const maxFragmentLength = 7000;
 
 function validate(value: unknown): SharedTalentBuild {

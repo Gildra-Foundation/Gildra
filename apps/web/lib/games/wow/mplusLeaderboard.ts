@@ -9,13 +9,13 @@ import { leaderboardSearch, type LeaderboardPage, type LeaderboardQuery } from "
  * A missing region snapshot is an honest empty state, an unreachable API an
  * error state. Rendered per request; the API read is cached for 15 minutes.
  */
-export type LeaderboardResult =
+type LeaderboardResult =
   | { state: "ready"; page: LeaderboardPage }
   | { state: "empty" }
   | { state: "error" };
 
 const timeoutMs = 4_000;
-export const leaderboardPageSize = 50;
+const leaderboardPageSize = 50;
 
 export async function loadMythicPlusLeaderboard(query: LeaderboardQuery): Promise<LeaderboardResult> {
   await connection();

@@ -4,9 +4,9 @@ import { fitTitle, type PageWords } from "@/lib/seo/pageWords";
 import { recordKinds, recordSeoCopy } from "./recordSeoCopy";
 
 type Block = Record<string, unknown>;
-export type SeoRecord = { type: string; name: string; description?: string; quality?: number; tooltip?: { blocks?: Block[] | null } | null };
+type SeoRecord = { type: string; name: string; description?: string; quality?: number; tooltip?: { blocks?: Block[] | null } | null };
 /** A fact the record page prints (components/database recordFacts): `itemLevel`, `slot`, `cast`… */
-export type SeoFact = { key: string; value: string };
+type SeoFact = { key: string; value: string };
 
 /**
  * The client's texts carry its own markup: colours (|cFFFFD200…|r), breaks (|n), textures (|T…|t),

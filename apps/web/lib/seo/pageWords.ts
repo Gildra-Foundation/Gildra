@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/i18n-paths";
 export type PageWords = { title: string; description: string };
 type Pair = Record<Lang, PageWords>;
 
-export const TITLE_LIMIT = 65;
+const TITLE_LIMIT = 65;
 
 /** The first title that fits a search result; the last one is the shortest. */
 export const fitTitle = (...titles: string[]) => titles.find((title) => title.length <= TITLE_LIMIT) ?? titles[titles.length - 1];

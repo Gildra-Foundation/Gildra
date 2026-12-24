@@ -55,7 +55,7 @@ export type CharacterGearItem = {
   modificationIds?: { enchantments: number[]; gems: number[] };
 };
 
-export type CharacterRecommendation = { tone: "critical" | "recommended" | "good"; title: string; detail: string; slots: string[] };
+type CharacterRecommendation = { tone: "critical" | "recommended" | "good"; title: string; detail: string; slots: string[] };
 
 export type BattleNetCharacterDetails = {
   character: BattleNetCharacter;
@@ -77,7 +77,7 @@ export type BattleNetCharacterDetails = {
   updatedAt: string;
 };
 
-export type BattleNetCharacterDataErrorCode = "expired" | "forbidden" | "rate_limited" | "not_found" | "incomplete" | "unavailable";
+type BattleNetCharacterDataErrorCode = "expired" | "forbidden" | "rate_limited" | "not_found" | "incomplete" | "unavailable";
 
 const errorCodeByStatus: Partial<Record<number, BattleNetCharacterDataErrorCode>> = { 401: "expired", 403: "forbidden", 404: "not_found", 429: "rate_limited" };
 

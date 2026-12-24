@@ -35,7 +35,7 @@ export function toggleHidden(hidden: TransmogSlot[], slot: TransmogSlot): Transm
   return hidden.includes(slot) ? hidden.filter((entry) => entry !== slot) : [...hidden, slot];
 }
 
-export const HISTORY_LIMIT = 30;
+const HISTORY_LIMIT = 30;
 /** Undo stack: newest last, capped. */
 export function pushHistory<T>(history: T[], entry: T, limit = HISTORY_LIMIT): T[] {
   return [...history.slice(-(limit - 1)), entry];

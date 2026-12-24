@@ -1,17 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import routes from "./routes.json" with { type: "json" };
-import media from "../dungeonMedia.json" with { type: "json" };
-import { positionPins } from "../../shared/dungeons/foreverMap/positionPins.ts";
+import routes from "../../components/wow/forever/map/routes.json" with { type: "json" };
+import media from "../../components/wow/forever/dungeonMedia.json" with { type: "json" };
+import { positionPins } from "../../components/wow/shared/dungeons/foreverMap/positionPins.ts";
 
-const asset = path => assert.ok(existsSync(new URL("../../../../public" + path, import.meta.url)), path);
+const asset = (path: string) => assert.ok(existsSync(new URL("../../public" + path, import.meta.url)), path);
 test("portraits and ability art resolve locally", () => {
   for (const file of Object.values(media.units)) asset("/images/wow/forever/units/" + file);
   for (const file of Object.values(media.abilities)) asset(file.startsWith("/") ? file : "/images/wow/forever/abilities/" + file);
 });
 
-for (const [slug, { maps, associations }] of Object.entries(routes)) {
+type Route = { credit?: unknown; associations: { encounter: number; floor: number; x: number; y: number }[]; maps: { src: string; width: number; height: number; lines: string[] }[] };
+for (const [slug, { credit, maps, associations }] of Object.entries(routes as unknown as Record<string, Route>)) {
   test(slug + " maps have routes and separate encounter targets", () => {
     assert.ok(associations.length);
     assert.equal(new Set(associations.map(pin => pin.encounter)).size, associations.length);
@@ -21,7 +22,7 @@ for (const [slug, { maps, associations }] of Object.entries(routes)) {
     maps.forEach((map, i) => {
       if (i === 0) asset(`/images/wow/forever/medallions/${slug}.webp`);
       asset(map.src);
-      if (routes[slug].credit) {
+      if (credit) {
         assert.ok(map.src.includes("/illustrated/"));
         assert.deepEqual([map.width, map.height], [3000, 2000]);
         assert.deepEqual(map.lines, []);
@@ -42,13 +43,13 @@ for (const [slug, { maps, associations }] of Object.entries(routes)) {
 
 test("dungeon portrait windows stay within their source images", async () => {
   const { default: sharp } = await import("sharp");
-  const { default: focus } = await import("../../shared/dungeons/portraitFocus.json", { with: { type: "json" } });
-  for (const [file, [x, y, side]] of Object.entries(focus)) {
-    const src = ["portraits", "units"].map(dir => new URL("../../../../public/images/wow/forever/" + dir + "/" + file, import.meta.url)).find(url => existsSync(url));
+  const { default: focus } = await import("../../components/wow/shared/dungeons/portraitFocus.json", { with: { type: "json" } });
+  for (const [file, [x, y, side]] of Object.entries(focus as unknown as Record<string, [number, number, number]>)) {
+    const src = ["portraits", "units"].map(dir => new URL("../../public/images/wow/forever/" + dir + "/" + file, import.meta.url)).find(url => existsSync(url));
     assert.ok(src, file);
     const { width, height } = await sharp(src.pathname).metadata();
     assert.ok(side > 0 && x >= side / 2 && y >= side / 2, file);
-    assert.ok(x + side / 2 <= width / height * 100 && y + side / 2 <= 100, file);
+    assert.ok(x + side / 2 <= width! / height! * 100 && y + side / 2 <= 100, file);
   }
 });
 

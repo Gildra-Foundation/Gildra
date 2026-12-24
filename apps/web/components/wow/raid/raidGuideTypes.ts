@@ -1,13 +1,13 @@
 import type { CounterKind, GuideText } from "@/lib/data/wow/raid/voidspireVideoGuide";
 import type { GuideRole } from "@/lib/data/wow/raid/voidspireRoleTactics";
-import type { RaidHubSlug } from "./raidHubData";
+import type { RaidHubSlug } from "@/lib/data/wow/raid/raidHubData";
 import type { RaidMechanicTag } from "./raidGuideTags";
 import type { RaidMapImage, RaidMapPin, RaidPull } from "./raidPullTypes";
 
 export type { CounterKind, GuideRole, GuideText };
 export type RaidLocale = "ru" | "en";
 
-export type RaidGuidePriority = { title: GuideText; body: GuideText; heroicBody?: GuideText; mechanic: string };
+type RaidGuidePriority = { title: GuideText; body: GuideText; heroicBody?: GuideText; mechanic: string };
 
 export type RaidGuideMechanic = {
   id: string;

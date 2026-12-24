@@ -1,7 +1,7 @@
 /** Pure helpers of the sim source tab (shared by the board and its tests). */
 import type { SimGear, SimRole } from "./simTierCopy";
 
-export type GearSet = Exclude<SimGear, "best">;
+type GearSet = Exclude<SimGear, "best">;
 export type SimEntry = {
   rank: number; tier: string; role: SimRole; spec_id: number;
   class_name: string; class_slug: string; spec_name: string; spec_slug: string;

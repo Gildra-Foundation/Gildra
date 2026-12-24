@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 const cache = new Map<string, { at: number; value: unknown }>();
 const TTL = 60_000;
 
-export class AuctionRequestError extends Error {}
+class AuctionRequestError extends Error {}
 
-export async function auctionFetch<T>(url: string, signal?: AbortSignal): Promise<T> {
+async function auctionFetch<T>(url: string, signal?: AbortSignal): Promise<T> {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < TTL) return hit.value as T;
   const response = await fetch(url, { signal });

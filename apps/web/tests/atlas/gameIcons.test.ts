@@ -13,7 +13,7 @@ import localIcons from "../../lib/forever/database/localIcons.json";
 import quests from "../../components/wow/forever/questFacts.json";
 import timeline from "../../components/wow/forever/raids/timeline.json";
 import log from "../../components/wow/forever/raids/combatLog.json";
-import { raidHubEntries } from "../../components/wow/raid/raidHubData.ts";
+import { raidHubEntries } from "../../lib/data/wow/raid/raidHubData.ts";
 import { getRaidGuide } from "../../components/wow/raid/raidGuideData.server.ts";
 import { spellIcon } from "../../lib/data/wow/raid/raidLibraryLinks.ts";
 import { getDungeonCombatIntel } from "../../components/wow/mythic/dungeonCombatIntel.server.ts";

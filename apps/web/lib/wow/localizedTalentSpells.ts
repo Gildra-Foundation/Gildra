@@ -1,5 +1,5 @@
 type Lang = "ru" | "en";
-export type LocalizedTalentSpell = { name: string; description: string };
+type LocalizedTalentSpell = { name: string; description: string };
 const cacheDuration = 43_200_000;
 type LocalizedTalentCache = {
   values: Map<string, { expires: number; value: LocalizedTalentSpell }>;

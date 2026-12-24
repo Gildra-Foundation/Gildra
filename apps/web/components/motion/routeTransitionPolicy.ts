@@ -1,5 +1,5 @@
 /** Locale prefixes, trailing slashes and hub aliases share one page identity. */
-export function bookPageIdentity(pathname: string) {
+function bookPageIdentity(pathname: string) {
   return pathname.replace(/^\/ru(?=\/|$)/, "").replace(/\/+$/, "") || "/";
 }
 
@@ -9,7 +9,7 @@ export function shouldTurnBook(fromPathname: string, toPathname: string) {
 }
 
 /** "still": the same page (language, filters, anchors); "page": another page is on its way. */
-export type RouteTransitionKind = "still" | "page";
+type RouteTransitionKind = "still" | "page";
 
 export function routeTransitionKind(fromPathname: string, toPathname: string): RouteTransitionKind {
   return shouldTurnBook(fromPathname, toPathname) ? "page" : "still";

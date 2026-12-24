@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import type { TalentCandidate } from "./talentCandidateGenerator.ts";
 
 export type TalentOptimizerScenario = "solo-pve" | "pve-aoe" | "mythic-plus" | "raid";
-export type TalentOptimizerEncounter = { duration: number; targets: number; simcScenario: "single-target" | "aoe" };
+type TalentOptimizerEncounter = { duration: number; targets: number; simcScenario: "single-target" | "aoe" };
 export type TalentOptimizerSimulation = {
   dps: number;
   dpsError: number;
@@ -12,7 +12,7 @@ export type TalentOptimizerSimulation = {
   confidence: number;
   fromCache: boolean;
 };
-export type TalentOptimizerResult = {
+type TalentOptimizerResult = {
   candidateId: string;
   loadout: string;
   tree: TalentCandidate["tree"];

@@ -2,7 +2,7 @@ import { gearNumbers, numericField } from "./auctionGearCore";
 import { auctionPlanCost } from "./auctionGearPlanner";
 import type { AuctionGearOption } from "./auctionGearTypes";
 
-export type EnhancementRequest = { itemId: number; quantity: number; kind: "gem" | "enchant" };
+type EnhancementRequest = { itemId: number; quantity: number; kind: "gem" | "enchant" };
 export type ExactCommodityPrices = Record<string, { ladder: readonly (readonly [number, number])[] }>;
 /** Exact unit-price ladders only. Display ladders with aggregated median tails are not quotes. */
 export function exactCommodityCost(ladder: readonly (readonly [number, number])[], quantity: number): number | null {

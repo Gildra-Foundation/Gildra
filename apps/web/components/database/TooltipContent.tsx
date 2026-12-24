@@ -86,7 +86,7 @@ export function TooltipBody({ entity, lang, iconSymbol = "#ic-gem" }: { entity: 
 	);
 }
 
-export type RecordFact = { key: string; label: string; value: string };
+type RecordFact = { key: string; label: string; value: string };
 
 /**
  * The few game facts of a record a player compares at a glance, read from its
@@ -546,7 +546,7 @@ function TooltipStats({ entries, lang }: { entries: Record<string, unknown>[]; l
 
 
 /** "Dropped by: Vexie — Liberation of Undermine" line of an acquisition block (tooltip and record hero). */
-export function acquisitionLabel(block: Record<string, unknown>, lang: Lang) {
+function acquisitionLabel(block: Record<string, unknown>, lang: Lang) {
   const sourceType = String(block.source_type ?? "");
   const name = String(block.name ?? "");
   const location = String(block.location ?? "");

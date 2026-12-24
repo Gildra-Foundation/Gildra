@@ -30,7 +30,6 @@ import { TierList } from "@/components/blocks/wow/tierWorkspace/TierList";
 import { fromSimRow, fromTierEntry, specInfo, type BoardEntry, type TierSpecNames } from "@/components/blocks/wow/tierWorkspace/tierBoardRows";
 import { classStyle, tierStyle } from "@/components/blocks/wow/tierWorkspace/tierVisuals";
 
-export type { TierSpecNames } from "@/components/blocks/wow/tierWorkspace/tierBoardRows";
 
 const ROLES = ["dps", "healer", "tank"] as const;
 const KEY_RANGES: KeyRange[] = ["all", "high", "middle", "low"];

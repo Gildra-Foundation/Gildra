@@ -6,7 +6,7 @@ import { auctionCopy } from "./auctionCopy";
 import styles from "./auction.module.css";
 
 /** Keep the part of the ladder a buyer meets: up to 95 % of the units or three times the median, whichever comes first. */
-export function depthWindow(ladder: readonly AuctionLadderStep[], median: number) {
+function depthWindow(ladder: readonly AuctionLadderStep[], median: number) {
   const total = ladder.reduce((sum, [, qty]) => sum + qty, 0);
   const steps: AuctionLadderStep[] = [];
   let seen = 0;

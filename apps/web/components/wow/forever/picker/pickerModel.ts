@@ -72,7 +72,7 @@ export const encounters = {
   execute: { en:"Execute phase", ru:"Фаза добивания", seconds:90, targets:1 },
 };
 export type Scenario = keyof typeof encounters;
-export type Encounter = {scenario:Scenario; fightLengthSeconds:number; targets:number};
+type Encounter = {scenario:Scenario; fightLengthSeconds:number; targets:number};
 export const scenarios = Object.keys(encounters) as Scenario[];
 export const preset = (scenario:Scenario):Encounter=>({scenario,fightLengthSeconds:encounters[scenario].seconds,targets:encounters[scenario].targets});
 export const encounterName = (e:Encounter,lang:Lang) => encounters[e.scenario][lang]+" · "+e.fightLengthSeconds+" "+foreverPickerCopy[lang].secondsShort+

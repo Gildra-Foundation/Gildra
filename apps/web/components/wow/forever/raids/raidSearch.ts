@@ -20,7 +20,7 @@ const aliases: Readonly<Record<number, string>> = {
   3340: "Sylvesteris Dusksong",
 };
 
-export function createRaidSearch() {
+function createRaidSearch() {
   const match = indexedSearch<RaidSearchFields>(row => {
     const alias = row.encounter ? aliases[row.encounter] : undefined;
     return [row.name.en, row.name.ru, alias ?? "", row.item ? row.note : ""];

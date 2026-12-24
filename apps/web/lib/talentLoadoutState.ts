@@ -7,12 +7,12 @@ import { decodeWoWTalentLoadout, encodeWoWTalentLoadout, peekWoWTalentLoadout } 
 export type RankMap = Map<string, number>;
 export type ChoiceMap = Map<string, number>;
 export type PvpSlots = Array<number | null>;
-export type Loadout = { ranks: RankMap; choices: ChoiceMap; pvp: PvpSlots };
+type Loadout = { ranks: RankMap; choices: ChoiceMap; pvp: PvpSlots };
 export type SanitizedLoadout = Loadout & { adjusted: boolean };
 export type TalentNodeCatalog = Map<number, TalentNode[]>;
-export type NodeAvailability = { available: boolean; reason: string; blockerNodeIds: string[] };
+type NodeAvailability = { available: boolean; reason: string; blockerNodeIds: string[] };
 /** Words the availability check needs; the page passes its interface copy. */
-export type AvailabilityCopy = {
+type AvailabilityCopy = {
   talentFallback: (nodeId: number) => string;
   chooseOne: (name: string) => string;
   chooseAnyOf: (names: string[]) => string;
@@ -50,7 +50,7 @@ export function createTalentNodeCatalog(data: TalentCalculatorData | null | unde
   return catalog;
 }
 
-export function talentNodeName(node: TalentNode, copy: Pick<AvailabilityCopy, "talentFallback">) {
+function talentNodeName(node: TalentNode, copy: Pick<AvailabilityCopy, "talentFallback">) {
   return [...new Set(node.choices.map((choice) => choice.name).filter(Boolean))].join(" / ") || copy.talentFallback(node.nodeId);
 }
 
@@ -184,17 +184,17 @@ export function decodeLoadout(value: string): Loadout | null {
 
 /* ---------- URL state: ?build=<in-game string>&pvp=<id.id.id> ---------- */
 
-export function encodePvp(pvp: PvpSlots) {
+function encodePvp(pvp: PvpSlots) {
   return pvp.some((id) => id !== null) ? pvp.map((id) => id ?? 0).join(".") : "";
 }
 
-export function decodePvp(value: string | null): PvpSlots {
+function decodePvp(value: string | null): PvpSlots {
   if (!value) return [];
   return value.split(".").slice(0, 3).map((part) => { const id = Math.floor(Number(part)); return Number.isFinite(id) && id > 0 ? id : null; });
 }
 
 /** True when the build differs from the empty tree (free nodes only). */
-export function hasSpentPoints(ranks: RankMap, pvp: PvpSlots, data: TalentCalculatorData) {
+function hasSpentPoints(ranks: RankMap, pvp: PvpSlots, data: TalentCalculatorData) {
   const totals = countRanksByTree(ranks, data);
   return totals.class + totals.hero + totals.spec > 0 || pvp.some((id) => id !== null);
 }
@@ -293,7 +293,7 @@ export function parseBuildInput(data: TalentCalculatorData, input: string): Impo
 
 /* ---------- Tree geometry (game grid) ---------- */
 
-export type TreeEdge = readonly [TalentNode, TalentNode];
+type TreeEdge = readonly [TalentNode, TalentNode];
 export type TreeGeometry = { cellsX: number; cellsY: number; edges: TreeEdge[] };
 
 /** Cells across/down a tree (node x/y are % of the canvas) and its connections, so all trees share one cell size. */
@@ -315,7 +315,7 @@ export function treeGeometry(tree: Pick<TalentTree, "nodes">): TreeGeometry {
   return { cellsX: Math.round(cellsX * 100) / 100, cellsY: Math.round(Math.max(cellsY, 2) * 100) / 100, edges };
 }
 
-export type NodeShape = "square" | "round" | "choice" | "apex";
+type NodeShape = "square" | "round" | "choice" | "apex";
 export const nodeShape = (node: TalentNode): NodeShape => {
   if (node.nodeType === "choice") return "choice";
   if (node.nodeType === "tiered" || node.nodeType === "subtree") return "apex";

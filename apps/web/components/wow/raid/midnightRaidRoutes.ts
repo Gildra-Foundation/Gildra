@@ -4,7 +4,7 @@ import { voidspireReviewedPulls } from "./voidspireReviewedPulls";
 export type RouteText = { ru: string; en: string };
 export type RouteAction = "interrupt" | "move" | "defensive" | "dispel" | "focus" | "stop";
 
-export type RaidRouteAbility = {
+type RaidRouteAbility = {
   spellId: number;
   casterNpcId?: number;
   name: RouteText;
@@ -13,7 +13,7 @@ export type RaidRouteAbility = {
   response: RouteText;
 };
 
-export type RaidRouteEnemy = {
+type RaidRouteEnemy = {
   npcId?: number;
   name: RouteText;
   count?: number;
@@ -39,13 +39,13 @@ export type RaidRoutePull = {
   roles?: Record<"tank" | "healer" | "dps", RouteText[]>;
 };
 
-export type RaidRouteBossNode = {
+type RaidRouteBossNode = {
   bossIndex: number;
   x: number;
   y: number;
 };
 
-export type RaidRouteGuide = {
+type RaidRouteGuide = {
   raid: RaidSlug;
   routePath: string;
   alternatePaths?: string[];

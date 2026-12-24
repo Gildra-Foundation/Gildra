@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import clsx from "clsx";
 import styles from "./AtlasSection.module.css";
 
-export type AtlasSectionProps = {
+type AtlasSectionProps = {
   children: ReactNode;
   title?: ReactNode;
   eyebrow?: ReactNode;

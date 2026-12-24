@@ -1,4 +1,4 @@
-import type { RaidHubSlug } from "./raidHubData";
+import type { RaidHubSlug } from "@/lib/data/wow/raid/raidHubData";
 
 /** Presentation colours only; identities and encounters stay in raidHubData. */
 export const raidCardThemes: Record<RaidHubSlug, { accent: string; atmosphere: string }> = {

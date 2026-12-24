@@ -11,8 +11,8 @@ import {
   type TalentOptimizerSimulationRequest,
 } from "./talentOptimizer";
 
-export type TalentOptimizerJobStatus = "queued" | "running" | "completed" | "cancelled" | "failed";
-export type PublicTalentOptimizerJob = {
+type TalentOptimizerJobStatus = "queued" | "running" | "completed" | "cancelled" | "failed";
+type PublicTalentOptimizerJob = {
   id: string;
   status: TalentOptimizerJobStatus;
   phase: TalentOptimizerProgress["phase"] | "queued";

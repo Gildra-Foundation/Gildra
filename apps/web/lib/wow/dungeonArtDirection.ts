@@ -22,6 +22,3 @@ export function dungeonBackdropSmall(slug: DungeonSlug) {
   return `/assets/wow/mythic/dungeon-scenes/${slug}/scene-768.webp`;
 }
 
-export function dungeonBackdropMobile(slug: DungeonSlug) {
-  return slug === "ruby-life-pools" ? "/assets/wow/mythic/ruby-sanctuary/sanctuary-mobile.webp" : `/assets/wow/mythic/dungeon-scenes/${slug}/scene-mobile.webp`;
-}

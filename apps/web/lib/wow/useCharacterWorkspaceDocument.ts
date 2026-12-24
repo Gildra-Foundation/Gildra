@@ -11,8 +11,8 @@ const syncEnglish: Record<string, string> = {
   "Не удалось синхронизировать. Локальная копия не потеряна.": "Could not sync. Your local copy is safe.",
 };
 
-export type WorkspaceKind = "talent-builds" | "rotation-studio" | "trainer-settings" | "gear-owned" | "character-settings";
-export type WorkspaceSyncState = "loading" | "local" | "saving" | "synced" | "offline" | "conflict";
+type WorkspaceKind = "talent-builds" | "rotation-studio" | "trainer-settings" | "gear-owned" | "character-settings";
+type WorkspaceSyncState = "loading" | "local" | "saving" | "synced" | "offline" | "conflict";
 type WorkspaceDocument<T> = { kind: WorkspaceKind; payload: T; revision: number; updatedAt: string };
 // The simulation and trainer views unmount each other. A pending binding must
 // survive that handoff, including the 350ms server-save debounce.

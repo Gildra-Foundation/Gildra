@@ -1,4 +1,4 @@
-import { raidHubEntries } from "@/components/wow/raid/raidHubData";
+import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
 import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
 import { instanceName } from "@/components/wow/forever/instanceLocalization";
 import { foreverClasses } from "@/lib/data/wow/foreverClasses";

@@ -1,7 +1,7 @@
 import "server-only";
 import { internalApiJson } from "@/lib/api/internal";
 
-export type LeagueAssets = { icon: string | null; splash: string | null; loading: string | null; tile: string | null };
+type LeagueAssets = { icon: string | null; splash: string | null; loading: string | null; tile: string | null };
 export type LeagueChampion = {
   id: number; slug: string; internalName: string; name: string; title: string;
   resourceType: string; tags: string[]; assets: LeagueAssets; locale: "en_US" | "ru_RU"; localeFallback: boolean;
@@ -11,7 +11,7 @@ export type LeagueAbility = {
   description: string; tooltip: string; iconUrl: string | null; cooldowns: unknown; costs: unknown; ranges: unknown;
   variables: unknown; effects: unknown;
 };
-export type LeagueSkin = { id: number; number: number; name: string; hasChromas: boolean; assets: LeagueAssets };
+type LeagueSkin = { id: number; number: number; name: string; hasChromas: boolean; assets: LeagueAssets };
 export type LeagueChampionDetail = LeagueChampion & {
   blurb: string; lore: string; allyTips: string[]; enemyTips: string[]; info: Record<string, number>;
   stats: Record<string, number>; abilities: LeagueAbility[]; skins: LeagueSkin[]; sourcePayload: Record<string, unknown>;

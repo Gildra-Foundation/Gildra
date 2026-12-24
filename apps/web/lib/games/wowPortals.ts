@@ -9,9 +9,9 @@ import { WOW_VERSION_EMBLEMS } from "@/lib/games/wow/assets";
 export type WowPortalId = "retail" | "forever" | "mists";
 type Words = { en: string; ru: string };
 /** A part of the site several versions have; switching versions keeps the reader in it. */
-export type WowPortalSection = "raids" | "dungeons" | "classes" | "talents" | "library" | "professions" | "tiers";
+type WowPortalSection = "raids" | "dungeons" | "classes" | "talents" | "library" | "professions" | "tiers";
 
-export type WowPortal = {
+type WowPortal = {
   id: WowPortalId;
   label: Words;
   /** Narrow screens. */

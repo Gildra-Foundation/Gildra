@@ -6,7 +6,7 @@
 const KEY = "gildra-recent-pages";
 const LIMIT = 8;
 
-export type RecentPage = { h: string; t: string };
+type RecentPage = { h: string; t: string };
 
 export function readRecentPages(): RecentPage[] {
   try {

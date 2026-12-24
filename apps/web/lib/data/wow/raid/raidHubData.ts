@@ -1,6 +1,6 @@
 import { kithixRaid } from "./kithixRaidData";
 import { contentManifest } from "@/lib/data/wow";
-import { midnightRaids, raidSceneArt, raidSlugs } from "@/lib/data/wow/raid/midnightRaidData";
+import { midnightRaids, raidSceneArt, raidSlugs } from "./midnightRaidData";
 
 export type RaidHubLocale = "ru" | "en";
 export type RaidHubSlug = "venomous-abyss" | "the-voidspire" | "the-dreamrift" | "march-on-queldanas" | "sporefall" | "the-unbinding-of-kithix";

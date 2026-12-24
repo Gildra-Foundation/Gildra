@@ -5,7 +5,7 @@ import pots from "./pots.json";
 import raidProtection from "./raidProtection.json";
 import { supplyCopy } from "./supplyCopy";
 
-export type Potion = keyof typeof pots;
+type Potion = keyof typeof pots;
 
 /** Potions worth carrying: the best of each kind the level allows. For a raid boss — against the damage it deals. */
 export function Supplies({ lang, level, boss, defenses = [] }: { lang: Lang; level: number; boss?: string; defenses?: Potion[] }) {

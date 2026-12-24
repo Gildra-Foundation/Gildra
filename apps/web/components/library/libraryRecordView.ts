@@ -42,8 +42,7 @@ export type LibrarySummary = {
   locale?: string; localeFallback?: boolean;
 };
 
-import { LIBRARY_INTERNAL_NAME, isInternalRecord } from "@/lib/library/internalName";
-export { LIBRARY_INTERNAL_NAME, isInternalRecord };
+import { isInternalRecord } from "@/lib/library/internalName";
 
 function shortLine(value: string | undefined, max = 140) {
   const text = (value ?? "").replace(/\s+/g, " ").trim();

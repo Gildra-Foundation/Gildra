@@ -9,8 +9,8 @@ import type { Rect } from "@/lib/wow/worldMap/types";
  */
 
 /** Blur radius of the backdrop, as a share of the picture's width: with the words filled in / without word boxes (only tone). */
-export const TONE_BLUR = 0.012;
-export const TONE_BLUR_BLIND = 0.05;
+const TONE_BLUR = 0.012;
+const TONE_BLUR_BLIND = 0.05;
 
 /**
  * Fills the boxes (0..1 of the picture, grown a little) from the pixels around
@@ -94,7 +94,7 @@ export function toneImage(data: Uint8ClampedArray, w: number, h: number, boxes: 
 }
 
 /** The backdrop is worked out this wide at most: it is magnified and washed out anyway, and the script stays short. */
-export const TONE_WIDTH = 128;
+const TONE_WIDTH = 128;
 
 /** Fetches a picture's smallest level and makes its backdrop on a canvas (for the GPU). */
 export async function loadTone(url: string, boxes: Rect[] | null, size?: readonly [number, number]): Promise<HTMLCanvasElement | OffscreenCanvas> {

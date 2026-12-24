@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./relatedLinks.module.css";
 
-export type RelatedLink = { href: string; label: string; icon?: ReactNode };
+type RelatedLink = { href: string; label: string; icon?: ReactNode };
 
 /**
  * A compact row of links to the pages next to this one (a spec's talents,

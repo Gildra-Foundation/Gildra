@@ -18,7 +18,7 @@ export type CharacterRunMetrics = {
   iterations?: number;
 };
 
-export type CharacterRunInput = {
+type CharacterRunInput = {
   kind: CharacterRunKind;
   gameBuild: string;
   profileFingerprint: string;

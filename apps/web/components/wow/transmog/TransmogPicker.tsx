@@ -58,7 +58,7 @@ export function appearancesUrl(lang: Lang, slot: TransmogSlot, query: string, ar
 export function setsUrl(lang: Lang, query: string, classId: number) {
   return `/api/wow/transmog/sets?locale=${apiLocale(lang)}&limit=30${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""}${classId ? `&class=${classId}` : ""}`;
 }
-export const setDetailUrl = (lang: Lang, id: number) => `/api/wow/transmog/sets/${id}?locale=${apiLocale(lang)}`;
+const setDetailUrl = (lang: Lang, id: number) => `/api/wow/transmog/sets/${id}?locale=${apiLocale(lang)}`;
 
 /** Warms the cache in the background (first page of every slot, set details on hover). */
 export function prefetchJson(url: string) {

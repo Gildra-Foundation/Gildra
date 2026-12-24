@@ -4,12 +4,12 @@ import type { TalentSpellSelection } from "./mythicTalentImport";
 // Not the decoder: it carries the talent tree snapshot, which this page-wide module must not pull in.
 import { maxTalentStringLength } from "./talentStringLimit";
 
-export type Localized = { ru: string; en: string };
-export type EffectType = "magic" | "curse" | "poison" | "disease" | "bleed" | "enrage";
-export type ToolKind = "interrupt" | "stop" | "dispel" | "purge" | "defend";
-export type PlayerOption = { spellId: number; talentSpellId?: number; effects?: EffectType[]; mechanicSpellIds?: number[]; note?: Localized; extraEffects?: { effects: EffectType[]; talentSpellId: number } };
+type Localized = { ru: string; en: string };
+type EffectType = "magic" | "curse" | "poison" | "disease" | "bleed" | "enrage";
+type ToolKind = "interrupt" | "stop" | "dispel" | "purge" | "defend";
+type PlayerOption = { spellId: number; talentSpellId?: number; effects?: EffectType[]; mechanicSpellIds?: number[]; note?: Localized; extraEffects?: { effects: EffectType[]; talentSpellId: number } };
 export type PlayerSpec = { id: number; classId: number; className: Localized; name: Localized; role: PullRole } & Record<ToolKind, PlayerOption[]>;
-export type PlayerSpell = { id: number; name: Localized; iconUrl: string; source: string };
+type PlayerSpell = { id: number; name: Localized; iconUrl: string; source: string };
 type PlayerCatalogue = { patch: string; checkedAt: string; sources: string[]; specs: PlayerSpec[]; spells: Record<string, PlayerSpell>; mechanicEffects: Record<string, EffectType> };
 export const playerCatalogue = data as PlayerCatalogue;
 export const playerSpecs = playerCatalogue.specs;

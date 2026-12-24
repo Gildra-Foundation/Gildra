@@ -13,7 +13,7 @@ import styles from "./talentTree.module.css";
 const UNVERIFIED_ICON = "/assets/wow/icon-unverified.svg";
 const Icon = ({ choice }: { choice?: TalentChoice }) => <img src={choice?.iconUrl || UNVERIFIED_ICON} alt="" width={40} height={40} loading="lazy" decoding="async" />;
 
-export type TalentCardModel = { node: TalentNode; rank: number; selectedChoice?: number; lockReason: string };
+type TalentCardModel = { node: TalentNode; rank: number; selectedChoice?: number; lockReason: string };
 
 function kindLabel(choice: TalentChoice | undefined, copy: TalentCalculatorCopy) {
   return choice?.talentType === "active" ? copy.activeAbility : copy.passiveEffect;
@@ -25,7 +25,7 @@ export function TalentCardBody({ model, copy, lang }: { model: TalentCardModel; 
   const rankText = copy.rankOf(rank, node.maxRanks);
   let body: ReactNode;
   if (node.nodeType === "tiered") {
-    const starts = node.choices.reduce<number[]>((list, choice, index) => [...list, index ? list[index - 1] + node.choices[index - 1].maxRanks : 1], []);
+    const starts = node.choices.reduce<number[]>((list, _choice, index) => [...list, index ? list[index - 1] + node.choices[index - 1].maxRanks : 1], []);
     body = <>
       <div className={styles.cardHead}><Icon choice={node.choices[0]} /><div><b>{node.choices[0]?.name ?? copy.apex}</b><span>{copy.apex} · {rankText}</span></div></div>
       {node.choices.map((choice, index) => {

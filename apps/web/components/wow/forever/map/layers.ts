@@ -24,7 +24,7 @@ export const layers = {
 };
 export type Layer = keyof typeof layers;
 
-export function encounterStart(slug: string, stop: Stop) {
+function encounterStart(slug: string, stop: Stop) {
   const point = startPoint(slug, stop);
   if (!point || point.x !== stop.x || point.y !== stop.y) return;
   const near = point.samples.filter(([, x, y]) => Math.hypot((x - point.x) * 1.5, y - point.y) <= 3);

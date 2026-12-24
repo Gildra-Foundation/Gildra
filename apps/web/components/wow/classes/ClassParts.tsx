@@ -18,11 +18,11 @@ export type SpecEntry = TalentSpecTheme & { classSlug: string };
 const classColorKey = (classKey: string) => classKey.replace(/^(death|demon)(knight|hunter)$/, "$1-$2") as keyof typeof classColors;
 export const classColorStyle = (classKey: string) => ({ "--class-color": classColors[classColorKey(classKey)] ?? "var(--atlas-accent)" }) as CSSProperties;
 
-export const prefixOf = (locale: Locale) => (locale === "ru" ? "/ru" : "");
+const prefixOf = (locale: Locale) => (locale === "ru" ? "/ru" : "");
 export const classHref = (locale: Locale, classSlug: string) => `${prefixOf(locale)}/wow/classes/${classSlug}`;
 export const specHref = (locale: Locale, spec: SpecEntry) => `${prefixOf(locale)}/wow/classes/${spec.classSlug}/${spec.slug}`;
 export const talentsHref = (locale: Locale, slug: string) => `${prefixOf(locale)}/talents/${slug}`;
-export const boardHref = (locale: Locale, slug: string) => `${prefixOf(locale)}/wow/mythic-plus/leaderboard/${slug}`;
+const boardHref = (locale: Locale, slug: string) => `${prefixOf(locale)}/wow/mythic-plus/leaderboard/${slug}`;
 export const rotationHref = (locale: Locale, slug: string) => `${prefixOf(locale)}/wow/rotation/${slug}`;
 /** The calculator opened on a build (hero tree preselected). */
 export const buildHref = (locale: Locale, slug: string, loadout: string, heroId?: number) => {

@@ -2,8 +2,8 @@ import "server-only";
 import reviews from "@/data/wow/raid-reviews/published-reviews.json";
 import identities from "@/data/wow/raid-reviews/spell-identities.json";
 
-export type RaidReviewSource = { title: string; url: string };
-export type ReviewedRaidBoss = {
+type RaidReviewSource = { title: string; url: string };
+type ReviewedRaidBoss = {
   slug: string;
   summaryRu: string;
   summaryEn: string;
@@ -11,7 +11,7 @@ export type ReviewedRaidBoss = {
   tipsEn: string[];
   sources: RaidReviewSource[];
 };
-export type ReviewedRaid = {
+type ReviewedRaid = {
   raidSlug: string;
   reviewedAt: string;
   sources: RaidReviewSource[];

@@ -2,7 +2,7 @@
 import type { SporefallGuide, SporefallMechanic } from './sporefallGuide';
 import type { GuideText } from './voidspireVideoGuide';
 
-export type DreamriftGuide = Omit<SporefallGuide, 'mechanics'> & {
+type DreamriftGuide = Omit<SporefallGuide, 'mechanics'> & {
   mechanics: (SporefallMechanic & { targetId?: string })[];
   realmPlan: {
     title: GuideText; setup: GuideText;

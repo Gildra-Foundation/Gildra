@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/i18n-paths";
 
 export const SIM_TARGETS = [1, 3, 5, 8] as const;
 export type SimTargets = (typeof SIM_TARGETS)[number];
-export const SIM_ROLES = ["dps", "tank"] as const;
+const SIM_ROLES = ["dps", "tank"] as const;
 export type SimRole = (typeof SIM_ROLES)[number];
 /** `best` is the highest of the three gear sets — the order the source ranks by. */
 export const SIM_GEAR = ["best", "popular", "simcbis", "top50"] as const;

@@ -3,8 +3,8 @@ import "server-only";
 import { guideCounters, guideRole, guideSpecs } from "./voidspireGuideCounters";
 import type { CounterKind, GuideRole, RaidLocale } from "./raidGuideTypes";
 
-export type RaidPlayerTool = { id: number; name: string; icon: string; talent?: boolean; note?: string };
-export type RaidPlayerSpec = { id: number; classId: number; className: string; name: string; role: GuideRole; tools: Record<CounterKind, number[]> };
+type RaidPlayerTool = { id: number; name: string; icon: string; talent?: boolean; note?: string };
+type RaidPlayerSpec = { id: number; classId: number; className: string; name: string; role: GuideRole; tools: Record<CounterKind, number[]> };
 export type RaidPlayers = { specs: RaidPlayerSpec[]; tools: RaidPlayerTool[] };
 
 const kinds: CounterKind[] = ["interrupt", "stun", "magic", "defend", "aoe"];

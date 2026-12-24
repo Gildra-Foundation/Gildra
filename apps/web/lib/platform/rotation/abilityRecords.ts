@@ -6,7 +6,7 @@ import { resolveRotationAbilitySpellId } from "./spellIds";
 import type { RotationAbility, RotationPreset } from "./types";
 
 /** `icon`: the game's icon file, by number or by name. */
-export type RotationAbilityRecord = { spellId: number; icon: string; en: string; ru: string };
+type RotationAbilityRecord = { spellId: number; icon: string; en: string; ru: string };
 
 /** Built by scripts/build-wow-rotation-abilities.mjs; null marks a token the game has no spell for. */
 const specs: Readonly<Record<string, Readonly<Record<string, RotationAbilityRecord | null>>>> = data.specs;

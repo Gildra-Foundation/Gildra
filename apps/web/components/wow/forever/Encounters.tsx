@@ -14,7 +14,7 @@ export type EncounterSkill = {
   /** Orders for one role: hidden when the reader chose another. */
   party?: "tank" | "healer" | "dps";
 };
-export type EncounterItem = { id: number; name: string; icon: string; href?: string; quality?: number; rate?: string };
+type EncounterItem = { id: number; name: string; icon: string; href?: string; quality?: number; rate?: string };
 
 const qualityColor = (quality?: number) => quality !== undefined && quality in itemQualityColors ? itemQualityColors[quality as keyof typeof itemQualityColors].text : undefined;
 const VISIBLE_ITEMS = 6;

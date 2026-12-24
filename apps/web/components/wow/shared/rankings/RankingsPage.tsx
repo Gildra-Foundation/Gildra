@@ -7,7 +7,7 @@ import { rankingsCopy } from "./rankingsCopy";
 import styles from "./rankings.module.css";
 
 const pages = ["meta", "leaderboard", "comps", "routes", "stats"] as const;
-export type RankingsPageKey = (typeof pages)[number];
+type RankingsPageKey = (typeof pages)[number];
 
 const hubArt = "/assets/wow/mythic/hub/gateway.webp";
 
@@ -57,7 +57,7 @@ export function RankingsPage({ locale, current, breadcrumbs, eyebrow, title, led
   );
 }
 
-export type RankFact = { key: string; value: ReactNode; label: ReactNode };
+type RankFact = { key: string; value: ReactNode; label: ReactNode };
 
 /** The numbers of the heading: value over its label, side by side on every width. */
 function Facts({ items }: { items: RankFact[] }) {

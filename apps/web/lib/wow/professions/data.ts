@@ -8,7 +8,7 @@ import { buyCost, planRoute, professionPriceIds, profitRows, shoppingList } from
 import type { ProfessionData, ProfessionPrices, ProfessionSummary } from "./types";
 
 export const professionList = index as ProfessionSummary[];
-export const professionSlugs = professionList.map((profession) => profession.slug);
+const professionSlugs = professionList.map((profession) => profession.slug);
 
 const loaders: Record<string, () => Promise<{ default: unknown }>> = {
   alchemy: () => import("@/data/wow/professions/alchemy.json"),
@@ -48,7 +48,7 @@ export async function loadProfessionPrices(data: ProfessionData, region: Profess
 }
 
 /** Library record of a game item: hover tooltip and link. */
-export type ProfessionRecord = { id: string; slug: string };
+type ProfessionRecord = { id: string; slug: string };
 
 /**
  * Library records of the items a profession page shows (reagents, crafted goods), keyed by item id; empty while the

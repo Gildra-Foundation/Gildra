@@ -2,7 +2,7 @@
 import type { GuideRole } from './voidspireRoleTactics';
 import type { CounterKind, GuideText } from './voidspireVideoGuide';
 
-export type SporefallStep = {
+type SporefallStep = {
   id: string; title: GuideText; body: GuideText; heroicBody?: GuideText;
 };
 export type SporefallMechanic = {
@@ -11,7 +11,7 @@ export type SporefallMechanic = {
   counters: CounterKind[]; counterRoles: GuideRole[];
   roleActions?: Partial<Record<GuideRole, GuideText>>;
 };
-export type SporefallAdd = {
+type SporefallAdd = {
   id: string; npcId: number; name: GuideText; portrait?: string;
   description: GuideText; action: GuideText; death: GuideText; heroicOnly?: boolean;
   cast?: { spellId: number; name: GuideText; description: GuideText; action: GuideText };

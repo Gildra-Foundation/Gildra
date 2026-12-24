@@ -12,7 +12,7 @@ const requests = new Map<string, Promise<string>>();
 const placeholder = /^Описание загружается из игрового справочника/i;
 
 /** Blizzard sometimes returns numeric tooltip substitutions instead of rendered text. */
-export function formatTalentDescription(description: string, locale: "ru" | "en" = "ru") {
+function formatTalentDescription(description: string, locale: "ru" | "en" = "ru") {
   const units: Record<string, { ru: string; en: string }> = {
     "attack power": { ru: "силы атаки", en: "of Attack Power" },
     "spell power": { ru: "силы заклинаний", en: "of Spell Power" },

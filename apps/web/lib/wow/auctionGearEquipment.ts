@@ -1,7 +1,7 @@
 import "server-only";
 import type { BattleNetCharacter } from "./battleNetCharacters";
 
-export type AuctionEquippedPresentation = { itemId: number; name: string; effects: string[] };
+type AuctionEquippedPresentation = { itemId: number; name: string; effects: string[] };
 type ObjectValue = Record<string, unknown>;
 const unavailable = () => new Error("equipment_presentation_unavailable");
 const object = (value: unknown): ObjectValue => value && typeof value === "object" && !Array.isArray(value) ? value as ObjectValue : {};

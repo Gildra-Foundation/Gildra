@@ -58,7 +58,7 @@ export type CharacterAppearanceProfile = {
   };
 };
 
-export type CharacterSpecialization = {
+type CharacterSpecialization = {
   slug: string;
   classKey: string;
   className: string;
@@ -72,7 +72,7 @@ export type CharacterSpecialization = {
   iconUrl: string;
 };
 
-export type CharacterAuditScores = {
+type CharacterAuditScores = {
   overall: number;
   talents: number;
   gear: number;

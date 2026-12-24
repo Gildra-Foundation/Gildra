@@ -60,7 +60,7 @@ export type PatchGroup = {
   }>;
 };
 
-export type QuickAction = {
+type QuickAction = {
   id: string;
   label: string;
   icon: "compare" | "chart" | "list" | "team" | "notes" | "alerts";

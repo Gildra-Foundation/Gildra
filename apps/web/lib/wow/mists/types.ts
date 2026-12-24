@@ -1,8 +1,8 @@
 /** Mists of Pandaria Classic: classes, specializations and class talents (data/wow/mists/classes.json). */
-export type MistsWords = { en: string; ru: string };
+type MistsWords = { en: string; ru: string };
 export type MistsRole = "tank" | "healer" | "damage";
 
-export type MistsTalent = {
+type MistsTalent = {
   id: number;
   spellId: number;
   name: MistsWords;
@@ -13,8 +13,8 @@ export type MistsTalent = {
   cost?: MistsWords;
   description: MistsWords;
 };
-export type MistsTier = { level: number; talents: MistsTalent[] };
-export type MistsSpec = { id: number; slug: string; name: MistsWords; role: MistsRole; primaryStat: string | null; icon: string; description: MistsWords };
+type MistsTier = { level: number; talents: MistsTalent[] };
+type MistsSpec = { id: number; slug: string; name: MistsWords; role: MistsRole; primaryStat: string | null; icon: string; description: MistsWords };
 export type MistsClass = { id: number; slug: string; name: MistsWords; color: string; icon: string; specs: MistsSpec[]; tiers: MistsTier[] };
 
 /** A build in the address: `?spec=<slug>&talents=<one digit per tier, 0 = none, 1–3 = column>`. */

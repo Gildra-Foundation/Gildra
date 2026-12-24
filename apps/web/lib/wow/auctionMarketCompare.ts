@@ -8,14 +8,14 @@ export type CompareSortKey = "name" | "min" | "median" | "quantity" | "cost";
 export const compareSortKeys: readonly CompareSortKey[] = ["name", "min", "median", "quantity", "cost"];
 export const COMPARE_QUANTITY_DEFAULT = 100;
 export const COMPARE_QUANTITY_PRESETS = [20, 100, 200, 1000] as const;
-export const COMPARE_QUANTITY_MAX = 1_000_000;
+const COMPARE_QUANTITY_MAX = 1_000_000;
 
 type Comparable = {
   itemId: number; name: string | null; rank?: number | null;
   minPrice: number; medianPrice: number; quantity: number; ladder?: readonly AuctionLadderStep[];
 };
-export type CompareCost = ReturnType<typeof ladderCost>;
-export type CompareRow<T extends Comparable> = {
+type CompareCost = ReturnType<typeof ladderCost>;
+type CompareRow<T extends Comparable> = {
   item: T;
   /** Null until the item's price levels have arrived. */
   cost: CompareCost | null;
@@ -56,7 +56,7 @@ export function groupedOrder<T extends Comparable>(items: readonly T[]): T[] {
   return [...groups.values()].flatMap(list => [...list].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0) || a.itemId - b.itemId));
 }
 
-export function sortCompare<T extends Comparable>(rows: readonly CompareRow<T>[], key: CompareSortKey | "", dir: "asc" | "desc", lang: "ru" | "en"): CompareRow<T>[] {
+function sortCompare<T extends Comparable>(rows: readonly CompareRow<T>[], key: CompareSortKey | "", dir: "asc" | "desc", lang: "ru" | "en"): CompareRow<T>[] {
   if (!key) return [...rows];
   const sign = dir === "asc" ? 1 : -1;
   const value = (row: CompareRow<T>) => {

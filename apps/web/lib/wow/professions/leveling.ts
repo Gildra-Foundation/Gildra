@@ -1,8 +1,8 @@
 import type { L10n, ProfessionItem, ProfessionPrice, ProfessionPrices, ProfessionRecipe, RecipeSource, SpecializationNode } from "./types";
 
 /** The auction house keeps 5% of every sale. */
-export const AUCTION_CUT = 0.05;
-export const PROFESSION_MAX_SKILL = 100;
+const AUCTION_CUT = 0.05;
+const PROFESSION_MAX_SKILL = 100;
 /**
  * Recipes every crafter can count on without buying them: known, trainer and specialization unlocks. Discoveries open
  * on their own and are not guaranteed, so the player adds them when they have them.
@@ -15,7 +15,7 @@ type Items = Record<string, ProfessionItem>;
 export const professionIconUrl = (icon: string | null | undefined) => icon ? `https://wow.zamimg.com/images/wow/icons/large/${icon}.jpg` : null;
 
 /** The cheapest way to get one unit of a reagent: the cheapest listed rank, else the vendor price. */
-export function reagentPrice(itemId: number, items: Items, prices: ProfessionPrices): { item: number; rank: number; price: number; vendor: boolean } | null {
+function reagentPrice(itemId: number, items: Items, prices: ProfessionPrices): { item: number; rank: number; price: number; vendor: boolean } | null {
   const ranks = items[itemId]?.ranks ?? [itemId];
   let best: { item: number; rank: number; price: number; vendor: boolean } | null = null;
   ranks.forEach((id, index) => {
@@ -28,7 +28,7 @@ export function reagentPrice(itemId: number, items: Items, prices: ProfessionPri
 }
 
 /** Reagent cost of one craft at current prices, or null when a reagent has no price. */
-export function craftCost(recipe: ProfessionRecipe, items: Items, prices: ProfessionPrices): number | null {
+function craftCost(recipe: ProfessionRecipe, items: Items, prices: ProfessionPrices): number | null {
   let total = 0;
   for (const [item, qty] of recipe.reagents) {
     const price = reagentPrice(item, items, prices);
@@ -68,7 +68,7 @@ export function specializationUnlocks(trees: readonly SpecializationNode[]) {
   return unlocks;
 }
 
-export type SkillBand = { orange: number; yellow: number; green: number; grey: number };
+type SkillBand = { orange: number; yellow: number; green: number; grey: number };
 /** Where a recipe is orange (certain), yellow, green (rare) and grey (none) — the game's colours of a recipe's difficulty. */
 export function skillBand(recipe: Pick<ProfessionRecipe, "yellow" | "grey">): SkillBand {
   const green = Math.round((recipe.yellow + recipe.grey) / 2);
@@ -76,7 +76,7 @@ export function skillBand(recipe: Pick<ProfessionRecipe, "yellow" | "grey">): Sk
 }
 
 export type RouteStep = { recipe: ProfessionRecipe; from: number; to: number; crafts: number; cost: number | null };
-export type Route = { steps: RouteStep[]; reached: number; trainingCost: number; priced: boolean };
+type Route = { steps: RouteStep[]; reached: number; trainingCost: number; priced: boolean };
 
 /**
  * Cheapest way from one skill level to another: at every level the recipe with the lowest expected cost per skill
@@ -120,7 +120,7 @@ export function planRoute(recipes: readonly ProfessionRecipe[], items: Items, pr
   return { steps: result, reached: skill, trainingCost, priced };
 }
 
-export type ShoppingEntry = { item: number; qty: number; buy: { item: number; rank: number; vendor: boolean } | null };
+type ShoppingEntry = { item: number; qty: number; buy: { item: number; rank: number; vendor: boolean } | null };
 
 /** Reagents of the whole route by item (rank 1 as the key), with the rank that is cheapest to buy. */
 export function shoppingList(steps: readonly RouteStep[], items: Items, prices: ProfessionPrices): ShoppingEntry[] {
@@ -150,7 +150,7 @@ export function buyCost(entry: ShoppingEntry, wanted: number, items: Items, pric
   return { total, short: Math.max(0, need - price.quantity) };
 }
 
-export type ProfitRow = { recipe: ProfessionRecipe; cost: number; sale: number; median: number; output: number; revenue: number; margin: number };
+type ProfitRow = { recipe: ProfessionRecipe; cost: number; sale: number; median: number; output: number; revenue: number; margin: number };
 
 /** Recipes whose reagents and product are both on the auction house, by margin after the auction cut. */
 export function profitRows(recipes: readonly ProfessionRecipe[], items: Items, prices: ProfessionPrices): ProfitRow[] {

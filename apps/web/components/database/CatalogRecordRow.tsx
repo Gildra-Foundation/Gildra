@@ -5,7 +5,7 @@ import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import styles from "./catalogRecordRow.module.css";
 
-export type CatalogRecordRowProps = {
+type CatalogRecordRowProps = {
   href: string;
   name: string;
   /** Record type, before the facts; left out when the whole list has one type. */

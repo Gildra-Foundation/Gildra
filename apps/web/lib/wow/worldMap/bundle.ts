@@ -38,9 +38,9 @@ export type AtlasMap = {
   activeFrom?: string;
   activeTo?: string;
 };
-export type AtlasTerrain = { art: MapArt; frame: Rect; index?: string; empty?: string; ocean?: string };
+type AtlasTerrain = { art: MapArt; frame: Rect; index?: string; empty?: string; ocean?: string };
 /** A map's picture in the bundle's language: `localized` when its painted words are in that language. */
-export type AtlasArt = Omit<MapArt, "urlRu"> & { localized?: boolean };
+type AtlasArt = Omit<MapArt, "urlRu"> & { localized?: boolean };
 export type AtlasPoi = { id: string; map: number; kind: PoiKind; name: string; x: number; y: number; faction?: "alliance" | "horde" | "neutral"; href?: string; routes?: string[]; target?: number };
 /** An era of the timeline (one per expansion). */
 export type AtlasEra = { id: string; name: string; expansion: string; range: [string, string]; years?: [number, number]; accent?: string };
@@ -346,7 +346,7 @@ function buildArtEras(eras: EraRecord[], retail: Map<number, MapRecord>, base: M
 }
 
 /** A patch range as [from, to]; an open range (the current expansion) ends with its own major version. */
-export function rangeOf(range: PatchRange): [string, string] {
+function rangeOf(range: PatchRange): [string, string] {
   const [from, to] = Array.isArray(range) ? range : [range.from, range.to];
   const start = from || "1.0.0";
   return [start, to || `${patchParts(start)[0]}.9.9`];

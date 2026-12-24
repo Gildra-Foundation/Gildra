@@ -4,7 +4,7 @@ import type { MouseEvent } from "react";
 import { Map as MapIcon } from "lucide-react";
 import { AtlasStepStrip, type AtlasStep } from "@gildra/atlas-ui/AtlasStepStrip";
 
-export type BossStripItem = AtlasStep;
+type BossStripItem = AtlasStep;
 
 /** The bosses of a raid, always one press away. `map` is the way back to the map over the strip. */
 export function BossStrip({ map, ...props }: {

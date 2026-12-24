@@ -4,7 +4,7 @@ import styles from "./league.module.css";
 
 type SkillSlot = "Q" | "W" | "E" | "R";
 
-export type SkillPathData = {
+type SkillPathData = {
   priority: Array<Exclude<SkillSlot, "R">>;
   levels: Partial<Record<SkillSlot, number[]>>;
   winRate?: number;

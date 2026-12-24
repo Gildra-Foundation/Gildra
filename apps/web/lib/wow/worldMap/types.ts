@@ -7,7 +7,7 @@
  * `url` has {id} {z} {x} {y} placeholders; edge tiles may be smaller than
  * `tileSize` (the viewer reads the size from the decoded image).
  */
-export type Words = { en: string; ru: string };
+type Words = { en: string; ru: string };
 export type MapType = "cosmic" | "world" | "continent" | "zone" | "dungeon" | "micro" | "orphan";
 export type MapArt = {
   width: number; height: number; tileSize: number; maxZoom: number; url: string;
@@ -78,7 +78,7 @@ export type PoiRecord = {
 };
 
 /** Per-era picture of a map: other art, the current art, or absent in that era. */
-export type EraMapOverride = MapArt | "unchanged" | null | {
+type EraMapOverride = MapArt | "unchanged" | null | {
   art?: MapArt | null; rectInParent?: Rect | null; name?: Words; parentId?: number | string | null; children?: Array<number | string>;
   mask?: string | null; terrain?: MapTerrain | null;
   /** The map did not exist in that era (nor its points). */
@@ -102,7 +102,7 @@ export type EraRecord = {
   inactive?: number[];
 };
 /** An era of the timeline (eras-meta.json): one per expansion. */
-export type EraMeta = {
+type EraMeta = {
   id: string;
   name: Words;
   expansion: string;
@@ -112,7 +112,7 @@ export type EraMeta = {
 };
 
 export type EventLink = { href: string; label?: Words };
-export type EventRecord = {
+type EventRecord = {
   id: string;
   eraId: string;
   patch: string;

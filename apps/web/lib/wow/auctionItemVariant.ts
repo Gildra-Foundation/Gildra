@@ -2,11 +2,6 @@ import { hash } from "node:crypto";
 import type { AuctionOffer } from "./auctionMarket";
 import type { GearCandidateVariant, GearEnhancementMetadata } from "./gearCandidates";
 import type { GearPlannerWeapon } from "./gearPlannerPresentation";
-export type AuctionModifier = {
-  type: number;
-  value: number;
-};
-export { supportedAuctionModifiers } from "./gearItemModifiers";
 import { supportedAuctionModifiers, verifiedAuctionDropCurve } from "./gearItemModifiers";
 export function auctionVariantKey(offer: Pick<AuctionOffer, "itemId" | "contextId" | "bonusIds" | "modifiers">) {
   const {itemId,contextId,bonusIds,modifiers} = offer;

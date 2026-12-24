@@ -1,7 +1,7 @@
 import type { RouteText } from "./midnightRaidRoutes";
 import type { RaidEncounterDiagram, RaidPull } from "./raidPullTypes";
 
-export type VoidspireBossStage = { id: string; title: RouteText; call: RouteText; mechanicIds: string[]; roles: RaidPull["roles"]; npcIds: number[]; extraEnemies: RouteText[]; diagram: RaidEncounterDiagram };
+type VoidspireBossStage = { id: string; title: RouteText; call: RouteText; mechanicIds: string[]; roles: RaidPull["roles"]; npcIds: number[]; extraEnemies: RouteText[]; diagram: RaidEncounterDiagram };
 type BossStages = { summary: RouteText; phases: VoidspireBossStage[] };
 const text = (ru: string, en: string): RouteText => ({ ru, en });
 /** Normal/Heroic source review: 26 Oct 2026. Diagram coordinates illustrate

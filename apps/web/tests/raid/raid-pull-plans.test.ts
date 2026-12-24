@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getRaidPullPlan } from "../../components/wow/raid/raidPullPlans.server";
-import { raidHubEntries } from "../../components/wow/raid/raidHubData";
+import { raidHubEntries } from "../../lib/data/wow/raid/raidHubData";
 import { midnightRaidRoutes } from "../../components/wow/raid/midnightRaidRoutes";
 
 test("every published raid guide has a usable bilingual plan and existing boss destinations", () => {

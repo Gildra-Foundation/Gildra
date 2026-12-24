@@ -65,8 +65,8 @@ export function useTierList(query: ListQuery | null, initial: TierSourceSlices) 
   return { data: current.data, error: Boolean(current.error), loading: Boolean(key) && !current.data && !current.error };
 }
 
-export type CompareColumn = { source: string; status: string; tiersDerived?: boolean; entries: TierEntry[] };
-export type CompareResponse = { activity: TierMode; role: TierRole; bracket?: string; updatedAt: string; columns: CompareColumn[]; consensus: TierEntry[] };
+type CompareColumn = { source: string; status: string; tiersDerived?: boolean; entries: TierEntry[] };
+type CompareResponse = { activity: TierMode; role: TierRole; bracket?: string; updatedAt: string; columns: CompareColumn[]; consensus: TierEntry[] };
 
 const compareCache = new Map<string, Promise<CompareResponse>>();
 

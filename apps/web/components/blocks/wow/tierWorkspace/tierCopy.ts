@@ -3,7 +3,7 @@
 import type { TierRole } from "@/lib/platform/games/intelligence";
 import type { Lang } from "@/lib/i18n-paths";
 
-export type TierLocale = Lang;
+type TierLocale = Lang;
 export type KeyRange = "all" | "high" | "middle" | "low";
 
 const ruPlural = (n: number, one: string, few: string, many: string) => {

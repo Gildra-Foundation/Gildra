@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import { langOf } from "@/lib/i18n-paths";
 import { consoleEnglish } from "./consoleCopy";
 
-export function consoleText(text: string, lang: "en" | "ru") {
+function consoleText(text: string, lang: "en" | "ru") {
   if (lang === "ru") return text;
   const key = text.trim();
   const translated = consoleEnglish[key];

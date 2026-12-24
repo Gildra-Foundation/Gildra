@@ -1,6 +1,6 @@
 import type { Lang } from "@/lib/i18n-paths";
 
-export type WowNameRecord = { en: string; ru?: string };
+type WowNameRecord = { en: string; ru?: string };
 
 /** Confirmed source names, as plain data. The full table (fullWowNameTable.ts) is for server code only. */
 export type WowNameTable = {
@@ -12,7 +12,7 @@ export type WowNameTable = {
 
 export const emptyWowNameTable: WowNameTable = { source: {}, npc: {}, spell: {} };
 
-export const straightApostrophes = (value: string) => value.replace(/[‘’]/g, "'");
+const straightApostrophes = (value: string) => value.replace(/[‘’]/g, "'");
 /** `source` of a table: the source-name dictionary keyed with straight apostrophes. */
 export const sourceNameMap = (names: Record<string, string>) =>
   Object.fromEntries(Object.entries(names).map(([en, ru]) => [straightApostrophes(en), ru]));

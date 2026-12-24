@@ -22,7 +22,7 @@ export const formatShare = (value: number, locale: Locale) => `${(value * 100).t
 const nameKeys = { en: { spec: "specName", cls: "className" }, ru: { spec: "specNameRu", cls: "classNameRu" } } as const;
 export const specName = (spec: LeaderboardSpec, locale: Locale) => spec.theme[nameKeys[locale].spec];
 export const className = (spec: LeaderboardSpec, locale: Locale) => spec.theme[nameKeys[locale].cls];
-export const specFace = (spec: LeaderboardSpec, locale: Locale): SpecFace => ({ icon: spec.icon, color: spec.color, specName: specName(spec, locale), className: className(spec, locale) });
+const specFace = (spec: LeaderboardSpec, locale: Locale): SpecFace => ({ icon: spec.icon, color: spec.color, specName: specName(spec, locale), className: className(spec, locale) });
 
 /** The character's name in the class colour, a link to the profile page. */
 export function PlayerName({ entry, locale, region }: { entry: Pick<LeaderboardEntry, "name" | "realm" | "specId">; locale: Locale; region: LeaderboardRegion }) {

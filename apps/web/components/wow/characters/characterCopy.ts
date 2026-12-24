@@ -2,7 +2,7 @@ import type { Lang } from "@/lib/i18n-paths";
 /**
  * Interface copy of a character page that Battle.net could not return.
  */
-export type CharacterLocale = Lang;
+type CharacterLocale = Lang;
 
 const en = {
   wow: "World of Warcraft",

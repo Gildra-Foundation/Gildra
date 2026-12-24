@@ -1,9 +1,9 @@
 import type { TalentCalculatorData, TalentKind, TalentNode } from "../talentCalculatorData.ts";
 import { decodeWoWTalentLoadout, encodeWoWTalentLoadout } from "../wowTalentLoadout.ts";
 
-export type TalentSelection = { ranks: Map<string, number>; choices: Map<string, number> };
-export type TalentPointBudgets = Record<TalentKind, number>;
-export type TalentSelectionValidation = { valid: boolean; errors: string[]; pointBudgets: TalentPointBudgets };
+type TalentSelection = { ranks: Map<string, number>; choices: Map<string, number> };
+type TalentPointBudgets = Record<TalentKind, number>;
+type TalentSelectionValidation = { valid: boolean; errors: string[]; pointBudgets: TalentPointBudgets };
 export type TalentCandidate = {
   id: string;
   loadout: string;
@@ -14,7 +14,7 @@ export type TalentCandidate = {
   pointBudgets: TalentPointBudgets;
   changes: Array<{ nodeId: number; nodeKey: string; name: string; rankDelta: number; choiceFrom?: number; choiceTo?: number }>;
 };
-export type TalentCandidateOptions = { maxCandidates?: number; maxCandidatesPerTree?: number; maxEvaluations?: number };
+type TalentCandidateOptions = { maxCandidates?: number; maxCandidatesPerTree?: number; maxEvaluations?: number };
 
 const treeOrder: TalentKind[] = ["class", "hero", "spec"];
 

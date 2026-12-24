@@ -8,7 +8,7 @@ import { clamp } from "./camera";
  */
 export type Area = { w: number; h: number; values: Float32Array };
 
-export const AREA_WIDTH = 96;
+const AREA_WIDTH = 96;
 
 /** The area's value (0..1) at a point of the map's 0..1 space (bilinear); outside the map: 0. */
 export function areaAt(area: Area, u: number, v: number) {

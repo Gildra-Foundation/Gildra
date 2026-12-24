@@ -32,7 +32,7 @@ const sampleDps: TierEntry[] = specPages.map((entry) => {
   };
 });
 
-export const emptyRoles: Record<TierRole, TierEntry[]> = { dps: [], healer: [], tank: [] };
+const emptyRoles: Record<TierRole, TierEntry[]> = { dps: [], healer: [], tank: [] };
 export const sampleRoles: Record<TierRole, TierEntry[]> = { ...emptyRoles, dps: sampleDps };
 export const sampleCount = sampleDps.length;
 

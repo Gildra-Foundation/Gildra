@@ -1,11 +1,3 @@
-/** Existing flat contract is retained for callers/tests that only need the essentials. */
-export const ATLAS_FOOTER_LINKS = [
-  { href: "/wow/mythic-plus", en: "Mythic+", ru: "Mythic+" },
-  { href: "/wow/raids", en: "Raids", ru: "Рейды" },
-  { href: "/tier-lists", en: "Tier lists", ru: "Тир-листы" },
-  { href: "/library", en: "Library", ru: "Библиотека" },
-  { href: "/privacy", en: "Privacy", ru: "Конфиденциальность" },
-] as const;
 
 import { foreverRealms, navigationRealms, linksFor, type NavigationLink } from "@/components/platform/navigation/navigationMap";
 import { wowPortals } from "@/lib/games/wowPortals";

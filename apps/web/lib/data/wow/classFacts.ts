@@ -65,7 +65,7 @@ export const strengthWords = {
   lust: { en: "Bloodlust", ru: "Героизм" },
   brez: { en: "Battle resurrection", ru: "Боевое воскрешение" },
 } satisfies Record<string, Words>;
-export type Strength = keyof typeof strengthWords;
+type Strength = keyof typeof strengthWords;
 
 /** Three things each specialization is known for (by spec slug). */
 export const specStrengths: Record<string, [Strength, Strength, Strength]> = {

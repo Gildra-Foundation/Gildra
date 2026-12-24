@@ -3,7 +3,7 @@
 const GAP = 12;
 const MARGIN = 10;
 
-export type Spot = { x: number; y: number };
+type Spot = { x: number; y: number };
 type Box = Pick<DOMRect, "top" | "right" | "bottom" | "left" | "width" | "height">;
 
 /** Places the tooltip beside its node (right, left, above, below — the first that fits), never over it, inside the viewport. */

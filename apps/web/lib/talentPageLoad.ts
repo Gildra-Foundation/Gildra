@@ -6,7 +6,7 @@ import type { TalentSpecTheme } from "@/lib/talentSpecThemes";
 import { decodeWoWTalentLoadout } from "@/lib/wowTalentLoadout";
 
 type Query = Record<string, string | string[] | undefined>;
-export type TalentPageLoad = { data: TalentCalculatorData | null; search: string; builds: PopularBuild[] };
+type TalentPageLoad = { data: TalentCalculatorData | null; search: string; builds: PopularBuild[] };
 
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 

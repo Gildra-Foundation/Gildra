@@ -6,7 +6,7 @@
  * route is not an open relay. @sentry/nextjs's own `tunnelRoute` only works
  * with sentry.io DSNs.
  */
-export type TunnelTarget = { projectId: string; publicKey: string };
+type TunnelTarget = { projectId: string; publicKey: string };
 
 export const maxEnvelopeBytes = 512 * 1024;
 

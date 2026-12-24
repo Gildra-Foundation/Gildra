@@ -1,4 +1,4 @@
-import { raidHubEntries } from "../raid/raidHubData";
+import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
 import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import Image from "next/image";
 import type { CSSProperties } from "react";

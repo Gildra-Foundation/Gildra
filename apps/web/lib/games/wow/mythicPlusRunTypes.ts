@@ -3,7 +3,7 @@
  * run-details answer (GET https://raider.io/api/v1/mythic-plus/run-details?season=&id=).
  * Client-safe types and the pure transform; the fetch lives in mythicPlusRun.ts.
  */
-export type RunRole = "tank" | "healer" | "dps";
+type RunRole = "tank" | "healer" | "dps";
 
 export type RunPlayer = {
   name: string;
@@ -21,11 +21,11 @@ export type RunPlayer = {
   deaths: number;
 };
 
-export type RunEncounter = { name: string; startMs: number; endMs: number; success: boolean };
+type RunEncounter = { name: string; startMs: number; endMs: number; success: boolean };
 /** Raider.IO's own log of a run: every enemy kill ([ms from the key start, npc id, how many, forces]) and every death. */
-export type RunLog = { totalForces: number; kills: Array<[number, number, number, number]>; deaths: Array<{ atMs: number; player: string }> };
-export type RunAffix = { name: string; slug: string; icon: string };
-export type RunVideo = { kind: "youtube" | "twitch"; url: string; player: string };
+type RunLog = { totalForces: number; kills: Array<[number, number, number, number]>; deaths: Array<{ atMs: number; player: string }> };
+type RunAffix = { name: string; slug: string; icon: string };
+type RunVideo = { kind: "youtube" | "twitch"; url: string; player: string };
 
 export type RunDetail = {
   id: number;
@@ -50,7 +50,7 @@ export type RunDetail = {
 export type RunLoad = { state: "ready"; run: RunDetail } | { state: "missing" } | { state: "unavailable" };
 
 /** Raider.IO's page of a run: the attribution link of the run page. */
-export const raiderIoRunUrl = (season: string, id: number, level: number, dungeon: string) =>
+const raiderIoRunUrl = (season: string, id: number, level: number, dungeon: string) =>
   `https://raider.io/mythic-plus-runs/${encodeURIComponent(season)}/${id}-${level}-${encodeURIComponent(dungeon)}`;
 
 /** Our run page. */

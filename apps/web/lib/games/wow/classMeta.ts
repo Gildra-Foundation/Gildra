@@ -20,7 +20,7 @@ export type TierSource = "gildra" | "mythicstats" | "ugg";
 export type TierActivity = "mythic_plus" | "raid";
 export type SpecTier = { source: TierSource; activity: TierActivity; tier: string; rank: number; total: number };
 
-export type SpecTopPlayer = { name: string; realm: string; realmRu?: string; region: LeaderboardRegion; score: number };
+type SpecTopPlayer = { name: string; realm: string; realmRu?: string; region: LeaderboardRegion; score: number };
 export type SpecBoard = {
   count: number;
   top?: SpecTopPlayer;

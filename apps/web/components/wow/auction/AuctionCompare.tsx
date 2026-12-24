@@ -17,7 +17,7 @@ type Lang = "ru" | "en";
 type CompareItem = AuctionMarketItem & { absent?: boolean };
 
 /** One entry per compared item: the region market when the item trades there, otherwise the realm. */
-export function compareEntries(items: readonly AuctionMarketItem[], order: readonly number[]) {
+function compareEntries(items: readonly AuctionMarketItem[], order: readonly number[]) {
   return order.map(id => items.find(item => item.itemId === id && item.market === "commodities") ?? items.find(item => item.itemId === id))
     .filter((item): item is AuctionMarketItem => Boolean(item));
 }

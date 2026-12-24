@@ -1,7 +1,7 @@
 import { defineBlock, type BlockComponentProps } from "@/lib/blocks/types";
 import styles from "@/components/league/league.module.css";
 
-export type LeagueMainProps = {
+type LeagueMainProps = {
   /** "catalog" = wide catalog column; "detail" = champion detail column. */
   variant?: "catalog" | "detail";
 };

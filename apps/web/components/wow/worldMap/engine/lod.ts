@@ -12,7 +12,7 @@ import { clamp, smoothstep } from "./camera";
  * it goes out of focus (blur), a little darker and greyer, the stronger the
  * more it is magnified — never raw magnified texels.
  */
-export const SHARP_UPSCALE = 1.5;
+const SHARP_UPSCALE = 1.5;
 
 export const upscaleOf = (screenWidthCss: number, art: Pick<MapArt, "width">) => screenWidthCss / Math.max(1, art.width);
 
@@ -26,7 +26,7 @@ export const blurOf = (upscale: number) => Math.sqrt(smoothstep(SHARP_UPSCALE, 5
  * hide it. Far magnified pictures (a continent behind a city) end as a calm,
  * low-frequency wash of their own colours — no stripes, no readable letters.
  */
-export const BLUR_MAX_CSS = 200;
+const BLUR_MAX_CSS = 200;
 export const blurRadiusCss = (blur: number, upscale = 0) => (blur <= 0 ? 0 : Math.min(BLUR_MAX_CSS, Math.max(blur * 22, blur * upscale * 9)));
 /** Blur radius on screen, device px. */
 export const blurRadiusPx = (blur: number, dpr: number, upscale = 0) => blurRadiusCss(blur, upscale) * dpr;
@@ -38,9 +38,9 @@ export const desatOf = (upscale: number) => 0.36 * smoothstep(2.5, 12, upscale);
 export const vignetteOf = (upscale: number) => 0.3 * smoothstep(3, 10, upscale);
 
 /** Blur strengths closer than this share one offscreen pass. */
-export const BLUR_GROUP = 0.18;
+const BLUR_GROUP = 0.18;
 /** Below this the blur is not worth a pass: drawn sharp. */
-export const BLUR_MIN = 0.06;
+const BLUR_MIN = 0.06;
 
 /**
  * Offscreen scale for a blur of `radius` device px: a power of two (2…16)
@@ -73,8 +73,8 @@ export const terrainAlphaOf = (finestUpscale: number) => smoothstep(1.35, 1.9, f
  * limit (1.6× its own size); over a continent's terrain, twice the terrain's own
  * texel density (the last ×2 sharpened in the shader, never shown coarser).
  */
-export const MAX_UPSCALE = 1.6;
-export const TERRAIN_MAX_UPSCALE = 2;
+const MAX_UPSCALE = 1.6;
+const TERRAIN_MAX_UPSCALE = 2;
 export function maxScaleOf(art: Pick<MapArt, "width">, frameWidth: number, terrain?: { art: Pick<MapArt, "width">; frame: [number, number, number, number] } | null) {
   const own = (art.width / Math.max(1e-12, frameWidth)) * MAX_UPSCALE;
   if (!terrain) return own;

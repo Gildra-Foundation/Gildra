@@ -9,7 +9,7 @@ import { FooterLanguage } from "./FooterLanguage";
 
 type ShellProps = ComponentProps<typeof AtlasFrameShell>;
 
-export type AtlasFrameProps = Omit<ShellProps, "footer"> & {
+type AtlasFrameProps = Omit<ShellProps, "footer"> & {
   /** Section picture from lib/atlas/scenes.ts; explicit `art` and `artPosition` override it. */
   scene?: AtlasSceneId;
   /** Site footer under the content: grouped links, brand, language and motion controls, legal notice.

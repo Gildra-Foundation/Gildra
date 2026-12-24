@@ -85,7 +85,7 @@ export function ForeverLevel({ label, id, min = 1, max = 60, className, ...input
   </AtlasField>;
 }
 
-export type ForeverOption = { value: string | number; label: string };
+type ForeverOption = { value: string | number; label: string };
 
 /** Longer than this, a choice does not fit half of a phone's row: the list takes the whole row there. */
 const WIDE_OPTION = 28;

@@ -3,7 +3,7 @@ import type { PlatformGameId } from "@/lib/platform/home/types";
 
 export type HubIcon = "radar" | "swords" | "route" | "database" | "sparkles" | "shield" | "target" | "chart";
 
-export type GameHubModule = {
+type GameHubModule = {
   icon: HubIcon;
   title: string;
   description: string;

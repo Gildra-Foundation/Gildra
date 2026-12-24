@@ -4,7 +4,7 @@ import { RotateCcw } from "lucide-react";
 import { mistsBuildQuery, type MistsBuild } from "@/lib/wow/mists/types";
 import styles from "./mists.module.css";
 
-export type CalculatorTalent = { name: string; icon: string; meta: string[]; description: string };
+type CalculatorTalent = { name: string; icon: string; meta: string[]; description: string };
 export type CalculatorClass = {
   slug: string;
   color: string;

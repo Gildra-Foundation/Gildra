@@ -1,6 +1,6 @@
-export const consentKey = "gildra-consent";
+const consentKey = "gildra-consent";
 export const consentChanged = "gildra-consent-changed";
-export type BrowserConsent = "accepted" | "declined";
+type BrowserConsent = "accepted" | "declined";
 
 export function readBrowserConsent(): BrowserConsent | null {
   try {

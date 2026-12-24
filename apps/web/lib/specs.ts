@@ -3,7 +3,7 @@ import { tierTable, classChips, type TableRow } from "@/data/site";
 /** Постоянные страницы спеков: генерируются из tierTable —
  *  только спеки с полными данными строки получают свой URL. */
 
-export const specSlug = (name: string) =>
+const specSlug = (name: string) =>
   name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -23,7 +23,7 @@ const ROLES: Record<string, string> = {
   "Affliction Warlock": "DPS",
 };
 
-export type SpecPage = {
+type SpecPage = {
   slug: string;
   tier: "s" | "a" | "b";
   rank: number;
@@ -51,10 +51,3 @@ export const specPages: SpecPage[] = (() => {
   return out;
 })();
 
-/** Ссылка на спек: своя страница, если она есть, иначе полный тир-лист. */
-export const specHref = (name: string) => {
-  const slug = specSlug(name);
-  return specPages.some((p) => p.slug === slug)
-    ? `/specs/${slug}`
-    : "/tier-lists";
-};

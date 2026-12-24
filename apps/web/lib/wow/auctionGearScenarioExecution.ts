@@ -1,7 +1,7 @@
 import { compareGearSimulationResults } from "./gearSimulation";
 import type { GearPlanSimulation } from "./auctionGearTypes";
 import { parseAuctionGearEncounter, type AuctionGearEncounter } from "./auctionGearScenarios";
-export type AuctionGearScenarioComparison<T> = { encounter: AuctionGearEncounter; baseline: GearPlanSimulation;
+type AuctionGearScenarioComparison<T> = { encounter: AuctionGearEncounter; baseline: GearPlanSimulation;
   candidates: Array<{ finalist: T; simulation: GearPlanSimulation; comparison: ReturnType<typeof compareGearSimulationResults> }> };
 /** Caller must include encounter, profile, exact customization and engine in its simulation cache key.
  * This helper deliberately does not reuse the primary encounter's baseline or select a winner. */

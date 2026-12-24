@@ -4,7 +4,6 @@ import { usePullRole } from "../mythic/usePullRole";
 import { playerSpecs } from "../mythic/playerTools";
 import { usePlayerProfile } from "../mythic/usePlayerProfile";
 
-export { pullRoleCopy } from "../mythic/pullRoleCopy";
 
 /** A manual role overrides the saved spec; profile pickers keep their own spec. */
 export function usePullRolePreference() {

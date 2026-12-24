@@ -5,10 +5,10 @@ import { sectionHref, routeSections } from "@/lib/routes/registry";
 import { sharedCopy } from "./sharedCopy";
 import styles from "./forever.module.css";
 
-export type ForeverCrumb = { label: string; href?: string };
+type ForeverCrumb = { label: string; href?: string };
 
 /** The one trail of the section: Forever › section › page. The last crumb is the open page. */
-export function foreverTrail(lang: Lang, ...crumbs: ForeverCrumb[]) {
+function foreverTrail(lang: Lang, ...crumbs: ForeverCrumb[]) {
   return [{ label: sharedCopy[lang].root, href: p(lang, "/wow/forever") }, ...crumbs];
 }
 

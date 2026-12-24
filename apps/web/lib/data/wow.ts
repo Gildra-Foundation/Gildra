@@ -9,4 +9,3 @@ import "server-only";
 export * from "@gildra/game-data";
 export * from "./wow/specializations";
 export { default as seasonOnePublication } from "@/data/wow/midnight-season-one-publication.json";
-export { liveSeason } from "./season";

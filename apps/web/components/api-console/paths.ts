@@ -4,9 +4,9 @@
  * /catalog) onto it, so every internal link uses the /api-console prefix and
  * works both behind nginx and on the web origin.
  */
-export const CONSOLE_ROOT = "/api-console";
+const CONSOLE_ROOT = "/api-console";
 
-export function consolePath(...segments: (string | undefined | null)[]): string {
+function consolePath(...segments: (string | undefined | null)[]): string {
   const parts = segments.filter((segment): segment is string => Boolean(segment)).map((segment) => segment.replace(/^\/+|\/+$/g, ""));
   return parts.length ? `${CONSOLE_ROOT}/${parts.join("/")}` : CONSOLE_ROOT;
 }

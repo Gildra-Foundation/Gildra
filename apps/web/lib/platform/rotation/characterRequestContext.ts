@@ -1,4 +1,4 @@
-export type CharacterDataMode = "fixture" | "battle-net";
+type CharacterDataMode = "fixture" | "battle-net";
 
 /** Keep every character tool on the same authenticated character context. */
 export function withCharacterContext<T extends Record<string, unknown>>(input: T, characterSlug: string | undefined, dataMode: CharacterDataMode) {

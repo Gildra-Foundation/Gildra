@@ -12,11 +12,11 @@ import { voidspireRoleActions, voidspireRolePositions } from "@/lib/data/wow/rai
 import { voidspireVideoGuides } from "@/lib/data/wow/raid/voidspireVideoGuide";
 import mapManifest from "../../../public/assets/wow/raids/maps/manifest.json";
 import { kithixEnemies, kithixGuideText, kithixMechanics, kithixPhases } from "./kithixGuideData";
-import { kithixRaid } from "./kithixRaidData";
+import { kithixRaid } from "@/lib/data/wow/raid/kithixRaidData";
 import { raidArenaNotes } from "./raidGuideArenaNotes";
 import { tagsFor } from "./raidGuideTags";
 import type { GuideRole, GuideText, RaidGuideArena, RaidGuideArenaView, RaidGuideBoss, RaidGuideData, RaidGuideRoute } from "./raidGuideTypes";
-import { raidHubEntries, type RaidHubSlug } from "./raidHubData";
+import { raidHubEntries, type RaidHubSlug } from "@/lib/data/wow/raid/raidHubData";
 import { getRaidPullPlan } from "./raidPullPlans.server";
 import { raidPullRouteModel } from "./raidPullRouteModel";
 import type { RaidMapAtlas } from "./raidPullTypes";

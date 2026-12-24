@@ -6,7 +6,7 @@ import { ForeverFilters, ForeverLevel } from '../shared/ForeverFilters';
 import { ForeverIcon } from '../shared/ForeverIcon';
 import { copy } from './copy';
 
-export type RecipeReagent = { id: number; quantity: number; name: string; icon: string; quality: number; href: string };
+type RecipeReagent = { id: number; quantity: number; name: string; icon: string; quality: number; href: string };
 
 /** Reagents of a recipe for any number of crafts: the name in the quality colour, the amount to bring. */
 export function RecipeMaterials({ reagents, lang }: { reagents: RecipeReagent[]; lang: 'en' | 'ru' }) {

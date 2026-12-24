@@ -1,7 +1,7 @@
 import type { UpgradeFilter, UpgradeSourceKind } from "@/lib/wow/upgradePlan";
 
 /** Slot names of the Upgrades tab (Battle.net slot types), shared by the overview, dungeon/raid and auction lists. */
-export const upgradeSlotNames: Record<string, [ru: string, en: string]> = {
+const upgradeSlotNames: Record<string, [ru: string, en: string]> = {
   HEAD: ["Голова", "Head"], NECK: ["Шея", "Neck"], SHOULDER: ["Плечи", "Shoulders"], CHEST: ["Грудь", "Chest"],
   WAIST: ["Пояс", "Waist"], LEGS: ["Ноги", "Legs"], FEET: ["Ступни", "Feet"], WRIST: ["Запястья", "Wrists"],
   HANDS: ["Кисти рук", "Hands"], BACK: ["Спина", "Back"], FINGER_1: ["Кольцо 1", "Ring 1"], FINGER_2: ["Кольцо 2", "Ring 2"],
@@ -41,5 +41,5 @@ const copy = {
     gain: "Gain",
   },
 };
-export type CharacterUpgradesCopy = typeof copy.en;
+type CharacterUpgradesCopy = typeof copy.en;
 export const characterUpgradesCopy = (ru: boolean): CharacterUpgradesCopy => copy[ru ? "ru" : "en"];

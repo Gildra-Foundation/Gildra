@@ -36,9 +36,9 @@ export type ProfessionRecipe = {
 /** An NPC or station; the waypoint only when its world map is known. */
 export type RecipePlace = { npc: number; name: L10n; zone?: L10n; map?: number; x?: number; y?: number };
 export type RecipeCost = { gold?: number; currencies?: [number, number][]; items?: [number, number][] };
-export type RecipeDrop = { kind: "npc" | "object" | "container" | "zone" | "world"; name?: L10n; zone?: L10n };
+type RecipeDrop = { kind: "npc" | "object" | "container" | "zone" | "world"; name?: L10n; zone?: L10n };
 /** Where and for what a recipe is learned (scripts/build-wow-profession-sources.mjs). */
-export type RecipeLearn = {
+type RecipeLearn = {
   /** Profession skill at which the recipe can be learned. */
   skill?: number;
   vendors?: RecipePlace[];
@@ -52,7 +52,7 @@ export type ProfessionCurrency = { name: L10n; icon: string | null };
 export type ProfessionPlace = { npc: number; name: L10n; map: number; zone: L10n; x: number; y: number };
 export type KnowledgeKind = "quest" | "treatise" | "cache" | "gathering" | "disenchanting" | "book";
 export type KnowledgeSource = { kind: KnowledgeKind; items: number[]; points: number; vendor?: ProfessionPlace };
-export type KnowledgeTreasure = { map: number; zone: L10n; x: number; y: number; quest: number; item: number; points: number };
+type KnowledgeTreasure = { map: number; zone: L10n; x: number; y: number; quest: number; item: number; points: number };
 
 export type SpecializationNode = {
   id: number;

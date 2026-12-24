@@ -50,8 +50,8 @@ const shieldSpecs = new Set([65, 66, 73, 262, 264]);
 const twoHandSpecs = new Set([71, 70, 250, 252, 255, 103, 104]);
 const rangedSpecs = new Set([253, 254]);
 const armorSlots = new Set([1, 3, 5, 6, 7, 8, 9, 10, 20]);
-export const isTwoHandWeapon = (inventoryType: number) => [15, 17].includes(inventoryType);
-export const supportsTitanGrip = (specId: number, subclass: number) => specId === 72 && [1, 5, 6, 8, 10].includes(subclass);
+const isTwoHandWeapon = (inventoryType: number) => [15, 17].includes(inventoryType);
+const supportsTitanGrip = (specId: number, subclass: number) => specId === 72 && [1, 5, 6, 8, 10].includes(subclass);
 const allowedSlots: Record<string, readonly number[]> = {
   HEAD: [1],
   NECK: [2],

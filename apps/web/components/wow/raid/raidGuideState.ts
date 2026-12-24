@@ -12,7 +12,7 @@ export type GuideSelection = {
   /** The link leads to the raid map, not to a boss. */
   route?: boolean;
 };
-export type GuideOptions = {
+type GuideOptions = {
   bosses: readonly { id: string; heroicOnly?: boolean }[];
   specs: readonly { id: number; role: GuideRole }[];
 };

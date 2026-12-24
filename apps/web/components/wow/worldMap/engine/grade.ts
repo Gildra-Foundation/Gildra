@@ -6,7 +6,7 @@ import { clamp } from "./camera";
  * a per-channel gain from the ratio of their mean land colours, worked out from both pictures' smallest levels over the same part of
  * the continent, applied partly. Pure math, unit-tested; the loader fetches the two small pictures once.
  */
-export type Stats = { mean: [number, number, number]; std: [number, number, number]; n: number };
+type Stats = { mean: [number, number, number]; std: [number, number, number]; n: number };
 export type Grade = { mul: [number, number, number]; add: [number, number, number] };
 export const IDENTITY: Grade = { mul: [1, 1, 1], add: [0, 0, 0] };
 

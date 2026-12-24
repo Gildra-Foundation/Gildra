@@ -5,7 +5,7 @@ import type { SiteSearchLang } from "./siteSearchCopy";
 export type LibraryHit = Pick<LibraryRecordView, "id" | "href" | "name" | "typeLabel" | "iconUrl">;
 
 /** Library records are asked for from two letters on (the suggestions endpoint refuses less). */
-export const LIBRARY_MIN_QUERY = 2;
+const LIBRARY_MIN_QUERY = 2;
 /** Records of the library in the quick search: a few, the rest is one row away on the search page. */
 export const LIBRARY_LIMIT = 5;
 

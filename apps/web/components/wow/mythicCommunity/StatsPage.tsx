@@ -54,7 +54,7 @@ export async function StatsPage({ locale, query }: { locale: Locale; query: Runs
       <Filters data={data} query={{ region: query.region, dungeon: query.dungeon }} copy={copy} base={base} fields={["dungeon"]} locale={locale} everywhere={text.world} />
       {result.state === "empty" ? <section className={styles.guides}>
         <div>
-          <h2>{locale === "ru" ? "Подземелья сезона" : "Season dungeons"}</h2>
+          <h2>{text.seasonDungeons}</h2>
           <p role="status">{copy.emptyTitle}</p>
         </div>
         <ul>{getDungeonSelectorOptions().map(dungeon => <li key={dungeon.slug}>
@@ -63,7 +63,7 @@ export async function StatsPage({ locale, query }: { locale: Locale; query: Runs
               <Image src={dungeon.backdropImage} alt="" width={88} height={64} />
               {wowSourceName(dungeon.name, locale, dungeon.nameRu)}
             </span>
-            <span>{Math.floor(dungeon.timerSeconds / 60)} {locale === "ru" ? "мин" : "min"}</span>
+            <span>{Math.floor(dungeon.timerSeconds / 60)} {text.minutes}</span>
           </Link>
         </li>)}</ul>
       </section> : !ctx ? <LoadState result={result} copy={copy} resetHref={base} /> : (

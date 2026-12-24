@@ -123,7 +123,7 @@ function ErrorState({ theme, lang }: { theme: TalentSpecTheme; lang: TalentCopyL
 }
 
 /** The specialization's colour marks only taken talents and the lit path between them. */
-export const specColors = (theme: TalentSpecTheme) => ({ "--tc-spec-accent": theme.accent, "--tc-spec-hot": theme.hot }) as CSSProperties;
+const specColors = (theme: TalentSpecTheme) => ({ "--tc-spec-accent": theme.accent, "--tc-spec-hot": theme.hot }) as CSSProperties;
 
 /** The build a page opens with: the URL, then (for the Rotation Lab hand-off) the reference build, then an empty tree. */
 function initialLoadoutFor(data: TalentCalculatorData, params: URLSearchParams, isFury: boolean): SanitizedLoadout {

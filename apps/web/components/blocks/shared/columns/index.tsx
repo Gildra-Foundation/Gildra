@@ -2,7 +2,7 @@ import { defineBlock, type BlockComponentProps } from "@/lib/blocks/types";
 import type { AnchorId } from "@/lib/anchors";
 import styles from "./columns.module.css";
 
-export type ColumnsProps = {
+type ColumnsProps = {
   /** "meta" = homepage 1.75fr/1fr grid (`.cards-row`); "even" = equal columns. */
   layout: "meta" | "even";
   /** DOM id of the wrapper; with `anchor` it also appears in SectionNav. */

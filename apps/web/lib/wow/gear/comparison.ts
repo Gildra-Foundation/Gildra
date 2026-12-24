@@ -1,7 +1,7 @@
 import type {Edition} from "./slots";
 import type {GearFarmResult} from "../gearFarm/types";
 
-export type CombatIdentity = {
+type CombatIdentity = {
   edition:Edition; engine:string; profile:string; scenario:string; baseline:number;
 };
 export type Snapshot = CombatIdentity & {
@@ -9,7 +9,7 @@ export type Snapshot = CombatIdentity & {
   changes:{slot:string;name:string;source:string;price?:number;variant:string}[];
 };
 
-export function comparable(a:CombatIdentity,b:CombatIdentity) {
+function comparable(a:CombatIdentity,b:CombatIdentity) {
   return !!a.profile && !!a.engine && !!a.scenario && a.edition===b.edition && a.engine===b.engine &&
     a.profile===b.profile && a.scenario===b.scenario && a.baseline>0 && Number.isFinite(a.baseline) &&
     a.baseline===b.baseline;

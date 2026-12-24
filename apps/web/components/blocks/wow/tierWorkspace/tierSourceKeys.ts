@@ -15,8 +15,8 @@ export function isTierMode(value: string | null): value is TierMode {
 export type TierSourceId =
   | "gildra" | "wowhead" | "icyveins" | "wowgg" | "ugg" | "mythicstats" | "wowmeta" | "wythic" | "method" | "murlok" | "sim";
 /** Sources published as role lists through /v1/meta/wow/tier-list. */
-export type ListTierSource = Exclude<TierSourceId, "sim">;
-export const TIER_SOURCES: TierSourceId[] = ["gildra", "wowhead", "icyveins", "wowgg", "ugg", "mythicstats", "wowmeta", "wythic", "method", "murlok", "sim"];
+type ListTierSource = Exclude<TierSourceId, "sim">;
+const TIER_SOURCES: TierSourceId[] = ["gildra", "wowhead", "icyveins", "wowgg", "ugg", "mythicstats", "wowmeta", "wythic", "method", "murlok", "sim"];
 export function isTierSource(value: string | null): value is TierSourceId {
   return Boolean(value && (TIER_SOURCES as string[]).includes(value));
 }

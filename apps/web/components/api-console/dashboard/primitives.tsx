@@ -58,13 +58,6 @@ export function PanelLoadError({ message, onRetry }: { message: string; onRetry:
   </div>;
 }
 
-export function CatalogHeading({ kicker, title, description }: { kicker: string; title: string; description: string }) {
-  return <div><p className="text-[10px] uppercase tracking-[.16em] text-[#9a824a]">{kicker}</p><h2 className="mt-2 font-[family-name:var(--display)] text-2xl font-semibold">{title}</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-[#7f899d]">{description}</p></div>;
-}
-
-export function CatalogEmpty({ text }: { text: string }) { return <div className="border border-[#2d3341] bg-[#11151d] py-12 text-center text-sm text-[#7f899d]">{text}</div>; }
-
-
 export function EmptyDataset() {
   const ct = useConsoleText(); return <div className="border border-[#2d3341] bg-[#11151d] py-16 text-center"><Database className="mx-auto size-8 text-[#6f798c]" /><h2 className="mt-4 text-lg font-semibold">{ct("Датасет не найден")}</h2><Link href={datasetPath()} className="mt-4 inline-flex items-center gap-2 text-xs text-[#d2ad57]"><ArrowLeft className="size-4" />{ct("К списку датасетов")}</Link></div>; }
 

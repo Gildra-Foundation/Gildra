@@ -36,9 +36,7 @@ export type TransmogAppearance = {
   itemCount: number;
 };
 
-export type TransmogAppearancePage = { data: TransmogAppearance[]; total: number; nextCursor?: string; buildId: number };
 export type TransmogSetSummary = { id: number; name: string; classMask: number; expansionId: number; itemCount: number; iconName?: string };
-export type TransmogSetPage = { data: TransmogSetSummary[]; total: number; nextCursor?: string; buildId: number };
 export type TransmogSetDetail = TransmogSetSummary & { items: TransmogAppearance[] };
 
 /**

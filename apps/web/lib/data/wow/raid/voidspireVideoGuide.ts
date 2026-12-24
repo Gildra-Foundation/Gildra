@@ -3,13 +3,13 @@ import type { GuideRole } from './voidspireRoleTactics';
 
 export type GuideText = { ru: string; en: string };
 export type CounterKind = 'interrupt' | 'stun' | 'magic' | 'defend' | 'aoe';
-export type GuideMechanic = {
+type GuideMechanic = {
   /** Reviewed art for a grouped mechanic that has no single spell link. */
   iconSpellId?: number;
   id: string; spellId?: number; name: GuideText; trigger: GuideText; response: GuideText;
   counters?: CounterKind[]; counterRoles?: GuideRole[]; heroic?: GuideText; at: number;
 };
-export type VideoBossGuide = {
+type VideoBossGuide = {
   slug: string; video: string; author: string; heroicOnly?: boolean;
   summary: GuideText; positioning: GuideText; phases: (GuideText & { title: GuideText })[]; mechanics: GuideMechanic[];
 };

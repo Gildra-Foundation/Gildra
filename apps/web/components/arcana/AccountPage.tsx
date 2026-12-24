@@ -1,7 +1,7 @@
 import { FooterNavigation } from "@/components/atlas/FooterNavigation";
 import { AtlasFrame } from "@/components/atlas";
 import type { Edition } from "@/lib/arcana/model";
-import { raidHubEntries } from "@/components/wow/raid/raidHubData";
+import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
 import { foreverRaids, raidEncounters } from "@/components/wow/forever/instanceData";
 import { tactics } from "@/components/wow/forever/raids/tactics";
 import { instanceName } from "@/components/wow/forever/instanceLocalization";

@@ -272,7 +272,7 @@ export function independentlyMatchesStats(entity: CatalogGearEntity, metadata: R
  * an arbitrary mismatch or alter any drop/simulation input: verify the exact
  * client squish transform and the independent stat budgets at BOTH levels.
  * Weapon damage needs a separate control, so weapons cannot use this bridge. */
-export function matchesFarmModernReference(entity: CatalogGearEntity, reference: AuctionItemReference | undefined, native: ResolvedAuctionVariant | undefined, tier?: { itemSetId?: number; bonusLists?: number[] }): boolean {
+function matchesFarmModernReference(entity: CatalogGearEntity, reference: AuctionItemReference | undefined, native: ResolvedAuctionVariant | undefined, tier?: { itemSetId?: number; bonusLists?: number[] }): boolean {
   if (!reference || !native || native.error || reference.itemLevel !== 219 || reference.requiredLevel !== 90 ||
     reference.offer.contextId !== 0 || reference.weapon || native.itemClassId !== 4 ||
     native.itemId !== reference.offer.itemId || native.requiredLevel !== reference.requiredLevel) return false;

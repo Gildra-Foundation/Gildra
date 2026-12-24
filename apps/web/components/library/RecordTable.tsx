@@ -4,7 +4,7 @@ import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { qualityStyle, RecordIcon } from "@/components/database/CatalogRecordRow";
 import styles from "./libraryResults.module.css";
 
-export type RecordTableRow = {
+type RecordTableRow = {
   id: string; href: string; name: string; iconUrl?: string | null; quality?: number;
   /** One line under the name. */
   description?: string;

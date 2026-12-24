@@ -3,18 +3,18 @@ import { maxTalentStringLength } from "./talentStringLimit";
 
 // nodeID, maxRanks, type(single/choice/subtree/tiered), granted, heroSubtreeID,
 // entries(spellID, maxRanks, heroSubtreeID). Entry order is the client's choice order.
-export type ImportNode = [number, number, number, number, number, [number, number, number][]];
+type ImportNode = [number, number, number, number, number, [number, number, number][]];
 type ImportSpec = { classId: number; nodes: ImportNode[] };
 type ImportSnapshot = { build: string; generatedAt: string; serializationVersion: number; classes: Record<string, { order: number[]; hash: string }>; specs: Record<string, ImportSpec> };
 // The generated tuple contract is checked by the snapshot generator and tests.
 export const talentImportSnapshot = snapshot as unknown as ImportSnapshot;
 export { maxTalentStringLength };
 export type TalentImportError = "invalid" | "version" | "spec" | "tree";
-export type ImportedTalents = { ok: true; code: string; classId: number; specId: number; selectedSpellIds: number[]; hashChecked: boolean };
+type ImportedTalents = { ok: true; code: string; classId: number; specId: number; selectedSpellIds: number[]; hashChecked: boolean };
 export type TalentImportResult = ImportedTalents | { ok: false; error: TalentImportError };
 export type ImportedTalentNode = { nodeId: number; rank: number; choiceIndex: number; granted: boolean };
-export type ImportedTalentTree = ImportedTalents & { heroSubtreeId: number; nodes: ImportedTalentNode[] };
-export type TalentTreeImportResult = ImportedTalentTree | { ok: false; error: TalentImportError };
+type ImportedTalentTree = ImportedTalents & { heroSubtreeId: number; nodes: ImportedTalentNode[] };
+type TalentTreeImportResult = ImportedTalentTree | { ok: false; error: TalentImportError };
 export type TalentSpellSelection = ReadonlySet<number> | undefined;
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 

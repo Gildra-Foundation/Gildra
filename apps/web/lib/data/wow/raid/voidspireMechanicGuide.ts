@@ -1,6 +1,6 @@
 import type { LocalizedText } from "./midnightRaidTactics";
 
-export type VoidspireMechanicTag =
+type VoidspireMechanicTag =
   | "DODGE"
   | "INTERRUPT"
   | "STOP"
@@ -30,7 +30,7 @@ export type VoidspireMechanic = {
   spell?: { id: number; icon: string };
 };
 
-export type VoidspireBossGuide = {
+type VoidspireBossGuide = {
   sourceUrl: string;
   sourceUpdatedAt: string;
   checkedAt: string;
@@ -40,7 +40,7 @@ export type VoidspireBossGuide = {
 const l = (ru: string, en: string): LocalizedText => ({ ru, en });
 const spell = (id: number) => ({ id, icon: `/assets/wow/raids/reviewed-mechanics/${id}.jpg` });
 
-export const voidspireMechanicGuides: Record<string, VoidspireBossGuide> = {
+const voidspireMechanicGuides: Record<string, VoidspireBossGuide> = {
   "imperator-averzian": {
     sourceUrl: "https://www.icy-veins.com/wow/imperator-averzian-raid-guide",
     sourceUpdatedAt: "2026-05-19",

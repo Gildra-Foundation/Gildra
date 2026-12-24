@@ -133,7 +133,7 @@ const Option = memo(function Option({ row, id, index, selected, query, events }:
 /** The grouped results; it follows the deferred query, so typing into the field never redraws it. */
 const ResultList = memo(function ResultList({ groups, id, current, query, events }: { groups: Group[]; id: string; current: string | undefined; query: string; events: RowEvents }) {
   // Each group's first row in the whole list (the keyboard walks every row in order).
-  const starts = groups.reduce<number[]>((list, group, index) => [...list, index ? list[index - 1] + groups[index - 1].rows.length : 0], []);
+  const starts = groups.reduce<number[]>((list, _group, index) => [...list, index ? list[index - 1] + groups[index - 1].rows.length : 0], []);
   return <>
     {groups.map((group, groupIndex) => (
       <div className={styles.group} role="group" aria-labelledby={`${id}-g-${group.id}`} key={group.id} data-group={group.id}>

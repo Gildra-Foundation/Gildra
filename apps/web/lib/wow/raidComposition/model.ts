@@ -104,10 +104,10 @@ export const PLANNER_CLASSES = [...new Set(PLANNER_SPECS.map((spec) => spec.clas
 const ofClass = (...classKeys: string[]) => PLANNER_SPECS.filter((spec) => classKeys.includes(spec.classKey)).map((spec) => spec.slug);
 const except = (classKey: string, ...slugs: string[]) => ofClass(classKey).filter((slug) => !slugs.includes(slug));
 
-export type CoverageSource = { spell: PlannerSpellId; specs: readonly string[] };
+type CoverageSource = { spell: PlannerSpellId; specs: readonly string[] };
 export type CoverageItem = { id: string; sources: readonly CoverageSource[] };
 export type CoverageGroupId = "buffs" | "essentials" | "movement" | "dispels" | "externals" | "raidDefensives" | "healing";
-export type CoverageGroup = { id: CoverageGroupId; items: readonly CoverageItem[] };
+type CoverageGroup = { id: CoverageGroupId; items: readonly CoverageItem[] };
 
 const one = (id: string, spell: PlannerSpellId, specs: readonly string[]): CoverageItem => ({ id, sources: [{ spell, specs }] });
 
@@ -257,7 +257,7 @@ export function decodeRoster(code: string, size: RaidSize): Roster {
 
 export const isRaidSize = (value: string | null | undefined): value is RaidSize => value === "mythic" || value === "flex";
 
-export type Coverage = { item: CoverageItem; providers: string[] };
+type Coverage = { item: CoverageItem; providers: string[] };
 
 /** For every coverage item, the roster's specializations that bring it (one entry per player). */
 export function coverageOf(roster: Roster): Map<string, Coverage> {

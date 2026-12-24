@@ -13,7 +13,7 @@ import { plateStyle } from "@/components/wow/shared/frames/paintedFrames";
 import plate from "@gildra/atlas-ui/AtlasPlate.module.css";
 import styles from "./tierWorkspace.module.css";
 
-export type TierBoardLabels = { tier: (tier: string) => string; talents: string; close: string };
+type TierBoardLabels = { tier: (tier: string) => string; talents: string; close: string };
 
 /** The spec icon in its class-coloured frame (no text: the name sits next to it or in the tooltip). */
 export function SpecIcon({ entry, size = 48 }: { entry: Pick<BoardEntry, "specName" | "className" | "classSlug" | "specSlug">; size?: number }) {

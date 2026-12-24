@@ -5,7 +5,7 @@ import { getRaidReview, getReviewedSpellIdentities } from "@/lib/data/raidReview
 import { getMidnightRaid } from "@/lib/data/wow/raid/midnightRaidData";
 import { wowGuideText } from "@/lib/wow/sourceLocale";
 import { getMidnightRaidRoute, type RaidRoutePull, type RouteAction, type RouteText } from "./midnightRaidRoutes";
-import { raidHubEntries } from "./raidHubData";
+import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
 import mapManifest from "../../../public/assets/wow/raids/maps/manifest.json";
 import { getRaidProgression } from "./raidProgression";
 import type { RaidMapAtlas, RaidPull, RaidPullAbility, RaidPullPlan, RaidPullRole } from "./raidPullTypes";

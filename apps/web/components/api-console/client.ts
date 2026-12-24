@@ -12,10 +12,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * UI can show a meaningful message instead of a spinner.
  */
 
-export const REQUEST_TIMEOUT_MS = 12_000;
+const REQUEST_TIMEOUT_MS = 12_000;
 const RETRY_DELAYS_MS = [400, 1200];
 
-export class ConsoleError extends Error {
+class ConsoleError extends Error {
   status: number;
   code: string;
   retryable: boolean;
@@ -28,7 +28,7 @@ export class ConsoleError extends Error {
   }
 }
 
-export function isAbortError(reason: unknown): boolean {
+function isAbortError(reason: unknown): boolean {
   return reason instanceof DOMException ? reason.name === "AbortError" : reason instanceof Error && reason.name === "AbortError";
 }
 
@@ -104,7 +104,7 @@ export async function requestJSON<T>(path: string, init: RequestOptions = {}): P
   throw lastError;
 }
 
-export function errorMessage(reason: unknown, fallback: string): string {
+function errorMessage(reason: unknown, fallback: string): string {
   if (reason instanceof Error && reason.message) return reason.message;
   return fallback;
 }

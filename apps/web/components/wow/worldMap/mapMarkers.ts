@@ -44,10 +44,10 @@ const PRIORITY: Record<PoiKind, number> = { capital: 1, "zone-label": 2, raid: 3
 export const LAYER: Record<PoiKind, keyof Layers> = { capital: "capitals", city: "cities", town: "cities", dungeon: "dungeons", raid: "raids", delve: "delves", flight: "flight", portal: "portals", "zone-label": "labels" };
 
 /** Where a point's name hangs off its icon: under it first, then to the right, above, to the left. */
-export type LabelSide = "below" | "right" | "above" | "left";
+type LabelSide = "below" | "right" | "above" | "left";
 const SIDES: LabelSide[] = ["below", "right", "above", "left"];
 
-export type MarkerIndex = {
+type MarkerIndex = {
   poisByMap: Map<number, AtlasPoi[]>;
   eventsByMap: Map<number, AtlasEvent[]>;
   capitals: Map<string, AtlasPoi>;

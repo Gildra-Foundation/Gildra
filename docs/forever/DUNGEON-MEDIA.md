@@ -10,7 +10,7 @@ The guide roster controls encounter numbers. The lines show one possible route. 
 - Icon filenames use WoW game icons from `https://wow.zamimg.com/images/wow/icons/large/{filename}`, ForG spell records and the existing Forever icon collection. The art belongs to the original owners. Confirm permission for third-party media before public distribution.
 - Ezra Grimm, King Op, Mindless Horror and Warpwood Pod use thematic icons. Non-spell instructions such as escorts, environmental hazards and mechanics without a confirmed icon also use representative art. King Op has no confirmed mechanics in this guide.
 
-Run `node --experimental-strip-types --test components/wow/forever/map/positionPins.test.mjs` from apps/web for map bounds, collisions, floor associations and local file checks.
+Run `node --experimental-strip-types --test tests/atlas/foreverPositionPins.test.ts` from apps/web for map bounds, collisions, floor associations and local file checks.
 
 ## Pull map data
 

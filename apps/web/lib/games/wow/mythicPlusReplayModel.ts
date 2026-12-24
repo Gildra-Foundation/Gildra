@@ -11,8 +11,8 @@
 
 export type MapNode = { id: string; npcId: number; x: number; y: number; forces: number; boss: boolean };
 export type Kill = { atMs: number; npcId: number; count: number; forces: number; at?: { x: number; y: number } };
-export type ReplayFight = { name: string; startMs: number; endMs: number; kill: boolean };
-export type ReplayEnemy = { npcId: number; count: number; forces: number };
+type ReplayFight = { name: string; startMs: number; endMs: number; kill: boolean };
+type ReplayEnemy = { npcId: number; count: number; forces: number };
 export type ReplayPull = {
   n: number;
   /** First and last kill of the pull, ms from the key start. */
@@ -48,7 +48,7 @@ export type RunReplay = {
   reportUrl?: string;
 };
 
-export const pullGapMs = 12_000;
+const pullGapMs = 12_000;
 const bossPadMs = 3_000;
 
 const inFight = (ms: number, fights: ReplayFight[]) => fights.findIndex((fight) => ms >= fight.startMs - 1_000 && ms <= fight.endMs + bossPadMs);

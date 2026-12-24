@@ -1,5 +1,5 @@
 /** The same shape as the engine's insets (px of the stage the panels cover). */
-export type Insets = { top: number; right: number; bottom: number; left: number };
+type Insets = { top: number; right: number; bottom: number; left: number };
 
 /** Phones and narrow windows: panels stack over and under the map instead of beside it. */
 export const NARROW_QUERY = "(max-width: 700px)";

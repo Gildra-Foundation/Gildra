@@ -15,7 +15,7 @@ export function useLootQuery() {
   return params;
 }
 
-export type GuideChanges = Record<string, string | undefined>;
+type GuideChanges = Record<string, string | undefined>;
 export function guideLink(current: string, changes: GuideChanges, section?: string) {
   const url = new URL(current);
   for (const [key, value] of Object.entries(changes)) {

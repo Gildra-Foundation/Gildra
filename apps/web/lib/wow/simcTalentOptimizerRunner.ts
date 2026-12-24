@@ -12,7 +12,7 @@ type CacheEntry = TalentOptimizerSimulation & { expiresAt: number };
 const globalCache = globalThis as typeof globalThis & { __gildraTalentOptimizerCache?: Map<string, CacheEntry> };
 const cache = globalCache.__gildraTalentOptimizerCache ??= new Map<string, CacheEntry>();
 
-export class SimcTalentOptimizerError extends Error {
+class SimcTalentOptimizerError extends Error {
   constructor(public readonly status: number, public readonly code: string) {
     super(`SimulationCraft optimizer failed: ${code} (${status})`);
   }

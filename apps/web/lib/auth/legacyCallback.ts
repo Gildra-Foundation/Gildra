@@ -1,6 +1,6 @@
 import { SITE_ORIGIN } from "@/lib/seo/site";
 
-export const LEGACY_AUTH_ORIGIN = "https://gildra.net";
+const LEGACY_AUTH_ORIGIN = "https://gildra.net";
 export const LEGACY_AUTH_PROXY = `${LEGACY_AUTH_ORIGIN}/api/auth`;
 export const BATTLE_CALLBACK = "/api/auth/callback/battlenet";
 export const LOGS_CALLBACK = "/api/wow/logs/callback";

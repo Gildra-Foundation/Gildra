@@ -1,7 +1,7 @@
 import { Children, isValidElement, type ComponentPropsWithRef } from "react"
 import { Alert as ValyroAlert, AlertDescription, AlertTitle } from "@gildra/atlas-ui/valyroParts"
 
-export interface AlertProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
+interface AlertProps extends Omit<ComponentPropsWithRef<"div">, "title"> {
   variant?: "default" | "destructive" | null
 }
 

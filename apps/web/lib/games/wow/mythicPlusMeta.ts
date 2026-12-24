@@ -14,7 +14,7 @@ import type { MythicPlusMetaPayload } from "./mythicPlusMetaView";
  * Rendered per request (the image build cannot reach the API, so a prerender
  * would freeze the error state); the API read itself is cached for 15 minutes.
  */
-export type MythicPlusMetaResponse = {
+type MythicPlusMetaResponse = {
   game: "wow";
   status: "live" | "stale";
   fetchedAt: string;
@@ -22,12 +22,10 @@ export type MythicPlusMetaResponse = {
   data: MythicPlusMetaPayload;
 };
 
-export type MythicPlusMetaResult =
+type MythicPlusMetaResult =
   | { state: "ready"; meta: MythicPlusMetaResponse }
   | { state: "empty" }
   | { state: "error" };
-
-const timeoutMs = 4_000;
 
 export async function loadMythicPlusMeta(): Promise<MythicPlusMetaResult> {
   await connection();

@@ -18,10 +18,10 @@ export type GameSlug =
   | "hearthstone"
   | "overwatch-2";
 
-export type GameStatus = "live" | "beta" | "soon";
+type GameStatus = "live" | "beta" | "soon";
 export type ApiLocale = "en_US" | "ru_RU";
 
-export type NavTask = {
+type NavTask = {
   task: string;
   title: string;
   desc: string;
@@ -31,14 +31,14 @@ export type NavTask = {
 };
 
 /** A plain, crawlable link to a real page (game-relative path). */
-export type SectionLink = { label: string; path: string };
+type SectionLink = { label: string; path: string };
 
-export type FooterLink =
+type FooterLink =
   | { label: string; path: string }
   | { label: string; soon: true }
   | { label: string; external: string };
 
-export type GameTheme = Partial<
+type GameTheme = Partial<
   Record<
     "--bg" | "--panel" | "--panel-2" | "--line" | "--gold" | "--gold-2" | "--gold-dim" | "--blue" | "--blue-2",
     string
@@ -282,12 +282,12 @@ export const GAME_ORDER: readonly GameSlug[] = [
  * switcher, nav, footer, search or sitemaps, and its routes answer 404 through
  * `hiddenForMvp()` in lib/mvp.ts. To bring a game back, add its slug here.
  */
-export const MVP_VISIBLE_GAMES: readonly GameSlug[] = ["wow"];
+const MVP_VISIBLE_GAMES: readonly GameSlug[] = ["wow"];
 
 export const isGameVisible = (slug: GameSlug) => MVP_VISIBLE_GAMES.includes(slug);
 
 /** Games visitors may see, in switcher order. */
-export const visibleGames = () => GAME_ORDER.filter(isGameVisible).map((s) => GAMES[s]);
+const visibleGames = () => GAME_ORDER.filter(isGameVisible).map((s) => GAMES[s]);
 
 export const liveGames = () => visibleGames().filter((g) => g.status !== "soon");
 

@@ -14,10 +14,10 @@ import { dungeonPageCopy } from "./dungeonPageCopy";
 import { playerProfileKey } from "./playerProfileKey";
 import styles from "./dungeonPage.module.css";
 
-export type LootSpec = { id: number; classId: number; name: string };
-export type LootClass = { id: number; name: string };
+type LootSpec = { id: number; classId: number; name: string };
+type LootClass = { id: number; name: string };
 /** Item level at the end of the run and in the Great Vault, by key level. */
-export type LootLevel = { key: number; drop: number; vault: number };
+type LootLevel = { key: number; drop: number; vault: number };
 
 type Props = { locale: Lang; slug: string; items: LootItem[]; bosses: Pick<BossEntry, "id" | "name">[]; classes: LootClass[]; specs: LootSpec[]; levels: LootLevel[] };
 

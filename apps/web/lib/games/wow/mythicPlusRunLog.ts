@@ -120,7 +120,7 @@ const fetchFight = unstable_cache(async (code: string, fightId: number): Promise
   };
 }, ["mythic-plus-run-wcl-fight", "v1"], { revalidate: 30 * 24 * 60 * 60, tags: ["mythic-plus-run-log"] });
 
-export type ReplayEnemyInfo = { en: string; ru?: string; portrait?: string };
+type ReplayEnemyInfo = { en: string; ru?: string; portrait?: string };
 export type ReplayView = { replay: RunReplay; map?: string; enemies: Record<number, ReplayEnemyInfo> };
 
 function enemyInfo(slug: string, replay: RunReplay, mapNodes: MapNode[]): Record<number, ReplayEnemyInfo> {
@@ -162,7 +162,7 @@ export const loadRunReplay = cache(async (run: RunDetail): Promise<ReplayView | 
   return { replay, ...(map?.image ? { map: map.image } : {}), enemies: enemyInfo(slug, replay, nodes) };
 });
 
-export type LoggedRunLink = { id: number; level: number; clearMs: number; specs?: number[] };
+type LoggedRunLink = { id: number; level: number; clearMs: number; specs?: number[] };
 
 /** The best logged run of the dungeon at the nearest key level: the action of the "no log" state. */
 const loggedRuns = unstable_cache(async (season: string, slug: string): Promise<LoggedRunLink[]> => {

@@ -1,6 +1,6 @@
 "use client";
 
-export type RaidSketchPoint = { x: number; y: number };
+type RaidSketchPoint = { x: number; y: number };
 const event = "gildra:raid-map-preference";
 const memory = new Map<string, string>();
 export function subscribeMapPreferences(callback: () => void) {

@@ -3,7 +3,7 @@
  * casts and healing by ability; a specialization's page is the average of the fights of its best players.
  */
 export type LogMode = "mythic-plus" | "raid";
-export type LogEncounter = { id: number; name: string; ru: string };
+type LogEncounter = { id: number; name: string; ru: string };
 
 export const healerEncounters: Readonly<Record<LogMode, readonly LogEncounter[]>> = {
   "mythic-plus": [
@@ -143,7 +143,7 @@ export type HealerProfile = {
 };
 
 /** Fewer fights than this say more about the player than about the specialization. */
-export const minimumFights = 3;
+const minimumFights = 3;
 /** Used less often than this an ability is a cooldown, not a part of the cycle. */
 const cooldownSeconds = 40;
 /** Used less often than this it is an answer to a rare accident. */

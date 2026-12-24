@@ -34,8 +34,6 @@ export async function professionMetadata(lang: Lang, slug: string): Promise<Meta
     openGraph: pageOpenGraph(lang, { title, description: c.description(name), path: path(lang, slug) }) };
 }
 
-export const professionStaticParams = () => professionList.map((profession) => ({ slug: profession.slug }));
-
 const sum = (sources: ProfessionData["knowledge"]["weekly"]) => sources.reduce((total, s) => total + s.points * s.items.length, 0);
 
 function RegionSwitch({ lang, slug, region, anchor }: { lang: Lang; slug: string; region: ProfessionRegion; anchor: string }) {

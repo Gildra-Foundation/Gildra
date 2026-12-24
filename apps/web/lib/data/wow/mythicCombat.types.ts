@@ -1,4 +1,4 @@
-export type CombatLocaleText = { ru: string; en: string };
+type CombatLocaleText = { ru: string; en: string };
 export type ReviewedAbility = {
   spellId: number;
   name: CombatLocaleText;

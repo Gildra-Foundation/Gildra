@@ -3,7 +3,7 @@ import type { RotationAplCondition, RotationAplOptions, RotationAplRule } from "
 const identifier = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const operators = { gte: ">=", lte: "<=" } as const;
 
-export type AplValidation = { valid: boolean; errors: string[] };
+type AplValidation = { valid: boolean; errors: string[] };
 
 function simcId(value: string) {
   return value.replaceAll("-", "_");
@@ -17,7 +17,7 @@ export function priorityToAplRules(rules: string[], source: RotationAplRule["sou
   return rules.map((abilityId, index) => ({ id: `${source}-${index}-${abilityId}`, abilityId, conditions: [], source }));
 }
 
-export function serializeAplCondition(condition: RotationAplCondition) {
+function serializeAplCondition(condition: RotationAplCondition) {
   if (condition.type === "resource") return `${simcId(condition.resource)}${operators[condition.operator]}${condition.value}`;
   if (condition.type === "buff") return `buff.${simcId(condition.aura)}.${condition.state}`;
   if (condition.type === "cooldown") return `cooldown.${simcId(condition.abilityId)}.${condition.state}`;
@@ -30,7 +30,7 @@ export function serializeAplRule(rule: RotationAplRule) {
   return rule.conditions.length ? `${action},if=${rule.conditions.map(serializeAplCondition).join("&")}` : action;
 }
 
-export function parseAplCondition(expression: string): RotationAplCondition | null {
+function parseAplCondition(expression: string): RotationAplCondition | null {
   let match = expression.match(/^([a-z0-9_]+)(>=|<=)(\d+(?:\.\d+)?)$/);
   if (match && match[1] !== "active_enemies") return { type: "resource", resource: appId(match[1]), operator: match[2] === ">=" ? "gte" : "lte", value: Number(match[3]) };
   match = expression.match(/^buff\.([a-z0-9_]+)\.(up|down)$/);

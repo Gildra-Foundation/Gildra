@@ -841,7 +841,7 @@ test("five-speed control: invalid budget preserves excluded variants through cor
   await expect(auction.panel.locator('[data-auction-option] input[type="checkbox"]')).toBeChecked();
 });
 
-test("five-speed control: empty or invalid draft disables submit, resume and assembly without losing previous facts", async ({ auction, page }) => {
+test("five-speed control: empty or invalid draft disables submit, resume and assembly without losing previous facts", async ({ auction }) => {
   await auction.open(); await auction.search(); await auction.build.click(); await expect(auction.result).toBeVisible();
   const input = auction.panel.locator('[name="budgetGold"]'); const count = auction.requests.length;
   for (const value of ["", "wrong", auction.t("10000,", "10000.")]) {

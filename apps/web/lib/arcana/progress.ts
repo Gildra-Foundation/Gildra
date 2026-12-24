@@ -1,7 +1,7 @@
 import { nextReset, regions, type Region } from "../../components/wow/forever/raids/resets.ts";
 import type { Hero } from "./model";
 
-export type Week = {
+type Week = {
   reset: number;
   runs: number;
   vault: boolean;

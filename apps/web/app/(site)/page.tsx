@@ -1,5 +1,5 @@
 import { WowHome } from "@/components/wow/home/WowHome";
-import { raidHubEntries } from "@/components/wow/raid/raidHubData";
+import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
 import { homeMetadata } from "@/components/wow/home/homeMetadata";
 
 // Served from the cache and rendered again at most once a minute: the weekly meta card reads the API.

@@ -6,16 +6,16 @@ import { internalApiJson } from "@/lib/api/internal";
 import { runtimeFlags } from "@/lib/flags";
 import { intelligenceCopy } from "./intelligenceCopy";
 
-export type IntelligenceStatus = "live" | "degraded" | "unavailable";
+type IntelligenceStatus = "live" | "degraded" | "unavailable";
 export type TierRole = "dps" | "healer" | "tank";
 
-export type IntelligenceMetric = {
+type IntelligenceMetric = {
   label: string;
   value: number;
   href?: string;
 };
 
-export type IntelligenceEntity = {
+type IntelligenceEntity = {
   id: string;
   name: string;
   subtitle: string;
@@ -23,7 +23,7 @@ export type IntelligenceEntity = {
   href: string;
 };
 
-export type IntelligenceSource = {
+type IntelligenceSource = {
   slug: string;
   name: string;
   provider: string;
@@ -74,7 +74,7 @@ export type TierContext = {
   recordCount: number;
 };
 
-export type TierActivityData = {
+type TierActivityData = {
   roles: Record<TierRole, TierEntry[]>;
 };
 

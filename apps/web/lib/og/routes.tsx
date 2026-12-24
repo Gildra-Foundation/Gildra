@@ -11,7 +11,7 @@ import { atlasScenes, type AtlasSceneId } from "@/lib/atlas/scenes";
 import { getTalentSpecTheme, talentSpecThemes } from "@/lib/talentSpecThemes";
 import professionIndex from "@/data/wow/professions/index.json";
 import { libraryDatasetText } from "@/components/library/libraryCopy";
-import { kithixRaid } from "@/components/wow/raid/kithixRaidData";
+import { kithixRaid } from "@/lib/data/wow/raid/kithixRaidData";
 import { CACHED_MYTHIC_PAGES } from "@/lib/routes/cachedViews";
 import { atlasOgImage, type AtlasOgSpec } from "./atlasOg";
 import type { Lang as Locale } from "@/lib/i18n-paths";
@@ -212,7 +212,7 @@ const kinds = {
   },
 } satisfies Record<string, (locale: Locale, params: Params) => Spec>;
 
-export type OgKind = keyof typeof kinds;
+type OgKind = keyof typeof kinds;
 
 /** Params of the dynamic card routes, so every card is drawn once at build time. */
 const staticParams = {

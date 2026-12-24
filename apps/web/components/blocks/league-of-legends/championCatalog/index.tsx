@@ -5,7 +5,7 @@ import { ChampionCatalog } from "@/components/league/ChampionCatalog";
 import styles from "@/components/league/league.module.css";
 import { t } from "@/lib/i18n";
 
-export type ChampionCatalogData = { champions: LeagueChampion[] };
+type ChampionCatalogData = { champions: LeagueChampion[] };
 
 /** Filterable champion grid, or the honest "awaiting first import" state. */
 function ChampionCatalogBlock({ data, lang }: BlockComponentProps<EmptyProps, ChampionCatalogData>) {

@@ -3,7 +3,7 @@
  * list without any request; keep it in sync with
  * backend/internal/adminpanel/console.go (`consoleEndpoints`).
  */
-export type ConsoleEndpoint = { method: "GET" | "POST"; path: string; description: string; group: "catalog" | "editions" | "library" | "admin" | "other" };
+type ConsoleEndpoint = { method: "GET" | "POST"; path: string; description: string; group: "catalog" | "editions" | "library" | "admin" | "other" };
 
 export const EDITION_BASES = [
   { edition: "retail", product: "wow", base: "/world-of-warcraft/retail/v1" },

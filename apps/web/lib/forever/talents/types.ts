@@ -1,4 +1,4 @@
-export type Words = { en: string; ru: string };
+type Words = { en: string; ru: string };
 export type TalentNode = {
   id: number;
   entryId: number;

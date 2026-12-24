@@ -16,7 +16,7 @@ import { BossStrip } from "@/components/wow/shared/BossStrip";
 import { plateStyle } from "@/components/wow/shared/frames/paintedFrames";
 import styles from "./raidGuide.module.css";
 
-export type RaidGuideBossLink = { id: string; name: string; image?: string; heroicOnly?: boolean };
+type RaidGuideBossLink = { id: string; name: string; image?: string; heroicOnly?: boolean };
 type Guide = { locale: RaidLocale; bosses: RaidGuideBossLink[]; players: RaidPlayers; selection: GuideSelection; select: (change: Partial<GuideSelection>) => void; tab: string; setTab: (tab: string) => void };
 
 const GuideContext = createContext<Guide | null>(null);

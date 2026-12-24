@@ -1,4 +1,4 @@
-import { artPlaceholder, configureArtPlaceholders, configureArtPortraits, type ArtPortrait } from "@gildra/atlas-ui/placeholders";
+import { configureArtPlaceholders, configureArtPortraits, type ArtPortrait } from "@gildra/atlas-ui/placeholders";
 import placeholders from "./artPlaceholders.json";
 import portraits from "./artPortraits.json";
 
@@ -10,4 +10,3 @@ import portraits from "./artPortraits.json";
 configureArtPlaceholders(placeholders as Record<string, string>);
 configureArtPortraits(portraits as Record<string, ArtPortrait>);
 
-export { artPlaceholder };

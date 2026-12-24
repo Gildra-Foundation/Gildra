@@ -7,7 +7,7 @@ import type { MapArt } from "@/lib/wow/worldMap/types";
  * recently drawn ones past a memory budget. Loads nobody asked for during the
  * last half second (the view moved on) are cancelled.
  */
-export type Tile = {
+type Tile = {
   key: string;
   state: "queued" | "loading" | "decoded" | "ready" | "failed";
   /** Decoded off the main thread, waiting for its turn to go to the GPU. */

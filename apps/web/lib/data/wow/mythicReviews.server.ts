@@ -10,6 +10,6 @@ import arena from "@/data/wow/mythic-reviews/voidscar-arena.json";
 import kings from "@/data/wow/mythic-reviews/kings-rest.json";
 import temple from "@/data/wow/mythic-reviews/temple-of-sethraliss.json";
 
-export const dungeonSourceReviews = { "ruby-life-pools": ruby, "altar-of-fangs": altar, "murder-row": murder, "den-of-nalorakk": den, "the-blinding-vale": vale, "voidscar-arena": arena, "kings-rest": kings, "temple-of-sethraliss": temple };
+const dungeonSourceReviews = { "ruby-life-pools": ruby, "altar-of-fangs": altar, "murder-row": murder, "den-of-nalorakk": den, "the-blinding-vale": vale, "voidscar-arena": arena, "kings-rest": kings, "temple-of-sethraliss": temple };
 
 export function getMythicSourceReview(slug: DungeonSlug) { return { review: dungeonSourceReviews[slug], mdt: mdt[slug] }; }

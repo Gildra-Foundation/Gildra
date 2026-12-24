@@ -6,7 +6,7 @@ import type { BackgroundDef } from "./model";
  * rendered on a transparent background, the caption and the wowarcana.com mark.
  * Every source is same-origin or a data URL, so the canvas stays exportable.
  */
-export type ComposeOptions = {
+type ComposeOptions = {
   width: number;
   height: number;
   background: BackgroundDef;
@@ -38,7 +38,7 @@ function drawCover(context: CanvasRenderingContext2D, image: HTMLImageElement, w
 }
 
 /** Bounding box of the opaque model pixels, to place the floor shadow under the feet. */
-export function modelBounds(model: HTMLImageElement) {
+function modelBounds(model: HTMLImageElement) {
   const probe = document.createElement("canvas");
   const scale = Math.min(1, 320 / Math.max(model.naturalWidth, model.naturalHeight));
   probe.width = Math.max(1, Math.round(model.naturalWidth * scale));
@@ -63,7 +63,7 @@ export function modelBounds(model: HTMLImageElement) {
 }
 
 /** Paints a background (with the scene vignette) over the whole canvas. Transparent paints nothing. */
-export async function paintBackground(context: CanvasRenderingContext2D, background: BackgroundDef, width: number, height: number) {
+async function paintBackground(context: CanvasRenderingContext2D, background: BackgroundDef, width: number, height: number) {
   if (background.kind === "color") {
     context.fillStyle = background.color;
     context.fillRect(0, 0, width, height);
@@ -88,7 +88,7 @@ export async function paintBackground(context: CanvasRenderingContext2D, backgro
 }
 
 /** Soft elliptical floor shadow centred at (x, y). */
-export function paintFloorShadow(context: CanvasRenderingContext2D, x: number, y: number, radius: number, strength: number) {
+function paintFloorShadow(context: CanvasRenderingContext2D, x: number, y: number, radius: number, strength: number) {
   if (strength <= 0 || radius <= 0) return;
   context.save();
   context.translate(x, y);
@@ -122,7 +122,7 @@ export async function stageBackgroundURL(background: BackgroundDef, width: numbe
 }
 
 /** Height of the feet in the stage frame at the default camera, 0…1 from the top. */
-export const STAGE_FEET_Y = 0.93;
+const STAGE_FEET_Y = 0.93;
 
 export async function composeFrame(options: ComposeOptions): Promise<HTMLCanvasElement> {
   const { width, height, background } = options;

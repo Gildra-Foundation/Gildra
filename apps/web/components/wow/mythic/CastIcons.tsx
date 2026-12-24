@@ -7,7 +7,7 @@ import type { CastAction, CastRole } from "./dungeonPage.types";
 import type { DungeonPageCopy } from "./dungeonPageCopy";
 import styles from "./dungeonPage.module.css";
 
-export const actionIcons: Record<CastAction, ComponentType<AtlasIconProps>> = {
+const actionIcons: Record<CastAction, ComponentType<AtlasIconProps>> = {
   interrupt: InterruptIcon, stop: StopIcon, dispel: DispelIcon, purge: PurgeIcon, focus: Crosshair, dodge: DodgeIcon, defend: DefensiveIcon,
 };
 export const roleIcons = { tank: TankIcon, healer: HealerIcon, dps: DamageIcon } as const;

@@ -6,9 +6,9 @@ export type RaidSlug = (typeof raidSlugs)[number];
 /** Raids served by the dynamic app/…/wow/raids/[raid] route. The Dreamrift and March on
  *  Quel'Danas have routes of their own, so each page ships only its own client code. */
 export const raidRouteSlugs: readonly RaidSlug[] = raidSlugs.filter((slug) => slug !== "the-dreamrift" && slug !== "march-on-queldanas");
-export type RaidAudience = "raid" | "tank" | "healer" | "dps";
+type RaidAudience = "raid" | "tank" | "healer" | "dps";
 
-export type RaidMechanic = {
+type RaidMechanic = {
   enc: number;
   spellId: number;
   role: RaidAudience;

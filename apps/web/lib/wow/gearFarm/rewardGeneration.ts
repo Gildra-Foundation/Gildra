@@ -5,7 +5,7 @@
  * Table semantics: ItemContextPickerEntry.dbd and upstream ItemBonusMgr.cpp.
  * This module resolves supported client rules; runtime reward proof is separate.
  */
-export type RewardConditionResult = true | false | "unknown";
+type RewardConditionResult = true | false | "unknown";
 
 export type RewardContextPickerEntry = {
   ID: number;
@@ -18,7 +18,7 @@ export type RewardContextPickerEntry = {
   PlayerConditionID: number;
 };
 
-export type RewardContextSelection =
+type RewardContextSelection =
   | { state: "resolved"; contextId: number; pickerEntryIds: number[] }
   | { state: "unresolved"; reason: string; possibleContextIds: number[] };
 
@@ -178,7 +178,7 @@ export type RewardBonusTreeOverride = {
   RequiredTimeEventNotPassed: number;
 };
 
-export type RewardBonusTreeResolution =
+type RewardBonusTreeResolution =
   | { state: "resolved"; bonusIds: number[]; treeIds: number[]; nodeIds: number[]; overrideIds: number[] }
   | { state: "unresolved"; reason: string };
 

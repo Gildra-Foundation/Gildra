@@ -36,7 +36,7 @@ export type BoardEntry = {
 };
 
 /** Localized names, hero talent trees and the talents page slug of a spec, by the talent theme slug. */
-export type TierSpecInfo = { specName: string; className: string; heroes?: [string, string]; talents?: string };
+type TierSpecInfo = { specName: string; className: string; heroes?: [string, string]; talents?: string };
 export type TierSpecNames = Record<string, TierSpecInfo>;
 
 export function specInfo(names: TierSpecNames, classSlug: string, specSlug: string): TierSpecInfo | undefined {

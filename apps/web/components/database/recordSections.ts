@@ -13,7 +13,7 @@ export type RelatedRecord = {
   iconUrl?: string; iconName?: string; quality?: number; itemLevel?: number; highlights?: { key: string; value: string }[];
 };
 export type Relationship = { direction: "incoming" | "outgoing"; relation: string; attributes: Record<string, unknown>; entity: RelatedRecord };
-export type RelationGroup = { key: string; direction: string; relation: string; entries: Relationship[] };
+type RelationGroup = { key: string; direction: string; relation: string; entries: Relationship[] };
 
 // Groups a player looks for first: where a thing comes from, what a boss drops, what it belongs to.
 const GROUP_ORDER = [

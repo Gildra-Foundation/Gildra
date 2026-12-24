@@ -6,7 +6,7 @@ import { localGameIcon } from "./gameIcon";
  * (локальные копии иконок Wowhead CDN в public/assets/).
  */
 
-export const SPEC_ICONS: Record<string, string> = {
+const SPEC_ICONS: Record<string, string> = {
   "Frost Death Knight": "frost-dk",
   "Unholy Death Knight": "unholy-dk",
   "Arcane Mage": "arcane-mage",
@@ -65,7 +65,7 @@ export const CLASS_ICONS: Record<string, string> = {
   dh: "demonhunter",
 };
 
-export const SPEC_SLUG_ICONS: Record<string, string> = {
+const SPEC_SLUG_ICONS: Record<string, string> = {
   "death-knight:blood": "blood-dk", "death-knight:frost": "frost-dk", "death-knight:unholy": "unholy-dk",
   "demon-hunter:devourer": "devourer-dh", "demon-hunter:havoc": "havoc-dh", "demon-hunter:vengeance": "vengeance-dh",
   "druid:balance": "balance-druid", "druid:feral": "feral-druid", "druid:guardian": "guardian-druid", "druid:restoration": "restoration-druid",
@@ -86,7 +86,7 @@ export const SPEC_SLUG_ICONS: Record<string, string> = {
  * tools. Keeping the mapping here prevents page components from coupling to a
  * CDN path or inventing visual substitutes when the catalog is unavailable.
  */
-export const ABILITY_ICONS: Record<string, string> = {
+const ABILITY_ICONS: Record<string, string> = {
   "bloodthirst": "/assets/abilities/bloodthirst.jpg",
   "bloodbath": "/assets/abilities/bloodthirst.jpg",
   "raging-blow": "/assets/abilities/raging-blow.jpg",
@@ -105,7 +105,7 @@ export const ABILITY_ICONS: Record<string, string> = {
 /** Official JournalInstance.ButtonSmallFileDataID images from client 12.1.5.
  * Source identities, archive ranges and lossless conversion hashes accompany
  * the local files in /assets/wow/instances/provenance.json. */
-export const JOURNAL_INSTANCE_ICONS: Record<string, string> = {
+const JOURNAL_INSTANCE_ICONS: Record<string, string> = {
   "windrunner-spire": "/assets/wow/instances/windrunner-spire.webp",
   "magisters-terrace": "/assets/wow/instances/magisters-terrace.webp",
   "murder-row": "/assets/wow/instances/murder-row.webp",
@@ -198,9 +198,6 @@ export const FOREVER_UI_TEXTURES = {
   },
 } as const;
 
-/** The game's own painting of a Forever talent tree, by class and tree slug ("druid", "feral-combat"); provenance: /assets/wow/ui/forever/trees/SOURCE.md. */
-export const foreverTreeArt = (classSlug: string, treeSlug: string) => `/assets/wow/ui/forever/trees/${classSlug}-${treeSlug}.webp`;
-
 /** Emblems of the game versions in the top strip, cut from the client's shop
  * product logos (provenance: /assets/wow/versions/SOURCE.md). */
 export const WOW_VERSION_EMBLEMS = {
@@ -230,7 +227,7 @@ export function isWowProduct(product: unknown): boolean {
 }
 
 /** What the icon fallback reads of a catalog record (GameEntitySummary, GameEntity). */
-export type CatalogIconSource = { iconUrl?: string | null; iconName?: string | null; product?: string | null };
+type CatalogIconSource = { iconUrl?: string | null; iconName?: string | null; product?: string | null };
 
 /**
  * Icon of a catalog record: its cached URL, else the official file of its icon

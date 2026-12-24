@@ -9,7 +9,7 @@ import { SpecIcon } from "./TierBoard";
 import { classStyle, tierStyle } from "./tierVisuals";
 import styles from "./tierWorkspace.module.css";
 
-export type TierListLabels = {
+type TierListLabels = {
   caption: string; rank: string; spec: string; tier: string; score: string; rate: string; maxKey: string;
   trend: string; popularity: string; popularityShort: string; dps: string; behind: string;
   rating: string; players: string; winRate: string;

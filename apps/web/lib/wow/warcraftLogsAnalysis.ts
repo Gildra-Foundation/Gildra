@@ -1,8 +1,8 @@
 import { warcraftLogsAnalysisCopy } from "./warcraftLogsAnalysisCopy";
 export type WarcraftLogsCooldownReference = { spellId: number; name: string; expectedIntervalSeconds: number; expectedFirstUseSeconds?: number; expectedUses?: number[] };
-export type WarcraftLogsSimComparison = { status: "comparable" | "duration_mismatch" | "target_mismatch" | "dynamic_targets" | "death" | "unavailable"; durationDeltaPercent?: number; observedTargets: number; simulatedTargets?: number };
+type WarcraftLogsSimComparison = { status: "comparable" | "duration_mismatch" | "target_mismatch" | "dynamic_targets" | "death" | "unavailable"; durationDeltaPercent?: number; observedTargets: number; simulatedTargets?: number };
 export type WarcraftLogsEvent = { type?: string; timestamp?: number; abilityGameID?: number; sourceID?: number; targetID?: number; amount?: number; absorbed?: number; resourceChange?: number; waste?: number };
-export type WarcraftLogsFinding = { id: string; severity: "high" | "medium" | "info"; title: string; detail: string; timestampMs: number; timestampLabel: string; evidence: string; sourceURL?: string };
+type WarcraftLogsFinding = { id: string; severity: "high" | "medium" | "info"; title: string; detail: string; timestampMs: number; timestampLabel: string; evidence: string; sourceURL?: string };
 
 export type WarcraftLogsAnalysis = {
   report: { code: string; title: string; visibility: string };
@@ -37,7 +37,7 @@ function damageTableSummary(value: unknown) {
   return { total, targets: targets.size };
 }
 
-export function timestampLabel(milliseconds: number) {
+function timestampLabel(milliseconds: number) {
   const total = Math.max(0, Math.round(milliseconds / 1000)), minutes = Math.floor(total / 60), seconds = total % 60;
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }

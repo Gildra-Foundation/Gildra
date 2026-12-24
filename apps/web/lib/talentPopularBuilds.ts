@@ -6,7 +6,7 @@
  * compared node by node. Client-safe.
  */
 
-export type BuildPlayer = { name: string; realm: string; realmRu?: string; region: string; score: number };
+type BuildPlayer = { name: string; realm: string; realmRu?: string; region: string; score: number };
 export type BuildEntry = BuildPlayer & { loadout: string; heroId?: number };
 export type PopularBuild = {
   /** The most common exact string of the group: what "copy" and "open" give. */

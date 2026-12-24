@@ -15,9 +15,9 @@ export const LOCALE_HOLD_MAX_MS = 3000;
 export const LOCALE_SWITCH_TTL_MS = 15000;
 
 /** One step from #atlas-content down to the element under the toolbar: child index and tag. */
-export type LocalePathStep = [index: number, tag: string];
+type LocalePathStep = [index: number, tag: string];
 
-export type LocaleSwitchRecord = {
+type LocaleSwitchRecord = {
   /** Pathname + search of the destination: only that document restores the position. */
   to: string;
   at: number;

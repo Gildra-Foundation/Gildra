@@ -6,7 +6,7 @@ import type { Lang } from '@/lib/i18n-paths';
 import { classesCopy } from './classesCopy';
 import styles from './classes.module.css';
 
-export type TreeRole = 'tank' | 'healer' | 'damage';
+type TreeRole = 'tank' | 'healer' | 'damage';
 
 /** What a talent tree is played as. Feral Combat is both a bear and a cat. */
 const treeRoles: Record<ClassSlug, Record<string, TreeRole[]>> = {
@@ -23,7 +23,7 @@ const treeRoles: Record<ClassSlug, Record<string, TreeRole[]>> = {
 const roleOrder: TreeRole[] = ['tank', 'healer', 'damage'];
 const roleIcons = { tank: TankIcon, healer: HealerIcon, damage: DamageIcon } as const;
 
-export type ClassTree = { id: number; slug: string; name: string; icon: string; roles: TreeRole[]; href: string };
+type ClassTree = { id: number; slug: string; name: string; icon: string; roles: TreeRole[]; href: string };
 
 /** The three talent trees of a class: the tree's own icon, its roles and the way into the calculator. */
 export function treesOf(slug: ClassSlug, lang: Lang): ClassTree[] {

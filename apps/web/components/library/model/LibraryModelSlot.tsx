@@ -8,7 +8,7 @@ type Props = { dataset: string; type: string; id: string; externalId: number; na
 const index = modelIndex as unknown as { mounts: Record<string, number[]>; sets: Record<string, Array<[number, number]>> };
 
 /** Resolved 3D subject of a library record, or null when the record has no model. */
-export function libraryModelSubject(dataset: string, externalId: number): LibraryModelSubject | null {
+function libraryModelSubject(dataset: string, externalId: number): LibraryModelSubject | null {
   const key = String(externalId);
   if (dataset === "mounts") {
     const displays = index.mounts[key];

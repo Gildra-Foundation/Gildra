@@ -1,7 +1,7 @@
 import type { GuideText } from './voidspireVideoGuide';
 import type { SporefallGuide, SporefallMechanic } from './sporefallGuide';
 
-export type QueldanasGuideBoss = Omit<SporefallGuide, 'mechanics' | 'diagram'> & {
+type QueldanasGuideBoss = Omit<SporefallGuide, 'mechanics' | 'diagram'> & {
   id: 'beloren' | 'midnight-falls';
   image: string;
   mechanics: (SporefallMechanic & { targetId?: string })[];

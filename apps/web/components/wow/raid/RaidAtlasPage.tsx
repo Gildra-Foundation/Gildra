@@ -9,7 +9,7 @@ import hub from "@/components/wow/shared/instanceCard/instanceHub.module.css";
 import { trail } from "@/lib/routes/registry";
 import { raidAtlasCopy } from "./raidAtlasCopy";
 import { raidCardThemes } from "./raidCardThemes";
-import { raidHubEntries, type RaidHubEntry, type RaidHubLocale } from "./raidHubData";
+import { raidHubEntries, type RaidHubEntry, type RaidHubLocale } from "@/lib/data/wow/raid/raidHubData";
 
 /** /wow/raids: the raids of the season first, the earlier ones below, every boss a link. */
 export function RaidAtlasPage({ locale }: { locale: RaidHubLocale }) {

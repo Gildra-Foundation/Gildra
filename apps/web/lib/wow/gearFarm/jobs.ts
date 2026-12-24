@@ -5,7 +5,6 @@ import { farmScopeKey, parseFarmJob } from "./recovery";
 import { randomUUID } from "node:crypto";
 import type { FarmProgress, GearFarmJob, GearFarmResult } from "./types";
 import { farmJobActive, sameFarmScope, validateFarmRequestId, type GearFarmScope } from "./recovery";
-export type { GearFarmJob } from "./types";
 type Task = (signal: AbortSignal, progress: (p: FarmProgress) => void, reserveTank: () => Promise<void>) => Promise<GearFarmResult>;
 type Identity = { scope: GearFarmScope; clientRequestId: string };
 type Job = GearFarmJob & Partial<Identity> & {

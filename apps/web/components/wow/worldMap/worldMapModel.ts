@@ -125,7 +125,7 @@ export const artKey = (eras: ArtEraInfo[]) => eras.map((era) => era.id).join("+"
  * at the map's home view. Pure, so a link opens the same view in any era
  * whose hierarchy draws that map elsewhere.
  */
-export type ViewQuery = { x: number; y: number; z: number } | null;
+type ViewQuery = { x: number; y: number; z: number } | null;
 type Frame = [number, number, number, number];
 type View = { x: number; y: number; scale: number };
 

@@ -2,7 +2,7 @@ import type { FarmActivity, FarmTarget } from "./types";
 
 /** An exact reward is a farming recommendation only after a positive DPS
  * comparison whose gain exceeds the combined 95% uncertainty. */
-export type ConfirmedFarmTarget = FarmTarget & {
+type ConfirmedFarmTarget = FarmTarget & {
   verification: "simulated";
   deltaDps: number;
   deltaPercent: number;

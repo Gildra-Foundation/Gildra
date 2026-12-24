@@ -96,7 +96,7 @@ export function setViewerBackground(viewer: WowViewer | null, url: string | null
   }
 }
 
-export function viewerSize(viewer: WowViewer | null) {
+function viewerSize(viewer: WowViewer | null) {
   const target = renderer(viewer);
   return { width: target?.width ?? 0, height: target?.height ?? 0 };
 }

@@ -3,7 +3,7 @@
  * entity UUID, EN/RU slug and name) and its icon in the catalog media. Every row was checked
  * against the game catalog by spell ID on 2026-11-06.
  */
-export type PlannerSpell = { uuid: string; media: string; slug: string; slugRu: string; en: string; ru: string };
+type PlannerSpell = { uuid: string; media: string; slug: string; slugRu: string; en: string; ru: string };
 
 export const PLANNER_SPELLS = {
   21562: { uuid: "16df09ae-3db7-4b10-87b0-2e1f997e6f45", media: "20611b63-9543-463d-8142-ba746fe6249d", slug: "power-word-fortitude", slugRu: "слово-силы-стойкость", en: "Power Word: Fortitude", ru: "Слово силы: Стойкость" },

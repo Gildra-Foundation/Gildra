@@ -1,6 +1,6 @@
 export type LocalizedText = { ru: string; en: string };
 
-export type TacticalZone = {
+type TacticalZone = {
   kind: "danger" | "safe" | "soak" | "wall";
   x: number;
   y: number;
@@ -10,14 +10,14 @@ export type TacticalZone = {
   rotate?: number;
 };
 
-export type TacticalMarker = {
+type TacticalMarker = {
   kind: "boss" | "add" | "objective";
   x: number;
   y: number;
   label: LocalizedText;
 };
 
-export type TacticalAssignment = {
+type TacticalAssignment = {
   memberId: string;
   x: number;
   y: number;
@@ -26,7 +26,7 @@ export type TacticalAssignment = {
   task: LocalizedText;
 };
 
-export type TacticalPhase = {
+type TacticalPhase = {
   id: string;
   name: LocalizedText;
   summary: LocalizedText;
@@ -39,7 +39,7 @@ export type TacticalPhase = {
   steps: LocalizedText[];
 };
 
-export type RaidTactic = {
+type RaidTactic = {
   source: string;
   phases: TacticalPhase[];
 };
@@ -49,7 +49,7 @@ const a = (memberId: string, x: number, y: number, position: LocalizedText, abil
 const m = (kind: TacticalMarker["kind"], x: number, y: number, label: LocalizedText): TacticalMarker => ({ kind, x, y, label });
 const z = (kind: TacticalZone["kind"], x: number, y: number, width: number, height: number, label: LocalizedText, rotate = 0): TacticalZone => ({ kind, x, y, width, height, label, rotate });
 
-export const midnightRaidTactics: Record<string, RaidTactic> = {
+const midnightRaidTactics: Record<string, RaidTactic> = {
   "imperator-averzian": {
     source: "https://www.icy-veins.com/wow/imperator-averzian-raid-guide",
     phases: [

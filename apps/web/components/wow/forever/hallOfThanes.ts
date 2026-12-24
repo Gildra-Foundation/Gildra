@@ -1,8 +1,8 @@
 import { unitImage } from "./dungeonMedia";
 import type { Lang } from "@/lib/i18n-paths";
 type Text = Record<Lang, string>;
-export type HallMechanic = { name: string; role: "tank" | "healer" | "dps" | "all"; response: Text };
-export type HallEncounter = { id: string; name: string; area: string; enemies: string[]; preparation: Text; mechanics: HallMechanic[] };
+type HallMechanic = { name: string; role: "tank" | "healer" | "dps" | "all"; response: Text };
+type HallEncounter = { id: string; name: string; area: string; enemies: string[]; preparation: Text; mechanics: HallMechanic[] };
 const text = (en: string, ru: string): Text => ({ en, ru });
 export const hallEncounters: HallEncounter[] = [
   { id: "faldrim", name: "Faldrim Anvilmar", area: "Anvilmar’s Rest", enemies: ["Faldrim Anvilmar"],

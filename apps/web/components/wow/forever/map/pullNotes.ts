@@ -1,4 +1,4 @@
-export type Pull = { enemies: string[]; floor?: number; en: string; ru: string };
+type Pull = { enemies: string[]; floor?: number; en: string; ru: string };
 export const dungeonPulls: Record<string, Pull[]> = {
   "hall-of-thanes": [
     { enemies: ["Magmatus", "Dark Iron Summoner"], en: "Enter the Dark Iron cave east of the main hall. Pull the summoner around the corner and kill it first.", ru: "Из главного зала идите на восток в пещеру Чёрного Железа. Заведите призывателя за угол и убейте первым." },

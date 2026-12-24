@@ -53,9 +53,9 @@ export type MetaSpec = {
   trend: Array<number | null>;
 };
 
-export type MetaWeekSummary = { week: number; periodId: number; averageKey: number; gini: Week["gini"]; sourceUrl: string };
+type MetaWeekSummary = { week: number; periodId: number; averageKey: number; gini: Week["gini"]; sourceUrl: string };
 
-export type MythicPlusMetaView = {
+type MythicPlusMetaView = {
   season: { slug: string; label: string; number: number | null; sourceUrl: string };
   week: MetaWeekSummary;
   previous: MetaWeekSummary | null;

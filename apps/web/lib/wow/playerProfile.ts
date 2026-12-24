@@ -37,7 +37,7 @@ export type PlayerProfile = {
   raids: PlayerRaid[];
   armoryUrl: string;
 };
-export type PlayerProfileLoad = { state: "ready"; profile: PlayerProfile } | { state: "missing" } | { state: "unavailable" };
+type PlayerProfileLoad = { state: "ready"; profile: PlayerProfile } | { state: "missing" } | { state: "unavailable" };
 
 class Busy extends Error {}
 
@@ -128,7 +128,7 @@ type RawProfile = {
 type RawKeystoneProfile = { current_mythic_rating?: { rating?: number; color?: { r?: number; g?: number; b?: number; a?: number } }; seasons?: Array<{ id?: number }> };
 
 const armoryLocale = { en: { eu: "en-gb", us: "en-us", kr: "ko-kr", tw: "zh-tw" }, ru: { eu: "ru-ru", us: "en-us", kr: "ko-kr", tw: "zh-tw" } } as const;
-export const armoryUrl = (key: PlayerKey, locale: "en" | "ru") =>
+const armoryUrl = (key: PlayerKey, locale: "en" | "ru") =>
   `https://worldofwarcraft.blizzard.com/${armoryLocale[locale][key.region]}/character/${key.region}/${encodeURIComponent(key.realm)}/${encodeURIComponent(key.name)}`;
 
 function toCharacter(key: PlayerKey, raw: RawProfile, locale: "en" | "ru"): BattleNetCharacter | null {

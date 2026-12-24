@@ -6,7 +6,7 @@ export type SearchHit =
   | { type: "poi"; key: string; title: string; context: string; poi: AtlasPoi; score: number }
   | { type: "event"; key: string; title: string; context: string; event: AtlasEvent; score: number };
 
-export const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ё/g, "е").replace(/[’'`]/g, "").replace(/\s+/g, " ").trim();
+const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ё/g, "е").replace(/[’'`]/g, "").replace(/\s+/g, " ").trim();
 
 type Entry = { words: string; hit: Omit<SearchHit, "score"> };
 

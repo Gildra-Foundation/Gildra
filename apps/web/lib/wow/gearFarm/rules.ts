@@ -3,7 +3,7 @@ import { normalizeFarmSettings } from "./settings";
 const launch = "https://news.blizzard.com/en-us/article/24264417/world-of-warcraft-midnighttm-now-live";
 const raid = "https://news.blizzard.com/en-us/article/24294062/curse-of-ulatek-the-venomous-abyss-raid-finder-wing-3-now-live";
 const lair = "https://news.blizzard.com/en-us/article/24295085/step-into-lairs-and-face-the-foes-inside";
-export type FarmRule = Omit<FarmActivity, "access" | "targets" | "lootItemsChecked" | "variantsUnverified">;
+type FarmRule = Omit<FarmActivity, "access" | "targets" | "lootItemsChecked" | "variantsUnverified">;
 // Alternative unlocks are quests OR a warband level; they are not minimum
 // entry levels. We only prove the level alternative from this character.
 export const farmRules: FarmRule[] = [["windrunner-spire", "Windrunner Spire", 81], ["murder-row", "Murder Row", 83], ["maisara-caverns", "Maisara Caverns", 85], ["the-blinding-vale", "The Blinding Vale", 88], ["den-of-nalorakk", "Den of Nalorakk", 88], ["magisters-terrace", "Magisters' Terrace", 90], ["nexus-point-xenas", "Nexus-Point Xenas", 90], ["voidscar-arena", "Voidscar Arena", 90], ["altar-of-fangs", "Altar of Fangs", 90]].map(([slug, name, unlockLevel]) => ({
@@ -63,7 +63,7 @@ export function farmLootDifficultyMembership(mask: unknown, selectedDifficultyId
 // Blizzard's Season 2 roster, cross-checked against the retained same-build
 // JournalInstance / MapChallengeMode projection. A roster is source evidence;
 // it does not prove an obtainable bonus-list rank at a selected key level.
-export const seasonFarmSource = "https://news.blizzard.com/en-us/article/24294369/midnight-season-2-is-now-live";
+const seasonFarmSource = "https://news.blizzard.com/en-us/article/24294369/midnight-season-2-is-now-live";
 const mythicSeasonDungeons = [["altar-of-fangs", "Altar of Fangs"], ["murder-row", "Murder Row"],
   ["den-of-nalorakk", "Den of Nalorakk"], ["the-blinding-vale", "The Blinding Vale"],
   ["voidscar-arena", "Voidscar Arena"], ["kings-rest", "Kings' Rest"],

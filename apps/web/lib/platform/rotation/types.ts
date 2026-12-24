@@ -118,7 +118,7 @@ export type RotationCast = {
   buffs?: string[];
 };
 
-export type RotationResourcePoint = { time: number; value: number };
+type RotationResourcePoint = { time: number; value: number };
 
 export type RotationResourceTrack = {
   key: string;
@@ -131,7 +131,7 @@ export type RotationResourceTrack = {
   points: RotationResourcePoint[];
 };
 
-export type RotationProcWindow = {
+type RotationProcWindow = {
   id: string;
   name: string;
   time: number;
@@ -146,7 +146,7 @@ export type RotationCooldownWindow = {
   averageInterval?: number;
 };
 
-export type RotationAccuracy = {
+type RotationAccuracy = {
   mode: "simulationcraft-reference" | "simulationcraft-armory" | "training-model";
   rotationSource: "simulationcraft-default-apl" | "user-priority-model";
   considers: string[];
@@ -162,7 +162,7 @@ export type RotationFinding = {
   severity: "high" | "medium";
 };
 
-export type RotationMetric = {
+type RotationMetric = {
   label: string;
   value: string;
 };

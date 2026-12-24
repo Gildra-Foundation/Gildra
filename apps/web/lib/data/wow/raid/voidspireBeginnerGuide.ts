@@ -2,7 +2,7 @@ import type { GuideText } from './voidspireVideoGuide';
 
 const l = (ru: string, en: string): GuideText => ({ ru, en });
 type Priority = { title: GuideText; detail: GuideText; mechanicId: string };
-export type BeginnerBossGuide = {
+type BeginnerBossGuide = {
   goal: GuideText;
   priorities: [Priority, Priority, Priority];
   startingPosition: GuideText;
@@ -73,17 +73,3 @@ export const voidspireBeginnerGuides: Record<string, BeginnerBossGuide> = {
   },
 };
 
-export const voidspireBeginnerTerms: Record<string, { label: GuideText; detail: GuideText }> = {
-  interrupt: { label: l('Прерывание / «кик»', 'Interrupt / “kick”'), detail: l("Прерывание останавливает заклинание врага во время его применения. Выберите врага и используйте способность прерывания своей специализации.", "An interrupt stops an enemy spell while it is being cast. Target the enemy and use your specialization’s interrupt ability.") },
-  defensive: { label: l('Личная защита', 'Personal defensive'), detail: l("Способность, которая помогает пережить сильный урон. Применяйте её до удара.", "An ability that helps you survive heavy damage. Use it before the hit.") },
-  circles: { label: l('Войти в круг или выйти?', 'Enter a circle or leave it?'), detail: l("В одни круги группа входит вместе, чтобы разделить урон. Другие нужно унести от игроков. Это зависит от механики, а не только от цвета круга.", "Some circles require the group to gather and share damage. Others must be taken away from players. The mechanic determines what to do, not just the circle’s colour.") },
-  absorb: { label: l('Поглощение исцеления', 'Healing absorb'), detail: l("Этот эффект поглощает лечение. Пока он не исчезнет, лечение не восстанавливает здоровье.", "This effect absorbs healing. Healing cannot restore health until the effect is gone.") },
-};
-
-/** Checked on 2026-11-03; dd selects raid difficulty (14 Normal, 15 Heroic). */
-export const voidspireFactSources = [
-  { label: l('Изменения Blizzard', 'Blizzard changes'), href: 'https://worldofwarcraft.blizzard.com/en-us/news/24266320' },
-  { label: l('Мрак: обычный режим', 'Gloom: Normal'), href: 'https://www.wowhead.com/spell=1245391/gloom?dd=14' },
-  { label: l('Мрак: героический режим', 'Gloom: Heroic'), href: 'https://www.wowhead.com/spell=1245391/gloom?dd=15' },
-  { label: l('Нуль-венец', 'Null Corona'), href: 'https://www.wowhead.com/spell=1233865/null-corona?dd=15' },
-];

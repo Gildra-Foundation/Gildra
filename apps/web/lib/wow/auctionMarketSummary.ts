@@ -61,7 +61,7 @@ export function compactLadder(ladder: readonly AuctionLadderStep[], limit = 60):
  * Crafting reagents of The War Within and later come in ranks: the same name, neighbouring item IDs, the higher
  * rank on the higher ID. Older expansions did not keep that order, so ranks are only inferred from there on.
  */
-export const RANKED_REAGENT_FROM_ID = 210_000;
+const RANKED_REAGENT_FROM_ID = 210_000;
 export function reagentRanks(items: readonly { itemId: number; name: string | null; classId?: number | null; subclassId?: number | null }[]) {
   const groups = new Map<string, number[]>();
   for (const item of items) {

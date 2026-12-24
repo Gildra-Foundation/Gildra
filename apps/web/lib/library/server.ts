@@ -54,7 +54,7 @@ async function featuredSamples(locale: "en_US" | "ru_RU", product: string, slugs
  * (two follower classes, twenty non-player specializations, hundreds of hidden counters among
  * the currencies) that the lists leave out. They are small enough to count what a list shows.
  */
-export const LIBRARY_COUNTED_DATASETS = ["classes", "specializations", "currencies"];
+const LIBRARY_COUNTED_DATASETS = ["classes", "specializations", "currencies"];
 
 async function countListedRecords(locale: "en_US" | "ru_RU", product: string, dataset: string) {
   let count = 0;
@@ -91,7 +91,7 @@ async function listedCount(locale: "en_US" | "ru_RU", product: string, dataset: 
 }
 
 /** The datasets with the counted ones showing what their lists show. */
-export async function withListedCounts<T extends { slug: string; entityCount: number }>(datasets: T[], locale: "en_US" | "ru_RU", product: string): Promise<T[]> {
+async function withListedCounts<T extends { slug: string; entityCount: number }>(datasets: T[], locale: "en_US" | "ru_RU", product: string): Promise<T[]> {
   const counted = datasets.filter((dataset) => LIBRARY_COUNTED_DATASETS.includes(dataset.slug) && dataset.entityCount > 0);
   const counts = await Promise.all(counted.map((dataset) => listedCount(locale, product, dataset.slug)));
   const bySlug = new Map(counted.map((dataset, index) => [dataset.slug, counts[index]]));

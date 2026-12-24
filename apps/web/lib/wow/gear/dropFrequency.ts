@@ -49,7 +49,7 @@ function measured({seen,kills,href}:Count){
   return {percent:100*p,kills,rare:false,href,seen,
     lower:Math.max(0,100*(center-half)),upper:Math.min(100,100*(center+half))};
 }
-export type DropSource={location:string;zone:string;boss:string;npcId:number|null;encounterId?:number;evidence:string};
+type DropSource={location:string;zone:string;boss:string;npcId:number|null;encounterId?:number;evidence:string};
 type Target={slot:string;item?:{id?:number;randomSuffix?:number};sources?:DropSource[]};
 
 const raids=new Set(["onyxias-lair","hyjal-summit","barrow-deeps"]);

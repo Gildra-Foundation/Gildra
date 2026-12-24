@@ -8,7 +8,7 @@ const variants = {
   outline: "text-foreground",
 } as const
 
-export interface BadgeProps extends ComponentPropsWithRef<"div"> {
+interface BadgeProps extends ComponentPropsWithRef<"div"> {
   variant?: keyof typeof variants | null
 }
 

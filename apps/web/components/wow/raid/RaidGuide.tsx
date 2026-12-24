@@ -10,7 +10,7 @@ import { RaidRoute, RaidTrash } from "./RaidRoute";
 import { raidGuideCopy } from "./raidGuideCopy";
 import { getRaidGuide } from "./raidGuideData.server";
 import { raidPlayers } from "./raidGuideTools.server";
-import { raidHubEntries, type RaidHubSlug } from "./raidHubData";
+import { raidHubEntries, type RaidHubSlug } from "@/lib/data/wow/raid/raidHubData";
 import type { RaidLocale } from "./raidGuideTypes";
 import styles from "./raidGuide.module.css";
 

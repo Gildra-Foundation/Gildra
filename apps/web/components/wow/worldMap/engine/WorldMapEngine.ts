@@ -49,7 +49,7 @@ export type DrawnMap = {
   /** Ancestor: how far it is a backdrop (0 = its picture, 1 = only the wash); focus: how far it shows whole (its mask off). */
   tone?: number;
 };
-export type DrawRole = "focus" | "child" | "inside" | "ancestor" | "neighbour";
+type DrawRole = "focus" | "child" | "inside" | "ancestor" | "neighbour";
 export type FrameInfo = {
   camera: Camera;
   width: number;
@@ -65,7 +65,7 @@ export type FrameInfo = {
   /** The part of the stage the panels leave free (CSS px): names keep inside it. */
   free?: [number, number, number, number];
 };
-export type EngineEvents = {
+type EngineEvents = {
   frame(info: FrameInfo): void;
   focus(chain: AtlasMap[]): void;
   hover(map: AtlasMap | null): void;
@@ -77,7 +77,7 @@ export type EngineEvents = {
   /** The maps shown changed (an era's picture is in). */
   set?(set: MapSet): void;
 };
-export type EngineOptions = { alive: boolean; reducedMotion: boolean; insets: Insets };
+type EngineOptions = { alive: boolean; reducedMotion: boolean; insets: Insets };
 
 type Flight = { path: ReturnType<typeof flightPath>; start: number; duration: number; after?: () => void };
 type Pointer = { id: number; x: number; y: number };
@@ -824,8 +824,8 @@ export class WorldMapEngine {
     if (average > 14 && this.quality > 0.5) { this.quality = Math.max(0.5, this.quality - 0.15); this.applyDpr(); }
   }
 
-  /** Why the map in view is what it is (for checks, `?debug`). */
-  private focusWhy: Record<string, unknown> = {};
+  /** Why the map in view is what it is; read by scripts/qa-world-map-zoom.mjs. */
+  focusWhy: Record<string, unknown> = {};
   private fadingUntil = 0;
   private movedAt = 0;
   private frameDt = 16;

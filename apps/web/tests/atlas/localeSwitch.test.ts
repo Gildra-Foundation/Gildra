@@ -5,8 +5,6 @@ import vm from "node:vm";
 import { localeArrivalScript } from "../../components/platform/locale/localeArrivalScript.ts";
 import { LOCALE_SWITCH_KEY, readingAnchor } from "../../components/platform/locale/localeSwitch.ts";
 
-const url = (path: string) => new URL(path, "https://wowarcana.com");
-
 describe("locale switch", () => {
   it("anchors the reading line on the deepest in-flow element, skipping artwork layers", () => {
     const node = (top: number, height: number, children: unknown[] = [], tagName = "DIV", position = "static") =>

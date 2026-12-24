@@ -8,7 +8,7 @@ export type Hero = {
   level?: number;
   profile?: Record<string, unknown>;
 };
-export type Bookmark = { href: string; title: string; hero: string };
+type Bookmark = { href: string; title: string; hero: string };
 export type Account = {
   edition: Edition;
   retail?: Hero;

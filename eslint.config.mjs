@@ -55,7 +55,7 @@ const config = [
       "react-hooks/set-state-in-effect": "warn",
       "react-hooks/immutability": "warn",
       // Leading underscore marks an intentionally unused argument or binding.
-      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", caughtErrors: "none" }],
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", caughtErrors: "none" }],
     },
   },
   // Import boundaries (roadmap item 72). Routes sit on top of the tree; the atlas
@@ -98,6 +98,27 @@ const config = [
   {
     files: [...frozenCopy, web("components/**/*Copy.ts")],
     rules: { "no-restricted-syntax": ["error", iconRule] },
+  },
+  // One way to load and to remember: a deadline, one kind of error and a cancel on leaving
+  // come from lib/client/request.ts and useRequest.ts; a browser that refuses storage is
+  // handled in lib/client/stored.ts.
+  {
+    files: [web("components/**/*.{ts,tsx}"), web("lib/**/*.{ts,tsx}")],
+    ignores: [web("lib/client/**"), web("components/platform/locale/**")],
+    rules: {
+      "no-restricted-properties": ["error", ...["window", "globalThis"].flatMap((object) => ["localStorage", "sessionStorage"].map((property) => ({ object, property, message: "Use readStored/writeStored/useStored (lib/client/stored.ts)." })))],
+      "no-restricted-globals": ["error", ...["localStorage", "sessionStorage"].map((name) => ({ name, message: "Use readStored/writeStored/useStored (lib/client/stored.ts)." }))],
+    },
+  },
+  {
+    files: [web("components/**/*.{ts,tsx}")],
+    ignores: ["**/*.server.ts", web("components/api-console/**")],
+    rules: {
+      "no-restricted-globals": ["error",
+        { name: "fetch", message: "Use requestJson, cachedJson (lib/client/request.ts) or useRequest." },
+        ...["localStorage", "sessionStorage"].map((name) => ({ name, message: "Use readStored/writeStored/useStored (lib/client/stored.ts)." })),
+      ],
+    },
   },
   {
     files: [web("lib/**/*.{ts,tsx}")],

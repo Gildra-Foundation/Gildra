@@ -23,7 +23,7 @@ export function AuctionIcon({ url, size = 40 }: { url: string | null; size?: num
 }
 
 /** Crafting-quality rank as the game draws it: one to three small gems. */
-export function AuctionRank({ rank, lang }: { rank: number | null; lang: "ru" | "en" }) {
+function AuctionRank({ rank, lang }: { rank: number | null; lang: "ru" | "en" }) {
   if (!rank) return null;
   return <span className={styles.rank} data-rank={rank} role="img" aria-label={`${auctionCopy[lang].rank} ${rank}`}>
     {Array.from({ length: rank }, (_, index) => <svg key={index} viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M5 0 10 5 5 10 0 5Z" /></svg>)}

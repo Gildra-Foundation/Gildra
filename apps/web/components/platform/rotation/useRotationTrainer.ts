@@ -6,8 +6,7 @@ import { useCharacterWorkspaceDocument } from "@/lib/wow/useCharacterWorkspaceDo
 import { ACTION_BAR_KEYS, ACTION_BAR_SLOT_COUNT, actionBarBindings, assignActionBarBinding, actionBarStorageKey, defaultActionBarSlots, validateActionBarSettings, type ActionBarSettings, type TrainerDrill, type TrainerSlot } from "./actionBarLayout";
 import { bindingFromKeyboardEvent, bindingFromMouseEvent, bindingFromWheelEvent } from "./actionBarBindings";
 
-export type { TrainerDrill, TrainerSlot } from "./actionBarLayout";
-export type TrainerPhase = "ready" | "countdown" | "running" | "paused" | "complete";
+type TrainerPhase = "ready" | "countdown" | "running" | "paused" | "complete";
 
 type TrainerState = {
   phase: TrainerPhase;

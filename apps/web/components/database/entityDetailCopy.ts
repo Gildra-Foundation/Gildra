@@ -46,9 +46,7 @@ export const entityDetailCopy = {
   },
 } satisfies Record<Lang, Record<string, unknown>>;
 
-export type EntityDetailCopy = (typeof entityDetailCopy)[Lang];
-
-export const relationLabels: Record<string, { en: string; ru: string }> = {
+const relationLabels: Record<string, { en: string; ru: string }> = {
   achievement_criteria: { en: "Criteria", ru: "Критерии" },
   achievement_reward: { en: "Rewards", ru: "Награды" },
   achievement_supersedes: { en: "Previous achievement", ru: "Предыдущее достижение" },
@@ -65,7 +63,7 @@ export const relationLabels: Record<string, { en: string; ru: string }> = {
  * The same relation read from the other record ("Rajh" ← items "obtained from" him = his loot).
  * A relation without a reverse name here keeps its own name.
  */
-export const incomingRelationLabels: Record<string, { en: string; ru: string }> = {
+const incomingRelationLabels: Record<string, { en: string; ru: string }> = {
   achievement_criteria: { en: "Part of achievement", ru: "Требуется для достижения" },
   achievement_reward: { en: "Achievement reward", ru: "Награда за достижение" },
   achievement_supersedes: { en: "Next achievement", ru: "Следующее достижение" },
@@ -85,13 +83,13 @@ export function relationTitle(direction: string, relation: string, lang: "en" | 
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export const relationAttributeLabels: Record<string, [string, string]> = {
+const relationAttributeLabels: Record<string, [string, string]> = {
   chance_percent: ["Drop chance", "Шанс добычи"], quantity: ["Quantity", "Количество"],
   difficulty: ["Difficulty", "Сложность"], rank: ["Rank", "Ранг"], source: ["Source", "Источник"],
   reward_type: ["Reward type", "Тип награды"], amount: ["Amount", "Количество"], is_choice: ["Choice reward", "Награда на выбор"],
 };
 
-export const rewardTypeLabels: Record<string, [string, string]> = {
+const rewardTypeLabels: Record<string, [string, string]> = {
   item: ["Item", "Предмет"], currency: ["Currency", "Валюта"], reputation: ["Reputation", "Репутация"],
   spell: ["Spell", "Заклинание"], title: ["Title", "Звание"], experience: ["Experience", "Опыт"], money: ["Money", "Деньги"],
 };

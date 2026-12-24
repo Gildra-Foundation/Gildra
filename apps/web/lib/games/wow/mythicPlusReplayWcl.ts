@@ -30,7 +30,7 @@ export function logPositionOnMap(slug: string, uiMap: number | undefined, x: num
 /** Spell ids of the "Sated"-family debuffs every Bloodlust-type effect leaves on the group. */
 export const satedDebuffs = [57723, 57724, 80354, 95809, 160455, 264689, 390435] as const;
 
-export type WclActor = { id: number; gameID?: number; name: string; type?: string; petOwner?: number | null };
+type WclActor = { id: number; gameID?: number; name: string; type?: string; petOwner?: number | null };
 export type WclRunRaw = {
   code: string;
   fightId: number;
@@ -49,7 +49,7 @@ export type WclRunRaw = {
   kills: Array<{ timestamp: number; targetID: number; targetInstance?: number; x?: number; y?: number; mapID?: number }>;
 };
 
-export const warcraftLogsReportUrl = (code: string, fightId: number) =>
+const warcraftLogsReportUrl = (code: string, fightId: number) =>
   `https://www.warcraftlogs.com/reports/${encodeURIComponent(code)}#fight=${fightId}`;
 
 export function replayFromWarcraftLogs(raw: WclRunRaw, slug: string, nodes: MapNode[], totalForces: number, players: string[]): RunReplay | null {

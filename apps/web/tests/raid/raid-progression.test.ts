@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getRaidProgression } from "../../components/wow/raid/raidProgression";
-import { raidHubEntries } from "../../components/wow/raid/raidHubData";
+import { raidHubEntries } from "../../lib/data/wow/raid/raidHubData";
 
 test("progression references real bosses and covers each raid without cycles", () => {
   for (const raid of raidHubEntries.filter((entry) => entry.content === "guide")) {

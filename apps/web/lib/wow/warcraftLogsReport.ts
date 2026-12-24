@@ -1,6 +1,6 @@
-export type WarcraftLogsReportActor = { id: number; name: string; server?: string; type?: string; subType?: string };
+type WarcraftLogsReportActor = { id: number; name: string; server?: string; type?: string; subType?: string };
 
-export type WarcraftLogsActorResolution =
+type WarcraftLogsActorResolution =
   | { actor: WarcraftLogsReportActor; error?: never }
   | { actor?: never; error: "invalid_character_slug" | "character_not_in_report" | "character_ambiguous" };
 

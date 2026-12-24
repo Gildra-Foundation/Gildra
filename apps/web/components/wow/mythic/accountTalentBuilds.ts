@@ -1,8 +1,8 @@
 import { decodeMythicTalentImport } from "./mythicTalentImport";
 import { saveTalentBuild, type BuildSaveError, type BuildSaveResult, type SavedTalentBuild } from "./savedTalentBuilds";
 
-export type AccountBuild = SavedTalentBuild & { revision: number };
-export type AccountBuildState = { mode: "loading" | "guest" | "account" | "error"; accountKey: string; accountName: string | null; builds: AccountBuild[]; busy: boolean; error: BuildSaveError | null };
+type AccountBuild = SavedTalentBuild & { revision: number };
+type AccountBuildState = { mode: "loading" | "guest" | "account" | "error"; accountKey: string; accountName: string | null; builds: AccountBuild[]; busy: boolean; error: BuildSaveError | null };
 const initial: AccountBuildState = { mode: "loading", accountKey: "", accountName: null, builds: [], busy: false, error: null };
 type Envelope = { accountKey: string; accountName?: string | null; builds: AccountBuild[]; duplicate?: boolean };
 export function parseAccountBuilds(value: unknown): Envelope {

@@ -6,9 +6,9 @@ import { dungeonRoutes, dungeonSlugs, type DungeonSlug } from "@/lib/data/wow/my
  * (Mythic+ season best runs, raid progress). Client-safe; the loader is
  * lib/wow/playerProfile.ts.
  */
-export const playerRegions = ["eu", "us", "kr", "tw"] as const;
-export type PlayerRegion = (typeof playerRegions)[number];
-export const isPlayerRegion = (value: unknown): value is PlayerRegion => playerRegions.includes(value as PlayerRegion);
+const playerRegions = ["eu", "us", "kr", "tw"] as const;
+type PlayerRegion = (typeof playerRegions)[number];
+const isPlayerRegion = (value: unknown): value is PlayerRegion => playerRegions.includes(value as PlayerRegion);
 
 /** Path of a character's public profile on Gildra. `realm` is the realm slug ("twisting-nether", "гордунни"). */
 export function playerProfilePath(region: string, realm: string, name: string, prefix: "" | "/ru" = "") {
@@ -32,7 +32,7 @@ export function parsePlayerKey(params: { region: string; realm: string; name: st
   return { region, realm, name };
 }
 
-export type RatingColor = string;
+type RatingColor = string;
 type RawColor = { r?: number; g?: number; b?: number; a?: number };
 /** Blizzard's rating colour as CSS; transparent (no rating yet) is no colour. */
 export function ratingColor(color?: RawColor): RatingColor | undefined {
@@ -80,7 +80,7 @@ const slugById: Record<number, DungeonSlug> = {
   584: "the-blinding-vale", 585: "voidscar-arena", 249: "kings-rest", 250: "temple-of-sethraliss",
 };
 /** The site's dungeon of a keystone dungeon: by id, else by its English name. */
-export const seasonDungeonSlug = (id: number, name?: string): DungeonSlug | undefined => slugById[id] ?? (name ? slugByName.get(kebab(name)) : undefined);
+const seasonDungeonSlug = (id: number, name?: string): DungeonSlug | undefined => slugById[id] ?? (name ? slugByName.get(kebab(name)) : undefined);
 
 export function keystoneUpgrades(durationMs: number, timerMs: number | undefined, timed: boolean) {
   if (!timed) return 0;
@@ -116,7 +116,7 @@ export function bestRunsByDungeon(season: RawSeasonProfile | null | undefined, r
 }
 
 export type RaidDifficulty = "LFR" | "NORMAL" | "HEROIC" | "MYTHIC";
-export const raidDifficulties: RaidDifficulty[] = ["LFR", "NORMAL", "HEROIC", "MYTHIC"];
+const raidDifficulties: RaidDifficulty[] = ["LFR", "NORMAL", "HEROIC", "MYTHIC"];
 export type PlayerRaid = {
   id: number;
   name: string;

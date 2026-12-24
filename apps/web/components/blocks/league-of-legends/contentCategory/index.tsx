@@ -14,8 +14,8 @@ export const CONTENT_CATEGORIES: Record<string, { label: string; title: string; 
   "profile-icons": { label: "Profile icons", title: "Profile Icon Database", description: "The complete profile icon archive for the current patch." },
 };
 
-export type ContentCategoryProps = { category: string; cursor?: string };
-export type ContentCategoryData = {
+type ContentCategoryProps = { category: string; cursor?: string };
+type ContentCategoryData = {
   entries: LeagueContentEntry[];
   nextCursor?: string;
 };

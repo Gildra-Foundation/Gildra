@@ -8,8 +8,8 @@ import { SkillPathPreview } from "@/components/league/SkillPathPreview";
 import styles from "@/components/league/league.module.css";
 import { t } from "@/lib/i18n";
 
-export type ChampionDetailProps = { slug: string };
-export type ChampionDetailData = { champion: LeagueChampionDetail | null };
+type ChampionDetailProps = { slug: string };
+type ChampionDetailData = { champion: LeagueChampionDetail | null };
 
 const game = GAMES["league-of-legends"];
 export const clean = (value: string) => value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();

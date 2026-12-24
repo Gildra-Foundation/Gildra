@@ -1,6 +1,6 @@
 import manifest from "../../../public/images/wow/forever/scenes/manifest.json";
 
 /** Forever environment art. Each focal point is shared by tall doors, cards and full-page backgrounds. */
-export type InstanceArt = { src: string; width: number; height: number; position: string };
+type InstanceArt = { src: string; width: number; height: number; position: string };
 const paintings = manifest as Record<string, InstanceArt>;
 export const instanceArt = (slug: string): InstanceArt | undefined => paintings[slug];

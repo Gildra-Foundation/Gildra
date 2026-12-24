@@ -10,7 +10,7 @@ import { siteOrigin, xmlEscape } from "@/lib/sitemap";
  * UUIDs, so a one-character prefix holds a sixteenth of a dataset: a file stays
  * well under the 50 000-URL limit (spells, the largest dataset, ~26 000 a file).
  */
-export const RECORD_SITEMAP_LIMIT = 40_000;
+const RECORD_SITEMAP_LIMIT = 40_000;
 
 /** UUID prefixes splitting `count` records into files of at most RECORD_SITEMAP_LIMIT (expected). */
 export function recordSitemapShards(count: number): string[] {
@@ -20,7 +20,7 @@ export function recordSitemapShards(count: number): string[] {
 }
 
 /** Records per API request: a cold read of a larger shard can outlast the API's 20 s request deadline. */
-export const RECORD_REQUEST_LIMIT = 2_500;
+const RECORD_REQUEST_LIMIT = 2_500;
 
 /**
  * The API shards one file is read from: the file's prefix, lengthened (up to two characters)

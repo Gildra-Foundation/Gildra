@@ -1,4 +1,4 @@
-export type TalentSimulationIntegrityInput = {
+type TalentSimulationIntegrityInput = {
   editDistance: number;
   addedRanks: number;
   removedRanks: number;

@@ -10,7 +10,7 @@ type BindingModifiers = {
   metaKey: boolean;
 };
 
-export type ActionKeyboardBindingEvent = BindingModifiers & {
+type ActionKeyboardBindingEvent = BindingModifiers & {
   code: string;
   key?: string;
   isComposing?: boolean;
@@ -18,8 +18,8 @@ export type ActionKeyboardBindingEvent = BindingModifiers & {
   getModifierState?: (key: string) => boolean;
 };
 
-export type ActionMouseBindingEvent = BindingModifiers & { button: number };
-export type ActionWheelBindingEvent = BindingModifiers & { deltaY: number };
+type ActionMouseBindingEvent = BindingModifiers & { button: number };
+type ActionWheelBindingEvent = BindingModifiers & { deltaY: number };
 
 const CODE_BASES: Record<string, string> = {
   Space: "Space",

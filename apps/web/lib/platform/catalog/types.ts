@@ -5,7 +5,7 @@ export type CatalogGameId = PlatformGameId;
 export type ComparisonKind = "items" | "weapons" | "artifact-sets" | "runes";
 export type SearchKind = "all" | "characters" | "items";
 
-export type CatalogGameOption = {
+type CatalogGameOption = {
   id: CatalogGameId;
   name: string;
   accent: string;

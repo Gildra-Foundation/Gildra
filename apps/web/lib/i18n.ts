@@ -5,7 +5,7 @@
 
 import type { Lang } from "./i18n-paths";
 import { ROTATION_RU } from "./platform/rotation/rotationDictionary";
-export { altPath, langOf, p } from "./i18n-paths";
+export { p } from "./i18n-paths";
 export type { Lang } from "./i18n-paths";
 
 const RU: Record<string, string> = {

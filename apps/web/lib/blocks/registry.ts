@@ -15,4 +15,3 @@ import { leagueRegistry } from "./registries/league";
 // Full registry remains available to the block gallery and type-level schema.
 export const registry = { ...sharedRegistry, ...wowRegistry, ...leagueRegistry };
 
-export type Registry = typeof registry;

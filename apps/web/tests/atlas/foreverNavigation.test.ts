@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readDungeonLocation } from './navigation.ts';
+import { readDungeonLocation } from '../../components/wow/forever/map/navigation.ts';
 
 test('floor and encounter are independent URL state', () => {
   assert.deepEqual(readDungeonLocation('?q=kept&mapFloor=2#encounter-4'), { floor: 2, encounter: 4, mapFloor: undefined, route: undefined });

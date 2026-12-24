@@ -25,7 +25,7 @@ export type CatalogProduct = components["schemas"]["GameProduct"] & {
 export type LibraryDataset = components["schemas"]["LibraryDataset"];
 export type CatalogRelationship = components["schemas"]["GameEntityRelationship"];
 export type CatalogEntityQuality = components["schemas"]["GameEntityQuality"];
-export type CatalogSitemapEntry = components["schemas"]["GameSitemapEntry"];
+type CatalogSitemapEntry = components["schemas"]["GameSitemapEntry"];
 export type CatalogPage = {
   data: CatalogRecord[];
   pagination: { hasMore: boolean; nextCursor?: string; total?: number };

@@ -4,7 +4,7 @@ import { ANCHORS, anchorHref, type AnchorId } from "@/lib/anchors";
 import { liveSeason } from "@/lib/data/season";
 import { SectionNav, type SectionNavView } from "./SectionNav";
 
-export type SectionNavProps = {
+type SectionNavProps = {
   /** Show another page's anchors (a page id registered in lib/blocks/pages.ts) — see lib/blocks/pages.ts. */
   anchorsFrom?: string;
   /** Fixed active anchor (disables scrollspy); its link points at the current page. */
@@ -13,9 +13,9 @@ export type SectionNavProps = {
   linkToHome?: boolean;
 };
 
-export type SectionNavData = SectionNavView;
+type SectionNavData = SectionNavView;
 
-export function load(ctx: RenderContext, props: SectionNavProps): SectionNavData {
+function load(ctx: RenderContext, props: SectionNavProps): SectionNavData {
   const season = liveSeason();
   const tn = tNav(ctx.lang);
   const home = props.linkToHome === true;

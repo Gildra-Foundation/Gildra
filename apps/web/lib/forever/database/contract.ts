@@ -1,5 +1,5 @@
 /** IDs are scoped to edition + build + type. Never redirect a missing record to Retail. */
-export const FOREVER_EDITION = "forever" as const;
+const FOREVER_EDITION = "forever" as const;
 export const FOREVER_BUILD = "1.60.1.70862" as const;
 export function foreverIconUrl(fileId: number | undefined): string | undefined {
   return Number.isSafeInteger(fileId) && fileId! > 0 ? `https://foreverdb.net/icons/${fileId}.webp` : undefined;

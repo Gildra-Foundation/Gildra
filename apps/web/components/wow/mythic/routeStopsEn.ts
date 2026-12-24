@@ -1,6 +1,6 @@
 import type { DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
 
-export type StopEn = {
+type StopEn = {
   title: string;
   subtitle: string;
   summary: string;
@@ -10,7 +10,7 @@ export type StopEn = {
   dps?: string;
 };
 
-export type DungeonEn = { description: string; location: string; floors: string[]; stops: StopEn[] };
+type DungeonEn = { description: string; location: string; floors: string[]; stops: StopEn[] };
 
 /** English versions of the role notes `buildStops` falls back to when a seed has no tank/healer/dps text. */
 export const routeRoleDefaultsEn = {

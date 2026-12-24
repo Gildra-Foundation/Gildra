@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-export type LightAreaPoint = { label: string; value: number };
+type LightAreaPoint = { label: string; value: number };
 
 export function LightAreaChart({
   data,

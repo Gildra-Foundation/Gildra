@@ -88,6 +88,6 @@
 ## 7. Проверка
 
 Типы, eslint своих файлов, `npm run atlas:check`, тесты `tests/atlas/forever*.test.ts`, `raid*.test.ts`,
-`tests/forever-classes/changes.test.ts`, `tests/forever-talents/engine.test.ts`, `components/wow/forever/map/*.test.mjs`;
+`tests/forever-classes/changes.test.ts`, `tests/forever-talents/engine.test.ts`;
 плотность — `npm run design:density -- <адрес> <страницы>`; снимки 1440 en и 390 ru: хаб, список, четыре подземелья, два
 рейда, классы, изменения, калькулятор, библиотека, профессии. Ошибок консоли и горизонтальной прокрутки нет.

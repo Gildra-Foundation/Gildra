@@ -1,4 +1,4 @@
-export type Finish = [started: number, finished: number];
+type Finish = [started: number, finished: number];
 export type Run = { done: number[]; started?: number; finished?: number; history?: Finish[] };
 
 export function historyOf(run: Run): Finish[] {

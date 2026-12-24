@@ -1,7 +1,7 @@
 import type { GearFarmResult } from "./types";
 import { farmCoverageCopy } from "./coverageCopy";
 
-export type FarmCoverageState = "complete" | "partial" | "unverified";
+type FarmCoverageState = "complete" | "partial" | "unverified";
 
 /** Completion of the background job is not proof of complete loot coverage. */
 export function farmCoverageState(result: GearFarmResult): FarmCoverageState {

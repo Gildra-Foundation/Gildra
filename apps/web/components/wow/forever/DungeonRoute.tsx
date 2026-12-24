@@ -7,7 +7,7 @@ import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/
 import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
 
 /** A boss as the route names it: the guide's name is the key, the label is what the page shows. */
-export type RouteBoss = { name: string; label: string; portrait?: string };
+type RouteBoss = { name: string; label: string; portrait?: string };
 
 /** The way through the dungeon as numbered steps under the map; each step names the bosses it leads to. */
 export function DungeonRoute({ steps, bosses, lang }: { steps: (NonNullable<DungeonGuide["route"]>[number] & { pull?: number; floor?: number })[]; bosses: RouteBoss[]; lang: Lang }) {

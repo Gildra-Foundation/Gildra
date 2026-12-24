@@ -5,7 +5,7 @@ import { getRaidGuide } from "../../components/wow/raid/raidGuideData.server";
 import { guideHash, isGuideHash, readGuideSelection } from "../../components/wow/raid/raidGuideState";
 import { raidMechanicTags } from "../../components/wow/raid/raidGuideTags";
 import { raidPlayers } from "../../components/wow/raid/raidGuideTools.server";
-import { raidHubEntries } from "../../components/wow/raid/raidHubData";
+import { raidHubEntries } from "../../lib/data/wow/raid/raidHubData";
 
 const guides = raidHubEntries.map((entry) => ({ entry, guide: getRaidGuide(entry.slug) }));
 const bosses = guides.flatMap(({ guide }) => guide.bosses);

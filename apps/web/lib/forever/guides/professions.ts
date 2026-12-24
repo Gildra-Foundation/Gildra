@@ -1,6 +1,6 @@
 import 'server-only';
 import snapshot from '@/data/wow/forever/professions/catalog.json';
-export type LocaleText = { en: string; ru: string };
+type LocaleText = { en: string; ru: string };
 export type Recipe = {
   id: number; icon: number; name: LocaleText; requiredSkill: number | null; yellow: number | null; grey: number | null;
   reagents: { id: number; quantity: number }[];

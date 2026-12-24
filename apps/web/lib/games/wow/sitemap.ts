@@ -5,7 +5,7 @@ import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components
 import { routeSections, type SectionId } from "@/lib/routes/registry";
 import { dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { midnightClasses, midnightSpecializations } from "@/lib/data/wow";
-import { raidHubEntries } from "@/components/wow/raid/raidHubData";
+import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
 import professions from "@/data/wow/professions/index.json";
 import mistsClasses from "@/data/wow/mists/classes.json";
 import { isRotationIndexable } from "@/lib/platform/rotation/abilityRecords";

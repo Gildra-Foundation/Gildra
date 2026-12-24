@@ -38,7 +38,7 @@ export function upgradeSlotOf(item: Pick<AuditGearItem, "slot" | "slotType">): U
 const enchantSlots = new Set<UpgradeSlotType>(["CHEST", "LEGS", "FEET", "FINGER_1", "FINGER_2", "MAIN_HAND", "OFF_HAND"]);
 
 export type UpgradeSourceKind = "dungeon" | "raid" | "world" | "auction";
-export type UpgradeSource = {
+type UpgradeSource = {
   kind: UpgradeSourceKind;
   /** Dungeon/raid name, or empty for the Auction House. */
   place: string;
@@ -52,7 +52,7 @@ export type UpgradeSource = {
   priceCopper?: number;
 };
 
-export type UpgradeSlot = {
+type UpgradeSlot = {
   slotType: UpgradeSlotType;
   item: AuditGearItem;
   /** Equipped average minus this item's level (positive: the slot lags behind). */
@@ -95,7 +95,7 @@ export function rankedFarmActivities(activities: readonly FarmActivity[]): FarmA
 }
 
 /** The best-value auction lot of every slot with a confirmed upgrade. */
-export function auctionUpgradeSources(groups: readonly AuctionGearRecommendationGroup[] | null | undefined): Map<string, UpgradeSource[]> {
+function auctionUpgradeSources(groups: readonly AuctionGearRecommendationGroup[] | null | undefined): Map<string, UpgradeSource[]> {
   const sources = new Map<string, UpgradeSource[]>();
   for (const group of groups ?? []) {
     for (const item of [group.best, ...group.alternatives]) {
@@ -140,8 +140,8 @@ export function buildUpgradePlan({ gear, averageItemLevel, farm, auction }: {
     || b.gap - a.gap || fixes(b) - fixes(a) || upgradeSlotOrder.indexOf(a.slotType) - upgradeSlotOrder.indexOf(b.slotType));
 }
 
-export const upgradeNeedsFix = (row: UpgradeSlot) => row.missingEnchant || row.emptySockets > 0;
-export const upgradeIsBehind = (row: UpgradeSlot) => row.gap >= 1;
+const upgradeNeedsFix = (row: UpgradeSlot) => row.missingEnchant || row.emptySockets > 0;
+const upgradeIsBehind = (row: UpgradeSlot) => row.gap >= 1;
 
 export function filterUpgradePlan(rows: readonly UpgradeSlot[], filter: UpgradeFilter): UpgradeSlot[] {
   if (filter === "attention") return rows.filter((row) => upgradeIsBehind(row) || upgradeNeedsFix(row) || row.best);

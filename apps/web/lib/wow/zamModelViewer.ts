@@ -1,7 +1,7 @@
 import $ from "jquery";
 
 /** Renderer state the Wowhead viewer exposes; camera fields are read and written live. */
-export type WowRenderer = {
+type WowRenderer = {
   distance: number;
   zenith: number;
   azimuth: number;
@@ -60,7 +60,7 @@ export function loadZamViewerScript() {
  * A dynamic import("jquery") was tried and reverted: the production chunk loader
  * held the boot for ~10 s, and jQuery already ships in the studio's chunk.
  */
-export async function configureZamViewerGlobals() {
+async function configureZamViewerGlobals() {
   window.$ = $;
   window.jQuery = $;
   window.WH = {
@@ -301,7 +301,7 @@ export async function prepareZamViewer() {
 }
 
 /** Model-asset requests in flight right now (items being swapped in). */
-export function zamRequestsInFlight() {
+function zamRequestsInFlight() {
   return requestTracker?.pending.size ?? 0;
 }
 

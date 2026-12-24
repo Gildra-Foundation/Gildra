@@ -223,7 +223,7 @@ const compact = (value: number, locale: Locale) => new Intl.NumberFormat(locale,
 function Unavailable({ locale, copy, finder, id }: { locale: Locale; copy: CommunityCopy; finder: string; id: number }) {
   return (
     <RankingsPage locale={locale} current="routes" breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.unavailableTitle })} title={copy.run.unavailableTitle}>
-      <AtlasError title={copy.run.unavailable} actions={<><a className={shared.link} href={`${finder}/${id}`}>{locale === "ru" ? "Повторить" : "Retry"}</a><a className={shared.link} href={finder}>{copy.run.toFinder}</a></>} />
+      <AtlasError title={copy.run.unavailable} actions={<><a className={shared.link} href={`${finder}/${id}`}>{copy.retry}</a><a className={shared.link} href={finder}>{copy.run.toFinder}</a></>} />
     </RankingsPage>
   );
 }

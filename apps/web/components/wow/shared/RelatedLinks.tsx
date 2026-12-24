@@ -1,1 +1,1 @@
-export { AtlasRelatedLinks as RelatedLinks, type AtlasRelatedLink as RelatedLink } from "@gildra/atlas-ui/AtlasRelatedLinks";
+export { AtlasRelatedLinks as RelatedLinks } from "@gildra/atlas-ui/AtlasRelatedLinks";
