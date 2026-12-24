@@ -211,7 +211,7 @@ if (problems.length) { console.error(problems.join("\n")); fail(`${problems.leng
 const gallery = all.filter((file) => file.startsWith("gallery/") && isCode(file)).map((file) => read(path.join(out, file))).join("\n");
 const exported = [...files].filter((file) => file.endsWith(".tsx") && path.dirname(file) === source)
   .flatMap((file) => [...read(file).matchAll(/^export (?:function|const) (Atlas[A-Z]\w+)/gm)].map((match) => match[1]));
-const inner = new Set(["AtlasAnchorSpy", "AtlasArrival", "AtlasChoiceHighlight", "AtlasCountUp", "AtlasMorphPreload", "AtlasStatsCard", "AtlasStatsCardLite", "AtlasStatsCountUp", "AtlasArtGlow"]);
+const inner = new Set(["AtlasAnchorSpy", "AtlasArrival", "AtlasChoiceHighlight", "AtlasCountUp", "AtlasMorphPreload", "AtlasStatsCard", "AtlasStatsCardLite", "AtlasStatsCountUp", "AtlasArtGlow", "AtlasFrameArt"]);
 const unseen = exported.filter((name) => !inner.has(name) && !new RegExp(`<${name}\\b`).test(gallery));
 console.log(`${all.length} files in ${out}`);
 for (const [module, paid] of excluded) console.log(`left out: ${module} (needs ${paid.join(", ")})`);
