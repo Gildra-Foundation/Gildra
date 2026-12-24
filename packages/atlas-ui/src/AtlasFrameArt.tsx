@@ -13,13 +13,16 @@ import styles from "./AtlasFrame.module.css";
  * each send the picture's address, not eight kilobytes of its srcsets.
  */
 export function AtlasFrameArt({ src, portrait, blurDataURL, className = styles.art, portraitMedia = ART_PORTRAIT_MEDIA, portraitSizes = ART_PORTRAIT_SIZES }: {
+  /** The picture for wide screens. */
   src: string;
   /** The phone crop (`artPortrait(src, position)?.src`). */
   portrait?: string;
+  /** A tiny copy shown until the picture arrives. */
   blurDataURL?: string;
   className?: string;
-  /** Which screens take the phone crop and how wide it is drawn there; the frame's own band unless given. */
+  /** Which screens take the phone crop; the frame's own band unless given. */
   portraitMedia?: string;
+  /** How wide the phone crop is drawn there. */
   portraitSizes?: string;
 }) {
   const common = { alt: "", fill: true, quality: 50 } as const;
