@@ -32,7 +32,7 @@ Earlier direction (22 October 2026, now refined by the fixed reference above): e
 
 **Icons and pictures:** roles, mechanics, sections and gear slots use our own set (`@gildra/atlas-ui/icons/game`, `/icons/sections`), interface signs lucide-react, classes, spells and items the game's icons through `lib/games/wow/assets.ts`. Do not draw or generate new frames (the kits exist: `components/wow/shared/frames`), ornaments or backgrounds. If a sign of the game itself is missing, look in the local archive of its interface textures (`/home/debian/wow-assets/README.md`; data only, run nothing from it), copy the one icon to `apps/web/public/assets/wow/ui/` with a `SOURCE.md` line and never present it as ours.
 
-**Kit first.** Use a component of `packages/atlas-ui`. A change there also reaches the public package: `scripts/components-repo/README.md`.
+**Kit first.** Use a component of `packages/atlas-ui`. A change there also reaches the public package: `scripts/components-repo/README.md`. The map engine is `packages/farsight`, published by `scripts/farsight-repo/sync.sh`.
 
 Valyro next: before writing a UI component, look it up in Valyro (the project `valyro` MCP server, or `npm run valyro -- search <query>`) and install it with `npm run valyro:add -- <name>`, never by hand or with bare `npx valyro-cli`. Keep vendor sources unchanged except recorded adaptations and run `npm run valyro:check`. Updating snapshots, adaptations and Pro login: `docs/llm/valyro-cli.md`.
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import type { AtlasBundle, AtlasEvent, AtlasMap, AtlasPoi } from "../../lib/wow/worldMap/bundle.ts";
-import type { FrameInfo } from "../../components/wow/worldMap/engine/types.ts";
+import type { FrameInfo } from "@gildra/farsight/types";
 import { DEFAULT_LAYERS, indexMarkers, LAYER, LAYER_KEYS, pickMarkers, readLayers, storeLayers } from "../../components/wow/worldMap/mapMarkers.ts";
 import { altNames, buildSearch } from "../../components/wow/worldMap/mapSearch.ts";
 import { groupRunes, RUNE_GAP } from "../../components/wow/worldMap/ui/timelineRunes.ts";

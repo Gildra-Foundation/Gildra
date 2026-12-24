@@ -1,10 +1,10 @@
 import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import type { AtlasBundle, AtlasEra, AtlasEvent, AtlasMap, AtlasPoi } from "@/lib/wow/worldMap/bundle";
 import type { PoiKind } from "@/lib/wow/worldMap/types";
-import { contains } from "./engine/camera";
-import type { FrameInfo } from "./engine/types";
+import { contains } from "@gildra/farsight/camera";
+import type { FrameInfo } from "@gildra/farsight/types";
 import { paintedBoxes, paintedOf } from "./ui/paintedArt";
-import { labelBoxes } from "@/lib/wow/worldMap/painted";
+import { labelBoxes } from "@gildra/farsight/painted";
 
 /**
  * Which markers and labels the map shows at the current view: points of the

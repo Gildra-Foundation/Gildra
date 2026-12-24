@@ -1,5 +1,5 @@
 import type { ArtEra, AtlasBundle } from "@/lib/wow/worldMap/bundle";
-import type { MapSet } from "@/components/wow/worldMap/engine/sets";
+import type { MapSet } from "@gildra/farsight/sets";
 import { indexMarkers } from "../mapMarkers";
 
 /** The places, points and events that exist in the maps on screen. `era`: the client era those maps are of (none: today's). */

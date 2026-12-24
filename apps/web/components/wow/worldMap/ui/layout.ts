@@ -1,4 +1,4 @@
-import type { Insets } from "@/components/wow/worldMap/engine/types";
+import type { Insets } from "@gildra/farsight/types";
 
 /** Phones and narrow windows: panels stack over and under the map instead of beside it. */
 export const NARROW_QUERY = "(max-width: 700px)";

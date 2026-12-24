@@ -6,10 +6,10 @@ import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import type { AtlasEvent, AtlasMap, AtlasPoi, Lang } from "@/lib/wow/worldMap/bundle";
 import { entranceTarget } from "../forever/entranceTarget";
 import { instanceName } from "../forever/instanceLocalization";
-import type { Camera } from "./engine/camera";
-import type { MapSet } from "./engine/sets";
-import type { FrameInfo, Insets, MapEffect } from "./engine/types";
-import { WorldMapEngine } from "./engine/WorldMapEngine";
+import type { Camera } from "@gildra/farsight/camera";
+import type { MapSet } from "@gildra/farsight/sets";
+import type { FrameInfo, Insets, MapEffect } from "@gildra/farsight/types";
+import { Farsight } from "@gildra/farsight/Farsight";
 import { foreverEntranceSet } from "./foreverEntranceSet";
 import { MapLocator } from "./MapLocator";
 import { readLayers, storeLayers, type Layers } from "./mapMarkers";
@@ -49,7 +49,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   const canvas = useRef<HTMLCanvasElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const tools = useRef<HTMLDivElement>(null);
-  const engineRef = useRef<WorldMapEngine | null>(null);
+  const engineRef = useRef<Farsight | null>(null);
   const markers = useRef<MarkersHandle>(null);
   const locatorFollow = useRef<((view: [number, number, number, number]) => void) | null>(null);
   const [layers, setLayersState] = useState<Layers>(readLayers);
@@ -166,7 +166,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   });
 
   /** Opens the link: its moment, its map or view; what needs the first picture waits in `opening`. */
-  const openLink = useEffectEvent((engine: WorldMapEngine) => {
+  const openLink = useEffectEvent((engine: Farsight) => {
     if (!bundle) return;
     window.dispatchEvent(new Event("wow-map-entrance"));
     const linkEra = eraFromParam(link.era, eras, art), event = bundle.events.find((e) => e.id === link.event);
@@ -186,7 +186,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
 
   const createEngine = useEffectEvent(() => {
     if (!base || !canvas.current || !surface.current) return null;
-    return new WorldMapEngine(canvas.current, surface.current, base, {
+    return new Farsight(canvas.current, surface.current, base, {
       frame: (info) => onFrame(info),
       focus: (chain) => onFocus(chain),
       hover: (map) => setHoverMap(map?.id ?? null),
@@ -198,14 +198,14 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   });
   useEffect(() => {
     if (!bundle) return;
-    let engine: WorldMapEngine | null;
+    let engine: Farsight | null;
     // (No WebGL: the first picture and the lists stay.)
     try { engine = createEngine(); } catch { return; }
     if (!engine) return;
     const opened = engine, stageHandle = handle.current;
     engineRef.current = opened;
     // Checks and performance probes read the viewer from the page (dev builds or ?debug only).
-    if (process.env.NODE_ENV !== "production" || new URLSearchParams(window.location.search).has("debug")) (window as Window & { __worldMap?: WorldMapEngine }).__worldMap = opened;
+    if (process.env.NODE_ENV !== "production" || new URLSearchParams(window.location.search).has("debug")) (window as Window & { __worldMap?: Farsight }).__worldMap = opened;
     openLink(opened);
     stageHandle.onCrumb((id) => opened.flyToMap(id));
     return () => {
@@ -246,7 +246,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   };
 
   /** The first picture comes at once, kept on the page's map (the link's view in that era's hierarchy). */
-  const showFirst = useEffectEvent((engine: WorldMapEngine, set: MapSet) => {
+  const showFirst = useEffectEvent((engine: Farsight, set: MapSet) => {
     engine.setMapSet(set, { animate: false, anchor: start });
     setActiveSet(set);
     setStarted(true);

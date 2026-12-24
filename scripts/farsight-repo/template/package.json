@@ -1,0 +1,30 @@
+{
+  "name": "@gildra/farsight",
+  "version": "0.1.0",
+  "description": "WebGL engine for nested painted maps: one endless zoom from a chart of worlds down to the lanes of a town. No dependencies.",
+  "license": "MIT",
+  "homepage": "https://github.com/Gildra-Foundation/farsight#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/Gildra-Foundation/farsight.git" },
+  "keywords": ["map", "webgl", "zoom", "deep-zoom", "tiles", "fantasy-map", "game-map", "typescript"],
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/farsight.js" }
+  },
+  "scripts": {
+    "world": "node demo/make-world.mjs",
+    "dev": "node demo/make-world.mjs --once && vite",
+    "build": "vite build --config vite.lib.ts && tsc -p tsconfig.build.json",
+    "build:demo": "node demo/make-world.mjs --once && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --import ./tests/resolve.mjs --test tests/*.test.ts",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
+  },
+  "engines": { "node": ">=22.18" }
+}

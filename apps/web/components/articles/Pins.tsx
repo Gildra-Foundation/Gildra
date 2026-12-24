@@ -5,7 +5,7 @@ import {
   levelSize,
   levelTiles,
   tileUrl,
-} from "@/components/wow/worldMap/engine/tiles";
+} from "@gildra/farsight/tiles";
 import { useRequest } from "@/lib/client/useRequest";
 import type { MapArt } from "@/lib/wow/worldMap/types";
 import { p, type Lang } from "@/lib/i18n-paths";

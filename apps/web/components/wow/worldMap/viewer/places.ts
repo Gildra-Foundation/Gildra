@@ -1,5 +1,5 @@
 import { mapPagePath, type ArtEraInfo, type AtlasEra, type AtlasMap, type AtlasPoi, type Lang } from "@/lib/wow/worldMap/bundle";
-import { areaOfBox, contains } from "@/components/wow/worldMap/engine/camera";
+import { areaOfBox, contains } from "@gildra/farsight/camera";
 import type { StageCrumb } from "../stage";
 import { worldMapCopy } from "../worldMapCopy";
 import { artErasAt, artKey, restOf } from "../worldMapModel";

@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import type { PictureTile } from "@/components/wow/worldMap/engine/tiles";
+import type { PictureTile } from "@gildra/farsight/tiles";
 
 /** A map's picture as plain image tiles. They overlap by a pixel: scaled, their edges would leave hairline seams. */
 export function PictureTiles({ tiles, ...img }: { tiles: PictureTile[] } & Pick<ComponentProps<"img">, "loading" | "fetchPriority">) {

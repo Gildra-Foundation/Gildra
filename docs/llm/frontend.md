@@ -44,6 +44,7 @@ Imports go only to the right. A feature of `components/wow/<feature>` never impo
 | Words | `<feature>Copy.ts` with `{ en, ru }`, read `copy[lang].key` | `lang === "ru" ? "…" : "…"` |
 | Links | `p(lang, href)` — `lib/i18n-paths.ts` | `"/ru" + href` |
 | Table, card, tabs, dialog, empty state… | the kit: `packages/atlas-ui/README.md`, live at https://components.wowarcana.com | new markup and CSS |
+| A painted map, tiles, zoom | `Farsight` — `packages/farsight` (public copy: `scripts/farsight-repo`) | a second map engine; game names inside it |
 | A 3D model | `ModelStage` — `lib/wow/modelStage.ts` | a second camera, wheel and touch code |
 | Class, spec, spell, item pictures | `lib/games/wow/assets.ts` | a path to the file |
 

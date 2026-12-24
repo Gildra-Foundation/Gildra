@@ -3,8 +3,8 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { ArrowUpRight, Hourglass, MapPin } from "lucide-react";
 import type { AtlasEra, AtlasEvent, AtlasPoi, Lang } from "@/lib/wow/worldMap/bundle";
-import type { FrameInfo } from "@/components/wow/worldMap/engine/types";
-import type { WorldMapEngine } from "@/components/wow/worldMap/engine/WorldMapEngine";
+import type { FrameInfo } from "@gildra/farsight/types";
+import type { Farsight } from "@gildra/farsight/Farsight";
 import { pickMarkers, type Layers, type Marker } from "../mapMarkers";
 import { EVENT_ICON, KIND_ICON } from "@/components/wow/worldMap/ui/mapIcons";
 import { MapHoverName } from "@/components/wow/worldMap/ui/MapHoverName";
@@ -35,7 +35,7 @@ function placeMarker(el: HTMLElement, marker: Marker, at: Point, width: number) 
 }
 
 /** Puts the tip of the pin on a dungeon's entrance; only its caption shifts away from the controls. */
-function placeEntrance(pin: HTMLElement, { map, x, y }: Entrance, engine: WorldMapEngine, info: FrameInfo) {
+function placeEntrance(pin: HTMLElement, { map, x, y }: Entrance, engine: Farsight, info: FrameInfo) {
   const zone = engine.maps.get(map), caption = pin.firstElementChild as HTMLElement;
   pin.hidden = !zone;
   if (!zone) return;
@@ -49,7 +49,7 @@ function placeEntrance(pin: HTMLElement, { map, x, y }: Entrance, engine: WorldM
 
 /** The points, names and events over the map, the tooltip of the point under the pointer and its flight routes. */
 export function MapMarkers({ ref, engine, surface, lang, index, points, layers, era, still, selected, hoverMap, entrance, onHoverMap, onMap, onPoi, onEvent }: {
-  ref: Ref<MarkersHandle>; engine: RefObject<WorldMapEngine | null>; surface: RefObject<HTMLElement | null>; lang: Lang;
+  ref: Ref<MarkersHandle>; engine: RefObject<Farsight | null>; surface: RefObject<HTMLElement | null>; lang: Lang;
   index: EraIndex | null; points: ReadonlyMap<string, AtlasPoi>; layers: Layers; era: AtlasEra | null;
   /** Less motion: the routes do not run. */
   still: boolean;

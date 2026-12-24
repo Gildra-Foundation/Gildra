@@ -1,46 +1,13 @@
+import type { AtlasMap, MapEra } from "@gildra/farsight/maps";
+import { placeMaps, validArt, validTerrain, type PlaceOptions } from "@gildra/farsight/placeMaps";
 import type { EraRecord, EventLink, MapArt, MapRecord, MapTerrain, MapType, PatchRange, PoiKind, PoiRecord, Rect, WorldMapData } from "./types";
 
 /**
- * The viewer's compact bundle of the world map, for one language. Every map
- * gets its box in one shared "atlas space": the top map of each hierarchy
- * (normally Cosmic) spans x 0..1 and y 0..height/width; children are placed by
- * composing their rectInParent; maps that hang nowhere are laid out side by
- * side, far apart, so one camera can travel between all of them.
+ * The viewer's compact bundle of the world map, for one language: the maps placed in atlas space
+ * (`placeMaps` of the map engine), the points on them, the eras of the timeline and its events.
  */
 export type Lang = "en" | "ru";
-export type AtlasMap = {
-  id: number;
-  slug: string;
-  type: MapType;
-  name: string;
-  parent: number | null;
-  children: number[];
-  /** Box in atlas space (from the parent's rect). */
-  box: Rect;
-  /** Where the art is drawn: the box, or the art fitted inside it when the aspect differs (worlds on the Cosmic map). */
-  frame: Rect;
-  art: AtlasArt | null;
-  depth: number;
-  /** The map has its own indexable page. */
-  page: boolean;
-  /** Shown inside a round "portal" while it fades in (worlds on the Cosmic map). */
-  portal: boolean;
-  /** The map's own area inside its art (white): the rest shows the maps around it. */
-  mask?: string;
-  /** Deep-zoom ground of a continent, with its box in atlas space. */
-  terrain?: AtlasTerrain;
-  /** No ground is known under this map in its era (a phase): no terrain is drawn over it, not even an ancestor's. */
-  noTerrain?: boolean;
-  /** The main map of the place this one is another picture of (phases, earlier/later pictures). */
-  samePlace?: number;
-  placeRole?: MapRecord["placeRole"];
-  /** The patches this picture of the place stands for. */
-  activeFrom?: string;
-  activeTo?: string;
-};
-type AtlasTerrain = { art: MapArt; frame: Rect; index?: string; empty?: string; ocean?: string };
-/** A map's picture in the bundle's language: `localized` when its painted words are in that language. */
-type AtlasArt = Omit<MapArt, "urlRu"> & { localized?: boolean };
+export type { AtlasMap };
 export type AtlasPoi = { id: string; map: number; kind: PoiKind; name: string; x: number; y: number; faction?: "alliance" | "horde" | "neutral"; href?: string; routes?: string[]; target?: number };
 /** An era of the timeline (one per expansion). */
 export type AtlasEra = { id: string; name: string; expansion: string; range: [string, string]; years?: [number, number]; accent?: string };
@@ -51,7 +18,7 @@ export type AtlasEra = { id: string; name: string; expansion: string; range: [st
  * the base points of the maps that exist). A variant (`inherits`) is a phase of
  * a few maps inside its parent's time (Theramore after its fall).
  */
-export type ArtEra = { id: string; name: string; range: [string, string]; inherits?: string; product: string; only: number[] | null; own: AtlasMap[]; pois: AtlasPoi[] | null; inactive?: number[] };
+export type ArtEra = MapEra & { id: string; name: string; range: [string, string]; inherits?: string; product: string; pois: AtlasPoi[] | null; inactive?: number[] };
 /** What the main bundle says about an art era; the maps come on demand (atlas/<lang>/<era>). */
 export type ArtEraInfo = { id: string; name: string; range: [string, string]; inherits?: string; changed: number[]; inactive?: number[] };
 export type AtlasEvent = {
@@ -63,115 +30,19 @@ export type AtlasEvent = {
 };
 export type AtlasBundle = { lang: Lang; maps: AtlasMap[]; pois: AtlasPoi[]; eras: AtlasEra[]; art: ArtEraInfo[]; events: AtlasEvent[] };
 
-const ROOT_GAP = 3;
-const DRAWN: ReadonlySet<MapType> = new Set(["cosmic", "world", "continent", "zone", "micro", "orphan"]);
 const PAGED: ReadonlySet<MapType> = new Set(["world", "continent", "zone"]);
-
-function validArt(art: MapArt | null | undefined): art is MapArt {
-  return Boolean(art && art.width > 0 && art.height > 0 && art.tileSize > 0 && art.maxZoom >= 0 && typeof art.url === "string");
-}
-const validRect = (rect: Rect | null | undefined): rect is Rect =>
-  Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite) && rect[2] > rect[0] && rect[3] > rect[1];
 const validMask = (mask: unknown): mask is string => typeof mask === "string" && mask.startsWith("/");
-const validTerrain = (terrain: MapTerrain | null | undefined): terrain is MapTerrain =>
-  Boolean(terrain && validArt(terrain) && validRect(terrain.rect));
-/** A terrain's box in atlas space: its rect inside the map's frame. */
-/** A URL with the encoding version (`?v=`): a re-encoded pyramid gets new URLs, no cache keeps the old tiles. */
-export const versioned = (url: string, v: string | undefined) => (v && /^[\w.-]{1,40}$/.test(v) ? `${url}${url.includes("?") ? "&" : "?"}v=${v}` : url);
-
-function terrainOf(record: MapRecord, frame: Rect, version?: string): AtlasTerrain | undefined {
-  const t = record.terrain;
-  if (!validTerrain(t)) return undefined;
-  const w = frame[2] - frame[0], h = frame[3] - frame[1];
-  const [x0, y0, x1, y1] = t.rect;
-  const v = typeof t.v === "string" ? t.v : version;
-  return {
-    art: { width: t.width, height: t.height, tileSize: t.tileSize, maxZoom: t.maxZoom, url: versioned(t.url, v) },
-    frame: [frame[0] + x0 * w, frame[1] + y0 * h, frame[0] + x1 * w, frame[1] + y1 * h],
-    ...(typeof t.index === "string" && t.index.startsWith("/") ? { index: versioned(t.index, v) } : {}),
-    ...(typeof t.empty === "string" && t.empty.startsWith("/") ? { empty: versioned(t.empty, v) } : {}),
-    ...(typeof t.ocean === "string" && /^#[0-9a-f]{6}$/i.test(t.ocean) ? { ocean: t.ocean } : {}),
-  };
-}
 
 /** The picture for a language: the Russian client's own picture on /ru when there is one. */
-export function localArt(art: MapArt, lang: Lang): AtlasArt {
+export function localArt(art: MapArt, lang: Lang): Omit<MapArt, "urlRu"> {
   const { urlRu, ...rest } = art;
   const ru = lang === "ru" && typeof urlRu === "string" && urlRu.startsWith("/");
   return { ...rest, url: ru ? urlRu : art.url, ...(lang === "en" || ru ? { localized: true } : {}) };
 }
 
-/** The art fitted into a box, centred, when their aspect ratios differ by more than 4%. */
-function fitFrame(box: Rect, art: MapArt | null): Rect {
-  if (!art) return box;
-  const bw = box[2] - box[0], bh = box[3] - box[1];
-  const aspect = art.width / art.height;
-  if (Math.abs(bw / bh / aspect - 1) < 0.04) return box;
-  const w = Math.min(bw, bh * aspect), h = w / aspect;
-  const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
-  return [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
-}
-
-/**
- * Places a set of maps in atlas space. Children hang by parentId + rectInParent;
- * `anchors` give fixed frames to tops that exist elsewhere (an era's Azeroth sits
- * where the current Azeroth sits, so the camera keeps its place across eras).
- */
-function placeRecords(records: Map<number, MapRecord>, lang: Lang, anchors: Map<number, AtlasMap> | null, firstOffset: number, era?: { root: number | null; explicit: ReadonlySet<number>; tops: ReadonlySet<number> } | null, terrainVersion?: string) {
-  const usable = new Map<number, MapRecord>();
-  for (const [id, map] of records) if (DRAWN.has(map.type) && validArt(map.art)) usable.set(id, map);
-  const kids = new Map<number, number[]>();
-  for (const map of usable.values()) {
-    if (map.parentId === null || !usable.has(map.parentId) || !validRect(map.rectInParent)) continue;
-    // An era that lists a parent's children says which maps hang there (the others did not then).
-    if (era?.explicit.has(map.parentId) && !(usable.get(map.parentId) as MapRecord).children.includes(map.id)) continue;
-    kids.set(map.parentId, [...(kids.get(map.parentId) ?? []), map.id]);
-  }
-  const placed = new Map<number, AtlasMap>();
-  const place = (record: MapRecord, box: Rect, depth: number, portal: boolean, frameOverride?: Rect) => {
-    const frame = frameOverride ?? fitFrame(box, record.art);
-    const node: AtlasMap = {
-      id: record.id, slug: record.slug, type: record.type, name: record.name[lang] || record.name.en,
-      parent: depth === 0 ? null : record.parentId, children: [], box, frame, art: record.art ? localArt(record.art, lang) : null, depth,
-      page: false, portal,
-      ...(validMask(record.mask) ? { mask: record.mask } : {}),
-      ...(typeof record.samePlaceAs === "number" && record.samePlaceAs !== record.id ? { samePlace: record.samePlaceAs } : {}),
-      ...(record.placeRole ? { placeRole: record.placeRole } : {}),
-      ...(typeof record.activeFrom === "string" ? { activeFrom: record.activeFrom } : {}),
-      ...(typeof record.activeTo === "string" ? { activeTo: record.activeTo } : {}),
-      ...(record.noTerrain ? { noTerrain: true } : {}),
-    };
-    const terrain = terrainOf(record, frame, terrainVersion);
-    if (terrain) node.terrain = terrain;
-    placed.set(record.id, node);
-    for (const childId of (kids.get(record.id) ?? []).sort((x, y) => x - y)) {
-      const child = usable.get(childId) as MapRecord;
-      if (placed.has(childId)) continue;
-      const [x0, y0, x1, y1] = child.rectInParent as Rect;
-      const w = frame[2] - frame[0], h = frame[3] - frame[1];
-      node.children.push(childId);
-      place(child, [frame[0] + x0 * w, frame[1] + y0 * h, frame[0] + x1 * w, frame[1] + y1 * h], depth + 1, record.type === "cosmic");
-    }
-  };
-  // Tops first: the Cosmic map, then worlds, continents… that hang nowhere.
-  const order: MapType[] = ["cosmic", "world", "continent", "zone", "micro", "orphan"];
-  const tops = [...usable.values()]
-    .filter((map) => map.parentId === null || !usable.has(map.parentId) || !validRect(map.rectInParent))
-    .sort((x, y) => order.indexOf(x.type) - order.indexOf(y.type) || x.id - y.id);
-  let offset = firstOffset;
-  for (const top of [...tops, ...usable.values()]) {
-    if (placed.has(top.id)) continue;
-    // An era has its root and the worlds its Cosmic picture had no place for (Draenor in Warlords):
-    // those stand apart as roots of their own. A map whose parent did not exist then did not exist either.
-    if (era && era.root !== null && top.id !== era.root && !era.tops.has(top.id)) continue;
-    const anchor = era && top.id !== era.root ? undefined : anchors?.get(top.id);
-    if (anchor) { place(top, anchor.box, 0, false, anchor.frame); continue; }
-    const art = top.art as MapArt;
-    place(top, [offset, 0, offset + 1, art.height / art.width], 0, false);
-    offset += 1 + ROOT_GAP;
-  }
-  return placed;
-}
+/** The maps placed, in one language. */
+const placeRecords = (records: Map<number, MapRecord>, lang: Lang, options: PlaceOptions) =>
+  placeMaps([...records.values()].map((map) => ({ ...map, name: map.name[lang] || map.name.en, art: map.art ? localArt(map.art, lang) : null })), options);
 
 function toPoi(poi: PoiRecord, lang: Lang, mapId: number, target: number | undefined) {
   return {
@@ -191,7 +62,7 @@ const sameNode = (a: AtlasMap, b: AtlasMap) =>
 export function buildAtlasBundle(data: WorldMapData, lang: Lang): AtlasBundle & { artEras: ArtEra[] } {
   const retail = new Map<number, MapRecord>();
   for (const map of data.maps) retail.set(map.id, map);
-  const placed = placeRecords(retail, lang, null, 0, null, data.terrainVersion);
+  const placed = placeRecords(retail, lang, { terrainVersion: data.terrainVersion });
   const cosmic = [...placed.values()].find((map) => map.type === "cosmic" && map.depth === 0);
   const chainTop = (map: AtlasMap) => { let m = map; while (m.parent !== null) m = placed.get(m.parent) as AtlasMap; return m; };
   for (const map of placed.values()) {
@@ -316,8 +187,11 @@ function buildArtEras(eras: EraRecord[], retail: Map<number, MapRecord>, base: M
     let done = placedOf.get(era.id);
     if (!done) {
       const records = resolve(era);
-      const root = era.rootMapId !== undefined ? idOf(era.rootMapId as number | string) : null;
-      done = placeRecords(records, lang, base, 1000, { root: root !== null && records.has(root) ? root : null, explicit: explicitOf.get(era.id) ?? new Set(), tops: topsOf.get(era.id) ?? new Set() }, terrainVersion);
+      const wanted = era.rootMapId !== undefined ? idOf(era.rootMapId as number | string) : null;
+      const root = wanted !== null && records.has(wanted) ? wanted : null;
+      // An era has its root and the worlds its Cosmic picture had no place for (Draenor in Warlords): those stand
+      // apart as roots of their own. A map whose parent did not exist then did not exist either.
+      done = placeRecords(records, lang, { root, tops: topsOf.get(era.id), explicit: explicitOf.get(era.id), anchors: root === null ? undefined : base, offset: 1000, terrainVersion });
       placedOf.set(era.id, done);
     }
     return done;

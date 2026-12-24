@@ -56,7 +56,7 @@ const nextConfig: NextConfig = {
   // Local profiling only (GILDRA_SOURCEMAPS=1): ship browser source maps to map CPU profiles to source.
   productionBrowserSourceMaps: process.env.GILDRA_SOURCEMAPS === "1",
   // Workspace packages ship TypeScript source (roadmap item 81).
-  transpilePackages: ["@gildra/game-data", "@gildra/atlas-ui"],
+  transpilePackages: ["@gildra/game-data", "@gildra/atlas-ui", "@gildra/farsight"],
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   outputFileTracingIncludes: {
     "/api/wow/characters/*": ["./data/wow/equipment-model/retail.bin.gz"],

@@ -14,11 +14,14 @@ fs.mkdirSync(cache, { recursive: true });
 /** Unit tests: every tests/<area>/*.test.ts or .mjs. The auction's own suites need its engine and run from tests/auction. */
 const suites = fs.readdirSync(path.join(web, "tests")).filter((area) => area !== "seo" && area !== "auction")
   .flatMap((area) => fs.statSync(path.join(web, "tests", area)).isDirectory() ? fs.readdirSync(path.join(web, "tests", area)).filter((file) => /\.test\.(ts|mjs)$/.test(file)).map((file) => `tests/${area}/${file}`) : []);
+const engine = path.join(root, "packages/farsight");
+const engineSuites = fs.readdirSync(path.join(engine, "tests")).filter((file) => file.endsWith(".test.ts")).map((file) => `tests/${file}`);
 /** name → [folder, command]; the slow ones start first and two run at a time beside the quick ones. */
 const checks = {
   types: [root, `npx tsc --noEmit -p apps/web --incremental --tsBuildInfoFile ${cache}/web.tsbuildinfo`],
   lint: [root, `npx eslint apps/web packages --quiet --cache --cache-location ${cache}/eslint`],
   tests: [web, `node --experimental-strip-types --no-warnings --import ./tests/atlas/resolve.mjs --test --test-concurrency=4 ${suites.join(" ")}`],
+  farsight: [engine, `npx tsc -p . && node --experimental-strip-types --no-warnings --import ./tests/resolve.mjs --test ${engineSuites.join(" ")}`],
   modules: [web, "node scripts/check-modules.mjs"],
   tokens: [web, "node scripts/check-atlas-tokens.mjs"],
   routes: [web, "npm run --silent routes:check"],

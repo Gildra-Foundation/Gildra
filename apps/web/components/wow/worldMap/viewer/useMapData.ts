@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { requestJson } from "@/lib/client/request";
 import { useRequest } from "@/lib/client/useRequest";
 import type { ArtEra, ArtEraInfo, AtlasBundle } from "@/lib/wow/worldMap/bundle";
-import { composeSet, mapSet, type MapSet } from "@/components/wow/worldMap/engine/sets";
+import { composeSet, mapSet, type MapSet } from "@gildra/farsight/sets";
 import { artErasAt, artKey } from "../worldMapModel";
 
 /** The atlas is a few hundred KB: on a slow phone it may take longer than the usual deadline. */

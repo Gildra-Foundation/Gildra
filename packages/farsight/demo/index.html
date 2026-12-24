@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Farsight: one zoom through a whole world</title>
+    <meta name="description" content="A demo of Farsight, a WebGL engine for nested painted maps: scroll from a chart of two worlds down to the lanes of a town." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <h1 class="hidden">Farsight</h1>
+    <main id="stage" tabindex="0" aria-label="Map: drag to move, scroll to zoom">
+      <canvas id="map"></canvas>
+      <div id="names" aria-hidden="true"></div>
+    </main>
+    <nav id="way" aria-label="Where you are"></nav>
+    <div class="tools">
+      <button id="era" type="button" aria-pressed="false">Before the sea rose</button>
+      <button id="in" type="button" aria-label="Zoom in">+</button>
+      <button id="out" type="button" aria-label="Zoom out">−</button>
+    </div>
+    <p id="trouble" role="alert" hidden></p>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

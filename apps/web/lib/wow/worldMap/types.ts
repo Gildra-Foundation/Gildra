@@ -1,42 +1,15 @@
+import type { MapArt as Picture, MapTerrain, MapType, Rect } from "@gildra/farsight/maps";
+
 /**
  * The world map data contract (apps/web/data/wow/map/*.json), written by the
  * map data pipeline and read by the /wow/map viewer. Client-safe types only.
- *
- * Tiles: level z = 0 is the whole picture in one tile, z = maxZoom is the
- * native size `width × height`; a level is ceil(width / 2^(maxZoom − z)) wide.
- * `url` has {id} {z} {x} {y} placeholders; edge tiles may be smaller than
- * `tileSize` (the viewer reads the size from the decoded image).
+ * How a picture is cut into tiles: `MapArt` of the map engine (packages/farsight).
  */
 type Words = { en: string; ru: string };
-export type MapType = "cosmic" | "world" | "continent" | "zone" | "dungeon" | "micro" | "orphan";
-export type MapArt = {
-  width: number; height: number; tileSize: number; maxZoom: number; url: string;
+export type { MapTerrain, MapType, Rect };
+export type MapArt = Picture & {
   /** The same picture from the Russian client (names painted in Russian), same tiling. */
   urlRu?: string;
-  /** The picture names its places itself (where the EN and RU pictures differ). */
-  namesPainted?: boolean;
-  /** Boxes of the painted words, 0..1 of the picture; an object names the map it labels. */
-  paintedLabels?: Array<Rect | { box?: Rect; rect?: Rect; labelFor?: number | string | null }>;
-  /** Frames, crests and corner pieces painted into the picture, same forms. */
-  decor?: Array<Rect | { box?: Rect; rect?: Rect; labelFor?: number | string | null }>;
-};
-/** [x0, y0, x1, y1], 0..1 in the parent's picture. */
-export type Rect = [number, number, number, number];
-/**
- * Deep-zoom ground of a continent (the client's minimap textures): a tile
- * pyramid like `MapArt` ({z} {x} {y} placeholders), placed by `rect` in the
- * continent's 0..1 picture space (may exceed 0..1).
- */
-export type MapTerrain = {
-  url: string; tileSize: number; width: number; height: number; maxZoom: number; rect: Rect;
-  /** JSON {z: ["x_y", …]} of the tiles that exist (open sea has none): only those are requested. */
-  index?: string;
-  /** JSON {z: ["x_y", …]} of the tiles that do NOT exist (the complement of `index`; used when there is no index). */
-  empty?: string;
-  /** "#rrggbb": the sea filled under the tiles inside its rect (where no tile exists or a tile is see-through). */
-  ocean?: string;
-  /** This pyramid's own encoding version (overrides the manifest-wide one). */
-  v?: string;
 };
 
 export type MapRecord = {

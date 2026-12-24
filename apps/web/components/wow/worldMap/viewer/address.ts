@@ -1,6 +1,6 @@
 import { mapPagePath, type AtlasMap } from "@/lib/wow/worldMap/bundle";
-import type { Camera } from "@/components/wow/worldMap/engine/camera";
-import type { WorldMapEngine } from "@/components/wow/worldMap/engine/WorldMapEngine";
+import type { Camera } from "@gildra/farsight/camera";
+import type { Farsight } from "@gildra/farsight/Farsight";
 import { patchPosition, positionToPatch, queryToView } from "../worldMapModel";
 
 type View = { x: number; y: number; z: number };
@@ -22,7 +22,7 @@ export function readAddress(search: string) {
 }
 
 /** The camera of an address' view over its page's map; null: that map whole. */
-export function cameraOf(engine: WorldMapEngine, map: AtlasMap, view: View | null): Camera | null {
+export function cameraOf(engine: Farsight, map: AtlasMap, view: View | null): Camera | null {
   return view && queryToView(view, map.frame, (engine.fitMap(map.id) ?? engine.fit(map.frame)).scale);
 }
 

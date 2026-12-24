@@ -3,7 +3,7 @@
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
 import { ChevronsLeftRight } from "lucide-react";
 import type { Lang } from "@/lib/wow/worldMap/bundle";
-import { clamp } from "@/components/wow/worldMap/engine/camera";
+import { clamp } from "@gildra/farsight/camera";
 import { worldMapCopy } from "../worldMapCopy";
 import styles from "../worldMapViewer.module.css";
 

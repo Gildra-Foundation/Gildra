@@ -1,0 +1,12 @@
+{
+  "name": "@gildra/farsight",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Farsight, the map engine of Gildra: painted maps nested in one another, one endless zoom through all of them (WebGL, no dependencies). Source-only TypeScript, compiled by the app (transpilePackages); published by scripts/farsight-repo.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "sideEffects": false
+}

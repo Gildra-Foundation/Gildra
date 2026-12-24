@@ -11,6 +11,7 @@ COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/game-data/package.json packages/game-data/package.json
 COPY packages/atlas-ui/package.json packages/atlas-ui/package.json
+COPY packages/farsight/package.json packages/farsight/package.json
 # Root postinstall: local fix of the Next.js image optimizer (see the script).
 COPY scripts/patch-next.mjs scripts/patch-next.mjs
 RUN --mount=type=cache,id=gildra-npm,target=/root/.npm,sharing=locked \

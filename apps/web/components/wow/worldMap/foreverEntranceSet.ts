@@ -1,5 +1,5 @@
 import type { AtlasMap } from "@/lib/wow/worldMap/bundle";
-import { mapSet, type MapSet } from "./engine/sets";
+import { mapSet, type MapSet } from "@gildra/farsight/sets";
 
 // Azeroth DB, /forever/map/riverglades/krol-dok-stronghold. The Forever client
 // places area 2548 in continent 1415. Convert its two frames to atlas space.

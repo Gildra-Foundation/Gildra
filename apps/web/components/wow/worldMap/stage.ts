@@ -1,4 +1,4 @@
-import type { PictureTile } from "./engine/tiles";
+import type { PictureTile } from "@gildra/farsight/tiles";
 
 /** What the stage (server-rendered) and the viewer that takes it over tell each other. */
 export type StageCrumb = { label: string; href?: string; mapId?: number };

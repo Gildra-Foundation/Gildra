@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { foreverEntranceSet } from "../../components/wow/worldMap/foreverEntranceSet";
-import { mapSet } from "../../components/wow/worldMap/engine/sets";
+import { mapSet } from "@gildra/farsight/sets";
 import positions from "../../components/wow/forever/dungeonWorld.json";
 import { entranceTarget } from "../../components/wow/forever/entranceTarget";
 import { foreverRaids, newDungeons, returningDungeonDetails } from "../../components/wow/forever/instanceData";

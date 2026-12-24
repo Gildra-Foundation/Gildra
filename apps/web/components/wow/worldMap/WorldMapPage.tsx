@@ -2,7 +2,7 @@ import { AtlasLegalFooter } from "@/components/atlas";
 import { routeSections } from "@/lib/routes/registry";
 import { mapPagePath, type AtlasMap, type Lang } from "@/lib/wow/worldMap/bundle";
 import { worldMapBundle, worldMapChain, worldMapChildren, worldMapHome, worldMapVersion } from "@/lib/wow/worldMap/data.server";
-import { pictureTiles } from "./engine/tiles";
+import { pictureTiles } from "@gildra/farsight/tiles";
 import type { StageCrumb, StagePlace } from "./stage";
 import { WorldMapFooterLinks, WorldMapStage } from "./WorldMapStage";
 import { mapLine } from "./worldMapModel";
