@@ -90,7 +90,7 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
 .form { display: flex; flex: 1 1 420px; align-items: center; gap: var(--atlas-space-2); min-width: 0; }
 .form > * { flex: 0 1 200px; min-width: 0; }
 .form > :is(button, a, .link) { flex: none; }
-.form :is(select, input[type="search"]) { border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
+.form :is(select, :global(.ui-field)) { border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
 
 :is(.pageLink, .segment a, .link, .mark):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
@@ -109,15 +109,15 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
   .pageLink, .segment a, .link { min-height: 44px; }
   .segment { flex: 1 1 100%; }
   .pageLink[aria-current] { order: -1; }
-  /* The fields two in a row: every choice is in sight and none is cut by the edge. */
-  .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 100%; }
-  .form > * { width: 100%; }
-  .form > :last-child:nth-child(odd of :not([type="hidden"])) { grid-column: 1 / -1; }
+  /* Two fields in a line; a field left alone takes the whole line. */
+  .form { flex: 1 1 100%; flex-wrap: wrap; }
+  .form.form > * { flex: 1 1 40%; }
+  .form select { padding-inline: 10px 28px; }
   .form :is(select, input[type="search"]) { width: 100%; font-size: 1rem; }
 }
 @media (forced-colors: active) {
   .segment a[aria-current], .pageLink[aria-current] { outline: 2px solid Highlight; }
 }
 @media (max-width: 340px) {
-  .form { grid-template-columns: minmax(0, 1fr); }
+  .form.form > * { flex-basis: 100%; }
 }

@@ -85,6 +85,7 @@
 }
 @media(max-width:680px) {
   .form { gap:var(--atlas-space-3) }
+  .lengths button { flex:1 1 30% }
   .form .wide, .form .compare, .form .action { grid-column:1/-1 }
   .pick .tiles { gap:var(--atlas-space-1) }
   .pick .tile { position:relative; justify-content:center; padding:var(--atlas-space-1) }
