@@ -2,10 +2,12 @@
 import { useEffect, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { useRequest } from "@/lib/client/useRequest";
 import type { Lang } from "@/lib/i18n-paths";
 import type { LibraryRecordView } from "@/components/library/libraryRecordView";
-import { buildTheme, buildLink, inspectBuild } from "./Build";
+import { buildTheme, buildLink, useBuild } from "./Build";
 import { Pins, mapLink, type Pin, type Location } from "./Pins";
+import { insertCopy } from "./insertCopy";
 import s from "./blocks.module.css";
 
 type Props = { lang: Lang; insert: (text: string) => void };
@@ -13,56 +15,34 @@ function label(v: string) {
   return v.trim().replace(/[\[\]\\\r\n]/g, " ");
 }
 function Search({ lang, insert, kind }: { kind: string } & Props) {
-  const ru = lang === "ru";
+  const copy = insertCopy[lang];
   const [q, set] = useState("");
-  const [rows, list] = useState<LibraryRecordView[]>([]);
-  const [status, say] = useState("");
+  const [asked, ask] = useState("");
+  const typed = q.trim();
+  const { data, error } = useRequest<{ records: LibraryRecordView[] }>(
+    typed === asked && asked.length > 1
+      ? "/api/platform/library/suggest?" +
+          new URLSearchParams({ q: asked, lang, dataset: kind, product: "wow" })
+      : null,
+  );
   useEffect(() => {
-    const controller = new AbortController();
-    list([]);
-    say("");
-    if (q.trim().length < 2) return;
-    say(ru ? "Поиск…" : "Searching…");
-    const timer = setTimeout(() => {
-      const params = new URLSearchParams({
-        q: q.trim(),
-        lang,
-        dataset: kind,
-        product: "wow",
-      });
-      fetch("/api/platform/library/suggest?" + params, {
-        signal: controller.signal,
-      })
-        .then((r) => {
-          if (!r.ok) throw Error();
-          return r.json();
-        })
-        .then((data) => {
-          if (!controller.signal.aborted) {
-            list(data.records);
-            say(
-              data.records.length
-                ? ""
-                : ru
-                  ? "Ничего не найдено"
-                  : "No matches",
-            );
-          }
-        })
-        .catch(() => {
-          if (!controller.signal.aborted)
-            say(ru ? "Поиск недоступен" : "Search unavailable");
-        });
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [q, lang, kind, ru]);
+    const timer = setTimeout(() => ask(typed), 250);
+    return () => clearTimeout(timer);
+  }, [typed]);
+  const status =
+    typed.length < 2
+      ? ""
+      : error
+        ? copy.searchFailed
+        : !data
+          ? copy.searching
+          : data.records.length
+            ? ""
+            : copy.noMatches;
   return (
     <>
       <label>
-        {ru ? "Поиск в библиотеке" : "Search library"}
+        {copy.searchLibrary}
         <input
           type="search"
           maxLength={150}
@@ -72,7 +52,7 @@ function Search({ lang, insert, kind }: { kind: string } & Props) {
       </label>
       <span role="status">{status}</span>
       <div className={s.results}>
-        {rows.map((row) => (
+        {data?.records.map((row) => (
           <button
             type="button"
             key={row.id}
@@ -89,11 +69,12 @@ function Search({ lang, insert, kind }: { kind: string } & Props) {
   );
 }
 function MapEditor({ lang, insert }: Props) {
-  const ru = lang === "ru";
-  const [all, set] = useState<Location[]>([]);
+  const copy = insertCopy[lang];
+  const { data: all = [], error } = useRequest<Location[]>(
+    "/api/wow/articles/maps?lang=" + lang,
+  );
   const [q, query] = useState("");
   const [id, choose] = useState(94);
-  const [failed, fail] = useState(false);
   const [pins, change] = useState<Pin[]>([]);
   const [x, setX] = useState("50"),
     [y, setY] = useState("50");
@@ -119,28 +100,15 @@ function MapEditor({ lang, insert }: Props) {
       {
         x: a,
         y: b,
-        name: title.trim() || (ru ? "Точка " : "Point ") + (pins.length + 1),
+        name: title.trim() || copy.point + (pins.length + 1),
       },
     ]);
     name("");
   }
-  useEffect(() => {
-    const c = new AbortController();
-    fetch("/api/wow/articles/maps?lang=" + lang, { signal: c.signal })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.json();
-      })
-      .then(set)
-      .catch(() => {
-        if (!c.signal.aborted) fail(true);
-      });
-    return () => c.abort();
-  }, [lang]);
   return (
     <>
       <label>
-        {ru ? "Найти зону" : "Find a zone"}
+        {copy.findZone}
         <input
           type="search"
           value={q}
@@ -152,7 +120,7 @@ function MapEditor({ lang, insert }: Props) {
         <>
           <AtlasSelect
             className={s.select}
-            aria-label={ru ? "Карта зоны" : "Zone map"}
+            aria-label={copy.zoneMap}
             value={map.id}
             disabled={!!pins.length}
             onChange={(e) => choose(Number(e.target.value))}
@@ -164,16 +132,12 @@ function MapEditor({ lang, insert }: Props) {
             ))}
           </AtlasSelect>
           <label>
-            {ru ? "Подпись метки" : "Pin label"}
+            {copy.pinLabel}
             <input
               value={title}
               maxLength={75}
               onChange={(e) => name(e.target.value)}
-              placeholder={
-                ru
-                  ? "Введите подпись и нажмите на карту"
-                  : "Enter a label and click the map"
-              }
+              placeholder={copy.pinHint}
             />
           </label>
           <Pins key={map.id} id={map.id} pins={pins} lang={lang} add={add} />
@@ -210,7 +174,7 @@ function MapEditor({ lang, insert }: Props) {
               }
               onClick={() => add(+x, +y)}
             >
-              {ru ? "Добавить по координатам" : "Add coordinates"}
+              {copy.addPin}
             </AtlasButton>
           </div>
           <div className={s.row}>
@@ -219,7 +183,7 @@ function MapEditor({ lang, insert }: Props) {
               disabled={!pins.length}
               onClick={() => change(pins.slice(0, -1))}
             >
-              {ru ? "Убрать последнюю" : "Undo pin"}
+              {copy.undoPin}
             </AtlasButton>
             <AtlasButton
               variant="primary"
@@ -234,73 +198,46 @@ function MapEditor({ lang, insert }: Props) {
                 )
               }
             >
-              {ru ? "Вставить карту" : "Insert map"} · {pins.length}/12
+              {copy.insertMap} · {pins.length}/12
             </AtlasButton>
           </div>
         </>
       ) : (
         <span role="status">
-          {failed
-            ? ru
-              ? "Карты недоступны"
-              : "Maps unavailable"
+          {error
+            ? copy.mapsFailed
             : all.length
-              ? ru
-                ? "Не найдено"
-                : "No matches"
-              : ru
-                ? "Загрузка…"
-                : "Loading…"}
+              ? copy.zoneNotFound
+              : copy.loading}
         </span>
       )}
     </>
   );
 }
 function TalentEditor({ lang, insert }: Props) {
-  const [value, set] = useState(""),
-    [status, say] = useState("");
-  const ru = lang === "ru";
+  const [value, set] = useState("");
+  const copy = insertCopy[lang];
   const code = value.trim();
   const theme = buildTheme(code);
   const title = theme
-    ? ru
+    ? lang === "ru"
       ? theme.classNameRu + " · " + theme.specNameRu
       : theme.className + " · " + theme.specName
     : "";
-  const [checked, ready] = useState("");
-  useEffect(() => {
-    ready("");
-    say("");
-    if (!code) return;
-    if (!theme) {
-      say(
-        ru ? "Нужна строка экспорта из игры" : "Enter an in-game export string",
-      );
-      return;
-    }
-    const c = new AbortController();
-    say(ru ? "Проверяем билд…" : "Checking build…");
-    inspectBuild(code, lang, c.signal)
-      .then(({ data }) => {
-        if (!c.signal.aborted) {
-          say(data.heroName);
-          ready(code);
-        }
-      })
-      .catch(() => {
-        if (!c.signal.aborted)
-          say(
-            ru
-              ? "Не удалось прочитать билд. Проверьте код и версию игры."
-              : "Check the loadout string and game version.",
-          );
-      });
-    return () => c.abort();
-  }, [code, lang, theme, ru]);
+  const { result, failed } = useBuild(theme ? code : "", lang);
+  const status = !code
+    ? ""
+    : !theme
+      ? copy.needCode
+      : failed
+        ? copy.badBuild
+        : result
+          ? result.data.heroName
+          : copy.checking;
   return (
     <>
       <label>
-        {ru ? "Код билда Retail" : "Retail build code"}
+        {copy.buildCode}
         <textarea
           rows={3}
           maxLength={700}
@@ -310,12 +247,12 @@ function TalentEditor({ lang, insert }: Props) {
       </label>
       <div className={s.row}>
         <AtlasButton
-          disabled={!code || checked !== code}
+          disabled={!result}
           onClick={() =>
             insert("\n\n[" + title + "](" + buildLink(lang, code) + ")\n\n")
           }
         >
-          {ru ? "Вставить билд" : "Insert build"}
+          {copy.insertBuild}
         </AtlasButton>
         <span role="status">
           {title} {status}
@@ -333,7 +270,7 @@ function Upload({
   cover: (url: string) => void;
   working: (state: boolean) => void;
 } & Props) {
-  const ru = lang === "ru";
+  const copy = insertCopy[lang];
   const [alt, set] = useState("");
   const [active, drag] = useState(false);
   const [mode, choose] = useState(false);
@@ -344,16 +281,13 @@ function Upload({
       !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
       file.size > 6 * 1024 * 1024
     ) {
-      say(
-        ru
-          ? "Нужен JPG, PNG или WebP до 6 МБ"
-          : "Use JPG, PNG or WebP up to 6 MB",
-      );
+      say(copy.wrongImage);
       return;
     }
     working(true);
-    say(ru ? "Загрузка…" : "Uploading…");
+    say(copy.uploading);
     try {
+      // eslint-disable-next-line no-restricted-globals -- the body is the file itself, not JSON
       const r = await fetch("/api/wow/articles/images", {
         method: "POST",
         body: file,
@@ -362,13 +296,9 @@ function Upload({
       const { url } = await r.json();
       if (mode) cover(url);
       else insert("\n\n![" + label(alt) + "](" + url + ")\n\n");
-      say(ru ? "Загружено" : "Uploaded");
+      say(copy.uploaded);
     } catch {
-      say(
-        ru
-          ? "Не удалось загрузить изображение. Проверьте файл и вход в аккаунт."
-          : "Upload failed. Check the image and session.",
-      );
+      say(copy.uploadFailed);
     } finally {
       working(false);
     }
@@ -377,16 +307,16 @@ function Upload({
     <>
       <AtlasSelect
         className={s.select}
-        aria-label={ru ? "Куда добавить" : "Destination"}
+        aria-label={copy.destination}
         value={mode ? "cover" : "body"}
         onChange={(e) => choose(e.target.value === "cover")}
       >
-        <option value="body">{ru ? "В текст статьи" : "In the article"}</option>
-        <option value="cover">{ru ? "На обложку" : "As cover"}</option>
+        <option value="body">{copy.inArticle}</option>
+        <option value="cover">{copy.asCover}</option>
       </AtlasSelect>
       {!mode && (
         <label>
-          {ru ? "Описание изображения" : "Image description"}
+          {copy.imageDescription}
           <input
             maxLength={160}
             value={alt}
@@ -409,10 +339,7 @@ function Upload({
             void upload(e.dataTransfer.files[0]);
         }}
       >
-        {ru
-          ? "Перетащите изображение или выберите файл"
-          : "Drop an image or choose a file"}{" "}
-        · JPG, PNG, WebP · 6 MB
+        {copy.drop} · JPG, PNG, WebP · 6 MB
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -435,7 +362,7 @@ export function Insert({
   cover: (url: string) => void;
   working: (state: boolean) => void;
 }) {
-  const ru = lang === "ru";
+  const copy = insertCopy[lang];
   const [panel, show] = useState("");
   const props = {
     lang,
@@ -447,20 +374,14 @@ export function Insert({
   return (
     <div className={s.controls}>
       <div className={s.row}>
-        {[
-          ["items", "Предмет", "Item"],
-          ["spells", "Заклинание", "Spell"],
-          ["build", "Билд", "Build"],
-          ["map", "Карта", "Map"],
-          ["image", "Загрузить фото", "Upload image"],
-        ].map(([key, r, e]) => (
+        {(["items", "spells", "build", "map", "image"] as const).map((key) => (
           <AtlasButton
             key={key}
             size="sm"
             aria-pressed={panel === key}
             onClick={() => show(panel === key ? "" : key)}
           >
-            {ru ? r : e}
+            {copy.panels[key]}
           </AtlasButton>
         ))}
       </div>

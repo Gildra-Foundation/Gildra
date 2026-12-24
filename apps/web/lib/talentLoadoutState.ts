@@ -1,13 +1,13 @@
 // Build state of the public talent calculator (/talents/<spec>): which nodes are
 // open, what a rank change does to the rest of the tree, and how a build travels
 // (URL, in-game string, compact code, JSON). Pure functions; the page keeps the state.
-import type { TalentCalculatorData, TalentKind, TalentNode, TalentTree } from "@/lib/talentCalculatorData";
+import type { TalentCalculatorData, TalentKind, TalentNode, TalentTree } from "@/lib/talentCalculatorTypes";
 import { decodeWoWTalentLoadout, encodeWoWTalentLoadout, peekWoWTalentLoadout } from "@/lib/wowTalentLoadout";
 
 export type RankMap = Map<string, number>;
 export type ChoiceMap = Map<string, number>;
 export type PvpSlots = Array<number | null>;
-type Loadout = { ranks: RankMap; choices: ChoiceMap; pvp: PvpSlots };
+export type Loadout = { ranks: RankMap; choices: ChoiceMap; pvp: PvpSlots };
 export type SanitizedLoadout = Loadout & { adjusted: boolean };
 export type TalentNodeCatalog = Map<number, TalentNode[]>;
 type NodeAvailability = { available: boolean; reason: string; blockerNodeIds: string[] };
@@ -111,6 +111,32 @@ export function removeInvalidDependents(data: TalentCalculatorData, ranks: RankM
   return removed;
 }
 
+/**
+ * One node set to `nextRank` (and to a choice), without the ranks that lose their requirement by it.
+ * "full": the tree has no points left for it; null: nothing changes or the node is locked.
+ */
+export function withNodeRank(data: TalentCalculatorData, loadout: Loadout, node: TalentNode, nextRank: number, choiceId: number | undefined, budgets: Record<TalentKind, number>, catalog: TalentNodeCatalog): { loadout: Loadout; dropped: number } | "full" | null {
+  if (node.freeNode) return null;
+  const kind = kindOfNode(node.id);
+  const rank = loadout.ranks.get(node.id) ?? 0;
+  const target = Math.max(0, Math.min(node.maxRanks, nextRank));
+  if (target === rank && (choiceId === undefined || loadout.choices.get(node.id) === choiceId)) return null;
+  if (target > rank) {
+    const spent = countRanks(loadout.ranks, kind, data.trees[kind].nodes);
+    if (!nodeAvailability(node, kind, loadout.ranks, spent, catalog, plainCopy).available) return null;
+    if (spent + (target - rank) > budgets[kind]) return "full";
+  }
+  const ranks = new Map(loadout.ranks);
+  const choices = new Map(loadout.choices);
+  if (target) ranks.set(node.id, target); else { ranks.delete(node.id); choices.delete(node.id); }
+  if (target && node.nodeType === "choice") {
+    const chosen = choiceId ?? choices.get(node.id) ?? node.choices[0]?.externalId;
+    if (chosen !== undefined) choices.set(node.id, chosen);
+  }
+  const dropped = target < rank ? removeInvalidDependents(data, ranks, choices, catalog) : 0;
+  return { loadout: { ...loadout, ranks, choices }, dropped };
+}
+
 /** Keeps only ranks the current trees allow (known nodes, max ranks, requirements, own choices, distinct PvP). */
 export function sanitizeLoadout(data: TalentCalculatorData, decoded: { ranks: RankMap; choices: ChoiceMap; pvp?: PvpSlots }): SanitizedLoadout {
   const nodes = nodeIndex(data);
@@ -208,6 +234,17 @@ export function buildSearchParams(data: TalentCalculatorData, loadout: Loadout, 
   const pvp = encodePvp(loadout.pvp);
   if (pvp) params.set("pvp", pvp);
   return params;
+}
+
+/** The address of the page with this build in place of the one it names. */
+export function withBuildInUrl(address: string, data: TalentCalculatorData, loadout: Loadout) {
+  const url = new URL(address);
+  for (const key of ["build", "pvp", "loadout", "import"]) url.searchParams.delete(key);
+  const params = buildSearchParams(data, loadout);
+  // A build names its hero path, so the link opens the same tree (the server also follows the string).
+  if (params.has("build") || url.searchParams.has("hero")) url.searchParams.set("hero", String(data.heroSubtreeId));
+  params.forEach((value, key) => url.searchParams.set(key, value));
+  return url;
 }
 
 /** The build in a page URL: `build` (in-game string), `loadout` (compact code) or `import`. */

@@ -1,15 +1,12 @@
+import { readStored, useStored, writeStored } from "./client/stored";
+
 const consentKey = "gildra-consent";
-export const consentChanged = "gildra-consent-changed";
 type BrowserConsent = "accepted" | "declined";
 
-export function readBrowserConsent(): BrowserConsent | null {
-  try {
-    const value = localStorage.getItem(consentKey);
-    return value === "accepted" || value === "declined" ? value : null;
-  } catch { return null; }
-}
+const parseConsent = (value: string | null): BrowserConsent | null => value === "accepted" || value === "declined" ? value : null;
 
-export function saveBrowserConsent(value: BrowserConsent) {
-  try { localStorage.setItem(consentKey, value); } catch { /* The choice still works for this page. */ }
-  window.dispatchEvent(new CustomEvent(consentChanged, { detail: value }));
-}
+export const readBrowserConsent = () => parseConsent(readStored(consentKey));
+export const useBrowserConsent = () => useStored(consentKey, parseConsent);
+
+/** The reader has not answered, and the browser will remember the answer: one that keeps nothing is never asked. */
+export const shouldAskConsent = () => !readStored(consentKey) && writeStored(consentKey, null);

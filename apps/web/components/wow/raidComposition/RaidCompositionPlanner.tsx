@@ -12,6 +12,7 @@ import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { classColors } from "@/lib/atlas/dataPalette";
+import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import { classIcon, specIcon } from "@/lib/games/wow/assets";
 import {
   ARMORS, COVERAGE, GROUP_SIZE, PLANNER_CLASSES, RAID_SIZES, ROLES, TYPICAL_MYTHIC, armorCounts, coverageOf, decodeRoster,
@@ -82,23 +83,12 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
   // State from the shared link first, otherwise the visitor's last roster.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    let nextSize: RaidSize = "mythic";
-    let code = "";
-    if (params.has("r") || params.has("size")) {
-      const sizeParam = params.get("size");
-      if (isRaidSize(sizeParam)) nextSize = sizeParam;
-      code = params.get("r") ?? "";
-    } else {
-      try {
-        const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as { size?: string; r?: string } | null;
-        if (saved && isRaidSize(saved.size)) nextSize = saved.size;
-        if (saved && typeof saved.r === "string") code = saved.r;
-      } catch { /* storage closed or malformed: start empty */ }
-    }
+    const from = (params.has("r") || params.has("size") ? Object.fromEntries(params) : readStoredJson(STORAGE_KEY)) as { size?: string; r?: unknown } | null;
+    const nextSize = isRaidSize(from?.size) ? from.size : "mythic";
     // The address and storage exist only in the browser: read once after hydration so the server HTML stays the empty roster.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSize(nextSize);
-    setRoster(decodeRoster(code, nextSize));
+    setRoster(decodeRoster(typeof from?.r === "string" ? from.r : "", nextSize));
     setReady(true);
   }, []);
 
@@ -109,7 +99,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
     if (size === "mythic") url.searchParams.delete("size"); else url.searchParams.set("size", size);
     if (code) url.searchParams.set("r", code); else url.searchParams.delete("r");
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ size, r: code })); } catch { /* private mode */ }
+    writeStoredJson(STORAGE_KEY, { size, r: code });
   }, [ready, roster, size]);
 
   const coverage = useMemo(() => coverageOf(roster), [roster]);

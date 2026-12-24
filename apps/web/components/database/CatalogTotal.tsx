@@ -1,4 +1,5 @@
 import { getCatalogTotal, type CatalogPageParams } from "@/lib/api/client";
+import { formatNumber } from "@/lib/format";
 
 export async function CatalogTotal({ params }: { params: CatalogPageParams }) {
   // Exact text-search totals scan every matching localization/alias row. The
@@ -12,5 +13,5 @@ export async function CatalogTotal({ params }: { params: CatalogPageParams }) {
   } catch {
     total = undefined;
   }
-  return <>{total === undefined ? "—" : total.toLocaleString(params.locale === "ru_RU" ? "ru-RU" : "en-US")}</>;
+  return <>{total === undefined ? "—" : formatNumber(total, params.locale === "ru_RU" ? "ru" : "en")}</>;
 }

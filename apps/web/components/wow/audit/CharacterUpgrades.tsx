@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { readStored, writeStored } from "@/lib/client/stored";
 import { AtlasTabs } from "@gildra/atlas-ui/AtlasTabs";
 import { Coins, Landmark } from "lucide-react";
 import type { CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
@@ -22,10 +23,7 @@ export function CharacterUpgrades({ snapshot, snapshotKey, localePrefix, plaqueC
   const ru = localePrefix === "/ru";
   const c = characterUpgradesCopy(ru);
   const sourceKey = `wowarcana:gear-source:${snapshot.slug}`;
-  const [source, setSource] = useState(() => {
-    try { return sessionStorage.getItem(sourceKey) === "auction" ? "auction" : "loot"; }
-    catch { return "loot"; }
-  });
+  const [source, setSource] = useState(() => readStored(sourceKey, "session") === "auction" ? "auction" : "loot");
   const [handled, setHandled] = useState<GearSourceRequest>();
   if (request && request !== handled) {
     setHandled(request);
@@ -36,7 +34,7 @@ export function CharacterUpgrades({ snapshot, snapshotKey, localePrefix, plaqueC
       <h3 className={tools.title}>{c.where}</h3>
       <AtlasTabs variant="segmented" className={styles.sources} label={c.where} value={source} onChange={id => {
         setSource(id);
-        try { sessionStorage.setItem(sourceKey, id); } catch { /* Browsing without storage. */ }
+        writeStored(sourceKey, id, "session");
       }} tabs={[
         { id: "loot", label: <><Landmark aria-hidden="true" />{c.loot}</>,
           content: <GearFarmPlanner request={request?.source === "loot" ? request : undefined} characterSlug={snapshot.slug} snapshotKey={snapshotKey} localePrefix={localePrefix} snapshot={snapshot} /> },

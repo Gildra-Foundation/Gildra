@@ -13,8 +13,8 @@ type AtlasFrameProps = Omit<ShellProps, "footer"> & {
   /** Section picture from lib/atlas/scenes.ts; explicit `art` and `artPosition` override it. */
   scene?: AtlasSceneId;
   /** Site footer under the content: grouped links, brand, language and motion controls, legal notice.
-   *  An object replaces some of its parts (the 404 links its languages to the hubs; the 404 of unmatched URLs picks its language on the client). */
-  footer?: boolean | { legal?: ReactNode; links?: ReactNode; language?: ReactNode; motion?: ReactNode };
+   *  An object replaces some of its parts (the 404 links its languages to the hubs). */
+  footer?: boolean | { legal?: ReactNode; links?: ReactNode; language?: ReactNode};
 };
 
 /** The site's one legal line (Blizzard trademark notice) in a language: one short sentence pair. */
@@ -22,11 +22,10 @@ const LEGAL = {
   en: "World of Warcraft® is a registered trademark of Blizzard Entertainment, Inc. WowArcana is an unofficial fan site, not affiliated with Blizzard.",
   ru: "World of Warcraft® — зарегистрированный товарный знак Blizzard Entertainment, Inc. WowArcana — неофициальный фанатский сайт, не связанный с Blizzard.",
 } as const;
-export const atlasLegal = (locale: "en" | "ru") => LEGAL[locale];
 
 const footerParts = (locale: "en" | "ru") => ({
   brand: <Link href={locale === "ru" ? "/ru" : "/"} prefetch={false} className={styles.seal} aria-label="WowArcana"><GildraCrest height={28} className={styles.crest} /><span>WowArcana</span></Link>,
-  legal: atlasLegal(locale),
+  legal: LEGAL[locale],
   links: <FooterNavigation locale={locale} />,
   language: <FooterLanguage locale={locale} />,
 });

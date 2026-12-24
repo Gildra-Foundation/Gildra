@@ -13,6 +13,7 @@ import { trail } from "@/lib/routes/registry";
 import { dungeonArtDirections, dungeonBackdropSmall, dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
 import { vaultRank } from "@/lib/wow/gearFarm/drops";
 import { wowSourceName } from "@/lib/wow/sourceLocale";
+import { formatPercent } from "@/lib/format";
 import { DungeonSync } from "../shared/dungeons/DungeonSync";
 import { DungeonBosses } from "./DungeonBosses";
 import type { DungeonCombatIntel } from "./dungeonCombatIntel.types";
@@ -116,15 +117,14 @@ export function MythicRouteMap({ locale, dungeon, dungeonOptions, combatIntel }:
 /** The whole route at a glance, folded under the map; it is also the route in plain HTML. */
 function PullTable({ model, locale }: { model: DungeonPageModel; locale: Lang }) {
   const copy = dungeonPageCopy[locale];
-  const percent = (value: number) => `${value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
   return (
     <AtlasDisclosure summary={model.ordered ? copy.allPulls : copy.allGroups}>
       <AtlasTable label={model.ordered ? copy.allPulls : copy.allGroups} rows={model.pulls} rowKey={(_, index) => String(index)} className={styles.pullTable} columns={[
         { key: "pull", header: model.ordered ? copy.pull : copy.group, rowHeader: true, cell: (_, index) => <a href={`#pull-${index + 1}`}>{index + 1}</a> },
         { key: "enemies", header: copy.enemyColumn, cell: (pull) => pull.enemies.map(({ unit, count }) => (count > 1 ? `${count} × ` : "") + model.units[unit].name).join(", ") },
         { key: "casts", header: copy.castsColumn, cell: (pull) => [...new Set(pull.enemies.flatMap(({ unit }) => model.units[unit].casts.filter((cast) => ["interrupt", "stop", "dispel", "purge"].includes(cast.action)).map((cast) => cast.name)))].join(", ") || "—" },
-        { key: "forces", header: copy.forces, numeric: true, cell: (pull) => percent(pull.forces) },
-        ...(model.ordered ? [{ key: "total", header: copy.totalColumn, numeric: true, cell: (pull: DungeonPageModel["pulls"][number]) => percent(pull.total) }] : []),
+        { key: "forces", header: copy.forces, numeric: true, cell: (pull) => formatPercent(pull.forces, locale, 1, true) },
+        ...(model.ordered ? [{ key: "total", header: copy.totalColumn, numeric: true, cell: (pull: DungeonPageModel["pulls"][number]) => formatPercent(pull.total, locale, 1, true) }] : []),
       ]} />
     </AtlasDisclosure>
   );

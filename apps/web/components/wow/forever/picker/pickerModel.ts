@@ -1,3 +1,4 @@
+import {requestJson,RequestError} from "@/lib/client/request";
 import {checkForeverResult} from "@/lib/wow/gear/recommendation";
 import {parseAuctionGearEncounter} from "@/lib/wow/auctionGearScenarios";
 import {parseCombatPolicy,type CombatPolicy} from "@/lib/wow/gear/combatPolicy";
@@ -13,7 +14,7 @@ import type {ForeverRecord} from "@/lib/forever/database/contract";
 import type {Lang} from "@/lib/i18n-paths";
 import type {CrossResult,ReplayGoals} from "../../shared/combat/CombatComparison";
 import {dropBossName} from "../dropBossNames";
-import {foreverPickerCopy} from "../foreverPickerCopy";
+import {foreverPickerCopy,noAnswer} from "../foreverPickerCopy";
 import {instanceName} from "../instanceLocalization";
 
 export const names: Record<string, [string,string]> = {
@@ -37,12 +38,6 @@ const rawStatRu: Record<string,string> = {
   NatureResistance:"Сопротивление силам природы",ShadowResistance:"Сопротивление тёмной магии",PhysicalDamage:"Физический урон",
   ArmorNoMods:"Броня без модификаторов",
 };
-const pickerFormats: Record<Lang, Intl.NumberFormat[]> = { en: [], ru: [] };
-export function pickerNumber(lang: Lang, value: number, digits = 2) {
-  const formatter = pickerFormats[lang][digits] ??= new Intl.NumberFormat(lang, { maximumFractionDigits: digits });
-  return formatter.format(value);
-}
-
 export function statName(field:string,lang:Lang) {
   const copy=foreverPickerCopy[lang];
   if(field==="MainHand") return copy.mainHand;
@@ -98,12 +93,14 @@ export type Job = {comparisonKey?:string;rotationEncounter?:Encounter|{scenario:
 export const active = (j: Job|null) => j?.state === "running" || j?.state === "queued";
 
 export async function api<T>(url: string, method = "GET", data?: unknown): Promise<T> {
-  const res = await fetch(url, { method, cache:"no-store", ...(data === undefined ? {} : {
-    headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) }) });
-  const result = await res.json();
-  if (res.status===429 && result.error==="Search queue is full") throw new QueueFull(result.error);
-  if (!res.ok) throw new Error(result.error ?? String(res.status));
-  return result;
+  try {
+    // The route itself waits up to 45 seconds for the search service.
+    return await requestJson<T>(url, { method, cache:"no-store", body:data, timeoutMs:60_000 });
+  } catch (reason) {
+    const refusal = reason instanceof RequestError ? reason : undefined;
+    const said = (refusal?.body as {error?:string}|undefined)?.error ?? noAnswer;
+    throw refusal?.status===429 && said==="Search queue is full" ? new QueueFull(said) : new Error(said);
+  }
 }
 
 // Jobs may belong to a different character. Copy only an explicit, compatible

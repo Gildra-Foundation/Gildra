@@ -19,6 +19,10 @@ export type AuctionView = {
 export const DEFAULT_CATEGORY: AuctionCategoryKey = "ore";
 const defaultAuctionView: AuctionView = { region: "eu", realm: "", category: DEFAULT_CATEGORY, q: "", items: [], compare: false, item: null, itemMarket: "commodities", sort: "", dir: "asc", all: false, qty: COMPARE_QUANTITY_DEFAULT, csort: "", cdir: "asc" };
 
+export const auctionApi = (params: Record<string, string>) => `/api/wow/auction?${new URLSearchParams(params)}`;
+/** Answers stay for a minute, so Back, re-sorting and reopening an item never refetch. The first load of a market is slow. */
+export const auctionRequest = { cacheMs: 60_000, timeoutMs: 60_000 };
+
 const id = (value: string) => /^\d{1,8}$/.test(value) && Number(value) > 0 ? Number(value) : null;
 
 export function readAuctionView(params: URLSearchParams, remembered: { region?: string; realm?: string } = {}): AuctionView {

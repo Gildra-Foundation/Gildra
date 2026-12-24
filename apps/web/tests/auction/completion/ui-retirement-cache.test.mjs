@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { clearAcknowledgedAuctionClientCache, readAuctionClientCache, writeAuctionClientCache } from '../../../lib/wow/auctionGearClient.ts';
 const storage=new Map();
+globalThis.window=globalThis;
 globalThis.sessionStorage={ getItem:key=>storage.get(key)??null, setItem:(key,value)=>storage.set(key,String(value)), removeItem:key=>storage.delete(key) };
 const key='gildra:auction:v1:synthetic:fury-warrior:en',nonce='synthetic-request-owner-0001';
 const intent={characterSlug:'synthetic',locale:'en',budgetGold:'9000',scenario:'aoe',objective:'value',selectedSlots:['HEAD']};

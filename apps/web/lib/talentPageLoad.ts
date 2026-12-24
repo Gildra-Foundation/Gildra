@@ -1,6 +1,7 @@
 import "server-only";
 import { loadSpecBuilds } from "@/lib/games/wow/classMeta";
-import { getMidnightTalentPageData, type TalentCalculatorData } from "@/lib/talentCalculatorData";
+import { getMidnightTalentData } from "@/lib/talentCalculatorData";
+import type { TalentCalculatorData } from "@/lib/talentCalculatorTypes";
 import type { PopularBuild } from "@/lib/talentPopularBuilds";
 import type { TalentSpecTheme } from "@/lib/talentSpecThemes";
 import { decodeWoWTalentLoadout } from "@/lib/wowTalentLoadout";
@@ -21,7 +22,7 @@ export async function loadTalentPage(theme: TalentSpecTheme, query: Query, lang:
   const builds = loadSpecBuilds(theme);
   let data: TalentCalculatorData | null = null;
   try {
-    data = await getMidnightTalentPageData(theme.slug, Number(first(query.hero)) || undefined, lang);
+    data = await getMidnightTalentData(theme.slug, Number(first(query.hero)) || undefined, lang);
     const build = first(query.build) ?? first(query.import);
     const heroEntryIndex = build ? decodeWoWTalentLoadout(data, build)?.heroEntryIndex : undefined;
     if (build && heroEntryIndex !== undefined && heroEntryIndex !== data.heroSelectionEntryIndex) {
@@ -30,7 +31,7 @@ export async function loadTalentPage(theme: TalentSpecTheme, query: Query, lang:
       if (heroId && heroId !== data.heroSubtreeId) {
         // Switching paths keeps class and spec points in a string that still names the old path but has no
         // points in it: then the requested path stays. Points in the string's own path win over ?hero=.
-        const other = await getMidnightTalentPageData(theme.slug, heroId, lang);
+        const other = await getMidnightTalentData(theme.slug, heroId, lang);
         const decoded = decodeWoWTalentLoadout(other, build);
         const bought = new Set(other.trees.hero.nodes.filter((node) => !node.freeNode).map((node) => node.id));
         if (!first(query.hero) || [...(decoded?.ranks.keys() ?? [])].some((id) => bought.has(id))) data = other;

@@ -1,3 +1,4 @@
+import { readStored, writeStored } from "@/lib/client/stored";
 import { normalizeFarmSettings } from "./settings";
 import type { GearFarmSettings } from "./types";
 
@@ -9,7 +10,6 @@ function serializePreferences(input: GearFarmSettings) {
   if (input.selectedSlots && !normalized.selectedSlots) normalized.selectedSlots = input.selectedSlots;
   return JSON.stringify(normalized);
 }
-const fallback = new Map<string, string>();
 const changeEvent = "gildra:farm-preferences-change";
 
 export function farmPreferencesKey(characterSlug: string, profileKey: string) {
@@ -19,25 +19,18 @@ export function farmPreferencesKey(characterSlug: string, profileKey: string) {
 /** Stable strings let useSyncExternalStore hydrate with defaults, then restore
  * this tab's exact settings before looking up its matching background job. */
 export function readFarmPreferences(key: string) {
-  if (typeof window === "undefined") return defaultFarmPreferences;
   try {
-    const raw = fallback.get(key) ?? window.sessionStorage.getItem(key);
+    const raw = readStored(key, "session");
     return raw ? serializePreferences(JSON.parse(raw)) : defaultFarmPreferences;
-  } catch { return fallback.get(key) ?? defaultFarmPreferences; }
+  } catch { return defaultFarmPreferences; }
 }
 
 export function writeFarmPreferences(key: string, settings: GearFarmSettings) {
-  const raw = serializePreferences(settings);
-  try { window.sessionStorage.setItem(key, raw); fallback.delete(key); }
-  catch { fallback.set(key, raw); }
+  writeStored(key, serializePreferences(settings), "session");
   window.dispatchEvent(new Event(changeEvent));
 }
 
 export function subscribeFarmPreferences(listener: () => void) {
   window.addEventListener(changeEvent, listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    window.removeEventListener(changeEvent, listener);
-    window.removeEventListener("storage", listener);
-  };
+  return () => window.removeEventListener(changeEvent, listener);
 }

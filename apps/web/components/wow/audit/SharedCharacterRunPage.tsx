@@ -5,7 +5,7 @@ import type { CharacterRunMetrics, CharacterRunScenario, CharacterRunKind } from
 import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import { characterWorkspaceCopy, workspaceLocale, workspaceNumber, workspaceScenario, workspaceRunLabel, type WorkspaceLocale } from "./characterWorkspaceCopy";
 import styles from "./sharedCharacterRunPage.module.css";
-import { apiInternalUrl } from "@/lib/env";
+import { internalApiJson } from "@/lib/api/internal";
 
 type PublicRun = {
   schemaVersion: number;
@@ -26,11 +26,8 @@ export async function SharedCharacterRunPage({ token, localePrefix }: { token: s
   const valid = /^[A-Za-z0-9_-]{43}$/.test(token);
   let run: PublicRun | null = null;
   if (valid) {
-    try {
-      const base = apiInternalUrl();
-      const response = await fetch(`${base}/v1/wow/shared/${token}`, { cache: "no-store" });
-      if (response.ok) run = await response.json() as PublicRun;
-    } catch { /* The unavailable state below intentionally reveals no lookup details. */ }
+    try { run = await internalApiJson<PublicRun>(`/v1/wow/shared/${token}`, { label: "Shared run", cache: "no-store", timeoutMs: 10_000 }); }
+    catch { /* The unavailable state below intentionally reveals no lookup details. */ }
   }
   if (!run) return <AtlasFrame lang={locale}>
     <AtlasHero align="start" title={t("Ссылка недоступна")} lede={t("Она была отозвана владельцем, устарела или адрес неверен.")}

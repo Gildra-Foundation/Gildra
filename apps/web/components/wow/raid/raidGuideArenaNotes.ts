@@ -1,4 +1,4 @@
-import type { GuideText } from "@/lib/data/wow/raid/voidspireVideoGuide";
+import type { GuideText } from "@/lib/data/wow/raid/guide.types";
 
 const t = (ru: string, en: string): GuideText => ({ ru, en });
 

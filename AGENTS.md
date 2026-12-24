@@ -14,6 +14,10 @@ Do not commit or push unless explicitly requested.
 Production deployment, migrations, data imports, and service restarts are allowed only when explicitly requested by the user. Verify backup, rollback, and service health before production changes.
 Preserve existing user changes.
 
+## Frontend code
+
+Before writing frontend code read [docs/llm/frontend.md](docs/llm/frontend.md): where each part of the site lives, the one shared way to do each common job (loading, storage, numbers, words, motion) and the limits. After a change run `npm run verify`; it must pass.
+
 ## LLM context and visual direction
 
 **Design contract (owner decision, 21–22 December 2026): dense tool pages; the key block wears one thin painted frame.** Frames are the site's signature: never remove them all, never one inside another, none on rows, tables, filters or buttons (contract §3.1). (owner exception, 22 Dec 2026: the home page, the professions hub, the Forever hub and the profile section switcher keep the classic painted look — `components/classic`, do not flatten them) Before any UI work read [docs/design/reference/README.md](docs/design/reference/README.md): density and first-screen numbers, one template per kind of page, phone rules, SEO in the markup. The answer (table, list, map) starts on the first screen, no empty space, ornaments, glow or weather; pages of one kind share the same blocks in the same order. After a UI change run `npm run design:density -- <base-url> <path…>`; it must exit 0. The earlier "material atlas" and its locked reference are retired.

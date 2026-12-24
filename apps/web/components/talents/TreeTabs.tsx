@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useState, type RefObject } from "react";
 import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
-import type { TalentKind } from "@/lib/talentCalculatorData";
+import type { TalentKind } from "@/lib/talentCalculatorTypes";
 import { TALENT_KINDS } from "@/lib/talentLoadoutState";
 import { lessMotion } from "@/lib/client/motionPreference";
 import type { TalentCalculatorCopy } from "./talentCalculatorCopy";

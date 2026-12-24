@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasDisclosure } from "@gildra/atlas-ui/AtlasDisclosure";
 import { copyText } from "@gildra/atlas-ui/clipboard";
+import { requestJson } from "@/lib/client/request";
 import { loadoutSpecId } from "@/lib/talentPopularBuilds";
 import { getTalentSpecThemeById } from "@/lib/talentSpecThemes";
 import { decodeWoWTalentLoadout } from "@/lib/wowTalentLoadout";
@@ -11,6 +12,7 @@ import type {
   TalentKind,
 } from "@/lib/talentCalculatorData";
 import { p, type Lang } from "@/lib/i18n-paths";
+import { blocksCopy } from "./blocksCopy";
 import s from "./blocks.module.css";
 
 export function buildTheme(code: string) {
@@ -24,7 +26,7 @@ export function buildLink(lang: Lang, code: string) {
     ? p(lang, "/talents/" + theme.slug) + "?import=" + encodeURIComponent(code)
     : "";
 }
-export async function inspectBuild(
+async function inspectBuild(
   code: string,
   lang: Lang,
   signal: AbortSignal,
@@ -32,17 +34,15 @@ export async function inspectBuild(
   const theme = buildTheme(code);
   if (!theme) throw Error();
   async function tree(hero: number) {
-    const res = await fetch(
+    const data = await requestJson<TalentCalculatorData>(
       "/api/wow/shared-talent-tree?lang=" +
         lang +
         "&spec=" +
         theme!.specId +
         "&hero=" +
         hero,
-      { signal },
+      { signal, timeoutMs: 45_000 },
     );
-    if (!res.ok) throw Error();
-    const data = (await res.json()) as TalentCalculatorData;
     const chosen = decodeWoWTalentLoadout(data, code);
     if (!chosen || chosen.truncated || !chosen.ranks.size) throw Error();
     return { data, chosen };
@@ -53,25 +53,32 @@ export async function inspectBuild(
   );
   return hero && hero.id !== first.data.heroSubtreeId ? tree(hero.id) : first;
 }
+type Inspected = Awaited<ReturnType<typeof inspectBuild>>;
+/** The talents behind a build code; an empty code asks for nothing. */
+export function useBuild(code: string, lang: Lang) {
+  const key = lang + code;
+  const [answer, set] = useState<{ key: string; result?: Inspected }>();
+  useEffect(() => {
+    if (!code) return;
+    const c = new AbortController();
+    const settle = (result?: Inspected) => {
+      if (!c.signal.aborted) set({ key, result });
+    };
+    inspectBuild(code, lang, c.signal).then(settle, () => settle());
+    return () => c.abort();
+  }, [code, lang, key]);
+  const current = answer?.key === key ? answer : undefined;
+  return { result: current?.result, failed: !!current && !current.result };
+}
 export function Build({ lang, code }: { lang: Lang; code: string }) {
   const ru = lang === "ru",
+    copy = blocksCopy[lang],
     theme = buildTheme(code);
-  const [result, set] = useState<Awaited<ReturnType<typeof inspectBuild>>>();
-  const [failed, fail] = useState(false);
+  const { result, failed } = useBuild(code, lang);
   const [part, choose] = useState<TalentKind>("spec");
   const [selected, select] = useState("");
   const [status, say] = useState("");
-  useEffect(() => {
-    const c = new AbortController();
-    inspectBuild(code, lang, c.signal)
-      .then(set)
-      .catch(() => {
-        if (!c.signal.aborted) fail(true);
-      });
-    return () => c.abort();
-  }, [code, lang]);
-  if (!theme)
-    return <p>{ru ? "Проверьте код билда" : "Check the build code"}</p>;
+  if (!theme) return <p>{copy.badBuild}</p>;
   const kinds = ["class", "spec", "hero"] as const;
   const { data, chosen } = result ?? {};
   const names = {
@@ -90,18 +97,13 @@ export function Build({ lang, code }: { lang: Lang; code: string }) {
     }) ?? [];
   const current = nodes.find((n) => n.id === selected) ?? nodes[0];
   return (
-    <section
-      className={s.block}
-      aria-label={ru ? "Билд талантов" : "Talent build"}
-    >
+    <section className={s.block} aria-label={copy.build}>
       <div className={s.row}>
         <img className={s.icon} src={theme.iconUrl} alt="" />
         <strong>
           {names.class} · {names.spec}
         </strong>
-        <a href={buildLink(lang, code)}>
-          {ru ? "Открыть в калькуляторе" : "Open calculator"}
-        </a>
+        <a href={buildLink(lang, code)}>{copy.calculator}</a>
       </div>
       {result ? (
         <>
@@ -155,13 +157,7 @@ export function Build({ lang, code }: { lang: Lang; code: string }) {
         </>
       ) : (
         <span role="status">
-          {failed
-            ? ru
-              ? "Не удалось прочитать дерево. Код доступен ниже."
-              : "Tree unavailable. The code is below."
-            : ru
-              ? "Загрузка талантов…"
-              : "Loading talents…"}
+          {failed ? copy.treeFailed : copy.treeLoading}
         </span>
       )}
       <div className={s.row}>
@@ -170,17 +166,17 @@ export function Build({ lang, code }: { lang: Lang; code: string }) {
           onClick={async () => {
             try {
               await copyText(code);
-              say(ru ? "Скопировано" : "Copied");
+              say(copy.copied);
             } catch {
-              say(ru ? "Выделите код вручную" : "Select the code manually");
+              say(copy.copyByHand);
             }
           }}
         >
-          {ru ? "Скопировать код" : "Copy code"}
+          {copy.copy}
         </AtlasButton>
         <span role="status">{status}</span>
       </div>
-      <AtlasDisclosure summary={ru ? "Код импорта" : "Import string"}>
+      <AtlasDisclosure summary={copy.code}>
         <code>{code}</code>
       </AtlasDisclosure>
     </section>

@@ -3,6 +3,7 @@ import { normalizeAuctionBudgetGold } from "./auctionGearBudget";
 import { parseAuctionGearSlots, type AuctionGearSlot } from "./auctionGearSelection";
 import { parseAuctionGearRunPolicy, type AuctionGearRunPolicy } from "./auctionGearRunPolicy";
 import type { AuctionGearJob } from "./auctionGearJobs";
+import { readStoredJson, writeStoredJson, writeStored } from "@/lib/client/stored";
 
 /** Browser transport, recovery handles and safe input intent. Prices/stats always come from the server. */
 export type AuctionClientBuildMode = "quick" | "full" | "enhanced";
@@ -93,7 +94,7 @@ const requestIdentity = (value: unknown): value is string => typeof value === "s
 const identity = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 180;
 export function readAuctionClientCache(key: string): AuctionClientCache | null {
   try {
-    const value = JSON.parse(sessionStorage.getItem(key) ?? "null") as Partial<AuctionClientCache> | null;
+    const value = readStoredJson(key, "session") as Partial<AuctionClientCache> | null;
     const formIntent = value?.formIntent === undefined ? undefined : parseAuctionClientFormIntent(value.formIntent);
     return (value?.runMode === undefined || value.runMode === "full") && (value?.buildMode === undefined || ["quick", "full", "enhanced"].includes(value.buildMode)) && (value?.formIntent === undefined || formIntent !== null) && (value?.cancellationRequested === undefined || typeof value.cancellationRequested === "boolean") && value?.version === 1 && typeof value.profileKey === "string" && value.profileKey.length <= 300 && (identity(value.searchId) || identity(value.jobId) || requestIdentity(value.clientRequestId)) &&
       (value.mode === "search" || value.mode === "assembly") && Array.isArray(value.excludedOptionIds) &&
@@ -104,7 +105,7 @@ export function readAuctionClientCache(key: string): AuctionClientCache | null {
   } catch { return null; }
 }
 export function writeAuctionClientCache(key: string, value: AuctionClientCache | null) {
-  try { if (value) sessionStorage.setItem(key, JSON.stringify(value)); else sessionStorage.removeItem(key); } catch { /* Storage may be disabled. */ }
+  writeStored(key, value && JSON.stringify(value), "session");
 }
 /** An acknowledged retired controller may clear only its exact saved ownership, preserving newer input. */
 export function clearAcknowledgedAuctionClientCache(key: string, owner: { profileKey: string; jobId?: string; clientRequestId?: string }) {
@@ -115,20 +116,27 @@ export function clearAcknowledgedAuctionClientCache(key: string, owner: { profil
   writeAuctionClientCache(key, next.searchId ? next : null);
   return true;
 }
+/** The one job or unanswered request this tab still owes a cancellation. */
+const activeHandle = () => readStoredJson(activeKey, "session") as { id?: unknown; clientRequestId?: unknown; characterSlug?: unknown; locale?: unknown } | null;
+/** Scope and nonce of a saved request, if it is complete. */
+function pendingRequest(): { clientRequestId: string; scope: AuctionClientScope } | null {
+  const { clientRequestId, characterSlug, locale } = activeHandle() ?? {};
+  return requestIdentity(clientRequestId) && identity(characterSlug) && (locale === "ru" || locale === "en") ? { clientRequestId, scope: { characterSlug, locale } } : null;
+}
 export function rememberAuctionClientRequest(scope: AuctionClientScope, clientRequestId: string) {
-  try { sessionStorage.setItem(activeKey, JSON.stringify({ ...scope, clientRequestId })); } catch { /* Storage may be disabled. */ }
+  writeStoredJson(activeKey, { ...scope, clientRequestId }, "session");
 }
 export function forgetAuctionClientRequest(clientRequestId: string) {
-  try { if (JSON.parse(sessionStorage.getItem(activeKey) ?? "null")?.clientRequestId === clientRequestId) sessionStorage.removeItem(activeKey); } catch { /* Invalid saved state is ignored. */ }
+  if (activeHandle()?.clientRequestId === clientRequestId) writeStored(activeKey, null, "session");
 }
 export function auctionClientRequestUrl(clientRequestId: string, scope: AuctionClientScope) {
   return `/api/wow/auction-gear-plans?${new URLSearchParams({ clientRequestId, ...scope })}`;
 }
 export function rememberAuctionClientJob(scope: AuctionClientScope, id: string) {
-  try { sessionStorage.setItem(activeKey, JSON.stringify({ ...scope, id })); } catch { /* Recovery is optional when storage is disabled. */ }
+  writeStoredJson(activeKey, { ...scope, id }, "session");
 }
 export function forgetAuctionClientJob(id: string) {
-  try { if (JSON.parse(sessionStorage.getItem(activeKey) ?? "null")?.id === id) sessionStorage.removeItem(activeKey); } catch { /* Invalid saved state is ignored. */ }
+  if (activeHandle()?.id === id) writeStored(activeKey, null, "session");
 }
 export function removeAuctionClientJob(id: string) {
   return fetch(`/api/wow/auction-gear-plans?id=${encodeURIComponent(id)}`, {
@@ -144,28 +152,25 @@ export function removeAuctionClientRequest(clientRequestId: string, scope: Aucti
   }).catch(() => undefined);
 }
 /** A retained valid handle means retirement is not yet acknowledged. */
-export function hasPendingAuctionClientJob() {
-  try {
-    const prior = JSON.parse(sessionStorage.getItem(activeKey) ?? "null");
-    return identity(prior?.id) || requestIdentity(prior?.clientRequestId) && identity(prior.characterSlug) && (prior.locale === "ru" || prior.locale === "en");
-  } catch { return false; }
-}
+export const hasPendingAuctionClientJob = () => identity(activeHandle()?.id) || pendingRequest() !== null;
 export async function releasePriorAuctionClientJob() {
-  try {
-    const prior = JSON.parse(sessionStorage.getItem(activeKey) ?? "null") as { id?: unknown; clientRequestId?: unknown; characterSlug?: unknown; locale?: unknown } | null;
-    if (identity(prior?.id)) return await removeAuctionClientJob(prior.id);
-    else if (requestIdentity(prior?.clientRequestId) && identity(prior.characterSlug) && (prior.locale === "ru" || prior.locale === "en")) {
-      // The server durably cancels this identity even before its POST arrives.
-      // A missing lookup is not cancellation acknowledgement.
-      return await removeAuctionClientRequest(prior.clientRequestId, { characterSlug: prior.characterSlug, locale: prior.locale });
-    }
-  } catch { /* The owner-checked server endpoint remains authoritative. */ }
+  const id = activeHandle()?.id, request = pendingRequest();
+  if (identity(id)) return removeAuctionClientJob(id);
+  // The server durably cancels this identity even before its POST arrives.
+  // A missing lookup is not cancellation acknowledgement.
+  return request ? removeAuctionClientRequest(request.clientRequestId, request.scope) : undefined;
 }
 export function auctionClientJobUrl(id: string, scope: AuctionClientScope) {
   return `/api/wow/auction-gear-plans?${new URLSearchParams({ id, ...scope })}`;
 }
 export class AuctionClientError extends Error {
-  constructor(message: string, readonly reconnect = false, readonly status?: number) { super(message); }
+  readonly reconnect: boolean;
+  readonly status?: number;
+  constructor(message: string, reconnect = false, status?: number) {
+    super(message);
+    this.reconnect = reconnect;
+    this.status = status;
+  }
 }
 export function auctionClientDelay(milliseconds: number, signal: AbortSignal) {
   signal.throwIfAborted();

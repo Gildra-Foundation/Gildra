@@ -1,3 +1,4 @@
+import { requestJson } from "@/lib/client/request";
 import type { SiteSearchEntry } from "@/lib/search/siteIndex";
 import type { SiteSearchLang } from "./siteSearchCopy";
 
@@ -25,10 +26,8 @@ export function subscribeIndex(callback: () => void) {
 
 /** Fetches the index once per page life (the dialog and the 404 suggestions share it). */
 export function loadIndex() {
-  indexLoad ??= fetch("/api/platform/site-search").then((response) => {
-    if (!response.ok) throw new Error(String(response.status));
-    return response.json() as Promise<SiteIndex>;
-  }).then((data) => {
+  // The whole index of both languages: a slow phone may need more than the usual deadline.
+  indexLoad ??= requestJson<SiteIndex>("/api/platform/site-search", { timeoutMs: 60_000 }).then((data) => {
     failed = false;
     return (loaded = data);
   }).catch((error: unknown) => {

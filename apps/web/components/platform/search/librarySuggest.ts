@@ -1,4 +1,5 @@
 import type { LibraryRecordView } from "@/components/library/libraryRecordView";
+import { requestJson } from "@/lib/client/request";
 import type { SiteSearchLang } from "./siteSearchCopy";
 
 /** What the quick search shows of a library record. */
@@ -34,15 +35,13 @@ const known = new Map<string, LibraryHit[]>();
 /** Records already fetched for this query in this page life. */
 export const knownLibraryHits = (key: string) => known.get(key);
 
-/** Fetches a query's records once per page life; a failed request leaves the list empty and is asked again next time. */
+/** Fetches a query's records once per page life; a failed request is asked again next time. */
 export async function loadLibraryHits(query: string, lang: SiteSearchLang, signal?: AbortSignal): Promise<LibraryHit[]> {
   const key = libraryQueryKey(query, lang);
   if (!key) return [];
   const cached = known.get(key);
   if (cached) return cached;
-  const response = await fetch(librarySuggestUrl(query, lang), { signal });
-  if (!response.ok) return [];
-  const hits = libraryHits(await response.json());
+  const hits = libraryHits(await requestJson(librarySuggestUrl(query, lang), { signal }));
   if (known.size > 200) known.clear();
   known.set(key, hits);
   return hits;

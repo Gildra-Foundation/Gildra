@@ -2,10 +2,12 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { foreverCards, tone, type RowProps } from "../shared/cardParts";
 import { ForeverPanel } from "./ForeverPanel";
 import styles from "./forever.module.css";
 
-const tone = (value?: string) => (value ? { "--forever-tone": value } as CSSProperties : undefined);
+const { Row, Crests, Crest } = foreverCards({ classes: { ...styles, sign: styles.medallion }, rowIcon: 40, crestIcon: 56, crestQuality: 50, cascade: true });
+export { Crests as ForeverCrests, Crest as ForeverCrest };
 
 /* ---------- Art cards ---------- */
 
@@ -58,53 +60,7 @@ export function ForeverRows({ children, label, columns = 3, className }: { child
   return <ul className={className ? `${styles.rows} ${className}` : styles.rows} aria-label={label} data-columns={columns} data-forever-cascade="">{children}</ul>;
 }
 
-/** One row: a sign in a medallion (a lucide or site glyph) or a game icon, a name, one quiet line. */
-export function ForeverRow({ href, sign, icon, title, note, aside }: {
-  href: string;
-  /** Interface sign in a round medallion. */
-  sign?: ReactNode;
-  /** Game icon (URL) in a square medallion — instead of `sign`. */
-  icon?: string;
-  title: ReactNode;
-  note?: ReactNode;
-  /** Right edge: a number the player compares, or nothing (an arrow is drawn). */
-  aside?: ReactNode;
-}) {
-  return <li>
-    <Link className={styles.row} href={href} prefetch={false}>
-      {icon ? <span className={styles.medallion} data-icon="" aria-hidden="true"><Image src={icon} alt="" width={40} height={40} unoptimized loading="lazy" /></span>
-        : sign ? <span className={styles.medallion} aria-hidden="true">{sign}</span> : null}
-      <span className={styles.rowText}><strong>{title}</strong>{note ? <span>{note}</span> : null}</span>
-      <span className={styles.rowAside}>{aside ?? <ArrowRight aria-hidden="true" />}</span>
-    </Link>
-  </li>;
-}
-
-/* ---------- Crests ---------- */
-
-/** A roster in one line (classes): `count` is how many stand in a row on a wide screen; a tablet shows two even rows, a phone three in a row. */
-export function ForeverCrests({ children, label, count = 9, className }: { children: ReactNode; label: string; count?: number; className?: string }) {
-  return <nav aria-label={label} className={className}>
-    <ul className={styles.crests} data-forever-cascade="" style={{ "--forever-count": count, "--forever-half": Math.ceil(count / 2) } as CSSProperties}>{children}</ul>
-  </nav>;
-}
-
-/** One crest: the game icon over the name, the edge in the class colour. */
-export function ForeverCrest({ href, icon, label, color, current = false }: {
-  href: string; icon: string; label: string;
-  /** Class colour (lib/atlas/dataPalette). */
-  color?: string;
-  /** The open page of the roster (a class page lists every class, its own lit). */
-  current?: boolean;
-}) {
-  return <li style={tone(color)}>
-    <Link className={styles.crest} href={href} prefetch={false} aria-current={current ? "page" : undefined}>
-      {/* An icon of the game's icon host is served as is; a local crest goes through the optimizer. */}
-      <Image src={icon} alt="" width={56} height={56} quality={50} loading="lazy" decoding="async" unoptimized={/^https?:/.test(icon)} />
-      <span>{label}</span>
-    </Link>
-  </li>;
-}
+export const ForeverRow = (props: RowProps) => <li><Row {...props} /></li>;
 
 /* ---------- Feature ---------- */
 

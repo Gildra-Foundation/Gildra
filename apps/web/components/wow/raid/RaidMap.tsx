@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useMemo, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { useId, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import { Check, Grid2X2, Pencil, Trash2, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { RouteIcon } from "@gildra/atlas-ui/icons/game";
+import { useStored } from "@/lib/client/stored";
 import { raidGuideCopy } from "./raidGuideCopy";
 import { useRaidGuide } from "./RaidGuideShell";
-import { readMapPreference, saveMapPreference, sketchPoints, subscribeMapPreferences } from "./raidMapPreferences";
 import type { RaidGuideFloor } from "./raidGuideTypes";
 import type { RaidMapImage, RaidMapPin } from "./raidPullTypes";
+import { sketchPoints } from "./sketchPoints";
 import plate from "@gildra/atlas-ui/AtlasPlate.module.css";
 import styles from "./raidMap.module.css";
 
@@ -20,7 +21,7 @@ export type RaidMapView = {
   kind: "map" | "arena";
   image: RaidMapImage;
   alt: string;
-  /** Where the reader's own path is kept (localStorage). */
+  /** Where the reader's own path is kept in the browser. */
   sketchKey: string;
   pins?: RaidMapPin[];
   route?: Pick<RaidGuideFloor, "path" | "markers" | "links">;
@@ -39,9 +40,8 @@ export function RaidMap({ kind, image, alt, sketchKey, tools = false, pins = [],
   const [grid, setGrid] = useState(false);
   const [way, setWay] = useState(true);
   const [drawing, setDrawing] = useState(false);
-  const stored = useSyncExternalStore(subscribeMapPreferences, () => readMapPreference(sketchKey, "[]"), () => "[]");
-  const points = useMemo(() => sketchPoints(stored), [stored]);
-  const save = (next: Point[]) => saveMapPreference(sketchKey, JSON.stringify(next));
+  const [points, store] = useStored(sketchKey, sketchPoints);
+  const save = (next: Point[]) => store(JSON.stringify(next));
   const hasWay = Boolean(route && (route.path || route.links.length));
 
   return <div data-raid-map={image.id}>

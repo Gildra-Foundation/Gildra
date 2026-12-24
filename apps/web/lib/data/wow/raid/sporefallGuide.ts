@@ -1,6 +1,5 @@
 /** N/H tactics paraphrased from the cited guides and current game tooltips. */
-import type { GuideRole } from './voidspireRoleTactics';
-import type { CounterKind, GuideText } from './voidspireVideoGuide';
+import type { CounterKind, GuideRole, GuideText } from './guide.types';
 
 type SporefallStep = {
   id: string; title: GuideText; body: GuideText; heroicBody?: GuideText;

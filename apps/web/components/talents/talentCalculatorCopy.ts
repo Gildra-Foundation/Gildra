@@ -1,7 +1,7 @@
 // Interface copy of the talent calculator (/talents/[spec], /ru/talents/[spec]).
 // Game terms (class, spec, hero path, talent and spell names) come from the data
 // and stay as delivered; only interface labels live here, RU and EN side by side.
-import type { TalentKind } from "@/lib/talentCalculatorData";
+import type { TalentKind } from "@/lib/talentCalculatorTypes";
 import type { TalentSpecTheme } from "@/lib/talentSpecThemes";
 import type { Lang } from "@/lib/i18n-paths";
 
@@ -99,7 +99,6 @@ const ru = {
   brokenLoadout: (spec: string) => `Строка сборки повреждена — открыто чистое дерево «${spec}»`,
   adjustedLink: "Ссылка содержала недоступные таланты — загружены только допустимые ранги",
   treeFull: (_points: number) => "Все очки этого дерева уже потрачены — сначала снимите один талант",
-  pvpDuplicate: "Этот PvP-талант уже выбран в другом слоте",
   talentsReset: "Таланты сброшены — можно отменить",
   buildRestored: "Сборка восстановлена",
   copyManually: "Скопируйте вручную",
@@ -116,7 +115,6 @@ const ru = {
   importUnknown: "Не похоже на билд — нужна строка талантов из игры или ссылка",
   importedAdjusted: "Сборка импортирована; недоступные узлы пропущены",
   imported: "Сборка загружена",
-  pointsMissing: (points: number) => `Распределите ещё ${points} очк.`,
   // Page toolbar
   // Page hero
   toolbarLabel: "Управление сборкой",
@@ -228,7 +226,6 @@ const en: TalentCalculatorCopy = {
   brokenLoadout: (spec) => `The build string is damaged — opened an empty ${spec} tree`,
   adjustedLink: "The link contained unavailable talents — only valid ranks were loaded",
   treeFull: (points) => `All ${points} points in this tree are spent — remove a talent first`,
-  pvpDuplicate: "This PvP talent is already in another slot",
   talentsReset: "Talents reset — you can undo this",
   buildRestored: "Build restored",
   copyManually: "Copy manually",
@@ -245,7 +242,6 @@ const en: TalentCalculatorCopy = {
   importUnknown: "This is not a build — paste an in-game talent string or a link",
   importedAdjusted: "Build imported; unavailable nodes were skipped",
   imported: "Build loaded",
-  pointsMissing: (points) => `Spend ${points} more ${points === 1 ? "point" : "points"}`,
   toolbarLabel: "Build controls",
   backToRotation: "← Rotation",
   title: (theme) => `${theme.specName} ${theme.className} talents`,

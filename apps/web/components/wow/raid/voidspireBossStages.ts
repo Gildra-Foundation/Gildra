@@ -1,9 +1,9 @@
-import type { RouteText } from "./midnightRaidRoutes";
+import type { GuideText } from "@/lib/data/wow/raid/guide.types";
 import type { RaidEncounterDiagram, RaidPull } from "./raidPullTypes";
 
-type VoidspireBossStage = { id: string; title: RouteText; call: RouteText; mechanicIds: string[]; roles: RaidPull["roles"]; npcIds: number[]; extraEnemies: RouteText[]; diagram: RaidEncounterDiagram };
-type BossStages = { summary: RouteText; phases: VoidspireBossStage[] };
-const text = (ru: string, en: string): RouteText => ({ ru, en });
+type VoidspireBossStage = { id: string; title: GuideText; call: GuideText; mechanicIds: string[]; roles: RaidPull["roles"]; npcIds: number[]; extraEnemies: GuideText[]; diagram: RaidEncounterDiagram };
+type BossStages = { summary: GuideText; phases: VoidspireBossStage[] };
+const text = (ru: string, en: string): GuideText => ({ ru, en });
 /** Normal/Heroic source review: 26 Oct 2026. Diagram coordinates illustrate
  * mechanics, not surveyed placements. No fixture players or class cooldowns. */
 export const voidspireBossStages: Record<string, BossStages> = {

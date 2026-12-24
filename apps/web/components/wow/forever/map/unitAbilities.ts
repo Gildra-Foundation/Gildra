@@ -1,6 +1,6 @@
 import type { Lang } from "@/lib/i18n-paths";
-import type { PartyRole } from "../../shared/dungeons/useDungeonSave";
-import type { Stop } from "./pullModel";
+import type { PartyRole } from "../../shared/dungeons/dungeonSaves";
+import type { Stop } from "../guide.types";
 import spellIcons from "../spellIcons.json";
 
 const icons: Record<number, string> = spellIcons;

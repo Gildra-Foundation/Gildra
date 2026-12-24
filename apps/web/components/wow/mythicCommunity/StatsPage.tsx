@@ -12,8 +12,9 @@ import {
   type RunsRole, type SpecPresence, type StatsResponse, type WorldCutoffs,
 } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { trail } from "@/lib/routes/registry";
+import { formatNumber, formatPercent } from "@/lib/format";
 import { CutoffChart, type ChartSeries } from "./CutoffChart";
-import { dungeonLabel, Filters, GroupIcons, hrefWith, LoadState, NoMatch, number, percent, shareOf, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
+import { dungeonLabel, Filters, GroupIcons, hrefWith, LoadState, NoMatch, shareOf, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
 import { communityCopy, type CommunityCopy } from "./communityCopy";
 import { statsCopy, type StatsCopy } from "./statsCopy";
 import styles from "./stats.module.css";
@@ -105,7 +106,7 @@ function weekDelta(points: Array<[string, number]> | undefined): number | null {
 const tierDelta = (cutoffs: WorldCutoffs | RegionCutoffs | undefined, key: string) => weekDelta(cutoffs?.history.find((item) => item.key === key)?.points);
 
 function compact(value: number, locale: Locale) {
-  return new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: value >= 1_000_000 ? 2 : 0 }).format(value);
+  return formatNumber(value, locale, { notation: "compact", maximumFractionDigits: value >= 1_000_000 ? 2 : 0 });
 }
 
 // ---- Rating cutoffs ---------------------------------------------------------------
@@ -134,7 +135,7 @@ function Cutoffs({ data, copy, text, locale, scope, base, query }: Ctx) {
               key: column.key, header: text.tier(column.percent), numeric: true, cell: (item) => {
                 const block = scopeCutoffs(data, item)!;
                 const tier = block.tiers.find((entry) => entry.key === column.key);
-                return tier ? <span className={styles.cutoff}><b className={shared.strong}>{number(tier.score, locale)}</b><Change value={tierDelta(block, column.key)} locale={locale} hint={text.week} /></span> : null;
+                return tier ? <span className={styles.cutoff}><b className={shared.strong}>{formatNumber(tier.score, locale)}</b><Change value={tierDelta(block, column.key)} locale={locale} hint={text.week} /></span> : null;
               },
             })),
           ]}
@@ -182,7 +183,7 @@ function Ladder({ data, text, locale, scope }: Ctx) {
   return (
     <AtlasSection id="ladder" title={text.ladderTitle}>
       <div className={shared.panel}>
-        <ul className={shared.rows}>{milestones.map((item) => row(`m${item.score}`, text.milestone(number(item.score, locale)), item.players))}</ul>
+        <ul className={shared.rows}>{milestones.map((item) => row(`m${item.score}`, text.milestone(formatNumber(item.score, locale)), item.players))}</ul>
         {shown.length ? (
           <>
             <h3 className={`${shared.panelTitle} ${styles.subTitle}`}>{text.allTimedTitle}</h3>
@@ -217,8 +218,8 @@ function Specs({ data, copy, text, locale, specs, prefix }: Ctx) {
     ];
     if (cohorts.size) columns.push(
       { key: "title", header: text.inTitle, className: rankColumns.wide, cell: (row) => row.cohort ? <MeterValue value={row.cohort.titleShare} max={topTitle} color={specs.get(row.spec)?.color}>{shareOf(row.cohort.titleShare, row.cohort.title, locale)}</MeterValue> : "—" },
-      { key: "trend", header: <AtlasHidden>{text.trend}</AtlasHidden>, label: text.trend, className: rankColumns.wide, cell: (row) => row.cohort ? <Sparkline values={row.cohort.trend} color={specs.get(row.spec)?.color} width={76} label={`${specLabel(specs.get(row.spec))}: ${row.cohort.trend.map((value) => number(value, locale)).join(", ")}`} /> : null },
-      { key: "top1", header: <abbr className={styles.abbr} title={text.specTop1Hint}>{text.specTop1}</abbr>, label: text.specTop1, numeric: true, cell: (row) => row.cohort ? <b className={shared.strong}>{number(row.cohort.p1, locale)}</b> : "—" },
+      { key: "trend", header: <AtlasHidden>{text.trend}</AtlasHidden>, label: text.trend, className: rankColumns.wide, cell: (row) => row.cohort ? <Sparkline values={row.cohort.trend} color={specs.get(row.spec)?.color} width={76} label={`${specLabel(specs.get(row.spec))}: ${row.cohort.trend.map((value) => formatNumber(value, locale)).join(", ")}`} /> : null },
+      { key: "top1", header: <abbr className={styles.abbr} title={text.specTop1Hint}>{text.specTop1}</abbr>, label: text.specTop1, numeric: true, cell: (row) => row.cohort ? <b className={shared.strong}>{formatNumber(row.cohort.p1, locale)}</b> : "—" },
     );
     return <RankTable label={`${text.specsTitle}: ${copy.rolesPlural[role]}`} rows={rows} rowKey={(row) => String(row.spec)} columns={columns} />;
   };
@@ -262,13 +263,13 @@ function Comps({ data, text, locale, specs, query, prefix }: Ctx) {
             <li key={`${group.tank}-${group.healer}-${group.dps.join("-")}`} className={`${shared.row} ${styles.comp}`}>
               <GroupIcons group={group} specs={specs} />
               <Meter value={group.share} max={top} />
-              <b className={shared.strong}>{percent(group.share, locale)}</b>
+              <b className={shared.strong}>{formatPercent(group.share, locale)}</b>
             </li>
           ))}
         </ol>
         <dl className={styles.facts}>
-          <div><dt>{text.top10}</dt><dd>{percent(diversity.top10Share, locale)}</dd></div>
-          <div><dt>{text.comps}</dt><dd>{number(diversity.comps, locale)}</dd></div>
+          <div><dt>{text.top10}</dt><dd>{formatPercent(diversity.top10Share, locale)}</dd></div>
+          <div><dt>{text.comps}</dt><dd>{formatNumber(diversity.comps, locale)}</dd></div>
         </dl>
       </div>
     </AtlasSection>
@@ -300,25 +301,25 @@ function Dungeons({ data, copy, text, locale, specs, query, prefix }: Ctx) {
               return (
                 <>
                   <a className={styles.dungeon} href={hrefWith(`${prefix}/wow/mythic-plus/routes`, { dungeon: row.slug, region: query.region })} lang={name.lang} data-current={row.slug === query.dungeon ? "" : undefined}>{name.name}</a>
-                  {row.bestTimeLeft !== undefined ? <Below>{text.bestMargin}: {percent(row.bestTimeLeft, locale)}</Below> : null}
+                  {row.bestTimeLeft !== undefined ? <Below>{text.bestMargin}: {formatPercent(row.bestTimeLeft, locale)}</Below> : null}
                 </>
               );
             },
           },
-          { key: "key", header: copy.highestKey, numeric: true, cell: (row) => <span className={shared.key}>+{row.maxLevel}{row.runsAtMax ? <Below>{text.atHighest(row.runsAtMax, number(row.runsAtMax, locale))}</Below> : null}</span> },
-          { key: "runs", header: text.runsAtHighest, numeric: true, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: (row) => row.runsAtMax ? number(row.runsAtMax, locale) : "—" },
-          { key: "margin", header: text.bestMargin, numeric: true, className: rankColumns.wide, cell: (row) => row.bestTimeLeft !== undefined ? percent(row.bestTimeLeft, locale) : "—" },
+          { key: "key", header: copy.highestKey, numeric: true, cell: (row) => <span className={shared.key}>+{row.maxLevel}{row.runsAtMax ? <Below>{text.atHighest(row.runsAtMax, formatNumber(row.runsAtMax, locale))}</Below> : null}</span> },
+          { key: "runs", header: text.runsAtHighest, numeric: true, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: (row) => row.runsAtMax ? formatNumber(row.runsAtMax, locale) : "—" },
+          { key: "margin", header: text.bestMargin, numeric: true, className: rankColumns.wide, cell: (row) => row.bestTimeLeft !== undefined ? formatPercent(row.bestTimeLeft, locale) : "—" },
           {
             key: "levels", header: text.levelMix, className: `${rankColumns.wide} ${rankColumns.fill}`, cell: (row) => row.levels?.length ? (
-              <span className={styles.stack} role="img" aria-label={row.levels.map((level) => `+${level.level} ${percent((level.runs / row.runs) * 100, locale)}`).join(", ")}>
-                {row.levels.map((level) => <span key={level.level} data-step={step(level.level)} style={{ inlineSize: `${(level.runs / row.runs) * 100}%` }} title={`+${level.level}: ${percent((level.runs / row.runs) * 100, locale)}`} />)}
+              <span className={styles.stack} role="img" aria-label={row.levels.map((level) => `+${level.level} ${formatPercent((level.runs / row.runs) * 100, locale)}`).join(", ")}>
+                {row.levels.map((level) => <span key={level.level} data-step={step(level.level)} style={{ inlineSize: `${(level.runs / row.runs) * 100}%` }} title={`+${level.level}: ${formatPercent((level.runs / row.runs) * 100, locale)}`} />)}
               </span>
             ) : null,
           },
           {
             key: "standout", header: text.standout, className: `${rankColumns.wide} ${styles.standout}`, cell: (row) => {
               const spec = row.standout ? specs.get(row.standout.spec) : undefined;
-              return spec && row.standout ? <span title={text.standoutHint(specLabel(spec), percent(row.standout.presence, locale), percent(row.standout.overall, locale))}><SpecMark spec={spec} below={<> · {percent(row.standout.presence, locale)}</>} /></span> : null;
+              return spec && row.standout ? <span title={text.standoutHint(specLabel(spec), formatPercent(row.standout.presence, locale), formatPercent(row.standout.overall, locale))}><SpecMark spec={spec} below={<> · {formatPercent(row.standout.presence, locale)}</>} /></span> : null;
             },
           },
         ]}

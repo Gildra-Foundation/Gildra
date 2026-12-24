@@ -1,13 +1,14 @@
 "use client";
 
 import { memo, useCallback, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import type { TalentKind, TalentNode, TalentTree as TalentTreeData } from "@/lib/talentCalculatorData";
+import type { TalentKind, TalentNode, TalentTree as TalentTreeData } from "@/lib/talentCalculatorTypes";
+import { UNVERIFIED_ICON } from "@/lib/talentIcons";
 import { nodeAvailability, nodeShape, type ChoiceMap, type RankMap, type TalentNodeCatalog, type TreeGeometry } from "@/lib/talentLoadoutState";
 import { lessMotion } from "@/lib/client/motionPreference";
 import type { TalentCalculatorCopy } from "./talentCalculatorCopy";
 import styles from "./talentTree.module.css";
 
-export type PointerKind = "mouse" | "touch" | "keyboard";
+type PointerKind = "mouse" | "touch" | "keyboard";
 /** What the page does with a node; every handler returns whether the build changed. */
 export type TalentTreeActions = {
   activate: (node: TalentNode, pointer: PointerKind) => boolean;
@@ -18,7 +19,6 @@ export type TalentTreeActions = {
 };
 
 type NodeState = "selected" | "partial" | "open" | "locked";
-const UNVERIFIED_ICON = "/assets/wow/icon-unverified.svg";
 
 /** A talent icon; a name the CDN refuses falls back to the spell's media file, then to the neutral glyph. */
 function TalentIcon({ src, spellId, className }: { src?: string; spellId?: number; className?: string }) {

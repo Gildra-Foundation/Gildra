@@ -4,6 +4,7 @@ import {useId,useState} from "react";
 import {AtlasButton} from "@gildra/atlas-ui/AtlasButton";
 import {AtlasSelect,AtlasCheckbox,AtlasInput} from "@gildra/atlas-ui/AtlasField";
 import {observedRoute,type Destination,type Visit} from "@/lib/wow/gear/routes";
+import {formatNumber} from "@/lib/format";
 import {routeJournalCopy} from "./RouteJournalCopy";
 
 export function RouteJournal({places,ru,sync}:{places:Destination[];ru:boolean;sync?:ReturnType<typeof useProgress>}) {
@@ -12,7 +13,7 @@ export function RouteJournal({places,ru,sync}:{places:Destination[];ru:boolean;s
   const [location,setLocation]=useState(""),[drops,setDrops]=useState<number[]>([]),[time,setTime]=useState("");
   const id=useId(),active=places.find(x=>x.id===location)??places[0];
   const lang=ru?"ru":"en",c=routeJournalCopy[lang];
-  const fmt=(n:number)=>n.toLocaleString(lang,{maximumFractionDigits:1});
+  const fmt=(n:number)=>formatNumber(n,lang,1);
   if(!active)return null;
   const rows=observedRoute(places,log);
   const last=log.at(-1);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Lang } from "@/lib/i18n";
+import { formatNumber } from "@/lib/format";
 import { playerText } from "@/lib/gameText";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { achievementTooltipCopy } from "./achievementTooltipCopy";
@@ -33,8 +34,8 @@ function Criterion({ node, lang, root = false }: { node: Data; lang: Lang; root?
   const showText = text && !(root && children.length > 0);
   if (!showText && !children.length && !(groupLabel && amount > 0)) return null;
   return <>
-    {showText ? <span>{operator === 1 ? `${copy.notComplete}: ` : ""}{target ? <RecordLink record={target} text={text} lang={lang} /> : text}{!children.length && amount > 1 ? [5, 196].includes(Number(node.criteria_type)) ? ` · ${copy.level} ${amount.toLocaleString(lang)}` : ` × ${amount.toLocaleString(lang)}` : ""}{faction ? ` · ${faction}` : ""}</span> : null}
-    {groupLabel && amount > 0 ? <div className="db-tooltip-muted">{groupLabel}: {amount.toLocaleString(lang)}</div> : null}
+    {showText ? <span>{operator === 1 ? `${copy.notComplete}: ` : ""}{target ? <RecordLink record={target} text={text} lang={lang} /> : text}{!children.length && amount > 1 ? [5, 196].includes(Number(node.criteria_type)) ? ` · ${copy.level} ${formatNumber(amount, lang, 3)}` : ` × ${formatNumber(amount, lang, 3)}` : ""}{faction ? ` · ${faction}` : ""}</span> : null}
+    {groupLabel && amount > 0 ? <div className="db-tooltip-muted">{groupLabel}: {formatNumber(amount, lang, 3)}</div> : null}
     {children.length ? <ul>{children.map((child, index) => <li key={String(child.id ?? index)}><Criterion node={child} lang={lang} /></li>)}</ul> : null}
   </>;
 }

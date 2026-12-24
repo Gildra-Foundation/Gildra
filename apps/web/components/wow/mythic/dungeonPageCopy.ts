@@ -1,8 +1,6 @@
+import { pluralRu } from "@gildra/atlas-ui/format";
 import type { Lang } from "@/lib/i18n-paths";
 import type { CastAction, CastRole, LootSlot } from "./dungeonPage.types";
-
-const plural = (n: number, one: string, few: string, many: string) =>
-  n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
 
 type Copy = {
   breadcrumbs: string; dungeon: string; favorite: string; entrance: string; close: string; facts: string;
@@ -48,7 +46,7 @@ const ru: Copy = {
   nav: "Разделы", route: "Маршрут", bosses: "Боссы", enemies: "Противники и способности", loot: "Добыча", others: "Другие подземелья",
   pull: "Пул", group: "Группа", unordered: "Номера обозначают группы врагов, а не порядок.", boss: "Босс",
   previous: "Назад", next: "Дальше", pullList: "Выбор пула", allPulls: "Все пулы таблицей", allGroups: "Все группы таблицей", enemyColumn: "Противники", castsColumn: "Прервать, остановить, снять", totalColumn: "Всего",
-  enemyCount: (count) => `${count} ${plural(count, "враг", "врага", "врагов")}`, ofForces: (percent) => `${percent} сил`, afterPull: (percent) => `всего ${percent}`, alsoHere: "Ещё здесь", nothing: "Для этой роли ничего особенного.",
+  enemyCount: (count) => `${count} ${pluralRu(count, "враг", "врага", "врагов")}`, ofForces: (percent) => `${percent} сил`, afterPull: (percent) => `всего ${percent}`, alsoHere: "Ещё здесь", nothing: "Для этой роли ничего особенного.",
   map: "Карта пулов", mapAlt: (dungeon) => `Карта подземелья «${dungeon}» с номерами пулов`, retryMap: "Загрузить карту снова", zoomIn: "Приблизить", zoomOut: "Отдалить", zoomReset: "Вся карта", zoom: "Масштаб карты",
   markers: "Показать на карте", filters: ["Все пулы", "Боссы", "Что прервать", "Патрули", "Не пройдено"], noMarkers: "Показывать больше нечего.", path: "Путь", startRun: "Начать забег", clear: "Пройден", clearGroup: "Пройдена", groups: "Группы", allShown: "Все группы", empty: "Нет расположения врагов для этого подземелья.",
   role: "Моя роль", roles: { all: "Вся группа", tank: "Танк", healer: "Лекарь", dps: "Боец" }, everyone: "Все", spec: "Выбрать спек", specTitle: "Моя специализация и таланты",

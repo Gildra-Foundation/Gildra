@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { BossIcon } from "@gildra/atlas-ui/icons/game";
 import type { Lang } from "@/lib/i18n-paths";
-import type { PartyRole } from "../shared/dungeons/useDungeonSave";
+import type { PartyRole } from "../shared/dungeons/dungeonSaves";
 import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import { UnitFacts } from "./DungeonIntel";
 import { DungeonModel } from "./DungeonModel";
@@ -9,7 +9,7 @@ import { DungeonCasts } from "./DungeonCasts";
 import { Formation } from "./Formation";
 import { dungeonLayouts } from "./formationCopy";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
-import type { Stop } from "./map/pullModel";
+import type { Stop } from "./guide.types";
 import styles from "./pullUnit.module.css";
 
 type Props = {

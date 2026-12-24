@@ -1,7 +1,7 @@
 import { pluralRu } from "@gildra/atlas-ui/format";
 import type { RaidMechanicTag } from "./raidGuideTags";
 import type { CounterKind, GuideRole } from "./raidGuideTypes";
-import type { RouteAction } from "./midnightRaidRoutes";
+import type { RouteAction } from "./raidRoute.types";
 import type { RaidPullEnemy } from "./raidPullTypes";
 
 type GuideCopy = {

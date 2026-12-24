@@ -1,4 +1,5 @@
 import { clamp } from "./camera";
+import { drawPicture } from "./pixels";
 
 /**
  * A map's own area as a small grid read off its mask (white = the map's land): whether a point lies in it, and a
@@ -67,17 +68,11 @@ export function areaCentre(area: Area): [number, number] | null {
 
 /** Reads a mask into an area grid (luminance; a mask drawn in alpha: its alpha), `AREA_WIDTH` wide at most. */
 export async function loadArea(url: string, aspect: number): Promise<Area> {
-  const response = await fetch(url, { cache: "force-cache" });
-  if (!response.ok) throw new Error(String(response.status));
-  const bitmap = await createImageBitmap(await response.blob());
-  const w = Math.min(AREA_WIDTH, bitmap.width), h = Math.max(2, Math.round(w / Math.max(0.05, aspect)));
-  const canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
-  const ctx = canvas.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
-  if (!ctx) { bitmap.close?.(); throw new Error("2d"); }
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close?.();
-  const px = ctx.getImageData(0, 0, w, h).data;
+  const { w, h, image: { data } } = await drawPicture(url, (width) => {
+    const w = Math.min(AREA_WIDTH, width);
+    return [w, Math.max(2, Math.round(w / Math.max(0.05, aspect)))];
+  });
   const values = new Float32Array(w * h);
-  for (let i = 0; i < values.length; i++) values[i] = px[i * 4 + 3] < 250 ? px[i * 4 + 3] / 255 : px[i * 4] / 255;
+  for (let i = 0; i < values.length; i++) values[i] = data[i * 4 + 3] < 250 ? data[i * 4 + 3] / 255 : data[i * 4] / 255;
   return { w, h, values };
 }

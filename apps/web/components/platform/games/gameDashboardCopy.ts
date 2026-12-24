@@ -1,7 +1,6 @@
 /** Strings of GameDashboard.tsx in both languages (roadmap item 76). */
 export const gameDashboardCopy = {
   en: {
-    numberLocale: "en-US",
     preview: "PREVIEW",
     noNewSignals: "No new signals.",
     liveLibrary: "Live library",
@@ -9,7 +8,6 @@ export const gameDashboardCopy = {
     waitingForAData: "Waiting for a data provider",
   },
   ru: {
-    numberLocale: "ru-RU",
     preview: "ПРЕВЬЮ",
     noNewSignals: "Новых сигналов нет.",
     liveLibrary: "Живая библиотека",

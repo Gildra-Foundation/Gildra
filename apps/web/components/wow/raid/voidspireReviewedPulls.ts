@@ -1,9 +1,10 @@
-import type { RaidRoutePull, RouteText } from "./midnightRaidRoutes";
+import type { GuideText } from "@/lib/data/wow/raid/guide.types";
+import type { RaidRoutePull } from "./raidRoute.types";
 
 /** NPC ownership and EN/RU identities checked against Wowhead records, 26 Oct 2026.
  * Counts, satellite packs, exact trash coordinates and unsupported control claims
  * are omitted. The final point is a rally, not an invented trash group. */
-const text = (ru: string, en: string): RouteText => ({ ru, en });
+const text = (ru: string, en: string): GuideText => ({ ru, en });
 
 export const voidspireReviewedPulls: RaidRoutePull[] = [
   {

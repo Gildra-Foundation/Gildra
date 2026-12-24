@@ -198,9 +198,7 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run atlas:check
         if: ${{ !cancelled() }}
-      - run: npm run test:atlas
-        if: ${{ !cancelled() }}
-      - run: npm run test:observability
+      - run: npm run verify -- tests modules
         if: ${{ !cancelled() }}
       - run: npm run routes:check
         if: ${{ !cancelled() }}

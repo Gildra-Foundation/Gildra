@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 
 /**
@@ -83,14 +84,9 @@ export function highlightLabel(key: string, value: string, lang: Lang) {
     if (/^instant$/i.test(value.trim())) return ru ? "Мгновенное действие" : "Instant";
     const ms = /^(\d+)\s*ms$/i.exec(value.trim());
     if (ms) {
-      const seconds = Number(ms[1]) / 1000;
-      const text = seconds.toLocaleString(ru ? "ru-RU" : "en-US", { maximumFractionDigits: 2 });
+      const text = formatNumber(Number(ms[1]) / 1000, lang, 2);
       return ru ? `Применение: ${text} сек.` : `${text} sec cast`;
     }
   }
   return value;
-}
-
-export function formatCount(value: number, lang: Lang) {
-  return value.toLocaleString(lang === "ru" ? "ru-RU" : "en-US");
 }

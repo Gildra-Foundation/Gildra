@@ -8,7 +8,7 @@ import {expense} from "./FarmResources";
 import { useId } from "react";
 import { AtlasValyroSelect } from "@gildra/atlas-ui/AtlasValyroSelect";
 import type { GearFarmResult, GearFarmSettings } from "@/lib/wow/gearFarm/types";
-import { auctionFormats, formatGold } from "./auctionFormat";
+import { formatGold, formatSigned } from "./auctionFormat";
 import { upgradeSlotName } from "./characterUpgradesCopy";
 import { GearPlannerItem } from "./GearPlannerItem";
 import styles from "./gearFarmPlanner.module.css";
@@ -91,7 +91,7 @@ export function FarmRoute({result, ru, exclude, choice, profile}: {
       .sort((x,y)=>rankRoleTargets(x.t,y.t));
     const modeled=rows.some(row=>row.t.roleGain?.model);
     const top = rows.filter(({t},i)=>rows.findIndex(r=>r.t.slotType===t.slotType)===i);
-    const signed = auctionFormats[lang].signed;
+    const signed = (value: number) => formatSigned(value, lang);
     const spells:Record<number,string>={361509:ru?"Живое пламя":"Living Flame",19750:ru?"Вспышка Света":"Flash of Light",
       116670:ru?"Оживить":"Vivify",8936:ru?"Восстановление":"Regrowth",8004:ru?"Исцеляющий всплеск":"Healing Surge",2061:ru?"Быстрое исцеление":"Flash Heal"};
     const spell=spells[top[0]?.t.roleGain?.model?.spell??0];
@@ -110,11 +110,11 @@ export function FarmRoute({result, ru, exclude, choice, profile}: {
         <span>{upgradeSlotName(t.slotType,ru)} · {a.name} · {t.encounterName}{t.tokenName && " · "+t.tokenName}{expense(t,ru) && " · "+expense(t,ru)}</span>
         <div className={styles.steps}><div className={styles.step}>
           {t.currentItem && <><GearPlannerItem item={t.currentItem} locale={lang} compact/> → </>}
-          <GearPlannerItem item={t} locale={lang} compact/><strong data-healing-limited={!tank&&!supportsRoleRoute(t)||undefined} data-tank-limited={tank&&!supportsRoleRoute(t)||undefined}>{t.roleGain!.model ? <>≈ {Math.round(t.roleGain!.model.before)} → {Math.round(t.roleGain!.model.after)} {tank?"EHP":"HPS"} · {signed.format(t.roleGain!.model.percent)}%</> : <>+{t.roleGain!.gain} · {metric}</>}</strong>
+          <GearPlannerItem item={t} locale={lang} compact/><strong data-healing-limited={!tank&&!supportsRoleRoute(t)||undefined} data-tank-limited={tank&&!supportsRoleRoute(t)||undefined}>{t.roleGain!.model ? <>≈ {Math.round(t.roleGain!.model.before)} → {Math.round(t.roleGain!.model.after)} {tank?"EHP":"HPS"} · {signed(t.roleGain!.model.percent)}%</> : <>+{t.roleGain!.gain} · {metric}</>}</strong>
           {tank&&!supportsRoleRoute(t)&&<small data-tank-excluded>{ru?"Только сравнение · вне маршрута":"Comparison only · excluded from route"}</small>}
           <ItemActions result={result} target={t} source={a.id} checks={checks} ru={ru}/>{remove(t.itemId,t.name)}
-        </div><small>{metric+" "+signed.format(t.roleGain!.gain)+" · "}{(ru?["Скорость","Искусность","Универсальность","Крит"]:["Haste","Mastery","Versatility","Crit"])
-          .map((label,i)=>label+" "+signed.format([t.roleGain!.haste,t.roleGain!.mastery,t.roleGain!.versatility,t.roleGain!.crit][i])).join(" · ")}</small>{tank?<TankReadings trials={t.tank} ru={ru}/>:<HealingReadings model={t.roleGain!.model} mastery={t.roleGain!.mastery} ru={ru}/>}</div>
+        </div><small>{metric+" "+signed(t.roleGain!.gain)+" · "}{(ru?["Скорость","Искусность","Универсальность","Крит"]:["Haste","Mastery","Versatility","Crit"])
+          .map((label,i)=>label+" "+signed([t.roleGain!.haste,t.roleGain!.mastery,t.roleGain!.versatility,t.roleGain!.crit][i])).join(" · ")}</small>{tank?<TankReadings trials={t.tank} ru={ru}/>:<HealingReadings model={t.roleGain!.model} mastery={t.roleGain!.mastery} ru={ru}/>}</div>
       </li>)}</ol>
     </section>;
   }
@@ -129,19 +129,19 @@ export function FarmRoute({result, ru, exclude, choice, profile}: {
       : (ru ? "В рамках бюджета улучшений от чар и камней не найдено." : "No better enchant or gem setup found within budget.")}</span>}
     {plan && <section className={styles.route} data-farm-plan>
       <div className={tools.head}>
-        <h4>{result.inventory?.vault?(ru?"Выбор из хранилища":"Vault choice"):result.settings?.vault ? (ru?"Возможная награда":"Potential reward") : (ru ? "Комплект" : "Loadout")} · <strong>{auctionFormats[lang].signed.format(plan.deltaDps)} DPS</strong></h4>
+        <h4>{result.inventory?.vault?(ru?"Выбор из хранилища":"Vault choice"):result.settings?.vault ? (ru?"Возможная награда":"Potential reward") : (ru ? "Комплект" : "Loadout")} · <strong>{formatSigned(plan.deltaDps, lang)} DPS</strong></h4>
         <span>{plan.costCopper ? formatGold(plan.costCopper, lang) : (ru ? "Без покупок" : "No purchases")}</span>
       </div>
       <FarmTodo result={result} ru={ru} checks={checks}/>
       {plan.tier&&<p data-tier-change>{ru?"Сезонный комплект":"Season tier"} · {plan.tier.before} → {plan.tier.after} · {plan.tier.crossed.join(" / ")}
         {ru?" предмета":" pieces"} · {plan.tier.effect?(Math.abs(plan.tier.effect.delta)>plan.tier.effect.margin?
-          (ru?"Вклад бонусов ":"Set contribution ")+auctionFormats[lang].signed.format(plan.tier.effect.delta)+" DPS":
+          (ru?"Вклад бонусов ":"Set contribution ")+formatSigned(plan.tier.effect.delta, lang)+" DPS":
           ru?"Вклад бонусов в пределах погрешности":"Set effect within error"):ru?"Нет контрольного замера":"Control unavailable"}</p>}
       {plan.comparisons && <div className={styles.filters} data-farm-compare>
         {(["single-target","aoe"] as const).map(s=>{
           const comparison=plan.comparisons?.[s];
           return <span key={s}>{s==="aoe"?(ru?"5 целей":"5 targets"):(ru?"1 цель":"1 target")} · {comparison
-            ? comparison.significant ? auctionFormats[lang].signed.format(comparison.deltaDps)+" DPS" : ru?"В пределах погрешности":"Within error"
+            ? comparison.significant ? formatSigned(comparison.deltaDps, lang)+" DPS" : ru?"В пределах погрешности":"Within error"
             : ru?"Нет замера":"Unavailable"}</span>;
         })}
       </div>}

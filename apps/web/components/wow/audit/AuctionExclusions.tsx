@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { auctionGearVariantSelectionKey } from "@/lib/wow/auctionGearExclusions";
-import { auctionFormats } from "./auctionFormat";
+import { formatNumber } from "@/lib/format";
 import type { SearchResult } from "./auctionGearJob";
 import { GearPlannerItem, gearPlannerItemStatDescription } from "./GearPlannerItem";
 import styles from "./auctionGearOptimizer.module.css";
@@ -12,7 +12,7 @@ export function AuctionExclusions({ items, excluded, excludedVariantKeys, locale
   locale: "ru" | "en"; locked: boolean; onRestore: (optionId: string) => void;
 }) {
   const t = (r: string, e: string) => locale === "ru" ? r : e;
-  const number = (value: number) => auctionFormats[locale].numeric.format(value);
+  const number = (value: number) => formatNumber(value, locale, 2);
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(20);
   const variants = useMemo(() => {

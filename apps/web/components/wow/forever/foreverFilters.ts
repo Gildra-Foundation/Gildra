@@ -1,4 +1,4 @@
-import type { GuideHit, ItemHit } from "./dungeonIndex";
+import type { GuideHit, ItemHit } from "./guide.types";
 
 /** Normalize apostrophes and accents for RU names and English aliases alike. */
 export function searchText(value: string) {

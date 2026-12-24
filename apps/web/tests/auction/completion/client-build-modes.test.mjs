@@ -5,6 +5,7 @@ import {parseAuctionClientFormIntent,writeAuctionClientCache,readAuctionClientCa
 import {auctionGearResults} from '../../../lib/wow/auctionGearResult.ts';
 import {assemblyResult} from '../reliability/ui-fixtures.ts';
 const intent={characterSlug:'synthetic',locale:'en',budgetGold:'10000',scenario:'single-target',objective:'value',selectedSlots:['WRIST']};
+globalThis.window=globalThis;
 const original=sessionStorageSafe();
 function sessionStorageSafe(){try{return globalThis.sessionStorage;}catch{return undefined;}}
 test.afterEach(()=>{if(original===undefined)delete globalThis.sessionStorage;else globalThis.sessionStorage=original;});

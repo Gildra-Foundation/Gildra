@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Shirt, X } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasInput, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import {
-  armoredSlots, armorTypes, classArmor, classId, classIds,
-  type ArmorType, type TransmogAppearance, type TransmogClass, type TransmogSetDetail, type TransmogSetSummary, type TransmogSlot,
+  armoredSlots, armorTypes, classId, classIds,
+  type ArmorType, type TransmogAppearance, type TransmogClass, type TransmogSetSummary, type TransmogSlot,
 } from "@/lib/wow/transmog/model";
+import { appearancesUrl, defaultArmor, loadPage, loadSet, pageIsHere, setsUrl, warm } from "@/lib/wow/transmog/api";
 import { groupVariants, playerSet, type LookGroup } from "@/lib/wow/transmog/outfit";
 import { SlotGlyph } from "./TransmogSlotGlyph";
 import { transmogCopy } from "./transmogCopy";
@@ -17,88 +18,42 @@ import { TransmogIcon } from "./TransmogIcon";
 import styles from "./transmog.module.css";
 
 type Lang = "ru" | "en";
-export type Page<T> = { data: T[]; total: number; nextCursor?: string };
-export const apiLocale = (lang: Lang) => (lang === "ru" ? "ru_RU" : "en_US");
 
 export function qualityStyle(quality: number) {
   const palette = itemQualityColors[quality as keyof typeof itemQualityColors];
   return palette ? { "--transmog-quality": palette.frame, "--transmog-quality-text": palette.text } as CSSProperties : undefined;
 }
 
-/**
- * Answers of the transmog API for this visit, keyed by URL. Pages and sets are
- * immutable within a catalog build, so a slot or a query seen once opens at once.
- */
-const answers = new Map<string, Promise<unknown>>();
-export function cachedJson<T>(url: string): Promise<T> {
-  let entry = answers.get(url) as Promise<T> | undefined;
-  if (!entry) {
-    entry = fetch(url).then((response) => {
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json() as Promise<T>;
-    });
-    entry.catch(() => answers.delete(url));
-    answers.set(url, entry);
-  }
-  return entry;
-}
-const settled = new Set<string>();
-
-/** Default armor filter of a slot: the class's armor, else the armor type of what is worn there. */
-export function defaultArmor(slot: TransmogSlot, current?: TransmogAppearance, cls: TransmogClass | "" = ""): ArmorType | "all" {
-  if (!armoredSlots.has(slot)) return "all";
-  if (cls) return classArmor[cls];
-  return current?.armor && current.armor !== "cosmetic" ? current.armor : "all";
-}
-
-export function appearancesUrl(lang: Lang, slot: TransmogSlot, query: string, armor: ArmorType | "all") {
-  const filter = armoredSlots.has(slot) && armor !== "all";
-  return `/api/wow/transmog/appearances?slot=${slot}&locale=${apiLocale(lang)}&limit=40${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""}${filter ? `&armor=${armor}` : ""}`;
-}
-export function setsUrl(lang: Lang, query: string, classId: number) {
-  return `/api/wow/transmog/sets?locale=${apiLocale(lang)}&limit=30${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""}${classId ? `&class=${classId}` : ""}`;
-}
-const setDetailUrl = (lang: Lang, id: number) => `/api/wow/transmog/sets/${id}?locale=${apiLocale(lang)}`;
-
-/** Warms the cache in the background (first page of every slot, set details on hover). */
-export function prefetchJson(url: string) {
-  void cachedJson(url).then(() => settled.add(url), () => undefined);
-}
-export const loadSetDetail = (lang: Lang, id: number) => cachedJson<TransmogSetDetail>(setDetailUrl(lang, id));
-
 /** Debounced search with cursor paging; cached answers show without waiting. */
 function usePagedSearch<T>(url: string) {
   const [items, setItems] = useState<T[]>([]);
-  const [total, setTotal] = useState(0);
   const [cursor, setCursor] = useState<string | undefined>();
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const latest = useRef("");
 
-  const load = async (target: string, append: boolean) => {
+  const load = useCallback(async (target: string, append: boolean) => {
     latest.current = target;
     setState("loading");
     try {
-      const page = await cachedJson<Page<T>>(target);
-      settled.add(target);
+      const page = await loadPage<T>(target);
       if (latest.current !== target) return;
       setItems((previous) => (append ? [...previous, ...page.data] : page.data));
-      setTotal(page.total);
       setCursor(page.nextCursor);
       setState("ready");
     } catch {
       if (latest.current === target) setState("error");
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (settled.has(url)) { void load(url, false); return; }
+    if (pageIsHere(url)) { void load(url, false); return; }
     const timer = window.setTimeout(() => void load(url, false), 120);
     return () => window.clearTimeout(timer);
-  }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [load, url]);
 
   const more = () => { if (cursor && state !== "loading") void load(`${url}&cursor=${encodeURIComponent(cursor)}`, true); };
   const retry = () => void load(url, false);
-  return { items, total, cursor, state, more, retry };
+  return { items, cursor, state, more, retry };
 }
 
 /** Loads the next page when the end of the list scrolls into view. */
@@ -297,7 +252,7 @@ export function SetPicker({ lang, cls, wearing, onWear }: { lang: Lang; cls: Tra
         {sets.map((entry, index) => (
           <li key={entry.id} className={styles.lookRow} style={{ "--row": Math.min(index, 12) } as CSSProperties}>
             <button type="button" className={styles.result} aria-pressed={wearing === entry.id} onClick={() => onWear(entry)} data-set={entry.id}
-              onMouseEnter={() => prefetchJson(setDetailUrl(lang, entry.id))} onFocus={() => prefetchJson(setDetailUrl(lang, entry.id))}>
+              onMouseEnter={() => warm(loadSet(lang, entry.id))} onFocus={() => warm(loadSet(lang, entry.id))}>
               <span className={styles.resultIcon} aria-hidden="true"><TransmogIcon name={entry.iconName} setId={entry.id} size={56} fallback={<Shirt className={styles.slotGlyph} />} /></span>
               <span className={styles.resultText}>
                 <span className={styles.resultName}>{entry.name}</span>

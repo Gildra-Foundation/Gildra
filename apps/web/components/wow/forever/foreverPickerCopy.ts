@@ -161,6 +161,9 @@ export const foreverPickerCopy = {
   },
 } as const;
 
+/** The search service did not answer, or answered without a reason. */
+export const noAnswer = "No answer";
+
 export function pickerFailure(message: string, lang: "ru" | "en") {
   const ru = lang === "ru";
   if (message === "Search queue is full") {
@@ -174,5 +177,6 @@ export function pickerFailure(message: string, lang: "ru" | "en") {
       open: ru ? "Открыть текущий подбор" : "Open current search",
     };
   }
+  if (message === noAnswer) return { text: ru ? "Не удалось связаться с сервером. Попробуйте ещё раз." : "Could not reach the server. Try again." };
   return { text: message };
 }

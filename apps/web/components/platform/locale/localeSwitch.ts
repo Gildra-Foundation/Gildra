@@ -1,3 +1,5 @@
+import { writeStoredJson } from "../../../lib/client/stored.ts";
+
 /**
  * EN ↔ RU is a full document load: the two languages are two root layouts, so
  * the App Router cannot swap them in place. The switch hands the reading
@@ -79,9 +81,6 @@ export function saveLocaleSwitch(destination: string, toolbar: Element | null) {
     top: anchor.top + line,
     hash: window.location.hash,
   };
-  try {
-    sessionStorage.setItem(LOCALE_SWITCH_KEY, JSON.stringify(record));
-  } catch {
-    // Blocked storage: the other language opens at its top, as before.
-  }
+  // Blocked storage: the other language opens at its top.
+  writeStoredJson(LOCALE_SWITCH_KEY, record, "session");
 }

@@ -19,6 +19,8 @@ import { GearFarmClient, type FarmClientState } from "@/lib/wow/gearFarm/client"
 import { auctionGearSlots } from "@/lib/wow/auctionGearSelection";
 import { farmJobActive, farmRecoveryUrl, farmScopeKey, parseFarmScope } from "@/lib/wow/gearFarm/recovery";
 import { farmCoverageMessage } from "@/lib/wow/gearFarm/coverage";
+import { requestJson } from "@/lib/client/request";
+import { formatNumber } from "@/lib/format";
 import type { CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
 import type { GearSourceRequest } from "./CharacterEquipment";
 import { requestedFarmRules } from "@/lib/wow/gearFarm/rules";
@@ -99,7 +101,7 @@ function ActivityIcon({ src }: { src?: string }) {
   return <span className={styles.activityIcon} aria-hidden="true">{src && failed !== src ? <Image src={src} alt="" fill sizes="64px" unoptimized onError={() => setFailed(src)} /> : <MapPin />}</span>;
 }
 function Target({ target, activityName, c, ru }: { target: FarmTarget; activityName: string; c: Copy; ru: boolean }) {
-  const number = (n: number) => new Intl.NumberFormat(ru ? "ru-RU" : "en-US", { maximumFractionDigits: 2 }).format(n);
+  const number = (n: number) => formatNumber(n, ru ? "ru" : "en", 2);
   if (!isConfirmedFarmUpgrade(target)) return null;
   const item = {
     itemId: target.itemId, name: target.name, iconUrl: target.iconUrl, quality: target.quality,
@@ -229,8 +231,8 @@ export function GearFarmPlanner({ characterSlug, snapshotKey, localePrefix = "/r
   useEffect(()=>{
     if (!preferencesHydrated || selected.length) return;
     const controller = new AbortController();
-    void fetch(farmRecoveryUrl(farmScope)+"&latest=1",{cache:"no-store",signal:controller.signal})
-      .then(async r=>r.ok ? r.json() : null).then(data=>{
+    void requestJson<{scope?:Record<string,unknown>}|null>(farmRecoveryUrl(farmScope)+"&latest=1",{cache:"no-store",signal:controller.signal})
+      .catch(()=>null).then(data=>{
         if (!controller.signal.aborted) setPrevious(data?.scope ? parseFarmScope(data.scope) : undefined);
       }).catch(()=>{});
     return ()=>controller.abort();

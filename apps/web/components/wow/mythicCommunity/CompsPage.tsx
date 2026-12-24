@@ -5,7 +5,8 @@ import { Below, Meter, MeterValue, rankColumns, rankingsStyles as shared, RankTa
 import { loadMythicPlusComps } from "@/lib/games/wow/mythicPlusRuns";
 import { runsRoles, withSpec, withoutSpec, type CompsResponse, type RunsQuery, type RunsRole } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { trail } from "@/lib/routes/registry";
-import { Filters, GroupIcons, hrefWith, LoadState, NoMatch, number, percent, shareOf, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
+import { formatNumber, formatPercent } from "@/lib/format";
+import { Filters, GroupIcons, hrefWith, LoadState, NoMatch, shareOf, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
 import { communityCopy, type CommunityCopy } from "./communityCopy";
 import styles from "./community.module.css";
 
@@ -28,7 +29,7 @@ export async function CompsPage({ locale, query }: { locale: Locale; query: Runs
       title={copy.comps.title}
       lede={copy.comps.lede}
       facts={data?.sample.runs ? [
-        { key: "runs", value: number(data.sample.runs, locale), label: copy.runsCount(data.sample.runs, "").trim() },
+        { key: "runs", value: formatNumber(data.sample.runs, locale), label: copy.runsCount(data.sample.runs, "").trim() },
         { key: "keys", value: `+${data.sample.minLevel}–${data.sample.maxLevel}`, label: copy.keyRange },
       ] : undefined}
     >
@@ -65,19 +66,19 @@ function TopCompositions({ data, query, copy, locale, base, prefix, specs }: Ctx
               key: "group", header: copy.comps.group, rowHeader: true, cell: (row) => (
                 <span className={styles.groupCell}>
                   <GroupIcons group={row} specs={specs} size={32} />
-                  <Below>{copy.comps.keysLine(row.maxLevel, number(row.medianLevel, locale, 1), percent(row.medianTimeLeft, locale))}</Below>
+                  <Below>{copy.comps.keysLine(row.maxLevel, formatNumber(row.medianLevel, locale, 1), formatPercent(row.medianTimeLeft, locale))}</Below>
                 </span>
               ),
             },
-            { key: "share", header: copy.share, className: rankColumns.wide, cell: (row) => <MeterValue value={row.share} max={top}>{percent(row.share, locale)}</MeterValue> },
+            { key: "share", header: copy.share, className: rankColumns.wide, cell: (row) => <MeterValue value={row.share} max={top}>{formatPercent(row.share, locale)}</MeterValue> },
             { key: "highest", header: copy.highestKey, numeric: true, className: rankColumns.wide, cell: (row) => <span className={shared.key}>+{row.maxLevel}</span> },
-            { key: "median", header: copy.medianKey, numeric: true, className: rankColumns.wide, cell: (row) => `+${number(row.medianLevel, locale, 1)}` },
-            { key: "left", header: copy.timeLeft, numeric: true, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: (row) => percent(row.medianTimeLeft, locale) },
+            { key: "median", header: copy.medianKey, numeric: true, className: rankColumns.wide, cell: (row) => `+${formatNumber(row.medianLevel, locale, 1)}` },
+            { key: "left", header: copy.timeLeft, numeric: true, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: (row) => formatPercent(row.medianTimeLeft, locale) },
             {
               key: "runs", header: copy.comps.openRuns, numeric: true, cell: (row) => (
                 <>
-                  <a className={shared.link} href={hrefWith(`${prefix}/wow/mythic-plus/routes`, { dungeon: query.dungeon, region: query.region, minLevel: query.minLevel, specs: [row.tank, row.healer, ...row.dps] })} aria-label={copy.runsCount(row.runs, number(row.runs, locale))}>{number(row.runs, locale)}</a>
-                  <Below>{percent(row.share, locale)}</Below>
+                  <a className={shared.link} href={hrefWith(`${prefix}/wow/mythic-plus/routes`, { dungeon: query.dungeon, region: query.region, minLevel: query.minLevel, specs: [row.tank, row.healer, ...row.dps] })} aria-label={copy.runsCount(row.runs, formatNumber(row.runs, locale))}>{formatNumber(row.runs, locale)}</a>
+                  <Below>{formatPercent(row.share, locale)}</Below>
                 </>
               ),
             },
@@ -118,7 +119,7 @@ function Fill({ data, query, copy, locale, base, prefix, specs }: Ctx) {
         <p className={shared.note}>
           {!chosen.length ? copy.comps.fillText : data.fill.matched ? (
             <a className={shared.link} href={hrefWith(`${prefix}/wow/mythic-plus/routes`, { dungeon: query.dungeon, region: query.region, minLevel: query.minLevel, specs: query.specs })}>
-              {copy.comps.matched(data.fill.matched, number(data.fill.matched, locale))}
+              {copy.comps.matched(data.fill.matched, formatNumber(data.fill.matched, locale))}
             </a>
           ) : copy.comps.noneMatched}
         </p>
@@ -161,7 +162,7 @@ function Pairs({ data, copy, locale, specs }: Ctx) {
           <li key={`${pair.a}-${pair.b}`}>
             <SpecMark spec={specs.get(pair.a)} />
             <SpecMark spec={specs.get(pair.b)} />
-            <b className={shared.strong}>{copy.comps.liftValue(number(pair.lift, locale, 1))}</b>
+            <b className={shared.strong}>{copy.comps.liftValue(formatNumber(pair.lift, locale, 1))}</b>
           </li>
         ))}
       </ul>

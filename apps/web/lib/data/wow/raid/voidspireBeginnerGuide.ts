@@ -1,4 +1,4 @@
-import type { GuideText } from './voidspireVideoGuide';
+import type { GuideText } from './guide.types';
 
 const l = (ru: string, en: string): GuideText => ({ ru, en });
 type Priority = { title: GuideText; detail: GuideText; mechanicId: string };

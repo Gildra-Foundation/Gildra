@@ -1,18 +1,6 @@
+import type { DungeonGuide } from "./guide.types";
 import returningGuides from "./returningGuides.json";
-import type { InstanceMap } from "./InstanceMaps";
-import type { Lang } from "@/lib/i18n-paths";
-type Localized = Record<Lang, string>;
-export type DungeonGuide = {
-  entrance: Localized;
-  preparation?: Localized[];
-  route?: { title: Localized; description: Localized; bosses: string[] }[];
-  map: string;
-  maps?: InstanceMap[];
-  viewBox?: string;
-  bosses: { name: string; nameRu?: string; portrait?: string; preparation?: Localized[]; mechanics?: { name: string; nameRu?: string; response: Localized; icon?: string; audience?: Localized; roles?: ("tank" | "healer" | "dps")[] }[] }[];
-  trash?: { name: string; portrait?: string; ability: string; response: Localized }[];
-  sources: string[][];
-};
+
 /** Observed encounters and client rosters are reconciled in docs/forever/OTHER-DUNGEONS.md. No inferred pack positions. */
 export const dungeonGuides: Record<string, DungeonGuide> = {
   ...returningGuides,

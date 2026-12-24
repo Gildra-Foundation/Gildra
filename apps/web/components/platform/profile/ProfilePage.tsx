@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, Crown, Eye, EyeOff, Gamepad2, Mail, Orbit, Pencil, Radio, Save, Shield, Sparkles, Swords, Users } from "lucide-react";
 import { PlatformHeader } from "@/components/platform/home/PlatformHeader";
 import { PlatformMotion } from "@/components/platform/home/PlatformMotion";
 import homeStyles from "@/components/platform/home/rotationPageShell.module.css";
 import { PlatformAtmosphere } from "@/components/platform/shared/PlatformAtmosphere";
 import { ResilientImage } from "@/components/media/ResilientImage";
+import { useStored } from "@/lib/client/stored";
+import { useRequest } from "@/lib/client/useRequest";
 import type { Lang } from "@/lib/i18n";
 import type { PlatformGameId, PlatformHomeData } from "@/lib/platform/home/types";
 import { platformHref } from "@/lib/platform/home/links";
@@ -21,84 +23,45 @@ const copy = {
   ru: { role: "Странник миров", joined: "Командный профиль", active: "Сейчас в сети", private: "Закрытый", public: "Открытый", edit: "Изменить профиль", done: "Готово", builds: "Сохранённые билды", tracked: "Отслеживаемые герои", worlds: "Связанные миры", viewed: "Изучено материалов", characters: "Отслеживаемые персонажи", all: "Смотреть все", gear: "Экипировка", saved: "Сохранённые билды", game: "Игра", roleLabel: "Фокус", updated: "Обновлено", rating: "Рейтинг", compare: "Сравнить", history: "Последняя активность", connected: "Связанные миры", connectedHint: "Выберите мир, чтобы посмотреть активный профиль.", selected: "Активная область", constellation: "Ваше созвездие", constellationHint: "Отпечаток вашей игровой личности, собранный из отслеживаемых миров.", digest: "Еженедельный дайджест", digestText: "Персональная сводка билдов, патчей и меты каждый понедельник.", on: "Вкл", off: "Выкл", resume: "Продолжить", privacy: "Приватность" },
 };
 
+const characterKey = (character: BattleNetCharacter) => `${character.region}:${character.accountId}:${character.id}`;
+const parseName = (raw: string | null) => raw?.trim() ?? "";
+
 export function ProfilePage({ data, lang, battleNet }: { data: PlatformHomeData; lang: Lang; battleNet?: { accountName?: string; characters: BattleNetCharacter[]; error?: boolean; pendingRegions?: readonly BattleNetRegion[] } }) {
   const t = copy[lang];
   const prefix = lang === "ru" ? "/ru" : "";
   const [isPrivate, setPrivate] = useState(true);
   const [editing, setEditing] = useState(false);
   const [digest, setDigest] = useState(true);
-  const [profileCharacters, setProfileCharacters] = useState(battleNet?.characters ?? []);
-  const [isLoadingCharacters, setIsLoadingCharacters] = useState(Boolean(battleNet?.pendingRegions?.length));
-  const [regionalError, setRegionalError] = useState(false);
+  const pending = battleNet?.pendingRegions?.join(",");
+  const roster = useRequest<{ regions?: Array<{ characters: BattleNetCharacter[]; status: number }> }>(
+    pending ? `/api/wow/characters/roster?regions=${pending}&locale=${lang}` : null, { cache: "no-store", timeoutMs: 60_000 });
+  const isLoadingCharacters = roster.loading;
+  const known = battleNet?.characters;
+  const profileCharacters = useMemo(() => {
+    const received = roster.data?.regions?.flatMap((result) => result.characters) ?? [];
+    if (!received.length) return known ?? [];
+    const unique = new Map<string, BattleNetCharacter>();
+    for (const character of known ?? []) unique.set(characterKey(character), character);
+    for (const character of received) unique.set(characterKey(character), {
+      ...character,
+      armoryUrl: `${prefix}/wow/characters/${character.region}--${character.realm.slug}--${encodeURIComponent(character.name.toLowerCase())}`,
+    });
+    return Array.from(unique.values()).sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, profilePageCopy[lang].numberLocale));
+  }, [known, roster.data, lang, prefix]);
+  const regionalError = Boolean(roster.error || roster.data?.regions?.some((result) => result.status !== 200));
   const battleNetError = !profileCharacters.length && !isLoadingCharacters && Boolean(regionalError || battleNet?.error);
   const [selectedWorld, setSelectedWorld] = useState<PlatformGameId>(data.games[0]?.id ?? "wow");
   const selectedGame = data.games.find((game) => game.id === selectedWorld)!;
   const selectedMeta = data.personalMeta.find((entry) => entry.gameId === selectedWorld);
   const defaultProfileName = battleNet?.accountName ?? (data.profile.name === "Arcanist" ? "Arcanist Vexis" : data.profile.name);
-  const [profileName, setProfileName] = useState(defaultProfileName);
-  const [draftName, setDraftName] = useState(defaultProfileName);
+  const [savedName, saveName] = useStored("gildra:profile-name", parseName);
+  const profileName = savedName || defaultProfileName;
+  const [draftName, setDraftName] = useState("");
   const activity = [...data.continueItems.slice(0, 3).map((item) => ({ icon: <Gamepad2 />, action: t.resume, title: item.title, gameId: item.gameId, detail: item.activityDetail })), ...data.savedBuilds.slice(0, 2).map((item) => ({ icon: <Save />, action: t.builds, title: item.title, gameId: item.gameId, detail: item.updatedAt }))];
 
-  useEffect(() => {
-    try {
-      const savedName = window.localStorage.getItem("gildra:profile-name")?.trim();
-      if (savedName) { setProfileName(savedName); setDraftName(savedName); }
-    } catch { /* The profile remains editable when storage is restricted. */ }
-  }, []);
-
-  useEffect(() => {
-    setProfileCharacters(battleNet?.characters ?? []);
-    setRegionalError(false);
-    const pendingRegions = battleNet?.pendingRegions;
-    if (!pendingRegions?.length) {
-      setIsLoadingCharacters(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    setIsLoadingCharacters(true);
-    void fetch(`/api/wow/characters/roster?regions=${pendingRegions.join(",")}&locale=${lang}`, {
-      cache: "no-store",
-      signal: controller.signal,
-    }).then(async (response) => {
-      const payload = await response.json() as {
-        regions?: Array<{ region: BattleNetRegion; characters: BattleNetCharacter[]; status: number }>;
-      };
-      if (!response.ok) return [{ region: pendingRegions[0], characters: [] as BattleNetCharacter[], status: response.status }];
-      return Array.isArray(payload.regions) ? payload.regions : [];
-    }).catch(() => [{ region: pendingRegions[0], characters: [] as BattleNetCharacter[], status: 503 }]).then((results) => {
-      if (controller.signal.aborted) return;
-
-      const received = results.flatMap((result) => result.characters.map((character) => ({
-        ...character,
-        armoryUrl: `${prefix}/wow/characters/${character.region}--${character.realm.slug}--${encodeURIComponent(character.name.toLowerCase())}`,
-      })));
-      if (received.length) {
-        const sortLocale = profilePageCopy[lang].numberLocale;
-        setProfileCharacters((current) => {
-          const unique = new Map<string, BattleNetCharacter>();
-          for (const character of [...current, ...received]) {
-            unique.set(`${character.region}:${character.accountId}:${character.id}`, character);
-          }
-          return Array.from(unique.values()).sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, sortLocale));
-        });
-      } else if (!battleNet?.characters.length && results.some((result) => result.status !== 200)) {
-        setRegionalError(true);
-      }
-    }).finally(() => {
-      if (!controller.signal.aborted) setIsLoadingCharacters(false);
-    });
-
-    return () => controller.abort();
-  }, [battleNet?.characters, battleNet?.error, battleNet?.pendingRegions, lang, prefix]);
-
   const finishEditing = () => {
-    if (editing) {
-      const nextName = draftName.trim() || defaultProfileName;
-      setProfileName(nextName);
-      setDraftName(nextName);
-      try { window.localStorage.setItem("gildra:profile-name", nextName); } catch { /* Local state still reflects the edit. */ }
-    }
+    if (editing) saveName(draftName.trim() || defaultProfileName);
+    else setDraftName(profileName);
     setEditing((value) => !value);
   };
 

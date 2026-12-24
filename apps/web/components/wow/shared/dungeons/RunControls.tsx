@@ -35,8 +35,7 @@ function Elapsed({ start, end }: { start: number; end?: number }) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [end]);
-  const s = Math.max(0, Math.floor(((end ?? now) - start) / 1000));
-  return <span><Timer size={15} /> {Math.floor(s / 60)}:{String(s % 60).padStart(2, "0")}</span>;
+  return <span><Timer size={15} /> {duration([start, Math.max(start, end ?? now)])}</span>;
 }
 
 type Props = { progressAfterStart?: boolean; groupLabel?: string; clearLabel?: string; visible: number[]; title: string; bosses: number; slug: string; ru: boolean; total: number; index: number; next: (i: number) => void; expanded: boolean; expand: () => void };

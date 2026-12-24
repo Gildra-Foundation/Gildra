@@ -4,6 +4,7 @@ import { type CSSProperties, useState } from "react";
 import type { GearPlannerItemData } from "@/lib/wow/gearPlannerPresentation";
 import { GearIcon } from "./GearIcon";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
+import { formatNumber } from "@/lib/format";
 import { WarcraftTooltip } from "./WarcraftTooltip";
 import styles from "./gearPlannerItem.module.css";
 
@@ -24,9 +25,8 @@ const statNames: Record<string, [string, string]> = {
 };
 /** Exact, localized properties used to identify same-name auction variants. */
 export function gearPlannerItemStatDescription(item: GearPlannerItemData, locale: "ru" | "en"): string[] {
-  const format = new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US", { maximumFractionDigits: 2 });
   const stats = Object.entries(item.stats ?? {}).filter(([key, value]) => statNames[key] && Number.isFinite(value) && value > 0)
-    .sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => `${statNames[key][locale === "ru" ? 0 : 1]} +${format.format(value)}`);
+    .sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => `${statNames[key][locale === "ru" ? 0 : 1]} +${formatNumber(value, locale, 2)}`);
   return stats.length ? stats : item.statLines?.filter(Boolean) ?? [];
 }
 
@@ -51,7 +51,7 @@ export function GearPlannerItem({ item, locale, verified = true, compact = false
   const [pinned, setPinned] = useState(false);
   const ru = locale === "ru";
   const t = (r: string, e: string) => ru ? r : e;
-  const number = (n: number) => new Intl.NumberFormat(ru ? "ru-RU" : "en-US", { maximumFractionDigits: 2 }).format(n);
+  const number = (n: number) => formatNumber(n, locale, 2);
   const quality = item.quality !== undefined ? qualities[item.quality]?.[ru ? 0 : 1] : undefined;
   const statOrder = ["armor", "strength", "agility", "intellect", "stragiint", "stragi", "agiint", "strint", "stamina", "crit_rating", "haste_rating", "mastery_rating", "versatility_rating", "leech_rating", "avoidance_rating", "speed_rating"];
   const stats = verified ? Object.entries(item.stats ?? {}).filter(([key, value]) => statNames[key] && Number.isFinite(value) && value > 0).sort(([a], [b]) => statOrder.indexOf(a) - statOrder.indexOf(b)) : [];

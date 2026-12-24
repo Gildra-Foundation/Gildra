@@ -12,13 +12,14 @@ import {checkForeverResult,noPurchaseAdvantage} from "@/lib/wow/gear/recommendat
 import type {Destination} from "@/lib/wow/gear/routes";
 import {useProgress} from "@/lib/wow/gear/useProgress";
 import {waitLabel} from "@/lib/wow/gearFarm/wait";
+import {formatNumber} from "@/lib/format";
 import {RouteJournal} from "../../shared/RouteJournal";
 import {CombatComparison} from "../../shared/combat/CombatComparison";
 import {foreverPickerCopy} from "../foreverPickerCopy";
 import {instanceName} from "../instanceLocalization";
 import {Recommendation} from "../PickerRecommendation";
 import {ForeverLibrary} from "./ForeverLibrary";
-import {active,comparisonGear,encounterName,foreverSlotLabel,pickerNumber,previousSetup,statName,type Damage,type Job,type Winner} from "./pickerModel";
+import {active,comparisonGear,encounterName,foreverSlotLabel,previousSetup,statName,type Damage,type Job,type Winner} from "./pickerModel";
 import type {usePicker} from "./usePicker";
 import styles from "../foreverPicker.module.css";
 
@@ -61,7 +62,7 @@ export function PickerResults({picker,lang}:{picker:ReturnType<typeof usePicker>
   const historical=!!expires&&expiredJob===displayed;
   const quick=job?.state==="done" && job.domainExhausted ? job.quickComparison : undefined;
   const gap=quick && job?.bestDps ? job.bestDps.dps-quick.bestDps.dps : 0;
-  const number=(n:number,digits=2)=>pickerNumber(lang,n,digits);
+  const number=(n:number,digits=2)=>formatNumber(n,lang,digits);
   function accepted(row?:Winner|null) {
     if (!row?.changes.length || (row.copper>0 && (pending || historical))) return null;
     try {

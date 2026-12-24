@@ -1,60 +1,6 @@
 import type { RaidSlug } from "@/lib/data/wow/raid/midnightRaidData";
+import type { RaidRouteAbility, RaidRouteEnemy, RaidRouteGuide, RouteAction } from "./raidRoute.types";
 import { voidspireReviewedPulls } from "./voidspireReviewedPulls";
-
-export type RouteText = { ru: string; en: string };
-export type RouteAction = "interrupt" | "move" | "defensive" | "dispel" | "focus" | "stop";
-
-type RaidRouteAbility = {
-  spellId: number;
-  casterNpcId?: number;
-  name: RouteText;
-  action: RouteAction;
-  effect: RouteText;
-  response: RouteText;
-};
-
-type RaidRouteEnemy = {
-  npcId?: number;
-  name: RouteText;
-  count?: number;
-  priority: "critical" | "high" | "normal";
-  note?: RouteText;
-};
-
-export type RaidRoutePull = {
-  id: string;
-  order: number;
-  x: number;
-  y: number;
-  destinationBoss: number;
-  title: RouteText;
-  area: RouteText;
-  danger: "low" | "medium" | "high";
-  direction: RouteText;
-  call: RouteText;
-  enemies: RaidRouteEnemy[];
-  abilities: RaidRouteAbility[];
-  steps: RouteText[];
-  next: RouteText;
-  roles?: Record<"tank" | "healer" | "dps", RouteText[]>;
-};
-
-type RaidRouteBossNode = {
-  bossIndex: number;
-  x: number;
-  y: number;
-};
-
-type RaidRouteGuide = {
-  raid: RaidSlug;
-  routePath: string;
-  alternatePaths?: string[];
-  entrance: { x: number; y: number };
-  bosses: RaidRouteBossNode[];
-  pulls: RaidRoutePull[];
-  note: RouteText;
-  source: string;
-};
 
 const ability = (
   spellId: number,

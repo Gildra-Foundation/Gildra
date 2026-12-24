@@ -1,6 +1,7 @@
 import type { Lang } from "@/lib/i18n-paths";
 import { DungeonModel } from "../shared/dungeons/DungeonModel";
-import { CastDuty, SpellIcon, UnitPortrait } from "./CastIcons";
+import { CastDuty } from "./CastIcons";
+import { SpellIcon, UnitPortrait } from "./PictureIcons";
 import type { Pull, Unit } from "./dungeonPage.types";
 import { dungeonPageCopy } from "./dungeonPageCopy";
 import { castsForRole, type PlayerAdvice } from "./playerAdvice";

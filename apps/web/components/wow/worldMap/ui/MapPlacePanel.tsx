@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronDown, ChevronUp, Hourglass, LocateFixed, X } from "lucide-react";
+import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import { mapPagePath, type AtlasEvent, type AtlasMap, type AtlasPoi, type Lang } from "@/lib/wow/worldMap/bundle";
 import { worldMapCopy } from "../worldMapCopy";
 import { EVENT_ICON, KIND_ICON } from "./mapIcons";
@@ -10,15 +11,14 @@ import styles from "../worldMapViewer.module.css";
 
 export type PanelSelection = { type: "poi"; poi: AtlasPoi; where: string; target?: string } | { type: "event"; event: AtlasEvent } | null;
 /** A map one level down; on the map of the worlds each world brings its continents. */
-export type PanelPlace = { map: AtlasMap; places?: AtlasMap[] };
-type Section = "instances" | "places" | "events";
+type PanelPlace = { map: AtlasMap; places?: AtlasMap[] };
+const SECTIONS = ["instances", "places", "events"] as const;
+type Section = typeof SECTIONS[number];
 
 const FOLDED_KEY = "gildra.worldMap.folded";
 function readFolded(): Section[] {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(FOLDED_KEY) ?? "[]");
-    return Array.isArray(value) ? value.filter((key): key is Section => key === "instances" || key === "places" || key === "events") : [];
-  } catch { return []; }
+  const stored = readStoredJson(FOLDED_KEY);
+  return Array.isArray(stored) ? SECTIONS.filter((key) => stored.includes(key)) : [];
 }
 
 /**
@@ -52,7 +52,7 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, cu
   const fold = (section: Section) => {
     const next = folded.includes(section) ? folded.filter((key) => key !== section) : [...folded, section];
     setFolded(next);
-    try { window.localStorage.setItem(FOLDED_KEY, JSON.stringify(next)); } catch { /* the choice lasts this visit */ }
+    writeStoredJson(FOLDED_KEY, next);
   };
   const instancesTitle = instances.some((poi) => poi.kind === "delve") ? copy.instancesAndDelves : copy.instances;
 

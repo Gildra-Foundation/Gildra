@@ -6,27 +6,11 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { ChevronRight } from "lucide-react";
 import type { Lang } from "@/lib/wow/worldMap/bundle";
+import type { StageCrumb, StageHandle, StagePlace, StagePoster } from "./stage";
+import { PictureTiles } from "./ui/PictureTiles";
 import { syncHead } from "./ui/syncHead";
 import { worldMapCopy } from "./worldMapCopy";
 import styles from "./worldMap.module.css";
-
-/**
- * The map's stage, rendered on the server: the first picture as plain tiles,
- * the title and the trail. The interactive viewer (WebGL, panels, timeline) is
- * a separate chunk loaded after the page shows; it takes the same stage over.
- */
-export type StageCrumb = { label: string; href?: string; mapId?: number };
-export type StagePoster = { aspect: number; tiles: Array<{ src: string; left: number; top: number; width: number; height: number }> };
-/** Maps one level down (and, on the map of the worlds, their continents). */
-export type StagePlace = { id: number; name: string; href: string; places?: StagePlace[] };
-export type StageHandle = {
-  /** The shown line (short) and the head's description (the whole line). */
-  setTitle(title: string, line: string, description?: string): void;
-  setCrumbs(crumbs: StageCrumb[]): void;
-  onCrumb(handler: ((mapId: number) => void) | null): void;
-  ready(): void;
-  setFull(full: boolean): void;
-};
 
 const WorldMapViewer = dynamic(() => import("./WorldMapViewer"), { ssr: false });
 
@@ -34,6 +18,11 @@ function PlaceLinks({ places, current }: { places: StagePlace[]; current: number
   return <ul>{places.map((place) => <li key={place.id}><a href={place.href} aria-current={place.id === current ? "page" : undefined}>{place.name}</a>{place.places?.length ? <PlaceLinks places={place.places} current={current} /> : null}</li>)}</ul>;
 }
 
+/**
+ * The map's stage, rendered on the server: the first picture as plain tiles,
+ * the title and the trail. The interactive viewer (WebGL, panels, timeline) is
+ * a separate chunk loaded after the page shows; it takes the same stage over.
+ */
 export function WorldMapStage({ lang, mapId, homeId, title, line, description, crumbs, places, placesTitle, poster, bundleUrl }: {
   lang: Lang; mapId: number | null; homeId: number | null; title: string; line: string; description?: string;
   crumbs: StageCrumb[]; places: StagePlace[]; placesTitle: string; poster: StagePoster | null; bundleUrl: string;
@@ -106,12 +95,7 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
       {poster ? (
         <div className={styles.poster} data-worlds={mapId === homeId ? "" : undefined} aria-hidden="true">
           <div className={styles.posterArt} style={{ aspectRatio: poster.aspect, ["--poster-aspect" as string]: poster.aspect }}>
-            {poster.tiles.map((tile) => (
-              // Tiles overlap by a pixel: scaled, their edges would leave hairline seams.
-              // eslint-disable-next-line @next/next/no-img-element -- map tiles: exact pixel grid, no optimizer
-              <img key={tile.src} src={tile.src} alt="" decoding="async" fetchPriority="high" draggable={false}
-                style={{ left: `${tile.left * 100}%`, top: `${tile.top * 100}%`, width: `calc(${tile.width * 100}% + 1px)`, height: `calc(${tile.height * 100}% + 1px)` }} />
-            ))}
+            <PictureTiles tiles={poster.tiles} fetchPriority="high" />
           </div>
         </div>
       ) : null}

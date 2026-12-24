@@ -1,5 +1,4 @@
-import type { CounterKind, GuideText } from "@/lib/data/wow/raid/voidspireVideoGuide";
-import type { GuideRole } from "@/lib/data/wow/raid/voidspireRoleTactics";
+import type { CounterKind, GuideRole, GuideText } from "@/lib/data/wow/raid/guide.types";
 import type { RaidHubSlug } from "@/lib/data/wow/raid/raidHubData";
 import type { RaidMechanicTag } from "./raidGuideTags";
 import type { RaidMapImage, RaidMapPin, RaidPull } from "./raidPullTypes";

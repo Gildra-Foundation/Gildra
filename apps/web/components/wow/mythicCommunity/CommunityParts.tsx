@@ -7,6 +7,7 @@ import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import { dungeonRoutes, dungeonSlugs, type DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { runsRegions, runsSearch, runsSorts, type RunsEnvelope, type RunsGroup, type RunsLoad, type RunsQuery, type RunsRole, type RunsSpec } from "@/lib/games/wow/mythicPlusRunsTypes";
+import { formatPercent } from "@/lib/format";
 import type { CommunityCopy } from "./communityCopy";
 import { X } from "lucide-react";
 
@@ -43,11 +44,8 @@ export function dungeonLabel(slug: string, name: string, locale: Locale) {
 }
 export const isSeasonDungeon = (slug: string): slug is DungeonSlug => (dungeonSlugs as readonly string[]).includes(slug);
 
-export const number = (value: number, locale: Locale, digits = 0) =>
-  value.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: 0 });
-export const percent = (value: number, locale: Locale) => `${number(value, locale, 1)}%`;
 /** A share of runs: a spec seen in a handful of runs reads "<0.1%", never "0%". */
-export const shareOf = (value: number, runs: number, locale: Locale) => (runs > 0 && value < 0.1 ? `<${number(0.1, locale, 1)}%` : percent(value, locale));
+export const shareOf = (value: number, runs: number, locale: Locale) => (runs > 0 && value < 0.1 ? `<${formatPercent(0.1, locale)}` : formatPercent(value, locale));
 
 /** The five icons of a group in role order: tank, healer, three damage dealers. */
 export function GroupIcons({ group, specs, size }: { group: RunsGroup; specs: Map<number, SpecView>; size?: number }) {

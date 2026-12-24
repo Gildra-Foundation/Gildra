@@ -1,5 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { RequestError } from "@/lib/client/request";
+import { readDocument, saveDocument } from "./workspace";
 import { emptyAccount, readAccount, serializeAccount, type Account } from "./model";
 
 type State = { account: Account; status: "idle" | "loading" | "ready" | "saving" | "error" | "guest"; error?: string };
@@ -23,7 +25,6 @@ export function useArcana() {
 
 // Reserved scope, isolated by the workspace service's verified Battle.net subject.
 const scope = "?character=arcana--account--settings&specialization=account";
-const kind = "character-settings";
 export async function connectAccount(key: string, force = false) {
   if (!force && owner === key && state.status !== "idle") return;
   if (state.status === "saving" && owner === key) return;
@@ -32,11 +33,8 @@ export async function connectAccount(key: string, force = false) {
   if (!key) return publish({ ...initial, status: "guest" });
   publish({ ...initial, status: "loading" });
   try {
-    const response = await fetch("/api/wow/workspace" + scope, { cache: "no-store", headers: {"X-Arcana-Owner":key} });
-    if (!response.ok) throw Error();
-    const data = await response.json();
+    const doc = await readDocument(scope, key);
     if (generation !== epoch) return;
-    const doc = data.documents.find((item: {kind:string}) => item.kind === kind);
     revision = doc?.revision ?? 0;
     publish({ account: doc ? readAccount(doc.payload) : emptyAccount, status: "ready" });
   } catch {
@@ -51,15 +49,9 @@ export async function updateAccount(change: (a: Account) => Account) {
   publish({account:state.account, status:"saving"});
   try {
     const account = change(state.account);
-    const payload = serializeAccount(account);
-    const response = await fetch("/api/wow/workspace/" + kind + scope, {
-      method:"PUT", headers:{"Content-Type":"application/json","X-Arcana-Owner":owner},
-      body:JSON.stringify({payload, expectedRevision:revision, mutationId:crypto.randomUUID()})
-    });
-    if (!response.ok) throw Error(response.status === 409 ? "conflict" : "save");
-    const result = await response.json();
+    const saved = await saveDocument(scope, owner, serializeAccount(account), revision);
     if (generation !== epoch) return false;
-    revision = result.revision;
+    revision = saved;
     publish({account,status:"ready"});
     if (typeof BroadcastChannel !== "undefined") {
       const channel = new BroadcastChannel("arcana");
@@ -68,7 +60,8 @@ export async function updateAccount(change: (a: Account) => Account) {
     }
     return true;
   } catch (e) {
-    if (generation === epoch) publish({ ...state, status:"ready", error:e instanceof Error ? e.message : "save" });
+    const error = e instanceof RequestError ? e.status === 409 ? "conflict" : "save" : e instanceof Error ? e.message : "save";
+    if (generation === epoch) publish({ ...state, status:"ready", error });
     return false;
   }
 }

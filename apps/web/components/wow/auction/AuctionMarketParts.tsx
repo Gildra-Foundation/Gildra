@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Package } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import type { RequestError } from "@/lib/client/request";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import type { AuctionMarketItem } from "@/lib/wow/auctionBrowser";
 import { auctionCopy } from "./auctionCopy";
@@ -60,6 +61,6 @@ export function AuctionSortHead({ direction, onSort, numeric = true, children }:
 }
 
 /** What went wrong and the way to ask again. */
-export function AuctionError({ error, onRetry, lang }: { error: string; onRetry: () => void; lang: "ru" | "en" }) {
-  return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(error, lang)}</p><AtlasButton size="sm" onClick={onRetry}>{auctionCopy[lang].retry}</AtlasButton></div>;
+export function AuctionError({ error, onRetry, lang }: { error: RequestError; onRetry: () => void; lang: "ru" | "en" }) {
+  return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(error.code, lang)}</p><AtlasButton size="sm" onClick={onRetry}>{auctionCopy[lang].retry}</AtlasButton></div>;
 }

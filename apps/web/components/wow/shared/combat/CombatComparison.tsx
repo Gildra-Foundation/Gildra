@@ -2,9 +2,11 @@
 import {useState} from "react";
 import {AtlasButton} from "@gildra/atlas-ui/AtlasButton";
 import {AtlasInput} from "@gildra/atlas-ui/AtlasField";
+import {requestJson} from "@/lib/client/request";
 import type {CombatPolicy} from "@/lib/wow/gear/combatPolicy";
 import {replayUncertainty,type ReplayRow} from "@/lib/wow/gear/replayUncertainty";
 import {rotationDifferences,type RotationSwap} from "@/lib/wow/gear/rotationSwaps";
+import {formatNumber} from "@/lib/format";
 import {abilities,label,conditionSummary} from "./combatCopy";
 import styles from "./combat.module.css";
 
@@ -13,12 +15,7 @@ export type CrossResult = {
   rows:ReplayRow[];
 };
 
-async function retailReplay(ids:[string,string]):Promise<CrossResult>{
-  const response=await fetch("/api/wow/gear-replay",{method:"POST",cache:"no-store",
-    headers:{"Content-Type":"application/json"},body:JSON.stringify(ids),signal:AbortSignal.timeout(210000)});
-  if(!response.ok)throw new Error("Simulation unavailable");
-  return response.json();
-}
+const retailReplay=(ids:[string,string])=>requestJson<CrossResult>("/api/wow/gear-replay",{body:ids,cache:"no-store",timeoutMs:210_000});
 
 export type ReplayGoals=["bestDps"|"bestValue","bestDps"|"bestValue"];
 type Gear={dps:number;cost:number;changes:RotationSwap[];gainSE?:number};
@@ -62,7 +59,7 @@ export function CombatComparison({result,ru,edition,slotName}:{slotName:(slot:st
   const [name,rename]=useState("");
   const t=(en:string,r:string)=>ru?r:en;
   if(!result&&!rows.length)return null;
-  const format=(n:number,signed=false)=>n.toLocaleString(ru?"ru":"en",{maximumFractionDigits:2,signDisplay:signed?"exceptZero":"auto"});
+  const format=(n:number,signed=false)=>formatNumber(n,ru?"ru":"en",{maximumFractionDigits:2,signDisplay:signed?"exceptZero":"auto"});
   const swapLabel=(s:RotationSwap)=>s.slot?slotName(s.slot)+" · "+s.description:s.description;
   const reference=rows[0];
   const mode=(r:Reading)=>r.policy?r.policy.mode==="priority"?t("Priorities","Приоритеты"):t("Ability set","Набор способностей"):t("Standard","Стандартная");

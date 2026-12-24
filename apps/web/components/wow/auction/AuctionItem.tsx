@@ -7,25 +7,16 @@ import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import type { AuctionResult, AuctionRegion } from "@/lib/wow/auctionBrowser";
 import type { ExactAuctionTooltip } from "@/lib/wow/auctionExactTooltip";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
+import { cachedJson } from "@/lib/client/request";
+import { formatNumber } from "@/lib/format";
 import { AuctionIcon } from "./AuctionMarketParts";
 import { auctionCopy } from "./auctionCopy";
+import { auctionApi } from "./auctionState";
 import styles from "./auction.module.css";
 
 type Row = AuctionResult["rows"][number];
-const requests = new Map<string, { expires: number; promise: Promise<ExactAuctionTooltip> }>();
-function exactRequest(url: string) {
-  const entry = requests.get(url);
-  if (entry && entry.expires > Date.now()) return entry.promise;
-  if (requests.size >= 80) requests.delete(requests.keys().next().value!);
-  const promise = fetch(url, { signal: AbortSignal.timeout(15000) }).then(async response => {
-    if (!response.ok) throw new Error("item_details_unavailable");
-    return await response.json() as ExactAuctionTooltip;
-  }).catch(error => { requests.delete(url); throw error; });
-  requests.set(url, { expires: Date.now() + 15 * 60_000, promise });
-  return promise;
-}
 function NativeFacts({ exact, lang }: { exact: ExactAuctionTooltip; lang: "ru" | "en" }) {
-  const c = auctionCopy[lang], number = (n: number) => n.toLocaleString(lang, { maximumFractionDigits: 2 });
+  const c = auctionCopy[lang], number = (n: number) => formatNumber(n, lang, 2);
   return <>
     <span>{c.itemLevel}: {exact.itemLevel}</span>
     {exact.requiredLevel > 0 ? <span>{c.requiresLevel}: {exact.requiredLevel}</span> : null}
@@ -77,7 +68,7 @@ export function AuctionItem({ row, lang, region, realm, market, meta = [] }: { r
   const load = async () => {
     if (!gear || status === "loading" || status === "ready") return;
     setStatus("loading");
-    try { setExact(await exactRequest(`/api/wow/auction?${new URLSearchParams({ action: "tooltip", region, realm, market, lang, auctionId: String(row.id) })}`)); setStatus("ready"); }
+    try { setExact(await cachedJson<ExactAuctionTooltip>(auctionApi({ action: "tooltip", region, realm, market, lang, auctionId: String(row.id) }), 15 * 60_000)); setStatus("ready"); }
     catch { setStatus("error"); }
   };
   const quality = exact?.quality ?? row.item?.qualityId;

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { altPath, type Lang } from "@/lib/i18n-paths";
 import { singleLanguagePaths } from "@/lib/routes/registry";
 import { saveLocaleSwitch } from "./localeSwitch";
@@ -28,10 +29,6 @@ function prefetchOtherLanguage() {
 
 /** A switch whose document never came (offline, stopped): the page comes back after this long. */
 const ABANDON_MS = 6000;
-
-function still() {
-  return document.documentElement.dataset.motion === "reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 function markLeaving(to: Lang) {
   document.documentElement.dataset.localeLeaving = to;
@@ -91,7 +88,7 @@ export function LocaleSwitch({ path, lang }: { path: string; lang: Lang }) {
     // after a React render that a busy page could push past the start of the navigation.
     root.current?.setAttribute("data-active", to);
     root.current?.setAttribute("aria-busy", "true");
-    if (!still()) markLeaving(to);
+    if (!lessMotion()) markLeaving(to);
     clearTimeout(abandon.current);
     abandon.current = setTimeout(() => {
       clearLeaving();

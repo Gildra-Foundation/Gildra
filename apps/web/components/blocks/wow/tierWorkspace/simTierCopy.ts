@@ -1,25 +1,20 @@
 /** Interface copy of the sim source tab of /tier-lists. */
+import { pluralRu } from "@gildra/atlas-ui/format";
 import type { Lang } from "@/lib/i18n-paths";
 
 export const SIM_TARGETS = [1, 3, 5, 8] as const;
 export type SimTargets = (typeof SIM_TARGETS)[number];
-const SIM_ROLES = ["dps", "tank"] as const;
-export type SimRole = (typeof SIM_ROLES)[number];
+export type SimRole = "dps" | "tank";
 /** `best` is the highest of the three gear sets — the order the source ranks by. */
 export const SIM_GEAR = ["best", "popular", "simcbis", "top50"] as const;
 export type SimGear = (typeof SIM_GEAR)[number];
-
-const ruTargets = (n: number) => {
-  const rule = new Intl.PluralRules("ru-RU").select(n);
-  return rule === "one" ? "цель" : rule === "few" ? "цели" : "целей";
-};
 
 export const simTierCopy = {
   ru: {
     tab: "Симуляции (MythiStone)",
     title: "Урон в симуляции",
     targets: "Цели",
-    targetsLabel: (n: number) => `${n} ${ruTargets(n)}`,
+    targetsLabel: (n: number) => `${n} ${pluralRu(n, "цель", "цели", "целей")}`,
     gear: "Комплект",
     gearNames: { best: "Лучший из трёх", popular: "Популярный", simcbis: "Оптимальный", top50: "Топ-50 игроков" } as Record<SimGear, string>,
     dps: "DPS",

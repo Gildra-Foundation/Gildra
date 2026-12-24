@@ -5,6 +5,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasValyroSelect } from "@gildra/atlas-ui/AtlasValyroSelect";
 import { TalentBuildCalculator } from "@/components/wow/shared/TalentBuildCalculator";
+import { requestJson } from "@/lib/client/request";
 import { getTalentSpecThemeById } from "@/lib/talentSpecThemes";
 import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
 import { encodeWoWTalentLoadout } from "@/lib/wowTalentLoadout";
@@ -49,10 +50,7 @@ export function SharedTalentTreeViewer({ code, locale, onClose, onCommit, initia
   useEffect(() => {
     const controller = new AbortController(), [spec, hero, lang, explicitHero] = requestKey.split(":");
     if (!getTalentSpecThemeById(Number(spec))) return;
-    const timer = window.setTimeout(() => { controller.abort(); setLoaded({ state: "failed" }); }, 25_000);
-    void fetch(`/api/wow/shared-talent-tree?${new URLSearchParams({ spec, hero, lang })}`, { signal: controller.signal, cache: "no-store" }).then(async response => {
-      if (!response.ok) throw new Error("Tree unavailable");
-      const data = await response.json() as TalentCalculatorData;
+    void requestJson<TalentCalculatorData>(`/api/wow/shared-talent-tree?${new URLSearchParams({ spec, hero, lang })}`, { signal: controller.signal, cache: "no-store", timeoutMs: 25_000 }).then(data => {
       if (controller.signal.aborted) return;
       try {
         if (!Array.isArray(data.loadoutNodes)) throw new Error("Calculator metadata missing");
@@ -62,8 +60,8 @@ export function SharedTalentTreeViewer({ code, locale, onClose, onCommit, initia
         projectSharedTalentTree(data, next);
         setValid(true); setDraft(next); setLoaded({ state: "ready", data, initialCode: next, key: requestKey });
       } catch { setLoaded({ state: "mismatch" }); }
-    }).catch(() => { if (!controller.signal.aborted) setLoaded({ state: "failed" }); }).finally(() => window.clearTimeout(timer));
-    return () => { window.clearTimeout(timer); controller.abort(); };
+    }).catch(() => { if (!controller.signal.aborted) setLoaded({ state: "failed" }); });
+    return () => controller.abort();
   }, [requestKey, attempt]);
   return <AtlasDialog open onClose={onClose} label={standalone ? calculator.title : t.title} className={`${styles.dialog} ${themeClassName ?? ""}`} variant="sheet">
     <header className={styles.header}><h2>{standalone ? calculator.title : t.title}</h2><AtlasButton variant="ghost" onClick={onClose}>{standalone ? calculator.close : t.close}</AtlasButton></header>

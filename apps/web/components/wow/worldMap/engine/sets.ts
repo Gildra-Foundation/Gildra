@@ -1,5 +1,5 @@
 import type { ArtEra, AtlasMap } from "@/lib/wow/worldMap/bundle";
-import type { Box, Camera } from "./camera";
+import { areaOfBox, overlap, type Box, type Camera } from "./camera";
 
 /**
  * Map sets: the maps of one moment of the timeline (the current maps, or an
@@ -83,5 +83,50 @@ export function transferCamera(camera: Camera, from: MapSet, to: MapSet, chain: 
 export function chainUp(set: MapSet, id: number) {
   const out: number[] = [];
   for (let map = set.maps.get(id); map && out.length < 32; map = map.parent === null ? undefined : set.maps.get(map.parent)) out.push(map.id);
+  return out;
+}
+
+/** Whether a map is another or hangs somewhere under it. */
+export function isWithin(set: MapSet, id: number, top: number) {
+  for (let map = set.maps.get(id), n = 0; map && n < 32; map = map.parent === null ? undefined : set.maps.get(map.parent), n++) if (map.id === top) return true;
+  return false;
+}
+
+/** Floors and caves under a place (micro maps, orphan levels like Cleft of Shadow): never opened by zooming over its surface. */
+export const isUnder = (map: AtlasMap) => map.type === "micro" || map.type === "orphan";
+
+/**
+ * A map blended into the one under it by its own-area mask (zones and cities; a top map has nothing under it).
+ * Worlds and continents keep their own painted sea (soft edge): their land masks open the sea to the world
+ * picture under it, whose painted names of those very continents then show twice.
+ */
+export const usesMask = (map: AtlasMap) => Boolean(map.mask) && map.depth > 0 && map.type !== "world" && map.type !== "cosmic" && map.type !== "continent";
+
+/** A place lying inside another whatever the data's hierarchy says (Orgrimmar, put beside Durotar). */
+export const liesIn = (inner: AtlasMap, outer: AtlasMap) => {
+  const area = areaOfBox(inner.frame);
+  return area < 0.5 * areaOfBox(outer.frame) && overlap(inner.frame, outer.frame) / area >= 0.7;
+};
+
+/**
+ * A map and everything inside it — including the places its data puts beside it that lie within it (Classic's
+ * Stormwind under the Eastern Kingdoms, inside Elwynn; Orgrimmar by Durotar): they are its places, drawn over it.
+ * Empty when the set has no such map.
+ */
+export function subtreeOf(set: MapSet, id: number) {
+  const out = new Set<number>();
+  const map = set.maps.get(id);
+  if (!map) return out;
+  const walk = (at: number) => {
+    if (out.has(at)) return;
+    out.add(at);
+    for (const child of set.maps.get(at)?.children ?? []) walk(child);
+  };
+  walk(id);
+  const parent = map.depth > 0 && map.parent !== null ? set.maps.get(map.parent) : undefined;
+  for (const beside of parent?.children ?? []) {
+    const other = set.maps.get(beside);
+    if (other?.art && beside !== id && !other.portal && !isUnder(other) && liesIn(other, map)) walk(beside);
+  }
   return out;
 }

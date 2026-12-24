@@ -7,8 +7,9 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasInput, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { useArcana } from "@/lib/arcana/store";
+import { readStoredJson, useStored, writeStoredJson } from "@/lib/client/stored";
 import type { Lang } from "@/lib/i18n-paths";
-import { SpellIcon } from "./CastIcons";
+import { SpellIcon } from "./PictureIcons";
 import type { BossEntry, LootItem, LootSlot } from "./dungeonPage.types";
 import { dungeonPageCopy } from "./dungeonPageCopy";
 import { playerProfileKey } from "./playerProfileKey";
@@ -21,6 +22,10 @@ type LootLevel = { key: number; drop: number; vault: number };
 
 type Props = { locale: Lang; slug: string; items: LootItem[]; bosses: Pick<BossEntry, "id" | "name">[]; classes: LootClass[]; specs: LootSpec[]; levels: LootLevel[] };
 
+function savedFields(raw: string | null): { keyLevel?: number; classId?: number; specId?: number } {
+  try { return JSON.parse(raw ?? "null") ?? {}; } catch { return {}; }
+}
+
 /** The dungeon's items. All of them are in the page; the filters only hide. */
 export function DungeonLoot({ locale, slug, items, bosses, classes, specs, levels }: Props) {
   const copy = dungeonPageCopy[locale];
@@ -28,9 +33,10 @@ export function DungeonLoot({ locale, slug, items, bosses, classes, specs, level
   const [query, setQuery] = useState(""), [boss, setBoss] = useState(0), [slot, setSlot] = useState<LootSlot | "">("");
   const [pickedClass, setClass] = useState<number>(), [spec, setSpec] = useState(0);
   const [all, setAll] = useState(false);
-  const [key, setKey] = useState(10), [mine, setMine] = useState<{ classId: number; specId: number } | null>(null);
-  const classId = pickedClass ?? retail?.classId ?? 0;
   const storage = `gildra:mythic:${slug}:v3`;
+  const [{ keyLevel }] = useStored(storage, savedFields), [profile] = useStored(playerProfileKey, savedFields);
+  const mine = specs.find((entry) => entry.id === profile.specId && entry.classId === profile.classId);
+  const classId = pickedClass ?? retail?.classId ?? 0;
 
   useEffect(() => {
     // #loot-2488 (a boss's link) shows that boss's items.
@@ -40,20 +46,13 @@ export function DungeonLoot({ locale, slug, items, bosses, classes, specs, level
       setBoss(id); setQuery(""); setSlot(""); setClass(0); setSpec(0);
       document.getElementById("loot")?.scrollIntoView();
     };
-    const frame = requestAnimationFrame(() => {
-      try {
-        const level = JSON.parse(localStorage.getItem(storage) ?? "null")?.keyLevel;
-        // Rewards stop growing at the last level of the list.
-        if (Number.isInteger(level) && level >= levels[0].key) setKey(Math.min(level, levels[levels.length - 1].key));
-        const profile = JSON.parse(localStorage.getItem(playerProfileKey) ?? "null");
-        if (specs.some((entry) => entry.id === profile?.specId && entry.classId === profile.classId)) setMine({ classId: profile.classId, specId: profile.specId });
-      } catch { /* A malformed saved choice leaves the defaults. */ }
-      follow();
-    });
+    const frame = requestAnimationFrame(follow);
     window.addEventListener("hashchange", follow);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange", follow); };
-  }, [bosses, levels, specs, storage]);
+  }, [bosses]);
 
+  // Rewards stop growing at the last level of the list.
+  const key = keyLevel && Number.isInteger(keyLevel) && keyLevel >= levels[0].key ? Math.min(keyLevel, levels[levels.length - 1].key) : 10;
   const level = levels.find((entry) => entry.key === key) ?? levels[0];
   const term = query.trim().toLocaleLowerCase(locale);
   const usable = specs.filter((entry) => entry.classId === classId && (!spec || entry.id === spec)).map((entry) => entry.id);
@@ -63,11 +62,7 @@ export function DungeonLoot({ locale, slug, items, bosses, classes, specs, level
 
   return (
     <AtlasSection id="loot" title={copy.loot} aside={<div className={styles.lootLevels}>
-      <label>{copy.key} <AtlasSelect value={level.key} onChange={(event) => {
-        const next = Number(event.target.value);
-        setKey(next);
-        try { localStorage.setItem(storage, JSON.stringify({ ...JSON.parse(localStorage.getItem(storage) ?? "{}"), keyLevel: next })); } catch { /* Storage is off: the choice lives until the page closes. */ }
-      }}>{levels.map((entry, index) => <option key={entry.key} value={entry.key}>+{entry.key}{index === levels.length - 1 ? ` ${copy.andUp}` : ""}</option>)}</AtlasSelect></label>
+      <label>{copy.key} <AtlasSelect value={level.key} onChange={(event) => writeStoredJson(storage, { ...(readStoredJson(storage) as object | null), keyLevel: Number(event.target.value) })}>{levels.map((entry, index) => <option key={entry.key} value={entry.key}>+{entry.key}{index === levels.length - 1 ? ` ${copy.andUp}` : ""}</option>)}</AtlasSelect></label>
       <span>{copy.endOfRun} <b>{level.drop}</b></span>
       <span>{copy.vault} <b>{level.vault}</b></span>
     </div>}>
@@ -85,7 +80,7 @@ export function DungeonLoot({ locale, slug, items, bosses, classes, specs, level
         <AtlasSelect aria-label={copy.specFilter} value={spec} disabled={!classId} onChange={(event) => setSpec(Number(event.target.value))}>
           <option value={0}>{copy.allSpecs}</option>{specs.filter((entry) => entry.classId === classId).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </AtlasSelect>
-        {mine && spec !== mine.specId ? <AtlasButton onClick={() => { setClass(mine.classId); setSpec(mine.specId); }}>{copy.mySpec}</AtlasButton> : null}
+        {mine && spec !== mine.id ? <AtlasButton onClick={() => { setClass(mine.classId); setSpec(mine.id); }}>{copy.mySpec}</AtlasButton> : null}
       </div>
       {!items.some(matches) ? <p role="status" className={styles.quiet}>{copy.noItems}</p> : null}
       <ul className={styles.items} data-short={short || undefined}>

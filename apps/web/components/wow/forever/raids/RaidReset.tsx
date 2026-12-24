@@ -4,30 +4,22 @@ import { useArcana } from "@/lib/arcana/store";
 import { useJournal } from "@/lib/arcana/useJournal";
 import { CalendarClock } from "lucide-react";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { useStored } from "@/lib/client/stored";
 import type { Lang } from "@/lib/i18n-paths";
-import { regions, nextReset, type Region } from "./resets";
+import { nextReset, parseRegion, regionKey, regionNames, type Region } from "./resets";
 import { resetCopy } from "./resetCopy";
 import s from "./reset.module.css";
 
-const key = "forever.raid.region";
-const choices = Object.keys(regions) as Region[];
-
 export function RaidReset({ lang }: { lang: Lang }) {
   const c = resetCopy[lang];
-  const [guestRegion, choose] = useState<Region>("EU");
+  const [guestRegion, choose] = useStored(regionKey, parseRegion);
   const {account:{forever:hero}} = useArcana();
   const journal = useJournal("forever",!!hero);
   const region = hero ? journal.data[hero.id]?.region??"EU" : guestRegion;
   const [now, tick] = useState<number>();
   useEffect(() => {
     const refresh = () => tick(Date.now());
-    const frame = requestAnimationFrame(() => {
-      try {
-        const saved = localStorage.getItem(key);
-        choose(choices.find(id => id === saved) ?? "EU");
-      } catch { /* Storage is optional. */ }
-      refresh();
-    });
+    const frame = requestAnimationFrame(refresh);
     const timer = window.setInterval(refresh, 1000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
@@ -54,10 +46,8 @@ export function RaidReset({ lang }: { lang: Lang }) {
     </div>
     <AtlasSelect disabled={!!hero && journal.status!=="ready"} aria-label={c.region} value={region} onChange={event => {
       const id = event.target.value as Region;
-      if (hero) { void journal.save(hero.id,b=>({...b,region:id})); return; }
-      choose(id);
-      try { localStorage.setItem(key, id); } catch { /* Keep this selection for the current page. */ }
-      window.dispatchEvent(new Event("forever-raid-change"));
-    }}>{choices.map(id => <option key={id}>{id}</option>)}</AtlasSelect>
+      if (hero) void journal.save(hero.id,b=>({...b,region:id}));
+      else choose(id);
+    }}>{regionNames.map(id => <option key={id}>{id}</option>)}</AtlasSelect>
   </div>;
 }

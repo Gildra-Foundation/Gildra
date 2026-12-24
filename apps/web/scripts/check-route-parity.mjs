@@ -15,7 +15,8 @@ const englishOnly = {
 };
 // The supplied manuscript is Russian-only; next.config.ts redirects its EN
 // URL here. StoryLibrary owns lang="ru" rather than receiving a locale prop.
-const russianOnly = new Set(["wow/stories"]);
+// [...missing] is the Russian 404; the English one is the prerendered app/global-not-found.tsx.
+const russianOnly = new Set(["wow/stories", "[...missing]"]);
 const files = ["page.tsx", "opengraph-image.tsx"];
 
 function* walk(dir, rel = "") {

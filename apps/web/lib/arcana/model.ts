@@ -8,6 +8,16 @@ export type Hero = {
   level?: number;
   profile?: Record<string, unknown>;
 };
+/** The player of a WoWSims export; the caller names the fields it reads, nothing about them is checked. */
+export function importedPlayer<T>(hero: Hero): T | undefined {
+  const profile = hero.profile as { raid?: { parties?: { players?: T[] }[] }; player?: T } | undefined;
+  return profile?.raid?.parties?.[0]?.players?.[0] ?? profile?.player;
+}
+const races = ["Dwarf", "Gnome", "Human", "NightElf", "Orc", "Tauren", "Troll", "Undead"];
+/** Place of a race in WoWSims' own order (not Blizzard's): it exports the number from 1 or the name. -1: none. */
+export function importedRace(race: unknown) {
+  return typeof race === "number" ? race - 1 : races.indexOf(String(race).replace(/^Race/, ""));
+}
 type Bookmark = { href: string; title: string; hero: string };
 export type Account = {
   edition: Edition;

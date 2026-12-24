@@ -1,16 +1,13 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useEffectEvent, type ReactNode } from "react";
 import { Minus, Plus, X } from "lucide-react";
-import type { TalentChoice, TalentNode } from "@/lib/talentCalculatorData";
-import tooltipStyles from "@/components/wow/audit/warcraftTooltip.module.css";
+import type { TalentChoice, TalentNode } from "@/lib/talentCalculatorTypes";
+import { UNVERIFIED_ICON } from "@/lib/talentIcons";
 import { TalentDescription } from "./TalentDescription";
 import type { TalentCalculatorCopy, TalentCopyLang } from "./talentCalculatorCopy";
-import { placeTooltip } from "@/lib/talentTooltipPlacement";
 import styles from "./talentTree.module.css";
 
-const UNVERIFIED_ICON = "/assets/wow/icon-unverified.svg";
 const Icon = ({ choice }: { choice?: TalentChoice }) => <img src={choice?.iconUrl || UNVERIFIED_ICON} alt="" width={40} height={40} loading="lazy" decoding="async" />;
 
 type TalentCardModel = { node: TalentNode; rank: number; selectedChoice?: number; lockReason: string };
@@ -53,49 +50,6 @@ export function TalentCardBody({ model, copy, lang }: { model: TalentCardModel; 
   </div>;
 }
 
-export type TalentTipHandle = { show: (nodeId: string, anchor: HTMLElement) => void; hide: () => void };
-
-/** The one tooltip of all trees (portal on <body>, the site tooltip surface). Hover/focus only move it. */
-export function TalentTip({ ref, render }: { ref: Ref<TalentTipHandle>; render: (nodeId: string) => ReactNode }) {
-  const [tip, setTip] = useState<{ id: string; anchor: HTMLElement } | null>(null);
-  const box = useRef<HTMLDivElement>(null);
-  useImperativeHandle(ref, () => ({
-    show: (id, anchor) => setTip((current) => current?.id === id && current.anchor === anchor ? current : { id, anchor }),
-    hide: () => setTip(null),
-  }), []);
-  useLayoutEffect(() => {
-    const element = box.current;
-    if (!tip || !element) return;
-    const place = () => {
-      if (!tip.anchor.isConnected) { element.style.visibility = "hidden"; return; }
-      const spot = placeTooltip(tip.anchor.getBoundingClientRect(), element.offsetWidth, element.offsetHeight, { width: document.documentElement.clientWidth, height: window.innerHeight });
-      element.style.translate = `${Math.round(spot.x)}px ${Math.round(spot.y)}px`;
-      element.style.visibility = "visible";
-    };
-    place();
-    // A description that arrives later changes the height: place it again.
-    const observer = new ResizeObserver(place);
-    observer.observe(element);
-    return () => observer.disconnect();
-  });
-  const open = Boolean(tip);
-  useEffect(() => {
-    if (!open) return;
-    let frame = 0;
-    // The tooltip follows its node while the page scrolls (also the scroll a keyboard focus causes).
-    const follow = () => { if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; setTip((current) => current ? { ...current } : current); }); };
-    const close = () => setTip(null);
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
-    window.addEventListener("scroll", follow, { capture: true, passive: true });
-    window.addEventListener("resize", close);
-    window.addEventListener("keydown", onKey);
-    return () => { window.cancelAnimationFrame(frame); window.removeEventListener("scroll", follow, true); window.removeEventListener("resize", close); window.removeEventListener("keydown", onKey); };
-  }, [open]);
-  if (!tip || typeof document === "undefined") return null;
-  const content = render(tip.id);
-  return content ? createPortal(<div ref={box} role="tooltip" id="talent-tip" className={`${tooltipStyles.tooltip} ${styles.tip}`} data-talent-tip="" style={{ visibility: "hidden" }}>{content}</div>, document.body) : null;
-}
-
 type SheetProps = {
   model: TalentCardModel;
   copy: TalentCalculatorCopy;
@@ -110,6 +64,16 @@ type SheetProps = {
 export function TalentSheet({ model, copy, lang, canAdd, onStep, onPick, onClose }: SheetProps) {
   const { node, rank, selectedChoice } = model;
   const choice = node.nodeType === "choice" && node.choices.length > 1;
+  // It closes on Escape or a tap outside the trees and itself.
+  const onPointerDown = useEffectEvent((event: PointerEvent) => {
+    if (event.target instanceof Element && !event.target.closest("[data-talent-sheet], [data-tree-canvas]")) onClose();
+  });
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => { if (event.key === "Escape") onClose(); });
+  useEffect(() => {
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => { window.removeEventListener("pointerdown", onPointerDown); window.removeEventListener("keydown", onKeyDown); };
+  }, []);
   return <section className={styles.sheet} aria-label={node.choices.map((entry) => entry.name).join(copy.or)} data-talent-sheet="">
     <div className={styles.sheetHead}>
       <TalentCardBody model={model} copy={copy} lang={lang} />

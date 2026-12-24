@@ -22,6 +22,7 @@ import { spellRank, spellSchool } from "@/lib/forever/database/spellFacts";
 import { professionBySlug } from "@/lib/forever/guides/professions";
 import { FOREVER_UI_TEXTURES } from "@/lib/games/wow/assets";
 import { p } from "@/lib/i18n-paths";
+import { formatNumber } from "@/lib/format";
 import { ForeverFrame } from "../ForeverFrame";
 import { instanceName } from "../instanceLocalization";
 import { ForeverEmpty, ForeverFilters, ForeverHero, ForeverIcon, ForeverLevel, ForeverList, ForeverListRow, ForeverPager, ForeverSearch, ForeverSelect, ForeverStack, ForeverTabs, foreverLink, sharedCopy } from "../shared";
@@ -63,7 +64,6 @@ function shortcuts(type: ForeverType, lang: ForeverLocale) {
 /** /wow/forever/library without a query: the search of the whole library and the way into its five record types. */
 async function LibraryLanding({ lang }: { lang: ForeverLocale }) {
   const t = libraryCopy[lang];
-  const count = new Intl.NumberFormat(libraryCardCopy[lang].numberLocale);
   const totals = await foreverTotals();
   return <ForeverFrame lang={lang} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb }]} title={t.title} />
@@ -72,7 +72,7 @@ async function LibraryLanding({ lang }: { lang: ForeverLocale }) {
       {FOREVER_TYPES.map(type => <div key={type} className={styles.type}>
         <Image src={FOREVER_UI_TEXTURES.types[type]} alt="" width={40} height={40} unoptimized />
         <h2><Link href={typeUrl(lang, type)} prefetch={false}>{t.types[type]}</Link></h2>
-        <span>{count.format(totals[type])}</span>
+        <span>{formatNumber(totals[type], lang)}</span>
         <p>{t.typeNotes[type]}</p>
         <ul aria-label={type === "item" ? t.quality : type === "recipe" ? t.profession : t.levels}>
           {shortcuts(type, lang).map(entry => <li key={entry.href}><Link href={entry.href} prefetch={false}>{entry.label}</Link></li>)}

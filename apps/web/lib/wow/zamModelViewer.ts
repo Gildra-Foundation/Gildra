@@ -5,6 +5,9 @@ type WowRenderer = {
   distance: number;
   zenith: number;
   azimuth: number;
+  fov?: number;
+  translationFromModel?: ArrayLike<number>;
+  zoom?: { target?: number; current?: number };
   actors?: Array<{ setAnimPaused?: (paused: boolean) => void }>;
   downloads?: Record<string, unknown>;
   progressShown?: boolean;

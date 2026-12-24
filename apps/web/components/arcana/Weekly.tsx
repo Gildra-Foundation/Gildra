@@ -1,12 +1,13 @@
 "use client";
 import { accountCopy } from "./accountCopy";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CalendarClock, Check, Minus, Plus } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { regions, type Region } from "@/components/wow/forever/raids/resets";
 import type { Edition, Hero } from "@/lib/arcana/model";
 import { editWeek, regionOf, toggleKill, weekOf } from "@/lib/arcana/progress";
+import { useRequest } from "@/lib/client/useRequest";
 import { useWeekClock, type JournalView } from "@/lib/arcana/useJournal";
 import styles from "./dashboard.module.css";
 import s from "./progress.module.css";
@@ -15,38 +16,26 @@ export type RaidList = {slug:string; name:string; bosses:{id:string;name:string}
 
 export function SyncNotice({journal,ru}:{journal:JournalView;ru:boolean}) {
   if (journal.status==="ready") return null;
-  if (journal.status==="loading" || journal.status==="saving") return <small role="status">{journal.status==="loading"
-    ? accountCopy[ru?"ru":"en"].loading : accountCopy[ru?"ru":"en"].saving}</small>;
+  const copy = accountCopy[ru?"ru":"en"];
+  if (journal.status==="loading" || journal.status==="saving") return <small role="status">{copy[journal.status]}</small>;
   return <div role="alert" className={styles.row}>
-    {journal.status==="conflict" ? accountCopy[ru?"ru":"en"].conflict
-      : journal.status==="full" ? accountCopy[ru?"ru":"en"].full
-      : accountCopy[ru?"ru":"en"].failed}
-    <AtlasButton onClick={journal.reload}>{accountCopy[ru?"ru":"en"].retry}</AtlasButton>
+    {copy[journal.status==="error" ? "failed" : journal.status]}
+    <AtlasButton onClick={journal.reload}>{copy.retry}</AtlasButton>
   </div>;
 }
 
-function VerifiedKills({id,ru,reset,now}:{id:string;ru:boolean;reset:number;now:number}) {
+function VerifiedKills({id,ru,now}:{id:string;ru:boolean;now:number}) {
   const [mode,setMode] = useState("normal");
-  const [result,setResult] = useState<{count:number;reset:number}|null>();
-  useEffect(()=>{
-    const controller = new AbortController();
-
-    fetch("/api/wow/characters/"+id+"/weekly?difficulty="+mode,{cache:"no-store",signal:controller.signal})
-      .then(async r=>{
-        if (!r.ok) throw Error();
-        const data = await r.json();
-        if (!controller.signal.aborted) setResult(data);
-      }).catch(()=>{if (!controller.signal.aborted) setResult(null);});
-    return ()=>controller.abort();
-  },[mode,id,reset]);
+  const copy = accountCopy[ru?"ru":"en"];
+  const {data,loading} = useRequest<{count:number;reset:number}>("/api/wow/characters/"+id+"/weekly?difficulty="+mode,{cache:"no-store",timeoutMs:60_000});
   return <div className={styles.row}>
-    <AtlasSelect aria-label={accountCopy[ru?"ru":"en"].difficulty} value={mode} onChange={e=>{setResult(undefined);setMode(e.target.value);}}>
-      <option value="raid-finder">LFR</option><option value="normal">{accountCopy[ru?"ru":"en"].normal}</option>
-      <option value="heroic">{accountCopy[ru?"ru":"en"].heroic}</option><option value="mythic">{accountCopy[ru?"ru":"en"].mythic}</option>
+    <AtlasSelect aria-label={copy.difficulty} value={mode} onChange={e=>setMode(e.target.value)}>
+      <option value="raid-finder">LFR</option><option value="normal">{copy.normal}</option>
+      <option value="heroic">{copy.heroic}</option><option value="mythic">{copy.mythic}</option>
     </AtlasSelect>
-    <small role="status">Battle.net · {result===undefined?"…":result && Number.isInteger(result.count) && result.reset>now
-      ? (accountCopy[ru?"ru":"en"].kills)+result.count
-      : accountCopy[ru?"ru":"en"].unavailable}</small>
+    <small role="status">Battle.net · {loading?"…":data && Number.isInteger(data.count) && data.reset>now
+      ? copy.kills+data.count
+      : copy.unavailable}</small>
   </div>;
 }
 
@@ -115,7 +104,7 @@ export function Weekly({hero,edition,journal,ru,raids,compact}:Props) {
       return <section className={s.raid} key={raid.slug}>
         <div className={styles.row}>
           <h3><a href={(ru?"/ru":"")+(retail?"/wow/raids/":"/wow/forever/raids/")+raid.slug}>{raid.name}</a> · {done}/{raid.bosses.length}</h3>
-          {raid.slug==="venomous-abyss" && <VerifiedKills now={now} key={hero.id+week.reset} id={hero.id} reset={week.reset} ru={ru}/>}
+          {raid.slug==="venomous-abyss" && <VerifiedKills now={now} key={hero.id+week.reset} id={hero.id} ru={ru}/>}
         </div>
         <progress aria-label={raid.name} max={raid.bosses.length} value={done}/>
         <div className={s.bosses}>{raid.bosses.map(boss=>{

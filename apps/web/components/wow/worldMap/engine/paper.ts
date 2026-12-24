@@ -1,3 +1,5 @@
+import { drawPicture } from "./pixels";
+
 /**
  * Some pictures (Classic's cities) are drawn on a plain sheet and their mask
  * is only a soft rectangle: the sheet would show as a pale block over the zone
@@ -38,35 +40,15 @@ export function paperColour(rgba: ArrayLike<number>, width: number, height: numb
   return [median(rs), median(gs), median(bs)];
 }
 
-async function pixels(url: string, width?: number, height?: number) {
-  const blob = await (await fetch(url, { cache: "force-cache" })).blob();
-  const bitmap = await createImageBitmap(blob);
-  const w = width ?? bitmap.width, h = height ?? bitmap.height;
-  const canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
-  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
-  if (!ctx) { bitmap.close?.(); return null; }
-  ctx.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close?.();
-  return ctx.getImageData(0, 0, w, h).data;
-}
-
 /**
  * The sheet colour of a picture whose mask is a soft rectangle, else null.
  * `art0` is the picture's whole-image tile (level 0) and `size` its real size in it.
  */
-export async function analysePaper(mask: string, art0: string, size: [number, number]): Promise<[number, number, number] | null> {
-  const mw = 64, mh = Math.max(8, Math.round(64 * size[1] / size[0]));
-  const m = await pixels(mask, mw, mh);
-  if (!m) return null;
-  const values = new Float32Array(mw * mh);
-  for (let i = 0; i < values.length; i++) values[i] = m[i * 4] / 255;
-  if (!isRectMask(values, mw, mh)) return null;
-  const blob = await (await fetch(art0, { cache: "force-cache" })).blob();
-  const bitmap = await createImageBitmap(blob, 0, 0, size[0], size[1]);
-  const canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(size[0], size[1]) : Object.assign(document.createElement("canvas"), { width: size[0], height: size[1] });
-  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
-  if (!ctx) { bitmap.close?.(); return null; }
-  ctx.drawImage(bitmap, 0, 0);
-  bitmap.close?.();
-  return paperColour(ctx.getImageData(0, 0, size[0], size[1]).data, size[0], size[1]);
+export async function analysePaper(mask: string, art0: string, size: readonly [number, number]): Promise<[number, number, number] | null> {
+  const m = await drawPicture(mask, () => [64, Math.max(8, Math.round(64 * size[1] / size[0]))]);
+  const values = new Float32Array(m.w * m.h);
+  for (let i = 0; i < values.length; i++) values[i] = m.image.data[i * 4] / 255;
+  if (!isRectMask(values, m.w, m.h)) return null;
+  const art = await drawPicture(art0, (w, h) => [w, h], size);
+  return paperColour(art.image.data, art.w, art.h);
 }

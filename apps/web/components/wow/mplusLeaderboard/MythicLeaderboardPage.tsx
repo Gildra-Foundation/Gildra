@@ -8,6 +8,7 @@ import { leaderboardRoles, leaderboardSearch, leaderboardSpec, parseLeaderboardQ
 import { trail } from "@/lib/routes/registry";
 import { JsonLd } from "@/lib/seo/jsonld";
 import { leaderboardLd } from "@/lib/seo/itemLists";
+import { formatNumber } from "@/lib/format";
 import { leaderboardCopy, type LeaderboardCopy } from "./leaderboardCopy";
 import { LeaderboardFilters, LeaderboardPager, LeaderboardState, LeaderboardTable, PlayerName, SpecDirectory, className, formatScore, specName, type Locale } from "./LeaderboardParts";
 import styles from "./leaderboard.module.css";
@@ -26,7 +27,7 @@ export async function MythicLeaderboardPage({ locale, searchParams }: { locale: 
   const tiers = stats.state === "ready" ? stats.data.cutoffs[query.region]?.tiers ?? [] : [];
   const cutoff = (key: string, label: string) => {
     const tier = tiers.find((item) => item.key === key);
-    return tier ? [{ key, value: Math.round(tier.score).toLocaleString(locale), label }] : [];
+    return tier ? [{ key, value: formatNumber(tier.score, locale), label }] : [];
   };
   const filters = <LeaderboardFilters page={page} query={query} action={action} locale={locale} copy={copy} />;
 

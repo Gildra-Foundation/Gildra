@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import styles from "./stats.module.css";
 
 export type ChartSeries = { key: string; label: string; tone: 0 | 1 | 2 | 3 | 4; points: Array<[string, number]> };
@@ -35,7 +36,7 @@ export function CutoffChart({ series, label, locale }: { series: ChartSeries[]; 
   for (let value = y0; value <= y1 + 0.001; value += step) ticks.push(value);
   const months = monthTicks(x0, x1);
   const month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
-  const fmt = (value: number) => Math.round(value).toLocaleString(locale);
+  const fmt = (value: number) => formatNumber(value, locale);
   // End labels: keep at least 14 px apart so close lines stay readable.
   const ends = lines
     .map((item) => ({ item, value: item.points[item.points.length - 1][1] }))

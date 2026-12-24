@@ -8,6 +8,7 @@ import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import { loadSpecBoards, type SpecBoard } from "@/lib/games/wow/classMeta";
 import { trail } from "@/lib/routes/registry";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
+import { formatNumber, formatPercent } from "@/lib/format";
 import { mythicMetaCopy, type MythicMetaCopy } from "./mythicMetaCopy";
 import { RoleView } from "./RoleView";
 import styles from "./mythicMeta.module.css";
@@ -16,7 +17,6 @@ type Locale = "en" | "ru";
 
 const themes = new Map(talentSpecThemes.map((theme) => [theme.slug, theme]));
 const themeFor = (spec: MetaSpec) => themes.get(spec.key.split(":").reverse().join("-") as (typeof talentSpecThemes)[number]["slug"]);
-const percent = (value: number, locale: Locale, digits = 1) => `${value.toLocaleString(locale, { maximumFractionDigits: digits })}%`;
 
 type TopHeroes = Record<string, SpecBoard["heroes"][number]>;
 
@@ -62,8 +62,8 @@ export async function MythicMetaPage({ locale }: { locale: Locale }) {
       {...page}
       eyebrow={`${copy.season(view.season.number, view.season.label)} · ${copy.week(view.week.week)}`}
       facts={[
-        { key: "average", value: `+${view.week.averageKey.toLocaleString(locale, { maximumFractionDigits: 1 })}`, label: copy.averageKey },
-        ...(view.period ? [{ key: "characters", value: view.period.unique_characters.toLocaleString(locale), label: copy.characters }] : []),
+        { key: "average", value: `+${formatNumber(view.week.averageKey, locale, 1)}`, label: copy.averageKey },
+        ...(view.period ? [{ key: "characters", value: formatNumber(view.period.unique_characters, locale), label: copy.characters }] : []),
       ]}
       note={affixes.length ? (
         <p className={shared.note}>
@@ -104,16 +104,16 @@ function Role({ role, parts, copy, locale, heroes }: { role: MetaRole; parts: Me
         return <SpecMark spec={{ ...spec, ...names(spec) }} href={theme ? `${prefix}/wow/classes/${spec.classSlug}/${theme.slug}` : undefined} />;
       },
     },
-    { key: "share", header: copy.presence, className: styles.shareCol, cell: (spec) => <MeterValue value={spec.presence} max={top} color={spec.color}>{percent(spec.presence, locale)}</MeterValue> },
+    { key: "share", header: copy.presence, className: styles.shareCol, cell: (spec) => <MeterValue value={spec.presence} max={top} color={spec.color}>{formatPercent(spec.presence, locale)}</MeterValue> },
     { key: "change", header: copy.change, numeric: true, className: styles.changeCol, cell: (spec) => spec.delta === null ? copy.newEntry : <Change value={spec.delta} locale={locale} digits={1} hint={copy.changeHint} /> },
-    { key: "trend", header: copy.trend, className: rankColumns.wide, cell: (spec) => <Sparkline zero values={spec.trend} color={spec.color} label={`${names(spec).specName}: ${spec.trend.map((value, index) => `${copy.week(index + 1)} ${value === null ? "—" : percent(value, locale)}`).join(", ")}`} /> },
+    { key: "trend", header: copy.trend, className: rankColumns.wide, cell: (spec) => <Sparkline zero values={spec.trend} color={spec.color} label={`${names(spec).specName}: ${spec.trend.map((value, index) => `${copy.week(index + 1)} ${value === null ? "—" : formatPercent(value, locale)}`).join(", ")}`} /> },
     ...(Object.keys(heroes).length ? [{
       key: "hero", header: copy.hero, className: `${rankColumns.wide} ${styles.heroCol}`, cell: (spec: MetaSpec) => {
         const theme = themeFor(spec);
         const hero = theme ? heroes[theme.slug] : undefined;
         if (!theme || !hero) return null;
         const path = theme.heroPaths.find((item) => item.id === hero.id);
-        return <a className={styles.heroLink} href={`${prefix}/talents/${theme.slug}?hero=${hero.id}`}><span>{(locale === "ru" ? path?.nameRu : path?.name) ?? hero.name}</span><b>{percent(hero.share * 100, locale, 0)}</b></a>;
+        return <a className={styles.heroLink} href={`${prefix}/talents/${theme.slug}?hero=${hero.id}`}><span>{(locale === "ru" ? path?.nameRu : path?.name) ?? hero.name}</span><b>{formatPercent(hero.share * 100, locale, 0)}</b></a>;
       },
     }] : []),
     {

@@ -13,7 +13,7 @@ import { FOCUS_FADE, FOCUS_IN, FOCUS_OUT, MAX_AHEAD, NOTCH_LOG, SLOW_FRAME, TAU_
 import { toAtlas, zoomAt, type Camera } from "@/components/wow/worldMap/engine/camera";
 import { blurRgb, fillBoxes, toneImage } from "@/components/wow/worldMap/engine/tone";
 import { layerGroups, placeKeys } from "@/components/wow/worldMap/engine/compose";
-import type { DrawnMap } from "@/components/wow/worldMap/engine/WorldMapEngine";
+import type { DrawnMap } from "@/components/wow/worldMap/engine/types";
 import { hiddenAt } from "@/components/wow/worldMap/worldMapModel";
 import { eraFromParam, eventComparison, eventMoment, mapIdOfPath, patchPosition, positionToPatch, pushesHistory, queryToView, viewToQuery } from "@/components/wow/worldMap/worldMapModel";
 import { isRectMask, paperColour } from "@/components/wow/worldMap/engine/paper";

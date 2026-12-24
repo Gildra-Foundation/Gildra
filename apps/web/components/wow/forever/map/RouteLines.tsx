@@ -1,4 +1,4 @@
-import type { InstanceMap } from "../InstanceMaps";
+import type { InstanceMap } from "../guide.types";
 import styles from "../../shared/dungeons/foreverMap/map.module.css";
 
 export function RouteLines({ map, patrol }: { map: InstanceMap; patrol?: string }) {

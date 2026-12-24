@@ -7,6 +7,7 @@ export function FarmImport({character,importId,change,ru,disabled}:{character:st
   async function send(clear=false) {
     setBusy(true);
     try {
+      // eslint-disable-next-line no-restricted-globals -- the /simc export is sent as plain text, requestJson sends JSON
       const res=await fetch("/api/wow/gear-inventory?character="+encodeURIComponent(character),{
         method:"POST",body:clear?"clear":text,headers:{"Content-Type":"text/plain","X-Export-Timezone":Intl.DateTimeFormat().resolvedOptions().timeZone},signal:AbortSignal.timeout(15000)});
       if(!res.ok)throw new Error();

@@ -70,3 +70,17 @@ export const smoothstep = (a: number, b: number, x: number) => {
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 export const intersects = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 export const contains = (b: Box, x: number, y: number) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
+/** The part of a box inside another (its sides cross when there is none). */
+export const clipBox = (a: Box, b: Box): Box => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+/** The area two boxes share. */
+export const overlap = (a: Box, b: Box) => {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  return w > 0 && h > 0 ? w * h : 0;
+};
+export const areaOfBox = (b: Box) => (b[2] - b[0]) * (b[3] - b[1]);
+export const scaleBox = (b: Box, k: number): Box => [b[0] * k, b[1] * k, b[2] * k, b[3] * k];
+/** A box given in the 0..1 space of a frame. */
+export const placeBox = (frame: Box, b: Box): Box => {
+  const w = frame[2] - frame[0], h = frame[3] - frame[1];
+  return [frame[0] + b[0] * w, frame[1] + b[1] * h, frame[0] + b[2] * w, frame[1] + b[3] * h];
+};

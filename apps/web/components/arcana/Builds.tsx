@@ -1,36 +1,29 @@
 "use client";
 import { accountCopy } from "./accountCopy";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense } from "react";
 import type { Hero } from "@/lib/arcana/model";
+import { useRequest } from "@/lib/client/useRequest";
 import type { CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
 import { Skeleton } from "./Skeleton";
 import styles from "./dashboard.module.css";
 
 type Build = { name:string; loadout:string };
+type Workspace = { documents?:{ kind:string; payload:unknown }[] };
 
 export function RetailBuilds({hero,snapshot,ru}:{hero:Hero;snapshot?:CharacterAuditSnapshot|null;ru:boolean}) {
-  const [saved,setSaved] = useState<Build[]|null>();
+  const copy = accountCopy[ru?"ru":"en"];
   const spec = snapshot?.specialization.slug;
-  useEffect(()=>{
-    if (!spec) return;
-    const controller = new AbortController();
-    const scope = new URLSearchParams({character:hero.id,specialization:spec});
-    fetch("/api/wow/workspace?"+scope,{cache:"no-store",signal:controller.signal}).then(async r=>{
-      if (!r.ok) throw Error();
-      const {documents} = await r.json();
-      const list = documents.find((d:{kind:string})=>d.kind==="talent-builds")?.payload ?? [];
-      if (!controller.signal.aborted) setSaved(list.filter((b:Build)=>typeof b?.name==="string" && typeof b.loadout==="string"));
-    }).catch(()=>{if (!controller.signal.aborted) setSaved(null);});
-    return ()=>controller.abort();
-  },[hero.id,spec]);
+  const {data,error} = useRequest<Workspace>(spec ? "/api/wow/workspace?"+new URLSearchParams({character:hero.id,specialization:spec}) : null,{cache:"no-store"});
+  const list = data && (data.documents?.find(d=>d.kind==="talent-builds")?.payload ?? []);
+  const saved = Array.isArray(list) ? (list as Build[]).filter(b=>typeof b?.name==="string" && typeof b.loadout==="string") : undefined;
   return <>
-    <a href={(ru?"/ru":"")+"/wow/characters/"+hero.id+"#talents"}>{accountCopy[ru?"ru":"en"].editBuild} →</a>
-    {snapshot===null || saved===null ? <p role="alert">{accountCopy[ru?"ru":"en"].buildsUnavailable}</p> :
-      !saved ? <p role="status">{accountCopy[ru?"ru":"en"].loadingBuild}</p> : <>
-        <div className={styles.grid}>{[...(snapshot?.activeTalentLoadout?[{name:accountCopy[ru?"ru":"en"].activeBuild,loadout:snapshot.activeTalentLoadout}]:[]),...saved].map((b,i)=>
+    <a href={(ru?"/ru":"")+"/wow/characters/"+hero.id+"#talents"}>{copy.editBuild} →</a>
+    {snapshot===null || error || (data && !saved) ? <p role="alert">{copy.buildsUnavailable}</p> :
+      !saved ? <p role="status">{copy.loadingBuild}</p> : <>
+        <div className={styles.grid}>{[...(snapshot?.activeTalentLoadout?[{name:copy.activeBuild,loadout:snapshot.activeTalentLoadout}]:[]),...saved].map((b,i)=>
           <label key={i} className={styles.entry}>{b.name}<textarea readOnly rows={3} value={b.loadout} onFocus={e=>e.target.select()}/></label>
         )}</div>
-        {!saved.length && <p>{accountCopy[ru?"ru":"en"].noBuilds}</p>}
+        {!saved.length && <p>{copy.noBuilds}</p>}
       </>}
   </>;
 }

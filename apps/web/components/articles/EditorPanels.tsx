@@ -11,7 +11,9 @@ import {
   type Draft,
   type Fields,
 } from "@/lib/articles/model";
+import { editorCopy } from "./editorCopy";
 import { Versions } from "./Tools";
+import type { ArticleAction } from "./useArticleDraft";
 import s from "./articles.module.css";
 import ui from "./editor.module.css";
 
@@ -56,26 +58,26 @@ export function SearchPanel({
   host,
   locked,
 }: Editing & { lang: Lang; host: string; locked?: boolean }) {
-  const ru = lang === "ru";
+  const copy = editorCopy[lang];
   return (
     <details className={ui.panel} open>
-      <summary>{ru ? "Поиск и SEO" : "Search and SEO"}</summary>
+      <summary>{copy.seo}</summary>
       <div className={s.stack}>
         <TextField
           {...{ f, change }}
           name="slug"
-          label={ru ? "Адрес статьи" : "URL slug"}
+          label={copy.slug}
           placeholder={slugFor(f.title)}
           readOnly={locked}
         />
         <TextField
           {...{ f, change }}
           name="seo"
-          label={ru ? "Заголовок для поиска" : "SEO title"}
+          label={copy.seoTitle}
           placeholder={f.title}
         />
         <label>
-          {ru ? "Описание для поиска" : "Meta description"}
+          {copy.seoDescription}
           <textarea
             name="description"
             rows={3}
@@ -87,10 +89,10 @@ export function SearchPanel({
         </label>
         <div className={s.snippet}>
           <span>
-            {ru ? "В поиске" : "Search preview"} ·{" "}
+            {copy.searchPreview} ·{" "}
             {(f.seo || f.title).length + 12} /{" "}
             {(f.description || f.summary).length}{" "}
-            {ru ? "знаков" : "characters"}
+            {copy.characters}
           </span>
           <small>
             {host}
@@ -113,10 +115,10 @@ export function PublishPanel({
 }: {
   lang: Lang;
   current: Draft;
-  submit: (action: string, date?: string) => void;
+  submit: (action: ArticleAction, date?: string) => void;
   restore: (fields: Fields) => void;
 }) {
-  const ru = lang === "ru";
+  const copy = editorCopy[lang];
   // A saved draft has used the entered time: it belongs to the version it was typed for.
   const [entered, enter] = useState({ current, date: "" });
   const date = entered.current === current ? entered.date : "";
@@ -127,10 +129,10 @@ export function PublishPanel({
   );
   return (
     <div className={ui.panel}>
-      <h2>{ru ? "Публикация" : "Publishing"}</h2>
+      <h2>{copy.publishing}</h2>
       <details className={s.stack}>
         <summary>
-          {ru ? "Публикация по расписанию" : "Schedule publication"}
+          {copy.schedule}
           {current.scheduled && zone
             ? " · " +
               new Date(current.scheduled).toLocaleString(lang) +
@@ -140,7 +142,7 @@ export function PublishPanel({
         </summary>
         <div className={s.row}>
           <label>
-            {ru ? "Дата и время" : "Date and time"} · {zone}
+            {copy.dateTime} · {zone}
             <input
               type="datetime-local"
               value={date}
@@ -151,25 +153,15 @@ export function PublishPanel({
             disabled={!date}
             onClick={() => submit("schedule", date)}
           >
-            {current.scheduled
-              ? ru
-                ? "Обновить расписание"
-                : "Reschedule"
-              : ru
-                ? "Запланировать"
-                : "Schedule"}
+            {current.scheduled ? copy.reschedule : copy.scheduleIt}
           </AtlasButton>
           {current.scheduled && (
             <AtlasButton onClick={() => submit("cancel")}>
-              {ru ? "Отменить расписание" : "Cancel schedule"}
+              {copy.cancelSchedule}
             </AtlasButton>
           )}
         </div>
-        <small>
-          {ru
-            ? "Выйдет версия на момент планирования. Чтобы включить новые правки, обновите расписание. Публикация вручную отменит таймер."
-            : "The scheduled snapshot is fixed. Reschedule to include edits. Publishing manually cancels the schedule."}
-        </small>
+        <small>{copy.scheduleNote}</small>
       </details>
       {current.id && (
         <Versions
@@ -189,14 +181,12 @@ export function PublishPanel({
             restore(fields);
           }}
         >
-          {ru
-            ? "Вернуть опубликованный текст"
-            : "Restore published version"}
+          {copy.restoreLive}
         </AtlasButton>
       )}
       {current.live && (
         <AtlasButton onClick={() => submit("withdraw")}>
-          {ru ? "Снять с публикации" : "Withdraw"}
+          {copy.withdraw}
         </AtlasButton>
       )}
     </div>
@@ -210,10 +200,10 @@ export function AccessPanel({
   lang: Lang;
   pending: Candidate;
 }) {
-  const ru = lang === "ru";
+  const copy = editorCopy[lang];
   return (
     <details className={ui.panel}>
-      <summary>{ru ? "Доступ к редактору" : "Editor access"}</summary>
+      <summary>{copy.access}</summary>
       <form className={s.row} action={permission}>
         <span>
           {pending.character
@@ -228,13 +218,7 @@ export function AccessPanel({
           name="allow"
           value={pending.approved ? "no" : "yes"}
         >
-          {pending.approved
-            ? ru
-              ? "Отозвать доступ"
-              : "Revoke access"
-            : ru
-              ? "Дать доступ к редактору"
-              : "Grant editor access"}
+          {pending.approved ? copy.revoke : copy.grant}
         </AtlasButton>
       </form>
     </details>

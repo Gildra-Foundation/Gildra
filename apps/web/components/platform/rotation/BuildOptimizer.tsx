@@ -11,17 +11,19 @@ import Link from "next/link";
 import { AtlasNotice } from "@gildra/atlas-ui/AtlasNotice";
 import { FURY_REFERENCE_LOADOUT, TALENT_HANDOFF_STORAGE_KEY } from "@/lib/wowTalentLoadout";
 import { characterStorageScope, withCharacterContext } from "@/lib/platform/rotation/characterRequestContext";
-import { validateAplRules } from "@/lib/platform/rotation/apl";
+import { readStoredJson, writeStored } from "@/lib/client/stored";
 import type { AplSearchSpace } from "@/lib/platform/rotation/aplOptimizer";
 import { useCharacterWorkspaceDocument } from "@/lib/wow/useCharacterWorkspaceDocument";
 import { mergeRotationAbility, rotationComboName, rotationScenarioLabel } from "@/lib/platform/rotation/locale";
 import { buildOptimizerCopy } from "./buildOptimizerCopy";
 import { copyText } from "@gildra/atlas-ui/clipboard";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { compactDps } from "./compactDps";
+import { encodeShareTag, readShareTag } from "./rotationShareTag";
+import { requestSimulation, simulationProblem } from "./simulationRequest";
 
 type StoredStudio = { builds: RotationBuildProfile[]; combos: SavedRotationCombo[]; selectedBuildId?: string };
 type OptimizerScore = { candidateId: string; label: string; reason: string; mutation: "baseline" | "priority" | "threshold" | "state"; dps: number; rules: string[]; aplRules: RotationAplRule[]; result: RotationSimulationResult; verified?: boolean; verificationDelta?: number; meaningfulGain?: number };
-type SharedRotationTag = { v: 1; spec: string; name: string; scenario: RotationScenario; targetCount?: number; rules: string[]; aplRules?: RotationAplRule[]; sequence: string[] };
 
 const now = () => Date.now();
 const id = () => typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -34,44 +36,15 @@ const referenceBuild = (slug: string, specialization: string, ru: boolean): Rota
   updatedAt: now(),
 });
 const validLoadout = (value: string) => value.length >= 20 && value.length <= 512 && /^[A-Za-z0-9+/=_-]+$/.test(value);
-const compactDps = (value: number) => value >= 1_000_000 ? `${(value / 1_000_000).toFixed(2)}M` : `${Math.round(value / 1_000)}K`;
+const byDps = (a: OptimizerScore, b: OptimizerScore) => b.dps - a.dps;
 
-function encodeShareTag(payload: SharedRotationTag) {
-  const bytes = new TextEncoder().encode(JSON.stringify(payload));
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return `GLD1.${btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
-}
-
-function decodeShareTag(value: string): SharedRotationTag | null {
-  try {
-    const encoded = value.trim().replace(/^GLD1\./i, "").replace(/-/g, "+").replace(/_/g, "/");
-    const binary = atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "="));
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    const payload = JSON.parse(new TextDecoder().decode(bytes)) as SharedRotationTag;
-    return payload?.v === 1 ? payload : null;
-  } catch { return null; }
-}
-
-async function simulateCandidate(input: Record<string, unknown>, lang: Lang) {
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    const response = await fetch("/api/platform/rotation/simulations", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    if (response.ok) return response.json() as Promise<RotationSimulationResult>;
-    if (![429, 503].includes(response.status) || attempt === 3) {
-      const payload = await response.json().catch(() => null) as { error?: string; message?: string } | null;
-      const error = `${payload?.error ?? ""} ${payload?.message ?? ""}`.toLowerCase();
-      if (response.status === 429 || error.includes("busy")) throw new Error(buildOptimizerCopy[lang].simulationcraftIsBusyTry);
-      if (error.includes("healer") || error.includes("unsupported_combat_model")) throw new Error(buildOptimizerCopy[lang].thisSpecializationRequiresA);
-      throw new Error(buildOptimizerCopy[lang].couldNotGetA);
-    }
-    const wait = Math.min(2200, Math.max(350, Number(response.headers.get("retry-after") ?? 1) * 1000));
-    await new Promise((resolve) => window.setTimeout(resolve, wait));
-  }
-  throw new Error(buildOptimizerCopy[lang].simulationcraftDidNotRespond);
+/** Words for a candidate that could not be measured. */
+function candidateProblem(reason: unknown, lang: Lang) {
+  const copy = buildOptimizerCopy[lang];
+  const problem = simulationProblem(reason);
+  if (problem === "network") return copy.couldNotFinishThe;
+  if (problem === "healer") return copy.thisSpecializationRequiresA;
+  return problem === "busy" || problem === "limit" ? copy.simulationcraftIsBusyTry : copy.couldNotGetA;
 }
 
 function validStudio(value: unknown): StoredStudio {
@@ -154,20 +127,15 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [shareTag, setShareTag] = useState("");
-	const byId = useMemo(() => {
-	  const catalog = new Map(abilities.map((ability) => [ability.id, ability]));
-	  for (const combo of combos) for (const ability of combo.abilities ?? []) {
-	    const existing = catalog.get(ability.id);
-	    const incomingIcon = ability.iconUrl && !ability.iconUrl.includes("/assets/specs/") ? ability.iconUrl : "";
-    catalog.set(ability.id, { ...mergeRotationAbility(existing, ability), iconUrl: incomingIcon || existing?.iconUrl || "" });
-	  }
-	  for (const score of scores) for (const ability of score.result.abilities ?? []) {
-	    const existing = catalog.get(ability.id);
-	    const incomingIcon = ability.iconUrl && !ability.iconUrl.includes("/assets/specs/") ? ability.iconUrl : "";
-    catalog.set(ability.id, { ...mergeRotationAbility(existing, ability), iconUrl: incomingIcon || existing?.iconUrl || "" });
-	  }
-	  return catalog;
-	}, [abilities, combos, scores]);
+  const byId = useMemo(() => {
+    const catalog = new Map(abilities.map((ability) => [ability.id, ability]));
+    for (const ability of [...combos, ...scores.map((score) => score.result)].flatMap((run) => run.abilities ?? [])) {
+      const existing = catalog.get(ability.id);
+      const incomingIcon = ability.iconUrl && !ability.iconUrl.includes("/assets/specs/") ? ability.iconUrl : "";
+      catalog.set(ability.id, { ...mergeRotationAbility(existing, ability), iconUrl: incomingIcon || existing?.iconUrl || "" });
+    }
+    return catalog;
+  }, [abilities, combos, scores]);
   const selectedBuild = builds.find((build) => build.id === selectedBuildId) ?? builds[0];
   const buildCombos = combos.filter((combo) => combo.buildId === selectedBuild?.id).sort((a, b) => b.updatedAt - a.updatedAt);
   const latestCombo = buildCombos.find((combo) => combo.id === readyComboId);
@@ -180,8 +148,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   useEffect(() => {
     if (!hydrated) return;
     const params = new URLSearchParams(window.location.search);
-    let handoff: { talentLoadout?: string; talentBuildName?: string } = {};
-    try { handoff = JSON.parse(window.sessionStorage.getItem(TALENT_HANDOFF_STORAGE_KEY) ?? "{}") as { talentLoadout?: string; talentBuildName?: string }; } catch { handoff = {}; }
+    const handoff = readStoredJson(TALENT_HANDOFF_STORAGE_KEY, "session") as { talentLoadout?: string; talentBuildName?: string } | null;
     const calculatorLoadout = (params.get("talentLoadout") ?? handoff?.talentLoadout ?? "").trim();
     const calculatorName = (params.get("talentBuildName") ?? handoff?.talentBuildName ?? "").trim().slice(0, 48) || (ru ? `Мой билд: ${specialization}` : `My ${specialization} build`);
     if (validLoadout(calculatorLoadout)) {
@@ -191,7 +158,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
       setSelectedBuildId(calculatorBuild.id);
       params.delete("talentLoadout");
       params.delete("talentBuildName");
-      try { window.sessionStorage.removeItem(TALENT_HANDOFF_STORAGE_KEY); } catch { /* no-op */ }
+      writeStored(TALENT_HANDOFF_STORAGE_KEY, null, "session");
       window.history.replaceState({}, "", `${window.location.pathname}${params.size ? `?${params}` : ""}${window.location.hash}`);
       setNotice(copy.calculatorBuildConnectedNow);
     }
@@ -246,6 +213,10 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     setNotice(copy.buildAndItsCombos);
   };
 
+  const simulate = async (input: Record<string, unknown>) => {
+    try { return await requestSimulation(validLoadout(selectedBuild.talentLoadout) ? { ...input, talentLoadout: selectedBuild.talentLoadout } : input, 4); }
+    catch (reason) { throw new Error(candidateProblem(reason, lang)); }
+  };
   const optimize = async () => {
     if (!selectedBuild || optimizing) return;
     setOptimizing(true); setOptimizerStep(0); setOptimizerTotal(9); setScores([]); setSearchSpace(null); setError(""); setNotice("");
@@ -264,34 +235,31 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
       for (let index = 0; index < candidates.length; index += 1) {
         setOptimizerStep(index + 1);
         const candidate = candidates[index];
-        const candidateApl = candidate.aplRules;
         if (candidate.id === "baseline" && reusableBaseline && currentResult) {
-          measured.push({ ...candidate, candidateId: candidate.id, aplRules: candidateApl, dps: currentResult.dps, result: currentResult });
-          setScores([...measured].sort((a, b) => b.dps - a.dps));
+          measured.push({ ...candidate, candidateId: candidate.id, dps: currentResult.dps, result: currentResult });
+          setScores([...measured].sort(byDps));
           continue;
         }
-        const simulationInput: Record<string, unknown> = withCharacterContext({ spec: slug, scenario, fightLengthSeconds: fightLength, targets, rules: candidate.rules, aplRules: candidateApl, skipBaseline: true }, characterSlug, dataMode);
-        if (validLoadout(selectedBuild.talentLoadout)) simulationInput.talentLoadout = selectedBuild.talentLoadout;
-        const result = await simulateCandidate(simulationInput, lang);
-        measured.push({ ...candidate, candidateId: candidate.id, aplRules: candidateApl, label: result.accuracy?.rotationSource === "simulationcraft-default-apl" ? "SimulationCraft APL" : candidate.label, dps: result.dps, result });
-        setScores([...measured].sort((a, b) => b.dps - a.dps));
+        const simulationInput = withCharacterContext({ spec: slug, scenario, fightLengthSeconds: fightLength, targets, rules: candidate.rules, aplRules: candidate.aplRules, skipBaseline: true }, characterSlug, dataMode);
+        const result = await simulate(simulationInput);
+        measured.push({ ...candidate, candidateId: candidate.id, label: result.accuracy?.rotationSource === "simulationcraft-default-apl" ? "SimulationCraft APL" : candidate.label, dps: result.dps, result });
+        setScores([...measured].sort(byDps));
       }
       const baselineScore = measured.find((score) => score.candidateId === "baseline")!;
-      const measuredBest = [...measured].sort((a, b) => b.dps - a.dps)[0];
+      const measuredBest = [...measured].sort(byDps)[0];
       const significance = meaningfulDpsGain(baselineScore.dps, baselineScore.result.dpsError, measuredBest.dps, measuredBest.result.dpsError);
       const winner = measuredBest.candidateId !== "baseline" && significance.meaningful ? measuredBest : baselineScore;
       winner.meaningfulGain = winner.candidateId === "baseline" ? 0 : significance.gain;
       setOptimizerStep(candidates.length + 1);
-      const verificationInput: Record<string, unknown> = withCharacterContext({ spec: slug, scenario, fightLengthSeconds: fightLength, targets, rules: winner.rules, aplRules: winner.aplRules, verificationRun: true }, characterSlug, dataMode);
-      if (validLoadout(selectedBuild.talentLoadout)) verificationInput.talentLoadout = selectedBuild.talentLoadout;
-      const verifiedResult = await simulateCandidate(verificationInput, lang);
+      const verificationInput = withCharacterContext({ spec: slug, scenario, fightLengthSeconds: fightLength, targets, rules: winner.rules, aplRules: winner.aplRules, verificationRun: true }, characterSlug, dataMode);
+      const verifiedResult = await simulate(verificationInput);
       const verification = verificationTolerance(winner.result.dps, winner.result.dpsError, verifiedResult.dps, verifiedResult.dpsError);
       if (!verification.stable) throw new Error(ru ? `Победитель не прошёл повторную проверку: расхождение ${Math.round(verification.absoluteDelta)} DPS.` : `The winner failed verification: ${Math.round(verification.absoluteDelta)} DPS difference.`);
       winner.result = verifiedResult;
       winner.dps = verifiedResult.dps;
       winner.verified = true;
       winner.verificationDelta = verification.absoluteDelta;
-      setScores([winner, ...measured.filter((score) => score !== winner).sort((a, b) => b.dps - a.dps)]);
+      setScores([winner, ...measured.filter((score) => score !== winner).sort(byDps)]);
       const timestamp = now();
       const sequence = winner.result.recommendedSequence?.length
         ? winner.result.recommendedSequence.slice(0, 16)
@@ -324,7 +292,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     setNotice(copy.comboUpdated);
   };
   const exportCombo = async (combo: SavedRotationCombo) => {
-    const tag = encodeShareTag({ v: 1, spec: slug, name: comboLabel(combo), scenario: combo.scenario, targetCount: combo.targetCount, rules: combo.rules, aplRules: combo.aplRules, sequence: combo.sequence });
+    const tag = encodeShareTag({ spec: slug, name: comboLabel(combo), scenario: combo.scenario, targetCount: combo.targetCount, rules: combo.rules, aplRules: combo.aplRules, sequence: combo.sequence });
     setShareTag(tag);
     try {
       await copyText(tag);
@@ -334,18 +302,8 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     }
   };
   const importCombo = () => {
-    const payload = decodeShareTag(shareTag);
-    const allowed = new Set(abilities.map((ability) => ability.id));
-    const valid = payload && payload.spec === slug
-      && payload.name.trim().length > 0 && payload.name.length <= 64
-      && (payload.targetCount === undefined || (Number.isInteger(payload.targetCount) && payload.targetCount >= 1 && payload.targetCount <= 8))
-      && payload.rules.length > 0 && payload.rules.length <= 10 && new Set(payload.rules).size === payload.rules.length
-      && payload.sequence.length > 0 && payload.sequence.length <= 32
-      && payload.rules.every((ability) => allowed.has(ability)) && payload.sequence.every((ability) => allowed.has(ability))
-      && (payload.aplRules === undefined || (Array.isArray(payload.aplRules) && validateAplRules(payload.aplRules, [...allowed]).valid
-        && payload.aplRules.length === payload.rules.length
-        && payload.aplRules.every((rule, index) => rule.abilityId === payload.rules[index])));
-    if (!valid || !selectedBuild) {
+    const payload = readShareTag(shareTag, slug, abilities.map((ability) => ability.id));
+    if (!payload || !selectedBuild) {
       setError(copy.theTagIsInvalid);
       return;
     }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import type { AtlasBundle, AtlasEvent, AtlasMap, AtlasPoi } from "../../lib/wow/worldMap/bundle.ts";
-import type { FrameInfo } from "../../components/wow/worldMap/engine/WorldMapEngine.ts";
+import type { FrameInfo } from "../../components/wow/worldMap/engine/types.ts";
 import { DEFAULT_LAYERS, indexMarkers, LAYER, LAYER_KEYS, pickMarkers, readLayers, storeLayers } from "../../components/wow/worldMap/mapMarkers.ts";
 import { altNames, buildSearch } from "../../components/wow/worldMap/mapSearch.ts";
 import { groupRunes, RUNE_GAP } from "../../components/wow/worldMap/ui/timelineRunes.ts";
@@ -157,12 +157,14 @@ describe("world map timeline runes", () => {
 
 describe("world map layout", () => {
   const rect = (x: number, y: number, w: number, h: number) => ({ getBoundingClientRect: () => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h }), lastElementChild: null, firstElementChild: null, querySelector: () => null }) as unknown as HTMLElement;
+  /** The dock spans the stage; its last panel is what the map must clear. */
+  const docked = (panel: HTMLElement) => ({ ...rect(0, 0, 1440, 800), lastElementChild: panel }) as unknown as HTMLElement;
   it("keeps the map clear of the title column, the tools and the dock on wide screens", () => {
-    const insets = measureInsets(rect(0, 100, 1440, 700), rect(24, 116, 340, 300), rect(400, 700, 900, 80), rect(1370, 116, 46, 250));
+    const insets = measureInsets(rect(0, 100, 1440, 700), rect(24, 116, 340, 300), docked(rect(400, 700, 900, 80)), rect(1370, 116, 46, 250));
     assert.deepEqual(insets, { top: 0, right: 78, bottom: 108, left: 376 });
   });
   it("keeps the map under the header on phones", () => {
-    const insets = measureInsets(rect(0, 90, 390, 700), rect(0, 90, 390, 150), rect(0, 700, 390, 90), null);
+    const insets = measureInsets(rect(0, 90, 390, 700), rect(0, 90, 390, 150), docked(rect(0, 700, 390, 90)), null);
     assert.equal(insets.top, 158);
     assert.equal(insets.left, 0);
     assert.equal(insets.bottom, 98);
@@ -196,7 +198,7 @@ describe("world map chrome", () => {
   });
   it("folds the overview inset by default and keeps the reader's choice", () => {
     const source = readFileSync(new URL("../../components/wow/worldMap/MapLocator.tsx", import.meta.url), "utf8");
-    assert.match(source, /getItem\(OPEN_KEY\) === "1"/);
-    assert.match(source, /setItem\(OPEN_KEY/);
+    assert.match(source, /isOpen = .* => stored === "1"/);
+    assert.match(source, /useStored\(OPEN_KEY, isOpen\)/);
   });
 });

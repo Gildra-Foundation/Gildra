@@ -1,4 +1,4 @@
-import { SpellIcon } from "./CastIcons";
+import { SpellIcon } from "./PictureIcons";
 import type { PullMechanic } from "./mdtPullIntel";
 import { mechanicEffect, mechanicKind, toolsForMechanic, type PlayerSpec } from "./playerTools";
 import { playerToolsCopy } from "./playerToolsCopy";

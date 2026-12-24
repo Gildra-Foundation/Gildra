@@ -3,7 +3,7 @@ import combatPositions from "./combatPositions.json";
 import positions from "./matchedPositions.json";
 import threats from "../dungeonThreats.json";
 import quests from "./questStops.json";
-import type { Stop } from "./pullModel";
+import type { Stop } from "../guide.types";
 
 export function nearby(stop: Stop) {
   return quests[stop.units[0].name.replaceAll("'", "’") as keyof typeof quests] ?? [];

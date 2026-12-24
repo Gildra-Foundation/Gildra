@@ -5,7 +5,9 @@ import type { CharacterAppearanceProfile } from "@/lib/wow/characterAudit";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { foreverRacePortrait } from "@/lib/games/wow/assets";
+import { importedRace } from "@/lib/arcana/model";
 import { currentOwner } from "@/lib/arcana/store";
+import { readStoredJson, useStored, writeStoredJson } from "@/lib/client/stored";
 import { chrModelIdForRace } from "@/lib/wow/chrModels";
 import { inventoryCopy } from "./inventoryCopy";
 import s from "./equipment.module.css";
@@ -14,13 +16,11 @@ const Model = dynamic(()=>import("@/components/wow/audit/CharacterModelViewer").
 type Appearance = Pick<CharacterAppearanceProfile,"modelId"|"modelItems"|"customizations"|"presetId">;
 type Props = {render?:string;ru:boolean; name:string; id:string; classic?:boolean; pending?:boolean; appearance?:Appearance; slots:ReactNode[]; extra?:ReactNode[]; ranged?:{active:boolean;toggle:()=>void}; partial?:boolean};
 
-// WoWSims Race enum order differs from Blizzard's ChrRaces table.
-const races = ["Dwarf","Gnome","Human","NightElf","Orc","Tauren","Troll","Undead"];
+// Blizzard's ChrRaces ids in WoWSims' order of races.
 const raceIds = [3,7,1,4,2,6,8,5];
 export function importedModel(race:unknown,gender:unknown) {
-  const index = typeof race==="number" ? race-1 : races.indexOf(String(race).replace(/^Race/,""));
   const female = gender==="Female" || gender==="FEMALE" || gender==="GenderFemale" || gender===1;
-  return chrModelIdForRace(raceIds[index]??1,female)??1;
+  return chrModelIdForRace(raceIds[importedRace(race)]??1,female)??1;
 }
 
 export function Inventory({ru,name,id,classic,appearance,slots,extra,ranged,partial,render,pending}:Props) {
@@ -65,36 +65,35 @@ export function Inventory({ru,name,id,classic,appearance,slots,extra,ranged,part
   </div>;
 }
 
+const isFlat=(view:string|null)=>view==="2D";
+
 type StageProps=Pick<Props,"id"|"name"|"ru"|"classic"|"render"> & {appearance:Appearance;visible:boolean};
 
 function Stage({classic,render,appearance,id,name,ru,visible}:StageProps) {
   const copy=inventoryCopy[ru?"ru":"en"];
   const key="arcana-view-"+(classic?"forever":"retail");
   const identity=JSON.stringify([currentOwner(),id,appearance.modelId,appearance.modelItems,appearance.customizations]);
-  const [flat,mode]=useState(()=>{
-    try {return localStorage.getItem(key)==="2D";} catch {return false;}
-  });
+  const [chosenFlat,remember]=useStored(key,isFlat);
+  const [failed,fail]=useState(false);
+  // Without a portrait to show the stage stays in 3D.
+  const flat=chosenFlat && !failed;
   const [portrait,setPortrait]=useState<string|undefined>(()=>{
     if (render) return render;
-    try {
-      const stored=JSON.parse(sessionStorage.getItem(key+"-still")??"null");
-      if (stored?.identity===identity && stored.src?.startsWith("data:image/")) return stored.src;
-    } catch { /* Private browsing can disable storage. */ }
+    const stored=readStoredJson(key+"-still","session") as {identity?:unknown;src?:unknown}|null;
+    if (stored?.identity===identity && typeof stored.src==="string" && stored.src.startsWith("data:image/")) return stored.src;
   });
   const [status,setStatus]=useState("loading");
-  const [failed,fail]=useState(false);
   const saveStill=useCallback((src:string|null)=>{
     if (!src && classic) return;
-    if (!src) {fail(true);mode(false);return;}
+    if (!src) {fail(true);return;}
     setPortrait(src);
-    try {sessionStorage.setItem(key+"-still",JSON.stringify({identity,src}));} catch { /* Keep it in memory. */ }
+    writeStoredJson(key+"-still",{identity,src},"session");
   },[classic,key,identity]);
   function select(next:boolean) {
     if (next===flat) return;
     if (!next && (classic || portrait)) setStatus("loading");
-    mode(next);
     fail(false);
-    try {localStorage.setItem(key,next?"2D":"3D");} catch { /* Memory only. */ }
+    remember(next?"2D":"3D");
   }
   // An import has no Battle.net render. A 2D visit must never mount WebGL.
   const staticView=flat && (classic || !!portrait);

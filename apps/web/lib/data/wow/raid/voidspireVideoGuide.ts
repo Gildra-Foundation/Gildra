@@ -1,8 +1,6 @@
 /** Original-video tactics, paraphrased. Crown is Heroic (12.0); never project it onto Normal. */
-import type { GuideRole } from './voidspireRoleTactics';
+import type { CounterKind, GuideRole, GuideText } from './guide.types';
 
-export type GuideText = { ru: string; en: string };
-export type CounterKind = 'interrupt' | 'stun' | 'magic' | 'defend' | 'aoe';
 type GuideMechanic = {
   /** Reviewed art for a grouped mechanic that has no single spell link. */
   iconSpellId?: number;

@@ -5,16 +5,10 @@ import supplement from "./instanceSupplement.json";
 import itemNames from "./dungeonItemRu.json";
 import equipment from "./dungeonEquipment.json";
 import quests from "./dungeonEntry.json";
-import type { DungeonGuide } from "./dungeonGuides";
-import type { Stop } from "./map/pullModel";
+import type { DungeonGuide, GuideHit, GuideIndex, ItemHit, Stop } from "./guide.types";
 import { searchText } from "./foreverFilters";
 import { bossName } from "./encounterNames";
 import { instanceName } from "./instanceLocalization";
-
-// Keep the search payload compact. The full item records and models belong to the guide.
-export type GuideHit = [name: string, alias: string, anchor: string];
-export type ItemHit = [id: number, name: string, alias: string, source: string, label: string, slot: number, level: number];
-export type GuideIndex = { route: [string,number][]; time: string; hits: GuideHit[]; items: ItemHit[] };
 
 export function dungeonIndex(slug: string, lang: Lang, guide: Pick<DungeonGuide, "bosses" | "trash">, stops: Stop[]): GuideIndex {
   const hits: GuideHit[] = [];

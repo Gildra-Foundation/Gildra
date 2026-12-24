@@ -37,7 +37,6 @@ const en = {
   weaponsTitle: "Weapons",
   otherSpecs: "Other specializations",
   specTitle: (spec: string, cls: string) => `${spec} ${cls}`,
-  numberLocale: "en-US",
 };
 
 export type ClassCopy = typeof en;
@@ -77,7 +76,6 @@ const ru: ClassCopy = {
   weaponsTitle: "Оружие",
   otherSpecs: "Другие специализации",
   specTitle: (spec, cls) => `${spec} — ${cls}`,
-  numberLocale: "ru-RU",
 };
 
 export const classCopy = { en, ru } as const;

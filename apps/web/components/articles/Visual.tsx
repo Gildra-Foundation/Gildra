@@ -43,6 +43,7 @@ import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { limits } from "@/lib/articles/model";
 import type { Lang } from "@/lib/i18n-paths";
 import { RecordLink, embedded } from "./Body";
+import { editorCopy } from "./editorCopy";
 import { Insert } from "./Insert";
 import {
   visualSchema as schema,
@@ -97,7 +98,7 @@ function gameView(lang: Lang): NodeViewConstructor {
     const root = createRoot(dom);
     const { href, label } = node.attrs;
     const match = href.match(catalog);
-    const ru = lang === "ru";
+    const copy = editorCopy[lang];
     function edit(remove: boolean) {
       const from = getPos();
       if (from == null || !view.editable) return;
@@ -129,14 +130,14 @@ function gameView(lang: Lang): NodeViewConstructor {
               icon={<ArrowDown size={15} />}
               onClick={() => edit(false)}
             >
-              {ru ? "Абзац ниже" : "Add paragraph below"}
+              {copy.paragraphBelow}
             </AtlasButton>
             <AtlasButton
               size="sm"
               icon={<Trash2 size={15} />}
               onClick={() => edit(true)}
             >
-              {ru ? "Удалить блок" : "Remove block"}
+              {copy.removeBlock}
             </AtlasButton>
           </div>
           {embedded(href, lang) || <span>{label}</span>}
@@ -170,7 +171,7 @@ export default function Visual({
   cover,
   working,
 }: Props) {
-  const ru = lang === "ru",
+  const copy = editorCopy[lang],
     id = useId();
   const host = useRef<HTMLDivElement>(null),
     viewRef = useRef<EditorView | null>(null);
@@ -213,7 +214,7 @@ export default function Visual({
       nodeViews: { game: widget, record: widget },
       attributes: {
         role: "textbox",
-        "aria-label": ru ? "Текст статьи" : "Article text",
+        "aria-label": copy.text,
         "aria-multiline": "true",
         class: v.canvas,
       },
@@ -238,7 +239,7 @@ export default function Visual({
         if (tr.docChanged) {
           const value = writeDocument(state.doc);
           if (value.length > limits.body) {
-            warn(ru ? "Слишком длинная статья" : "Article too long");
+            warn(copy.tooLong);
             return;
           }
           saved.current = value;
@@ -254,7 +255,7 @@ export default function Visual({
       viewRef.current = null;
       view.destroy();
     };
-  }, [lang, ru]);
+  }, [lang, copy]);
   useEffect(() => {
     const view = viewRef.current;
     if (!view || saved.current === text) return;
@@ -302,7 +303,7 @@ export default function Visual({
       /\s/.test(href) ||
       !URL.canParse(href, location.origin)
     ) {
-      warn(ru ? "Проверьте адрес ссылки" : "Check the URL");
+      warn(copy.checkUrl);
       return;
     }
     const { from, to } = range.current;
@@ -343,27 +344,20 @@ export default function Visual({
     apply(wrapInList(nodes[type]));
   }
   const tools = [
-    [Bold, "Жирный", "Bold", () => apply(bold), has("strong")],
-    [Italic, "Курсив", "Italic", () => apply(italic), has("em")],
+    [Bold, "bold", () => apply(bold), has("strong")],
+    [Italic, "italic", () => apply(italic), has("em")],
     [
       Quote,
-      "Цитата",
-      "Quote",
+      "quote",
       () => apply(active("blockquote") ? lift : wrapIn(nodes.blockquote)),
       active("blockquote"),
     ],
-    [
-      ListOrdered,
-      "Нумерованный список",
-      "Numbered list",
-      () => list("ordered_list"),
-      active("ordered_list"),
-    ],
-    [List, "Список", "List", () => list("bullet_list"), active("bullet_list")],
-    [Link2, "Ссылка", "Link", () => open("link"), has("link")],
-    [ImageIcon, "Картинка по ссылке", "Image URL", () => open("image"), false],
-    [Undo2, "Отменить", "Undo", () => apply(undo), undefined],
-    [Redo2, "Повторить", "Redo", () => apply(redo), undefined],
+    [ListOrdered, "numbered", () => list("ordered_list"), active("ordered_list")],
+    [List, "list", () => list("bullet_list"), active("bullet_list")],
+    [Link2, "link", () => open("link"), has("link")],
+    [ImageIcon, "image", () => open("image"), false],
+    [Undo2, "undo", () => apply(undo), undefined],
+    [Redo2, "redo", () => apply(redo), undefined],
   ] as const;
   return (
     <>
@@ -371,7 +365,7 @@ export default function Visual({
         <div
           className={ui.format}
           role="group"
-          aria-label={ru ? "Форматирование" : "Formatting"}
+          aria-label={copy.formatting}
           onMouseDown={(e) => e.preventDefault()}
         >
           {[2, 3].map((n) => (
@@ -390,12 +384,12 @@ export default function Visual({
               H{n}
             </AtlasButton>
           ))}
-          {tools.map(([Icon, r, e, run, pressed]) => (
+          {tools.map(([Icon, tool, run, pressed]) => (
             <AtlasButton
-              key={e}
+              key={tool}
               size="sm"
-              title={ru ? r : e}
-              aria-label={ru ? r : e}
+              title={copy.tools[tool]}
+              aria-label={copy.tools[tool]}
               aria-pressed={pressed}
               onClick={run}
             >
@@ -421,13 +415,7 @@ export default function Visual({
             }}
           >
             <label>
-              {panel === "image"
-                ? ru
-                  ? "Описание"
-                  : "Description"
-                : ru
-                  ? "Текст ссылки"
-                  : "Link text"}
+              {panel === "image" ? copy.imageDescription : copy.linkText}
               <input value={label} onChange={(e) => name(e.target.value)} />
             </label>
             <label>
@@ -439,9 +427,7 @@ export default function Visual({
                 onChange={(e) => address(e.target.value)}
               />
             </label>
-            <AtlasButton onClick={addLink}>
-              {ru ? "Вставить" : "Insert"}
-            </AtlasButton>
+            <AtlasButton onClick={addLink}>{copy.insert}</AtlasButton>
             {panel === "link" && has("link") && (
               <AtlasButton
                 icon={<Unlink size={16} />}
@@ -458,7 +444,7 @@ export default function Visual({
                   view.focus();
                 }}
               >
-                {ru ? "Убрать ссылку" : "Unlink"}
+                {copy.unlink}
               </AtlasButton>
             )}
             <AtlasButton
@@ -468,7 +454,7 @@ export default function Visual({
                 viewRef.current?.focus();
               }}
             >
-              {ru ? "Закрыть" : "Close"}
+              {copy.close}
             </AtlasButton>
           </div>
         )}
@@ -478,13 +464,13 @@ export default function Visual({
       <div
         id={id}
         className={s.prose + " " + v.paper}
-        data-placeholder={ru ? "Начните писать статью…" : "Start writing…"}
+        data-placeholder={copy.startWriting}
         ref={host}
       />
       <LibraryHoverPreview
         rootId={id}
         lang={lang}
-        loadingLabel={ru ? "Загрузка…" : "Loading…"}
+        loadingLabel={copy.loading}
       />
     </>
   );

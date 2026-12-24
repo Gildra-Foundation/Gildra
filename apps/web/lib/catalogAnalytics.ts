@@ -1,6 +1,8 @@
 "use client";
 
 import { readBrowserConsent } from "./browserConsent";
+import { requestJson } from "./client/request";
+import { readStored, writeStored } from "./client/stored";
 
 type CatalogEventName =
   | "catalog_search_submitted"
@@ -12,10 +14,10 @@ type CatalogEventName =
 
 function sessionID() {
   const key = "gildra-catalog-session";
-  const existing = sessionStorage.getItem(key);
+  const existing = readStored(key, "session");
   if (existing) return existing;
   const value = crypto.randomUUID();
-  sessionStorage.setItem(key, value);
+  writeStored(key, value, "session");
   return value;
 }
 
@@ -26,7 +28,7 @@ export function trackCatalogEvent(
 ) {
   if (readBrowserConsent() !== "accepted") return;
   try {
-    const body = JSON.stringify({
+    const body = {
       events: [{
         eventName,
         path: `${location.pathname}${location.search}`,
@@ -34,17 +36,12 @@ export function trackCatalogEvent(
         sessionId: sessionID(),
         properties,
       }],
-    });
+    };
     if (navigator.sendBeacon) {
-      navigator.sendBeacon("/api/analytics/events", new Blob([body], { type: "application/json" }));
+      navigator.sendBeacon("/api/analytics/events", new Blob([JSON.stringify(body)], { type: "application/json" }));
       return;
     }
-    void fetch("/api/analytics/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      keepalive: true,
-    });
+    requestJson("/api/analytics/events", { body, keepalive: true }).catch(() => undefined);
   } catch {
     // Analytics must never block catalog navigation.
   }

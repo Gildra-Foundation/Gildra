@@ -1,21 +1,17 @@
 /** Interface copy of the tier workspace (/tier-lists, /ru/tier-lists).
  *  Game names are resolved from the existing localized game catalog. */
+import { pluralRu } from "@gildra/atlas-ui/format";
 import type { TierRole } from "@/lib/platform/games/intelligence";
 import type { Lang } from "@/lib/i18n-paths";
 
 type TierLocale = Lang;
 export type KeyRange = "all" | "high" | "middle" | "low";
 
-const ruPlural = (n: number, one: string, few: string, many: string) => {
-  const rule = new Intl.PluralRules("ru-RU").select(n);
-  return rule === "one" ? one : rule === "few" ? few : many;
-};
-
 export const tierCopy = {
   ru: {
     breadcrumbsLabel: "Навигация",
     noticeTitle: "Это образец, а не текущая статистика",
-    noticeText: (count: number) => `Сохранённый набор: ${count} ${ruPlural(count, "специализация", "специализации", "специализаций")} бойцов для Mythic+.`,
+    noticeText: (count: number) => `Сохранённый набор: ${count} ${pluralRu(count, "специализация", "специализации", "специализаций")} бойцов для Mythic+.`,
     // Controls
     controlsLabel: "Параметры рейтинга",
     mode: "Режим",

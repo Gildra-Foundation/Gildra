@@ -1,85 +1,42 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { readStored, subscribeStored, useStored, writeStoredJson } from "@/lib/client/stored";
 import type { Run } from "./dungeonHistory";
-const fresh: Run = { done: [] };
-const memory = new Map<string, string>();
-const change = "forever-dungeon-save";
+import { parseRole, parseRun, parseStars, partyRoleKey, roleText, runKey, starsKey } from "./dungeonSaves";
 
-function read<T>(key: string, initial: T): T {
-  try {
-    const raw = memory.get(key) ?? localStorage.getItem(key);
-    if (!raw) return initial;
-    const value = JSON.parse(raw);
-    if (key.endsWith(":starred-dungeons:v1")) return Array.isArray(value) && value.every(s => typeof s === "string") ? value as T : initial;
-    const numbers = Array.isArray(initial) ? value : value?.done;
-    return Array.isArray(numbers) && numbers.every(Number.isSafeInteger) ? value as T : initial;
-  } catch { return initial; }
+export function useRun(slug: string) {
+  const [run] = useStored(runKey(slug), parseRun);
+  const save = useCallback((next: Run) => { writeStoredJson(runKey(slug), next); }, [slug]);
+  return [run, save] as const;
 }
 
-function useSaved<T>(key: string, initial: T) {
-  const [values, set] = useState(initial);
-  useEffect(() => {
-    const refresh = () => set(read(key, initial));
-    const sync = (event: StorageEvent) => {
-      if (event.key === key || !event.key) { memory.delete(key); refresh(); }
-    };
-    refresh();
-    window.addEventListener(change, refresh);
-    window.addEventListener("storage", sync);
-    return () => { window.removeEventListener(change, refresh); window.removeEventListener("storage", sync); };
-  }, [key, initial]);
-  const save = useCallback((value: T) => {
-    const raw = JSON.stringify(value);
-    memory.set(key, raw);
-    try { localStorage.setItem(key, raw); } catch { /* Keep this tab usable in private browsing. */ }
-    window.dispatchEvent(new Event(change));
-  }, [key]);
-  return [values, save] as const;
-}
-
-export const useRun = (slug: string) => useSaved<Run>(`forever:run:v1:${slug}`, fresh);
-const empty: number[] = [];
-
-export type PartyRole = "all" | "tank" | "healer" | "dps";
-const roles: PartyRole[] = ["all", "tank", "healer", "dps"];
 export function usePartyRole() {
-  const [values, save] = useSaved("forever:party-role:v1", empty);
-  const role = roles[values[0]] ?? "all";
-  return [role, (value: string) => {
-    const index = roles.indexOf(value as PartyRole);
-    if (index >= 0) save([index]);
-  }] as const;
+  const [role, save] = useStored(partyRoleKey, parseRole);
+  return [role, (value: string) => { save(roleText(value)); }] as const;
 }
 
+/** The runs of a whole list of dungeons, by slug. */
 export function useRunBook(dungeons: readonly { slug: string }[]) {
-  const [book, setBook] = useState<Record<string, Run>>({});
-  useEffect(() => {
-    const refresh = () => setBook(Object.fromEntries(dungeons.map(({ slug }) =>
-      [slug, read(`forever:run:v1:${slug}`, fresh)])));
-    const sync = (event: StorageEvent) => {
-      if (event.key && !event.key.startsWith("forever:run:v1:")) return;
-      for (const { slug } of dungeons) memory.delete(`forever:run:v1:${slug}`);
-      refresh();
-    };
-    refresh();
-    window.addEventListener(change, refresh);
-    window.addEventListener("storage", sync);
-    window.addEventListener("pageshow", refresh);
+  const subscribe = useCallback((notify: () => void) => {
+    const stops = dungeons.map(({ slug }) => subscribeStored(runKey(slug), notify));
+    // A list restored by the Back button did not hear what changed on the dungeon's page.
+    window.addEventListener("pageshow", notify);
     return () => {
-      window.removeEventListener(change, refresh);
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("pageshow", refresh);
+      stops.forEach(stop => stop());
+      window.removeEventListener("pageshow", notify);
     };
   }, [dungeons]);
-  return book;
+  const saved = useSyncExternalStore(subscribe, () => JSON.stringify(dungeons.map(({ slug }) => readStored(runKey(slug)))), () => "[]");
+  return useMemo((): Record<string, Run> => {
+    const runs: (string | null)[] = JSON.parse(saved);
+    return Object.fromEntries(dungeons.map(({ slug }, i) => [slug, parseRun(runs[i] ?? null)]));
+  }, [dungeons, saved]);
 }
 
-const noStars: string[] = [];
 export function useDungeonStars(scope = "forever") {
-  const [values, save] = useSaved(`${scope}:starred-dungeons:v1`, noStars);
+  const [stars, save] = useStored(starsKey(scope), parseStars);
   const toggle = useCallback((slug: string) => {
-    save(values.includes(slug) ? values.filter(s => s !== slug) : [...values, slug]);
-  }, [save, values]);
-  return [values, toggle] as const;
+    save(JSON.stringify(stars.includes(slug) ? stars.filter(s => s !== slug) : [...stars, slug]));
+  }, [save, stars]);
+  return [stars, toggle] as const;
 }

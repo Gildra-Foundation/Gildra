@@ -1,81 +1,53 @@
 "use client";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { Check, Star } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasDisclosure } from "@gildra/atlas-ui/AtlasDisclosure";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasTabs, type AtlasTab } from "@gildra/atlas-ui/AtlasTabs";
-import { regionOf, toggleKill, weekOf } from "@/lib/arcana/progress";
+import { toggleKill, weekOf } from "@/lib/arcana/progress";
 import { useArcana } from "@/lib/arcana/store";
 import { useJournal, useWeekClock } from "@/lib/arcana/useJournal";
+import { useStored } from "@/lib/client/stored";
 import type { Lang } from "@/lib/i18n-paths";
 import { useDungeonStars, usePartyRole } from "../../shared/dungeons/useDungeonSave";
 import { dungeonGuideCopy } from "../dungeonGuideCopy";
 import { raidEncounters } from "../instanceData";
 import { progressCopy } from "./progressCopy";
 import type { RaidId } from "./raidInfo";
-import { changeWeek, readWeeks, type Week } from "./raidProgress";
-import { nextReset, regions, type Region } from "./resets";
+import { changeWeek, readWeeks } from "./raidProgress";
+import { nextReset, parseRegion, regionKey } from "./resets";
 import { tactics } from "./tactics";
 import s from "./raid.module.css";
 
-const memory = new Map<string, string>();
-function read(key: string) {
-  try { return memory.get(key) ?? localStorage.getItem(key); }
-  catch { return memory.get(key) ?? null; }
-}
+const asText = (raw: string | null) => raw;
 
 function useRaidWeek(slug: RaidId) {
-  const [local, set] = useState<{ region: Region; reset: number; weeks: Week[]; key: string }>();
-  const [temporary, warn] = useState(false);
   const roster = raidEncounters[slug];
-  useEffect(() => {
-    let timer: number;
-    function refresh() {
-      const current = read("forever.raid.region");
-      const region = (Object.keys(regions) as Region[]).find(id => id === current) ?? "EU";
-      const key = "forever:weekly:v1:" + region + ":" + slug;
-      const reset = nextReset(Date.now(), region);
-      set({ region, key, reset, weeks: readWeeks(read(key), roster) });
-      window.clearTimeout(timer);
-      timer = window.setTimeout(refresh, Math.max(100, reset - Date.now() + 100));
-    }
-    refresh();
-    window.addEventListener("storage", refresh);
-    window.addEventListener("forever-raid-change", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener("forever-raid-change", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [roster, slug]);
+  const [guestRegion] = useStored(regionKey, parseRegion);
+  const [raw, store] = useStored("forever:weekly:v1:" + guestRegion + ":" + slug, asText);
+  const [temporary, warn] = useState(false);
   const { account: { forever: hero }, status } = useArcana();
   const journal = useJournal("forever", !!hero);
   const now = useWeekClock();
   const saved = hero ? journal.data[hero.id] ?? {} : undefined;
   const book = hero && saved ? {
-    region: regionOf(hero, saved), reset: weekOf(hero, saved, now).reset,
+    reset: weekOf(hero, saved, now).reset,
     weeks: (saved.weeks ?? []).map(week => ({ reset: week.reset, kills: roster.filter(boss => week.kills.includes(slug + "/" + boss)) })).filter(week => week.kills.length),
-  } : local;
+  } : { reset: nextReset(now, guestRegion), weeks: readWeeks(raw, roster) };
   function mark(boss: string) {
-    if (!book || !roster.includes(boss)) return;
+    if (!roster.includes(boss)) return;
     if (hero) {
       void journal.save(hero.id, entry => toggleKill(entry, weekOf(hero, entry, Date.now()), slug + "/" + boss));
       return;
     }
-    if (!local) return;
-    const raw = JSON.stringify(changeWeek(readWeeks(read(local.key), roster), book.region, Date.now(), boss));
-    try { localStorage.setItem(local.key, raw); memory.delete(local.key); warn(false); }
-    catch { memory.set(local.key, raw); warn(true); }
-    window.dispatchEvent(new Event("forever-raid-change"));
+    warn(!store(JSON.stringify(changeWeek(readWeeks(raw, roster), guestRegion, Date.now(), boss))));
   }
   return {
-    mark, region: book?.region, hero: hero?.name,
-    busy: !book || (hero ? journal.status !== "ready" : status === "loading" || status === "idle"),
-    kills: book?.weeks.find(week => week.reset === book.reset)?.kills ?? [],
-    previous: book?.weeks.filter(week => week.reset < book.reset) ?? [],
+    mark, hero: hero?.name,
+    busy: hero ? journal.status !== "ready" : status === "loading" || status === "idle",
+    kills: book.weeks.find(week => week.reset === book.reset)?.kills ?? [],
+    previous: book.weeks.filter(week => week.reset < book.reset),
     temporary: !hero && temporary,
     reload: hero && ["error", "conflict", "full"].includes(journal.status) ? journal.reload : undefined,
   };

@@ -1,14 +1,12 @@
 "use client";
 
-import { catalogLocaleView } from "@/lib/catalogLocale";
 import dynamic from "next/dynamic";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { Eye } from "lucide-react";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import type { CatalogRecord } from "@/lib/api/client";
 import { trackCatalogEvent } from "@/lib/catalogAnalytics";
-import { catalogIconUrl } from "@/lib/games/wow/assets";
-import { withVariantQuality } from "@/lib/library/recordQuality";
+import { loadRecordPreview } from "./loadRecordPreview";
 
 const loadTooltip = () => import("@/components/database/DatabaseEntityTooltip").then((module) => module.EntityTooltip);
 const EntityTooltip = dynamic(loadTooltip, {
@@ -31,7 +29,6 @@ export function RecordPreviewButton({ id, externalId, type, lang, iconSymbol, ic
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [entity, setEntity] = useState<CatalogRecord | null>(null);
   const [open, setOpen] = useState(false);
-  const loaded = useRef<CatalogRecord | null>(null);
 
   const prefetch = () => { void loadTooltip().catch(() => undefined); };
   const close = useCallback(() => setOpen(false), []);
@@ -39,16 +36,12 @@ export function RecordPreviewButton({ id, externalId, type, lang, iconSymbol, ic
   async function openPreview() {
     prefetch();
     trackCatalogEvent("catalog_tooltip_opened", lang, { id: externalId, type });
-    if (loaded.current) { setEntity(loaded.current); setOpen(true); return; }
+    if (entity) { setOpen(true); return; }
     setState("loading");
     try {
-      const response = await fetch(`/api/catalog/entities/${id}?locale=${lang === "ru" ? "ru_RU" : "en_US"}`);
-      if (!response.ok) throw new Error(String(response.status));
-      const record = await response.json() as CatalogRecord;
-      const detail = withVariantQuality(catalogLocaleView({ ...record, iconUrl: catalogIconUrl({ ...record, iconUrl: record.iconUrl || iconUrl }) }, lang));
-      if (!detail.tooltip) throw new Error("no tooltip");
-      loaded.current = detail;
-      setEntity(detail);
+      const record = await loadRecordPreview(id, lang, iconUrl);
+      if (!record) throw new Error("no tooltip");
+      setEntity(record);
       setState("idle");
       setOpen(true);
     } catch {

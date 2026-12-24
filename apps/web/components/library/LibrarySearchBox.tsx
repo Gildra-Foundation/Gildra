@@ -10,6 +10,7 @@ import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { matchLibraryDatasets, type LibraryRecordView } from "@/components/library/libraryRecordView";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
+import { isCancelled, requestJson } from "@/lib/client/request";
 import type { Lang } from "@/lib/i18n-paths";
 import styles from "./librarySearchBox.module.css";
 
@@ -69,10 +70,9 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
       if (cached) { setResult({ key, records: cached }); setActive(-1); return; }
       const params = new URLSearchParams({ q: trimmed, lang, product });
       if (dataset) params.set("dataset", dataset);
-      fetch(`/api/platform/library/suggest?${params}`, { signal: controller.signal })
-        .then((response) => (response.ok ? response.json() as Promise<{ records: LibraryRecordView[] }> : { records: [] }))
+      requestJson<{ records: LibraryRecordView[] }>(`/api/platform/library/suggest?${params}`, { signal: controller.signal })
         .then(({ records: found }) => { cache.current.set(key, found); setResult({ key, records: found }); setActive(-1); })
-        .catch((error: unknown) => { if ((error as Error).name !== "AbortError") setResult({ key, records: [] }); });
+        .catch((error: unknown) => { if (!isCancelled(error)) setResult({ key, records: [] }); });
     }, cached ? 0 : DEBOUNCE);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [dataset, key, lang, product, trimmed]);

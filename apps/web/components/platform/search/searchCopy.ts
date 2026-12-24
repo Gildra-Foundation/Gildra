@@ -1,3 +1,5 @@
+import { pluralRu } from "@gildra/atlas-ui/format";
+import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 
 /** Interface copy of /search and /ru/search (the library search). Record names and types come from the catalog. */
@@ -21,8 +23,8 @@ export const searchCopy = {
     games: "Игры",
     apply: "Применить",
     counting: "Считаем результаты…",
-    resultsFor: (count: number, query: string) => `Показано ${count} ${plural(count, "запись", "записи", "записей")} по запросу «${query}»`,
-    foundFor: (total: number, query: string) => `${plural(total, "Найдена", "Найдено", "Найдено")} ${total.toLocaleString("ru-RU")} ${plural(total, "запись", "записи", "записей")} по запросу «${query}»`,
+    resultsFor: (count: number, query: string) => `Показано ${count} ${pluralRu(count, "запись", "записи", "записей")} по запросу «${query}»`,
+    foundFor: (total: number, query: string) => `${pluralRu(total, "Найдена", "Найдено", "Найдено")} ${formatNumber(total, "ru")} ${pluralRu(total, "запись", "записи", "записей")} по запросу «${query}»`,
     searching: (game: string) => `Ищем в ${game}…`,
     unavailable: "Каталог временно недоступен",
     empty: "В библиотеке ничего не найдено.",
@@ -50,7 +52,7 @@ export const searchCopy = {
     apply: "Apply",
     counting: "Counting results…",
     resultsFor: (count: number, query: string) => `Showing ${count} ${count === 1 ? "record" : "records"} for “${query}”`,
-    foundFor: (total: number, query: string) => `${total.toLocaleString("en-US")} ${total === 1 ? "record" : "records"} found for “${query}”`,
+    foundFor: (total: number, query: string) => `${formatNumber(total, "en")} ${total === 1 ? "record" : "records"} found for “${query}”`,
     searching: (game: string) => `Searching ${game}…`,
     unavailable: "Catalog temporarily unavailable",
     empty: "No matching records.",
@@ -59,11 +61,3 @@ export const searchCopy = {
     results: "Search results",
   },
 } satisfies Record<Lang, Record<string, unknown>>;
-
-function plural(count: number, one: string, few: string, many: string) {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-  return many;
-}

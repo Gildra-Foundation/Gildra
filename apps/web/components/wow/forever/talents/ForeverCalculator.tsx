@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { updateAccount, useArcana } from "@/lib/arcana/store";
+import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { Copy, RotateCcw, Undo2 } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
@@ -19,14 +20,6 @@ import { talentCopy } from "./talentCopy";
 import styles from "./talents.module.css";
 
 type Props = { character?: Hero; cls: TalentClass; snapshot: string; lang: "en" | "ru"; initial: TalentBuild; initialError: BuildError | null };
-const touchQuery = "(pointer: coarse)";
-function subscribeTouch(callback: () => void) {
-  const media = window.matchMedia(touchQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
-const touchSnapshot = () => window.matchMedia(touchQuery).matches;
-const serverTouch = () => false;
 const levels = Array.from({ length: 60 }, (_, index) => ({ value: index + 1, label: String(index + 1) }));
 const legacyRanks = [0, 1, 2, 3, 4, 5].map(rank => ({ value: rank, label: `${rank}/5` }));
 
@@ -39,7 +32,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   const t = talentCopy[lang];
   const arcana = useArcana();
   const hero = character ?? arcana.account.forever;
-  const touch = useSyncExternalStore(subscribeTouch, touchSnapshot, serverTouch);
+  const touch = useMediaQuery("(pointer: coarse)");
   const [draftName, setDraftName] = useState<string | null>(null);
   const [build, setBuild] = useState(initial);
   const [error, setError] = useState(initialError);

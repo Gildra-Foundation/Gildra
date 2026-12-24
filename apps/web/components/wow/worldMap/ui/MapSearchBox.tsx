@@ -2,8 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Clock, DoorOpen, Hourglass, MapPin, Search, X } from "lucide-react";
+import { requestJson } from "@/lib/client/request";
+import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import type { AtlasBundle, AtlasMap, Lang } from "@/lib/wow/worldMap/bundle";
 import { altNames, buildSearch, type AltNames, type SearchHit } from "../mapSearch";
+import { ATLAS_TIMEOUT } from "@/components/wow/worldMap/viewer/useMapData";
 import { worldMapCopy } from "../worldMapCopy";
 import { capitalNames, isCity } from "../worldMapModel";
 import styles from "../worldMapViewer.module.css";
@@ -12,10 +15,8 @@ const RECENT_KEY = "gildra.worldMap.recent";
 const RECENT_MAX = 5;
 
 function readRecent(): string[] {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? "[]");
-    return Array.isArray(value) ? value.filter((key): key is string => typeof key === "string").slice(0, RECENT_MAX) : [];
-  } catch { return []; }
+  const stored = readStoredJson(RECENT_KEY);
+  return Array.isArray(stored) ? stored.filter((key): key is string => typeof key === "string").slice(0, RECENT_MAX) : [];
 }
 
 /**
@@ -58,13 +59,13 @@ export function MapSearchBox({ lang, bundle, bundleUrl, byId, exists, onPick }: 
     if (asked.current) return;
     asked.current = true;
     const other = lang === "ru" ? "en" : "ru";
-    fetch(bundleUrl.replace(`/atlas/${lang}`, `/atlas/${other}`)).then((r) => (r.ok ? r.json() : null)).then((data: AtlasBundle | null) => { if (data) setAlt(altNames(data)); }).catch(() => {});
+    requestJson<AtlasBundle>(bundleUrl.replace(`/atlas/${lang}`, `/atlas/${other}`), { timeoutMs: ATLAS_TIMEOUT }).then((data) => setAlt(altNames(data)), () => {});
   };
 
   const pick = (hit: SearchHit) => {
     const next = [hit.key, ...recent.filter((key) => key !== hit.key)].slice(0, RECENT_MAX);
     setRecent(next);
-    try { window.localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch { /* private mode: no memory */ }
+    writeStoredJson(RECENT_KEY, next);
     setQuery("");
     setOpen(false);
     input.current?.blur();

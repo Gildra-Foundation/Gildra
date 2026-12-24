@@ -15,6 +15,7 @@ import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
 import { clock } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { leaderboardSearch, talentsUrl, leaderboardSpec } from "@/lib/games/wow/mplusLeaderboardView";
+import { formatNumber } from "@/lib/format";
 import { trail } from "@/lib/routes/registry";
 import type { PlayerProfile } from "@/lib/wow/playerProfile";
 import { playerProfilePath, type PlayerBestRun, type PlayerKey, type PlayerRaid } from "@/lib/wow/playerProfileView";
@@ -61,8 +62,8 @@ export function PlayerProfilePage({ locale, profile, talentData }: { locale: Loc
         </div>
         <div className={auditStyles.side}>
           <dl className={auditStyles.facts} aria-label={copy.summary}>
-            <div><dt>{copy.itemLevel}</dt><dd>{character.itemLevel.toLocaleString(numberLocale[locale])}</dd></div>
-            {profile.rating ? <div><dt>{copy.rating}</dt><dd style={{ color: profile.rating.color }}>{Math.round(profile.rating.value).toLocaleString(numberLocale[locale])}</dd></div> : null}
+            <div><dt>{copy.itemLevel}</dt><dd>{formatNumber(character.itemLevel, locale, 3)}</dd></div>
+            {profile.rating ? <div><dt>{copy.rating}</dt><dd style={{ color: profile.rating.color }}>{formatNumber(Math.round(profile.rating.value), locale)}</dd></div> : null}
           </dl>
           <p className={styles.links}>
             <a href={profile.armoryUrl} target="_blank" rel="noreferrer">{copy.armory}<ArrowUpRight aria-hidden="true" /></a>
@@ -124,7 +125,7 @@ function BestRuns({ runs, locale, copy }: { runs: PlayerBestRun[]; locale: Local
                 </span>
               </span>
               <span className={styles.runScore} style={{ "--rating-color": run.color } as CSSProperties}>
-                <b>{run.rating.toLocaleString(numberLocale[locale], { maximumFractionDigits: 0 })}</b>
+                <b>{formatNumber(run.rating, locale)}</b>
                 <span>{copy.points}</span>
               </span>
             </>;

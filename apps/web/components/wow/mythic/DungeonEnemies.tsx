@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/i18n-paths";
 import { AtlasDisclosure, AtlasSection } from "@/components/atlas";
 import { CastList } from "./CastList";
-import { UnitPortrait } from "./CastIcons";
+import { UnitPortrait } from "./PictureIcons";
 import type { DungeonPageModel, EnemyEntry, Unit } from "./dungeonPage.types";
 import { dungeonPageCopy } from "./dungeonPageCopy";
 import { EnemyFilter } from "./EnemyFilter";

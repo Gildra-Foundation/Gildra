@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
-import { readBrowserConsent, saveBrowserConsent, consentChanged } from "@/lib/browserConsent";
+import { useBrowserConsent } from "@/lib/browserConsent";
 import styles from "./cookieNotice.module.css";
 
 const SPACE = "--cookie-notice-space";
@@ -15,30 +15,16 @@ const copy = {
 } as const;
 
 /**
- * The one cookie notice of the inner pages (the home scene asks inside its own
- * entry dialog; both write the same choice). Shown once; the choice lives in
+ * The one cookie notice of the site. Shown once; the choice lives in
  * localStorage. Honest: no trackers — only settings and anonymous statistics.
  * CookieNoticeGate decides where it may appear and loads it when idle.
  */
 export function CookieNotice() {
-  const [visible, setVisible] = useState(false);
+  const [consent, choose] = useBrowserConsent();
+  const visible = !consent;
   const notice = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const text = copy[pathname === "/ru" || pathname?.startsWith("/ru/") ? "ru" : "en"];
-
-  useEffect(() => {
-    if (window.location.hostname === "api.wowarcana.com") return;
-    const update = () => {
-      try {
-        setVisible(!readBrowserConsent());
-      } catch {
-        // Private mode without localStorage: never nag.
-      }
-    };
-    update();
-    window.addEventListener(consentChanged, update);
-    return () => window.removeEventListener(consentChanged, update);
-  }, []);
 
   // The space the notice covers at the bottom of the viewport (--cookie-notice-space):
   // atlas pages reserve it under their content (app/styles/atlas-pages.css), so a
@@ -72,11 +58,6 @@ export function CookieNotice() {
       for (const box of document.querySelectorAll<HTMLElement>("[data-cookie-notice-space]")) box.style.removeProperty(SPACE);
     };
   }, [visible]);
-
-  const choose = (value: "accepted" | "declined") => {
-    saveBrowserConsent(value);
-    setVisible(false);
-  };
 
   if (!visible) return null;
   return (

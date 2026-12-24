@@ -6,6 +6,13 @@ const MARGIN = 10;
 type Spot = { x: number; y: number };
 type Box = Pick<DOMRect, "top" | "right" | "bottom" | "left" | "width" | "height">;
 
+/** Places the tooltip over its node, or under it when there is no room above; always inside the viewport. */
+export function placeTooltipAbove(anchor: Box, width: number, height: number, viewport: { width: number; height: number }): Spot {
+  const x = Math.max(GAP, Math.min(anchor.left + anchor.width / 2 - width / 2, viewport.width - width - GAP));
+  const above = anchor.top - MARGIN - height;
+  return { x, y: above >= GAP ? above : Math.min(anchor.bottom + MARGIN, viewport.height - height - GAP) };
+}
+
 /** Places the tooltip beside its node (right, left, above, below — the first that fits), never over it, inside the viewport. */
 export function placeTooltip(anchor: Box, width: number, height: number, viewport: { width: number; height: number }): Spot {
   const clampX = (x: number) => Math.max(MARGIN, Math.min(x, viewport.width - width - MARGIN));

@@ -1,5 +1,5 @@
 import type { Lang } from "@/lib/wow/worldMap/bundle";
-import type { StageCrumb } from "../WorldMapStage";
+import type { StageCrumb } from "../stage";
 import { worldMapCopy } from "../worldMapCopy";
 
 /**

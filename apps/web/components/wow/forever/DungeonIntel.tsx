@@ -2,11 +2,11 @@
 import { createContext, Fragment, useContext, type ReactNode } from "react";
 import type { Lang } from "@/lib/i18n-paths";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
-import type { PartyRole } from "../shared/dungeons/useDungeonSave";
+import type { PartyRole } from "../shared/dungeons/dungeonSaves";
 import { AbilityIcon } from "./DungeonIcon";
 import { DungeonThreats } from "./DungeonThreats";
 import { instanceName } from "./instanceLocalization";
-import type { Stop } from "./map/pullModel";
+import type { Stop } from "./guide.types";
 import { unitAbilities } from "./map/unitAbilities";
 import { GuideValue } from "./shared/GuideValue";
 import { SpellCategory } from "./SpellCategory";

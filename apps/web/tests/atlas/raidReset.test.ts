@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextReset } from "../../components/wow/forever/raids/resets.ts";
+import { nextReset, parseRegion } from "../../components/wow/forever/raids/resets.ts";
 
 test("regional weekly raid resets roll over at the exact instant", () => {
   const monday = Date.parse("2026-12-14T00:00Z");
@@ -15,4 +15,9 @@ test("regional weekly raid resets roll over at the exact instant", () => {
   }
   assert.equal(nextReset(Date.parse("2027-03-26T10:00Z"), "EU"), Date.parse("2027-03-31T03:00Z"));
   assert.equal(nextReset(Date.parse("2027-11-06T09:00Z"), "US"), Date.parse("2027-11-09T15:00Z"));
+});
+
+test("a guest's region is Europe until a known one is saved", () => {
+  assert.equal(parseRegion("KR"), "KR");
+  for (const raw of [null, "", "eu", "CN"]) assert.equal(parseRegion(raw), "EU");
 });

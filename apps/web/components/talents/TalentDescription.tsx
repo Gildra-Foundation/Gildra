@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { TalentChoice } from "@/lib/talentCalculatorData";
+import { requestJson } from "@/lib/client/request";
+import type { TalentChoice } from "@/lib/talentCalculatorTypes";
 import { talentDescriptionCopy } from "./talentDescriptionCopy";
 import { resolvePluralForms } from "@/lib/talentText";
 
@@ -31,51 +32,39 @@ function suppliedDescription(talent: DescribedTalent) {
   return description && !placeholder.test(description) ? description : "";
 }
 
-function requestDescription(talent: DescribedTalent, locale: "ru" | "en") {
-  const supplied = suppliedDescription(talent);
-  if (supplied) return Promise.resolve(supplied);
-  if (!talent.spellId) return Promise.resolve("");
-  const key = `${locale}:${talent.spellId}`;
-  const cached = cache.get(key);
-  if (cached) return Promise.resolve(cached);
-  const existing = requests.get(key);
-  if (existing) return existing;
-  const request = fetch(`/api/wow/talents/${talent.spellId}/description?locale=${locale}`, {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(5_000),
-  }).then(async (response) => {
-    if (!response.ok) return "";
-    const payload = await response.json() as { description?: unknown };
-    const description = typeof payload.description === "string" ? payload.description.trim() : "";
-    if (description) cache.set(key, description);
-    return description;
-  }).catch(() => "").finally(() => requests.delete(key));
+const cacheKey = (spellId: number | undefined, locale: "ru" | "en") => `${locale}:${spellId}`;
+
+/** The spell's text from the game's reference, asked for once; empty when there is none. */
+function requestDescription(spellId: number, locale: "ru" | "en") {
+  const key = cacheKey(spellId, locale);
+  const request = requests.get(key) ?? requestJson<{ description?: unknown }>(`/api/wow/talents/${spellId}/description?locale=${locale}`, { headers: { Accept: "application/json" }, timeoutMs: 5_000 })
+    .then((answer) => {
+      const description = typeof answer?.description === "string" ? answer.description.trim() : "";
+      if (description) cache.set(key, description);
+      return description;
+    })
+    .catch(() => "")
+    .finally(() => requests.delete(key));
   requests.set(key, request);
   return request;
 }
 
 export function TalentDescription({ talent, locale = "ru" }: { talent: DescribedTalent; locale?: "ru" | "en" }) {
-  const supplied = suppliedDescription(talent);
-  const key = `${locale}:${talent.spellId}`;
-  const [description, setDescription] = useState(() => supplied || (talent.spellId ? cache.get(key) ?? "" : ""));
-  const [resolved, setResolved] = useState(Boolean(supplied || (talent.spellId && cache.has(key))));
+  const { spellId } = talent;
+  const key = cacheKey(spellId, locale);
+  const known = suppliedDescription(talent) || cache.get(key) || "";
+  const [answer, setAnswer] = useState({ key: "", text: "" });
 
   useEffect(() => {
+    if (known || !spellId) return;
     let active = true;
-    const immediate = supplied || (talent.spellId ? cache.get(key) ?? "" : "");
-    setDescription(immediate);
-    setResolved(Boolean(immediate));
-    if (immediate || !talent.spellId) return () => { active = false; };
-    void requestDescription(talent, locale).then((value) => {
-      if (!active) return;
-      setDescription(value);
-      setResolved(true);
-    });
+    void requestDescription(spellId, locale).then((text) => { if (active) setAnswer({ key, text }); });
     return () => { active = false; };
-  }, [key, locale, supplied, talent.name, talent.spellId]);
+  }, [key, known, locale, spellId]);
 
-  const fallback = talent.spellId
-    ? resolved ? talentDescriptionCopy[locale].theGameSourceHas : talentDescriptionCopy[locale].loadingAbilityDescription
-    : talentDescriptionCopy[locale].thisNodeHasNo;
+  const description = known || (answer.key === key ? answer.text : "");
+  const resolved = Boolean(known) || answer.key === key;
+  const copy = talentDescriptionCopy[locale];
+  const fallback = !spellId ? copy.thisNodeHasNo : resolved ? copy.theGameSourceHas : copy.loadingAbilityDescription;
   return <p data-description-state={description ? "ready" : resolved ? "unavailable" : "loading"}>{formatTalentDescription(description || fallback, locale)}</p>;
 }

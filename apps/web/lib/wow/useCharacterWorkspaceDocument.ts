@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { usePathname } from "next/navigation";
+import { requestJson, RequestError } from "@/lib/client/request";
+import { readStored, writeStored } from "@/lib/client/stored";
 import { langOf, type Lang } from "@/lib/i18n-paths";
 
 const syncEnglish: Record<string, string> = {
@@ -13,6 +15,7 @@ const syncEnglish: Record<string, string> = {
 
 type WorkspaceKind = "talent-builds" | "rotation-studio" | "trainer-settings" | "gear-owned" | "character-settings";
 type WorkspaceSyncState = "loading" | "local" | "saving" | "synced" | "offline" | "conflict";
+type WorkspaceDocuments = { documents?: WorkspaceDocument<unknown>[] };
 type WorkspaceDocument<T> = { kind: WorkspaceKind; payload: T; revision: number; updatedAt: string };
 // The simulation and trainer views unmount each other. A pending binding must
 // survive that handoff, including the 350ms server-save debounce.
@@ -65,8 +68,7 @@ export function useCharacterWorkspaceDocument<T>({
   const validateRef = useRef(validate);
   const valueRef = useRef(initialValue);
   const localEpoch = useRef(0);
-  initialValueRef.current = initialValue;
-  validateRef.current = validate;
+  useEffect(() => { initialValueRef.current = initialValue; validateRef.current = validate; });
   const scope = useMemo(() => `character=${encodeURIComponent(characterSlug)}&specialization=${encodeURIComponent(specializationSlug)}`, [characterSlug, specializationSlug]);
   const channel = `${enabled}:${localStorageKey}:${scope}`;
   // Retain edits synchronously: a view switch can unmount the action bar
@@ -86,7 +88,7 @@ export function useCharacterWorkspaceDocument<T>({
     const nextState = !enabled ? "local" : serialized === saved ? "synced" : "saving";
     if (enabled && serialized !== saved) trainerDrafts.set(channel, { value: next, revision: revision.current, saved });
     else trainerDrafts.delete(channel);
-    try { window.localStorage.setItem(localStorageKey, serialized); } catch { /* The in-memory draft still survives a view switch. */ }
+    writeStored(localStorageKey, serialized);
     setHydrated(true);
     setSyncState(nextState);
     setMessage("");
@@ -112,34 +114,31 @@ export function useCharacterWorkspaceDocument<T>({
     let local = initialValueRef.current;
     let hasLocal = false;
     try {
-      const raw = window.localStorage.getItem(localStorageKey);
+      const raw = readStored(localStorageKey);
       if (raw !== null) { local=validateRef.current(JSON.parse(raw));hasLocal=true; }
     } catch { /* Invalid local data is ignored and cannot block server state. */ }
     const finish = (next: T, state: WorkspaceSyncState, nextRevision=0) => {
       if (!active || (kind === "trainer-settings" && localEpoch.current !== initialEpoch)) return;
       revision.current=nextRevision; lastSerialized.current=JSON.stringify(next); valueRef.current=next; setValueState(next); setSyncState(state); setHydrated(true);
-      try { window.localStorage.setItem(localStorageKey, JSON.stringify(next)); } catch { /* Server remains authoritative. */ }
+      writeStored(localStorageKey, JSON.stringify(next));
     };
     if (!enabled) { finish(local,"local"); return () => { active=false; }; }
     void (async () => {
       try {
-        const response=await fetch(`/api/wow/workspace?${scope}`,{cache:"no-store",signal:controller.signal});
-        if (!response.ok) throw new Error(response.status===401?"session_expired":"workspace_unavailable");
-        const body=await response.json() as { documents?: WorkspaceDocument<unknown>[] };
+        const body=await requestJson<WorkspaceDocuments>(`/api/wow/workspace?${scope}`,{cache:"no-store",signal:controller.signal});
         if (!active || (kind === "trainer-settings" && localEpoch.current !== initialEpoch)) return;
         const remote=body.documents?.find((document)=>document.kind===kind);
         if (remote) { finish(validateRef.current(remote.payload),"synced",remote.revision);return; }
         if (!hasLocal) { finish(initialValueRef.current,"synced",0);return; }
         const migrationKey=`local-${kind}-${stableKey(localStorageKey)}`;
-        const migrated=await fetch(`/api/wow/workspace/migrate?${scope}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({migrationKey,documents:[{kind,payload:local,mutationId:`migration-${stableKey(`${localStorageKey}:${JSON.stringify(local)}`)}`}] }),signal:controller.signal});
-        if (!migrated.ok) throw new Error("migration_failed");
-        const migration=await migrated.json() as { documents?: WorkspaceDocument<unknown>[] };
+        const migration=await requestJson<WorkspaceDocuments>(`/api/wow/workspace/migrate?${scope}`,{body:{migrationKey,documents:[{kind,payload:local,mutationId:`migration-${stableKey(`${localStorageKey}:${JSON.stringify(local)}`)}`}]},signal:controller.signal})
+          // Only the first request tells an expired session.
+          .catch(()=>{throw new Error("migration_failed");});
         const document=migration.documents?.find((entry)=>entry.kind===kind);
         finish(document?validateRef.current(document.payload):local,"synced",document?.revision??1);
       } catch (error) {
-        if (error instanceof DOMException && error.name==="AbortError") return;
         if (!active || (kind === "trainer-settings" && localEpoch.current !== initialEpoch)) return;
-        finish(local,"offline",0); setMessage(error instanceof Error && error.message==="session_expired"?"Сессия Battle.net истекла. Локальная копия сохранена.":"Серверное сохранение временно недоступно. Работаем с локальной копией.");
+        finish(local,"offline",0); setMessage(error instanceof RequestError && error.status===401?"Сессия Battle.net истекла. Локальная копия сохранена.":"Серверное сохранение временно недоступно. Работаем с локальной копией.");
       }
     })();
     return () => { active=false;controller.abort(); };
@@ -148,7 +147,7 @@ export function useCharacterWorkspaceDocument<T>({
   useEffect(() => {
     if (!hydrated) return;
     const serialized=JSON.stringify(value);
-    try { window.localStorage.setItem(localStorageKey,serialized); } catch { /* Server sync may still succeed. */ }
+    writeStored(localStorageKey,serialized);
     if (!enabled || serialized===lastSerialized.current) return;
     const controller=new AbortController();
     const saveEpoch=localEpoch.current;
@@ -156,19 +155,23 @@ export function useCharacterWorkspaceDocument<T>({
       setSyncState("saving");
       const pending=value;
       const save=async(payload:T,expectedRevision:number,retry:boolean):Promise<void>=>{
-        const response=await fetch(`/api/wow/workspace/${kind}?${scope}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({payload,expectedRevision,mutationId:mutationId()}),signal:controller.signal});
-        const body=await response.json().catch(()=>null) as WorkspaceDocument<unknown>|{current?:WorkspaceDocument<unknown>}|null;
+        let saved:WorkspaceDocument<unknown>|undefined, current:WorkspaceDocument<unknown>|undefined;
+        try { saved=await requestJson(`/api/wow/workspace/${kind}?${scope}`,{method:"PUT",body:{payload,expectedRevision,mutationId:mutationId()},signal:controller.signal}); }
+        catch (reason) {
+          if (retry && reason instanceof RequestError && reason.status===409) current=(reason.body as {current?:WorkspaceDocument<unknown>}|undefined)?.current;
+          if (!current) throw reason;
+        }
         if (controller.signal.aborted || (kind === "trainer-settings" && localEpoch.current !== saveEpoch)) return;
-        if (response.status===409 && retry && body && "current" in body && body.current) {
-          const current=body.current; const merged=mergePayload(kind,validateRef.current(current.payload),pending);
+        if (current) {
+          const merged=mergePayload(kind,validateRef.current(current.payload),pending);
           setSyncState("conflict"); setMessage("Изменения с другого устройства объединены с текущими.");
           // Updating trainer value here would clean up this effect and abort
           // its own conflict retry. Adopt the merged value after the PUT.
           if (kind !== "trainer-settings") { valueRef.current=merged; setValueState(merged); }
           await save(merged,current.revision,false); return;
         }
-        if (!response.ok || !body || !("revision" in body)) throw new Error("save_failed");
-        const saved=body as WorkspaceDocument<unknown>; revision.current=saved.revision;lastSerialized.current=JSON.stringify(payload);setSyncState("synced");setMessage("");
+        if (!saved || !("revision" in saved)) throw new Error("save_failed");
+        revision.current=saved.revision;lastSerialized.current=JSON.stringify(payload);setSyncState("synced");setMessage("");
         if (kind === "trainer-settings") {
           const draft = trainerDrafts.get(channel);
           if (draft && JSON.stringify(draft.value) === JSON.stringify(pending)) trainerDrafts.delete(channel);
@@ -179,7 +182,7 @@ export function useCharacterWorkspaceDocument<T>({
         }
       };
       try { await save(pending,revision.current,true); }
-      catch (error) { if (!controller.signal.aborted && !(error instanceof DOMException && error.name==="AbortError") && (kind !== "trainer-settings" || localEpoch.current === saveEpoch)) { setSyncState("offline");setMessage("Не удалось синхронизировать. Локальная копия не потеряна."); } }
+      catch (error) { if (!controller.signal.aborted && (kind !== "trainer-settings" || localEpoch.current === saveEpoch)) { setSyncState("offline");setMessage("Не удалось синхронизировать. Локальная копия не потеряна."); } }
     },350);
     return ()=>{window.clearTimeout(timer);controller.abort();};
   }, [channel, enabled, hydrated, kind, localStorageKey, scope, value]);

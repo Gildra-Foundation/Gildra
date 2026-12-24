@@ -6,6 +6,7 @@ import type { Lang } from "@/lib/i18n";
 import { rotationT as t } from "@/lib/platform/rotation/rotationDictionary";
 import type { RotationAbility, RotationSequenceSource } from "@/lib/platform/rotation/types";
 import { AbilityIcon } from "./AbilityIcon";
+import { compactDps } from "./compactDps";
 import { TrainerBarConfig } from "./TrainerBarConfig";
 import { useRotationTrainer } from "./useRotationTrainer";
 import { actionBindingLabel } from "./actionBarBindings";
@@ -13,9 +14,10 @@ import lab from "./rotationLab.module.css";
 import styles from "./rotationTrainer.module.css";
 import { rotationTrainerCopy } from "./rotationTrainerCopy";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
+import { formatClock } from "@gildra/atlas-ui/format";
 
-const clock = (ms: number) => { const seconds = Math.ceil(ms / 1000); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; };
-const compactDps = (value: number | null) => value === null ? "—" : value >= 1_000_000 ? `${(value / 1_000_000).toFixed(2)}M` : value >= 1_000 ? `${Math.round(value / 1_000)}K` : String(value);
+const clock = (ms: number) => formatClock(Math.ceil(ms / 1000));
+const dpsText = (value: number | null) => value === null ? "—" : value >= 1_000 ? compactDps(value) : String(value);
 
 export function RotationTrainer({ abilities, rules, slug, lang, storageScope, characterSlug, dataMode, referenceDps, referenceApm, referenceSequence, referenceSequenceSource, comboSequence, comboSequenceSource, comboName }: {
   abilities: RotationAbility[];
@@ -74,8 +76,8 @@ export function RotationTrainer({ abilities, rules, slug, lang, storageScope, ch
 
   const running = trainer.state.phase === "running";
   const stats: Array<[string, string | number]> = [
-    [tr("Training estimate"), sampleReady ? compactDps(trainer.trainingDps) : "—"],
-    ["SimC DPS", referenceDps && referenceDps > 0 ? compactDps(referenceDps) : "—"],
+    [tr("Training estimate"), sampleReady ? dpsText(trainer.trainingDps) : "—"],
+    ["SimC DPS", referenceDps && referenceDps > 0 ? dpsText(referenceDps) : "—"],
     [complete ? tr("Active time") : tr("Time"), clock(complete ? trainer.state.elapsedMs : trainer.state.remainingMs)],
     [tr("Accuracy"), displayedAccuracy],
     [tr("Best streak"), trainer.state.bestStreak],

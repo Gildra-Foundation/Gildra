@@ -11,6 +11,7 @@ import { stepPull } from "@/lib/games/wow/mythicPlusRouteSelection";
 import { clock } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { forcesShare, type ReplayPull, type RunReplay } from "@/lib/games/wow/mythicPlusReplayModel";
 import { upgradeMarks } from "@/lib/games/wow/mythicPlusRunTypes";
+import { formatPercent } from "@/lib/format";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { communityCopy } from "./communityCopy";
@@ -71,7 +72,6 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
   const positions = useMemo(() => spread(replay.pulls), [replay.pulls]);
   const pull = replay.pulls.find((entry) => entry.n === selected) ?? replay.pulls[0];
   const shown = hover ?? selected;
-  const number = new Intl.NumberFormat(locale === "ru" ? "ru" : "en", { maximumFractionDigits: 1 });
 
   function reveal(n: number, smooth: boolean) {
     const point = positions.get(n), box = viewport.current;
@@ -197,12 +197,12 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
             {replay.pulls.map(entry => <li key={entry.n} data-pull={entry.n}><button type="button" aria-pressed={selected === entry.n} aria-controls="run-pull" onClick={() => { setPlaying(false); choose(entry.n, true); }}>
               <b>{entry.n}</b>
               <span className={styles.pullName}>{entry.boss ? <><BossIcon size={16} />{entry.boss}</> : copy.enemies(entry.enemies.reduce((sum, enemy) => sum + enemy.count, 0))}</span>
-              <span className={styles.pullNumbers}>{number.format(forcesShare(entry.forces, replay.totalForces || 1))}%</span>
+              <span className={styles.pullNumbers}>{formatPercent(forcesShare(entry.forces, replay.totalForces || 1), locale)}</span>
               <span className={styles.pullNumbers}>{clock(entry.toMs - (entry.startMs ?? entry.fromMs))}</span>
             </button></li>)}
           </ol>
         </section>
-        {pull ? <PullPanel pull={pull} replay={replay} enemies={enemies} colors={colors} copy={copy} number={number} /> : null}
+        {pull ? <PullPanel pull={pull} replay={replay} enemies={enemies} colors={colors} copy={copy} locale={locale} /> : null}
         </div>
       </div>
 
@@ -213,8 +213,8 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
 
 type Copy = (typeof communityCopy)["en"]["replay"];
 
-function PullPanel({ pull, replay, enemies, colors, copy, number }: {
-  pull: ReplayPull; replay: RunReplay; enemies: Props["enemies"]; colors: Props["colors"]; copy: Copy; number: Intl.NumberFormat;
+function PullPanel({ pull, replay, enemies, colors, copy, locale }: {
+  pull: ReplayPull; replay: RunReplay; enemies: Props["enemies"]; colors: Props["colors"]; copy: Copy; locale: Props["locale"];
 }) {
   const deaths = replay.deaths.filter((death) => death.pull === pull.n);
   const count = pull.enemies.reduce((sum, enemy) => sum + enemy.count, 0);
@@ -226,7 +226,7 @@ function PullPanel({ pull, replay, enemies, colors, copy, number }: {
         <b className={styles.panelNumber} aria-hidden="true">{pull.n}</b>
         <div className={styles.panelTitle}>
           <h3 aria-live="polite" aria-atomic="true">{pull.boss ?? `${copy.pull} ${pull.n}`}</h3>
-          <span>{copy.enemies(count)}{replay.totalForces && pull.forces ? ` · ${copy.forces} ${number.format(forcesShare(pull.forces, replay.totalForces))}%` : ""}</span>
+          <span>{copy.enemies(count)}{replay.totalForces && pull.forces ? ` · ${copy.forces} ${formatPercent(forcesShare(pull.forces, replay.totalForces), locale)}` : ""}</span>
         </div>
       </header>
       <dl className={styles.panelFacts}>
@@ -242,7 +242,7 @@ function PullPanel({ pull, replay, enemies, colors, copy, number }: {
               {label?.portrait ? <Portrait src={label.portrait} alt="" size={40} /> : <span className={styles.portraitBlank} aria-hidden="true" />}
               <span className={styles.enemyName} lang={label?.lang}>{label?.name ?? copy.enemies(1)}</span>
               <span className={styles.enemyCount}>×{enemy.count}</span>
-              {replay.totalForces && enemy.forces ? <span className={styles.enemyForces}>{number.format(forcesShare(enemy.forces, replay.totalForces))}%</span> : <span className={styles.enemyForces} />}
+              {replay.totalForces && enemy.forces ? <span className={styles.enemyForces}>{formatPercent(forcesShare(enemy.forces, replay.totalForces), locale)}</span> : <span className={styles.enemyForces} />}
             </li>
           );
         })}

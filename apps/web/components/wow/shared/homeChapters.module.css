@@ -1,0 +1,33 @@
+/* atlas:strict — the parts both home pages share (the live game's and the Forever hub's): the promise, the flourish
+   and the chapters. The doubled class keeps these rules as strong as the page's own `.page .chapter` ones. */
+
+/* The promise in the Warcraft title face (one weight: no synthetic bold). */
+.promise { display: block; color: var(--atlas-text-strong); font-family: var(--atlas-font-title); font-size: 1em; font-weight: 400; font-synthesis: none; letter-spacing: 0; line-height: 1.14; text-shadow: var(--atlas-text-shadow-hero); }
+
+/* A flourish from the quest log closes the first screen. */
+.flourish { display: flex; align-items: center; gap: var(--atlas-space-4); margin-top: var(--atlas-space-4); opacity: .9; }
+.flourish::before, .flourish::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--atlas-line)); }
+.flourish::after { background: linear-gradient(90deg, var(--atlas-line), transparent); }
+.flourish img { flex: none; width: 209px; height: 18px; filter: brightness(1.35); }
+
+/* Chapters: a plain name with the game's own sign, one link to the section's page, a wash in the chapter's tone. */
+.chapter { position: relative; isolation: isolate; }
+.chapter.chapter { margin-top: var(--atlas-space-7); }
+.chapter.chapter:first-of-type { margin-top: var(--atlas-space-5); }
+/* Chapters off the screen are drawn when they come near; their glow reaches past the edge. */
+.chapter.chapter:not(:first-of-type) { content-visibility: auto; contain-intrinsic-size: auto 420px; overflow-clip-margin: 28px; }
+.chapter.chapter::before { content: ""; position: absolute; z-index: -1; inset: 0 -24px; pointer-events: none; background: radial-gradient(closest-side at 30% 50%, var(--atlas-accent-wash), transparent); }
+.chapter.chapter > div:first-child { position: relative; min-height: 44px; margin-bottom: var(--atlas-space-4); }
+.chapter h2 { text-wrap: balance; }
+.chapter.chapter h2::before { display: none; }
+.mark { display: inline-block; width: 1em; height: 1em; max-width: 34px; max-height: 34px; margin: 0 .4em .14em 0; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 0 10px var(--atlas-accent-glow)); }
+.more { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.more svg { flex: none; width: 16px; height: 16px; color: var(--atlas-accent); }
+
+@media (max-width: 700px) {
+  .promise { font-size: .82em; }
+  .chapter.chapter { margin-top: var(--atlas-space-6); }
+  .chapter.chapter:first-of-type { margin-top: var(--atlas-space-5); }
+  .chapter.chapter::before { inset-inline: 0; }
+  .chapter.chapter > div:first-child { margin-bottom: var(--atlas-space-3); }
+}

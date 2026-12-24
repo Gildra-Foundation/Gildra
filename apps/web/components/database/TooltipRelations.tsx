@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { tooltipRelationsCopy } from "./tooltipRelationsCopy";
 import { libraryRecordPath } from "@/lib/library/recordPath";
+import { className } from "./tooltipNames";
 
 export function TooltipOwners({ entries, lang }: { entries: Record<string, unknown>[]; lang: Lang }) {
 	const specs = entries.filter((entry) => String(entry.owner_type ?? "") === "specialization" && String(entry.name ?? ""));
@@ -9,7 +10,7 @@ export function TooltipOwners({ entries, lang }: { entries: Record<string, unkno
 	for (const spec of specs) {
 		const classID = Number(spec.class_id ?? 0);
 		const group = grouped.get(classID) ?? {
-			name: String(spec.class_name ?? "") || fallbackClassName(classID, lang),
+			name: String(spec.class_name ?? "") || className(classID, lang),
 			iconURL: verifiedMediaURL(String(spec.class_icon_url ?? "")), specs: [],
 		};
 		if (!group.specs.some((entry) => Number(entry.owner_id) === Number(spec.owner_id))) group.specs.push(spec);
@@ -29,7 +30,7 @@ export function TooltipOwners({ entries, lang }: { entries: Record<string, unkno
 				<span className="db-tooltip-owner-arrow" aria-hidden="true">→</span>
 				<div className="db-tooltip-owner-specs">{group.specs.map((spec) => <OwnerBadge key={String(spec.owner_id)} name={String(spec.name)} mediaURL={verifiedMediaURL(String(spec.icon_url ?? ""))} />)}</div>
 			</div>)}
-			{standalone.map((entry) => <OwnerBadge key={`${String(entry.owner_type)}-${String(entry.owner_id)}`} name={String(entry.name || fallbackClassName(Number(entry.owner_id), lang) || entry.owner_id)} mediaURL={verifiedMediaURL(String(entry.icon_url ?? ""))} />)}
+			{standalone.map((entry) => <OwnerBadge key={`${String(entry.owner_type)}-${String(entry.owner_id)}`} name={String(entry.name || className(Number(entry.owner_id), lang) || entry.owner_id)} mediaURL={verifiedMediaURL(String(entry.icon_url ?? ""))} />)}
 		</div>
 	</div>;
 }
@@ -79,14 +80,4 @@ export function verifiedMediaURL(value: string) {
 	} catch {
 		return "";
 	}
-}
-
-function fallbackClassName(id: number, lang: Lang) {
-	const names: Record<number, [string, string]> = {
-		1: ["Warrior", "Воин"], 2: ["Paladin", "Паладин"], 3: ["Hunter", "Охотник"], 4: ["Rogue", "Разбойник"],
-		5: ["Priest", "Жрец"], 6: ["Death Knight", "Рыцарь смерти"], 7: ["Shaman", "Шаман"], 8: ["Mage", "Маг"],
-		9: ["Warlock", "Чернокнижник"], 10: ["Monk", "Монах"], 11: ["Druid", "Друид"],
-		12: ["Demon Hunter", "Охотник на демонов"], 13: ["Evoker", "Пробудитель"],
-	};
-	return names[id]?.[lang === "ru" ? 1 : 0] ?? "";
 }

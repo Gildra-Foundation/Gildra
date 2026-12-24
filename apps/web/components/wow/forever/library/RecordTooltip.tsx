@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { ResilientImage } from "@/components/media/ResilientImage";
-import { CatalogGlyph, TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
+import { CatalogGlyph } from "@/components/database/CatalogGlyph";
+import { TYPE_SYMBOLS } from "@/components/database/typeSymbols";
 import { tooltipContentCopy } from "@/components/database/tooltipContentCopy";
 import "@/components/database/catalogTooltip.css";
 import { recordIcon } from "@/lib/forever/database/recordIcon";
 import { type ForeverLocale, type ForeverRecord, type ForeverType } from "@/lib/forever/database/contract";
 import { spellCost, spellRank } from "@/lib/forever/database/spellFacts";
+import { formatNumber } from "@/lib/format";
 import { instanceName } from "../instanceLocalization";
 import { libraryCopy } from "./libraryCopy";
 import { slotNames } from "./slotNames";
@@ -13,7 +15,7 @@ import { slotNames } from "./slotNames";
 /** Sign of a record type for records the game gives no icon (creatures, quests). */
 export const typeSymbol = (type: ForeverType) => TYPE_SYMBOLS[type === "npc" ? "creature" : type];
 
-const number = (value: number, lang: ForeverLocale, digits = 0) => value.toLocaleString(tooltipContentCopy[lang].numberLocale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const number = (value: number, lang: ForeverLocale, digits = 0) => formatNumber(value, lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 const resistances: Record<string, string> = {
   "Fire Resistance": "к сопротивлению огню", "Nature Resistance": "к сопротивлению силам природы", "Frost Resistance": "к сопротивлению магии льда",

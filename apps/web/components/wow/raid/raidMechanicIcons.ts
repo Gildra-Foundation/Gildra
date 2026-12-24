@@ -3,7 +3,7 @@ import {
 } from "@gildra/atlas-ui/icons/game";
 import { ArrowUpFromLine, MapPin, Repeat2, UsersRound } from "lucide-react";
 import type { ComponentType } from "react";
-import type { RouteAction } from "./midnightRaidRoutes";
+import type { RouteAction } from "./raidRoute.types";
 import type { RaidMechanicTag } from "./raidGuideTags";
 import type { GuideRole } from "./raidGuideTypes";
 

@@ -1,6 +1,6 @@
 import { nextReset, type Region } from "./resets";
 
-export type Week = { reset: number; kills: string[] };
+type Week = { reset: number; kills: string[] };
 export function readWeeks(raw: string | null, roster: readonly string[]): Week[] {
   try {
     const value = JSON.parse(raw ?? "[]");

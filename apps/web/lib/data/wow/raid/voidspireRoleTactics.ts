@@ -1,6 +1,5 @@
-import type { GuideText } from './voidspireVideoGuide';
+import type { GuideRole, GuideText } from './guide.types';
 
-export type GuideRole = 'tank' | 'healer' | 'melee' | 'ranged';
 const l = (ru: string, en: string): GuideText => ({ ru, en });
 // Role assignments paraphrase the supplied video scenarios; coordinates are relative to actual mechanics.
 export const voidspireRolePositions: Record<string, Record<GuideRole, GuideText>> = {

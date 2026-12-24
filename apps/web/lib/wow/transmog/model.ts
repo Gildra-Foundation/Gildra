@@ -81,6 +81,20 @@ export function chrModelId(race: TransmogRace, gender: TransmogGender) {
   return chrModelIdForRace(entry.raceId, gender === "f") ?? 1;
 }
 
+/** Approximate first download of a mannequin (skeleton + model + textures, brotli), MB. */
+export function mannequinWeight(race: TransmogRace, gender: TransmogGender) {
+  if (race === "troll" || race === "zandalari-troll") return gender === "m" ? 21 : 17;
+  if (race === "goblin" && gender === "f") return 18;
+  return 14;
+}
+
+/** Viewer slot of a look in a doll slot: weapons follow the hand, the rest their inventory type. */
+export function viewerSlot(slot: TransmogSlot, look: Pick<TransmogAppearance, "inventoryType" | "viewerSlot">) {
+  if (slot === "main-hand") return 21;
+  if (slot === "off-hand") return 22;
+  return look.inventoryType === 20 ? 20 : look.viewerSlot || look.inventoryType;
+}
+
 export const classIds = [
   { id: 1, slug: "warrior" }, { id: 2, slug: "paladin" }, { id: 3, slug: "hunter" }, { id: 4, slug: "rogue" },
   { id: 5, slug: "priest" }, { id: 6, slug: "death-knight" }, { id: 7, slug: "shaman" }, { id: 8, slug: "mage" },

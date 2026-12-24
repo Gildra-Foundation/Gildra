@@ -9,6 +9,7 @@ import { characterUpgradesCopy } from "./characterUpgradesCopy";
 import tools from "./characterTools.module.css";
 import { GearIcon } from "./GearIcon";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
+import { formatPercent } from "@/lib/format";
 import type { AuditGearItem, AuditGearQuality, CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
 import type { Lang } from "@/lib/i18n";
 import { WarcraftTooltip } from "./WarcraftTooltip";
@@ -75,10 +76,9 @@ export function CharacterEquipment({ snapshot, lang, modelItemsUrl, onPick }: { 
 
 function StatsRow({ stats, copy, lang }: { stats?: CharacterAuditSnapshot["combatStats"]; copy: CharacterPageCopy; lang: Lang }) {
   if (!stats) return null;
-  const percent = (value: number) => `${value.toLocaleString(lang === "ru" ? "ru-RU" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
   const rows = [[copy.crit, stats.crit], [copy.haste, stats.haste], [copy.mastery, stats.mastery], [copy.versatility, stats.versatility]] as const;
   return <dl className={styles.stats} aria-label={copy.stats}>
-    {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{Number.isFinite(value) ? percent(value) : "—"}</dd></div>)}
+    {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{Number.isFinite(value) ? formatPercent(value, lang, 1, true) : "—"}</dd></div>)}
   </dl>;
 }
 

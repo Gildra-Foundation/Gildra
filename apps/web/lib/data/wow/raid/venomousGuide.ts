@@ -1,4 +1,4 @@
-import type { GuideText } from './voidspireVideoGuide';
+import type { GuideText } from './guide.types';
 import type { VenomousGuideBoss } from './venomousGuide.types';
 import { venomousGuideFirst } from './venomousGuideFirst';
 import { venomousGuideLast } from './venomousGuideLast';

@@ -6,6 +6,7 @@ import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { copyText } from "@gildra/atlas-ui/clipboard";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
+import { requestJson } from "@/lib/client/request";
 import type { CharacterRunKind, CharacterRunRecord } from "@/lib/wow/characterRunHistory";
 import { characterWorkspaceCopy, workspaceKind, workspaceLocale, workspaceNumber, workspaceRunLabel, workspaceScenarioSize, type WorkspaceLocale } from "./characterWorkspaceCopy";
 import styles from "./characterHistory.module.css";
@@ -60,9 +61,7 @@ export function CharacterHistory({ characterSlug, specializationSlug, fingerprin
     request.current = controller;
     setState("loading");
     try {
-      const response = await fetch(`/api/wow/workspace/history?${query}`, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error("history_unavailable");
-      const payload = await response.json() as { runs?: CharacterRunRecord[] };
+      const payload = await requestJson<{ runs?: CharacterRunRecord[] }>(`/api/wow/workspace/history?${query}`, { cache: "no-store", signal: controller.signal });
       if (controller.signal.aborted) return;
       setRuns(payload.runs ?? []);
       setState("ready");
@@ -94,9 +93,8 @@ export function CharacterHistory({ characterSlug, specializationSlug, fingerprin
   async function share(run: CharacterRunRecord) {
     setBusy(run.id); setFeedback(null);
     try {
-      const response = await fetch(`/api/wow/workspace/history/${run.id}/share?${query}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      const payload = await response.json() as { id?: string; token?: string };
-      if (!response.ok || !payload.id || !payload.token) throw new Error("share_unavailable");
+      const payload = await requestJson<{ id?: string; token?: string }>(`/api/wow/workspace/history/${run.id}/share?${query}`, { body: {} });
+      if (!payload.id || !payload.token) throw new Error("share_unavailable");
       // A server link exists even if the browser denies clipboard access.
       setRuns((items) => items.map((item) => item.id === run.id ? { ...item, activeShareId: payload.id } : item));
       await copyText(`${window.location.origin}${localePrefix}/wow/shared/${payload.token}`);
@@ -110,8 +108,7 @@ export function CharacterHistory({ characterSlug, specializationSlug, fingerprin
     if (!run.activeShareId) return;
     setBusy(run.id); setFeedback(null);
     try {
-      const response = await fetch(`/api/wow/workspace/shares/${run.activeShareId}?${query}`, { method: "DELETE" });
-      if (!response.ok) throw new Error("revoke_failed");
+      await requestJson(`/api/wow/workspace/shares/${run.activeShareId}?${query}`, { method: "DELETE" });
       setRuns((items) => items.map((item) => item.id === run.id ? { ...item, activeShareId: undefined } : item));
       flash({ id: run.id, tone: "done", text: t("Ссылка отозвана") });
     } catch {

@@ -1,11 +1,9 @@
 "use client";
 
-import { catalogLocaleView } from "@/lib/catalogLocale";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CatalogRecord } from "@/lib/api/client";
 import { TooltipBody, tooltipClassName } from "@/components/database/TooltipContent";
-import { catalogIconUrl } from "@/lib/games/wow/assets";
-import { withVariantQuality } from "@/lib/library/recordQuality";
+import { loadRecordPreview } from "@/components/database/loadRecordPreview";
 import styles from "./libraryHoverPreview.module.css";
 
 const HOVER_DELAY = 280;
@@ -35,8 +33,8 @@ function anchorOf(card: HTMLElement): Anchor {
 /**
  * Mouse-hover preview of the in-game tooltip for library records. One island
  * per result list: it listens for pointer hover on `[data-hover-preview]`
- * rows and tiles inside `#rootId`, starts loading the record at once (cached
- * per page), shows the tooltip after a short rest and, while one is open,
+ * rows and tiles inside `#rootId`, starts loading the record at once (kept
+ * for the page), shows the tooltip after a short rest and, while one is open,
  * swaps it immediately as the pointer moves along the list. The final
  * position is measured before paint, so the tooltip never jumps. Touch and
  * keyboard users open the same tooltip through the record's button, so the
@@ -50,25 +48,10 @@ export function LibraryHoverPreview({ rootId, lang, iconSymbol, loadingLabel }: 
   useEffect(() => {
     const root = document.getElementById(rootId);
     if (!root || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const cache = new Map<string, Promise<CatalogRecord | null>>();
     let timer = 0;
     let loader = 0;
     let current: HTMLElement | null = null;
     let warm = false;
-    const locale = lang === "ru" ? "ru_RU" : "en_US";
-
-    const load = (id: string, iconUrl?: string) => {
-      let request = cache.get(id);
-      if (!request) {
-        request = fetch(`/api/catalog/entities/${id}?locale=${locale}`)
-          .then((response) => (response.ok ? response.json() as Promise<CatalogRecord> : null))
-          // The record endpoint has no media URL; the card's own icon fills the tooltip icon, else the game's file of the record's icon name.
-          .then((entity) => (entity?.tooltip ? withVariantQuality(catalogLocaleView({ ...entity, iconUrl: catalogIconUrl({ ...entity, iconUrl: entity.iconUrl || iconUrl }) }, lang)) : null))
-          .catch(() => null);
-        cache.set(id, request);
-      }
-      return request;
-    };
 
     const hide = () => {
       window.clearTimeout(timer);
@@ -89,7 +72,7 @@ export function LibraryHoverPreview({ rootId, lang, iconSymbol, loadingLabel }: 
       window.clearTimeout(loader);
       current = card;
       const id = card.dataset.hoverPreview ?? "";
-      const request = load(id, card.dataset.hoverIcon || undefined);
+      const request = loadRecordPreview(id, lang, card.dataset.hoverIcon).catch(() => null);
       timer = window.setTimeout(() => {
         if (current !== card) return;
         let settled = false;

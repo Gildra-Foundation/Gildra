@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { TalentCalculatorData, TalentKind, TalentNode } from "../../lib/talentCalculatorData.ts";
+import type { TalentCalculatorData, TalentKind, TalentNode } from "../../lib/talentCalculatorTypes.ts";
 import { encodeWoWTalentLoadout } from "../../lib/wowTalentLoadout.ts";
 import {
   buildSearchParams, countRanksByTree, createTalentNodeCatalog, decodeLoadout, encodeLoadout, loadoutFromSearch,
-  nodeAvailability, nodeShape, parseBuildInput, removeInvalidDependents, sanitizeLoadout, treeGeometry,
+  nodeAvailability, nodeShape, parseBuildInput, removeInvalidDependents, sanitizeLoadout, treeGeometry, withBuildInUrl, withNodeRank,
 } from "../../lib/talentLoadoutState.ts";
-import { placeTooltip } from "../../lib/talentTooltipPlacement.ts";
+import { placeTooltip, placeTooltipAbove } from "../../lib/talentTooltipPlacement.ts";
 import { resolvePluralForms } from "../../lib/talentText.ts";
 
 const copy = { talentFallback: (id: number) => `#${id}`, chooseOne: (name: string) => `need ${name}`, chooseAnyOf: (names: string[]) => `need one of ${names.join(", ")}`, spendMore: (points: number) => `spend ${points}` };
@@ -198,5 +198,53 @@ describe("talent description text", () => {
     assert.equal(resolvePluralForms("вы совершаете вместо этого 6 удара:ударов."), "вы совершаете вместо этого 6 ударов.");
     assert.equal(resolvePluralForms("до 21 цели:целей рядом"), "до 21 цели рядом");
     assert.equal(resolvePluralForms("Урон: 5% и время: 3 сек."), "Урон: 5% и время: 3 сек.");
+  });
+});
+
+describe("one step of a build", () => {
+  const budgets = { class: 4, hero: 1, spec: 1 };
+  const empty = sanitizeLoadout(data, { ranks: new Map(), choices: new Map() });
+  const step = (loadout: Parameters<typeof withNodeRank>[1], target: TalentNode, rank: number, choiceId?: number) => withNodeRank(data, loadout, target, rank, choiceId, budgets, catalog);
+  const taken = (result: ReturnType<typeof step>) => { assert.ok(result && result !== "full"); return result; };
+
+  it("refuses a locked node, a free node and a point over the budget", () => {
+    assert.equal(step(empty, classNodes[1], 1), null);
+    assert.equal(step(empty, specNodes[0], 0), null);
+    const one = taken(step(empty, specNodes[1], 1)).loadout;
+    assert.equal(step(one, specNodes[1], 2), "full");
+  });
+
+  it("takes the first option of a choice, switches it, and changes nothing twice", () => {
+    const root = taken(step(empty, classNodes[0], 1)).loadout;
+    const left = taken(step(root, classNodes[2], 1)).loadout;
+    assert.equal(left.choices.get("class-3"), 501);
+    const right = taken(step(left, classNodes[2], 1, 502)).loadout;
+    assert.equal(right.choices.get("class-3"), 502);
+    assert.equal(step(right, classNodes[2], 1, 502), null);
+    assert.equal(left.choices.get("class-3"), 501);
+  });
+
+  it("drops what hangs on a removed node", () => {
+    const root = taken(step(empty, classNodes[0], 1)).loadout;
+    const both = taken(step(root, classNodes[1], 1)).loadout;
+    const { loadout, dropped } = taken(step(both, classNodes[0], 0));
+    assert.equal(dropped, 1);
+    assert.deepEqual([...loadout.ranks.keys()], ["spec-21"]);
+  });
+
+  it("writes the build into an address in place of the old one", () => {
+    const root = taken(step(empty, classNodes[0], 1)).loadout;
+    const url = withBuildInUrl("https://x.test/talents/arms-warrior?loadout=old&utm=1", data, root);
+    assert.deepEqual([...url.searchParams.keys()], ["utm", "hero", "build"]);
+    assert.equal(withBuildInUrl(url.href, data, empty).search, "?utm=1&hero=62");
+  });
+});
+
+describe("tooltip over a node", () => {
+  const box = (left: number, top: number) => ({ left, top, width: 40, height: 40, right: left + 40, bottom: top + 40 });
+  it("stands above, goes under near the top edge and stays inside the sides", () => {
+    const view = { width: 1000, height: 800 };
+    assert.deepEqual(placeTooltipAbove(box(500, 400), 200, 100, view), { x: 420, y: 290 });
+    assert.deepEqual(placeTooltipAbove(box(0, 50), 200, 100, view), { x: 12, y: 100 });
   });
 });

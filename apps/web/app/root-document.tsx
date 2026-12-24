@@ -84,7 +84,7 @@ export function RootDocument({ lang, children }: { lang: "en" | "ru"; children: 
       </head>
       <body className="atlas-shell" data-atlas-shell="dark">
         <AtlasValyroScope root locale={valyroLocale[lang]}>
-          <WorkspaceNavigator picks={navigationPicks()} />
+          <WorkspaceNavigator picks={navigationPicks(lang)} />
           <RouteTransitionGate>{children}</RouteTransitionGate>
         </AtlasValyroScope>
         <CookieNoticeGate />

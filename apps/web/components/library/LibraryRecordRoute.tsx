@@ -9,7 +9,7 @@ import { LIBRARY_HIDDEN_DATASETS, LIBRARY_LOOSE_RECORDS, LIBRARY_TYPE_DATASET, l
 import { movedRecordAddress, RECORD_ID } from "@/lib/library/routeGuard";
 import { isInternalRecord } from "@/lib/library/internalName";
 import type { Lang } from "@/lib/i18n-paths";
-import { recordFacts } from "@/components/database/TooltipContent";
+import { recordFacts } from "@/components/database/recordFacts";
 import { playerText } from "@/lib/gameText";
 import { recordWords } from "@/lib/library/recordSeo";
 import { internalRecordSlug } from "@/lib/library/recordSitemap";

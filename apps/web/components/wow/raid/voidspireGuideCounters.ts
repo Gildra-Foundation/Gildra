@@ -1,6 +1,5 @@
 import data from '@/lib/data/wow/mythicPlayerTools';
-import type { GuideRole } from '@/lib/data/wow/raid/voidspireRoleTactics';
-import type { CounterKind } from '@/lib/data/wow/raid/voidspireVideoGuide';
+import type { CounterKind, GuideRole } from '@/lib/data/wow/raid/guide.types';
 
 type Spell = { id: number; name: { ru: string; en: string }; iconUrl: string; source: string };
 type Option = { spellId: number; talentSpellId?: number; effects?: string[]; note?: { ru: string; en: string } };

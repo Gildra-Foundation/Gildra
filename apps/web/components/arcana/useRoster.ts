@@ -1,19 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { characterSlug } from "@/lib/wow/characterSlug";
 import type { BattleNetCharacter } from "@/lib/wow/battleNetCharacters";
-import type { Edition, Hero } from "@/lib/arcana/model";
+import { importedPlayer, importedRace, type Edition, type Hero } from "@/lib/arcana/model";
 import { useArcana } from "@/lib/arcana/store";
+import { useRequest } from "@/lib/client/useRequest";
 import { classTrees, foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { inventoryCopy } from "./inventoryCopy";
 
 export type RosterHero = Hero & {race?:string; faction?:string; armory?:string; spec?:string; ilvl?:number};
 type Player={race?:number|string; talentsString?:string};
 function importDetails(hero:Hero,ru:boolean):RosterHero {
-  const p=hero.profile as {raid?:{parties?:{players?:Player[]}[]};player?:Player};
-  const player=p?.raid?.parties?.[0]?.players?.[0]??p?.player;
-  const races=["Dwarf","Gnome","Human","NightElf","Orc","Tauren","Troll","Undead"];
-  const index=typeof player?.race==="number"?player.race-1:races.indexOf(String(player?.race).replace(/^Race/,""));
+  const player=importedPlayer<Player>(hero);
+  const index=importedRace(player?.race);
   const lang=ru?"ru":"en";
   const race=inventoryCopy[lang].races[index];
   const faction=!race?undefined:inventoryCopy[lang][index<4?"alliance":"horde"];
@@ -31,30 +30,24 @@ export function selection({id,name,realm,className,level,classId,profile}:Hero):
 }
 
 type Region = { characters: BattleNetCharacter[]; status: number };
+function readRoster(regions:Region[]):RosterHero[] {
+  const heroes = regions.flatMap(r=>r.characters).map(c=>({
+    id:characterSlug(c), name:c.name, realm:c.realm.name+" · "+c.region.toUpperCase(),
+    className:c.playableClass.name, level:c.level, classId:c.playableClass.id,
+    race:c.playableRace?.name,faction:c.faction?.name,armory:c.armoryUrl,spec:c.specialization,ilvl:c.itemLevel
+  }));
+  return Array.from(new Map(heroes.map(h=>[h.id,h])).values()).sort((a,b)=>b.level-a.level);
+}
 
 export function useRoster(edition:Edition,ru:boolean) {
   const {account} = useArcana();
-  const [roster,setRoster] = useState<RosterHero[]>();
-  const [warning,setWarning] = useState(false);
-  const [attempt,retry] = useState(0);
   const forever = edition==="forever";
-  useEffect(()=>{
-    if (forever) return;
-    const controller = new AbortController();
-    fetch("/api/wow/characters/roster?regions=eu,us,kr,tw&locale="+(ru?"ru":"en")+(attempt?"&refresh=1":""),{cache:"no-store",signal:controller.signal})
-      .then(async r=>{
-        if (!r.ok) throw Error();
-        const {regions}:{regions:Region[]} = await r.json();
-        if (controller.signal.aborted) return;
-        const heroes = regions.flatMap(r=>r.characters).map(c=>({
-          id:characterSlug(c), name:c.name, realm:c.realm.name+" · "+c.region.toUpperCase(),
-          className:c.playableClass.name, level:c.level, classId:c.playableClass.id,
-          race:c.playableRace?.name,faction:c.faction?.name,armory:c.armoryUrl,spec:c.specialization,ilvl:c.itemLevel
-        }));
-        setRoster(Array.from(new Map(heroes.map(h=>[h.id,h])).values()).sort((a,b)=>b.level-a.level));
-        setWarning(regions.some(r=>r.status!==200 && r.status!==404));
-      }).catch(()=>{ if (!controller.signal.aborted) {setWarning(true);setRoster([]);} });
-    return ()=>controller.abort();
-  },[forever,ru,attempt]);
-  return {heroes:forever?account.imports.map(h=>importDetails(h,ru)):roster,warning,retry:()=>{setWarning(false);setRoster(undefined);retry(n=>n+1);}};
+  // Asked again, the roster is read from Battle.net, not from the server's cache.
+  const [fresh,setFresh] = useState(false);
+  const {data,error,reload} = useRequest<{regions:Region[]}>(forever ? null :
+    "/api/wow/characters/roster?regions=eu,us,kr,tw&locale="+(ru?"ru":"en")+(fresh?"&refresh=1":""),{cache:"no-store",timeoutMs:60_000});
+  const heroes = useMemo(()=>forever ? account.imports.map(h=>importDetails(h,ru)) : data ? readRoster(data.regions) : error && [],
+    [forever,account.imports,ru,data,error]);
+  const warning = Boolean(error || data?.regions.some(r=>r.status!==200 && r.status!==404));
+  return {heroes,warning,retry:()=>{setFresh(true);reload();}};
 }

@@ -10,6 +10,7 @@ import {
 } from "@/lib/articles/model";
 import type { Lang } from "@/lib/i18n-paths";
 import { previous } from "@/lib/articles/actions";
+import { editorCopy } from "./editorCopy";
 import s from "./articles.module.css";
 
 export function Covers({
@@ -23,7 +24,7 @@ export function Covers({
 }) {
   return (
     <details>
-      <summary>{lang === "ru" ? "Выбрать обложку" : "Choose cover"}</summary>
+      <summary>{editorCopy[lang].chooseCover}</summary>
       <div className={s.covers}>
         {covers.map((cover) => (
           <button
@@ -48,23 +49,21 @@ export function Versions({
   draft: Draft;
   restore: (f: Fields) => void;
 }) {
-  const ru = lang === "ru";
+  const copy = editorCopy[lang];
   const [list, set] = useState<Snapshot[]>();
   const [state, message] = useState("");
   const [selected, select] = useState<number>();
   const item = list?.find((row) => row.revision === selected);
   async function load() {
-    message(ru ? "Загрузка…" : "Loading…");
+    message(copy.loading);
     try {
       const rows = await previous(lang, draft.id);
       if (!rows) throw Error();
       set(rows);
       select(rows[0]?.revision);
-      message(
-        rows.length ? "" : ru ? "Предыдущих версий нет" : "No older versions",
-      );
+      message(rows.length ? "" : copy.noVersions);
     } catch {
-      message(ru ? "Не удалось открыть историю" : "Could not load versions");
+      message(copy.versionsFailed);
     }
   }
   return (
@@ -73,13 +72,13 @@ export function Versions({
         if (e.currentTarget.open) void load();
       }}
     >
-      <summary>{ru ? "История изменений" : "Version history"}</summary>
+      <summary>{copy.history}</summary>
       <div className={s.stack}>
         {state && <span role="status">{state}</span>}
         {item && (
           <>
             <AtlasSelect
-              aria-label={ru ? "Версия" : "Version"}
+              aria-label={copy.version}
               value={selected}
               onChange={(e) => select(Number(e.target.value))}
             >
@@ -100,7 +99,7 @@ export function Versions({
                 })
               }
             >
-              {ru ? "Вернуть в редактор" : "Restore to editor"}
+              {copy.restore}
             </AtlasButton>
           </>
         )}
@@ -115,54 +114,17 @@ export function Templates({
   lang: Lang;
   apply: (v: string) => void;
 }) {
-  const ru = lang === "ru";
-  const samples = ru
-    ? [
-        [
-          "Гайд",
-          "Для кого этот гайд и в какой версии игры он проверен.\n\n## Подготовка\n\n- Что взять с собой\n\n## Порядок действий\n\n1. Первый шаг\n2. Второй шаг\n\n## Частые ошибки\n\nКак их избежать.",
-        ],
-        [
-          "Билд",
-          "Класс, специализация и режим игры.\n\n## Таланты\n\nКод импорта и ключевые таланты.\n\n## Ротация\n\n### Одна цель\n\n### Группа противников\n\n## Когда сменить билд",
-        ],
-        [
-          "Тактика",
-          "Босс и сложность.\n\n## Первая фаза\n\n## Вторая фаза\n\n## По ролям\n\n- **Танки** — \n- **Лекари** — \n- **Бойцы** — ",
-        ],
-        [
-          "Новость",
-          "Что изменилось и кого это касается.\n\n## Главное\n\n- Изменение\n\n## Что делать игроку\n\n[Источник](https://)",
-        ],
-      ]
-    : [
-        [
-          "Guide",
-          "Game version and audience.\n\n## Preparation\n\n- Requirements\n\n## Walkthrough\n\n1. First step\n2. Second step\n\n## Common mistakes",
-        ],
-        [
-          "Build",
-          "Class, spec and mode.\n\n## Talents\n\nImport string\n\n## Rotation\n\n### Single target\n\n### Multiple targets\n\n## Alternatives",
-        ],
-        [
-          "Strategy",
-          "Boss and difficulty.\n\n## Phase one\n\n## Phase two\n\n## Assignments\n\n- **Tanks**\n- **Healers**\n- **Damage dealers**",
-        ],
-        [
-          "News",
-          "Who is affected and when.\n\n## Changes\n\n- Change\n\n## Next steps\n\n[Source](https://)",
-        ],
-      ];
+  const copy = editorCopy[lang];
   return (
     <AtlasSelect
-      aria-label={ru ? "Шаблон" : "Template"}
+      aria-label={copy.template}
       value=""
       onChange={(e) => {
         if (e.target.value) apply(e.target.value);
       }}
     >
-      <option value="">{ru ? "Шаблон текста" : "Text template"}</option>
-      {samples.map(([title, text]) => (
+      <option value="">{copy.textTemplate}</option>
+      {copy.templates.map(([title, text]) => (
         <option key={title} value={text}>
           {title}
         </option>

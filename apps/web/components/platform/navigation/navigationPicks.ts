@@ -1,3 +1,4 @@
+import type { Lang } from "@/lib/i18n-paths";
 import { classColors } from "@/lib/atlas/dataPalette";
 import { dungeonRoutes, dungeonSlugs } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
@@ -16,9 +17,9 @@ export type NavigationPickGlyph =
   | "quests" | "npcs" | "achievements" | "zones" | "recipes" | "sets" | "instances" | "bosses";
 
 /** One quick link of a realm menu: a dungeon or raid painting, a class or profession icon, or a sign. */
-type NavigationPick = {
+type NavigationPick<Text = string> = {
   href: string;
-  label: { en: string; ru: string };
+  label: Text;
   image?: string;
   /** The picture is served as is (a game icon from the icon host). */
   remote?: boolean;
@@ -27,26 +28,21 @@ type NavigationPick = {
   glyph?: NavigationPickGlyph;
   tint?: string;
 };
-export type NavigationPickGroup = {
+export type NavigationPickGroup<Text = string> = {
   /** art: paintings (six at most stand as doors, more as rows); class: class crests; icon: game icons; glyph: drawn signs. */
   kind: "art" | "class" | "icon" | "glyph";
-  title: { en: string; ru: string };
-  picks: NavigationPick[];
-  /** Alphabetical order of the picks per language (indices into picks), sorted here on the
-   *  server: a localeCompare in the bar started the browser's collation data on every page. */
-  order?: { en: number[]; ru: number[] };
+  title: Text;
+  picks: NavigationPick<Text>[];
 };
+type Words = Record<Lang, string>;
+type Group = NavigationPickGroup<Words>;
 /** Quick links next to a realm's pages, by realm id (realms without any are absent). */
 export type NavigationPicks = Partial<Record<string, NavigationPickGroup>>;
 
 const iconKeyOf = (classKey: string) => Object.keys(CLASS_ICONS).find(key => CLASS_ICONS[key] === classKey);
 
-/**
- * Built on the server (root document) and handed to the bar as props, so the
- * dungeon, raid, class and profession tables never enter the client bundle.
- */
-export function navigationPicks(): NavigationPicks {
-  const dungeons: NavigationPickGroup = {
+function groups(): Record<string, Group> {
+  const dungeons: Group = {
     kind: "art",
     title: { en: "Dungeons", ru: "Подземелья" },
     picks: dungeonSlugs.map(slug => {
@@ -54,7 +50,7 @@ export function navigationPicks(): NavigationPicks {
       return { href: `/wow/mythic-plus/midnight-season-2/${slug}`, label: { en: dungeon.name, ru: dungeon.nameRu }, image: dungeon.backdropImage };
     }),
   };
-  const raids: NavigationPickGroup = {
+  const raids: Group = {
     kind: "art",
     title: { en: "Midnight raids", ru: "Рейды Midnight" },
     picks: raidHubEntries.map(raid => ({
@@ -63,7 +59,7 @@ export function navigationPicks(): NavigationPicks {
       image: raid.sceneArt ?? raid.artwork,
     })),
   };
-  const classes: NavigationPickGroup = {
+  const classes: Group = {
     kind: "class",
     title: { en: "Classes", ru: "Классы" },
     picks: midnightClasses.flatMap(entry => {
@@ -74,10 +70,8 @@ export function navigationPicks(): NavigationPicks {
       return [{ href: `/wow/classes/${entry.slug}`, label: { en: entry.nameEn, ru: entry.nameRu }, image, tint: classColors[entry.slug as keyof typeof classColors] }];
     }),
   };
-  const alphabetical = (lang: "en" | "ru") => classes.picks.map((_, index) => index).sort((a, b) => classes.picks[a].label[lang].localeCompare(classes.picks[b].label[lang], lang));
-  classes.order = { en: alphabetical("en"), ru: alphabetical("ru") };
   // Crafting, gathering, then cooking and fishing: the order of the professions hub.
-  const professions: NavigationPickGroup = {
+  const professions: Group = {
     kind: "icon",
     title: { en: "Professions", ru: "Профессии" },
     picks: professionIndex.flatMap(profession => {
@@ -85,7 +79,7 @@ export function navigationPicks(): NavigationPicks {
       return image ? [{ href: `/wow/professions/${profession.slug}`, label: profession.name, image, remote: true }] : [];
     }),
   };
-  const tierLists: NavigationPickGroup = {
+  const tierLists: Group = {
     kind: "art",
     title: { en: "Modes", ru: "Режимы" },
     picks: [
@@ -97,7 +91,7 @@ export function navigationPicks(): NavigationPicks {
     ],
   };
   // The library's own names for its largest collections (/library lists them all).
-  const collections: NavigationPickGroup = {
+  const collections: Group = {
     kind: "glyph",
     title: { en: "Collections", ru: "Коллекции" },
     picks: [
@@ -120,7 +114,7 @@ export function navigationPicks(): NavigationPicks {
     ],
   };
   // The nine classes of the Forever version, in the order of its roster.
-  const foreverRoster: NavigationPickGroup = {
+  const foreverRoster: Group = {
     kind: "class",
     title: { en: "Classes", ru: "Классы" },
     picks: foreverClasses.flatMap(entry => {
@@ -128,14 +122,14 @@ export function navigationPicks(): NavigationPicks {
       return image ? [{ href: `/wow/forever/classes/${entry.slug}`, label: entry.name, image, tint: classColors[entry.slug as keyof typeof classColors] }] : [];
     }),
   };
-  const foreverDungeons: NavigationPickGroup = {
+  const foreverDungeons: Group = {
     kind: "art",
     title: { en: "All dungeons", ru: "Все подземелья" },
     picks: [...newDungeons, ...returningDungeonDetails]
       .sort((a, b) => a.min - b.min || a.max - b.max)
       .map(dungeon => ({ href: `/wow/forever/dungeons/${dungeon.slug}`, label: { en: dungeon.name, ru: instanceName(dungeon.name, "ru") }, image: instanceArt(dungeon.slug)?.src })),
   };
-  const foreverRaidDoors: NavigationPickGroup = {
+  const foreverRaidDoors: Group = {
     kind: "art",
     title: { en: "Level 60 raids", ru: "Рейды 60-го уровня" },
     picks: foreverRaids.map(raid => ({ href: `/wow/forever/raids/${raid.id}`, label: { en: raid.name, ru: instanceName(raid.name, "ru") }, image: instanceArt(raid.id)?.src })),
@@ -144,4 +138,21 @@ export function navigationPicks(): NavigationPicks {
     classes, mythic: dungeons, raids, meta: tierLists, tools: professions, library: collections,
     "forever-classes": foreverRoster, "forever-dungeons": foreverDungeons, "forever-raids": foreverRaidDoors,
   };
+}
+
+/** Realms whose picks stand in alphabetical order. */
+const ALPHABETICAL = new Set(["classes"]);
+
+/**
+ * Built on the server (root document) in the page's language and handed to the bar as props, so the
+ * dungeon, raid, class and profession tables never enter the client bundle and the other language's
+ * names never ride along with a page. Sorted here too: a localeCompare in the bar started the
+ * browser's collation data on every page.
+ */
+export function navigationPicks(lang: Lang): NavigationPicks {
+  return Object.fromEntries(Object.entries(groups()).map(([realm, { kind, title, picks }]) => {
+    const named = picks.map((pick) => ({ ...pick, label: pick.label[lang] }));
+    if (ALPHABETICAL.has(realm)) named.sort((a, b) => a.label.localeCompare(b.label, lang));
+    return [realm, { kind, title: title[lang], picks: named }];
+  }));
 }

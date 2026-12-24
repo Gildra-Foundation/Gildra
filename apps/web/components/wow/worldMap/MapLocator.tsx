@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type RefObject } from "react";
+import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
 import { Map as MapIcon, Minimize2 } from "lucide-react";
+import { useStored } from "@/lib/client/stored";
 import type { AtlasMap, Lang } from "@/lib/wow/worldMap/bundle";
 import type { Box } from "./engine/camera";
-import { levelSize, levelTiles, tileUrl } from "./engine/tiles";
+import { pictureTiles } from "./engine/tiles";
+import { PictureTiles } from "./ui/PictureTiles";
 import { worldMapCopy } from "./worldMapCopy";
 import styles from "./ui/mapChrome.module.css";
 
@@ -12,7 +14,7 @@ import styles from "./ui/mapChrome.module.css";
 const WIDTH = 148;
 /** The reader's choice: the inset open or folded (folded by default — the map's own art comes first). */
 const OPEN_KEY = "gildra.worldMap.overview";
-const readOpen = () => { try { return window.localStorage.getItem(OPEN_KEY) === "1"; } catch { return false; } };
+const isOpen = (stored: string | null) => stored === "1";
 
 /**
  * The overview inset: the continent (or world) around the place in view, the
@@ -29,26 +31,8 @@ export function MapLocator({ lang, map, here, followRef, onPick }: {
 }) {
   const copy = worldMapCopy[lang];
   const view = useRef<SVGRectElement>(null);
-  const [open, setOpen] = useState(readOpen);
-  const toggle = () => {
-    const next = !open;
-    setOpen(next);
-    try { window.localStorage.setItem(OPEN_KEY, next ? "1" : "0"); } catch { /* the choice lasts this visit */ }
-  };
+  const [open, setOpen] = useStored(OPEN_KEY, isOpen);
   const art = map.art;
-  const aspect = art ? art.width / art.height : 1.5;
-  const tiles = (() => {
-    if (!art) return [];
-    let z = 0;
-    while (z < art.maxZoom && levelSize(art, z)[0] < WIDTH * 2) z += 1;
-    const [lw, lh] = levelSize(art, z);
-    const [cols, rows] = levelTiles(art, z);
-    const out: Array<{ src: string; left: number; top: number; width: number; height: number }> = [];
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      out.push({ src: tileUrl(art, map.id, z, x, y), left: (x * art.tileSize) / lw, top: (y * art.tileSize) / lh, width: art.tileSize / lw, height: art.tileSize / lh });
-    }
-    return out;
-  })();
   const [f0, f1, f2, f3] = map.frame;
   const fw = f2 - f0, fh = f3 - f1;
   const lit = { x: (here.frame[0] - f0) / fw, y: (here.frame[1] - f1) / fh, w: (here.frame[2] - here.frame[0]) / fw, h: (here.frame[3] - here.frame[1]) / fh };
@@ -84,12 +68,8 @@ export function MapLocator({ lang, map, here, followRef, onPick }: {
     <div key={open ? "open" : "folded"} className={styles.locatorDock} data-map-ui data-map-locator>
       {open ? (
         <button type="button" className={styles.locator} onClick={pick} aria-label={`${copy.overview}: ${map.name}`} title={map.name}>
-          <span className={styles.locatorArt} style={{ aspectRatio: aspect }}>
-            {tiles.map((tile) => (
-              // eslint-disable-next-line @next/next/no-img-element -- map tiles: exact pixel grid, no optimizer
-              <img key={tile.src} src={tile.src} alt="" draggable={false} decoding="async" loading="lazy"
-                style={{ left: `${tile.left * 100}%`, top: `${tile.top * 100}%`, width: `calc(${tile.width * 100}% + 1px)`, height: `calc(${tile.height * 100}% + 1px)` }} />
-            ))}
+          <span className={styles.locatorArt} style={{ aspectRatio: art.width / art.height }}>
+            <PictureTiles tiles={pictureTiles(art, map.id, WIDTH * 2)} loading="lazy" />
             <svg className={styles.locatorMarks} viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
               {map.id !== here.id ? <rect className={styles.locatorHere} x={lit.x} y={lit.y} width={lit.w} height={lit.h} /> : null}
               <rect ref={view} className={styles.locatorView} x="0" y="0" width="1" height="1" visibility="hidden" />
@@ -97,7 +77,7 @@ export function MapLocator({ lang, map, here, followRef, onPick }: {
           </span>
         </button>
       ) : null}
-      <button type="button" className={styles.locatorToggle} aria-expanded={open} onClick={toggle}
+      <button type="button" className={styles.locatorToggle} aria-expanded={open} onClick={() => setOpen(open ? "0" : "1")}
         aria-label={open ? copy.hideOverview : copy.showOverview} title={open ? copy.hideOverview : copy.showOverview}>
         {open ? <Minimize2 aria-hidden="true" /> : <MapIcon aria-hidden="true" />}
       </button>

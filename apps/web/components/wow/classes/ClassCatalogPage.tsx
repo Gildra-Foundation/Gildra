@@ -6,10 +6,11 @@ import { armorWords, classArmor } from "@/lib/data/wow/classFacts";
 import { loadSpecBoards, loadSpecTiers, type SpecBoard, type SpecTier } from "@/lib/games/wow/classMeta";
 import { trail } from "@/lib/routes/registry";
 import { JsonLd, itemListLd } from "@/lib/seo/jsonld";
+import { formatNumber } from "@/lib/format";
 import { classCopy, type ClassCopy } from "./classCopy";
 import { RoleFilter } from "./ClassClient";
 import {
-  RoleBadge, TierChip, className, classColorStyle, classHref, formatScore, mythicTier, rotationHref, specHref, specName, talentsHref,
+  RoleBadge, TierChip, className, classColorStyle, classHref, mythicTier, rotationHref, specHref, specName, talentsHref,
   type Locale, type SpecEntry,
 } from "./ClassParts";
 import styles from "./classCatalog.module.css";
@@ -68,7 +69,7 @@ function SpecRow({ spec, tiers, board, locale, copy }: { spec: SpecEntry; tiers?
         <RoleBadge role={spec.role} copy={copy} />
       </span>
       {tier ? <TierChip tier={tier.tier} label={copy.tierAria(tier.tier)} /> : null}
-      {board?.top ? <span className={styles.score}><b>{formatScore(board.top.score, copy)}</b><span>{copy.bestScore}</span></span> : null}
+      {board?.top ? <span className={styles.score}><b>{formatNumber(board.top.score, locale)}</b><span>{copy.bestScore}</span></span> : null}
       <span className={styles.rowLinks}>
         <Link href={talentsHref(locale, spec.slug)} prefetch={false} aria-label={`${copy.talents}: ${name}`}>{copy.talents}</Link>
         <Link href={rotationHref(locale, spec.slug)} prefetch={false} aria-label={`${copy.rotation}: ${name}`}>{copy.rotation}</Link>

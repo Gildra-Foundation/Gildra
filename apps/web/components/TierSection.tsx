@@ -8,12 +8,12 @@ import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasSwap } from "@gildra/atlas-ui/AtlasSwap";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
+import { formatNumber, formatPercent } from "@/lib/format";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ANCHORS } from "@/lib/anchors";
 import type { GameIntelligence, TierContext, TierEntry, TierRole } from "@/lib/platform/games/intelligence";
 import { tierCopy, type KeyRange, type TierCopy } from "@/components/blocks/wow/tierWorkspace/tierCopy";
 import styles from "@/components/blocks/wow/tierWorkspace/tierWorkspace.module.css";
-import { tierSectionCopy } from "./tierSectionCopy";
 import { SourceCompare, useTierCompare, useTierList } from "@/components/blocks/wow/tierWorkspace/TierSources";
 import {
   DEFAULT_SOURCE_DIFFICULTY, PVP_BRACKETS, PVP_REGIONS, SOURCE_DIFFICULTIES, SOURCE_SITES, TIER_MODES,
@@ -85,7 +85,6 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const copy = tierCopy[lang];
   const sourceCopy = tierSourcesCopy[lang];
   const simCopy = simTierCopy[lang];
-  const locale = tierSectionCopy[lang].numberLocale;
   const [tab, setTab] = useState<TierSourceId>("gildra");
   const [layout, setLayout] = useState<Layout>("tiers");
   const [sourceDifficulty, setSourceDifficulty] = useState(DEFAULT_SOURCE_DIFFICULTY);
@@ -187,15 +186,17 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
       && (!query || `${entry.specName} ${entry.className} ${entry.specSlug ?? ""} ${entry.classSlug}`.replaceAll("-", " ").toLowerCase().includes(query)));
   }, [roleEntries, cls, q]);
 
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const compactFormat = useMemo(() => ({
-    big: new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }),
-    small: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
-  }), [locale]);
-  const signed = useMemo(() => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always" }), [locale]);
-  const compact = useCallback((value?: number) => value === undefined ? "—" : (Math.abs(value) >= 10_000 ? compactFormat.big : compactFormat.small).format(value), [compactFormat]);
-  const percent = useCallback((value: number) => `${number.format(Number((value * 100).toFixed(1)))}%`, [number]);
-  const behind = useCallback((entry: BoardEntry) => entry.behind === undefined ? "—" : entry.rank === 1 ? simCopy.leader : `${signed.format(Number(entry.behind.toFixed(1)))}%`, [signed, simCopy.leader]);
+  const format = useMemo(() => {
+    const round = (value: number) => Number(value.toFixed(1));
+    const number = (value: number) => formatNumber(value, lang, 3);
+    return {
+      number,
+      compact: (value?: number) => value === undefined ? "—" : formatNumber(value, lang, Math.abs(value) >= 10_000 ? { notation: "compact", maximumFractionDigits: 1 } : 1),
+      percent: (value: number) => formatPercent(round(value * 100), lang),
+      behind: (entry: BoardEntry) => entry.behind === undefined ? "—" : entry.rank === 1 ? simCopy.leader
+        : `${formatNumber(round(entry.behind), lang, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always" })}%`,
+    };
+  }, [lang, simCopy.leader]);
   const rateLabel = role === "healer" ? copy.rate.hps : copy.rate.dps;
 
   const talentsHref = useCallback((entry: Pick<BoardEntry, "classSlug" | "specSlug">) => {
@@ -206,16 +207,16 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const metricsKey = source === "gildra" && mode === "pvp" ? "ladder" : source;
   const metricOf = (entry: BoardEntry, metric: Metric): { label: string; value: string } | null => {
     switch (metric) {
-      case "sources": return entry.sources ? { label: sourceCopy.sources, value: number.format(entry.sources) } : null;
-      case "score": return entry.score !== undefined ? { label: copy.score, value: compact(entry.score) } : null;
-      case "rate": return entry.rate !== undefined ? { label: rateLabel, value: compact(entry.rate) } : null;
-      case "popularity": return entry.popularity !== undefined ? { label: metricsKey === "ladder" ? sourceCopy.share : copy.popularity, value: percent(entry.popularity) } : null;
-      case "maxKey": return entry.maxKey !== undefined && mode === "mythic_plus" ? { label: copy.maxKey, value: `+${number.format(entry.maxKey)}` } : null;
-      case "rating": return entry.rating !== undefined ? { label: sourceCopy.rating, value: number.format(Math.round(entry.rating)) } : null;
-      case "players": return entry.players !== undefined ? { label: sourceCopy.players, value: number.format(entry.players) } : null;
-      case "winRate": return entry.winRate !== undefined ? { label: sourceCopy.winRate, value: percent(entry.winRate) } : null;
-      case "simDps": return entry.simDps !== undefined ? { label: simCopy.dps, value: number.format(entry.simDps) } : null;
-      case "behind": return entry.behind !== undefined && entry.rank > 1 ? { label: simCopy.behind, value: behind(entry) } : null;
+      case "sources": return entry.sources ? { label: sourceCopy.sources, value: format.number(entry.sources) } : null;
+      case "score": return entry.score !== undefined ? { label: copy.score, value: format.compact(entry.score) } : null;
+      case "rate": return entry.rate !== undefined ? { label: rateLabel, value: format.compact(entry.rate) } : null;
+      case "popularity": return entry.popularity !== undefined ? { label: metricsKey === "ladder" ? sourceCopy.share : copy.popularity, value: format.percent(entry.popularity) } : null;
+      case "maxKey": return entry.maxKey !== undefined && mode === "mythic_plus" ? { label: copy.maxKey, value: `+${format.number(entry.maxKey)}` } : null;
+      case "rating": return entry.rating !== undefined ? { label: sourceCopy.rating, value: format.number(Math.round(entry.rating)) } : null;
+      case "players": return entry.players !== undefined ? { label: sourceCopy.players, value: format.number(entry.players) } : null;
+      case "winRate": return entry.winRate !== undefined ? { label: sourceCopy.winRate, value: format.percent(entry.winRate) } : null;
+      case "simDps": return entry.simDps !== undefined ? { label: simCopy.dps, value: format.number(entry.simDps) } : null;
+      case "behind": return entry.behind !== undefined && entry.rank > 1 ? { label: simCopy.behind, value: format.behind(entry) } : null;
     }
   };
 
@@ -414,7 +415,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     ) : comparison.loading ? <div className={styles.boardEmpty} aria-busy="true" /> : <p className={styles.empty}>{copy.empty}</p>
   ) : layout === "list" ? (
     <TierList entries={rows} labels={listLabels} href={talentsHref} busy={busy} empty={emptyText}
-      format={{ compact, number: (value) => number.format(value), percent, behind }} trend={(value, change) => <Trend value={value} change={change} copy={copy} />} />
+      format={format} trend={(value, change) => <Trend value={value} change={change} copy={copy} />} />
   ) : (
     <TierBoard entries={rows} labels={{ tier: copy.tierMark, talents: copy.talents, close: copy.close }} tip={tip} href={talentsHref} busy={busy} empty={emptyText} />
   );

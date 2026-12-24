@@ -1,5 +1,6 @@
 import {GearComparison} from "../shared/GearComparison";
 import {useRef, useState} from "react";
+import {requestJson} from "@/lib/client/request";
 import type {SavedFarm} from "@/lib/wow/gearFarm/library";
 import {farmRecoveryUrl, type GearFarmScope} from "@/lib/wow/gearFarm/recovery";
 import styles from "./gearFarmPlanner.module.css";
@@ -23,16 +24,14 @@ export function FarmLibrary({scope, jobId, choice, ru, disabled, open}: {
     setFailed(false);
     try {
       const url = farmRecoveryUrl(scope);
-      const response = await fetch(method==="GET" ? url+"&library=1" : method==="DELETE" ?
+      const answer = await requestJson<{saved?:SavedFarm[]}|undefined>(method==="GET" ? url+"&library=1" : method==="DELETE" ?
         url+"&savedId="+encodeURIComponent(id!) : "/api/wow/gear-farm-plans", {
-        method, cache:"no-store", signal:AbortSignal.timeout(15000),
-        ...(method==="POST" ? {headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({...scope,saveJobId:jobId,label:name.trim(),choice})} : {})
+        method, cache:"no-store", timeoutMs:15000,
+        ...(method==="POST" ? {body:{...scope,saveJobId:jobId,label:name.trim(),choice}} : {})
       });
-      if (!response.ok) throw new Error();
       if (method==="DELETE") {setRows(old=>old.filter(row=>row.id!==id));setChosen(old=>old.filter(i=>i!==id));}
       else {
-        const {saved} = await response.json();
+        const saved = answer?.saved;
         if (!Array.isArray(saved)) throw new Error();
         setRows(saved);
         if (method==="POST") setName("");

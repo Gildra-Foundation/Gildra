@@ -1,5 +1,5 @@
 "use client";
-import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, ChevronDown, Plus, Search } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -12,6 +12,9 @@ import { AUCTION_COMPARE_LIMIT, auctionRegions, type AuctionMarketItem, type Auc
 import { auctionCategory, type AuctionCategoryKey } from "@/lib/wow/auctionMarketCategories";
 import { sortSummaries, type AuctionSortKey } from "@/lib/wow/auctionMarketSummary";
 import type { CompareSortKey } from "@/lib/wow/auctionMarketCompare";
+import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
+import { useMediaQuery } from "@/lib/client/useMediaQuery";
+import { useRequest } from "@/lib/client/useRequest";
 import { auctionCopy } from "./auctionCopy";
 import { AuctionCategories } from "./AuctionCategories";
 import { AuctionCombobox, type ComboOption } from "./AuctionCombobox";
@@ -20,22 +23,14 @@ import { auctionErrorMessage } from "./auctionErrors";
 import { AuctionItemDetail } from "./AuctionItemDetail";
 import { AuctionMarketTable, AuctionSort } from "./AuctionMarketTable";
 import { AuctionError, AuctionItemLabel } from "./AuctionMarketParts";
-import { currentItems, nextCompareSort, nextSort, readAuctionView, toggleItem, writeAuctionView, type AuctionView } from "./auctionState";
-import { useAuctionData } from "./useAuctionData";
+import { auctionApi as api, auctionRequest, currentItems, nextCompareSort, nextSort, readAuctionView, toggleItem, writeAuctionView, type AuctionView } from "./auctionState";
 import styles from "./auction.module.css";
 
 type Remembered = { region?: string; realms?: Record<string, string> };
 const STORE = "gildra:auction";
-function remembered(): Remembered {
-  try { return JSON.parse(window.localStorage.getItem(STORE) ?? "{}") as Remembered; } catch { return {}; }
-}
-function remember(region: string, realm: string) {
-  try {
-    const value = remembered();
-    window.localStorage.setItem(STORE, JSON.stringify({ region, realms: { ...value.realms, ...(realm ? { [region]: realm } : {}) } }));
-  } catch { /* Private mode: the address still carries the choice. */ }
-}
-const api = (params: Record<string, string>) => `/api/wow/auction?${new URLSearchParams(params)}`;
+const remembered = () => (readStoredJson(STORE) ?? {}) as Remembered;
+const remember = (region: string, realm: string) =>
+  writeStoredJson(STORE, { region, realms: { ...remembered().realms, ...(realm ? { [region]: realm } : {}) } });
 
 function useDebounced<T>(value: T, delay: number) {
   const [settled, setSettled] = useState(value);
@@ -55,8 +50,6 @@ const CategoryNav = memo(AuctionCategories);
 
 /** Room for the item beside the list (the workbench splits at the same width); below it the item is a dialog. */
 const WIDE = "(min-width: 1100px)";
-const watchWide = (notify: () => void) => { const query = window.matchMedia(WIDE); query.addEventListener("change", notify); return () => query.removeEventListener("change", notify); };
-const useWide = () => useSyncExternalStore(watchWide, () => window.matchMedia(WIDE).matches, () => false);
 
 export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const c = auctionCopy[lang], searchParams = useSearchParams();
@@ -79,7 +72,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const needsRealm = category?.market === "realm" || view.q !== "" || view.itemMarket === "realm" && view.item !== null;
 
   /* Realms load only when the realm field is on screen. */
-  const realms = useAuctionData<{ realms: { slug: string; name: string }[] }>(needsRealm ? api({ action: "realms", region: view.region, lang }) : null);
+  const realms = useRequest<{ realms: { slug: string; name: string }[] }>(needsRealm ? api({ action: "realms", region: view.region, lang }) : null, auctionRequest);
   const [realmText, setRealmText] = useState<string | null>(null);
   const realmName = realms.data?.realms.find(realm => realm.slug === view.realm)?.name ?? "";
   const realmOptions = useMemo<ComboOption[]>(() => {
@@ -92,7 +85,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const [findText, setFindText] = useState<string | null>(null);
   const typed = findText ?? view.q, settled = useDebounced(typed.trim(), 300);
   const suggestUrl = findText !== null && settled.length >= 2 ? api({ action: "market", region: view.region, lang, q: settled, limit: "8", ...(view.realm ? { realm: view.realm } : {}) }) : null;
-  const suggestions = useAuctionData<AuctionMarketView>(suggestUrl);
+  const suggestions = useRequest<AuctionMarketView>(suggestUrl, auctionRequest);
   const suggestOptions = useMemo<ComboOption[]>(() => (suggestions.data?.items ?? []).map(item => ({
     key: `${item.market}:${item.itemId}`, label: item.name ?? String(item.itemId),
     render: <span className={styles.suggestion}><AuctionItemLabel item={item} lang={lang} size={28} /><span className={styles.suggestionEnd}>
@@ -104,7 +97,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   /* The list itself. */
   const listUrl = view.compare ? null : view.q ? api({ action: "market", region: view.region, lang, q: view.q, ...(view.realm ? { realm: view.realm } : {}) })
     : category && (category.market === "commodities" || view.realm) ? api({ action: "market", region: view.region, lang, category: category.key, ...(category.market === "realm" ? { realm: view.realm } : {}) }) : null;
-  const list = useAuctionData<AuctionMarketView>(listUrl);
+  const list = useRequest<AuctionMarketView>(listUrl, auctionRequest);
   const previousList = useDeferredValue(list.data);
   const deferred = list.data === previousList ? previousList : null;
   // Reagents of one expansion share an item level; gear levels vary, so gear is never split.
@@ -121,7 +114,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   /* Items the tray and the detail can name without another request. */
   const [known, setKnown] = useState(() => new Map<number, AuctionMarketItem>());
   const trayMissing = !view.compare && view.items.some(id => !known.has(id) && !deferred?.items.some(item => item.itemId === id));
-  const trayData = useAuctionData<AuctionMarketView>(trayMissing ? api({ action: "market", region: view.region, lang, items: view.items.join(","), ...(view.realm ? { realm: view.realm } : {}) }) : null);
+  const trayData = useRequest<AuctionMarketView>(trayMissing ? api({ action: "market", region: view.region, lang, items: view.items.join(","), ...(view.realm ? { realm: view.realm } : {}) }) : null, auctionRequest);
   const knownItems = useMemo(() => {
     const map = new Map(known);
     for (const item of [...(trayData.data?.items ?? []), ...(deferred?.items ?? [])]) if (!map.has(item.itemId) || item.market === "commodities") map.set(item.itemId, item);
@@ -140,7 +133,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   };
   /* The item opens as a history step, so Back closes it. Closing it ourselves steps back the same way, unless the list
      was changed meanwhile (sorted, compared): then the address only drops the item. */
-  const wide = useWide(), beside = wide && !view.compare;
+  const wide = useMediaQuery(WIDE), beside = wide && !view.compare;
   const listAddress = writeAuctionView({ ...view, item: null }).toString();
   const [openedFrom, setOpenedFrom] = useState<string | null>(null);
   const open = (item: Pick<AuctionMarketItem, "itemId" | "market">) => {
@@ -197,7 +190,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
         options={realmOptions} empty={c.realmEmpty} onText={setRealmText}
         onPick={option => { setRealmText(null); go({ realm: option.key }, "replace"); }} /> : null}
     </div>
-    {needsRealm && realms.error ? <div className={styles.error} role="alert"><p>{auctionErrorMessage(realms.error, lang)}</p><AtlasButton size="sm" onClick={realms.retry}>{c.retry}</AtlasButton></div> : null}
+    {needsRealm && realms.error ? <div className={styles.error} role="alert"><p>{auctionErrorMessage(realms.error.code, lang)}</p><AtlasButton size="sm" onClick={realms.reload}>{c.retry}</AtlasButton></div> : null}
     {view.compare ? <button type="button" className={styles.categoriesToggle} aria-expanded={categoriesOpen} aria-controls="auction-categories" onClick={() => setCategoriesOpen(value => !value)}>
       <span>{c.categoriesLabel}</span><ChevronDown size={16} aria-hidden="true" />
     </button> : null}
@@ -224,7 +217,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
           {view.compare ? <AuctionCompare key={`${view.region}:${view.realm}`} ids={view.items} region={view.region} realm={view.realm} lang={lang} known={knownItems} onOpen={open} onRemove={removeCompared}
               quantity={view.qty} onQuantity={qty => go({ qty }, "replace")} sort={view.csort} dir={view.cdir} onSort={sortCompareBy} />
             : realmMissing ? <p className={styles.empty}>{c.realmNeeded}</p>
-            : list.error ? <AuctionError error={list.error} onRetry={list.retry} lang={lang} />
+            : list.error ? <AuctionError error={list.error} onRetry={list.reload} lang={lang} />
             : (list.loading || list.data) && !deferred ? <AtlasSkeleton variant="rows" count={12} label={c.loading} className={styles.skeleton} />
             : deferred ? <div className={styles.listWrap} data-pending={list.loading || undefined}>
               {deferred.stale ? <p className={styles.warning} role="status">{c.stale}</p> : null}

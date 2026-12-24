@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { TalentCalculator } from "@/components/TalentCalculator";
-import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
+import { useRequest } from "@/lib/client/useRequest";
+import type { TalentCalculatorData } from "@/lib/talentCalculatorTypes";
 import type { TalentSpecTheme } from "@/lib/talentSpecThemes";
 import type { PopularBuild } from "@/lib/talentPopularBuilds";
 
@@ -29,33 +30,20 @@ function withTranslations(data: TalentCalculatorData, translations: Record<strin
   };
 }
 
+/** The address of the Russian names a page came without ("Талант #123"), if there are any. */
+function translationsUrl(data: TalentCalculatorData | null, lang: "ru" | "en") {
+  if (!data || lang !== "ru") return null;
+  const choices = Object.values(data.trees).flatMap((tree) => tree.nodes.flatMap((node) => node.choices));
+  if (!choices.some((choice) => /^Талант #/.test(choice.name))) return null;
+  const ids = [...new Set(choices.map((choice) => choice.spellId ?? 0).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  return ids.length ? `/api/wow/talent-localizations?${new URLSearchParams({ lang, ids: ids.join(",") })}` : null;
+}
+
 export function TalentCalculatorWithLocalization({ data, theme, lang, search, builds }: Props) {
-  const [renderData, setRenderData] = useState(data);
-
-  useEffect(() => {
-    setRenderData(data);
-    if (!data || lang !== "ru" || !Object.values(data.trees).some((tree) => tree.nodes.some((node) => node.choices.some((choice) => /^Талант #/.test(choice.name))))) return;
-
-    const ids = [...new Set(Object.values(data.trees)
-      .flatMap((tree) => tree.nodes.flatMap((node) => node.choices.map((choice) => choice.spellId ?? 0)))
-      .filter((id) => Number.isSafeInteger(id) && id > 0))];
-    if (!ids.length) return;
-
-    const controller = new AbortController();
-    const params = new URLSearchParams({ lang, ids: ids.join(",") });
-    fetch(`/api/wow/talent-localizations?${params}`, { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return null;
-        return await response.json() as { translations?: Record<string, SpellTranslation> };
-      })
-      .then((body) => {
-        if (!controller.signal.aborted && body?.translations && Object.keys(body.translations).length) {
-          setRenderData(withTranslations(data, body.translations));
-        }
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [data, lang]);
-
-  return <TalentCalculator data={renderData} theme={theme} lang={lang} search={search} builds={builds} />;
+  const url = useMemo(() => translationsUrl(data, lang), [data, lang]);
+  // The server asks for dozens of spells in turn: it may take longer than a usual answer.
+  const { data: answer } = useRequest<{ translations?: Record<string, SpellTranslation> }>(url, { timeoutMs: 60_000 });
+  const translations = answer?.translations;
+  const shown = useMemo(() => data && translations ? withTranslations(data, translations) : data, [data, translations]);
+  return <TalentCalculator data={shown} theme={theme} lang={lang} search={search} builds={builds} />;
 }

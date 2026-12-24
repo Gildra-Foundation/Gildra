@@ -1,11 +1,14 @@
 # Gildra — project guidance for Claude Code
 
 Gildra is a WoW gaming-intelligence product: **gaming product first → decision
-tool second → analytics dashboard third**. Production: https://gildra.net
+tool second → analytics dashboard third**. Production: https://wowarcana.com
 
 This file and `AGENTS.md` are already in context — never `cat` them again. Token
 economy (model/effort, quiet builds, reading map, brief template):
 [docs/llm/session-economy.md](docs/llm/session-economy.md).
+
+**Before writing frontend code read [docs/llm/frontend.md](docs/llm/frontend.md)**: where each part of the
+site lives, the one shared way to do each common job, and the limits `npm run verify` enforces.
 
 ## Stack & map
 
@@ -96,7 +99,7 @@ economy (model/effort, quiet builds, reading map, brief template):
 
 ## Checks & permissions
 
-- Project checks: `npm run typecheck && npm run build`
+- Project checks: `npm run verify` (all static checks and unit tests, short output), then `npm run build` before a release,
   and `go vet ./... && go test ./...` in `backend/`. Dev: `npm run dev`; prod-like: `npm run start`;
   screenshots: `npm run design:capture -- --deterministic`, pixel gate:
   `npm run design:compare <baseline> <run>` (0 px + no overflow on `/`, `/ru`,

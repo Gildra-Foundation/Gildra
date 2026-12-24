@@ -3,10 +3,9 @@ import type { Lang } from "@/lib/i18n";
 import { rotationT as t } from "@/lib/platform/rotation/rotationDictionary";
 import type { RotationAbility, RotationSimulationResult } from "@/lib/platform/rotation/types";
 import { AbilityIcon } from "./AbilityIcon";
+import { compactDps } from "./compactDps";
 import { rotationLabPageCopy } from "./rotationLabPageCopy";
 import styles from "./rotationLab.module.css";
-
-const compactDps = (value: number) => value >= 1_000_000 ? `${(value / 1_000_000).toFixed(2)}M` : `${Math.round(value / 1000)}K`;
 
 /** The result of a run: DPS first, then the engine's metrics, the opening sequence and what to do next. */
 export function MetricCards({ result, opener, lang, stale = false, onFinding, onTraining }: {

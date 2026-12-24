@@ -6,6 +6,7 @@ import { chrModelId, classArmor, classIds, iconUrls, singleBody, transmogRaces, 
 import {
   groupVariants, lookIds, offsetCursor, outfitArmor, playerSet, pushHistory, randomOffset, toggleHidden, wearLook, wearSet,
 } from "../../lib/wow/transmog/outfit.ts";
+import { appearancesUrl, defaultArmor, looksUrl } from "../../lib/wow/transmog/api.ts";
 import { defaultTransmogState, hasOwnLooks, parseTransmogState, serializeTransmogState } from "../../lib/wow/transmog/state.ts";
 import { transmogCopy } from "../../components/wow/transmog/transmogCopy.ts";
 
@@ -167,5 +168,20 @@ describe("transmog outfit logic", () => {
     assert.equal(playerSet({ name: "zzOld Tier Set" }), false);
     assert.equal(playerSet({ name: "Eternal Judgment Armor" }), true);
     assert.equal(playerSet({ name: "Testament of Faith" }), true);
+  });
+});
+
+describe("transmog catalog requests", () => {
+  it("filters by armor only where a slot has armor", () => {
+    assert.equal(appearancesUrl("ru", "head", " шлем ", "plate"), "/api/wow/transmog/appearances?slot=head&locale=ru_RU&limit=40&q=%D1%88%D0%BB%D0%B5%D0%BC&armor=plate");
+    assert.equal(appearancesUrl("en", "back", "", "plate"), "/api/wow/transmog/appearances?slot=back&locale=en_US&limit=40");
+    assert.equal(looksUrl("en", [1, 2]), "/api/wow/transmog/appearances?ids=1,2&locale=en_US");
+  });
+
+  it("starts the armor filter from the class, else from what is worn", () => {
+    assert.equal(defaultArmor("head", look("head", 1), "mage"), "cloth");
+    assert.equal(defaultArmor("head", look("head", 1)), "plate");
+    assert.equal(defaultArmor("head", look("head", 1, { armor: "cosmetic" })), "all");
+    assert.equal(defaultArmor("back", look("back", 1), "mage"), "all");
   });
 });

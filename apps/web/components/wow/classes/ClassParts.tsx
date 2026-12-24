@@ -8,6 +8,7 @@ import { classColors } from "@/lib/atlas/dataPalette";
 import type { SpecBoard, SpecTier } from "@/lib/games/wow/classMeta";
 import type { TalentSpecTheme } from "@/lib/talentSpecThemes";
 import type { Lang as Locale } from "@/lib/i18n-paths";
+import { formatPercent } from "@/lib/format";
 import type { ClassCopy } from "./classCopy";
 import styles from "./classCatalog.module.css";
 
@@ -39,9 +40,6 @@ export const heroTreeName = (spec: TalentSpecTheme, id: number, locale: Locale, 
   return hero ? (locale === "ru" ? hero.nameRu : hero.name) : fallback;
 };
 
-export const formatShare = (value: number, copy: ClassCopy) => `${Math.round(value * 100).toLocaleString(copy.numberLocale)}%`;
-export const formatScore = (value: number, copy: ClassCopy) => Math.round(value).toLocaleString(copy.numberLocale);
-
 const roleIcons = { tank: TankIcon, healer: HealerIcon, melee: MeleeIcon, ranged: RangedIcon, support: DamageIcon } as const;
 
 export function RoleBadge({ role, copy }: { role: TalentSpecTheme["role"]; copy: ClassCopy }) {
@@ -62,14 +60,14 @@ export function TierChip({ tier, label }: { tier: string; label?: string }) {
 export const mythicTier = (tiers: SpecTier[] | undefined) => tiers?.find((item) => item.source === "gildra" && item.activity === "mythic_plus");
 
 /** "Slayer 71% · Mountain Thane 29%": the hero trees the top players pick. */
-export function HeroShares({ board, spec, locale, copy }: { board?: SpecBoard; spec: TalentSpecTheme; locale: Locale; copy: ClassCopy }) {
+export function HeroShares({ board, spec, locale }: { board?: SpecBoard; spec: TalentSpecTheme; locale: Locale }) {
   const heroes = board?.heroes.length ? board.heroes : spec.heroPaths.map((path) => ({ id: path.id, name: path.name, share: -1 }));
   return (
     <span className={styles.heroShares}>
       {heroes.map((hero) => (
         <span key={hero.id} className={styles.heroShare}>
           {heroTreeName(spec, hero.id, locale, hero.name)}
-          {hero.share >= 0 ? <b>{formatShare(hero.share, copy)}</b> : null}
+          {hero.share >= 0 ? <b>{formatPercent(hero.share * 100, locale, 0)}</b> : null}
         </span>
       ))}
     </span>

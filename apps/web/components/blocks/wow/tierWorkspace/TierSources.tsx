@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { AtlasTable, type AtlasColumn } from "@gildra/atlas-ui/AtlasTable";
+import { requestJson, RequestError } from "@/lib/client/request";
+import { useRequest } from "@/lib/client/useRequest";
 import type { Lang } from "@/lib/i18n-paths";
 import type { TierEntry, TierRole } from "@/lib/platform/games/intelligence";
 import { tierSourcesCopy } from "./tierSourcesCopy";
@@ -24,11 +26,13 @@ function loadList(query: ListQuery) {
   let request = listCache.get(key);
   if (!request) {
     request = Promise.all(ROLES.map(async (role) => {
-      const response = await fetch(`/v1/meta/wow/tier-list?${listParams(query, role)}`);
-      // A role the source does not rank (no tanks in an arena list) is an empty row, not a failure.
-      if (response.status === 404) return { entries: [], updatedAt: "" } satisfies ListResponse;
-      if (!response.ok) throw new Error(`tier list failed (${response.status})`);
-      return await response.json() as ListResponse;
+      try {
+        return await requestJson<ListResponse>(`/v1/meta/wow/tier-list?${listParams(query, role)}`);
+      } catch (reason) {
+        // A role the source does not rank (no tanks in an arena list) is an empty row, not a failure.
+        if (reason instanceof RequestError && reason.status === 404) return { entries: [], updatedAt: "" } satisfies ListResponse;
+        throw reason;
+      }
     })).then((snapshots) => {
       if (snapshots.every((item) => !item.entries.length)) throw new Error("tier list is empty");
       return {
@@ -68,39 +72,16 @@ export function useTierList(query: ListQuery | null, initial: TierSourceSlices) 
 type CompareColumn = { source: string; status: string; tiersDerived?: boolean; entries: TierEntry[] };
 type CompareResponse = { activity: TierMode; role: TierRole; bracket?: string; updatedAt: string; columns: CompareColumn[]; consensus: TierEntry[] };
 
-const compareCache = new Map<string, Promise<CompareResponse>>();
-
 /** Every source's list and the consensus for one mode and role (GET /v1/meta/wow/tier-list/compare). */
 export function useTierCompare(params: { mode: TierMode; role: TierRole; bracket?: string; difficulty?: string } | null) {
-  const search = useMemo(() => {
-    if (!params) return "";
+  const url = useMemo(() => {
+    if (!params) return null;
     const query = new URLSearchParams({ activity: params.mode, role: params.role });
     if (params.mode === "pvp" && params.bracket) query.set("bracket", params.bracket);
     if (params.mode === "raid" && params.difficulty) query.set("difficulty", params.difficulty);
-    return query.toString();
+    return `/v1/meta/wow/tier-list/compare?${query}`;
   }, [params]);
-  const [state, setState] = useState<{ key: string; data?: CompareResponse; error?: boolean }>({ key: "" });
-
-  useEffect(() => {
-    if (!search) return;
-    let request = compareCache.get(search);
-    if (!request) {
-      request = fetch(`/v1/meta/wow/tier-list/compare?${search}`).then(async (response) => {
-        if (!response.ok) throw new Error(`comparison failed (${response.status})`);
-        return await response.json() as CompareResponse;
-      }).catch((error: unknown) => {
-        compareCache.delete(search);
-        throw error;
-      });
-      compareCache.set(search, request);
-    }
-    let live = true;
-    request.then((data) => { if (live) setState({ key: search, data }); }).catch(() => { if (live) setState({ key: search, error: true }); });
-    return () => { live = false; };
-  }, [search]);
-
-  const current = state.key === search ? state : { key: search };
-  return { data: current.data, error: Boolean(current.error), loading: Boolean(search) && !current.data && !current.error };
+  return useRequest<CompareResponse>(url, { cacheMs: Infinity });
 }
 
 type Spec = { specName: string; className: string; classSlug: string; specSlug: string };

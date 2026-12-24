@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { recordFacts } from "../../components/database/recordFacts.ts";
+import { className, requiredSkillLabel, subclassLabel } from "../../components/database/tooltipNames.ts";
+import { acquisitionLabel, formatDuration, formatMoney, formatPower, itemClassNames, safeTooltipText } from "../../components/database/tooltipText.ts";
+import type { CatalogRecord } from "../../lib/api/client.ts";
+
+test("numbers of a tooltip read as the game writes them", () => {
+  assert.equal(formatDuration(120_000, "en"), "2 min");
+  assert.equal(formatDuration(1500, "en"), "1.5 sec");
+  assert.equal(formatPower({ percent: 2.5, power_type: 0 }, "ru"), "2.5% маны");
+  assert.match(formatMoney(1_230_405, "en"), /^123 \S+ 4 \S+ 5 \S+$/);
+  assert.match(formatMoney(0, "en"), /^0 \S+$/);
+});
+
+test("codes of the game become words, unknown ones stay out", () => {
+  assert.equal(className(13, "ru"), "Пробудитель");
+  assert.equal(className(99, "en"), "");
+  assert.equal(subclassLabel(4, 3, "en"), "Mail");
+  assert.equal(subclassLabel(2, 7, "ru"), "Меч");
+  assert.equal(subclassLabel(9, 1, "en"), "");
+  assert.match(requiredSkillLabel(171, 50, "en"), /Alchemy \(50\)$/);
+  assert.deepEqual(itemClassNames({ class_mask: 3 }, "en"), ["Warrior", "Paladin"]);
+  assert.deepEqual(itemClassNames({ class_mask: -1 }, "en"), []);
+});
+
+test("a source without a kind the page knows leaves no line", () => {
+  assert.match(acquisitionLabel({ source_type: "encounter", name: "Vexie", location: "Undermine", chance_percent: 12 }, "en"), /Vexie — Undermine — 12%$/);
+  assert.equal(acquisitionLabel({ source_type: "unknown", name: "x" }, "en"), "");
+  assert.equal(safeTooltipText(null, "en"), "");
+});
+
+test("the facts of a record are the ones its tooltip has", () => {
+  const record = { tooltip: { blocks: [{ type: "item_level", value: 160 }, { type: "slot", code: 1 }, { type: "stack_limit", value: 1 }, { type: "price", sell: 0 }] } } as unknown as CatalogRecord;
+  assert.deepEqual(recordFacts(record, "en").map(({ key, value }) => [key, value]), [["itemLevel", "160"], ["slot", "Head"]]);
+});

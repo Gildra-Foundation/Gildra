@@ -137,6 +137,11 @@ const config = [
     },
   },
   {
+    // Test files and one-off tools keep names that document a tuple or a mock's arguments.
+    files: ["**/tests/**", "**/scripts/**"],
+    rules: { "@typescript-eslint/no-unused-vars": "off" },
+  },
+  {
     files: ["**/*.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },

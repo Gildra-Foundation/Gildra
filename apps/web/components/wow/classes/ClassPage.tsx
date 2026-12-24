@@ -5,9 +5,10 @@ import { getMidnightClassSpecs } from "@/lib/data/wow";
 import { armorWords, classArmor, heroTreeLines, specResource, specStrengths, strengthWords } from "@/lib/data/wow/classFacts";
 import { loadSpecBoards, loadSpecTiers } from "@/lib/games/wow/classMeta";
 import { trail } from "@/lib/routes/registry";
+import { formatNumber, formatPercent } from "@/lib/format";
 import { classCopy } from "./classCopy";
 import {
-  HeroShares, IconTitle, RoleBadge, SpecLinks, TierChip, classColorStyle, className, formatScore, formatShare, mythicTier, specHref, specName, talentsHref,
+  HeroShares, IconTitle, RoleBadge, SpecLinks, TierChip, classColorStyle, className, mythicTier, specHref, specName, talentsHref,
   type Locale,
 } from "./ClassParts";
 import styles from "./classCatalog.module.css";
@@ -50,8 +51,8 @@ export async function ClassPage({ locale, classSlug }: { locale: Locale; classSl
                   <dl className={styles.facts}>
                     <dt>{copy.strengths}</dt><dd>{specStrengths[spec.slug]?.map((key) => strengthWords[key][locale]).join(", ")}</dd>
                     <dt>{copy.resource}</dt><dd>{specResource[spec.slug]?.[locale]}</dd>
-                    <dt>{copy.heroTrees}</dt><dd><HeroShares board={board} spec={spec} locale={locale} copy={copy} /></dd>
-                    {board?.top ? <><dt>{copy.topPlayer}</dt><dd>{board.top.name} <b>{formatScore(board.top.score, copy)}</b></dd></> : null}
+                    <dt>{copy.heroTrees}</dt><dd><HeroShares board={board} spec={spec} locale={locale} /></dd>
+                    {board?.top ? <><dt>{copy.topPlayer}</dt><dd>{board.top.name} <b>{formatNumber(board.top.score, locale)}</b></dd></> : null}
                   </dl>
                   <SpecLinks spec={spec} locale={locale} copy={copy} />
                 </article>
@@ -77,7 +78,7 @@ export async function ClassPage({ locale, classSlug }: { locale: Locale; classSl
                           <Link href={`${talentsHref(locale, spec.slug)}?hero=${hero.id}`} prefetch={false}>
                             <Image src={spec.iconUrl} alt="" width={24} height={24} />
                             {specName(spec, locale)}
-                            {share !== undefined ? <b>{formatShare(share, copy)}</b> : null}
+                            {share !== undefined ? <b>{formatPercent(share * 100, locale, 0)}</b> : null}
                           </Link>
                         </li>
                       );

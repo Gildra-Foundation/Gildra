@@ -8,6 +8,8 @@ import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
+import { isCancelled } from "@/lib/client/request";
+import { p } from "@/lib/i18n-paths";
 import type { SiteSearchGroup } from "@/lib/search/siteIndex";
 import { knownLibraryHits, libraryQueryKey, loadLibraryHits, type LibraryHit } from "./librarySuggest";
 import { readRecentPages, readRecentQueries, rememberQuery } from "./recentPages";
@@ -172,8 +174,6 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
   const [active, setActive] = useState(0);
   const [recent] = useState(readRecentPages);
   const [queries] = useState(readRecentQueries);
-  const prefix = lang === "ru" ? "/ru" : "";
-  const localized = (href: string) => (href === "/" ? prefix || "/" : `${prefix}${href}`);
 
   // The panel unfolds from the toolbar's field: it starts as that field's box
   // and opens to its own, the contents fading in behind the edge.
@@ -206,23 +206,21 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
     const timer = window.setTimeout(() => {
       if (cached) { setLibrary({ key: libraryKey, hits: cached }); return; }
       loadLibraryHits(trimmed, lang, controller.signal)
-        .then((hits) => setLibrary({ key: libraryKey, hits }), (error: unknown) => { if ((error as Error).name !== "AbortError") setLibrary({ key: libraryKey, hits: [] }); });
+        .then((hits) => setLibrary({ key: libraryKey, hits }), (error: unknown) => { if (!isCancelled(error)) setLibrary({ key: libraryKey, hits: [] }); });
     }, cached ? 0 : 160);
     return () => { window.clearTimeout(timer); controller.abort(); };
-    // `trimmed` and `lang` are what `libraryKey` is made of.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [libraryKey]);
+  }, [libraryKey, trimmed, lang]);
   const libraryHits = libraryKey && library.key === libraryKey ? library.hits : undefined;
   const libraryBusy = Boolean(libraryKey) && !libraryHits;
   const groups = useMemo<Group[]>(() => {
     const entries = (index?.[lang] ?? []).filter(entry => !forever || /^\/wow\/forever(?:\/|$)/.test(entry.h));
     if (!trimmed) {
       const queryRows: Row[] = queries.slice(0, 3).map((text) => ({ key: `q${text}`, href: "", title: text, icon: "recent", query: text }));
-      const recentRows: Row[] = recent.filter(page => !forever || /^\/wow\/forever(?:\/|$)/.test(page.h)).slice(0, 4).map((page) => ({ key: `r${page.h}`, href: localized(page.h), title: page.t, icon: "recent" }));
+      const recentRows: Row[] = recent.filter(page => !forever || /^\/wow\/forever(?:\/|$)/.test(page.h)).slice(0, 4).map((page) => ({ key: `r${page.h}`, href: p(lang, page.h), title: page.t, icon: "recent" }));
       // Outside Forever the first suggestions are the sections of the current game, not seven Forever pages.
       const sectionRows: Row[] = entries.filter((entry) => entry.g === "section" && signOrder.includes(entry.h) && (forever || !/^\/wow\/forever(?:\/|$)/.test(entry.h)))
         .sort((a, b) => signOrder.indexOf(a.h) - signOrder.indexOf(b.h)).slice(0, SECTION_SUGGESTIONS)
-        .map((entry) => ({ key: `s${entry.h}`, href: localized(entry.h), title: entry.t, icon: "section", page: entry.h }));
+        .map((entry) => ({ key: `s${entry.h}`, href: p(lang, entry.h), title: entry.t, icon: "section", page: entry.h }));
       return [
         ...(queryRows.length ? [{ id: "queries", label: copy.recentQueries, rows: queryRows }] : []),
         ...(recentRows.length ? [{ id: "recent", label: copy.recent, rows: recentRows }] : []),
@@ -236,19 +234,17 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
       const group = hit.g ?? "section";
       const rows = byGroup.get(group) ?? [];
       if (rows.length >= GROUP_LIMIT) continue;
-      rows.push({ key: `h${hit.h}${hit.t}`, href: localized(hit.h), title: hit.t, detail: hit.d, icon: group, image: hit.i, page: group === "section" ? hit.h : undefined });
+      rows.push({ key: `h${hit.h}${hit.t}`, href: p(lang, hit.h), title: hit.t, detail: hit.d, icon: group, image: hit.i, page: group === "section" ? hit.h : undefined });
       byGroup.set(group, rows);
     }
     return [
       ...[...byGroup].map(([group, rows]) => ({ id: group, label: copy.groups[group as SiteSearchGroup] ?? copy.results, rows })),
       { id: "library", label: copy.libraryGroup, rows: [
         ...(libraryHits ?? []).map((hit): Row => ({ key: `l${hit.id}`, href: hit.href, title: hit.name, detail: hit.typeLabel || undefined, icon: "library", image: hit.iconUrl })),
-        { key: "db", href: `${prefix}${forever ? "/wow/forever/library" : "/search"}?q=${encodeURIComponent(trimmed)}`, title: copy.library(trimmed), icon: "librarySearch" as const },
+        { key: "db", href: p(lang, `${forever ? "/wow/forever/library" : "/search"}?q=${encodeURIComponent(trimmed)}`), title: copy.library(trimmed), icon: "librarySearch" as const },
       ] },
     ];
-    // `localized` only depends on `prefix`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, lang, trimmed, recent, queries, copy, prefix, forever, libraryHits]);
+  }, [index, lang, trimmed, recent, queries, copy, forever, libraryHits]);
 
   const rows = groups.flatMap((group) => group.rows);
   const hitCount = trimmed ? rows.length - 1 : 0;

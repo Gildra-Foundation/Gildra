@@ -6,6 +6,10 @@ export const regions = {
   TW: { weekday: 4, hour: 7, zone: "Asia/Taipei" },
 };
 export type Region = keyof typeof regions;
+export const regionNames = Object.keys(regions) as Region[];
+/** The region a guest chose, kept in the browser. */
+export const regionKey = "forever.raid.region";
+export const parseRegion = (raw: string | null): Region => regionNames.find(id => id === raw) ?? "EU";
 
 export function nextReset(now: number, region: Region) {
   const { weekday, hour, zone } = regions[region];

@@ -11,7 +11,7 @@ import { buildUpgradePlan, farmUpgradeSources, filterUpgradePlan, upgradeFilterC
 import type { GearSourceRequest } from "./CharacterEquipment";
 import { GearIcon } from "./GearIcon";
 import { GearPlannerItem } from "./GearPlannerItem";
-import { auctionFormats, formatGold } from "./auctionFormat";
+import { formatGold, formatSigned } from "./auctionFormat";
 import { characterUpgradesCopy, upgradeSlotName } from "./characterUpgradesCopy";
 import tools from "./characterTools.module.css";
 import styles from "./characterUpgrades.module.css";
@@ -107,7 +107,7 @@ export function UpgradeOverview({ request, snapshot, farm, auction, objective, s
               <ArrowRight aria-hidden="true" />
               <GearPlannerItem item={{ ...best.item, source: best.priceCopper !== undefined ? formatGold(best.priceCopper, locale)
                 : [best.place, best.encounter].filter(Boolean).join(" · ") }} locale={locale} compact />
-              <strong className={styles.gain}>{planned && planned.target.verification !== "simulated" ? (ru ? "В комплекте" : "In set") : `${auctionFormats[locale].signed.format(best.deltaDps)} DPS`}</strong>
+              <strong className={styles.gain}>{planned && planned.target.verification !== "simulated" ? (ru ? "В комплекте" : "In set") : `${formatSigned(best.deltaDps, locale)} DPS`}</strong>
             </div>
           </> : <label className={styles.choice}>
             {checkbox}

@@ -1,4 +1,5 @@
 import { clamp } from "./camera";
+import { drawPicture } from "./pixels";
 
 /**
  * Colour grade of a continent's terrain (the client's minimap textures, darker and greener than the painted map)
@@ -51,27 +52,14 @@ export function transfer(from: Stats, to: Stats, strength = 0.5): Grade {
 /** Applies a grade to one colour (0..1), as the shader does. */
 export const applyGrade = (grade: Grade, rgb: [number, number, number]) => rgb.map((v, c) => clamp(v * grade.mul[c] + grade.add[c], 0, 1)) as [number, number, number];
 
-/** A picture's top-left `size` pixels (a tile may carry empty padding past the picture). */
-async function picture(url: string, size: readonly [number, number]) {
-  const response = await fetch(url, { cache: "force-cache" });
-  if (!response.ok) throw new Error(String(response.status));
-  const bitmap = await createImageBitmap(await response.blob());
-  const w = Math.max(1, Math.min(bitmap.width, size[0])), h = Math.max(1, Math.min(bitmap.height, size[1]));
-  const canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
-  const ctx = canvas.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
-  if (!ctx) { bitmap.close?.(); throw new Error("2d"); }
-  ctx.drawImage(bitmap, 0, 0, w, h, 0, 0, w, h);
-  bitmap.close?.();
-  return { data: ctx.getImageData(0, 0, w, h).data, w, h };
-}
-
 /**
  * Works out the grade of a terrain: its smallest level against the painted continent's smallest level cropped to
  * the terrain's rect (the part of the continent both pictures show). `artSize`/`groundSize`: the real picture
  * sizes inside those tiles.
  */
 export async function loadGrade(art0: string, artSize: readonly [number, number], rect: readonly [number, number, number, number], ground0: string, groundSize: readonly [number, number]): Promise<Grade> {
-  const [a, g] = await Promise.all([picture(art0, artSize), picture(ground0, groundSize)]);
+  const asIs = (w: number, h: number) => [w, h] as const;
+  const [a, g] = await Promise.all([drawPicture(art0, asIs, artSize), drawPicture(ground0, asIs, groundSize)]);
   const inner = (v: number) => clamp(v, 0, 1);
-  return transfer(colourStats(g.data, g.w, g.h), colourStats(a.data, a.w, a.h, [inner(rect[0]), inner(rect[1]), inner(rect[2]), inner(rect[3])]));
+  return transfer(colourStats(g.image.data, g.w, g.h), colourStats(a.image.data, a.w, a.h, [inner(rect[0]), inner(rect[1]), inner(rect[2]), inner(rect[3])]));
 }

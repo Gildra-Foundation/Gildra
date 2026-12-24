@@ -5,7 +5,7 @@ import { cachedJson, forgetCached, isCancelled, requestJson, RequestError, type 
 
 type Answer<T> = { key: string; data?: T; error?: RequestError };
 
-export type RequestState<T> = {
+type RequestState<T> = {
   data: T | undefined;
   error: RequestError | undefined;
   /** True until the answer to the current address is here. */

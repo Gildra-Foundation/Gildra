@@ -45,6 +45,7 @@ export class GearFarmClient {
     this.cacheKey = `gildra:farm:v1:${farmScopeKey(scope)}`;
     this.fetcher = options.fetch ?? globalThis.fetch.bind(globalThis);
     this.wait = options.wait ?? farmClientWait;
+    // eslint-disable-next-line no-restricted-properties -- one storage for the whole client, handed in by its tests
     try { this.storage = options.storage ?? globalThis.sessionStorage; } catch { /* Server discovery works without storage. */ }
   }
   private handle(): Handle | null {

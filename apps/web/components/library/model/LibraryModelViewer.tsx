@@ -1,17 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LocateFixed, RotateCcw, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
-import {
-  createZamViewer,
-  loadZamViewerScript,
-  prepareZamViewer,
-  waitForZamViewer,
-  webglAvailable,
-  ZAM_CONTENT_PATH,
-  ZAM_MODEL_TYPE,
-  type WowViewer,
-} from "@/lib/wow/zamModelViewer";
+import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { useMediaQuery } from "@/lib/client/useMediaQuery";
+import { characterOptions, ModelStage } from "@/lib/wow/modelStage";
+import { pauseViewer } from "@/lib/wow/transmog/viewer";
+import { loadZamViewerScript, prepareZamViewer, webglAvailable, ZAM_MODEL_TYPE } from "@/lib/wow/zamModelViewer";
 import { libraryModelCopy as copy } from "./libraryModelCopy";
 import styles from "./libraryModel.module.css";
 
@@ -34,36 +29,19 @@ type Props = {
 };
 
 type Status = "idle" | "loading" | "ready" | "error" | "unsupported";
-type Camera = { distance: number; zenith: number; azimuth: number };
-type Customization = { Options: Array<{ Id: number; Choices: Array<{ Id: number }> }> };
 
 /** Human ChrModel ids of the Wowhead viewer: the mannequin for armor sets. */
 const MANNEQUIN = { male: 1, female: 2 } as const;
-const ROTATE_STEP = Math.PI / 8;
-const ZOOM_STEP = 1.18;
+const SET_CAMERA = { distance: 4.75, zenith: 1.55, azimuth: -1.57 };
 const AUTO_ROTATE_RADIANS_PER_SECOND = 0.25;
-
-
-function reducedMotion() {
-  return document.documentElement.dataset.motion === "reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-async function defaultCustomization(modelId: number) {
-  const response = await fetch(`${ZAM_CONTENT_PATH}meta/charactercustomization/${modelId}.json`);
-  if (!response.ok) throw new Error("character customization unavailable");
-  const customization = await response.json() as Customization;
-  return customization.Options
-    .filter((option) => option.Choices.length > 0)
-    .map((option) => ({ optionId: option.Id, choiceId: option.Choices[0].Id }));
-}
+const never = () => () => undefined;
+const newStage = () => new ModelStage({ zoomMin: 0.45, zoomMax: 2, zoomStep: 1.18, zoomInKeys: ["ArrowUp"], zoomOutKeys: ["ArrowDown"] });
 
 export function LibraryModelViewer({ subject, name, lang, fallbackImage, controls = true, autoLoad = true, loadHint }: Props) {
   const text = copy[lang];
   const rootRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  const viewerRef = useRef<WowViewer | null>(null);
-  const homeRef = useRef<Camera | null>(null);
-  const interactedRef = useRef(false);
+  const [stage] = useState(newStage);
   const [nearViewport, setNearViewport] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [attempt, setAttempt] = useState(0);
@@ -71,16 +49,10 @@ export function LibraryModelViewer({ subject, name, lang, fallbackImage, control
   const [variant, setVariant] = useState(0);
   const [requested, setRequested] = useState(autoLoad);
   const [progress, setProgress] = useState(0);
-  const [coarse, setCoarse] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-  const dragRef = useRef<{ x: number; id: number } | null>(null);
+  const coarse = useMediaQuery("(pointer: coarse)");
+  // A click on the server-rendered button before hydration would be lost.
+  const hydrated = useSyncExternalStore(never, () => true, () => false);
   const subjectKey = JSON.stringify(subject);
-
-  useEffect(() => {
-    setCoarse(window.matchMedia("(pointer: coarse)").matches);
-    // A click on the server-rendered button before hydration would be lost.
-    setHydrated(true);
-  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -108,47 +80,31 @@ export function LibraryModelViewer({ subject, name, lang, fallbackImage, control
     }
     let cancelled = false;
     host.replaceChildren();
-    homeRef.current = null;
-    interactedRef.current = false;
     setStatus("loading");
     setProgress(0);
     const parsed = JSON.parse(subjectKey) as LibraryModelSubject;
 
     const boot = async () => {
       await prepareZamViewer();
-      let options: Record<string, unknown>;
-      if (parsed.kind === "mount") {
-        const displayId = parsed.displays[variant] ?? parsed.displays[0];
-        options = { aspect: 1, hd: true, models: { id: displayId, type: ZAM_MODEL_TYPE.npc } };
-      } else {
+      const model = async () => {
+        if (parsed.kind === "mount") return { models: { id: parsed.displays[variant] ?? parsed.displays[0], type: ZAM_MODEL_TYPE.npc } };
         const modelId = MANNEQUIN[mannequin];
-        const charOptions = await defaultCustomization(modelId);
-        options = {
-          aspect: 1,
-          hd: true,
+        return {
           models: { id: modelId, type: ZAM_MODEL_TYPE.character },
-          charCustomization: { options: charOptions },
+          charCustomization: { options: await characterOptions(modelId) },
           items: parsed.items.map((item) => [...item]),
         };
-      }
-      await loadZamViewerScript();
-      if (cancelled || !hostRef.current) return;
-      // The viewer swallows wheel events; zoom only once the reader focused the model or holds Ctrl.
-      const wheelEventValidation = (event: { originalEvent?: WheelEvent }) =>
-        Boolean(event.originalEvent?.ctrlKey || event.originalEvent?.metaKey || rootRef.current?.contains(document.activeElement));
-      const viewer = createZamViewer(hostRef.current, { ...options, wheelEventValidation });
-      viewerRef.current = viewer;
-      await waitForZamViewer(viewer, { isCancelled: () => cancelled, onProgress: (fraction) => setProgress(Math.round(fraction * 100)) });
+      };
+      const [options] = await Promise.all([model(), loadZamViewerScript()]);
       if (cancelled) return;
-      const renderer = viewer.renderer;
-      if (renderer) {
-        if (parsed.kind === "set") {
-          renderer.distance = 4.75;
-          renderer.zenith = 1.55;
-          renderer.azimuth = -1.57;
-        }
-        homeRef.current = { distance: renderer.distance, zenith: renderer.zenith, azimuth: renderer.azimuth };
-      }
+      await stage.open(host, {
+        aspect: 1,
+        ...options,
+        // The viewer swallows wheel events; zoom only once the reader focused the model or holds Ctrl.
+        wheelEventValidation: (event: { originalEvent?: WheelEvent }) =>
+          stage.wheelZooms(event) || Boolean(rootRef.current?.contains(document.activeElement)),
+      }, { frame: parsed.kind === "set" ? SET_CAMERA : undefined, isCancelled: () => cancelled, onProgress: (fraction) => setProgress(Math.round(fraction * 100)) });
+      if (cancelled) return;
       setStatus("ready");
     };
 
@@ -158,11 +114,9 @@ export function LibraryModelViewer({ subject, name, lang, fallbackImage, control
 
     return () => {
       cancelled = true;
-      viewerRef.current?.destroy?.();
-      viewerRef.current = null;
-      host.replaceChildren();
+      stage.close(host);
     };
-  }, [attempt, mannequin, nearViewport, requested, subjectKey, variant]);
+  }, [attempt, mannequin, nearViewport, requested, stage, subjectKey, variant]);
 
   // Slow turntable until the reader touches the model. Reduced motion (OS or
   // site setting): no turntable and the idle animation is frozen.
@@ -172,69 +126,16 @@ export function LibraryModelViewer({ subject, name, lang, fallbackImage, control
     let last = performance.now();
     let paused: boolean | null = null;
     const step = (now: number) => {
-      const renderer = viewerRef.current?.renderer;
       const seconds = Math.min(0.1, (now - last) / 1000);
       last = now;
-      const reduced = reducedMotion();
-      if (renderer && reduced !== paused) {
-        paused = reduced;
-        for (const actor of renderer.actors ?? []) actor.setAnimPaused?.(reduced);
-      }
-      if (renderer && !interactedRef.current && !document.hidden && !reduced) {
-        renderer.azimuth += AUTO_ROTATE_RADIANS_PER_SECOND * seconds;
-      }
+      const reduced = lessMotion();
+      if (reduced !== paused) pauseViewer(stage.viewer, paused = reduced);
+      if (!document.hidden && !reduced) stage.spin(AUTO_ROTATE_RADIANS_PER_SECOND * seconds);
       frame = window.requestAnimationFrame(step);
     };
     frame = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(frame);
-  }, [status]);
-
-  const camera = useCallback((change: (renderer: NonNullable<WowViewer["renderer"]>, home: Camera) => void) => {
-    interactedRef.current = true;
-    const renderer = viewerRef.current?.renderer;
-    const home = homeRef.current;
-    if (renderer && home) change(renderer, home);
-  }, []);
-  const rotate = (direction: 1 | -1) => camera((renderer) => { renderer.azimuth += direction * ROTATE_STEP; });
-  const zoom = (factor: number) => camera((renderer, home) => {
-    renderer.distance = Math.min(home.distance * 2, Math.max(home.distance * 0.45, renderer.distance * factor));
-  });
-  const reset = () => camera((renderer, home) => {
-    renderer.distance = home.distance;
-    renderer.zenith = home.zenith;
-    renderer.azimuth = home.azimuth;
-  });
-
-  // Touch: the upstream viewer blocks page scrolling. A pan-y shield keeps vertical
-  // swipes for the page and turns horizontal drags into rotation.
-  const onShieldPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    interactedRef.current = true;
-    dragRef.current = { x: event.clientX, id: event.pointerId };
-  };
-  const onShieldPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    const renderer = viewerRef.current?.renderer;
-    if (!drag || drag.id !== event.pointerId || !renderer) return;
-    const width = event.currentTarget.clientWidth || 1;
-    renderer.azimuth -= ((event.clientX - drag.x) / width) * Math.PI * 2;
-    drag.x = event.clientX;
-  };
-  const endShieldDrag = () => { dragRef.current = null; };
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (status !== "ready" || event.target !== event.currentTarget) return;
-    const actions: Record<string, () => void> = {
-      ArrowLeft: () => rotate(-1),
-      ArrowRight: () => rotate(1),
-      ArrowUp: () => zoom(1 / ZOOM_STEP),
-      ArrowDown: () => zoom(ZOOM_STEP),
-      Home: reset,
-    };
-    const action = actions[event.key];
-    if (!action) return;
-    event.preventDefault();
-    action();
-  };
+  }, [stage, status]);
 
   const variants = subject.kind === "mount" ? subject.displays.length : 0;
   const showFallback = status === "error" || status === "unsupported";
@@ -248,20 +149,13 @@ export function LibraryModelViewer({ subject, name, lang, fallbackImage, control
       role="img"
       aria-label={text.label(name)}
       tabIndex={status === "ready" ? 0 : -1}
-      onKeyDown={onKeyDown}
-      onPointerDown={() => { interactedRef.current = true; }}
-      onWheel={() => { interactedRef.current = true; }}
+      onKeyDown={stage.onKeyDown}
+      onPointerDown={stage.takeOver}
+      onWheel={stage.takeOver}
     >
       <div ref={hostRef} className={styles.host} aria-hidden="true" />
       {coarse && status === "ready" ? (
-        <div
-          className={styles.touchShield}
-          aria-hidden="true"
-          onPointerDown={onShieldPointerDown}
-          onPointerMove={onShieldPointerMove}
-          onPointerUp={endShieldDrag}
-          onPointerCancel={endShieldDrag}
-        />
+        <div className={styles.touchShield} aria-hidden="true" {...stage.touch} />
       ) : null}
       {showFallback && fallbackImage ? <img className={styles.fallbackImage} src={fallbackImage} alt="" loading="lazy" decoding="async" /> : null}
       {status !== "ready" ? (
@@ -285,11 +179,11 @@ export function LibraryModelViewer({ subject, name, lang, fallbackImage, control
       ) : null}
       {controls && status === "ready" ? (
         <div className={styles.controls} data-model-controls>
-          <button type="button" className={styles.button} onClick={() => rotate(-1)} aria-label={text.left} title={text.left}><RotateCcw size={20} aria-hidden="true" /></button>
-          <button type="button" className={styles.button} onClick={() => rotate(1)} aria-label={text.right} title={text.right}><RotateCw size={20} aria-hidden="true" /></button>
-          <button type="button" className={styles.button} onClick={() => zoom(1 / ZOOM_STEP)} aria-label={text.zoomIn} title={text.zoomIn}><ZoomIn size={20} aria-hidden="true" /></button>
-          <button type="button" className={styles.button} onClick={() => zoom(ZOOM_STEP)} aria-label={text.zoomOut} title={text.zoomOut}><ZoomOut size={20} aria-hidden="true" /></button>
-          <button type="button" className={styles.button} onClick={reset} aria-label={text.reset} title={text.reset}><LocateFixed size={20} aria-hidden="true" /></button>
+          <button type="button" className={styles.button} onClick={() => stage.rotate(-1)} aria-label={text.left} title={text.left}><RotateCcw size={20} aria-hidden="true" /></button>
+          <button type="button" className={styles.button} onClick={() => stage.rotate(1)} aria-label={text.right} title={text.right}><RotateCw size={20} aria-hidden="true" /></button>
+          <button type="button" className={styles.button} onClick={() => stage.zoom("in")} aria-label={text.zoomIn} title={text.zoomIn}><ZoomIn size={20} aria-hidden="true" /></button>
+          <button type="button" className={styles.button} onClick={() => stage.zoom("out")} aria-label={text.zoomOut} title={text.zoomOut}><ZoomOut size={20} aria-hidden="true" /></button>
+          <button type="button" className={styles.button} onClick={stage.reset} aria-label={text.reset} title={text.reset}><LocateFixed size={20} aria-hidden="true" /></button>
         </div>
       ) : null}
       {controls && subject.kind === "set" && (status === "ready" || status === "error") ? (

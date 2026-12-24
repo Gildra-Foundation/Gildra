@@ -29,7 +29,7 @@ test("Riverglades uses the local gate on its own tiles and agrees with the conti
     box: [0, 0, 100, 100], frame: [0, 0, 100, 100],
   }]);
   const gate = entranceTarget("kroldok-stronghold")!;
-  const scoped = foreverEntranceSet(east, gate.map, "ru");
+  const scoped = foreverEntranceSet(east, gate.map, "Ривергледс");
   assert.equal(scoped.maps.get(gate.map)?.name, "Ривергледс");
   assert.deepEqual(scoped.maps.get(13)?.children, [2548]);
   assert.deepEqual(east.maps.get(13)?.children, []);

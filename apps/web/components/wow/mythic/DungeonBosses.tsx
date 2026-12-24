@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Lang } from "@/lib/i18n-paths";
 import { AtlasSection } from "@/components/atlas";
 import { CastList } from "./CastList";
-import { UnitPortrait } from "./CastIcons";
+import { UnitPortrait } from "./PictureIcons";
 import type { DungeonPageModel } from "./dungeonPage.types";
 import { dungeonPageCopy } from "./dungeonPageCopy";
 import styles from "./dungeonPage.module.css";

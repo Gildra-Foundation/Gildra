@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { AtlasNotice, AtlasTable, AtlasTabs, type AtlasColumn } from "@/components/atlas";
+import { formatClock } from "@gildra/atlas-ui/format";
+import { formatNumber, formatPercent } from "@/lib/format";
 import { wowIconUrl } from "@/lib/games/wow/assets";
 import { getLocalizedTalentSpells } from "@/lib/wow/localizedTalentSpells";
 import { healerEncounters, type CastRow, type HealerProfile, type HealingRow, type LogMode, type LoggedAbility } from "@/lib/platform/rotation/healerLogModel";
@@ -31,10 +33,9 @@ export async function HealerRotation({ locale, logs }: { locale: RotationLabLoca
 
 function Profile({ profile, mode, locale, nameOf }: { profile: HealerProfile; mode: LogMode; locale: RotationLabLocale; nameOf: (ability: LoggedAbility) => string }) {
   const copy = healerRotationCopy[locale];
-  const number = (value: number, digits = 1) => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
-  const clock = (seconds: number) => `${Math.floor(Math.round(seconds) / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
+  const number = (value: number, digits = 1) => formatNumber(value, locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const ability = <Row extends LoggedAbility>(): AtlasColumn<Row> => ({ key: "ability", header: copy.ability, rowHeader: true, className: styles.name, cell: (row) => <Ability ability={row} name={nameOf(row)} /> });
-  const share = <Row extends { share: number }>(header: string, top: number): AtlasColumn<Row> => ({ key: "share", header, numeric: true, className: styles.share, cell: (row) => <Share value={row.share} of={top} text={`${number(row.share * 100)}%`} /> });
+  const share = <Row extends { share: number }>(header: string, top: number): AtlasColumn<Row> => ({ key: "share", header, numeric: true, className: styles.share, cell: (row) => <Share value={row.share} of={top} text={formatPercent(row.share * 100, locale, 1, true)} /> });
   const topOf = (rows: Array<{ share: number }>) => Math.max(...rows.map((row) => row.share), 0.01);
   const opener = profile.opener;
   const boss = opener ? healerEncounters[mode].find(({ id }) => id === opener.encounterId) : undefined;
@@ -70,8 +71,8 @@ function Profile({ profile, mode, locale, nameOf }: { profile: HealerProfile; mo
               label={copy.cooldowns} rows={profile.cooldowns} rowKey={(row) => row.name}
               columns={[
                 ability<CastRow>(),
-                { key: "every", header: copy.every, numeric: true, cell: (row) => clock(row.every) },
-                ...(mode === "raid" ? [{ key: "first", header: copy.first, numeric: true, cell: (row: CastRow) => clock(row.first) }] : []),
+                { key: "every", header: copy.every, numeric: true, cell: (row) => formatClock(row.every) },
+                ...(mode === "raid" ? [{ key: "first", header: copy.first, numeric: true, cell: (row: CastRow) => formatClock(row.first) }] : []),
               ]}
             />
           </section>

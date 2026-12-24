@@ -1,3 +1,5 @@
+import { formatClock } from "@gildra/atlas-ui/format";
+
 type Finish = [started: number, finished: number];
 export type Run = { done: number[]; started?: number; finished?: number; history?: Finish[] };
 
@@ -19,8 +21,7 @@ export function record(run: Run, done: number[], total: number, now: number): Ru
 }
 
 export function duration([start, end]: Finish) {
-  const seconds = Math.floor((end - start) / 1000);
-  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  return formatClock(Math.floor((end - start) / 1000));
 }
 
 export function bestTime(history: Finish[]) {

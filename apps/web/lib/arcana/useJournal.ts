@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { RequestError } from "@/lib/client/request";
 import type { Edition } from "./model";
 import { parseJournal, type Journal, type RecordBook } from "./progress";
 import { currentOwner, useArcana } from "./store";
+import { readDocument, saveDocument } from "./workspace";
 
 type State = { data:Journal; status:"loading"|"ready"|"saving"|"error"|"conflict"|"full" };
 const initial:State = {data:{},status:"loading"};
-const kind = "character-settings";
 
 // Keep exports and the weekly log in separate documents. Readers in raid guides
 // and the dashboard share a revision and a single request for each edition.
@@ -15,8 +16,7 @@ function createJournal(owner:string,edition:Edition) {
   let revision = 0;
   let generation = 0;
   const listeners = new Set<()=>void>();
-  const query = "?character=arcana--"+edition+"--progress&specialization=account";
-  const headers = {"X-Arcana-Owner":owner,"Content-Type":"application/json"};
+  const scope = "?character=arcana--"+edition+"--progress&specialization=account";
   const name = "arcana-progress-"+edition;
   let channel:BroadcastChannel|undefined;
   function publish(value:State) {
@@ -28,9 +28,7 @@ function createJournal(owner:string,edition:Edition) {
     const token = ++generation;
     publish({...state,status:"loading"});
     try {
-      const r = await fetch("/api/wow/workspace"+query,{headers,cache:"no-store"});
-      if (!r.ok) throw Error();
-      const doc = (await r.json()).documents.find((d:{kind:string})=>d.kind===kind);
+      const doc = await readDocument(scope,owner);
       if (token!==generation || owner!==currentOwner()) return;
       revision = doc?.revision??0;
       publish({data:parseJournal(doc?.payload??{}),status:"ready"});
@@ -49,16 +47,14 @@ function createJournal(owner:string,edition:Edition) {
     const previous = state;
     publish({data,status:"saving"});
     try {
-      const r = await fetch("/api/wow/workspace/"+kind+query,{
-        method:"PUT",headers,body:JSON.stringify({payload:data,expectedRevision:revision,mutationId:crypto.randomUUID()})
-      });
-      if (r.status===409) {publish({...previous,status:"conflict"});return false;}
-      if (!r.ok) throw Error();
-      revision = (await r.json()).revision;
+      revision = await saveDocument(scope,owner,data,revision);
       publish({data,status:"ready"});
       channel?.postMessage("refresh");
       return true;
-    } catch { publish({...previous,status:"error"});return false; }
+    } catch (e) {
+      publish({...previous,status:e instanceof RequestError && e.status===409?"conflict":"error"});
+      return false;
+    }
   }
   function subscribe(fn:()=>void) {
     listeners.add(fn);

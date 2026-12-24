@@ -19,6 +19,8 @@ import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
 import type { RotationPreset } from "@/lib/platform/rotation/types";
 import { abilityIcon, talentAbilityIcon } from "@/lib/games/wow/assets";
 import type { Lang } from "@/lib/i18n";
+import { requestJson, RequestError } from "@/lib/client/request";
+import { formatNumber } from "@/lib/format";
 import { CharacterEquipment, type GearSourceRequest } from "./CharacterEquipment";
 import { CharacterUpgradesSkeleton } from "./CharacterUpgradesSkeleton";
 import { characterPageCopy } from "./characterPageCopy";
@@ -60,7 +62,6 @@ type RefreshState = { status: "idle" | "success" | "error"; code?: string; messa
  */
 export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, initialFingerprint, localePrefix, talentData = null, rotationPreset = null }: { classId?:number; upgradesEnabled: boolean; initialSnapshot: CharacterAuditSnapshot; initialFingerprint?: string; localePrefix: "" | "/ru"; dataMode: "battle-net"; talentData?: TalentCalculatorData | null; rotationPreset?: Pick<RotationPreset, "patch" | "abilities"> | null }) {
   const lang: Lang = localePrefix === "/ru" ? "ru" : "en";
-  const locale = lang === "ru" ? "ru-RU" : "en-US";
   const copy = characterPageCopy(lang);
   const profileBuild = (talentData?.buildVersion || rotationPreset?.patch || "unknown").replace(/[^A-Za-z0-9._%:+-]/g, "-").slice(0, 64);
   const [snapshot, setSnapshot] = useState(initialSnapshot);
@@ -91,8 +92,8 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
   const ru=lang==="ru";
 
   const facts: [string, string][] = [
-    [copy.itemLevel, character.itemLevel.toLocaleString(locale)],
-    ...character.mythicRating > 0 ? [[copy.mythicRating, character.mythicRating.toLocaleString(locale, { maximumFractionDigits: 0 })] as [string, string]] : [],
+    [copy.itemLevel, formatNumber(character.itemLevel, lang, 3)],
+    ...character.mythicRating > 0 ? [[copy.mythicRating, formatNumber(character.mythicRating, lang)] as [string, string]] : [],
     ...ready && (journal.status==="ready"||journal.status==="saving") ? [
       [ru?"Походы за неделю":"Weekly runs", week.runs+" / "+(book.target??8)],
       [ru?"Боссы за неделю":"Weekly bosses", String(week.kills.length)],
@@ -117,12 +118,15 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
     setRunning(true);
     setRefresh({ status: "idle" });
     try {
-      const response = await fetch(`/api/wow/characters/${encodeURIComponent(snapshot.slug)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale: lang }),
-      });
-      const payload = await response.json() as RefreshPayload;
+      // A refusal can still carry a fresh snapshot, so it is read like an answer.
+      let payload: RefreshPayload, refused = false;
+      try {
+        payload = await requestJson<RefreshPayload>(`/api/wow/characters/${encodeURIComponent(snapshot.slug)}`, { body: { locale: lang }, timeoutMs: 60_000 });
+      } catch (reason) {
+        if (!(reason instanceof RequestError) || !reason.body) throw reason;
+        payload = reason.body as RefreshPayload;
+        refused = true;
+      }
       if (payload.snapshot) {
         const specializationChanged = payload.snapshot.specialization.slug !== snapshot.specialization.slug
           || payload.snapshot.activeHeroTalentTreeId !== snapshot.activeHeroTalentTreeId;
@@ -134,10 +138,9 @@ export function CharacterAuditPage({ classId, upgradesEnabled, initialSnapshot, 
           return;
         }
       }
-      if (!response.ok) {
+      if (refused) {
         const code = payload.error ?? "";
-        const retryAfter = Number(response.headers.get("Retry-After") ?? 0) || 60;
-        const message = code === "rate_limited" ? copy.rateLimited(retryAfter)
+        const message = code === "rate_limited" ? copy.rateLimited(60)
           : code === "incomplete_profile" && payload.reason === "active_loadout_missing" ? copy.errors.active_loadout_missing
             : copy.errors[code as keyof typeof copy.errors] ?? copy.refreshFailed;
         setRefresh({ status: "error", code, message });

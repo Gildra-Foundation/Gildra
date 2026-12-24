@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { RecordIcon } from "@/components/database/CatalogRecordRow";
 import type { LibraryDataset } from "@/lib/api/client";
 import { LIBRARY_HIDDEN_DATASETS, libraryGroupText } from "@/components/library/libraryCopy";
-import { libraryLandingCopy } from "@/components/library/libraryLandingCopy";
+import { formatNumber } from "@/lib/format";
 import styles from "./library.module.css";
 
 /** Datasets a player can open: with records, not the client's internals. */
@@ -19,13 +19,12 @@ export function LibraryDatasetGroups({ lang, datasets, product = "wow", picture 
   /** Groups of the page's own before the datasets (`LibraryLinkGroup`). */
   children?: ReactNode;
 }) {
-  const formatter = new Intl.NumberFormat(libraryLandingCopy[lang].numberLocale);
   return (
     <div id="datasets" className={styles.groups}>
       {children}
       {Array.from(Map.groupBy(listedDatasets(datasets), (dataset) => dataset.group)).map(([group, entries]) => (
         <LibraryLinkGroup key={group} id={`library-group-${group}`} title={libraryGroupText[group]?.[lang] ?? group}
-          links={entries.map((dataset) => ({ href: datasetHref(lang, dataset.slug, product), name: dataset.name, count: formatter.format(dataset.entityCount), icon: <RecordIcon url={picture(dataset)} symbol={dataset.iconSymbol} size={28} /> }))} />
+          links={entries.map((dataset) => ({ href: datasetHref(lang, dataset.slug, product), name: dataset.name, count: formatNumber(dataset.entityCount, lang), icon: <RecordIcon url={picture(dataset)} symbol={dataset.iconSymbol} size={28} /> }))} />
       ))}
     </div>
   );

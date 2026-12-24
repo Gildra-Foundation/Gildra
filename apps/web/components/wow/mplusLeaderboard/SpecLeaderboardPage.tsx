@@ -15,9 +15,10 @@ import { trail } from "@/lib/routes/registry";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { JsonLd } from "@/lib/seo/jsonld";
 import { leaderboardLd } from "@/lib/seo/itemLists";
+import { formatPercent } from "@/lib/format";
 import { CopyLoadoutButton } from "./LeaderboardClient";
 import { leaderboardCopy, type LeaderboardCopy } from "./leaderboardCopy";
-import { LeaderboardFilters, LeaderboardPager, LeaderboardState, LeaderboardTable, className, formatScore, formatShare, specName, type Locale } from "./LeaderboardParts";
+import { LeaderboardFilters, LeaderboardPager, LeaderboardState, LeaderboardTable, className, formatScore, specName, type Locale } from "./LeaderboardParts";
 import styles from "./leaderboard.module.css";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -82,7 +83,7 @@ function Build({ summary, spec, locale, copy, prefix }: { summary: LeaderboardSp
             <ul className={shared.rows}>
               {heroes.map((hero) => (
                 <li key={hero.id} className={`${shared.row} ${styles.hero}`}>
-                  <span className={styles.shareLine}><b className={shared.strong}>{heroName(spec, hero.id, locale, hero.name)}</b><b className={shared.strong}>{formatShare(hero.share, locale)}</b></span>
+                  <span className={styles.shareLine}><b className={shared.strong}>{heroName(spec, hero.id, locale, hero.name)}</b><b className={shared.strong}>{formatPercent(hero.share * 100, locale, 0)}</b></span>
                   <Meter value={hero.share} max={1} color={spec.color} />
                   {hero.top ? (
                     <>
@@ -124,7 +125,7 @@ function Items({ id, title, items, locale }: { id: string; title: string; items:
             <a className={styles.itemName} href={`https://www.wowhead.com/${locale === "ru" ? "ru/" : ""}item=${item.id}`} target="_blank" rel="noreferrer">
               {(locale === "ru" && item.nameRu) || item.name}
             </a>
-            <b className={shared.strong}>{formatShare(item.share, locale)}</b>
+            <b className={shared.strong}>{formatPercent(item.share * 100, locale, 0)}</b>
           </li>
         ))}
       </ul>

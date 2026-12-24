@@ -1,4 +1,7 @@
 import type { MapArt } from "@/lib/wow/worldMap/types";
+import { clamp } from "./camera";
+import { loadBitmap } from "./pixels";
+import type { FrameState } from "./types";
 
 /**
  * Tile cache of the world map: fetches WebP tiles by priority (a few at a
@@ -7,7 +10,7 @@ import type { MapArt } from "@/lib/wow/worldMap/types";
  * recently drawn ones past a memory budget. Loads nobody asked for during the
  * last half second (the view moved on) are cancelled.
  */
-type Tile = {
+export type Tile = {
   key: string;
   state: "queued" | "loading" | "decoded" | "ready" | "failed";
   /** Decoded off the main thread, waiting for its turn to go to the GPU. */
@@ -36,11 +39,40 @@ export const levelTiles = (art: MapArt, z: number) => {
   return [Math.ceil(w / art.tileSize), Math.ceil(h / art.tileSize)] as const;
 };
 
+export type PictureTile = { src: string; left: number; top: number; width: number; height: number };
+/** A picture as plain image tiles (shares of its size), at its first level at least `width` px wide. */
+export function pictureTiles(art: MapArt, id: number, width: number): PictureTile[] {
+  let z = 0;
+  while (z < art.maxZoom && levelSize(art, z)[0] < width) z += 1;
+  const [lw, lh] = levelSize(art, z), [cols, rows] = levelTiles(art, z), size = art.tileSize;
+  // Edge tiles are full-size files with an empty margin: drawn at a whole tile's size, the margin
+  // falls outside the picture (clipped) instead of the art being squeezed into the edge.
+  return Array.from({ length: cols * rows }, (_, i) => {
+    const x = i % cols, y = Math.floor(i / cols);
+    return { src: tileUrl(art, id, z, x, y), left: (x * size) / lw, top: (y * size) / lh, width: size / lw, height: size / lh };
+  });
+}
+
+/** A picture's smallest level: the whole of it in one tile. */
+export const wholeTile = (art: MapArt, id: number) => tileUrl(art, id, 0, 0, 0);
+
+const FADE_TILE = 150;
+/** How far a loaded tile has faded in (0..1; `still`: at once); until it has, frames go on. */
+export function fadeIn(tile: Tile, frame: FrameState, still: boolean) {
+  const shown = still ? 1 : clamp((frame.now - tile.readyAt) / FADE_TILE, 0, 1);
+  if (shown < 1) frame.fadingUntil = Math.max(frame.fadingUntil, tile.readyAt + FADE_TILE);
+  return shown;
+}
+
 /** Frames without a request after which a running load is cancelled (~0.5 s at 60 fps; ~0.15 s while the view moves fast). */
 const STALE_FRAMES = 30;
 const STALE_FRAMES_MOVING = 10;
 
 export class TileStore {
+  private readonly gl: WebGLRenderingContext;
+  private readonly budget: number;
+  private readonly concurrency: number;
+  private readonly maxEntries: number;
   private tiles = new Map<string, Tile>();
   private wanted: Tile[] = [];
   private uploads: Tile[] = [];
@@ -57,7 +89,12 @@ export class TileStore {
   mipmap: (key: string) => boolean = () => false;
 
   /** `budget`: GPU bytes kept; `concurrency`: loads at a time. */
-  constructor(private gl: WebGLRenderingContext, private budget: number, private concurrency: number, private maxEntries = 900) {}
+  constructor(gl: WebGLRenderingContext, budget: number, concurrency: number, maxEntries = 900) {
+    this.gl = gl;
+    this.budget = budget;
+    this.concurrency = concurrency;
+    this.maxEntries = maxEntries;
+  }
 
   /** A tile for this frame; asks for it with a priority (lower loads first). */
   get(key: string, priority: number, source?: Tile["source"]): Tile {
@@ -139,42 +176,21 @@ export class TileStore {
     const abort = new AbortController();
     tile.abort = abort;
     const done = () => { if (tile.abort === abort) { this.active -= 1; tile.abort = undefined; } };
-    if (tile.source) {
-      tile.source()
-        .then((image) => {
-          done();
-          if (this.tiles.get(tile.key) !== tile || abort.signal.aborted) return;
-          this.upload(tile, image);
-          this.onReady();
-        })
-        .catch(() => {
-          const cancelled = abort.signal.aborted;
-          done();
-          if (cancelled) return;
-          tile.state = "failed";
-          this.onReady();
-        });
-      return;
-    }
-    fetch(tile.key, { signal: abort.signal, cache: "force-cache" })
-      .then((response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.blob();
-      })
-      // Decoded off the main thread (options here can send the browser down a slower decode path).
-      .then((blob) => createImageBitmap(blob))
-      .then((bitmap) => {
+    const picture: Promise<ImageBitmap | (TexImageSource & { width: number; height: number })> = tile.source ? tile.source() : loadBitmap(tile.key, abort.signal);
+    picture
+      .then((image) => {
         done();
-        if (this.tiles.get(tile.key) !== tile) { bitmap.close?.(); return; }
+        const bitmap = "close" in image ? image as ImageBitmap : null;
+        if (this.tiles.get(tile.key) !== tile || abort.signal.aborted) { bitmap?.close(); return; }
         // At rest (loading a view) a decoded tile goes to the GPU at once; only while the view moves do uploads
         // wait in a queue drained within a per-frame budget (a burst must not stall a moving frame).
-        if (!this.moving) {
-          this.upload(tile, bitmap);
-          bitmap.close?.();
-        } else {
+        if (bitmap && this.moving) {
           tile.state = "decoded";
           tile.bitmap = bitmap;
           this.uploads.push(tile);
+        } else {
+          this.upload(tile, image);
+          bitmap?.close();
         }
         this.onReady();
       })

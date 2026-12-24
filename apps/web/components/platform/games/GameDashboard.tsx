@@ -3,6 +3,7 @@ import {
   Activity, ArrowRight, BarChart3, Database, Crosshair, Map, Radar,
   Shield, Sparkles, Swords,
 } from "lucide-react";
+import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import type { ContinueItem, PatchGroup, PersonalMetaRow, Recommendation, SavedBuild } from "@/lib/platform/home/types";
 import type { GameHubDefinition, HubIcon } from "@/lib/platform/games/config";
@@ -40,7 +41,7 @@ function localHref(href: string, lang: Lang) {
 export function GameDashboard({ definition, intelligence, lang, meta, active, build, patch, recommendation }: Props) {
   const prefix = lang === "ru" ? "/ru" : "";
   const compareHref = definition.id === "diablo" ? `${prefix}/profile/arcanist` : `${prefix}/compare?game=${definition.id}`;
-  const formatNumber = (value: number) => new Intl.NumberFormat(gameDashboardCopy[lang].numberLocale, { notation: value >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(value);
+  const count = (value: number) => formatNumber(value, lang, { notation: value >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 });
 
   return (
     <div className={styles.dashboard}>
@@ -80,7 +81,7 @@ export function GameDashboard({ definition, intelligence, lang, meta, active, bu
         </header>
         {intelligence.mode === "catalog" ? <div className={styles.catalogSignalContent}>
           <div className={styles.catalogMetrics}>{intelligence.metrics.map((metric) => {
-            const body = <><strong data-count>{formatNumber(metric.value)}</strong><span>{metric.label}</span></>;
+            const body = <><strong data-count>{count(metric.value)}</strong><span>{metric.label}</span></>;
             return metric.href ? <Link href={metric.href} key={metric.label}>{body}<ArrowRight /></Link> : <div key={metric.label}>{body}</div>;
           })}</div>
           <div className={styles.entityStrip}>{intelligence.entities.map((entity) => <Link href={entity.href} className={styles.entityCard} key={entity.id} data-reveal-item>

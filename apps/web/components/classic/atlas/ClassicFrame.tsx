@@ -1,7 +1,7 @@
 import "@/lib/atlas/placeholders";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { getImageProps } from "next/image";
 import clsx from "clsx";
+import { AtlasFrameArt } from "@gildra/atlas-ui/AtlasFrameArt";
 import { artPlaceholder, artPortrait } from "@gildra/atlas-ui/placeholders";
 import { AtlasLegalFooter } from "@/components/atlas/AtlasFrame";
 import { atlasScenes, type AtlasSceneId } from "@/lib/atlas/scenes";
@@ -11,25 +11,6 @@ import tokens from "./tokens.module.css";
 
 /** The painting is up to 880 px tall here, so a portrait screen shows a crop of it 0.9 as wide. */
 const PORTRAIT_MEDIA = "(max-width: 792px) and (max-aspect-ratio: 99/100)", PORTRAIT_SIZES = "792px";
-
-/** The painting behind the top of the page; a phone loads its own crop, nothing is downloaded twice. */
-function Painting({ art, position }: { art: string; position: string }) {
-  const common = { alt: "", fill: true, quality: 50 } as const;
-  const { props: wide } = getImageProps({ ...common, src: art, sizes: "100vw", loading: "eager", decoding: "async", fetchPriority: "high", ...artPlaceholder(art) });
-  const portrait = artPortrait(art, position);
-  // eslint-disable-next-line @next/next/no-img-element -- optimized: getImageProps (same srcset as <Image>)
-  if (!portrait) return <img {...wide} alt="" className={styles.art} />;
-  const { props: tall } = getImageProps({ ...common, src: portrait.src, sizes: PORTRAIT_SIZES });
-  // <link> elements, not ReactDOM.preload(): that one would also preload on every prefetch of this page.
-  return <>
-    <link rel="preload" as="image" imageSrcSet={tall.srcSet} imageSizes={tall.sizes} fetchPriority="high" media={PORTRAIT_MEDIA} />
-    <link rel="preload" as="image" imageSrcSet={wide.srcSet} imageSizes={wide.sizes} fetchPriority="high" media={`not all and ${PORTRAIT_MEDIA}`} />
-    <picture>
-      <source media={PORTRAIT_MEDIA} srcSet={tall.srcSet} sizes={tall.sizes} />
-      <img {...wide} alt="" className={styles.art} />
-    </picture>
-  </>;
-}
 
 type Props = {
   lang: "en" | "ru";
@@ -55,7 +36,8 @@ export function ClassicFrame({ lang, children, scene, painting, className, dataA
       style={{ "--atlas-frame-art-position": position } as CSSProperties}>
       <div className={styles.atmosphere} aria-hidden="true" data-atlas-scene>
         <div className={styles.scene}>
-          {painting ? <div className={styles.artLayer}>{painting}</div> : <Painting art={art} position={position} />}
+          {painting ? <div className={styles.artLayer}>{painting}</div> : <AtlasFrameArt src={art} portrait={artPortrait(art, position)?.src} blurDataURL={artPlaceholder(art).blurDataURL}
+            className={styles.art} portraitMedia={PORTRAIT_MEDIA} portraitSizes={PORTRAIT_SIZES} />}
           <span className={styles.embers} />
         </div>
       </div>

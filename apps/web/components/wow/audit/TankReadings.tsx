@@ -1,10 +1,10 @@
 import {compareTankDamage,tankProfiles} from "@/lib/wow/gearFarm/tankComparison";
+import {formatNumber} from "@/lib/format";
 import type {TankTrial} from "@/lib/wow/gearFarm/tank";
 
 export function TankReadings({trials,ru}:{trials?:TankTrial[];ru:boolean}) {
   if(!trials?.length)return <small>{ru?"SimC не подтвердил данные о входящем уроне":"Incoming damage unavailable in SimC"}</small>;
-  const number=new Intl.NumberFormat(ru?"ru":"en",{maximumFractionDigits:0});
-  const diff=new Intl.NumberFormat(ru?"ru":"en",{maximumFractionDigits:1,signDisplay:"exceptZero"});
+  const lang=ru?"ru":"en",number=(value:number)=>formatNumber(value,lang);
   const labels=ru?{lower:"Урона меньше",higher:"Урона больше",uncertain:"В пределах погрешности",deaths:"Были смерти, сравнение ненадёжно"}:
     {lower:"Less damage taken",higher:"More damage taken",uncertain:"Within margin of error",deaths:"Deaths occurred, comparison unreliable"};
   const worse=trials.filter(t=>compareTankDamage(t).kind==="higher");
@@ -19,11 +19,11 @@ export function TankReadings({trials,ru}:{trials?:TankTrial[];ru:boolean}) {
       "120 s, one target. Means with defensive abilities. Margins are approximate."}</small>
     {trials.map(({before,after,engine})=>{
       const change=compareTankDamage({before,after,engine});
-      const pair=(field:"dtps"|"healing"|"absorption"|"deaths")=>number.format(before[field])+" → "+number.format(after[field]);
+      const pair=(field:"dtps"|"healing"|"absorption"|"deaths")=>number(before[field])+" → "+number(after[field]);
       return <div key={before.profile}>
         <strong>{label(before.profile)}</strong>
         {change.kind!=="unknown"&&<div>{labels[change.kind]}
-          {change.kind!=="deaths"&&<> · {diff.format(change.delta)} ± {number.format(Math.ceil(change.margin))} {ru?"урона/с":"damage/s"}</>}
+          {change.kind!=="deaths"&&<> · {formatNumber(change.delta,lang,{maximumFractionDigits:1,signDisplay:"exceptZero"})} ± {number(Math.ceil(change.margin))} {ru?"урона/с":"damage/s"}</>}
         </div>}
         <div>{ru?"Урон/с":"Damage/s"} {pair("dtps")} · {ru?"Лечение/с":"Healing/s"} {pair("healing")} · {ru?"Поглощение/с":"Absorbs/s"} {pair("absorption")}</div>
         <small>{ru?"Смерти":"Deaths"} {pair("deaths")} / {before.samples} · {engine}</small>

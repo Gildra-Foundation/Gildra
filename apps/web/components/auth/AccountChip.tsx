@@ -4,6 +4,7 @@ import { usePortalPath } from "@/components/platform/navigation/toolbarPath";
 import { useEffect, useId, useState, type ReactNode } from "react";
 
 import { accountPath, editionFor } from "@/lib/arcana/model";
+import { requestJson } from "@/lib/client/request";
 import { connectAccount, reloadAccount, useArcana } from "@/lib/arcana/store";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -30,14 +31,11 @@ let lastReady: Ready | null = null;
 let inFlight: Promise<Ready> | null = null;
 
 function requestStatus(): Promise<Ready> {
-  inFlight ??= fetch("/api/auth/status", { cache: "no-store", credentials: "same-origin" })
-    .then(async (response) => {
-      if (!response.ok) throw new Error("Account status unavailable");
-      const value: unknown = await response.json();
-      const body = (value && typeof value === "object" ? value : {}) as { connected?: unknown; accountName?: unknown; owner?: unknown };
-      const connected = body.connected === true;
-      const accountName = typeof body.accountName === "string" ? body.accountName.trim() : "";
-      void connectAccount(connected && typeof body.owner === "string" ? body.owner : "");
+  inFlight ??= requestJson<{ connected?: unknown; accountName?: unknown; owner?: unknown } | null>("/api/auth/status", { cache: "no-store" })
+    .then((body) => {
+      const connected = body?.connected === true;
+      const accountName = typeof body?.accountName === "string" ? body.accountName.trim() : "";
+      void connectAccount(connected && typeof body?.owner === "string" ? body.owner : "");
       lastReady = { state: "ready", connected, name: connected && accountName ? accountName : null };
       return lastReady;
     })

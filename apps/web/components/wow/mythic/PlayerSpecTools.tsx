@@ -38,9 +38,7 @@ export default function PlayerSpecTools({ locale, open, onClose, onAdvice }: { l
       render: (cast) => <PlayerSpellAdvice spec={spec} mechanic={mechanic(cast)} locale={locale} selectedSpells={talents.selection} />,
       clear: () => setProfile({ classId, specId: null }),
     } : null);
-    // setProfile is a new function on every render; it always writes the same store.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spec, talents, locale, onAdvice, classId]);
+  }, [spec, talents, locale, onAdvice, classId, setProfile]);
 
   return (
     <AtlasDialog open={open} onClose={onClose} label={copy.specTitle} variant="sheet" className={styles.tokens}>

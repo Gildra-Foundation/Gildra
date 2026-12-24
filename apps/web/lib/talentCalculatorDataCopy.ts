@@ -1,4 +1,4 @@
-/** Strings of talentCalculatorData.ts in both languages (roadmap item 76). */
+/** Strings of the talent data in both languages (roadmap item 76). */
 export const talentCalculatorDataCopy = {
   en: {
     slayer: "Slayer",

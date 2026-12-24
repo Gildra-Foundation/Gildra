@@ -1,6 +1,6 @@
 /** Paraphrased N/H tactics. Current game identities checked 2026-11-04; no Mythic assignments. */
 import type { SporefallGuide, SporefallMechanic } from './sporefallGuide';
-import type { GuideText } from './voidspireVideoGuide';
+import type { GuideText } from './guide.types';
 
 type DreamriftGuide = Omit<SporefallGuide, 'mechanics'> & {
   mechanics: (SporefallMechanic & { targetId?: string })[];

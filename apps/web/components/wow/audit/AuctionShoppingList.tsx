@@ -6,7 +6,10 @@ import type { AuctionGearResult } from "@/lib/wow/auctionGearResult";
 import { buildAuctionShoppingRows, type CheckedShoppingRow } from "@/lib/wow/auctionShoppingList";
 import { auctionShoppingProgressKey, parseAuctionShoppingProgress } from "@/lib/wow/auctionShoppingProgress";
 import { GearPlannerItem } from "./GearPlannerItem";
-import { auctionFormats, formatGold } from "./auctionFormat";
+import { requestJson, RequestError } from "@/lib/client/request";
+import { readStored, writeStoredJson } from "@/lib/client/stored";
+import { formatNumber } from "@/lib/format";
+import { formatGold } from "./auctionFormat";
 import { upgradeSlotName } from "./characterUpgradesCopy";
 import styles from "./auctionGearOptimizer.module.css";
 import tools from "./characterTools.module.css";
@@ -32,8 +35,7 @@ export function AuctionShoppingList({ characterSlug, snapshotKey, searchId, resu
     let live = true;
     queueMicrotask(() => {
       if (!live) return;
-      try { setPurchased(parseAuctionShoppingProgress(localStorage.getItem(storageKey), rows.map(row => row.key))); }
-      catch { /* Storage may be unavailable; this visit still has usable progress. */ }
+      setPurchased(parseAuctionShoppingProgress(readStored(storageKey), rows.map(row => row.key)));
       setLoaded(true); setCheck(null); setChecking(false);
     });
     return () => { live = false; request.current?.abort(); };
@@ -50,8 +52,8 @@ export function AuctionShoppingList({ characterSlug, snapshotKey, searchId, resu
     revision.current++; request.current?.abort(); setChecking(false); setCheck(null); setMessage("");
     const next = new Set(purchased); if (value) next.add(key); else next.delete(key);
     setPurchased(next);
-    try { localStorage.setItem(storageKey, JSON.stringify({ version: 1, purchasedKeys: [...next] })); }
-    catch { setMessage(t("Отметки сохранятся только до закрытия страницы.", "Purchase progress will last only until you close this page.")); }
+    if (!writeStoredJson(storageKey, { version: 1, purchasedKeys: [...next] }))
+      setMessage(t("Отметки сохранятся только до закрытия страницы.", "Purchase progress will last only until you close this page."));
   };
   const copyName = async (name: string) => {
     try { await copyText(name); setMessage(t("Название скопировано.", "Item name copied.")); }
@@ -62,18 +64,15 @@ export function AuctionShoppingList({ characterSlug, snapshotKey, searchId, resu
     const controller = new AbortController(), generation = ++revision.current;
     request.current = controller; setChecking(true); setCheck(null); setMessage("");
     try {
-      const response = await fetch("/api/wow/auction-shopping-list", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ searchId, recommendationKey: result.key, purchasedKeys: [...purchased] }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(35_000)]) });
-      const data = await response.json() as Check & { error?: string };
+      const data = await requestJson<Check>("/api/wow/auction-shopping-list", {
+        body: { searchId, recommendationKey: result.key, purchasedKeys: [...purchased] }, signal: controller.signal, timeoutMs: 35_000 });
       if (generation !== revision.current || controller.signal.aborted) return;
-      if (!response.ok) throw new Error(data.error ?? "shopping_market_unavailable");
       if (!Number.isFinite(Date.parse(data.checkedAt)) || Date.now() - Date.parse(data.checkedAt) > 60_000 ||
         !Array.isArray(data.rows) || data.rows.length !== rows.length || rows.some(row => !data.rows.some(current => current.key === row.key && current.itemId === row.itemId && current.quantity === row.quantity && current.variantKey === row.variantKey))) throw new Error("shopping_market_unavailable");
       setCheck(data); setMessage(t("Наличие и цены оставшихся покупок проверены.", "Availability and prices of remaining purchases checked."));
     } catch (error) {
       if (generation !== revision.current || controller.signal.aborted) return;
-      const code = error instanceof Error ? error.message : "";
+      const code = error instanceof RequestError ? error.code : "";
       setMessage(code === "session_expired" ? t("Войдите в Battle.net повторно для проверки цен.", "Sign in to Battle.net again to check prices.")
         : ["search_not_found", "recommendation_not_found", "character_not_found", "auction_market_changed"].includes(code)
           ? t("Этот комплект больше нельзя проверить. Запустите новый поиск.", "This loadout can no longer be checked. Start a new search.")
@@ -97,7 +96,7 @@ export function AuctionShoppingList({ characterSlug, snapshotKey, searchId, resu
       const checked = check?.rows.find(current => current.key === row.key);
       return <li className={styles.lot} key={row.key} data-auction-shopping-row data-purchased={purchased.has(row.key) || undefined}>
         <div className={styles.lotHeader}><div className={styles.purchase}>{item ? <GearPlannerItem item={item} locale={locale} /> : <strong>{name}</strong>}</div>
-          <div className={styles.price}><strong>{money(checked && !purchased.has(row.key) ? checked.currentCopper : row.quotedCopper)}</strong>{row.quantity > 1 ? <span>× {auctionFormats[locale].numeric.format(row.quantity)}</span> : null}</div></div>
+          <div className={styles.price}><strong>{money(checked && !purchased.has(row.key) ? checked.currentCopper : row.quotedCopper)}</strong>{row.quantity > 1 ? <span>× {formatNumber(row.quantity, locale, 2)}</span> : null}</div></div>
         <div className={tools.actions}><label className={styles.include}><input type="checkbox" checked={purchased.has(row.key)} aria-label={`${t("Куплено", "Purchased")}: ${name}`} disabled={!loaded} onChange={event => toggle(row.key, event.target.checked)} /><span>{t("Куплено", "Purchased")}</span></label>
           {row.name ? <button type="button" className={tools.quiet} onClick={() => void copyName(row.name)} aria-label={`${t("Скопировать название", "Copy name")}: ${name}`}>{t("Скопировать название", "Copy name")}</button> : null}
           {item ? <button type="button" className={tools.quiet} disabled={selectionLocked} onClick={() => onExcludeLot(item.auctionId)} aria-label={`${t("Исключить лот из сборки", "Exclude lot from loadout")}: ${name}`}>{t("Исключить лот", "Exclude lot")}</button> : null}</div>

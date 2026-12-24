@@ -24,7 +24,8 @@ function template(file: string) {
 
 it("every page template of the app is in the footer coverage walk", () => {
   const known = new Set(footerRoutes.map(route => route.template));
-  const pages = files(join(web, "app"), name => name === "page.tsx").map(template);
+  const pages = files(join(web, "app"), name => name === "page.tsx").map(template)
+    .filter(path => path !== "/[...missing]"); // The Russian 404: the walk's "404".
   const missing = [...new Set(pages)].filter(path => !known.has(path));
   assert.deepEqual(missing, [], "add a sample of each new page to scripts/footer-routes.mjs");
   const stale = [...known].filter(path => path !== "404" && !pages.includes(path));

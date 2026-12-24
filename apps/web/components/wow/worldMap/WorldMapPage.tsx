@@ -2,32 +2,14 @@ import { AtlasLegalFooter } from "@/components/atlas";
 import { routeSections } from "@/lib/routes/registry";
 import { mapPagePath, type AtlasMap, type Lang } from "@/lib/wow/worldMap/bundle";
 import { worldMapBundle, worldMapChain, worldMapChildren, worldMapHome, worldMapVersion } from "@/lib/wow/worldMap/data.server";
-import { levelSize, levelTiles, tileUrl } from "./engine/tiles";
-import { WorldMapFooterLinks, WorldMapStage, type StageCrumb, type StagePlace, type StagePoster } from "./WorldMapStage";
+import { pictureTiles } from "./engine/tiles";
+import type { StageCrumb, StagePlace } from "./stage";
+import { WorldMapFooterLinks, WorldMapStage } from "./WorldMapStage";
 import { mapLine } from "./worldMapModel";
 import { worldMapCopy } from "./worldMapCopy";
 import styles from "./worldMap.module.css";
 
 const prefix = (lang: Lang) => (lang === "ru" ? "/ru" : "");
-
-/** Level of the first picture: about 1500 px wide, the same tiles the viewer starts with. */
-function poster(map: AtlasMap): StagePoster | null {
-  const art = map.art;
-  if (!art) return null;
-  let z = 0;
-  while (z < art.maxZoom && levelSize(art, z)[0] < 1400) z += 1;
-  const [lw, lh] = levelSize(art, z);
-  const [cols, rows] = levelTiles(art, z);
-  const tiles: StagePoster["tiles"] = [];
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      // Edge tiles are full-size files with an empty margin: drawn at a whole tile's size, the margin
-      // falls outside the picture (clipped) instead of the art being squeezed into the edge.
-      tiles.push({ src: tileUrl(art, map.id, z, x, y), left: (x * art.tileSize) / lw, top: (y * art.tileSize) / lh, width: art.tileSize / lw, height: art.tileSize / lh });
-    }
-  }
-  return { aspect: art.width / art.height, tiles };
-}
 
 export function WorldMapPage({ lang, map: requested }: { lang: Lang; map?: AtlasMap | null }) {
   const copy = worldMapCopy[lang];
@@ -76,7 +58,8 @@ export function WorldMapPage({ lang, map: requested }: { lang: Lang; map?: Atlas
         crumbs={crumbs}
         places={places}
         placesTitle={placesTitle}
-        poster={map ? poster(map) : null}
+        // The first picture is about 1500 px wide: the same tiles the viewer starts with.
+        poster={map?.art ? { aspect: map.art.width / map.art.height, tiles: pictureTiles(map.art, map.id, 1400) } : null}
         bundleUrl={`${routeSections.worldMap.path}/atlas/${lang}?v=${worldMapVersion()}`}
       />
     </main>

@@ -8,12 +8,13 @@ import { AtlasTable } from "@gildra/atlas-ui/AtlasTable";
 import { X } from "lucide-react";
 import type { AuctionMarketItem, AuctionMarketView, AuctionRegion, AuctionResult } from "@/lib/wow/auctionBrowser";
 import { ladderCost, type AuctionLadderStep } from "@/lib/wow/auctionMarketSummary";
+import { useRequest } from "@/lib/client/useRequest";
 import { auctionCopy } from "./auctionCopy";
 import { AuctionDepthChart } from "./AuctionDepthChart";
 import { AuctionListings } from "./AuctionListings";
 import { AuctionError, AuctionItemLabel, qualityStyle } from "./AuctionMarketParts";
 import { AuctionQuantity } from "./AuctionQuantity";
-import { useAuctionData } from "./useAuctionData";
+import { auctionApi, auctionRequest } from "./auctionState";
 import styles from "./auction.module.css";
 
 function BuyCost({ ladder, quantity, lang }: { ladder: readonly AuctionLadderStep[]; quantity: number; lang: "ru" | "en" }) {
@@ -39,12 +40,11 @@ const Ladder = memo(function Ladder({ ladder, lang }: { ladder: readonly Auction
 
 function RealmLots({ itemId, region, realm, lang }: { itemId: number; region: AuctionRegion; realm: string; lang: "ru" | "en" }) {
   const c = auctionCopy[lang], [page, setPage] = useState(1);
-  const url = `/api/wow/auction?${new URLSearchParams({ region, realm, market: "realm", q: String(itemId), lang, sort: "price", page: String(page) })}`;
-  const lots = useAuctionData<AuctionResult>(url);
+  const lots = useRequest<AuctionResult>(auctionApi({ region, realm, market: "realm", q: String(itemId), lang, sort: "price", page: String(page) }), auctionRequest);
   return <section className={styles.detailLots} aria-label={c.listings}>
     <h3 className={styles.ladderTitle}>{c.listings}</h3>
     {lots.data ? <AuctionListings data={lots.data} lang={lang} query={{ region, realm }} onPage={setPage} />
-      : lots.error ? <AuctionError error={lots.error} onRetry={lots.retry} lang={lang} />
+      : lots.error ? <AuctionError error={lots.error} onRetry={lots.reload} lang={lang} />
       : <AtlasSkeleton variant="rows" count={3} label={c.loading} />}
   </section>;
 }
@@ -56,8 +56,7 @@ export function AuctionItemDetail({ beside, itemId, market, region, realm, lang,
   preview?: AuctionMarketItem; picked: boolean; onToggle: (item: AuctionMarketItem) => void; onClose: () => void;
 }) {
   const c = auctionCopy[lang], [quantity, setQuantity] = useState(20);
-  const url = `/api/wow/auction?${new URLSearchParams({ action: "market", region, lang, items: String(itemId), ...(market === "realm" && realm ? { realm } : {}) })}`;
-  const result = useAuctionData<AuctionMarketView>(url);
+  const result = useRequest<AuctionMarketView>(auctionApi({ action: "market", region, lang, items: String(itemId), ...(market === "realm" && realm ? { realm } : {}) }), auctionRequest);
   const item = result.data?.items.find(row => row.itemId === itemId && row.market === market);
   const shown = item ?? preview;
   // Only the label survives a region change. Prices always come from the current request.
@@ -78,7 +77,7 @@ export function AuctionItemDetail({ beside, itemId, market, region, realm, lang,
         <div><dt>{c.median}</dt><dd><AtlasMoney value={item.medianPrice} locale={lang} /></dd></div>
         <div><dt>{c.available}</dt><dd className={styles.quantity}>{item.quantity.toLocaleString(lang)}</dd></div>
       </dl> : null}
-      {result.error ? <AuctionError error={result.error} onRetry={result.retry} lang={lang} />
+      {result.error ? <AuctionError error={result.error} onRetry={result.reload} lang={lang} />
         : market === "realm" ? (!realm && <p role="status">{c.realmNeeded}</p>)
         : result.loading ? <AtlasSkeleton variant="lines" count={4} label={c.loading} />
         : !item?.quantity ? <div className={styles.stateBox}>

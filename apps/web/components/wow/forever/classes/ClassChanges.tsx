@@ -4,6 +4,7 @@ import { AtlasDisclosure } from '@gildra/atlas-ui/AtlasDisclosure';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { classChangeIconUrl, classSpellPath, matchesChanges, pageNumber, PAGE_SIZE, type ChangeQuery, type ChangeRank, type ChangeStatus, type ClassChange, type ClassSlug } from '@/lib/data/wow/foreverClasses';
 import { classesSnapshot as snapshot, classTrees, diffWords } from '@/lib/data/wow/foreverClasses';
+import { formatNumber } from "@/lib/format";
 import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverPager, ForeverSearch, ForeverSelect, foreverLink } from '../shared';
 import { classesCopy } from './classesCopy';
 import styles from './classes.module.css';
@@ -19,7 +20,7 @@ function ChangeRankView({ rank, lang }: { rank: ChangeRank; lang: Lang }) {
   const before = rank.before?.[lang], after = rank.after?.[lang];
   const comparable = lang === 'en' || (rank.before?.ru !== rank.before?.en && rank.after?.ru !== rank.after?.en);
   const diff = comparable && before && after ? diffWords(before, after) : null;
-  const percent = (value: number) => new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 }).format(value);
+  const percent = (value: number) => formatNumber(value, lang, { style: 'percent', maximumFractionDigits: 1 });
   return <div className={styles.rank}>
     <h4 className={styles.rankTitle}>{t.rank} {rank.rank}{rank.level ? <span> · {t.level} {rank.level}</span> : null}</h4>
     {before || after ? <div className={styles.comparison} data-single={!before || !after ? '' : undefined}>

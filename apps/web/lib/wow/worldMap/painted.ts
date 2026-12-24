@@ -5,7 +5,7 @@ import type { MapArt, Rect } from "@/lib/wow/worldMap/types";
  * the picture): a box, optionally naming the map it labels (`labelFor`).
  * Accepts plain boxes ([x0, y0, x1, y1]) and objects ({ box | rect, labelFor }).
  */
-export type ArtBox = {
+type ArtBox = {
   box: Rect; for?: number;
   /** The word with its banner or scroll: what goes when the word gives way. */
   plaque?: Rect;

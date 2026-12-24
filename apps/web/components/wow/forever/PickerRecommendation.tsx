@@ -12,13 +12,14 @@ import {foreverProgressId} from "@/lib/wow/gear/foreverProgress";
 import {activation,activationParameters,isUseItem,type UseId} from "@/lib/wow/gear/foreverUse";
 import {formatDps} from "@/lib/wow/gear/formatDps";
 import type {useProgress} from "@/lib/wow/gear/useProgress";
+import {formatNumber} from "@/lib/format";
 import {DropSource} from "./DropSource";
 import {dropBossName} from "./dropBossNames";
 import {foreverPickerCopy} from "./foreverPickerCopy";
 import {foreverUseCopy} from "./foreverUseCopy";
 import {instanceName} from "./instanceLocalization";
 import {RecordTooltip} from "./library/RecordTooltip";
-import {foreverSlotLabel,names,pickerNumber,type Job,type NativeCheck,type SetEffect,type Winner,type WornItem} from "./picker/pickerModel";
+import {foreverSlotLabel,names,type Job,type NativeCheck,type SetEffect,type Winner,type WornItem} from "./picker/pickerModel";
 import styles from "./foreverPicker.module.css";
 
 function SwapItem({name,record,lang,item}:{item?:WornItem;name?:string|null;record?:ForeverRecord|null;lang:Lang}) {
@@ -51,7 +52,7 @@ function UsePreview({id,ru,equipped}:{id:UseId;ru:boolean;equipped:boolean}) {
 export function Recommendation({ emptyMessage, engineRevision, effectRevision, row, freeLead, value, lang, finished, records,checks,native,setEffect,observedRates={} }: { emptyMessage?:string;engineRevision?:string;effectRevision?:string; freeLead?:number|null;setEffect?:SetEffect;native?:NativeCheck;observedRates?:FrequencyBook;checks?:ReturnType<typeof useProgress>;records?:Job["records"]; row?:Winner|null; value?:boolean; lang:Lang; finished:boolean }) {
   const ru=lang==="ru";
   const copy=foreverPickerCopy[lang];
-  const fmt=(n:number,d=2)=>pickerNumber(lang,n,d);
+  const fmt=(n:number,d=2)=>formatNumber(n,lang,d);
   const gold=(n:number)=>fmt(n/10000,4)+copy.gold;
   const signed=(n:number)=>(n>0?"+":"")+formatDps(n,lang);
   const [minutes,setMinutes]=useState<Record<string,string>>({});

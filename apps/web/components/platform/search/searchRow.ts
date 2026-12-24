@@ -1,4 +1,4 @@
-import { TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
+import { TYPE_SYMBOLS } from "@/components/database/typeSymbols";
 import { highlightLabel } from "@/components/database/databaseCopy";
 import { cleanGameText } from "@/components/database/gameMarkup";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";

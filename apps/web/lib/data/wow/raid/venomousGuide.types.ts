@@ -1,4 +1,4 @@
-import type { GuideText } from './voidspireVideoGuide';
+import type { GuideText } from './guide.types';
 import type { SporefallGuide, SporefallMechanic } from './sporefallGuide';
 
 export type VenomousGuideBoss = Omit<SporefallGuide, 'mechanics' | 'diagram'> & {

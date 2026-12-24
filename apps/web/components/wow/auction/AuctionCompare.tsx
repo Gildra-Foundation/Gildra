@@ -7,10 +7,11 @@ import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import type { AuctionMarketItem, AuctionMarketView, AuctionRegion } from "@/lib/wow/auctionBrowser";
 import { compareTable, formatRatio, type CompareSortKey } from "@/lib/wow/auctionMarketCompare";
+import { useRequest } from "@/lib/client/useRequest";
 import { auctionCopy } from "./auctionCopy";
 import { AuctionError, AuctionIcon, AuctionItemLabel, AuctionItemName, AuctionSortHead, qualityStyle, rankedName } from "./AuctionMarketParts";
 import { AuctionQuantity } from "./AuctionQuantity";
-import { useAuctionData } from "./useAuctionData";
+import { auctionApi, auctionRequest } from "./auctionState";
 import styles from "./auction.module.css";
 
 type Lang = "ru" | "en";
@@ -52,8 +53,8 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
   onOpen: (item: AuctionMarketItem) => void; onRemove: (itemId: number) => void;
 }) {
   const c = auctionCopy[lang];
-  const url = ids.length ? `/api/wow/auction?${new URLSearchParams({ action: "market", region, lang, items: ids.join(","), ...(realm ? { realm } : {}) })}` : null;
-  const result = useAuctionData<AuctionMarketView>(url);
+  const url = ids.length ? auctionApi({ action: "market", region, lang, items: ids.join(","), ...(realm ? { realm } : {}) }) : null;
+  const result = useRequest<AuctionMarketView>(url, auctionRequest);
   /* The last answer keeps rows in place while a changed selection reloads. */
   const [kept, setKept] = useState<AuctionMarketView | null>(null);
   if (result.data && result.data !== kept) setKept(result.data);
@@ -86,7 +87,7 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
     ["median", "asc", `${c.median} ↑`], ["median", "desc", `${c.median} ↓`], ["quantity", "desc", `${c.available} ↓`], ["quantity", "asc", `${c.available} ↑`], ["name", "asc", `${c.item} ↑`], ["name", "desc", `${c.item} ↓`]];
   const sortValue = sort ? `${sort}:${dir}` : "";
 
-  if (result.error) return <AuctionError error={result.error} onRetry={result.retry} lang={lang} />;
+  if (result.error) return <AuctionError error={result.error} onRetry={result.reload} lang={lang} />;
   return <div className={styles.compare}>
     {/* Narrow screens stack the rows without column heads, so sorting moves here. */}
     <div className={styles.compareToolbar}>

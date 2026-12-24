@@ -1,7 +1,7 @@
 "use client";
 import { DungeonPortrait } from "../shared/dungeons/DungeonPortrait";
 import type { Lang } from "@/lib/i18n-paths";
-import type { DungeonGuide } from "./dungeonGuides";
+import type { DungeonGuide } from "./guide.types";
 import styles from "./dungeonGuide.module.css";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
 import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";

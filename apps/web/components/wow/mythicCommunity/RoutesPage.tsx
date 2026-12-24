@@ -6,7 +6,8 @@ import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
 import { loadMythicPlusRuns } from "@/lib/games/wow/mythicPlusRuns";
 import { clock, runsRoles, withSpec, withoutSpec, type RunLink, type RunsQuery, type RunsResponse, type RunsRole } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { trail } from "@/lib/routes/registry";
-import { dungeonLabel, Filters, GroupIcons, hrefWith, LoadState, NoMatch, number, percent, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
+import { formatNumber, formatPercent } from "@/lib/format";
+import { dungeonLabel, Filters, GroupIcons, hrefWith, LoadState, NoMatch, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
 import { communityCopy, type CommunityCopy } from "./communityCopy";
 import styles from "./community.module.css";
 
@@ -30,7 +31,7 @@ export async function RoutesPage({ locale, query }: { locale: Locale; query: Run
       title={copy.routes.title}
       lede={copy.routes.lede}
       facts={data?.sample.runs ? [
-        { key: "runs", value: number(data.sample.runs, locale), label: copy.runsCount(data.sample.runs, "").trim() },
+        { key: "runs", value: formatNumber(data.sample.runs, locale), label: copy.runsCount(data.sample.runs, "").trim() },
         { key: "highest", value: `+${data.sample.maxLevel}`, label: copy.highestKey.toLowerCase() },
       ] : undefined}
     >
@@ -114,7 +115,7 @@ function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
             },
           },
           { key: "time", header: copy.routes.clear, numeric: true, className: styles.nowrap, cell: (run) => <><b className={shared.strong}>{clock(run.clearMs)}</b> <span className={`${shared.muted} ${styles.timer}`}>/ {clock(run.timerMs)}</span><Below>{region(run)} · {date(run)}</Below></> },
-          { key: "left", header: copy.timeLeft, numeric: true, className: rankColumns.wide, cell: (run) => percent(run.timeLeft, locale) },
+          { key: "left", header: copy.timeLeft, numeric: true, className: rankColumns.wide, cell: (run) => formatPercent(run.timeLeft, locale) },
           { key: "group", header: copy.comps.group, className: rankColumns.wide, cell: (run) => <GroupIcons group={run.group} specs={specs} /> },
           { key: "region", header: copy.region, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: region },
           { key: "date", header: copy.routes.date, numeric: true, className: rankColumns.wide, cell: date },

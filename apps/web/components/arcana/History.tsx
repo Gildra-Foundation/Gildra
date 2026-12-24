@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { foreverWireSlots, retailSlots } from "@/lib/wow/gear/slots";
 import type { CharacterAuditSnapshot } from "@/lib/wow/characterAudit";
-import type { Edition, Hero } from "@/lib/arcana/model";
+import { importedPlayer, type Edition, type Hero } from "@/lib/arcana/model";
 import { validSnapshot, recordChange, type Snapshot, type Stats } from "@/lib/arcana/progress";
 import type { JournalView } from "@/lib/arcana/useJournal";
 import { slotRu } from "./Gear";
@@ -25,8 +25,7 @@ function readStats(edition:Edition, hero:Hero, audit?:CharacterAuditSnapshot|nul
       gear:retailSlots.map(slot=>audit.gear.find(item=>item.slotType===slot)?.itemId??0),
       build:buildId(audit.activeTalentLoadout)};
   }
-  const profile=hero.profile as {raid?:{parties?:{players?:Player[]}[]};player?:Player}|undefined;
-  const player=profile?.raid?.parties?.[0]?.players?.[0]??profile?.player;
+  const player=importedPlayer<Player>(hero);
   if (!player) return;
   return {level:Number(player.level)||hero.level||0,ilvl:0,rating:0,build:buildId(player.talentsString),
     gear:foreverWireSlots.map((_,i)=>Number(player.equipment?.items?.[i]?.id)||0)};

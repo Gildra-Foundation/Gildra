@@ -4,7 +4,6 @@ import type { Lang } from "@/lib/i18n-paths";
 export const libraryCardCopy = {
   ru: {
     instant: "Мгновенно",
-    numberLocale: "ru-RU",
     seconds: (value: string) => `${value} сек.`,
     levelShort: (level: number) => `Ур. предмета ${level}`,
     requiredLevel: (level: string | number) => `Треб. ур. ${level}`,
@@ -27,7 +26,6 @@ export const libraryCardCopy = {
   },
   en: {
     instant: "Instant",
-    numberLocale: "en-US",
     seconds: (value: string) => `${value} sec`,
     levelShort: (level: number) => `Item level ${level}`,
     requiredLevel: (level: string | number) => `Req. level ${level}`,

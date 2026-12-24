@@ -1,5 +1,6 @@
 import type { Lang } from "@/lib/i18n-paths";
 import { catalogLocaleView } from "@/lib/catalogLocale";
+import { formatNumber } from "@/lib/format";
 import { catalogIconUrl } from "@/lib/games/wow/assets";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
@@ -56,8 +57,7 @@ export function castTimeLabel(value: string, lang: Lang) {
   if (/^instant$/i.test(value.trim())) return copy.instant;
   const ms = /^(\d+)\s*ms$/i.exec(value.trim());
   if (!ms) return value;
-  const seconds = (Number(ms[1]) / 1000).toLocaleString(copy.numberLocale, { maximumFractionDigits: 2 });
-  return copy.seconds(seconds);
+  return copy.seconds(formatNumber(Number(ms[1]) / 1000, lang, 2));
 }
 
 export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = "wow"): LibraryRecordView {

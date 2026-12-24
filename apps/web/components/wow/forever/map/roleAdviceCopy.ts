@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/i18n-paths";
-import type { PartyRole } from "../../shared/dungeons/useDungeonSave";
+import type { PartyRole } from "../../shared/dungeons/dungeonSaves";
 import { dungeonLayouts } from "../formationCopy";
-import type { Stop } from "./pullModel";
+import type { Stop } from "../guide.types";
 
 type Job = Exclude<PartyRole, "all">;
 type Advice = Record<Job, [en: string, ru: string]>;

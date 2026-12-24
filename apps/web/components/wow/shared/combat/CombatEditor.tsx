@@ -4,6 +4,7 @@ import {AtlasButton} from "@gildra/atlas-ui/AtlasButton";
 import {AtlasCheckbox,AtlasInput,AtlasSelect} from "@gildra/atlas-ui/AtlasField";
 import {AtlasTooltip} from "@gildra/atlas-ui/AtlasTooltip";
 import {ArrowDown,ArrowUp,Check,GripVertical,Plus,X} from "lucide-react";
+import {requestJson,RequestError} from "@/lib/client/request";
 import {ResilientImage} from "@/components/media/ResilientImage";
 import {supportsRaidTiming,availableAuras,conflictingConditions,incompatibleTalents,missingGenerator,policyBuffs,policySpec,type CombatCondition,type CombatLibrary,type CombatPolicy,
   type CombatProfile,type CombatRule,type CombatSetup,type Edition} from "@/lib/wow/gear/combatPolicy";
@@ -47,9 +48,8 @@ function Profiles({open,edition,spec=policySpec[edition],talents,unavailable,cha
     if(!open||writing())return;
     const controller=new AbortController();
     listing.current=controller;
-    fetch("/api/wow/gear-profiles",{method:"POST",headers:{"Content-Type":"application/json"},
-      signal:controller.signal,body:JSON.stringify({edition,character,spec,action:"list"})})
-      .then(async r=>{if(!r.ok)throw Error();const data=await r.json();if(!controller.signal.aborted)refresh(data);})
+    requestJson<CombatLibrary>("/api/wow/gear-profiles",{signal:controller.signal,body:{edition,character,spec,action:"list"}})
+      .then(data=>{if(!controller.signal.aborted)refresh(data);})
       .catch(()=>{if(!controller.signal.aborted)notify(editorCopy[ru?"ru":"en"].loadError);});
     return ()=>controller.abort();
   },[edition,spec,character,ru,attempt,open]);
@@ -65,21 +65,18 @@ function Profiles({open,edition,spec=policySpec[edition],talents,unavailable,cha
     listing.current?.abort();
     wait(true);notify("");
     try {
-      const r=await fetch("/api/wow/gear-profiles",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({edition,character,spec,revision:book.revision,action,
-          id:copy?undefined:id||undefined,name:newName,encounter,combatPolicy})});
-      if(r.status===409){
-        setBook(await r.json());select("");notify(conflictText);return;
-      }
-      if(!r.ok)throw Error();
-      const updated:CombatLibrary=await r.json();
+      const updated=await requestJson<CombatLibrary>("/api/wow/gear-profiles",{body:{edition,character,spec,revision:book.revision,action,
+        id:copy?undefined:id||undefined,name:newName,encounter,combatPolicy}});
       setBook(updated);
       if(action==="delete")choose();
       else {
         const saved=updated.profiles.find(p=>p.name===newName);
         select(saved!.id);rename(saved!.name);notify(t("Saved","Сохранено"));
       }
-    } catch {notify(t("Check the profile name and settings, then retry.","Проверьте название и настройки профиля и повторите попытку."));}
+    } catch(reason) {
+      if(reason instanceof RequestError&&reason.status===409&&reason.body){setBook(reason.body as CombatLibrary);select("");notify(conflictText);}
+      else notify(t("Check the profile name and settings, then retry.","Проверьте название и настройки профиля и повторите попытку."));
+    }
     finally {wait(false);}
   }
   if(!book)return <div role="status">{message||t("Loading…","Загрузка…")}{message&&

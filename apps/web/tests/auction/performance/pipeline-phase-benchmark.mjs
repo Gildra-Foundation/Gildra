@@ -194,6 +194,7 @@ async function benchmark(kind, repeat) {
     if (type === 'assembly') firstClientLoadoutMs ??= atMs;
   };
   const noOp = () => {};
+  assert(sources.component.includes('  async function run(initial:'), 'The run loop moved to auctionGearRun.ts on 2026-12-24: only an older AuctionGearOptimizer.tsx (baseline or AUCTION_PIPELINE_CURRENT_SOURCE_DIR) can be measured here');
   const runBody = sources.component.slice(sources.component.indexOf('  async function run(initial:'), sources.component.indexOf('  useEffect(() => { runRef.current = run;'));
   const run = new vm.Script(stripTypeScriptTypes(runBody) + '\n;run').runInNewContext({ ...selectedClient, ...policy,
     active, cache, scopeAlive, mountGeneration: { current: 0 }, snapshotKey: 'synthetic-snapshot', characterSlug: 'synthetic', locale: 'en', crypto: { randomUUID },

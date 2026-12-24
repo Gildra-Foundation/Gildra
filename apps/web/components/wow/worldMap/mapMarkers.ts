@@ -1,7 +1,8 @@
+import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import type { AtlasBundle, AtlasEra, AtlasEvent, AtlasMap, AtlasPoi } from "@/lib/wow/worldMap/bundle";
 import type { PoiKind } from "@/lib/wow/worldMap/types";
 import { contains } from "./engine/camera";
-import type { FrameInfo } from "./engine/WorldMapEngine";
+import type { FrameInfo } from "./engine/types";
 import { paintedBoxes, paintedOf } from "./ui/paintedArt";
 import { labelBoxes } from "@/lib/wow/worldMap/painted";
 
@@ -21,17 +22,12 @@ export const LAYER_KEYS: Array<keyof Layers> = ["capitals", "cities", "dungeons"
 const LAYERS_KEY = "gildra.worldMap.layers";
 /** The reader's layers from the last visit (unknown or missing keys fall back to the defaults). */
 export function readLayers(): Layers {
-  try {
-    const stored = JSON.parse(window.localStorage.getItem(LAYERS_KEY) ?? "null") as Partial<Record<string, unknown>> | null;
-    if (!stored || typeof stored !== "object") return DEFAULT_LAYERS;
-    const out = { ...DEFAULT_LAYERS };
-    for (const key of LAYER_KEYS) if (typeof stored[key] === "boolean") out[key] = stored[key] as boolean;
-    return out;
-  } catch { return DEFAULT_LAYERS; }
+  const stored = readStoredJson(LAYERS_KEY) as Partial<Record<string, unknown>> | null;
+  const out = { ...DEFAULT_LAYERS };
+  for (const key of LAYER_KEYS) if (typeof stored?.[key] === "boolean") out[key] = stored[key];
+  return out;
 }
-export function storeLayers(layers: Layers) {
-  try { window.localStorage.setItem(LAYERS_KEY, JSON.stringify(layers)); } catch { /* private mode: the choice lasts this visit */ }
-}
+export const storeLayers = (layers: Layers) => writeStoredJson(LAYERS_KEY, layers);
 
 /** `owner`: the map whose place it is (for checks). */
 export type Marker = ({ owner?: number }) & (

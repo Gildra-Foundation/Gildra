@@ -10,7 +10,9 @@ import { AtlasCheckbox, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { BloodlustIcon, BossIcon } from "@gildra/atlas-ui/icons/game";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { readStoredJson } from "@/lib/client/stored";
 import type { Lang } from "@/lib/i18n-paths";
+import { formatPercent } from "@/lib/format";
 import { RunControls, StartRun } from "../shared/dungeons/RunControls";
 import { useRun } from "../shared/dungeons/useDungeonSave";
 import { roleIcons } from "./CastIcons";
@@ -31,9 +33,7 @@ const PlayerSpecTools = dynamic(() => import("./PlayerSpecTools"), { ssr: false 
 const roles = ["all", "tank", "healer", "dps"] as const;
 /** A spec picked earlier in this visit is applied on the next dungeon too (an account's choice is not stored). */
 let specInUse = false;
-function savedSpec() {
-  try { return specInUse || Boolean(JSON.parse(localStorage.getItem(playerProfileKey) ?? "null")?.specId); } catch { return specInUse; }
-}
+const savedSpec = () => specInUse || Boolean((readStoredJson(playerProfileKey) as { specId?: number } | null)?.specId);
 
 const pullFromHash = (total: number) => {
   const index = Number(location.hash.match(/^#pull-(\d+)$/)?.[1] ?? 0) - 1;
@@ -219,7 +219,7 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
             {step(-1)}
             <div>
               <h3 id="pull-heading" aria-live="polite" aria-atomic="true">{label} {active + 1} / {pulls.length}</h3>
-              <p>{copy.enemyCount(pull.enemies.reduce((sum, enemy) => sum + enemy.count, 0))} · {copy.ofForces(percent(pull.forces, locale))}{ordered ? ` · ${copy.afterPull(percent(pull.total, locale))}` : ""}</p>
+              <p>{copy.enemyCount(pull.enemies.reduce((sum, enemy) => sum + enemy.count, 0))} · {copy.ofForces(formatPercent(pull.forces, locale, 1, true))}{ordered ? ` · ${copy.afterPull(formatPercent(pull.total, locale, 1, true))}` : ""}</p>
             </div>
             {step(1)}
           </header>
@@ -244,5 +244,3 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
     </section>
   );
 }
-
-const percent = (value: number, locale: Lang) => `${value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;

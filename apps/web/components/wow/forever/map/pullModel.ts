@@ -1,7 +1,7 @@
 import { extraCopy } from "./extraCopy";
 import type { Lang } from "@/lib/i18n-paths";
 import { dungeonPulls, extraSkills, scarabWarning } from "./pullNotes";
-import type { DungeonGuide } from "../dungeonGuides";
+import type { DungeonGuide, Point, Stop, Unit } from "../guide.types";
 import { bossName } from "../encounterNames";
 import { instanceName } from "../instanceLocalization";
 import { unitImage, abilityImage } from "../dungeonMedia";
@@ -10,13 +10,6 @@ import patrols from "./patrols.json";
 import routes from "./routes.json";
 import classic from "./classicGroups.json";
 
-type Unit = { name: string; label: string; portrait: string; count: number; skills: {
-  ability: string; icons: string[]; label: string; advice: string; roles: string[];
-}[] };
-type Point = { x: number; y: number; floor: number };
-export type Stop = Point & {
-  patrol?: string; routeAnchor?: boolean; encounter?: number; kind: "boss" | "classic" | "area"; units: Unit[]; notes: string[];
-};
 type Guide = Pick<DungeonGuide, "bosses" | "trash">;
 const escorts: Record<string, string[]> = {
   "Tidemistress Ca’zass": ["2 × Strashaz Enchantress"],

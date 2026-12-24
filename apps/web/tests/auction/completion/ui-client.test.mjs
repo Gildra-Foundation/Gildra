@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { hasPendingAuctionClientJob, rememberAuctionClientRequest, rememberAuctionClientJob, releasePriorAuctionClientJob, removeAuctionClientRequest, readAuctionClientCache, writeAuctionClientCache } from '../../../lib/wow/auctionGearClient.ts';
 const storage=new Map(),calls=[],cases=[];
+globalThis.window=globalThis;
 globalThis.sessionStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
 const scope={characterSlug:'synthetic-cancel-character',locale:'en'},nonce='synthetic-before-admission-nonce';
 let status=200;

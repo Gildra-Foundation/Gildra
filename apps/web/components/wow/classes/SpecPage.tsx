@@ -12,12 +12,13 @@ import { trail } from "@/lib/routes/registry";
 import { classCopy, type ClassCopy } from "./classCopy";
 import { CopyBuildButton } from "./ClassClient";
 import {
-  HeroShares, IconTitle, RoleBadge, SpecLinks, TierChip, buildHref, classColorStyle, classHref, className, formatScore, formatShare, heroTreeName,
+  HeroShares, IconTitle, RoleBadge, SpecLinks, TierChip, buildHref, classColorStyle, classHref, className, heroTreeName,
   specHref, specName, type Locale, type SpecEntry,
 } from "./ClassParts";
 import styles from "./classCatalog.module.css";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
 import { relatedCopy, specLinkTargets } from "@/components/wow/shared/relatedLinksCopy";
+import { formatNumber, formatPercent } from "@/lib/format";
 
 const relatedIcons = { mythicTier: <MythicPlusIcon aria-hidden="true" />, raidTier: <RaidsIcon aria-hidden="true" />, meta: <MetaIcon aria-hidden="true" /> } as const;
 
@@ -51,8 +52,8 @@ export async function SpecPage({ locale, spec }: { locale: Locale; spec: SpecEnt
                 <dt>{copy.strengths}</dt><dd>{specStrengths[spec.slug]?.map((key) => strengthWords[key][locale]).join(", ")}</dd>
                 <dt>{copy.resource}</dt><dd>{specResource[spec.slug]?.[locale]}</dd>
                 <dt>{copy.armor}</dt><dd>{armorWords[classArmor[spec.classKey]][locale]}</dd>
-                <dt>{copy.heroTrees}</dt><dd><HeroShares board={board ?? undefined} spec={spec} locale={locale} copy={copy} /></dd>
-                {board?.top ? <><dt>{copy.topPlayer}</dt><dd>{board.top.name} <b>{formatScore(board.top.score, copy)}</b></dd></> : null}
+                <dt>{copy.heroTrees}</dt><dd><HeroShares board={board ?? undefined} spec={spec} locale={locale} /></dd>
+                {board?.top ? <><dt>{copy.topPlayer}</dt><dd>{board.top.name} <b>{formatNumber(board.top.score, locale)}</b></dd></> : null}
               </dl>
             </section>
             {tiers[spec.slug]?.length ? <TierTable tiers={tiers[spec.slug]} copy={copy} /> : null}
@@ -64,8 +65,8 @@ export async function SpecPage({ locale, spec }: { locale: Locale; spec: SpecEnt
         {board && (board.trinkets.length || board.weapons.length) ? (
           <div className={styles.blocks} id="gear">
             <AtlasSplit>
-              <ItemList id="gear-trinkets" title={copy.trinketsTitle} items={board.trinkets} locale={locale} copy={copy} />
-              <ItemList id="gear-weapons" title={copy.weaponsTitle} items={board.weapons} locale={locale} copy={copy} />
+              <ItemList id="gear-trinkets" title={copy.trinketsTitle} items={board.trinkets} locale={locale} />
+              <ItemList id="gear-weapons" title={copy.weaponsTitle} items={board.weapons} locale={locale} />
             </AtlasSplit>
           </div>
         ) : null}
@@ -110,14 +111,14 @@ function Builds({ board, spec, locale, copy }: { board: SpecBoard; spec: SpecEnt
             <article key={build.loadout} className={styles.panel} aria-labelledby={`build-${index}`}>
               <div className={styles.buildHead}>
                 <h3 className={styles.panelTitle} id={`build-${index}`}>{hero || specName(spec, locale)}</h3>
-                <span className={styles.buildShare} aria-label={copy.share(formatShare(build.share, copy))}>{formatShare(build.share, copy)}</span>
+                <span className={styles.buildShare} aria-label={copy.share(formatPercent(build.share * 100, locale, 0))}>{formatPercent(build.share * 100, locale, 0)}</span>
               </div>
               <span className={styles.track} aria-hidden="true"><span style={{ inlineSize: `${Math.max(2, Math.round(build.share * 100))}%` } as CSSProperties} /></span>
               <ul className={styles.players}>
                 {build.players.map((player) => (
                   <li key={`${player.region}-${player.realm}-${player.name}`}>
                     <span><b>{player.name}</b> · {(locale === "ru" && player.realmRu) || player.realm}</span>
-                    <em>{formatScore(player.score, copy)}</em>
+                    <em>{formatNumber(player.score, locale)}</em>
                   </li>
                 ))}
               </ul>
@@ -139,7 +140,7 @@ const qualityStyle = (quality?: string) => {
   return entry ? ({ "--quality-frame": entry.frame, "--quality-color": entry.text } as CSSProperties) : undefined;
 };
 
-function ItemList({ id, title, items, locale, copy }: { id: string; title: string; items: LeaderboardItem[]; locale: Locale; copy: ClassCopy }) {
+function ItemList({ id, title, items, locale }: { id: string; title: string; items: LeaderboardItem[]; locale: Locale }) {
   if (!items.length) return null;
   return (
     <section className={styles.panel} aria-labelledby={id}>
@@ -152,7 +153,7 @@ function ItemList({ id, title, items, locale, copy }: { id: string; title: strin
               <a href={`https://www.wowhead.com/${locale === "ru" ? "ru/" : ""}item=${item.id}`} target="_blank" rel="noreferrer">{(locale === "ru" && item.nameRu) || item.name}</a>
               <span className={styles.track} aria-hidden="true"><span style={{ inlineSize: `${Math.max(2, Math.round(item.share * 100))}%` }} /></span>
             </span>
-            <span className={styles.itemShare}>{formatShare(item.share, copy)}</span>
+            <span className={styles.itemShare}>{formatPercent(item.share * 100, locale, 0)}</span>
           </li>
         ))}
       </ul>

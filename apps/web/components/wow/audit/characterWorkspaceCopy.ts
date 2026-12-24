@@ -1,4 +1,5 @@
 import type { CharacterRunKind } from "@/lib/wow/characterRunHistory";
+import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n-paths";
 
 export type WorkspaceLocale = Lang;
@@ -78,7 +79,7 @@ export function characterWorkspaceCopy(locale: WorkspaceLocale) {
 
 export function workspaceLocale(prefix: "" | "/ru"): WorkspaceLocale { return prefix === "/ru" ? "ru" : "en"; }
 export function workspaceNumber(locale: WorkspaceLocale, value: number, digits = 0) {
-  return new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+  return formatNumber(value, locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 export function workspaceKind(locale: WorkspaceLocale, kind: CharacterRunKind) {
   return ({ en: { talent: "Talents", rotation: "Rotation", gear: "Gear" }, ru: { talent: "Таланты", rotation: "Ротация", gear: "Экипировка" } } as const)[locale][kind];

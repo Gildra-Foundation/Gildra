@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Lang } from "@/lib/i18n-paths";
-import { CastDuty, SpellIcon } from "./CastIcons";
+import { CastDuty } from "./CastIcons";
+import { SpellIcon } from "./PictureIcons";
 import type { Cast } from "./dungeonPage.types";
 import { dungeonPageCopy } from "./dungeonPageCopy";
 import styles from "./dungeonPage.module.css";

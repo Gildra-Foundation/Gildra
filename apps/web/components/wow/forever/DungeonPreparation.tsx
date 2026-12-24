@@ -3,7 +3,7 @@ import { AtlasSection } from "@/components/atlas";
 import { AtlasSplit } from "@gildra/atlas-ui/AtlasSplit";
 import type { Lang } from "@/lib/i18n-paths";
 import { dungeonCopy } from "../shared/dungeons/dungeonCopy";
-import type { DungeonGuide } from "./dungeonGuides";
+import type { DungeonGuide } from "./guide.types";
 import stories from "./dungeonStories.json";
 import { allDungeons, partySize } from "./instanceFacts";
 import { Supplies } from "./Supplies";

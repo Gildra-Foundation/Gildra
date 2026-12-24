@@ -1,4 +1,5 @@
 import {healingDecision} from "@/lib/wow/gearFarm/healingComparison";
+import {formatNumber} from "@/lib/format";
 import type {MasteryKey} from "@/lib/wow/gearFarm/healingMastery";
 import type {modelChange} from "@/lib/wow/gearFarm/roleModel";
 
@@ -23,7 +24,7 @@ export function HealingReadings({model,mastery,ru}:{model:ReturnType<typeof mode
     {single:"Less single-target healing",party:"Less party healing",both:"Less healing in both scenarios",flat:"No effective healing gain"};
   const echoTrials=echo&&echo!=="unknown"?model?.echo?.trials:undefined;
   const loss=checks?.find(c=>c.status!=="gain")?.status;
-  const n=new Intl.NumberFormat(ru?"ru":"en",{maximumFractionDigits:0});
+  const n=(value:number)=>formatNumber(value,ru?"ru":"en");
   return <>
     {status!=="gain"&&<strong data-healing-warning>{reasons[status]} · {ru?"Вне маршрута":"Off route"}</strong>}
     {(echo==="unknown"||checks?.length===0)&&<strong data-healing-warning>{ru?"Нет данных об искусности · Вне маршрута":"Mastery data unavailable · Off route"}</strong>}
@@ -37,19 +38,19 @@ export function HealingReadings({model,mastery,ru}:{model:ReturnType<typeof mode
     <summary>{ru?"Лечение одной цели и группы":"Single-target and party healing"}</summary>
     {trials.map(({base,swap})=>{
       const extra=echoTrials?.find(t=>t.base.targets===base.targets);
-      const pair=(key:"hps"|"overheal"|"mana"|"absorbed"|"periodic")=>n.format(base[key])+" → "+n.format(swap[key]);
+      const pair=(key:"hps"|"overheal"|"mana"|"absorbed"|"periodic")=>n(base[key])+" → "+n(swap[key]);
       return <div key={base.targets}>
         <strong>{base.targets===1?(ru?"Одна цель":"One target"):(ru?"Группа из пяти":"Party of five")} · {base.seconds} {ru?"с":"s"}</strong>
         <div>{ru?"Лечение и поглощение/с":"Healing and absorbs/s"} {pair("hps")}</div>
-        {extra&&<div data-echo-hps>{ru?"С «Эхом Света»":"With Echo of Light"} · {n.format(extra.base.hps)} → {n.format(extra.swap.hps)} HPS</div>}
+        {extra&&<div data-echo-hps>{ru?"С «Эхом Света»":"With Echo of Light"} · {n(extra.base.hps)} → {n(extra.swap.hps)} HPS</div>}
         {checks?.map(({key},i)=>{
           const run=model?.sensitivity?.runs[i]?.find(t=>t.base.targets===base.targets);
-          return run&&<div data-mastery-case={key} key={key}>{cases[key][ru?0:1]} · {n.format(run.base.hps)} → {n.format(run.swap.hps)} HPS</div>;
+          return run&&<div data-mastery-case={key} key={key}>{cases[key][ru?0:1]} · {n(run.base.hps)} → {n(run.swap.hps)} HPS</div>;
         })}
         <small>{ru?"Избыточное лечение":"Overhealing"} {pair("overheal")} · {ru?"Мана":"Mana"} {pair("mana")}%</small>
-        {holy?.includes(2050)&&<div>{ru?"Безмятежность":"Serenity"} × {n.format(base.casts[2050]??0)} → {n.format(swap.casts[2050]??0)}</div>}
-        {base.targets===5&&holy?.includes(596)&&<div>{ru?"Молитва исцеления":"Prayer of Healing"} × {n.format(base.casts[596]??0)} → {n.format(swap.casts[596]??0)}</div>}
-        {!!(base.splash||swap.splash)&&<small>{ru?"Безмятежность на союзников":"Serenity healing on other allies"} {n.format(base.splash??0)} → {n.format(swap.splash??0)}</small>}
+        {holy?.includes(2050)&&<div>{ru?"Безмятежность":"Serenity"} × {n(base.casts[2050]??0)} → {n(swap.casts[2050]??0)}</div>}
+        {base.targets===5&&holy?.includes(596)&&<div>{ru?"Молитва исцеления":"Prayer of Healing"} × {n(base.casts[596]??0)} → {n(swap.casts[596]??0)}</div>}
+        {!!(base.splash||swap.splash)&&<small>{ru?"Безмятежность на союзников":"Serenity healing on other allies"} {n(base.splash??0)} → {n(swap.splash??0)}</small>}
         {!!(base.periodic||swap.periodic)&&<div>{ru?"Периодическое лечение":"Healing over time"} {pair("periodic")}</div>}
         {!!(base.absorbed||swap.absorbed)&&<div>{ru?"Поглощено":"Absorbed"} {pair("absorbed")}</div>}
       </div>;

@@ -1,3 +1,4 @@
+import { requestJson, RequestError } from "@/lib/client/request";
 import { decodeMythicTalentImport } from "./mythicTalentImport";
 import { saveTalentBuild, type BuildSaveError, type BuildSaveResult, type SavedTalentBuild } from "./savedTalentBuilds";
 
@@ -23,11 +24,10 @@ export class AccountTalentBuildStore {
   private listeners = new Set<() => void>();
   private epoch = 0;
   private refreshPending = false;
-  private request: typeof fetch;
   private changed: () => void;
   private signedIn?: () => Promise<boolean>;
   /** `signedIn` lets a guest skip the account request (and its 401) altogether. */
-  constructor(request: typeof fetch, changed: () => void = () => {}, signedIn?: () => Promise<boolean>) { this.request = request; this.changed = changed; this.signedIn = signedIn; }
+  constructor(changed: () => void = () => {}, signedIn?: () => Promise<boolean>) { this.changed = changed; this.signedIn = signedIn; }
   snapshot = () => this.state;
   serverSnapshot = () => initial;
   subscribe = (notify: () => void) => { this.listeners.add(notify); return () => { this.listeners.delete(notify); }; };
@@ -39,16 +39,13 @@ export class AccountTalentBuildStore {
     this.publish({ ...initial });
     try {
       if (this.signedIn && !(await this.signedIn())) { if (epoch === this.epoch) this.publish({ ...initial, mode: "guest" }); return; }
-      const response = await this.request("/api/wow/mythic-builds", { cache: "no-store", credentials: "same-origin", signal: AbortSignal.timeout(12_000) });
-      // Read every reply, the guest 401 too: an unread body keeps the request
-      // open until the timeout signal aborts it.
-      const raw = await response.json().catch(() => null);
-      if (epoch !== this.epoch) return;
-      if (response.status === 401) { this.publish({ ...initial, mode: "guest" }); return; }
-      if (!response.ok) throw new Error("Unavailable");
-      const body = parseAccountBuilds(raw);
+      const body = parseAccountBuilds(await requestJson("/api/wow/mythic-builds", { cache: "no-store", credentials: "same-origin", timeoutMs: 12_000 }));
       if (epoch === this.epoch) this.publish({ ...initial, mode: "account", accountKey: body.accountKey, accountName: body.accountName ?? null, builds: body.builds });
-    } catch { if (epoch === this.epoch) this.publish({ ...initial, mode: "error", error: "network" }); }
+    } catch (reason) {
+      if (epoch !== this.epoch) return;
+      const guest = reason instanceof RequestError && reason.status === 401;
+      this.publish(guest ? { ...initial, mode: "guest" } : { ...initial, mode: "error", error: "network" });
+    }
   }
   private async mutate(method: string, path: string, body: unknown): Promise<BuildSaveResult> {
     const current = this.state;
@@ -56,17 +53,18 @@ export class AccountTalentBuildStore {
     const epoch = ++this.epoch;
     this.publish({ ...current, busy: true, error: null });
     try {
-      const response = await this.request(`/api/wow/mythic-builds${path}`, { method, cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Mythic-Account": current.accountKey }, body: JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
-      const raw = await response.json().catch(() => null);
+      const answer = await requestJson<unknown>(`/api/wow/mythic-builds${path}`, { method, body, cache: "no-store", credentials: "same-origin", headers: { "X-Mythic-Account": current.accountKey }, timeoutMs: 12_000 })
+        .catch((reason: unknown) => { if (reason instanceof RequestError) return reason; throw reason; });
+      const refused = answer instanceof RequestError ? answer : undefined;
       if (epoch !== this.epoch || this.state.accountKey !== current.accountKey) return { ok: false, error: "account" };
-      if (response.status === 401 || raw?.code === "account_changed") {
+      if (refused?.status === 401 || refused?.code === "account_changed") {
         this.publish({ ...initial, mode: "loading", error: "account" });
         await this.refresh(); return { ok: false, error: "account" };
       }
-      if (response.ok || response.status === 409 || response.status === 422) {
-        const result = parseAccountBuilds(raw);
+      if (!refused || refused.status === 409 || refused.status === 422) {
+        const result = parseAccountBuilds(refused ? refused.body : answer);
         if (result.accountKey !== current.accountKey) throw new Error("Account changed");
-        const error = response.ok ? null : response.status === 422 && raw?.code === "limit" ? "limit" : "conflict";
+        const error = !refused ? null : refused.status === 422 && refused.code === "limit" ? "limit" : "conflict";
         this.publish({ ...current, busy: false, builds: result.builds, error });
         if (error) return { ok: false, error };
         this.changed(); return { ok: true, builds: result.builds, duplicate: result.duplicate };

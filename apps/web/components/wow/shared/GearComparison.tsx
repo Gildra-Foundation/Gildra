@@ -2,6 +2,7 @@ import {foreverSlots,foreverWireSlots} from "@/lib/wow/gear/slots";
 import {upgradeSlotName} from "../audit/characterUpgradesCopy";
 import {comparisonCopy} from "@/lib/wow/gear/comparisonCopy";
 import {differences,type Snapshot} from "@/lib/wow/gear/comparison";
+import {formatNumber} from "@/lib/format";
 
 export function GearComparison({left,right,ru}:{left:{label:string;snapshot:Snapshot};right:{label:string;snapshot:Snapshot};ru:boolean}) {
   const a=left.snapshot,b=right.snapshot,diff=differences(a,b);
@@ -9,7 +10,7 @@ export function GearComparison({left,right,ru}:{left:{label:string;snapshot:Snap
     const key=a.edition==="forever"?foreverSlots[foreverWireSlots.findIndex(name=>name===slot)]??slot:slot;
     return key==="RANGED"?comparisonCopy[ru?"ru":"en"].ranged:upgradeSlotName(key,ru);
   };
-  const number=(n:number)=>n.toLocaleString(ru?"ru":"en",{maximumFractionDigits:4});
+  const number=(n:number)=>formatNumber(n,ru?"ru":"en",4);
   const gold=(n:number)=>number(n/10000)+(comparisonCopy[ru?"ru":"en"].gold);
   return <section data-gear-comparison aria-label={comparisonCopy[ru?"ru":"en"].comparison} style={{overflowWrap:"anywhere",minWidth:0}}>
     <h3>{left.label} → {right.label}</h3>

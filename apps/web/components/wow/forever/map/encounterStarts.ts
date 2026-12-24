@@ -1,7 +1,7 @@
 import { locationCopy } from "./locationCopy";
 import observations from "./dispersedStarts.json";
 import starts from "./encounterStarts.json";
-import type { Stop } from "./pullModel";
+import type { Stop } from "../guide.types";
 
 type Start = { floor: number; x: number; y: number; samples: number[][] };
 const byDungeon: Record<string, Record<string, Start>> = starts;

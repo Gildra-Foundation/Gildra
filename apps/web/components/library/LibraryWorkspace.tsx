@@ -2,11 +2,12 @@ import { libraryCopy } from "@/components/library/libraryCopy";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n-paths";
 import type { CatalogCategory, CatalogEntityType, CatalogPage, CatalogProduct, LibraryDataset } from "@/lib/api/client";
 import { AtlasButton, AtlasError, AtlasField, AtlasHidden, AtlasInput, AtlasSelect, AtlasWorkbench } from "@/components/atlas";
 import { CatalogBehavior } from "@/components/database/CatalogBehavior";
-import { databaseCopy, FACET_LABELS, formatCount } from "@/components/database/databaseCopy";
+import { databaseCopy, FACET_LABELS } from "@/components/database/databaseCopy";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { LibraryResults } from "@/components/library/LibraryResults";
 import { LibrarySearchBox } from "@/components/library/LibrarySearchBox";
@@ -112,7 +113,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
                   <AtlasField key={filter.id} label={filter.label} htmlFor={`library-filter-${filter.id}`} className={styles.field}>
                     <AtlasSelect id={`library-filter-${filter.id}`} name="facet" defaultValue={selectedCategory(filter)?.path ?? ""} data-autosubmit key={`${filter.id}:${facets.join(",")}`}>
                       <option value="">{copy.any}</option>
-                      {filter.categories.map((category) => <option key={category.id} value={category.path}>{categoryName(category, lang)} · {formatCount(category.count, lang)}</option>)}
+                      {filter.categories.map((category) => <option key={category.id} value={category.path}>{categoryName(category, lang)} · {formatNumber(category.count, lang)}</option>)}
                     </AtlasSelect>
                   </AtlasField>
                 ))}

@@ -1,11 +1,14 @@
 "use client";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import { RecordPreviewButton } from "@/components/database/RecordPreviewButton";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
+import { useRequest } from "@/lib/client/useRequest";
 import type { Lang } from "@/lib/i18n-paths";
+import { blocksCopy } from "./blocksCopy";
 import { Build } from "./Build";
 import { Pins, readPins } from "./Pins";
+import { sectionsOf } from "./sections";
 import s from "./articles.module.css";
 import b from "./blocks.module.css";
 
@@ -22,25 +25,12 @@ export function RecordLink({
   lang: Lang;
   children: ReactNode;
 }) {
-  const ru = lang === "ru";
-  const [record, set] = useState<{
+  const copy = blocksCopy[lang];
+  const { data: record } = useRequest<{
     iconUrl?: string;
     name: string;
     externalId: number;
-  }>();
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(
-      "/api/catalog/entities/" + id + "?locale=" + (ru ? "ru_RU" : "en_US"),
-      { signal: controller.signal },
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .then(set)
-      .catch(() => {});
-    return () => controller.abort();
-  }, [id, ru]);
-  const label =
-    (ru ? "Подсказка — " : "Preview — ") + (record?.name || children);
+  }>("/api/catalog/entities/" + id + "?locale=" + (lang === "ru" ? "ru_RU" : "en_US"));
   return (
     <span
       className={b.record}
@@ -61,10 +51,10 @@ export function RecordLink({
         iconUrl={record?.iconUrl}
         className={b.eye}
         labels={{
-          label,
-          loading: ru ? "Загрузка…" : "Loading…",
-          retry: ru ? "Повторить" : "Retry",
-          error: ru ? "Нет данных" : "Unavailable",
+          label: copy.preview + (record?.name || children),
+          loading: copy.loading,
+          retry: copy.retry,
+          error: copy.unavailable,
         }}
       />
     </span>
@@ -92,28 +82,8 @@ export function Body({
   lang: Lang;
 }) {
   const root = useId();
-  const ru = lang === "ru";
-  const sections: { title: string; id: string; level: number }[] = [];
-  let fence = "";
-  text.split("\n").forEach((line, i) => {
-    const block = line.match(/^ {0,3}(`{3,}|~{3,})/);
-    if (block) {
-      if (!fence) fence = block[1];
-      else if (block[1].startsWith(fence)) fence = "";
-      return;
-    }
-    if (fence) return;
-    const match = line.match(/^ {0,3}(#{1,3})\s+(.+)/);
-    if (match)
-      sections.push({
-        id: "section-" + (i + 1),
-        level: match[1].length,
-        title: match[2]
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-          .replace(/[*_`]/g, "")
-          .trim(),
-      });
-  });
+  const copy = blocksCopy[lang];
+  const sections = sectionsOf(text);
   return (
     <>
       <div id={root}>
@@ -127,8 +97,8 @@ export function Body({
         )}
         <div className={s.reading} data-index={sections.length > 1}>
           {sections.length > 1 && (
-            <nav className={b.toc} aria-label={ru ? "Содержание" : "Contents"}>
-              <strong>{ru ? "Содержание" : "Contents"}</strong>
+            <nav className={b.toc} aria-label={copy.contents}>
+              <strong>{copy.contents}</strong>
               {sections.map((h) => (
                 <a key={h.id} href={"#" + h.id} data-sub={h.level === 3}>
                   {h.title}
@@ -205,7 +175,7 @@ export function Body({
       <LibraryHoverPreview
         rootId={root}
         lang={lang}
-        loadingLabel={ru ? "Загрузка…" : "Loading…"}
+        loadingLabel={copy.loading}
       />
     </>
   );

@@ -11,14 +11,14 @@ import {
 import { Below, FilterRow, LinkSegment, rankColumns, rankingsStyles as shared, RankTable, SpecIcon, SpecMark, type SpecFace } from "@/components/wow/shared/rankings/RankParts";
 import { RankingsForm } from "@/components/wow/shared/rankings/RankingsForm";
 import { playerProfilePath } from "@/lib/wow/playerProfileView";
+import { formatNumber } from "@/lib/format";
 import type { LeaderboardCopy } from "./leaderboardCopy";
 import styles from "./leaderboard.module.css";
 
 export type Locale = "en" | "ru";
 
-const numberLocales = { en: "en-US", ru: "ru-RU" } as const;
-export const formatScore = (value: number, locale: Locale) => value.toLocaleString(numberLocales[locale], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-export const formatShare = (value: number, locale: Locale) => `${(value * 100).toLocaleString(numberLocales[locale], { maximumFractionDigits: 0 })}%`;
+/** A rating always shows its tenth: 3 210.0. */
+export const formatScore = (value: number, locale: Locale) => formatNumber(value, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nameKeys = { en: { spec: "specName", cls: "className" }, ru: { spec: "specNameRu", cls: "classNameRu" } } as const;
 export const specName = (spec: LeaderboardSpec, locale: Locale) => spec.theme[nameKeys[locale].spec];
 export const className = (spec: LeaderboardSpec, locale: Locale) => spec.theme[nameKeys[locale].cls];

@@ -1,8 +1,10 @@
+"use client";
 import Link from "next/link";
 import { p } from "@/lib/i18n-paths";
 import { footerGroups, foreverFooterGroups } from "./footerLinks";
 import styles from "./AtlasFrame.module.css";
 
+/** A client component so that pages and their loading screens send its name, not four kilobytes of links each. */
 export function FooterNavigation({ locale, forever = false }: { locale: "en" | "ru"; forever?: boolean }) {
   const groups = forever ? foreverFooterGroups(locale) : footerGroups(locale);
   return <>{groups.map(group => <details key={group.id} className={styles.footerGroup} data-footer-group={group.id}>

@@ -16,8 +16,9 @@ import type { ReplayStat } from "@/lib/games/wow/mythicPlusReplayModel";
 import { playerProfilePath } from "@/lib/wow/playerProfileView";
 import type { DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { trail } from "@/lib/routes/registry";
+import { formatNumber } from "@/lib/format";
 import { RunReplay, type ReplayEnemyLabel } from "./RunReplay";
-import { dungeonLabel, isSeasonDungeon, number, type Locale } from "./CommunityParts";
+import { dungeonLabel, isSeasonDungeon, type Locale } from "./CommunityParts";
 import { communityCopy, type CommunityCopy } from "./communityCopy";
 import { routeViewerCopy } from "./routeViewerCopy";
 import styles from "./run.module.css";
@@ -61,8 +62,8 @@ export function RunPage({ locale, load, id }: { locale: Locale; load: RunLoad; i
       facts={[
         { key: "time", value: <time dateTime={duration(run.clearMs)}>{clock(run.clearMs)}</time>, label: `${copy.run.timer} ${clock(run.timerMs)}` },
         { key: "left", value: <span className={styles.delta} data-tone={delta >= 0 ? "positive" : "negative"}>{delta >= 0 ? "" : "+"}{clock(Math.abs(delta))}</span>, label: delta >= 0 ? copy.run.timed(run.chests) : copy.run.over },
-        ...(run.deaths !== null ? [{ key: "deaths", value: number(run.deaths, locale), label: copy.run.deaths }] : []),
-        ...(run.score ? [{ key: "score", value: number(run.score, locale, 1), label: copy.run.score }] : []),
+        ...(run.deaths !== null ? [{ key: "deaths", value: formatNumber(run.deaths, locale), label: copy.run.deaths }] : []),
+        ...(run.score ? [{ key: "score", value: formatNumber(run.score, locale, 1), label: copy.run.score }] : []),
       ]}
     >
       {/* The log lookup may take a few seconds the first time: the page streams the clock and the group meanwhile. */}
@@ -182,10 +183,10 @@ function Group({ run, copy, locale, prefix, stats, links }: { run: RunDetail; co
   const columns: Array<RankColumn<RunPlayer>> = [
     { key: "player", header: copy.run.player, rowHeader: true, cell: (player) => <Player player={player} copy={copy} locale={locale} prefix={prefix} /> },
     { key: "hero", header: copy.run.heroTree, className: rankColumns.wide, cell: (player) => heroName(leaderboardSpec(player.specId), player.heroId, locale) },
-    ...(has((player) => player.itemLevel) ? [{ key: "ilvl", header: copy.run.itemLevel, numeric: true, className: has(output) ? rankColumns.mid : undefined, cell: (player: RunPlayer) => (player.itemLevel ? number(player.itemLevel, locale, 1) : null) }] : []),
+    ...(has((player) => player.itemLevel) ? [{ key: "ilvl", header: copy.run.itemLevel, numeric: true, className: has(output) ? rankColumns.mid : undefined, cell: (player: RunPlayer) => (player.itemLevel ? formatNumber(player.itemLevel, locale, 1) : null) }] : []),
     ...(has(output) ? [{ key: "output", header: `${copy.run.dps} / ${copy.run.hps}`, numeric: true, cell: (player: RunPlayer) => { const value = output(player); return value === undefined ? null : <b className={shared.strong}>{compact(value, locale)}</b>; } }] : []),
-    ...(has(interrupts) ? [{ key: "interrupts", header: copy.run.interrupts, numeric: true, className: rankColumns.wide, cell: (player: RunPlayer) => { const value = interrupts(player); return value === undefined ? null : number(value, locale); } }] : []),
-    ...(has(deaths) ? [{ key: "deaths", header: copy.run.deaths, numeric: true, className: rankColumns.mid, cell: (player: RunPlayer) => { const value = deaths(player); return value === undefined ? null : number(value, locale); } }] : []),
+    ...(has(interrupts) ? [{ key: "interrupts", header: copy.run.interrupts, numeric: true, className: rankColumns.wide, cell: (player: RunPlayer) => { const value = interrupts(player); return value === undefined ? null : formatNumber(value, locale); } }] : []),
+    ...(has(deaths) ? [{ key: "deaths", header: copy.run.deaths, numeric: true, className: rankColumns.mid, cell: (player: RunPlayer) => { const value = deaths(player); return value === undefined ? null : formatNumber(value, locale); } }] : []),
     ...(run.players.some((player) => player.loadout) ? [{ key: "talents", header: <AtlasHidden>{copy.run.talents}</AtlasHidden>, numeric: true, cell: (player: RunPlayer) => {
       const spec = leaderboardSpec(player.specId);
       return spec && player.loadout ? <a className={`${shared.link} ${styles.talents}`} href={talentsUrl(spec, player.loadout, player.heroId, prefix)} aria-label={copy.run.talentsOf(player.name)}><TalentsIcon size={18} /><span>{copy.run.talents}</span></a> : null;
@@ -218,7 +219,7 @@ function Player({ player, copy, locale, prefix }: { player: RunPlayer; copy: Com
   );
 }
 
-const compact = (value: number, locale: Locale) => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(value);
+const compact = (value: number, locale: Locale) => formatNumber(value, locale, { notation: "compact", maximumFractionDigits: 1 });
 
 function Unavailable({ locale, copy, finder, id }: { locale: Locale; copy: CommunityCopy; finder: string; id: number }) {
   return (

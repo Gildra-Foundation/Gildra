@@ -5,7 +5,8 @@ import { auctionGearAssemblyGoalComplete } from "@/lib/wow/auctionGearEnhancemen
 import type { AuctionGearAssemblyResult } from "@/lib/wow/auctionGearTypes";
 import { auctionGearResults, recommendedAuctionGearResult, auctionGearLoadoutComparison, type AuctionGearResult as Result } from "@/lib/wow/auctionGearResult";
 import { AuctionShoppingList } from "./AuctionShoppingList";
-import { auctionFormats, formatGold, formatGoldRate } from "./auctionFormat";
+import { formatNumber } from "@/lib/format";
+import { formatGold, formatGoldRate, formatSigned } from "./auctionFormat";
 import styles from "./auctionGearOptimizer.module.css";
 import tools from "./characterTools.module.css";
 
@@ -15,7 +16,7 @@ type Props = { characterSlug: string; snapshotKey: string; assembly: AuctionGear
 export function AuctionGearResult({ characterSlug, snapshotKey, assembly, locale, stale, selectionLocked, onExcludeLot }: Props) {
   const ru = locale === "ru";
   const t = (r: string, e: string) => ru ? r : e;
-  const { numeric, signed } = auctionFormats[locale];
+  const numeric = (value: number) => formatNumber(value, locale, 2), signed = (value: number) => formatSigned(value, locale);
   const money = (value: number | null) => value === null ? t("Неизвестна", "Unknown") : formatGold(value, locale);
   const candidates = useMemo(() => auctionGearResults(assembly), [assembly]);
   const recommended = recommendedAuctionGearResult(candidates, assembly.objective ?? "dps");
@@ -57,7 +58,7 @@ export function AuctionGearResult({ characterSlug, snapshotKey, assembly, locale
       <div data-auction-primary-cost><dt>{selected.totalCopper !== null ? t("Стоимость комплекта", "Loadout cost") : t("Стоимость вещей", "Equipment cost")}</dt>
         <dd>{money(selected.totalCopper ?? selected.itemsCopper)}{selected.totalCopper === null ? <span className={styles.metricNote}>{t("Полная стоимость", "Total cost")}: {money(null)}</span> : null}</dd></div>
       <div className={selected.significant ? styles.gain : undefined} data-auction-primary-dps><dt>{t("Прирост DPS", "DPS gain")}</dt>
-        <dd>{signed.format(selected.comparison.deltaPercent)}%<span className={styles.metricNote}>{signed.format(selected.comparison.deltaDps)} ± {numeric.format(selected.comparison.uncertainty.marginDps)} DPS</span></dd></div>
+        <dd>{signed(selected.comparison.deltaPercent)}%<span className={styles.metricNote}>{signed(selected.comparison.deltaDps)} ± {numeric(selected.comparison.uncertainty.marginDps)} DPS</span></dd></div>
     </dl>
     <p className={styles.note} data-auction-price-context>{t("Цены на момент расчёта", "Prices at calculation time")}</p>
     {finalistPrices.length >= 2 && recheck && (recheck.leaderKey || !recheck.significant) ? <p className={styles.note} data-auction-close-finalists>
@@ -86,7 +87,7 @@ export function AuctionGearResult({ characterSlug, snapshotKey, assembly, locale
           <h5 className={styles.comparisonTitle}>{title}</h5>
           <dl className={styles.comparisonMetrics}>
             <div><dt>{t("Стоимость", "Cost")}</dt><dd>{money(candidate.totalCopper)}</dd></div>
-            <div><dt>{t("Прирост DPS", "DPS gain")}</dt><dd>{signed.format(candidate.comparison.deltaPercent)}%<span className={styles.metricNote}>{signed.format(candidate.comparison.deltaDps)} ± {numeric.format(candidate.comparison.uncertainty.marginDps)} DPS</span></dd></div>
+            <div><dt>{t("Прирост DPS", "DPS gain")}</dt><dd>{signed(candidate.comparison.deltaPercent)}%<span className={styles.metricNote}>{signed(candidate.comparison.deltaDps)} ± {numeric(candidate.comparison.uncertainty.marginDps)} DPS</span></dd></div>
           </dl>
           <button type="button" className={tools.quiet} aria-pressed={selected.key === candidate.key} aria-label={`${t("Выбрать", "Select")}: ${title}`} data-auction-select-comparison={objective} onClick={() => choose(candidate)}>{selected.key === candidate.key ? t("Выбран", "Selected") : t("Выбрать комплект", "Select loadout")}</button>
         </div>;
@@ -105,7 +106,7 @@ export function AuctionGearResult({ characterSlug, snapshotKey, assembly, locale
         : stage.status === "unavailable" ? t("Не хватает данных для сравнения комплектов с камнями и чарами.", "There is insufficient data to compare loadouts with gems and enchants.")
         : stage.status === "no_affordable_configuration" ? t("В пределах бюджета не найдено доступного комплекта с подтверждённой ценой.", "No available loadout with a verified price fits the budget.")
         : t("Перебор доступных комплектов с камнями и чарами завершён.", "Finished checking the available loadouts with gems and enchants.")}
-      {stage.equipmentChecked !== undefined ? ` ${t("Обработано комплектов", "Loadouts checked")}: ${numeric.format(stage.equipmentChecked)}.` : ""}
+      {stage.equipmentChecked !== undefined ? ` ${t("Обработано комплектов", "Loadouts checked")}: ${numeric(stage.equipmentChecked)}.` : ""}
       {stage.complete && stage.reasons?.includes("no_supported_enchant") ? " " + t("Некоторые вещи можно зачаровать, но для них не удалось подтвердить доступные персонажу чары.", "Some items can be enchanted, but no compatible enchant could be verified for this character.") : ""}
       {stage.complete && stage.reasons?.includes("no_supported_gem") ? " " + t("Для части гнёзд в каталоге не нашлось подтверждённого совместимого камня.", "For some sockets the catalog has no verified compatible gem.") : ""}
       {stage.searchLimited && stage.complete && !stage.reasons?.some(reason => reason === "no_supported_enchant" || reason === "no_supported_gem") ? ` ${t("Сравнение охватывает варианты с проверенными свойствами и ценами.", "The comparison covers options with verified properties and prices.")}` : ""}
@@ -138,23 +139,23 @@ export function AuctionGearResult({ characterSlug, snapshotKey, assembly, locale
           {selected.significant && selected.totalCopper !== null ? <div><dt>{t("Цена за +1 DPS", "Cost per +1 DPS")}</dt><dd>{formatGoldRate(selected.totalCopper / selected.comparison.deltaDps, locale)}</dd></div> : null}
         </dl>
         <dl className={styles.dpsMetrics}>
-          <div><dt>{t("Сейчас", "Current gear")}</dt><dd>{numeric.format(selected.comparison.baselineDps)} <span>DPS</span></dd></div>
-          <div><dt>{t("С этим комплектом", "With this loadout")}</dt><dd>{numeric.format(selected.comparison.candidateDps)} <span>DPS</span></dd></div>
+          <div><dt>{t("Сейчас", "Current gear")}</dt><dd>{numeric(selected.comparison.baselineDps)} <span>DPS</span></dd></div>
+          <div><dt>{t("С этим комплектом", "With this loadout")}</dt><dd>{numeric(selected.comparison.candidateDps)} <span>DPS</span></dd></div>
         </dl>
       </div>
     </details>
     {alternatives.length ? <details className={styles.disclosure} data-auction-result-alternatives><summary>{t("Другие рассчитанные комплекты", "Other computed loadouts")}</summary>
       <ul className={styles.alternatives}>{alternatives.map((candidate, index) => <li key={candidate.key}>
         <p className={styles.note}>{label(candidate)} · {candidate.purchases.map(item => item.name).join(" · ") || t("Текущая экипировка", "Current gear")}</p>
-        <p>{money(candidate.totalCopper)} · {signed.format(candidate.comparison.deltaDps)} ± {numeric.format(candidate.comparison.uncertainty.marginDps)} DPS</p>
+        <p>{money(candidate.totalCopper)} · {signed(candidate.comparison.deltaDps)} ± {numeric(candidate.comparison.uncertainty.marginDps)} DPS</p>
         <button className={tools.quiet} type="button" onClick={() => choose(candidate)} aria-label={`${t("Выбрать комплект", "Select loadout")} ${index + 1}: ${label(candidate)}`}>{t("Выбрать этот комплект", "Select this loadout")}</button>
       </li>)}</ul>
     </details> : null}
     {assembly.scenarioComparisons?.length ? <details className={styles.disclosure}><summary>{t("Сравнение в других боях", "Other encounter comparisons")}</summary>
       {assembly.scenarioComparisons.map(({ encounter, baseline, candidates: comparisons }) => <div key={JSON.stringify(encounter)}>
         <h4 className={tools.subtitle}>{encounter.targets} {t("целей", "targets")} · {encounter.fightLengthSeconds} {t("с", "s")}</h4>
-        <p>{t("Текущая экипировка", "Current gear")}: {numeric.format(baseline.dps)} DPS</p>
-        <ul>{comparisons.map(candidate => <li key={candidate.finalist}>{candidate.finalist.startsWith("enhanced-") ? t("С камнями и чарами", "With gems and enchants") : t("Только вещи", "Equipment only")}: {signed.format(candidate.comparison.deltaDps)} ± {numeric.format(candidate.comparison.uncertainty.marginDps)} DPS</li>)}</ul>
+        <p>{t("Текущая экипировка", "Current gear")}: {numeric(baseline.dps)} DPS</p>
+        <ul>{comparisons.map(candidate => <li key={candidate.finalist}>{candidate.finalist.startsWith("enhanced-") ? t("С камнями и чарами", "With gems and enchants") : t("Только вещи", "Equipment only")}: {signed(candidate.comparison.deltaDps)} ± {numeric(candidate.comparison.uncertainty.marginDps)} DPS</li>)}</ul>
       </div>)}
     </details> : null}
   </div>;

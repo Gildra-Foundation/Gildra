@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AtlasDisclosure } from "@/components/atlas";
-import { TYPE_SYMBOLS } from "@/components/database/CatalogGlyph";
+import { TYPE_SYMBOLS } from "@/components/database/typeSymbols";
 import { CatalogRecordList, CatalogRecordRow, RecordIcon } from "@/components/database/CatalogRecordRow";
-import { recordFacts } from "@/components/database/TooltipContent";
+import { recordFacts } from "@/components/database/recordFacts";
 import { entityDetailCopy, relationTitle, relationshipAttributes } from "@/components/database/entityDetailCopy";
 import {
   bossNeighbours, encounterInstance, instanceBosses, itemLevelCell, lootLookups, lootRows, mapLimit, relationGroups, sameName,

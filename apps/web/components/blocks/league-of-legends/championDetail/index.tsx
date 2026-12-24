@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { notFound } from "next/navigation";
 import { defineBlock, type BlockComponentProps, type RenderContext } from "@/lib/blocks/types";
+import { formatNumber } from "@/lib/format";
 import { GAMES, gameHref } from "@/lib/games/registry";
 import { getLeagueChampion, type LeagueChampionDetail } from "@/lib/games/league-of-legends/api";
 import { SkillPathPreview } from "@/components/league/SkillPathPreview";
@@ -39,7 +40,7 @@ function ChampionDetail({ data, lang }: BlockComponentProps<ChampionDetailProps,
     <nav className={styles.sectionNav} aria-label="Champion sections"><a href="#overview">{tt("Overview")}</a><a href="#abilities">{tt("Abilities")}</a><a href="#skill-path">{tt("Skill path")}</a><a href="#skins">{tt("Skins")}</a><a href="#assets">{tt("Assets")}</a></nav>
     <section className={styles.overview} id="overview">
       <article><span className={styles.eyebrow}>{tt("CHAMPION LORE")}</span><h2>{champion.title}</h2><p>{clean(champion.lore || champion.blurb)}</p></article>
-      <aside><span className={styles.eyebrow}>{tt("BASE STATISTICS")}</span><div className={styles.statGrid}>{shownStats.map(([key, value]) => <div key={key}><span>{statLabels[key]}</span><strong>{Number(value).toLocaleString("en-US", { maximumFractionDigits: 3 })}</strong></div>)}</div></aside>
+      <aside><span className={styles.eyebrow}>{tt("BASE STATISTICS")}</span><div className={styles.statGrid}>{shownStats.map(([key, value]) => <div key={key}><span>{statLabels[key]}</span><strong>{formatNumber(Number(value), "en", 3)}</strong></div>)}</div></aside>
     </section>
     <section className={styles.detailSection} id="abilities">
       <header><div><span className={styles.eyebrow}>{tt("KIT REFERENCE")}</span><h2>{tt("Abilities")}</h2></div><p>{champion.abilities.length} {tt("official Data Dragon records")}</p></header>

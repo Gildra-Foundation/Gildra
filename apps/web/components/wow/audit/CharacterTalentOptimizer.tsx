@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, LoaderCircle, Square, TrendingUp, WandSparkles } from "lucide-react";
 import type { TalentCalculatorData } from "@/lib/talentCalculatorData";
 import { type TalentScenarioId } from "@/lib/wow/testCharacterTalentAudit";
+import { isCancelled, requestJson, RequestError } from "@/lib/client/request";
+import { formatNumber } from "@/lib/format";
 import { talentText, type TalentLang } from "@/components/talents/talentLocale";
 import styles from "./characterTalentOptimizer.module.css";
 import tools from "./characterTools.module.css";
@@ -66,11 +68,10 @@ export function CharacterTalentOptimizer({
   if (scope !== resetKey) { setScope(resetKey); setJob(null); setRequestError(null); setAppliedId(null); }
   useEffect(() => () => polling.current?.abort(), [resetKey]);
 
+  const jobUrl = (id: string) => `/api/wow/talent-optimizer?${new URLSearchParams({ id, dataMode })}`;
   const readUntilDone = async (id: string, signal: AbortSignal) => {
     while (!signal.aborted) {
-      const response = await fetch("/api/wow/talent-optimizer?id=" + encodeURIComponent(id) + "&dataMode=" + dataMode, { signal, cache: "no-store" });
-      const payload = await response.json() as OptimizerJob & { error?: string };
-      if (!response.ok) throw new Error(payload.error || "optimizer_job_not_found");
+      const payload = await requestJson<OptimizerJob>(jobUrl(id), { signal, cache: "no-store" });
       setJob(payload);
       if (["completed", "failed", "cancelled"].includes(payload.status)) return;
       await new Promise<void>((resolve, reject) => {
@@ -88,18 +89,13 @@ export function CharacterTalentOptimizer({
     setAppliedId(null);
     setJob({ id: "", status: "queued", phase: "queued", completed: 0, total: 10, results: [], result: null, error: null });
     try {
-      const response = await fetch("/api/wow/talent-optimizer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ characterSlug, spec: specSlug, scenario: selectedScenario, dataMode, maxCandidates: 8, lang }),
-        signal: controller.signal,
+      const payload = await requestJson<OptimizerJob>("/api/wow/talent-optimizer", {
+        body: { characterSlug, spec: specSlug, scenario: selectedScenario, dataMode, maxCandidates: 8, lang }, signal: controller.signal, timeoutMs: 60_000,
       });
-      const payload = await response.json() as OptimizerJob & { error?: string };
-      if (!response.ok) throw new Error(payload.error || "optimizer_start_failed");
       setJob(payload);
       await readUntilDone(payload.id, controller.signal);
     } catch (error) {
-      if (error instanceof Error && error.name !== "AbortError") setRequestError(errorMessage(error.message, lang));
+      if (!isCancelled(error)) setRequestError(errorMessage(error instanceof RequestError ? error.code : null, lang));
     }
   };
 
@@ -108,10 +104,11 @@ export function CharacterTalentOptimizer({
     polling.current?.abort();
     if (!id) { setJob(null); return; }
     try {
-      const response = await fetch("/api/wow/talent-optimizer?id=" + encodeURIComponent(id) + "&dataMode=" + dataMode, { method: "DELETE" });
-      const payload = await response.json() as OptimizerJob;
-      if (response.ok) setJob(payload);
-    } catch { setJob(null); }
+      setJob(await requestJson<OptimizerJob>(jobUrl(id), { method: "DELETE" }));
+    } catch (error) {
+      // A refusal keeps what is on the screen; without an answer there is nothing to show.
+      if (!(error instanceof RequestError && error.body)) setJob(null);
+    }
   };
 
   const apply = (entry: OptimizerEntry) => {
@@ -144,7 +141,7 @@ export function CharacterTalentOptimizer({
     {job?.status === "completed" && baseline && verification ? <p className={styles.summary} data-gain={provenGain || undefined}>
       {provenGain ? <TrendingUp aria-hidden="true" /> : <Check aria-hidden="true" />}
       <b>{provenGain ? `${talentText(lang, "Найден прирост ")}${verifiedPercent!.toFixed(2)}%` : talentText(lang, "Сильнее варианта рядом не найдено")}</b>
-      <span>{baseline.dps.toLocaleString(numberLocale[lang])} → {verification.dps.toLocaleString(numberLocale[lang])} DPS</span>
+      <span>{formatNumber(baseline.dps, lang, 3)} → {formatNumber(verification.dps, lang, 3)} DPS</span>
     </p> : null}
 
     {results.length ? <ol className={styles.results} aria-label={talentText(lang, "Лучшие найденные варианты")}>{results.slice(0, 3).map((entry) => {
@@ -157,5 +154,3 @@ export function CharacterTalentOptimizer({
     })}</ol> : null}
   </section>;
 }
-
-const numberLocale: Record<TalentLang, string> = { ru: "ru-RU", en: "en-US" };

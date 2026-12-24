@@ -7,6 +7,7 @@ import { DungeonSync } from "../shared/dungeons/DungeonSync";
 import { layers, nearby, type Layer, type flag } from "./map/layers";
 import { PullUnit } from "./PullUnit";
 import { extraCopy } from "./map/extraCopy";
+import type { InstanceMap, Stop } from "./guide.types";
 import type { pullModel } from "./map/pullModel";
 import { RunControls } from "../shared/dungeons/RunControls";
 import { useRun, usePartyRole } from "../shared/dungeons/useDungeonSave";
@@ -22,12 +23,10 @@ import { foreverFrame } from "../shared/frames/paintedFrames";
 import { pinMetrics, positionPins } from "../shared/dungeons/foreverMap/positionPins";
 import { mapCopy } from "../shared/dungeons/foreverMap/mapCopy";
 import { navigateDungeon, readDungeonLocation, useDungeonLocation } from "./map/navigation";
-import type { Stop } from "./map/pullModel";
 import { dungeonGuideCopy } from "./dungeonGuideCopy";
 import styles from "../shared/dungeons/foreverMap/map.module.css";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 
-export type InstanceMap = { src: string; width: number; height: number; lines?: string[]; label?: Partial<Record<Lang, string>> };
 const label = (stop: Stop) => stop.units.map(u => (u.count > 1 ? u.count + " × " : "") + u.label).join(" · ");
 
 export function InstanceMaps({ unplaced, otherBosses, flags, slug, maps, stops, lang, name }: Pick<ReturnType<typeof pullModel>, "unplaced" | "otherBosses"> & {

@@ -13,7 +13,7 @@ test("an answer or an error in time passes through", async () => {
 });
 
 test("the talent snapshot every talent page shares has a deadline and skips Next's cache lock", () => {
-  const source = readFileSync(new URL("../../lib/talentCalculatorData.ts", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../../lib/talentRaidbotsSnapshot.ts", import.meta.url), "utf8");
   const start = source.indexOf("function getRaidbotsTalentSnapshot");
   const body = source.slice(start, source.indexOf("\n}\n", start));
   assert.match(body, /withDeadline\(read, \d+_000/);

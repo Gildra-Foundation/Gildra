@@ -5,7 +5,7 @@ import { runtimeFlags } from "@/lib/flags";
 import type { TierEntry } from "@/lib/platform/games/intelligence";
 import { talentSpecThemes, type TalentSpecTheme } from "@/lib/talentSpecThemes";
 import { loadoutNodeRecords, popularBuilds, type BuildEntry, type PopularBuild } from "@/lib/talentPopularBuilds";
-import { getMidnightTalentPageData, type TalentCalculatorData } from "@/lib/talentCalculatorData";
+import { getMidnightTalentData, type TalentCalculatorData } from "@/lib/talentCalculatorData";
 import { decodeWoWTalentLoadout } from "@/lib/wowTalentLoadout";
 import type { LeaderboardItem, LeaderboardPage, LeaderboardRegion } from "./mplusLeaderboardView";
 
@@ -151,7 +151,7 @@ async function treeRecords(theme: TalentSpecTheme, entries: BuildEntry[]) {
   const heroIds = [...new Set(entries.map((entry) => entry.heroId).filter((id): id is number => Boolean(id)))];
   const trees = new Map<number, TalentCalculatorData>();
   await Promise.all(heroIds.map(async (heroId) => {
-    try { trees.set(heroId, await getMidnightTalentPageData(theme.slug, heroId, "en")); } catch { /* raw strings below */ }
+    try { trees.set(heroId, await getMidnightTalentData(theme.slug, heroId, "en")); } catch { /* raw strings below */ }
   }));
   return (entry: BuildEntry) => {
     const data = entry.heroId ? trees.get(entry.heroId) : undefined;

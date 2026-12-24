@@ -469,8 +469,11 @@
   z-index: 6;
   left: calc(var(--map-side, 0px) + var(--atlas-space-3));
   right: calc(var(--map-tools, 0px) + var(--atlas-space-3));
+  /* As tall as the stage, its panels at the bottom: a panel that arrives later does not move the dock (a layout shift). */
+  top: 0;
   bottom: var(--atlas-space-3);
   display: grid;
+  align-content: end;
   justify-items: center;
   /* Lifted over the cookie notice by a transform: the page does not shift when the notice appears. */
   transform: translateY(calc(-1 * var(--map-cookie, 0px)));

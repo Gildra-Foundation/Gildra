@@ -1,13 +1,15 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import {
   levelSize,
   levelTiles,
   tileUrl,
 } from "@/components/wow/worldMap/engine/tiles";
+import { useRequest } from "@/lib/client/useRequest";
 import type { MapArt } from "@/lib/wow/worldMap/types";
 import { p, type Lang } from "@/lib/i18n-paths";
+import { blocksCopy } from "./blocksCopy";
 import s from "./blocks.module.css";
 
 export type Pin = { x: number; y: number; name: string };
@@ -44,27 +46,13 @@ export function Pins({
   pins: Pin[];
   add?: (x: number, y: number) => void;
 }) {
-  const ru = lang === "ru";
-  const [map, setMap] = useState<Location & { art: MapArt }>();
-  const [failed, fail] = useState(false);
+  const copy = blocksCopy[lang];
+  const { data: map, error } = useRequest<Location & { art: MapArt }>(
+    "/api/wow/articles/maps?lang=" + lang + "&id=" + id,
+  );
   const [zoom, scale] = useState(1);
   const [active, focus] = useState(0);
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/wow/articles/maps?lang=" + lang + "&id=" + id, {
-      signal: controller.signal,
-    })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.json();
-      })
-      .then(setMap)
-      .catch(() => {
-        if (!controller.signal.aborted) fail(true);
-      });
-    return () => controller.abort();
-  }, [id, lang]);
   const selected = pins[active] ?? pins[0];
   function center(i: number, z: number) {
     focus(i);
@@ -79,9 +67,8 @@ export function Pins({
       });
     });
   }
-  if (failed) return <p>{ru ? "Карта недоступна" : "Map unavailable"}</p>;
-  if (!map)
-    return <p role="status">{ru ? "Загрузка карты…" : "Loading map…"}</p>;
+  if (error) return <p>{copy.mapFailed}</p>;
+  if (!map) return <p role="status">{copy.mapLoading}</p>;
   const { art } = map;
   let z = art.maxZoom;
   while (z > 0 && levelSize(art, z)[0] > 1600) z--;

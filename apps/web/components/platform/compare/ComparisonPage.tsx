@@ -1,12 +1,13 @@
 "use client";
 
-import { startTransition, useDeferredValue, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronRight, Copy, Database, Plus, RotateCcw, Search, ShieldCheck, X, Zap } from "lucide-react";
 import { PlatformHeader } from "@/components/platform/home/PlatformHeader";
 import { PlatformMotion } from "@/components/platform/home/PlatformMotion";
 import { PlatformAtmosphere } from "@/components/platform/shared/PlatformAtmosphere";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import homeStyles from "@/components/platform/home/rotationPageShell.module.css";
+import { useRequest } from "@/lib/client/useRequest";
 import type { Lang } from "@/lib/i18n";
 import { catalogGames, isAvailableKind, type CatalogGameId, type ComparisonKind, type PlatformCatalogItem } from "@/lib/platform/catalog/types";
 import type { PlatformHomeData } from "@/lib/platform/home/types";
@@ -62,56 +63,24 @@ export function ComparisonPage({ lang, home, initialGame = "wow", initialKind = 
   const game = catalogGames.find((candidate) => candidate.id === gameId) ?? availableGames[0];
   const [kind, setKind] = useState<ComparisonKind>(safeInitialKind);
   const [query, setQuery] = useState("");
-  const [items, setItems] = useState<PlatformCatalogItem[]>([]);
+  const [asked, ask] = useState("");
   const [selected, setSelected] = useState<PlatformCatalogItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const requestSequence = useRef(0);
-  const cache = useRef(new Map<string, PlatformCatalogItem[]>());
-  const deferredQuery = useDeferredValue(query);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const sequence = ++requestSequence.current;
-    const cacheKey = `${lang}:${gameId}:${kind}:${deferredQuery.trim().toLocaleLowerCase()}`;
-    const cached = cache.current.get(cacheKey);
-    if (cached) {
-      setItems(cached);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-    const timer = window.setTimeout(async () => {
-      setError("");
-      try {
-        const params = new URLSearchParams({ game: gameId, kind, q: deferredQuery, locale: lang === "ru" ? "ru_RU" : "en_US" });
-        const response = await fetch(`/api/platform/catalog?${params}`, { signal: controller.signal, cache: "no-store" });
-        const payload = await response.json() as { items?: PlatformCatalogItem[]; unavailableGames?: CatalogGameId[]; error?: string };
-        if (!response.ok) throw new Error(payload.error || t.unavailable);
-        if (payload.unavailableGames?.includes(gameId)) throw new Error(t.unavailable);
-        if (sequence === requestSequence.current) {
-          const safeItems = (payload.items ?? []).filter((item) => isComparableItem(item, gameId, kind));
-          cache.current.set(cacheKey, safeItems);
-          if (cache.current.size > 30) cache.current.delete(cache.current.keys().next().value!);
-          startTransition(() => setItems(safeItems));
-        }
-      } catch (reason) {
-        if (controller.signal.aborted) return;
-        if (sequence === requestSequence.current) {
-          setItems([]);
-          setError(reason instanceof Error ? reason.message : t.unavailable);
-        }
-      } finally {
-        if (!controller.signal.aborted && sequence === requestSequence.current) setLoading(false);
-      }
-    }, 240);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [deferredQuery, gameId, kind, lang, retry, t.unavailable]);
+    const timer = window.setTimeout(() => ask(query), 240);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+  const catalog = useRequest<{ items?: PlatformCatalogItem[]; unavailableGames?: CatalogGameId[] }>(
+    `/api/platform/catalog?${new URLSearchParams({ game: gameId, kind, q: asked, locale: lang === "ru" ? "ru_RU" : "en_US" })}`,
+    { cache: "no-store", keepPrevious: true },
+  );
+  const { reload } = catalog;
+  const loading = catalog.loading || query !== asked;
+  // The route explains only a wrong request.
+  const error = catalog.error?.status === 400 ? catalog.error.code
+    : catalog.error || (!loading && catalog.data?.unavailableGames?.includes(gameId)) ? t.unavailable : "";
+  const items = error ? [] : (catalog.data?.items ?? []).filter((item) => isComparableItem(item, gameId, kind));
 
   function changeGame(nextGameId: CatalogGameId) {
     const nextGame = catalogGames.find((candidate) => candidate.id === nextGameId);
@@ -119,7 +88,7 @@ export function ComparisonPage({ lang, home, initialGame = "wow", initialKind = 
     setGameId(nextGameId);
     setKind(nextGame.kinds[0].id);
     setQuery("");
-    setItems([]);
+    ask("");
     setSelected([]);
   }
 
@@ -127,7 +96,7 @@ export function ComparisonPage({ lang, home, initialGame = "wow", initialKind = 
     if (!game.kinds.some((candidate) => candidate.id === nextKind)) return;
     setKind(nextKind);
     setQuery("");
-    setItems([]);
+    ask("");
     setSelected([]);
   }
 
@@ -184,7 +153,7 @@ export function ComparisonPage({ lang, home, initialGame = "wow", initialKind = 
             <div className={`${styles.catalogStatus} ${error ? styles.statusError : ""}`}><i className={error ? styles.statusErrorDot : loading ? styles.statusBusy : ""} />{error ? t.unavailable : loading ? t.syncing : t.synchronized}<span>{items.length} {t.records}</span></div>
             <div className={styles.catalogList} aria-live="polite" aria-busy={loading}>
               {loading && !items.length ? Array.from({ length: 6 }, (_, index) => <div className={styles.skeleton} key={index}><i /><span /><span /></div>) : null}
-              {!loading && error ? <div className={styles.catalogMessage}><ShieldCheck /><strong>{t.unavailable}</strong>{error !== t.unavailable ? <span>{error}</span> : null}<button type="button" onClick={() => setRetry((value) => value + 1)}>{t.retry}<RotateCcw size={12} /></button></div> : null}
+              {!loading && error ? <div className={styles.catalogMessage}><ShieldCheck /><strong>{t.unavailable}</strong>{error !== t.unavailable ? <span>{error}</span> : null}<button type="button" onClick={reload}>{t.retry}<RotateCcw size={12} /></button></div> : null}
               {!loading && !error && !items.length ? <div className={styles.catalogMessage}><Search /><strong>{t.empty}</strong></div> : null}
               {!error ? items.map((item) => {
                 const isAdded = selected.some((candidate) => candidate.id === item.id);

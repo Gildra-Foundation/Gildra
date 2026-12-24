@@ -6,20 +6,20 @@ import { localizePlan } from "./raidPullPlans.server";
 import { voidspireBossStages } from "./voidspireBossStages";
 import records from "./voidspireBossRecords.json";
 import type { RaidMapAtlas, RaidPullAbility, RaidPullEnemy, RaidPullPlan, RaidPullRole } from "./raidPullTypes";
-import type { RouteText } from "./midnightRaidRoutes";
+import type { GuideText } from "@/lib/data/wow/raid/guide.types";
 
-const text = (ru: string, en: string): RouteText => ({ ru, en });
+const text = (ru: string, en: string): GuideText => ({ ru, en });
 const everyone: RaidPullRole[] = ["tank", "healer", "dps"];
 // Link the actual encounter cast rather than a shared damage-effect variant.
 const castIds: Record<number, number> = { 1281735: 1260712, 1260046: 1260052, 1244012: 1241692, 1241864: 1256855, 1243982: 1235617 };
-const spellRecords: Record<string, { name: RouteText; icon: string }> = records.spells;
-const npcRecords: Record<string, RouteText> = records.npcs;
+const spellRecords: Record<string, { name: GuideText; icon: string }> = records.spells;
+const npcRecords: Record<string, GuideText> = records.npcs;
 const tankMechanics = new Set(["blackening-wounds", "shadowclaw-slam", "destabilizing-strikes", "twilight-bond-rakfang", "judgment-combo"]);
 const stopMechanics = new Set(["pitch-bulwark", "shadow-fracture"]);
 const bossNpcs = new Set([240435, 240434, 240432, 242056, 244552, 240431, 240437, 240438, 240430, 245113]);
 const vanguardAuras: Record<string, number> = { bellamy: 1246162, venel: 1248449, senn: 1248451 };
 
-const responses: Record<string, RouteText> = {
+const responses: Record<string, GuideText> = {
   "pitch-bulwark": text("Прерывайте Непроницаемый оплот у защитников и аннигиляторов, не накладывая кики друг на друга.", "Interrupt Stalwart and Annihilator Pitch Bulwark casts without overlapping kicks."),
   "blisterburst": text("Доведите прислужника до нужной стены и убейте у неё. Выйдите из области взрыва.", "Bring the add to the required wall and kill it there. Leave its explosion area."),
   "void-convergence": text("Уничтожайте сферы до контакта с боссом; танк держит его на расстоянии от них.", "Destroy orbs before they touch the boss; the tank keeps him away from them."),
@@ -30,7 +30,7 @@ const responses: Record<string, RouteText> = {
   "silverstrike-barrage": text("Примите назначенную стрелу, чтобы снять замедление, и продолжайте бежать от центра.", "Take the assigned arrow to clear the slow and keep running away from the center."),
   "despotic-command": text("Отмеченный отходит от группы. Лекарь снимает приказ после расхождения и вылечивает оставшееся поглощение.", "The marked player leaves the group. A healer dispels Command once separated and heals the remaining absorb."),
 };
-const heroicNotes: Record<string, RouteText> = {
+const heroicNotes: Record<string, GuideText> = {
   "pitch-bulwark": text("Держите прислужников не ближе 10 м к боссу: усиление действует и на них.", "Keep adds at least 10 yards from the boss: the empowerment also affects them."),
   "blisterburst": text("Для разрушения одной стены нужны два взрыва.", "Two explosions are needed to break a wall."),
   "void-convergence": text("Дождитесь окончания рейдового периодического урона, прежде чем убивать следующую сферу.", "Wait for the raid damage-over-time effect to end before killing the next orb."),

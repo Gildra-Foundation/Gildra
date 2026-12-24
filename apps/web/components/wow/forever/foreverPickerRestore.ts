@@ -1,3 +1,4 @@
+import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import { foreverWireSlots } from "@/lib/wow/gear/slots";
 
 type Search = {
@@ -19,19 +20,13 @@ export function validSlots(values: unknown): values is number[] {
 // Queued jobs have no search metadata until the first worker checkpoint.
 // Keep only a tab-local pointer and slot indices. The server verifies ownership on every read.
 export function rememberSearch(slug: string, id: string, slots: number[], heroKey?:string) {
-  try {
-    const value = JSON.stringify({ id, slots });
-    sessionStorage.setItem(storageKey(heroKey ?? "latest"), value);
-    if (slug) sessionStorage.setItem(storageKey(slug), value);
-  }
-  catch { /* The owner's latest search still works without browser storage. */ }
+  writeStoredJson(storageKey(heroKey ?? "latest"), { id, slots }, "session");
+  if (slug) writeStoredJson(storageKey(slug), { id, slots }, "session");
 }
 
 function reference(slug: string): Reference | undefined {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey(slug)) ?? "null");
-    if (typeof saved?.id === "string" && /^[a-f0-9]{32}$/.test(saved.id) && validSlots(saved.slots)) return saved;
-  } catch { /* Blocked or corrupt storage. */ }
+  const saved = readStoredJson(storageKey(slug), "session") as Reference | null;
+  if (typeof saved?.id === "string" && /^[a-f0-9]{32}$/.test(saved.id) && validSlots(saved.slots)) return saved;
 }
 
 export async function restoreSearch<T extends Search>(

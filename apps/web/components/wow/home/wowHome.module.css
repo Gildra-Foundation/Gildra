@@ -9,14 +9,14 @@
 .page .hero > div:last-child { grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr); gap: var(--atlas-space-7); align-items: center; }
 .page .hero h1 { hyphens: none; text-wrap: balance; }
 .hero p { hyphens: none; text-wrap: pretty; }
-.heroPromise { display: block; color: var(--atlas-text-strong); font-family: var(--atlas-font-title); font-size: 1em; font-weight: 400; font-synthesis: none; letter-spacing: 0; line-height: 1.14; text-shadow: var(--atlas-text-shadow-hero); }
+.heroPromise { composes: promise from "../shared/homeChapters.module.css"; }
 .heroArt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; }
 
 /* Weekly meta: the leader of each role with its share of the week's keys. */
 .seasonNow { padding: var(--atlas-space-5); border: 1px solid var(--atlas-glass-edge); border-top-color: var(--atlas-accent-2); border-radius: var(--atlas-radius); background: var(--atlas-glass-sheen), color-mix(in srgb, var(--atlas-bg) 70%, transparent); -webkit-backdrop-filter: var(--atlas-glass-filter); backdrop-filter: var(--atlas-glass-filter); box-shadow: var(--atlas-shadow-panel); }
 .metaHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--atlas-space-3); margin-bottom: var(--atlas-space-2); }
 .seasonNow h2 { margin: 0; color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-size: var(--atlas-text-h3); font-weight: var(--atlas-weight-display); }
-.metaHead a, .more { display: inline-flex; align-items: center; gap: var(--atlas-space-1); min-height: 44px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); text-decoration: none; white-space: nowrap; }
+.metaHead a { display: inline-flex; align-items: center; gap: var(--atlas-space-1); min-height: 44px; color: var(--atlas-accent-strong); font-size: var(--atlas-text-small); text-decoration: none; white-space: nowrap; }
 .metaHead svg { width: 14px; height: 14px; }
 .liveLinks { list-style: none; margin: 0; padding: 0; }
 .liveLinks li { border-top: 1px solid var(--atlas-line-soft); }
@@ -31,10 +31,7 @@
 .presence { flex: none; color: var(--atlas-accent-strong); font-size: var(--atlas-text-title); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* A flourish from the quest log closes the first screen. */
-.flourish { display: flex; align-items: center; gap: var(--atlas-space-4); margin-top: var(--atlas-space-4); opacity: .9; }
-.flourish::before, .flourish::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--atlas-line)); }
-.flourish::after { background: linear-gradient(90deg, var(--atlas-line), transparent); }
-.flourish img { flex: none; width: 209px; height: 18px; filter: brightness(1.35); }
+.flourish { composes: flourish from "../shared/homeChapters.module.css"; }
 
 /* Calls to action: five painted banners, each scrolls to its chapter. */
 .banners { margin-top: var(--atlas-space-3); }
@@ -53,21 +50,10 @@
 .banners svg { flex: none; width: 14px; height: 14px; }
 .banners a:focus-visible { outline-offset: 3px; }
 
-/* Chapters: a plain name, one link to the section's main page, a wash in the section's tone. */
-.chapter { position: relative; isolation: isolate; }
-.page .chapter { margin-top: var(--atlas-space-7); }
-.page .chapter:first-of-type { margin-top: var(--atlas-space-5); }
-/* Chapters off the screen are drawn when they come near; their glow reaches past the edge. */
-.page .chapter:not(:first-of-type) { content-visibility: auto; contain-intrinsic-size: auto 420px; overflow-clip-margin: 28px; }
-.page .chapter::before { content: ""; position: absolute; z-index: -1; inset: 0 -24px; pointer-events: none; background: radial-gradient(closest-side at 30% 50%, var(--atlas-accent-wash), transparent); }
-.page .chapter > div:first-child { position: relative; min-height: 44px; margin-bottom: var(--atlas-space-4); }
-.chapter h2 { text-wrap: balance; }
-/* The chapter mark is the game's own sign (a challenge medal, the raid portal, a trainer's book…)
-   instead of the kit's gem. */
-.page .chapter h2::before { display: none; }
-.mark { display: inline-block; width: 1em; height: 1em; max-width: 34px; max-height: 34px; margin: 0 .4em .14em 0; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 0 10px var(--atlas-accent-glow)); }
-.more { gap: var(--atlas-space-2); font-weight: 600; }
-.more svg { flex: none; width: 16px; height: 16px; color: var(--atlas-accent); }
+/* Chapters: the look is shared with the Forever hub, the tones are below. */
+.chapter { composes: chapter from "../shared/homeChapters.module.css"; }
+.mark { composes: mark from "../shared/homeChapters.module.css"; }
+.more { composes: more from "../shared/homeChapters.module.css"; }
 .group { display: grid; gap: var(--atlas-space-3); min-width: 0; }
 .group > * { min-width: 0; }
 /* Each chapter speaks in the tone of the pages it opens: Mythic+ ruby, raids green
@@ -232,17 +218,12 @@
   .banners li { flex: 0 0 240px; scroll-snap-align: start; }
 }
 @media (max-width: 700px) {
-  .page .chapter { margin-top: var(--atlas-space-6); }
-  .page .chapter:first-of-type { margin-top: var(--atlas-space-5); }
-  .page .chapter::before { inset-inline: 0; }
-  .page .chapter > div:first-child { margin-bottom: var(--atlas-space-3); }
   .page .hero { padding-block: var(--atlas-space-3) 0; }
   .page .hero > div:last-child { gap: var(--atlas-space-3); padding-block: var(--atlas-space-3); }
   .banners { margin-top: var(--atlas-space-2); }
   .banners ul { gap: var(--atlas-space-2); }
   .banners li { flex-basis: 62%; }
   .page .hero h1 { max-width: none; }
-  .heroPromise { font-size: .82em; }
   .heroArt { object-position: center 30%; }
   .seasonNow { padding: var(--atlas-space-4); }
   .liveLinks { gap: var(--atlas-space-2); }

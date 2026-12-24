@@ -4,13 +4,15 @@ import { venomousAbyss } from "@/lib/data/wow";
 import { getRaidReview, getReviewedSpellIdentities } from "@/lib/data/raidReviews";
 import { getMidnightRaid } from "@/lib/data/wow/raid/midnightRaidData";
 import { wowGuideText } from "@/lib/wow/sourceLocale";
-import { getMidnightRaidRoute, type RaidRoutePull, type RouteAction, type RouteText } from "./midnightRaidRoutes";
+import type { GuideText } from "@/lib/data/wow/raid/guide.types";
+import { getMidnightRaidRoute } from "./midnightRaidRoutes";
+import type { RaidRoutePull, RouteAction } from "./raidRoute.types";
 import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
 import mapManifest from "../../../public/assets/wow/raids/maps/manifest.json";
 import { getRaidProgression } from "./raidProgression";
 import type { RaidMapAtlas, RaidPull, RaidPullAbility, RaidPullPlan, RaidPullRole } from "./raidPullTypes";
 
-const tx = (ru: string, en: string): RouteText => ({ ru, en });
+const tx = (ru: string, en: string): GuideText => ({ ru, en });
 // Translate the small serializable projection on the server. The full name
 // dictionary must never enter the interactive map's browser bundle.
 export function localizePlan<T>(value: T): T {

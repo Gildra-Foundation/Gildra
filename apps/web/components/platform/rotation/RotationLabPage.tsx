@@ -22,6 +22,7 @@ import { characterStorageScope, withCharacterContext } from "@/lib/platform/rota
 import { recordCharacterRun } from "@/lib/wow/characterRunHistory";
 import { RotationCursorProvider, RotationCursorValueContext, useRotationCursorUpdate } from "./rotationCursorContext";
 import { rotationLabCopy } from "./rotationLabCopy";
+import { requestSimulation, simulationProblem, type SimulationProblem } from "./simulationRequest";
 import styles from "./rotationLab.module.css";
 import { rotationLabPageCopy } from "./rotationLabPageCopy";
 
@@ -63,16 +64,11 @@ function configsMatch(a: SimulationConfig | null, b: SimulationConfig) {
   return Boolean(a && a.scenario === b.scenario && a.fightLength === b.fightLength && a.targets === b.targets && JSON.stringify(a.aplRules) === JSON.stringify(b.aplRules) && (a.talentLoadout ?? "") === (b.talentLoadout ?? ""));
 }
 
-function simulationErrorMessage(message: string, tr: (value: string) => string, lang: Lang) {
-  const normalized = message.toLowerCase();
-  if (normalized.includes("healer") || normalized.includes("hps") || normalized.includes("unsupported_combat_model")) {
-    return rotationLabPageCopy[lang].healersRequireADedicated;
-  }
-  if (normalized.includes("temporarily_unavailable") || normalized.includes("unavailable") || normalized.includes("503")) {
-    return tr("Simulation engine is temporarily unavailable.");
-  }
-  if (normalized.includes("busy")) return tr("SimulationCraft worker is busy");
-  if (normalized.includes("rate") || normalized.includes("429")) return tr("Too many simulation requests. Try again in a minute.");
+function problemText(problem: SimulationProblem, tr: (value: string) => string, lang: Lang) {
+  if (problem === "healer") return rotationLabPageCopy[lang].healersRequireADedicated;
+  if (problem === "unavailable") return tr("Simulation engine is temporarily unavailable.");
+  if (problem === "busy") return tr("SimulationCraft worker is busy");
+  if (problem === "limit") return tr("Too many simulation requests. Try again in a minute.");
   return tr("Simulation failed. Try again.");
 }
 
@@ -103,7 +99,7 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
   const [result, setResult] = useState<RotationSimulationResult | null>(null);
   const [lastRunConfig, setLastRunConfig] = useState<SimulationConfig | null>(null);
   const [status, setStatus] = useState<"idle" | "running" | "error">("idle");
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<SimulationProblem>();
   const setCursor = useRotationCursorUpdate();
   const resetPresetSlug = useRef(preset.slug);
   const [selectedCombo, setSelectedCombo] = useState<SavedRotationCombo | null>(null);
@@ -119,7 +115,6 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
     return () => { active = false; };
   }, [lang, analysisActive, sourceNames]);
   const theme = getTalentSpecTheme(preset.slug);
-  const requestId = useRef(0);
   const requestController = useRef<AbortController | null>(null);
   const displayAbilities = useMemo(() => {
     const catalog = new Map<string, RotationAbility>([...preset.abilities, ...spellbookAbilities].map((ability) => [ability.id, ability]));
@@ -141,31 +136,14 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
 
   const run = useCallback(async (override?: SimulationConfig) => {
     const input = override ?? currentConfig;
-    const id = ++requestId.current;
     requestController.current?.abort();
     const controller = new AbortController();
     requestController.current = controller;
     setStatus("running");
-    setError("");
+    setProblem(undefined);
     try {
-      let response: Response | null = null;
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        response = await fetch("/api/platform/rotation/simulations", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(withCharacterContext({ spec: preset.slug, scenario: input.scenario, fightLengthSeconds: input.fightLength, targets: input.targets, rules: input.rules, aplRules: input.aplRules, ...(input.talentLoadout ? { talentLoadout: input.talentLoadout } : {}) }, characterSlug, dataMode)),
-          signal: controller.signal,
-        });
-        if (![429, 503].includes(response.status) || attempt === 2) break;
-        const seconds = Math.min(2, Math.max(.25, Number(response.headers.get("retry-after") ?? .5)));
-        await new Promise((resolve) => window.setTimeout(resolve, seconds * 1000));
-      }
-      if (!response?.ok) {
-        const payload = await response?.json().catch(() => null) as { error?: string; message?: string } | null;
-        throw new Error(payload?.error || payload?.message || "Simulation failed. Try again.");
-      }
-      const payload = await response.json() as RotationSimulationResult;
-      if (requestId.current !== id) return;
+      const payload = await requestSimulation(withCharacterContext({ spec: preset.slug, scenario: input.scenario, fightLengthSeconds: input.fightLength, targets: input.targets, rules: input.rules, aplRules: input.aplRules, ...(input.talentLoadout ? { talentLoadout: input.talentLoadout } : {}) }, characterSlug, dataMode), 3, controller.signal);
+      if (controller.signal.aborted) return;
       setResult(payload);
       setSelectedCombo(null);
       setLastRunConfig({ ...input, rules: [...input.rules], aplRules: structuredClone(input.aplRules) });
@@ -178,11 +156,9 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
         label: `${rotationLabPageCopy[lang].rotation} · ${payload.scenario}`,
       }).catch(() => undefined);
     } catch (reason) {
-      if (controller.signal.aborted || requestId.current !== id) return;
-      setError(reason instanceof Error ? reason.message : "Simulation failed. Try again.");
+      if (controller.signal.aborted) return;
+      setProblem(simulationProblem(reason));
       setStatus("error");
-    } finally {
-      if (requestId.current === id) requestController.current = null;
     }
   }, [characterSlug, currentConfig, dataMode, lang, preset.patch, preset.slug, profileFingerprint]);
 
@@ -201,7 +177,7 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
     setFightLength(120);
     setTargets(1);
     setStatus("idle");
-    setError("");
+    setProblem(undefined);
   }, [preset.slug]);
   useEffect(() => {
     if (connectedTalentLoadout) setActiveTalentLoadout(connectedTalentLoadout);
@@ -305,8 +281,8 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
         <div id="lab-simulation-panel" className={styles.simulation}>
           <PriorityEditor abilities={displayAbilities} rules={rules} aplRules={aplRules} aplOptions={preset.aplOptions ?? { resources: [], buffs: [], cooldowns: preset.defaultRules }} lang={lang} onChange={changePriority} onAplChange={changeApl} onReset={() => reset(true)} interactionsDisabled={status === "running"} />
           <BuildOptimizer slug={preset.slug} specialization={specLabel} lang={lang} abilities={displayAbilities} scenario={scenario} fightLength={fightLength} targets={targets} rules={rules} aplRules={aplRules} characterSlug={characterSlug} dataMode={dataMode} connectedTalentLoadout={connectedTalentLoadout} currentResult={result} resultMatchesCurrent={!isDirty} sectionTitle={copy.buildTitle} onScenarioChange={chooseScenario} onFightLengthChange={setFightLength} onTargetsChange={setTargets} onTalentLoadoutChange={setActiveTalentLoadout} onOptimized={acceptOptimized} onUseCombo={useCombo} onSimulate={() => void run()} onReset={() => reset()} simulateLabel={status === "running" ? tr("Simulating") : tr("Start simulation")} simulating={status === "running"}>
-            {error || isDirty || status === "running" ? <div className={styles.wide} role="status">
-              {error ? <AtlasNotice tone="caution" title={tr("Simulation unavailable")} action={<AtlasButton size="sm" onClick={() => void run()}>{tr("Try again")}</AtlasButton>}>{simulationErrorMessage(error, tr, lang)}</AtlasNotice>
+            {problem || isDirty || status === "running" ? <div className={styles.wide} role="status">
+              {problem ? <AtlasNotice tone="caution" title={tr("Simulation unavailable")} action={<AtlasButton size="sm" onClick={() => void run()}>{tr("Try again")}</AtlasButton>}>{problemText(problem, tr, lang)}</AtlasNotice>
                 : status === "running" ? <AtlasNotice title={tr("SimulationCraft is calculating your result")} />
                   : <AtlasNotice title={tr("Changes not simulated")} action={<AtlasButton size="sm" onClick={() => void run()}>{tr("Simulate changes")}</AtlasButton>} />}
             </div> : null}

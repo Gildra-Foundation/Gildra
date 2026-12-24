@@ -3,7 +3,7 @@ import world from "./dungeonWorld.json";
 import { memo, useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { RaidGearFields } from "./raids/RaidGearFields";
 import { matchesGear, selectedGear } from "./raids/gearFilter";
-import type { GuideIndex } from "./dungeonIndex";
+import type { GuideIndex } from "./guide.types";
 import { finderCopy } from "./finderCopy";
 import { instanceDetailCopy } from "./instanceDetailCopy";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
