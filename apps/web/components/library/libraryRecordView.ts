@@ -193,6 +193,8 @@ export type LibraryListQuery = {
 };
 
 const SLUG = /^[a-z0-9-]{2,64}$/;
+/** The catalog's cursors are opaque and near 300 characters now; the limit only stops nonsense. */
+const CURSOR = /^[A-Za-z0-9_=-]{0,1024}$/;
 const LEVEL_KEYS = ["minLevel", "maxLevel", "minRequiredLevel", "maxRequiredLevel"] as const;
 
 function level(value: string | null) {
@@ -208,7 +210,7 @@ export function parseLibraryListQuery(params: URLSearchParams): (LibraryListQuer
   const q = (params.get("q") ?? "").trim();
   const cursor = params.get("cursor") ?? "";
   const facets = params.getAll("facet").filter(Boolean);
-  if (!SLUG.test(dataset) || !/^[a-z0-9_]{2,64}$/.test(product) || q.length > 200 || cursor.length > 128 || !/^[A-Za-z0-9_=-]*$/.test(cursor)) return null;
+  if (!SLUG.test(dataset) || !/^[a-z0-9_]{2,64}$/.test(product) || q.length > 200 || !CURSOR.test(cursor)) return null;
   if (facets.length > 8 || facets.some((facet) => facet.length > 192)) return null;
   const levels: Partial<Record<(typeof LEVEL_KEYS)[number], number>> = {};
   for (const key of LEVEL_KEYS) {

@@ -162,6 +162,13 @@ describe("library: show-more query", () => {
     assert.deepEqual({ ...parsed }, { ...query, cursor: "MDAw", lang: "ru" });
   });
 
+  it("takes the long cursors the catalog sends", () => {
+    const cursor = Buffer.from(JSON.stringify({ v: 2, scope: "e".repeat(64), id: "4636e68c-87cd-43b0-9456-c2cf7a53c2ce", name: "a".repeat(100) })).toString("base64url");
+    assert.ok(cursor.length > 256);
+    assert.equal(parseLibraryListQuery(new URLSearchParams({ dataset: "items", cursor }))?.cursor, cursor);
+    assert.equal(parseLibraryListQuery(new URLSearchParams({ dataset: "items", cursor: "a".repeat(1025) })), null);
+  });
+
   it("rejects malformed input before it reaches the catalog", () => {
     const bad = ["dataset=Items&cursor=x", "dataset=items&cursor=a%20b", "dataset=items&cursor=x&minLevel=-1", "dataset=items&cursor=x&minLevel=1.5",
       `dataset=items&cursor=x&q=${"a".repeat(201)}`, `dataset=items&cursor=x&${Array.from({ length: 9 }, () => "facet=a").join("&")}`];
