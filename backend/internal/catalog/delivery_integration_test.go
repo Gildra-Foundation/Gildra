@@ -208,6 +208,31 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 			t.Fatalf("query %s: %+v", c.q, page.Entities)
 		}
 	}
+	// Names answer first; descriptions, then similar names, only when they say little.
+	for _, c := range []struct {
+		what  string
+		p     SummaryParams
+		total int64
+	}{
+		{"a name in the other language", SummaryParams{Query: "fireball", Type: "spell"}, 2},
+		{"the start of a word inside a name", SummaryParams{Query: "pot"}, 2},
+		{"words of a description", SummaryParams{Query: "player description", Type: "item"}, 6},
+		{"a misspelt name", SummaryParams{Query: "firebal1", Type: "spell"}, 2},
+		{"a name of another class", SummaryParams{Query: "alpha", Type: "item", ItemClassID: n(4)}, 0},
+		{"a name inside its levels", SummaryParams{Query: "delta", Type: "item", MinItemLevel: n(285), MaxRequiredLevel: n(80)}, 1},
+		{"a name inside a facet", SummaryParams{Query: "gamma", Type: "item", Facets: []string{"equipment"}}, 1},
+		{"a name outside a facet", SummaryParams{Query: "delta", Type: "item", Facets: []string{"equipment"}}, 0},
+		{"an identifier", SummaryParams{Query: "300"}, 1},
+		{"signs only", SummaryParams{Query: "!?"}, 0},
+	} {
+		c.p.Locale = "ru_RU"
+		if got := ids(c.p); int64(len(got)) != c.total {
+			t.Fatalf("%s: %v", c.what, got)
+		}
+		if total, err := service.summaryCount(ctx, c.p, slug, "ru_RU"); err != nil || total != c.total {
+			t.Fatalf("%s: total %d %v", c.what, total, err)
+		}
+	}
 	p := SummaryParams{Product: slug, Type: "item", Limit: 2}
 	page, err := service.Summaries(ctx, p)
 	if err != nil {

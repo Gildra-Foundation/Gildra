@@ -233,7 +233,7 @@ func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryP
 	}
 	query := strings.TrimSpace(params.Query)
 	summaryQuery := `
-		WITH RECURSIVE ` + searchCandidatesSQL("$5") + `
+		WITH RECURSIVE ` + searchPageCandidatesSQL("$5", narrowSearchSQL("$8", "$9", "$10", "$11", "$13", "$14", "$15"), len(filterPaths) > 0 || params.Expansion != "") + `
 		), requested_paths(path) AS (
 			SELECT unnest($7::text[])
 		), selected_categories(root_path,id) AS (
@@ -495,7 +495,7 @@ func (s *Service) summaryCount(ctx context.Context, params SummaryParams, produc
 	var total int64
 	err = s.inSearchTransaction(ctx, func(tx pgx.Tx) error {
 		return tx.QueryRow(ctx, `
-		WITH RECURSIVE `+searchCandidatesSQL("$3")+`
+		WITH RECURSIVE `+searchCountCandidatesSQL("$3", narrowSearchSQL("$5", "$6", "$7", "$8", "$9", "$11", "$12"))+`
 		), requested_paths(path) AS (
 			SELECT unnest($4::text[])
 		), selected_categories(root_path,id) AS (
@@ -646,45 +646,83 @@ func inventoryTypeSummary(raw, locale string) string {
 	return en[code]
 }
 
-// Catalog text search. Exact, prefix (the locale-scoped lower(name) btree
-// index) and full-text matches cost tens of milliseconds; trigram similarity
-// over ~15 M localizations does not (8–25 s for short words at pg_trgm's 0.3
-// default, measured 2026-10-12). So fuzzy matching only runs as a fallback
-// when fewer than fuzzySearchFallbackBelow published entities match strongly,
-// at fuzzySearchThreshold, and the whole search runs under a statement timeout.
+// Catalog text search. Published names (catalog_delivery_order) answer in tens
+// of milliseconds. game_entity_localizations keeps every version ever imported:
+// a common word there is hundreds of thousands of rows (13 s for "fire", measured
+// 2026-12-24), trigram similarity 8–25 s for short words at pg_trgm's 0.3 default.
+// So descriptions, then similar names (at fuzzySearchThreshold), are read only
+// when fewer than fuzzySearchFallbackBelow entities matched before them, and the
+// whole search runs under a statement timeout.
 const (
 	fuzzySearchFallbackBelow = 20
+	describedSearchLimit     = 500
+	nameSearchLimit          = 4000
 	fuzzySearchMinQueryRunes = 4
 	fuzzySearchThreshold     = "0.5"
 	searchStatementTimeout   = "8s"
 )
 
-// searchCandidatesSQL defines search_candidates(version_id,rank) over published
-// versions for the search text bound to placeholder q (for example "$5").
-func searchCandidatesSQL(q string) string {
-	return strings.NewReplacer("{q}", q,
-		"{fallbackBelow}", strconv.Itoa(fuzzySearchFallbackBelow),
-		"{minRunes}", strconv.Itoa(fuzzySearchMinQueryRunes)).Replace(`word_prefix AS MATERIALIZED (
- SELECT to_tsquery('simple',COALESCE(string_agg(quote_literal(word)||':*',' & '),'')) AS query
- FROM regexp_split_to_table(lower({q}),'[^[:alnum:]_]+') word WHERE word<>''
- ), strong_search(version_id,rank) AS MATERIALIZED (
-			SELECT candidate_locale.version_id,greatest(
-				CASE WHEN lower(candidate_locale.name)=lower({q}) THEN 9000 ELSE 0 END,
-				CASE WHEN lower(candidate_locale.name) LIKE replace(replace(replace(lower({q}),'\','\\'),'%','\%'),'_','\_')||'%' THEN 8000 ELSE 0 END,
-				CASE WHEN candidate_locale.search_document @@ websearch_to_tsquery('simple',{q})
-					THEN 7000+(ts_rank(candidate_locale.search_document,websearch_to_tsquery('simple',{q}))*1000)::int ELSE 0 END
-			)
-			FROM game_entity_localizations candidate_locale
-			JOIN game_entities published ON published.published_version_id=candidate_locale.version_id AND published.deleted_at IS NULL AND published.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR published.entity_type=$2)
-			WHERE {q}<>'' AND {q}!~'^[0-9]+$' AND candidate_locale.locale IN ('en_US','ru_RU') AND (
-				lower(candidate_locale.name) LIKE replace(replace(replace(lower({q}),'\','\\'),'%','\%'),'_','\_')||'%'
-				OR candidate_locale.search_document @@ websearch_to_tsquery('simple',{q}))
- UNION ALL
- SELECT prefix.version_id,7000
- FROM catalog_delivery_order prefix
- JOIN game_entities published ON published.published_version_id=prefix.version_id AND published.deleted_at IS NULL AND published.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR published.entity_type=$2)
- WHERE prefix.name_search @@ (SELECT query FROM word_prefix) AND {q}<>'' AND {q}!~'^[0-9]+$' AND prefix.locale IN ('en_US','ru_RU')
+// narrowSearchSQL puts the item filters of a query on catalog_delivery_order, so
+// that the names found are only those the page or the total can include. The
+// placeholders: item level from and to, required level from and to, item class,
+// subclasses, excluded subclasses.
+func narrowSearchSQL(minItem, maxItem, minRequired, maxRequired, class, subclasses, excluded string) string {
+	return strings.NewReplacer("{minItem}", minItem, "{maxItem}", maxItem, "{minRequired}", minRequired, "{maxRequired}", maxRequired,
+		"{class}", class, "{subclasses}", subclasses, "{excluded}", excluded).Replace(`
+				AND ({minItem}::int IS NULL OR named.item_level >= {minItem}) AND ({maxItem}::int IS NULL OR named.item_level <= {maxItem})
+				AND ({minRequired}::int IS NULL OR named.required_level >= {minRequired}) AND ({maxRequired}::int IS NULL OR named.required_level <= {maxRequired})
+				AND ({class}::int IS NULL OR named.item_class_id={class})
+				AND ({subclasses}::int[] IS NULL OR named.item_subclass_id=ANY({subclasses}::int[]))
+				AND (named.item_subclass_id IS NULL OR named.item_subclass_id<>ALL(COALESCE({excluded}::int[],'{}')))`)
+}
 
+// searchPageCandidatesSQL ranks the candidates of one page. Only the best
+// nameSearchLimit names are ranked in full, unless a facet or an expansion,
+// which the names table cannot answer, still has to filter them.
+func searchPageCandidatesSQL(q, narrow string, filteredLater bool) string {
+	limit := strconv.Itoa(nameSearchLimit)
+	if filteredLater {
+		limit = "ALL"
+	}
+	return strongSearchSQL(q, narrow, limit) + rankedCandidatesSQL
+}
+
+// searchCountCandidatesSQL finds every match for a total; nothing is ranked.
+func searchCountCandidatesSQL(q, narrow string) string {
+	return strongSearchSQL(q, narrow, "ALL") + `search_candidates(version_id) AS MATERIALIZED (
+			SELECT version_id FROM strong_search UNION SELECT version_id FROM fuzzy_search`
+}
+
+// strongSearchSQL defines strong_search and fuzzy_search over published
+// versions for the search text bound to placeholder q (for example "$5").
+func strongSearchSQL(q, narrow, nameLimit string) string {
+	return strings.NewReplacer("{q}", q, "{narrow}", narrow, "{nameLimit}", nameLimit,
+		"{fallbackBelow}", strconv.Itoa(fuzzySearchFallbackBelow),
+		"{describedLimit}", strconv.Itoa(describedSearchLimit),
+		"{minRunes}", strconv.Itoa(fuzzySearchMinQueryRunes)).Replace(`search_words AS MATERIALIZED (
+			SELECT to_tsquery('simple',COALESCE(string_agg(quote_literal(word)||':*',' & '),'')) AS query
+			FROM regexp_split_to_table(lower({q}),'[^[:alnum:]_]+') word WHERE word<>''
+		), name_search(version_id,rank) AS MATERIALIZED (
+			SELECT named.version_id,max(CASE
+				WHEN named.name=lower({q}) THEN 9000
+				WHEN starts_with(named.name,lower({q})) THEN 8000
+				WHEN named.name_search @@ plainto_tsquery('simple',{q}) THEN 7500
+				ELSE 7000 END) AS rank
+			FROM catalog_delivery_order named
+			WHERE {q}<>'' AND {q}!~'^[0-9]+$' AND named.name_search @@ (SELECT query FROM search_words)
+				AND named.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR named.entity_type=$2){narrow}
+			GROUP BY named.version_id,named.entity_type
+			ORDER BY rank DESC,named.entity_type IN ('item','mount','achievement','talent','pvp_talent','class','specialization') DESC,named.version_id
+			LIMIT {nameLimit}
+		), strong_search(version_id,rank) AS MATERIALIZED (
+			SELECT version_id,rank FROM name_search
+			UNION ALL
+			(SELECT described.version_id,6500
+			FROM game_entity_localizations described
+			JOIN game_entities published ON published.published_version_id=described.version_id AND published.deleted_at IS NULL AND published.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR published.entity_type=$2)
+			WHERE (SELECT count(*) FROM name_search) < {fallbackBelow} AND {q}<>'' AND {q}!~'^[0-9]+$'
+				AND described.search_document @@ websearch_to_tsquery('simple',{q})
+			LIMIT {describedLimit})
 			UNION ALL
 			SELECT alias.version_id,greatest(
 				CASE WHEN lower(alias.alias)=lower({q}) THEN 8500 ELSE 0 END,
@@ -704,7 +742,12 @@ func searchCandidatesSQL(q string) string {
 			JOIN game_entities published ON published.published_version_id=fuzzy.version_id AND published.deleted_at IS NULL AND published.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR published.entity_type=$2)
 			WHERE (SELECT count(DISTINCT version_id) FROM strong_search) < {fallbackBelow}
 				AND char_length({q}) >= {minRunes} AND {q}!~'^[0-9]+$' AND fuzzy.locale IN ('en_US','ru_RU')
-		), search_candidates(version_id,rank) AS MATERIALIZED (
+		), `)
+}
+
+// rankedCandidatesSQL defines search_candidates(version_id,rank): the best match
+// of each entity, then what a player looks for first.
+const rankedCandidatesSQL = `search_candidates(version_id,rank) AS MATERIALIZED (
 			SELECT candidate.version_id,(max(candidate.rank)*1000
  + CASE WHEN published.entity_type='spell' AND (EXISTS(SELECT 1 FROM catalog_spell_owners owner WHERE owner.spell_version_id=candidate.version_id AND owner.owner_type IN ('class','specialization')) OR EXISTS (
  SELECT 1 FROM game_entity_links ability
@@ -721,8 +764,7 @@ func searchCandidatesSQL(q string) string {
  + CASE WHEN EXISTS(SELECT 1 FROM catalog_entity_icons icon JOIN game_entity_versions v ON v.build_id=icon.build_id
  WHERE v.id=candidate.version_id AND icon.entity_type=published.entity_type AND icon.external_id=published.external_id AND NULLIF(icon.icon_name,'') IS NOT NULL) THEN 10 ELSE 0 END)::int FROM (
 				SELECT version_id,rank FROM strong_search UNION ALL SELECT version_id,rank FROM fuzzy_search
-			) candidate JOIN game_entities published ON published.published_version_id=candidate.version_id AND published.deleted_at IS NULL AND published.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR published.entity_type=$2) WHERE candidate.rank>0 GROUP BY candidate.version_id,published.id,published.product_id,published.entity_type,published.external_id`)
-}
+			) candidate JOIN game_entities published ON published.published_version_id=candidate.version_id AND published.deleted_at IS NULL AND published.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR published.entity_type=$2) WHERE candidate.rank>0 GROUP BY candidate.version_id,published.id,published.product_id,published.entity_type,published.external_id`
 
 // inSearchTransaction runs a catalog text search with the fuzzy threshold and a
 // statement timeout scoped to this read-only transaction.
