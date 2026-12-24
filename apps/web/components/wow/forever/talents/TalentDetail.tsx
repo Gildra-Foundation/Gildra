@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Minus, Plus } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, ChevronUp, Minus, Plus } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { ForeverIcon } from "@/components/wow/forever/shared/ForeverIcon";
 import { foreverTalentIcon, foreverTalentSpellPath } from "@/lib/forever/talents/links";
@@ -21,6 +22,8 @@ type Props = {
 /** The chosen talent: its name (a link to the spell), the rank now and the next one, what it requires, and the two buttons. */
 export function TalentDetail({ tree, node, rank, lang, requirements, left, canAdd, canRemove, onEdit }: Props) {
   const t = talentCopy[lang], text = node.descriptions[lang];
+  // Where the panel is a dock, the text is two lines until the reader opens it.
+  const [full, setFull] = useState(false);
   return <>
     <ForeverIcon src={foreverTalentIcon(node.iconFileId)} size={56} />
     <div className={styles.detailName}>
@@ -31,7 +34,8 @@ export function TalentDetail({ tree, node, rank, lang, requirements, left, canAd
       <AtlasButton variant="primary" icon={<Plus aria-hidden size={16} />} disabled={!canAdd} onClick={() => onEdit(1)}>{t.add}</AtlasButton>
       <AtlasButton icon={<Minus aria-hidden size={16} />} disabled={!canRemove} onClick={() => onEdit(-1)}>{t.remove}</AtlasButton>
     </div>
-    <div key={node.id} className={styles.detailBody}>
+    <div key={node.id} className={styles.detailBody} data-full={full || undefined}>
+      <button type="button" className={styles.dockMore} aria-expanded={full} aria-label={t.fullText} onClick={() => setFull(!full)}><ChevronUp aria-hidden size={18} /></button>
       {rank > 0 && <div className={styles.rankText} data-rank="current"><h3>{t.currentRank}</h3><p>{text[rank - 1]}</p></div>}
       {rank < node.maxRanks && <div className={styles.rankText} data-rank="next"><h3>{t.nextRank}</h3><p>{text[rank]}</p></div>}
       {requirements.length > 0 && <div className={styles.requirements}><h3>{t.requires}</h3><ul>{requirements.map(line => <li key={line}>{line}</li>)}</ul></div>}

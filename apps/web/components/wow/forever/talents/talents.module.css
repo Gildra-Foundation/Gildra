@@ -70,7 +70,7 @@
 .detailName h2 svg { display: inline-block; width: 16px; height: 16px; color: var(--atlas-accent-strong); vertical-align: baseline; }
 .detailName p { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-3); margin: var(--atlas-space-1) 0 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); }
 .detailName p strong { color: var(--atlas-text-strong); font-variant-numeric: tabular-nums lining-nums; }
-.dockLeft { display: none; }
+.dockLeft, .detailBody .dockMore { display: none; }
 .detailBody { display: grid; grid-column: 1 / -1; gap: var(--atlas-space-4); min-width: 0; }
 .rankText { padding-left: var(--atlas-space-3); border-left: 2px solid var(--atlas-line-soft); }
 .rankText[data-rank="next"] { border-left-color: var(--atlas-positive); }
@@ -113,21 +113,25 @@
   .actions :global(.ui-button__icon) { display: none; }
   .message { min-height: 0; margin-block: var(--atlas-space-2); }
   .workspace { display: block; }
-  .tree { --cell: 48px; --row: 64px; }
+  .tree { --cell: 44px; --row: 60px; }
   .detail { top: auto; bottom: 0; z-index: 3; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--atlas-space-2) var(--atlas-space-3); max-height: 42svh; margin-top: var(--atlas-space-3); padding: var(--atlas-space-3) var(--atlas-space-3) calc(var(--atlas-space-2) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--atlas-line-soft); border-left: 0; background: var(--atlas-surface); }
-  .detail > span:first-child { --forever-icon: 44px !important; }
-  /* The name takes the whole first line; the rank and the two buttons share the second. */
-  .detailName { display: contents; }
-  .detailName h2 { grid-column: 2 / -1; align-self: center; font-size: var(--atlas-text-title); }
-  .detailName p { grid-area: 2 / 1 / auto / span 2; align-self: center; margin: 0; }
+  .detail > span:first-child { --forever-icon: 40px !important; }
+  .detailName h2 { font-size: var(--atlas-text-body); }
+  .detailName p { margin: 0; font-size: var(--atlas-text-meta); }
+  .detailName p > :first-child { display: none; }
   .dockLeft { display: inline; }
-  .detailActions { display: flex; grid-area: 2 / 3; order: 0; align-self: center; }
+  .detailActions { display: flex; grid-column: 3; order: 0; align-self: center; }
   /* − on the left, + on the right, as on a counter. */
   .detailActions > :first-child { order: 1; }
   .detailActions > button:global(.ui-button) { flex: none; width: var(--atlas-control-height); min-width: 0; height: var(--atlas-control-height); padding: 0; }
   .detailActions :global(.ui-button__label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .detailBody { gap: var(--atlas-space-3); }
+  /* The text opens and closes by a press anywhere on it; closed, it is two lines about the next rank. */
+  .detailBody { position: relative; gap: var(--atlas-space-2); padding-right: var(--atlas-space-6); }
+  .detailBody .dockMore { position: absolute; inset: 0; display: flex; justify-content: flex-end; padding: 0; border: 0; background: none; color: var(--atlas-text-muted); }
+  .detailBody[data-full] .dockMore svg { rotate: 180deg; }
   .rankText p { font-size: var(--atlas-text-small); line-height: var(--atlas-leading-snug); }
+  .detailBody:not([data-full]) :is(.rankText h3, .rankText[data-rank="current"]:has(+ .rankText)) { display: none; }
+  .detailBody:not([data-full]) .rankText p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
 @media (max-width: 360px) {
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }

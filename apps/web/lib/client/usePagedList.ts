@@ -87,13 +87,18 @@ export function usePagedList<T extends Row>({ name, scope = "", rows: firstRows,
     const { signal } = request.current = new AbortController();
     setState("loading");
     try {
-      const page = await requestJson<{ rows: T[]; next?: string }>(moreUrl(next), { signal });
-      if (signal.aborted) return;
-      const merged = merge(rows, page.rows);
+      let merged = rows, cursor: string | undefined = next;
+      // A page `merge` folded away whole shows nothing: go on to the next one, a few at most.
+      for (let pages = 0; cursor && merged.length === rows.length && pages < 5; pages += 1) {
+        const page: { rows: T[]; next?: string } = await requestJson(moreUrl(cursor), { signal });
+        if (signal.aborted) return;
+        merged = merge(rows, page.rows);
+        cursor = page.next;
+      }
       setRows(merged);
-      setNext(page.next);
+      setNext(cursor);
       setState("idle");
-      keep(merged.slice(firstRows.length), page.next);
+      keep(merged.slice(firstRows.length), cursor);
     } catch {
       if (!signal.aborted) setState("error");
     }

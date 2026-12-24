@@ -10,7 +10,6 @@ export type SearchRow = {
   href: string;
   name: string;
   typeLabel: string;
-  creatureId?: string;
   iconUrl?: string;
   /** Sprite symbol of the record type, shown while the catalog icon is missing. */
   iconSymbol?: string;
@@ -45,14 +44,14 @@ export function searchCursor(value: string | string[] | null | undefined) {
   return typeof value === "string" && CURSOR.test(value) ? value : "";
 }
 
-/** Count after pagination so a newly loaded namesake also disambiguates earlier rows. */
-export function creatureNamesakes(rows: SearchRow[]) {
+/**
+ * One row for the records a reader cannot tell apart: the catalog has dozens of NPC records of one
+ * character that differ only by a number. The first one, the best match, stays.
+ */
+export function distinctRows(rows: SearchRow[]) {
   const seen = new Set<string>();
-  const repeated = new Set<string>();
-  for (const row of rows) {
-    if (!row.creatureId) continue;
-    if (seen.has(row.name)) repeated.add(row.name);
-    seen.add(row.name);
-  }
-  return repeated;
+  return rows.filter(({ typeLabel, name, description, iconUrl, quality, meta }) => {
+    const look = JSON.stringify([typeLabel, name, description, iconUrl, quality, meta]);
+    return !seen.has(look) && seen.add(look);
+  });
 }

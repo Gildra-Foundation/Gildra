@@ -1,7 +1,7 @@
 {
   "ruby-life-pools": [
     {
-      "ru": "Жажда крови: пулл 1; пулл 8 вместе с 7 либо второй босс; финальный босс.",
+      "ru": "Жажда крови: пул 1; пул 8 вместе с 7 либо второй босс; финальный босс.",
       "en": "Bloodlust: first pull; pull 8 combined with 7 or boss two; final boss."
     }
   ],
@@ -11,13 +11,13 @@
       "en": "Use a taunt to isolate group G50."
     },
     {
-      "ru": "Жажда крови: первый пулл; переходная фаза второго босса; финальный босс.",
+      "ru": "Жажда крови: первый пул; переходная фаза второго босса; финальный босс.",
       "en": "Bloodlust: opening pull, boss two intermission, then the final boss."
     }
   ],
   "murder-row": [
     {
-      "ru": "Жажда крови: первый пулл; второй босс, при желании вместе с пуллом 7; финальный босс.",
+      "ru": "Жажда крови: первый пул; второй босс, при желании вместе с пулом 7; финальный босс.",
       "en": "Bloodlust: opening pull, boss two optionally combined with pull 7, then the final boss."
     }
   ],
@@ -31,13 +31,13 @@
       "en": "The author substitutes G53 for a missing Terra Rumbler in G45 to reach forces. Actual spawning still needs verification."
     },
     {
-      "ru": "Жажда крови: пулл 1; пулл 8 либо 10; пулл 15 вместе с 14 либо финальный босс.",
+      "ru": "Жажда крови: пул 1; пул 8 либо 10; пул 15 вместе с 14 либо финальный босс.",
       "en": "Bloodlust: pull 1; either 8 or 10; 15 combined with 14 or the final boss."
     }
   ],
   "the-blinding-vale": [
     {
-      "ru": "Жажда крови: первый пулл, второй и финальный боссы.",
+      "ru": "Жажда крови: первый пул, второй и финальный боссы.",
       "en": "Bloodlust: opening pull, second boss, final boss."
     }
   ],
@@ -47,13 +47,13 @@
       "en": "Control a Brawler when needed to reduce missed interrupts."
     },
     {
-      "ru": "Жажда крови: пулл 1; пулл 9 либо второй босс; финальный босс.",
+      "ru": "Жажда крови: пул 1; пул 9 либо второй босс; финальный босс.",
       "en": "Bloodlust: opening pull; pull 9 or boss two; final boss."
     }
   ],
   "kings-rest": [
     {
-      "ru": "Жажда крови: пулл 2, второй и финальный боссы.",
+      "ru": "Жажда крови: пул 2, второй и финальный боссы.",
       "en": "Bloodlust: pull 2, boss two, final boss."
     },
     {

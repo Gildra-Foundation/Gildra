@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { creatureNamesakes, searchCursor, searchListParams } from "../../components/platform/search/searchList.ts";
+import { distinctRows, searchCursor, searchListParams } from "../../components/platform/search/searchList.ts";
 
 describe("site search: show more", () => {
   it("carries the page's query and the cursor, and leaves the default kind out", () => {
@@ -14,8 +14,8 @@ describe("site search: show more", () => {
   });
 });
 
-it("disambiguates only creatures with namesakes after appending a page", () => {
-  const row = { id:"a", name:"Arthas", typeLabel:"Creature", href:"/", meta:[], creatureId:"1" };
-  assert.equal(creatureNamesakes([row, {...row, creatureId:undefined}]).size, 0);
-  assert.deepEqual([...creatureNamesakes([row, {...row,id:"b",creatureId:"2"}])],["Arthas"]);
+it("shows one row for records a reader cannot tell apart", () => {
+  const row = { id: "a", name: "Thrall", typeLabel: "NPC", href: "/a", meta: [] };
+  const rows = [row, { ...row, id: "b", href: "/b" }, { ...row, id: "c", description: "The Earthen Ring" }, { ...row, id: "d", typeLabel: "Spell" }, { ...row, id: "e", meta: ["Instant"] }];
+  assert.deepEqual(distinctRows(rows).map(({ id }) => id), ["a", "c", "d", "e"]);
 });

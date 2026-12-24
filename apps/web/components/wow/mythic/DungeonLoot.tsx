@@ -89,7 +89,7 @@ export function DungeonLoot({ locale, slug, items, bosses, classes, specs, level
             <SpellIcon item src={`/assets/wow/mythic/rewards/${item.id}.jpg`} size={40} />
             <div>
               {item.href ? <Link href={item.href} prefetch={false}>{item.name}</Link> : <b>{item.name}</b>}
-              <p>{[copy.slots[item.slot], ...item.stats].join(" · ")}</p>
+              <p>{[copy.slots[item.slot], ...item.stats].join("\u00a0· ")}</p>
               <p>{bosses.find((entry) => entry.id === item.boss)?.name}</p>
             </div>
           </li>

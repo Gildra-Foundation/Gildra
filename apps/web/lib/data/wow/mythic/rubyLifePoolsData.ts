@@ -50,7 +50,7 @@ export const initialStops: RouteStop[] = [
     tank: "Не принимайте два Tectonic Strike без активной защиты.", healer: "Поднимайте цель Earthbound's Imprint до следующего удара.", dps: "Фокус Earthshaper, свободные кики — в Stone Missile.",
   },
   {
-    id: 3, title: "Двойной Juggernaut", subtitle: "Опасный большой пулл", x: 43, y: 69, floor: 1, kind: "pull", duration: 80, forces: 8.4, cumulative: 24.2, bloodlust: true,
+    id: 3, title: "Двойной Juggernaut", subtitle: "Опасный большой пул", x: 43, y: 69, floor: 1, kind: "pull", duration: 80, forces: 8.4, cumulative: 24.2, bloodlust: true,
     summary: "Самый тяжёлый треш первого этажа. Стакайте пак для массового контроля, но держите групповые защиты на Excavating Blast.",
     enemies: [{ name: "Primal Juggernaut", count: 2, priority: "high" }, { name: "Flashfrost Chillweaver", count: 1, priority: "high" }, { name: "Infused Whelp", count: 3, priority: "medium" }],
     abilities: [{ name: "Excavating Blast", action: "Защита", target: "Вся группа" }, { name: "Crushing Smash", action: "Защита", target: "ArcanistVexis" }, { name: "Ice Shield", action: "Кик", target: "ShadowNova" }],

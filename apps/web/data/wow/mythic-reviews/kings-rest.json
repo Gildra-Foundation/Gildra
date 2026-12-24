@@ -77,7 +77,7 @@
       "source": "https://www.method.gg/guides/dungeons/kings-rest"
     },
     {
-      "ru": "MDT: Minion of Zul (133943) даёт 0 сил; полный счёт подземелья — 608. Это не подтверждает проценты текущих пуллов Gildra.",
+      "ru": "MDT: Minion of Zul (133943) даёт 0 сил; полный счёт подземелья — 608. Это не подтверждает проценты текущих пулов Gildra.",
       "en": "MDT: Minion of Zul (133943) awards 0 forces; dungeon total is 608. This does not validate Gildra pull percentages.",
       "source": "https://raw.githubusercontent.com/Nnoggie/MythicDungeonTools/master/Midnight/KingsRest.lua"
     },
@@ -98,7 +98,7 @@
       "en": "Move Shadow of Zul after Council, before Dazar."
     },
     {
-      "ru": "Reban и T’zala — участники боя Dazar, не отдельный треш-пулл.",
+      "ru": "Reban и T’zala — участники боя Dazar, не отдельный треш-пул.",
       "en": "Reban and T’zala belong to Dazar’s encounter, not a separate trash pull."
     },
     {

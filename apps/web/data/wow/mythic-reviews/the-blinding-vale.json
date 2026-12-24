@@ -24,7 +24,7 @@
   ],
   "route": {
     "status": "draft",
-    "ru": "Направление: налево к Trinity → Ikuzz → птица → Ruia → Potatoad → Ziekket. Авторский MDT: https://wago.io/HLI3Wq7sA; экспорт не прочитан. Координаты, составы пуллов, проценты и длительности черновика не подтверждены; 100% не гарантируется.",
+    "ru": "Направление: налево к Trinity → Ikuzz → птица → Ruia → Potatoad → Ziekket. Авторский MDT: https://wago.io/HLI3Wq7sA; экспорт не прочитан. Координаты, составы пулов, проценты и длительности черновика не подтверждены; 100% не гарантируется.",
     "en": "Direction: left to Trinity → Ikuzz → bird → Ruia → Potatoad → Ziekket. Author MDT: https://wago.io/HLI3Wq7sA; export unread. Draft coordinates, pull membership, percentages and durations remain unverified; 100% is not guaranteed."
   },
   "corrections": [
@@ -32,6 +32,6 @@
     {"ru":"Не засчитывать Lightspawn Lasher в силы и не изображать summons подтверждённой охраной перед боссом.","en":"Do not count Lightspawn Lasher toward forces or present summons as verified guards before the boss."},
     {"ru":"Добавить пропущенные перелёт, Potatoad Matriarch и проверенные способности Belcher; они отсутствуют в последовательности черновика.","en":"Add the omitted flight, Potatoad Matriarch and verified Belcher abilities to the draft sequence."},
     {"ru":"Screech помечать прерыванием; обещание остановить любым контролем не подтверждено.","en":"Mark Screech as an interrupt; the claim that any control works is unverified."},
-    {"ru":"Заменить Ironclad, ShadowNova и MysticHeals ролями. Удалить обещание 100% после нарисованного последнего пулла.","en":"Replace Ironclad, ShadowNova and MysticHeals with roles. Remove the 100% promise after the schematic final pull."}
+    {"ru":"Заменить Ironclad, ShadowNova и MysticHeals ролями. Удалить обещание 100% после нарисованного последнего пула.","en":"Replace Ironclad, ShadowNova and MysticHeals with roles. Remove the 100% promise after the schematic final pull."}
   ]
 }

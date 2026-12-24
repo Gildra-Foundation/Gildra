@@ -11,7 +11,7 @@ import { SearchShortcut } from "./SearchShortcut";
 import { SearchRouteForm } from "./SearchRouteForm";
 import { SearchResultsList } from "./SearchResultsList";
 import { searchCopy } from "./searchCopy";
-import { searchListParams, type SearchListQuery } from "./searchList";
+import { distinctRows, searchListParams, type SearchListQuery } from "./searchList";
 import { searchRow } from "./searchRow";
 import type { Lang } from "@/lib/i18n";
 import { catalogGames, type CatalogGameId, type CatalogQueryResult, type SearchKind } from "@/lib/platform/catalog/types";
@@ -150,7 +150,7 @@ async function SearchGameResults({
   if (!result.items.length) return null;
   return (
     // A new query is a new list: the key drops the rows "show more" added to the previous one.
-    <SearchResultsList key={`${list.q}|${list.kind}|${cursor}`} lang={lang} rows={result.items.map((item) => searchRow(item, lang))} next={result.next} query={list}
+    <SearchResultsList key={`${list.q}|${list.kind}|${cursor}`} lang={lang} rows={distinctRows(result.items.map((item) => searchRow(item, lang)))} next={result.next} query={list}
       nextHref={result.next ? `${lang === "ru" ? "/ru" : ""}/search?${searchListParams(list, result.next)}` : undefined} />
   );
 }
@@ -172,7 +172,7 @@ async function SearchResultCount({
   const all = await Promise.all(results.map(({ result }) => result));
   const count = all.reduce((total, result) => total + result.items.length, 0);
   // What the catalog counted for the query. A search that fits one page is counted by its rows.
-  const totals = all.map((result) => (result.next ? result.total : result.items.length));
+  const totals = all.map((result) => (result.next ? result.total : distinctRows(result.items.map((item) => searchRow(item, lang))).length));
   const total = totals.every((value) => value !== undefined) ? totals.reduce<number>((sum, value) => sum + (value ?? 0), 0) : undefined;
   const unavailable = all.every((result) => result.unavailableGames.length > 0);
   const t = searchCopy[lang];

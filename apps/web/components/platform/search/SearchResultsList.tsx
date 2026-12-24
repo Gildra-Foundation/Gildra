@@ -2,9 +2,9 @@
 
 import { CatalogRecordList, CatalogRecordRow } from "@/components/database/CatalogRecordRow";
 import { ListMore } from "@/components/library/ListMore";
-import { usePagedList } from "@/lib/client/usePagedList";
+import { appendRows, usePagedList } from "@/lib/client/usePagedList";
 import type { Lang } from "@/lib/i18n-paths";
-import { creatureNamesakes, searchListParams, type SearchListQuery, type SearchRow } from "./searchList";
+import { distinctRows, searchListParams, type SearchListQuery, type SearchRow } from "./searchList";
 import styles from "./searchPage.module.css";
 
 type Props = {
@@ -26,13 +26,13 @@ type Props = {
 export function SearchResultsList({ lang, rows: firstRows, next, query, nextHref }: Props) {
   const list = usePagedList({
     name: "search", scope: `${query.game ?? ""}:`, rows: firstRows, next,
+    merge: (rows, more) => distinctRows(appendRows(rows, more)),
     moreUrl: (cursor) => {
       const params = searchListParams(query, cursor);
       params.set("lang", lang);
       return `/api/platform/search/more?${params}`;
     },
   });
-  const namesakes = creatureNamesakes(list.rows);
 
   return (
     <div className={styles.found} onClickCapture={list.rememberPlace}>
@@ -41,7 +41,7 @@ export function SearchResultsList({ lang, rows: firstRows, next, query, nextHref
           <h2 className={styles.groupTitle}>{type} <small>{group.length}</small></h2>
           <CatalogRecordList>
             {group.map((row) => (
-              <CatalogRecordRow key={row.id} href={row.href} name={`${row.name}${row.creatureId && namesakes.has(row.name) ? ` · #${row.creatureId}` : ""}`}
+              <CatalogRecordRow key={row.id} href={row.href} name={row.name}
                 iconUrl={row.iconUrl} iconSymbol={row.iconSymbol} quality={row.quality} meta={row.meta} description={row.description} />
             ))}
           </CatalogRecordList>

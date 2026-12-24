@@ -59,7 +59,7 @@
 .enemies { columns: 2; column-gap: var(--atlas-space-6); }
 .enemies > li { break-inside: avoid; padding-block: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); scroll-margin-top: calc(var(--atlas-sticky-top) + 56px); }
 .enemies article { display: grid; gap: var(--atlas-space-2); }
-@media (pointer: coarse) { .castName a, .enemyHead a { padding-block: 10px; margin-block: -10px; } }
+@media (pointer: coarse) { .castName a, .enemyHead a { padding-block: 10px; margin-block: -10px; } .bossHead p a { min-height: 44px; } }
 .enemyHead { display: flex; align-items: center; gap: var(--atlas-space-3); }
 .enemyHead h3 { flex: 1; min-width: 0; color: var(--atlas-text-strong); font-family: var(--atlas-font-display); font-weight: var(--atlas-weight-display); font-size: var(--atlas-text-title); line-height: 1.3; }
 .enemyHead a { max-width: 45%; font-size: var(--atlas-text-small); text-align: end; }
@@ -79,10 +79,12 @@
 .lootLevels label { display: inline-flex; align-items: center; gap: var(--atlas-space-2); }
 .lootLevels b { color: var(--atlas-text-strong); font-size: var(--atlas-text-title); font-variant-numeric: tabular-nums; }
 .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 var(--atlas-space-5); }
-.items > li { display: flex; gap: var(--atlas-space-3); padding-block: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); }
+/* The whole row opens the item. */
+.items > li { position: relative; display: flex; gap: var(--atlas-space-3); padding-block: var(--atlas-space-3); border-top: 1px solid var(--atlas-line-soft); }
 .items > li[hidden] { display: none; }
 .items > li > div { min-width: 0; }
 .items :is(a, b) { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); font-weight: 600; text-decoration: none; }
+.items a::after { position: absolute; inset: 0; content: ""; }
 .items p { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); line-height: 1.45; }
 .more { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--atlas-text-body); }
 
