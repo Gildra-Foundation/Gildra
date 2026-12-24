@@ -23,6 +23,7 @@ export const libraryCardCopy = {
     allResults: (query: string) => `Все результаты: «${query}»`,
     suggestionsLabel: "Подсказки поиска",
     filters: "Фильтры",
+    tooShort: "Введите хотя бы три буквы",
   },
   en: {
     instant: "Instant",
@@ -45,5 +46,6 @@ export const libraryCardCopy = {
     allResults: (query: string) => `All results for “${query}”`,
     suggestionsLabel: "Search suggestions",
     filters: "Filters",
+    tooShort: "Type at least three letters",
   },
 } satisfies Record<Lang, Record<string, unknown>>;

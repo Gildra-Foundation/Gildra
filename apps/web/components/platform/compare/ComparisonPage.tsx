@@ -12,6 +12,8 @@ import type { Lang } from "@/lib/i18n";
 import { catalogGames, isAvailableKind, type CatalogGameId, type ComparisonKind, type PlatformCatalogItem } from "@/lib/platform/catalog/types";
 import type { PlatformHomeData } from "@/lib/platform/home/types";
 import { ComparisonMetrics } from "./ComparisonMetrics";
+import { libraryCardCopy } from "@/components/library/libraryCardCopy";
+import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import styles from "./comparePage.module.css";
 import { AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { copyText } from "@gildra/atlas-ui/clipboard";
@@ -154,7 +156,7 @@ export function ComparisonPage({ lang, home, initialGame = "wow", initialKind = 
             <div className={styles.catalogList} aria-live="polite" aria-busy={loading}>
               {loading && !items.length ? Array.from({ length: 6 }, (_, index) => <div className={styles.skeleton} key={index}><i /><span /><span /></div>) : null}
               {!loading && error ? <div className={styles.catalogMessage}><ShieldCheck /><strong>{t.unavailable}</strong>{error !== t.unavailable ? <span>{error}</span> : null}<button type="button" onClick={reload}>{t.retry}<RotateCcw size={12} /></button></div> : null}
-              {!loading && !error && !items.length ? <div className={styles.catalogMessage}><Search /><strong>{t.empty}</strong></div> : null}
+              {!loading && !error && !items.length ? <div className={styles.catalogMessage}><Search /><strong>{gameId === "wow" && searchTooShort(asked) ? libraryCardCopy[lang].tooShort : t.empty}</strong></div> : null}
               {!error ? items.map((item) => {
                 const isAdded = selected.some((candidate) => candidate.id === item.id);
                 return <article className={styles.catalogItem} key={item.id}>

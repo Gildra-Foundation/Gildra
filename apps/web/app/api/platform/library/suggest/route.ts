@@ -16,9 +16,9 @@ export async function GET(request: NextRequest) {
   const dataset = params.get("dataset") ?? "";
   const product = params.get("product") || "wow";
   const lang = params.get("lang") === "ru" ? "ru" : "en";
-  // Typed text the catalog cannot match (quotes or punctuation only) has no suggestions; it is not a wrong request.
-  if (typed.length >= 2 && typed.length <= 200 && !q) return NextResponse.json({ records: [] }, { headers: { "Cache-Control": "public, max-age=300" } });
-  if (q.length < 2 || q.length > 200 || (dataset && !/^[a-z0-9-]{2,64}$/.test(dataset)) || !/^[a-z0-9_]{2,64}$/.test(product)) {
+  // Typed text the catalog cannot match (too short, punctuation only) has no suggestions; it is not a wrong request.
+  if (typed && typed.length <= 200 && !q) return NextResponse.json({ records: [] }, { headers: { "Cache-Control": "public, max-age=300" } });
+  if (!q || q.length > 200 || (dataset && !/^[a-z0-9-]{2,64}$/.test(dataset)) || !/^[a-z0-9_]{2,64}$/.test(product)) {
     return NextResponse.json({ message: "Invalid suggestion query" }, { status: 400 });
   }
   if (!(await catalogReadable())) return NextResponse.json({ message: "The library is closed" }, { status: 401 });

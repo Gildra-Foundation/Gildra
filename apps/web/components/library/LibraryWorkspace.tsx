@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n-paths";
+import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import type { CatalogCategory, CatalogEntityType, CatalogPage, CatalogProduct, LibraryDataset } from "@/lib/api/client";
 import { AtlasButton, AtlasError, AtlasField, AtlasHidden, AtlasInput, AtlasSelect, AtlasWorkbench } from "@/components/atlas";
 import { CatalogBehavior } from "@/components/database/CatalogBehavior";
@@ -76,6 +77,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
   const selectedCategory = (filter: Filter) => filter.categories.find((category) => facets.includes(category.path));
   const known = new Map(filters.flatMap((filter) => filter.categories.map((category) => [category.path, category] as const)));
   const levelCount = items ? LEVELS.filter((key) => levels[key]).length : 0;
+  const tooShort = searchTooShort(query);
   const narrowed = Boolean(query.trim() || facets.length || levelCount);
   const rows = libraryRecordViews(catalog.data, lang, selectedProduct);
   const next = catalog.pagination.hasMore && catalog.pagination.nextCursor ? catalog.pagination.nextCursor : undefined;
@@ -83,7 +85,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
     dataset: dataset.slug, product: selectedProduct, q: query, facets,
     minLevel: level(state.minLevel), maxLevel: level(state.maxLevel), minRequiredLevel: level(state.minRequiredLevel), maxRequiredLevel: level(state.maxRequiredLevel),
   };
-  const zeroResults = !catalog.data.length && narrowed && !failed ? JSON.stringify({ query, type: dataset.entityType, facets: facets.join(",") }) : undefined;
+  const zeroResults = !catalog.data.length && narrowed && !failed && !tooShort ? JSON.stringify({ query, type: dataset.entityType, facets: facets.join(",") }) : undefined;
   const hidden = (fields: Record<string, string>) => Object.entries(fields).filter(([key, value]) => value && !(key === "product" && value === "wow"))
     .map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />);
   const filterCount = facets.length + levelCount + (selectedProduct === "wow" ? 0 : 1);
@@ -180,7 +182,8 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
             {dataset.entityCount === 0 ? <p>{dataset.applicability === "not_applicable"
               ? libraryCopy[lang].unavailableProduct
               : libraryCopy[lang].emptyProduct}</p>
-              : <><h3>{copy.emptyTitle}</h3><p>{copy.emptyText}</p></>}
+              : tooShort ? <h3>{libraryCardCopy[lang].tooShort}</h3>
+                : <><h3>{copy.emptyTitle}</h3><p>{copy.emptyText}</p></>}
           </div>
         )}
         {/* A page opened at a cursor (old links, no JavaScript) can go back to the start of the list. */}

@@ -12,6 +12,7 @@ import { matchLibraryDatasets, type LibraryRecordView } from "@/components/libra
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { isCancelled, requestJson } from "@/lib/client/request";
 import type { Lang } from "@/lib/i18n-paths";
+import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import styles from "./librarySearchBox.module.css";
 
 export type LibrarySearchSection = { slug: string; name: string; href: string; iconUrl?: string; iconSymbol?: string };
@@ -24,7 +25,7 @@ const DEBOUNCE = 140;
 
 /**
  * The library search field with instant suggestions (WAI-ARIA combobox): after
- * two letters it lists matching sections (landing) and records — the whole
+ * two letters it lists matching sections (landing), after three records — the whole
  * library, or one `dataset` — with their icons and quality colours. Arrows move,
  * Enter opens the highlighted entry or submits the surrounding GET form
  * (which still works without JavaScript), Escape closes.
@@ -52,18 +53,19 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
   const trimmed = query.trim();
   const key = `${dataset ?? ""}|${product}|${trimmed.toLocaleLowerCase()}`;
   // Records of an older query are not shown under a newer one; the field is busy until they arrive.
-  const records = trimmed.length >= 2 && result.key === key ? result.records : [];
-  const busy = trimmed.length >= 2 && result.key !== key;
+  const searchable = trimmed !== "" && !searchTooShort(trimmed);
+  const records = searchable && result.key === key ? result.records : [];
+  const busy = searchable && result.key !== key;
   const matchedSections = matchLibraryDatasets(sections, trimmed);
-  const options: Option[] = trimmed.length < 2 ? [] : [
+  const options: Option[] = [
     ...matchedSections.map((section): Option => ({ kind: "section", key: `s:${section.slug}`, href: section.href, section })),
     ...records.map((record): Option => ({ kind: "record", key: `r:${record.id}`, href: record.href, record })),
-    { kind: "all", key: "all" },
+    ...(searchable ? [{ kind: "all", key: "all" } as const] : []),
   ];
   const shown = open && options.length > 0;
 
   useEffect(() => {
-    if (trimmed.length < 2) return;
+    if (!searchable) return;
     const controller = new AbortController();
     const cached = cache.current.get(key);
     const timer = window.setTimeout(() => {
@@ -75,7 +77,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
         .catch((error: unknown) => { if (!isCancelled(error)) setResult({ key, records: [] }); });
     }, cached ? 0 : DEBOUNCE);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [dataset, key, lang, product, trimmed]);
+  }, [dataset, key, lang, product, searchable, trimmed]);
 
   // Letters typed before the page became interactive stay in the field.
   useEffect(() => {

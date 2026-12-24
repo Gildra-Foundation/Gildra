@@ -15,6 +15,7 @@ import { searchListParams, type SearchListQuery } from "./searchList";
 import { searchRow } from "./searchRow";
 import type { Lang } from "@/lib/i18n";
 import { catalogGames, type CatalogGameId, type CatalogQueryResult, type SearchKind } from "@/lib/platform/catalog/types";
+import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import styles from "./searchPage.module.css";
 
 function searchHref(lang: Lang, query: string, kind: SearchKind, games: CatalogGameId[]) {
@@ -178,7 +179,7 @@ async function SearchResultCount({
   // A catalog that did not answer has found nothing and counted nothing: its own line under this one says so.
   if (unavailable) return null;
   return <>
-    <p className={styles.resultCount} role="status">{!count ? <><b>{t.empty}</b> {t.emptyHint}</> : total !== undefined ? t.foundFor(total, query) : t.resultsFor(count, query)}</p>
+    <p className={styles.resultCount} role="status">{searchTooShort(query) ? <b>{t.tooShort}</b> : !count ? <><b>{t.empty}</b> {t.emptyHint}</> : total !== undefined ? t.foundFor(total, query) : t.resultsFor(count, query)}</p>
     {!count ? <SearchStart lang={lang} /> : null}
   </>;
 }

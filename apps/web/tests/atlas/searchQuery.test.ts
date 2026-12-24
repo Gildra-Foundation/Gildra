@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { catalogSearchQuery } from "../../lib/platform/catalog/searchQuery.ts";
+import { catalogSearchQuery, searchTooShort } from "../../lib/platform/catalog/searchQuery.ts";
 
 describe("catalog search text", () => {
   it("drops quotes, brackets and sentence punctuation, keeps the words", () => {
@@ -16,10 +16,14 @@ describe("catalog search text", () => {
     for (const name of ["Sen'jin", "Xal'atath's Bargain", "Kel’Thuzad", "Two-Handed Sword", "Сал'ухан", "10.2.7"]) assert.equal(catalogSearchQuery(name), name);
   });
 
-  it("asks nothing for less than two letters or digits", () => {
-    for (const text of ["", " ", "a", "я", "a'", '"', "'\";--", "%", "+", "🔥", "?!", "(a)"]) assert.equal(catalogSearchQuery(text), "", JSON.stringify(text));
-    assert.equal(catalogSearchQuery("ab"), "ab");
+  it("asks nothing for less than three letters or digits", () => {
+    for (const text of ["", " ", "a", "я", "a'", "ab", "ме", "x2", '"', "'\";--", "%", "+", "🔥", "?!", "(a)"]) assert.equal(catalogSearchQuery(text), "", JSON.stringify(text));
     assert.equal(catalogSearchQuery("щит"), "щит");
-    assert.equal(catalogSearchQuery("x2"), "x2");
+    assert.equal(catalogSearchQuery("x-42"), "x-42");
+  });
+
+  it("tells too little text from none", () => {
+    for (const text of ["ме", "a", " x2 "]) assert.ok(searchTooShort(text), text);
+    for (const text of ["", "  ", "щит"]) assert.ok(!searchTooShort(text), text);
   });
 });

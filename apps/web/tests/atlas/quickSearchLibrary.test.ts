@@ -6,6 +6,7 @@ import { siteSearchCopy } from "../../components/platform/search/siteSearchCopy.
 describe("quick search: library records", () => {
   it("asks the library from two letters on, per language", () => {
     assert.equal(libraryQueryKey("о", "ru"), "");
+    assert.equal(libraryQueryKey("ог", "ru"), "");
     assert.equal(libraryQueryKey("  ", "en"), "");
     assert.equal(libraryQueryKey(" Огненный Шар ", "ru"), "ru|огненный шар");
     assert.notEqual(libraryQueryKey("fireball", "en"), libraryQueryKey("fireball", "ru"));

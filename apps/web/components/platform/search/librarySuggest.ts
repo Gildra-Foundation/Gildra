@@ -1,19 +1,18 @@
 import type { LibraryRecordView } from "@/components/library/libraryRecordView";
 import { requestJson } from "@/lib/client/request";
+import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import type { SiteSearchLang } from "./siteSearchCopy";
 
 /** What the quick search shows of a library record. */
 export type LibraryHit = Pick<LibraryRecordView, "id" | "href" | "name" | "typeLabel" | "iconUrl">;
 
-/** Library records are asked for from two letters on (the suggestions endpoint refuses less). */
-const LIBRARY_MIN_QUERY = 2;
 /** Records of the library in the quick search: a few, the rest is one row away on the search page. */
 export const LIBRARY_LIMIT = 5;
 
 /** The key of a query's records; empty when the query is too short to ask. */
 export function libraryQueryKey(query: string, lang: SiteSearchLang) {
   const trimmed = query.trim();
-  return trimmed.length < LIBRARY_MIN_QUERY || trimmed.length > 200 ? "" : `${lang}|${trimmed.toLocaleLowerCase()}`;
+  return !trimmed || searchTooShort(trimmed) || trimmed.length > 200 ? "" : `${lang}|${trimmed.toLocaleLowerCase()}`;
 }
 
 export function librarySuggestUrl(query: string, lang: SiteSearchLang) {
