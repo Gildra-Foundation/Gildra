@@ -24,8 +24,8 @@ export async function GET(request: NextRequest) {
   if (!(await catalogReadable())) return NextResponse.json({ message: "The library is closed" }, { status: 401 });
   const privateRead = await catalogSessionPresent();
   try {
-    // A wider page than shown: same-named spells and duplicates fold away before the cut.
-    const page = await getCatalogPage({ locale: lang === "ru" ? "ru_RU" : "en_US", product, dataset, query: q, limit: dataset ? 12 : 30, includeTotal: false, timeoutMs: 6000 });
+    // The widest page the catalog gives: dozens of same-named spells ("Fire") fold into one row before the cut.
+    const page = await getCatalogPage({ locale: lang === "ru" ? "ru_RU" : "en_US", product, dataset, query: q, limit: 100, includeTotal: false, timeoutMs: 6000 });
     const records = rankLibrarySuggestions(page.data.map((entity) => libraryRecordView(entity, lang, product)), q, 8);
     return NextResponse.json({ records }, {
       headers: { "Cache-Control": privateRead ? "private, no-store" : "public, max-age=300, stale-while-revalidate=3600" },

@@ -5,7 +5,7 @@ export type ChartSeries = { key: string; label: string; tone: 0 | 1 | 2 | 3 | 4;
 
 /** Text in an SVG scales with it: at this width it stays readable both beside the table and on a phone. */
 const width = 380;
-const height = 216;
+const height = 252;
 const pad = { top: 10, right: 86, bottom: 24, left: 42 };
 
 /**

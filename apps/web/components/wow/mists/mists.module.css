@@ -29,6 +29,7 @@
 .role[data-role="tank"] svg { color: var(--atlas-info); }
 .role[data-role="healer"] svg { color: var(--atlas-positive); }
 .role[data-role="damage"] svg { color: var(--atlas-negative); }
+@media (pointer: coarse) { .specName { padding-block: 10px; margin-block: -10px; } }
 :is(.specName, .talentsLink):hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- Calculator: class strip and toolbar ---- */

@@ -14,6 +14,12 @@
 .facts dd { margin: 0; color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .sub { margin: var(--atlas-space-4) 0 var(--atlas-space-1); color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.4 var(--atlas-font-ui); }
 .text { margin: 0; font-size: var(--atlas-text-body); line-height: 1.5; }
+/* Beside the heading, without moving it: the lists of the page start on one line. */
+.crafts { display: flex; align-items: center; gap: var(--atlas-space-2); margin-block: -10px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); white-space: nowrap; }
+.crafts > * { width: 76px; }
+.crafts input { width: 100%; }
+.side { display: grid; gap: var(--atlas-space-5); }
+.side > *, .side + *, :has(+ .side) > :first-child { margin-top: 0; }
 .about { margin-top: var(--atlas-space-6); }
 .trainers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--atlas-space-6); margin: 0; padding: 0; list-style: none; }
 .trainers li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--atlas-space-3); padding-block: var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); font-size: var(--atlas-text-body); }

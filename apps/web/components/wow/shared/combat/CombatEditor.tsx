@@ -21,9 +21,10 @@ function move<T>(rows:T[],from:number,to:number) {
   if(from>=0 && from<rows.length && to>=0 && to<rows.length) next.splice(to,0,...next.splice(from,1));
   return next;
 }
+/** The usual fight lengths as one press; the chosen one is marked. */
 export function DurationPresets({ru,value,set}:{ru:boolean;value?:number;set:(value:number)=>void}) {
-  return <div className={styles.bar}>{[30,60,120,180,300,600].map(n=>
-    <AtlasButton key={n} size="sm" aria-pressed={value===n} variant={value===n?"secondary":"ghost"}
+  return <div className={styles.bar} role="group" aria-label={editorCopy[ru?"ru":"en"].duration}>{[30,60,120,180,300,600].map(n=>
+    <AtlasButton key={n} size="sm" aria-pressed={value===n} variant="secondary"
       onClick={()=>set(n)}>{n===30?editorCopy[ru?"ru":"en"].short:(n/60)+editorCopy[ru?"ru":"en"].minutes}</AtlasButton>)}</div>;
 }
 

@@ -64,8 +64,8 @@ const labels:Record<string,Pair>={
 export function label(key:string,ru:boolean){return labels[key][ru?1:0];}
 
 export const editorCopy={
-  en:{short:"30 s",minutes:" min",loadError:"Could not load profiles"},
-  ru:{short:"30 с",minutes:" мин",loadError:"Не удалось загрузить профили"},
+  en:{duration:"Fight length",short:"30 s",minutes:" min",loadError:"Could not load profiles"},
+  ru:{duration:"Длительность боя",short:"30 с",minutes:" мин",loadError:"Не удалось загрузить профили"},
 };
 
 export function conditionSummary(conditions: CombatCondition[],ru:boolean) {

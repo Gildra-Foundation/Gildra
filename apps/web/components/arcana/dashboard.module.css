@@ -67,8 +67,6 @@ a.entry:hover { border-color: var(--atlas-line-strong); background: var(--atlas-
   .featured { grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-2); }
 }
 
-.intro[data-guest] { justify-items: center; }
-.wrap .intro[data-guest] p { text-align: center; }
-.publicTools { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--atlas-space-5); }
+.publicTools { display: flex; flex-wrap: wrap; gap: 0 var(--atlas-space-5); }
 .publicTools a { display: inline-flex; align-items: center; min-height: 44px; }
 main:has(> .wrap .intro[data-guest]) { flex-grow: 0; }

@@ -186,7 +186,7 @@ export function PlayerProfileUnavailable({ locale, playerKey }: { locale: Locale
           align="start"
           breadcrumbs={crumbs(locale, region, copy.unavailableTitle).slice(0, -1)}
           breadcrumbsLabel={copy.breadcrumbs}
-          title={copy.unavailableTitle}
+          title={playerKey.name.charAt(0).toLocaleUpperCase(locale) + playerKey.name.slice(1)}
           lede={copy.unavailable}
           actions={<div className={styles.actions}>
             <AtlasLinkButton variant="primary" href={retryHref} prefetch={false} icon={<RefreshCw aria-hidden="true" />}>{copy.retry}</AtlasLinkButton>

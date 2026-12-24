@@ -105,11 +105,13 @@
 @media (max-width: 700px) {
   .toolbar { gap: var(--atlas-space-3); }
   .toolbar .fields { flex: 1 1 100%; }
-  .toolbar .budget { flex: 1 1 100%; justify-content: start; }
+  /* The dock under the tree counts the points left; the bar keeps only the level the build needs. */
+  .toolbar .budget { display: block; flex: 1 1 100%; min-height: 0; }
+  .toolbar .budget:not(:has(small)), .toolbar .budget > :not(small) { display: none; }
   .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
   .actions > button:global(.ui-button) { min-width: 0; height: auto; min-height: var(--atlas-control-height); padding: var(--atlas-space-1) var(--atlas-space-2); font-size: var(--atlas-text-meta); letter-spacing: 0; line-height: var(--atlas-leading-snug); white-space: normal; }
   .actions :global(.ui-button__icon) { display: none; }
-  .message { margin-block: var(--atlas-space-2); }
+  .message { min-height: 0; margin-block: var(--atlas-space-2); }
   .workspace { display: block; }
   .tree { --cell: 48px; --row: 64px; }
   .detail { top: auto; bottom: 0; z-index: 3; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--atlas-space-2) var(--atlas-space-3); max-height: 42svh; margin-top: var(--atlas-space-3); padding: var(--atlas-space-3) var(--atlas-space-3) calc(var(--atlas-space-2) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--atlas-line-soft); border-left: 0; background: var(--atlas-surface); }

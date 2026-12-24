@@ -421,7 +421,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   );
 
   const layoutToggle = (
-    <AtlasSegmented className={styles.segmented} aria-label={copy.view} value={compare ? "compare" : layout} onValueChange={(value) => setLayout(value === "list" || value === "compare" ? value : "tiers")}
+    <AtlasSegmented className={`${styles.segmented} ${styles.viewSwitch}`} aria-label={copy.view} value={compare ? "compare" : layout} onValueChange={(value) => setLayout(value === "list" || value === "compare" ? value : "tiers")}
       options={[
         { value: "tiers", label: copy.views.tiers, icon: <LayoutGrid aria-hidden="true" /> },
         { value: "list", label: copy.views.list, icon: <List aria-hidden="true" /> },

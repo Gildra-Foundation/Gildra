@@ -117,7 +117,7 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
       crest={<Image src={professionIcon(recipe.icon)} alt="" width={64} height={64} unoptimized priority />}
       title={recipe.name[lang]} stats={stats.length ? stats : undefined} />
     <AtlasSplit weights={output || learned ? [3, 2] : undefined}>
-      <AtlasSection id="materials" title={c.materials}>
+      <div>
         <RecipeMaterials lang={lang} reagents={recipe.reagents.map(reagent => {
           const { item } = itemLook(prof, reagent.id);
           return { id: reagent.id, quantity: reagent.quantity, name: item.name[lang], icon: professionIcon(item.icon), quality: item.quality, href: foreverItemPath(reagent.id, lang) };
@@ -126,8 +126,8 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
           {recipe.tools.length > 0 && <div><dt>{c.tools}</dt><dd>{recipe.tools.map(tool => gearName(tool, lang)).join(', ')}</dd></div>}
           {recipe.station && <div><dt>{c.station}</dt><dd>{gearName(recipe.station, lang)}</dd></div>}
         </dl> : null}
-      </AtlasSection>
-      {output || learned ? <div>
+      </div>
+      {output || learned ? <div className={styles.side}>
         {output && <AtlasSection id="output" title={c.output}>
           <ForeverList label={c.output}>
             <ForeverListRow href={foreverItemPath(output.id, lang)} icon={<ForeverIcon src={professionIcon(output.item.icon)} size={40} />}

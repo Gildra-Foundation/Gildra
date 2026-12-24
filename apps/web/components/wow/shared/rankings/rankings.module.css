@@ -112,12 +112,12 @@ a.mark:hover .markName { text-decoration: underline; text-underline-offset: .2em
   /* The fields two in a row: every choice is in sight and none is cut by the edge. */
   .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 100%; }
   .form > * { width: 100%; }
-  .form > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .form > :last-child:nth-child(odd of :not([type="hidden"])) { grid-column: 1 / -1; }
   .form :is(select, input[type="search"]) { width: 100%; font-size: 1rem; }
 }
 @media (forced-colors: active) {
   .segment a[aria-current], .pageLink[aria-current] { outline: 2px solid Highlight; }
 }
-@media (max-width: 480px) {
+@media (max-width: 340px) {
   .form { grid-template-columns: minmax(0, 1fr); }
 }

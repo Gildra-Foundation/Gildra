@@ -147,6 +147,8 @@
   .compareTable table .compareSpec { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--atlas-surface); }
 }
 @media (max-width: 520px) {
+  /* The view switch is its three icons on the heading's line: one row less above the tiers. */
+  .viewSwitch :global(.ui-segmented-control__label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .filterRow { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
   /* A dozen icons need no search on a phone; the class filter stays. */
   .filterRow > .searchControl { display: none; }

@@ -75,6 +75,12 @@ button { color: inherit; font-family: inherit; cursor: pointer; }
   text-wrap: pretty;
 }
 
+/* Touch: a link that is a heading of its own (a boss, an ability, a class) is one line of text, 20 px;
+   the finger gets 40 px of it, the line stays where it is. */
+@media (pointer: coarse) {
+  main :is(h2, h3, h4) > a { padding-block: .6em; margin-block: -.6em; }
+}
+
 /* Staging copy mark (components/StagingBadge.tsx), above everything, out of the way. */
 .staging-badge {
   position: fixed;

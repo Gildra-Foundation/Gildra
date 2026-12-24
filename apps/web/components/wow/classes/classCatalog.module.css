@@ -83,6 +83,8 @@
 /* A long tree name takes two lines on a phone; its share stays beside it. */
 .heroShare { display: inline-flex; gap: 5px; min-width: 0; max-width: 100%; }
 .heroShare b { white-space: nowrap; }
+/* Two panels side by side end on one line. */
+.blocks.blocks > * { align-items: stretch; }
 /* Without a tier panel beside it the overview is full width: three facts in a line. */
 .overview { container-type: inline-size; }
 @container (min-width: 900px) { .overview .facts { grid-template-columns: repeat(3, auto minmax(0, 1fr)); } }

@@ -82,7 +82,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
           </AtlasSelect>
         </AtlasField>}
         {source!=="loot" && <>
-        <AtlasField htmlFor="fa-market" label={t("EU · Normal","EU · Обычные миры")}>
+        <AtlasField htmlFor="fa-market" label={t("Auction · EU","Аукцион · EU")}>
           <AtlasSelect id="fa-market" value={house} onChange={e=>setHouse(Number(e.target.value))}>
             {!options && <option value={0}>{t("Loading markets…","Загружаем аукционы…")}</option>}
             {options?.houses.filter(h=>!faction||h.faction===faction||h.faction===3).map(h=><option key={h.id} value={h.id}>
@@ -124,7 +124,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
         {scenario==="aoe" && <AtlasField htmlFor="fa-targets" label={t("Targets","Число целей")}>
           <AtlasInput id="fa-targets" type="number" required min={1} max={8} value={targets} onChange={e=>setTargets(e.target.value)}/>
         </AtlasField>}
-        <div className={styles.wide}><DurationPresets ru={ru} value={primary?.fightLengthSeconds} set={n=>{
+        <div className={`${styles.wide} ${styles.lengths}`}><span>{t("Fight length","Длительность боя")}</span><DurationPresets ru={ru} value={primary?.fightLengthSeconds} set={n=>{
           if(scenario==="profile"){setScenario("single-target");setTargets("1");}setSeconds(String(n));
         }}/></div>
         {rotationSpec&&<CombatEditor spec={rotationSpec} key={editorKey} character={character} edition="forever" ru={ru} talents={talents}

@@ -14,7 +14,7 @@ import {
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { RecordTable } from "@/components/library/RecordTable";
-import { libraryRecordViews, mergeLibraryRows } from "@/components/library/libraryRecordView";
+import { libraryRecordViews, mergeLibraryRows, type LibraryRecordView } from "@/components/library/libraryRecordView";
 import { getCatalogCategories, getCatalogEntity, getCatalogPage, getCatalogRelationships, type GameEntity } from "@/lib/api/client";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { withCatalogIcon } from "@/lib/games/wow/assets";
@@ -38,6 +38,12 @@ const NEIGHBOURS = 12;
 const locale = (lang: Lang) => (lang === "ru" ? "ru_RU" as const : "en_US" as const);
 const href = (lang: Lang, record: RelatedRecord) => libraryRecordPath(lang, record.type, record.id, record.slug || record.externalId, record.product);
 const shownName = (lang: Lang, record: RelatedRecord) => catalogLocaleView({ ...record, name: record.name ?? "" }, lang).name || record.name || `${entityTypeLabel(record.type, lang)} #${record.externalId}`;
+
+/** Rows a player cannot tell apart (one name, one line of facts) stand once: a set or an item stored per season. */
+function distinctBy<T>(rows: T[], look: (row: T) => string) {
+  const seen = new Set<string>();
+  return rows.filter((row) => !seen.has(look(row)) && Boolean(seen.add(look(row))));
+}
 
 /** Relationships of another record (cached like the page); a failed read is an empty list. */
 async function relationsOf(id: string, lang: Lang): Promise<Relationship[]> {
@@ -100,11 +106,12 @@ async function neighbourRecords(entity: GameEntity, lang: Lang, known: Set<strin
   const page = await getCatalogPage({ externalIds, type: entity.type, product: entity.product, locale: locale(lang), limit: 100, timeoutMs: 4000 }).catch(() => null);
   const near = (page?.data ?? []).filter((record) => record.id !== entity.id && !known.has(record.id) && record.name !== entity.name)
     .sort((left, right) => distance(left.externalId) - distance(right.externalId));
-  const views = libraryRecordViews(near, lang, entity.product);
+  const distinct = (rows: LibraryRecordView[]) => distinctBy(rows, (view) => JSON.stringify([view.name, view.slot, view.itemLevel, view.quality, view.type === "item" ? "" : view.description]));
+  const views = distinct(libraryRecordViews(near, lang, entity.product));
   if (!page || views.length >= NEIGHBOURS || known.size >= NEIGHBOURS) return views.slice(0, NEIGHBOURS);
   const extra = await getCatalogPage({ dataset, product: entity.product, locale: locale(lang), limit: 24, timeoutMs: 2000 }).catch(() => null);
   const other = (extra?.data ?? []).filter(record => record.id !== entity.id && !known.has(record.id) && record.name !== entity.name);
-  return mergeLibraryRows(views, libraryRecordViews(other, lang, entity.product)).slice(0, NEIGHBOURS);
+  return distinct(mergeLibraryRows(views, libraryRecordViews(other, lang, entity.product))).slice(0, NEIGHBOURS);
 }
 
 /** /library/recipes filtered by the profession, when the recipe list has that profession as a filter. */
@@ -225,10 +232,11 @@ export async function RecordSections({ entity, relationships: related, lang, dat
     const entries = sampled ? all.slice(0, PROFESSION_SAMPLE) : all;
     // One type in the whole group (ten items of a boss): the type would repeat on every row.
     const mixed = entries.some((entry) => entry.entity.type !== entries[0].entity.type);
-    const rows = entries.map(({ entity: related, attributes }) => {
+    const rows = distinctBy(entries.map(({ entity: related, attributes }) => {
       const home = sourceInstances.get(related.id);
-      return row(related, { mixed, meta: [...(home ? [shownName(lang, home)] : []), ...relationshipAttributes(attributes, short, copy)] });
-    });
+      return { related, meta: [...(home ? [shownName(lang, home)] : []), ...relationshipAttributes(attributes, short, copy)] };
+    }), ({ related, meta }) => JSON.stringify([related.type, shownName(lang, related), related.quality, meta]))
+      .map(({ related, meta }) => row(related, { mixed, meta }));
     // One or two rows over the limit are not worth a button.
     const folded = rows.length > GROUP_ROWS + 2 ? rows.slice(GROUP_ROWS) : [];
     return (

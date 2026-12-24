@@ -1,10 +1,12 @@
 'use client';
 import { useState } from 'react';
+import { AtlasInput } from '@gildra/atlas-ui/AtlasField';
+import { AtlasSection } from '@gildra/atlas-ui/AtlasSection';
 import { itemQualityColors } from '@/lib/atlas/dataPalette';
 import { ForeverList, ForeverListRow } from '../shared/ForeverCards';
-import { ForeverFilters, ForeverLevel } from '../shared/ForeverFilters';
 import { ForeverIcon } from '../shared/ForeverIcon';
 import { copy } from './copy';
+import styles from './professions.module.css';
 
 type RecipeReagent = { id: number; quantity: number; name: string; icon: string; quality: number; href: string };
 
@@ -13,10 +15,9 @@ export function RecipeMaterials({ reagents, lang }: { reagents: RecipeReagent[];
   const [value, setValue] = useState('1');
   const crafts = /^\d{1,3}$/.test(value) ? Math.max(1, Math.min(999, Number(value))) : 1;
   const c = copy[lang];
-  return <>
-    <ForeverFilters lang={lang} live label={c.crafts}>
-      <ForeverLevel label={c.crafts} min={1} max={999} value={value} onChange={event => setValue(event.target.value)} onBlur={() => setValue(String(crafts))} />
-    </ForeverFilters>
+  return <AtlasSection id="materials" title={c.materials} aside={<label className={styles.crafts}>{c.crafts}
+    <AtlasInput type="number" inputMode="numeric" min={1} max={999} value={value} onChange={event => setValue(event.target.value)} onBlur={() => setValue(String(crafts))} />
+  </label>}>
     <div aria-live="polite" aria-atomic="true">
       <ForeverList label={c.materials}>
         {reagents.map(reagent => <ForeverListRow key={reagent.id} href={reagent.href} icon={<ForeverIcon src={reagent.icon} size={36} />}
@@ -24,5 +25,5 @@ export function RecipeMaterials({ reagents, lang }: { reagents: RecipeReagent[];
           values={`× ${reagent.quantity * crafts}`} />)}
       </ForeverList>
     </div>
-  </>;
+  </AtlasSection>;
 }

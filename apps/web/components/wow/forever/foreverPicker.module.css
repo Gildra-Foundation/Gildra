@@ -2,6 +2,8 @@
 .results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--atlas-space-4); align-items:start }
 .form,.result { padding:var(--atlas-space-4); border:1px solid var(--atlas-line-soft); border-radius:var(--atlas-radius-card); background:var(--atlas-surface) }
 .action { align-self:center }
+.lengths { display:grid; gap:var(--atlas-space-2) }
+.lengths > span { color:var(--atlas-text-muted); font-size:var(--atlas-text-small); font-weight:600 }
 .status { display:grid; gap:var(--atlas-space-3); justify-items:start }
 .result { min-width:0; height:100%; overflow-wrap:anywhere }
 .result h3 { margin:0 0 var(--atlas-space-3); font-family:var(--atlas-font-display); color:var(--atlas-text-strong) }
@@ -100,6 +102,7 @@
   gap: var(--atlas-space-2); margin: 0 var(--atlas-space-2) 0 0;
 }
 @media (min-width: 1151px) {
+  .lengths { grid-column: span 2; }
   .form[data-source="loot"] > .wide { grid-column: span 2; }
   .form[data-source="loot"] .pick:has(> button[aria-expanded="false"]) {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2);

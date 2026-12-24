@@ -14,7 +14,7 @@ export const metadata = { title, alternates: pairedAlternates(lang, "/wow/foreve
 export default function Page() {
   if (!foreverAuctionUrl()) notFound();
   return <ForeverFrame lang={lang} page="classes">
-    <ForeverHero lang={lang} title={title} />
+    <ForeverHero lang={lang} trail={[{ label: title }]} title={title} />
     <ForeverPicker lang={lang} />
   </ForeverFrame>;
 }

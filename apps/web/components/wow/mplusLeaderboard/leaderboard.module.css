@@ -64,7 +64,7 @@
   .roleLink { display: inline-flex; align-items: center; min-height: 44px; }
   .leader:not(:first-child) { display: none; }
   .leader .who { display: grid; justify-items: start; }
-  .leader .playerName { min-height: 0; }
+  .leader .playerName { padding-block: 10px; margin-block: -10px; }
 }
 
 @media (min-width: 900px) {
