@@ -16,6 +16,7 @@ import { ResilientImage } from "@/components/media/ResilientImage";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { recordIcon } from "@/lib/forever/database/recordIcon";
 import { FOREVER_TYPES, foreverRecordPath, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverRelation, type ForeverSummary, type ForeverType } from "@/lib/forever/database/contract";
+import { questRecipientMention } from "@/lib/forever/database/questRecipient";
 import { withRussianEffects } from "@/lib/forever/database/effects";
 import { foreverRecord, foreverSearch, foreverTotals, libraryNeighbors, type ForeverQuery } from "@/lib/forever/database/server";
 import { spellRank, spellSchool } from "@/lib/forever/database/spellFacts";
@@ -183,6 +184,9 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
     records: (await Promise.all(group.edges.slice(0, RELATED_SHOWN).map(async edge => ({ edge, target: await foreverRecord(edge.type, edge.id) })))).filter((row): row is { edge: ForeverRelation; target: ForeverRecord } => Boolean(row.target)),
   })));
   const shown = groups.filter(group => group.records.length > 0);
+  const recipient = type === "quest" ? shown.flatMap(group => group.records).find(({ edge }) => edge.kind === "endsAt" && edge.type === "npc")?.target : undefined;
+  const mention = recipient && questRecipientMention(record, recipient, lang);
+  const questText = mention && <>{mention.before}<Link prefetch={false} href={mention.href}>{mention.name}</Link>{mention.after}</>;
   const dungeonQuest = record.type === "quest" && typeof record.facts.dungeonGuide === "string";
   const linked = shown.reduce((sum, group) => sum + group.records.length, 0);
   // Long spell descriptions need more room beside them. Keep pairs of links together.
@@ -221,7 +225,7 @@ export async function LibraryRecordPage({ lang, type, id }: { lang: ForeverLocal
           aside={dungeonQuest ? lookup : undefined} />
         {dungeonQuest && typeof record.facts.dungeonGuide === "string"
           ? <DungeonQuests slug={record.facts.dungeonGuide} lang={lang} questId={record.id} />
-          : hasTooltip(record, lang) ? <AtlasPanel data-answer className={detail.tooltipPlaque}><RecordTooltip record={record} lang={lang} /></AtlasPanel> : null}
+          : hasTooltip(record, lang) ? <AtlasPanel data-answer className={detail.tooltipPlaque}><RecordTooltip record={record} lang={lang} questText={questText} /></AtlasPanel> : null}
         {craft && <AtlasLinkButton prefetch={false} href={craft}>{t.openRecipe}</AtlasLinkButton>}
         {!dungeonQuest && lookup}
       </div>

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { gunzip } from "node:zlib";
 import { promisify } from "node:util";
 import path from "node:path";
+import { npcAliases } from "./questRecipient";
 import illustrations from "./illustrations.json";
 import { FOREVER_BUILD, FOREVER_TYPES, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverSummary, type ForeverType } from "./contract";
 
@@ -96,7 +97,8 @@ function searchIndex(type: ForeverType) {
     // Search one contiguous string rather than invoking includes for each row.
     const starts = new Uint32Array(index.length + 1);
     const names = index.map((row, i) => {
-      const name = normalizeSearch(`${row.name.en} ${row.name.ru ?? ""}`);
+      const alias = type === "npc" && npcAliases[row.id];
+      const name = normalizeSearch(`${row.name.en} ${row.name.ru ?? ""}${alias ? " " + alias : ""}`);
       starts[i + 1] = starts[i] + name.length + 1;
       return name;
     }).join("\n");
