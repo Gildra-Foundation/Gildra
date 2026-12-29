@@ -114,6 +114,14 @@ func (h *Handler) wowMythicPlusRuns(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if raw := r.URL.Query().Get("id"); raw != "" {
+		id, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || id < 1 || id > 9999999999 {
+			writeProblem(w, r, http.StatusBadRequest, "invalid_run", "invalid run id")
+			return
+		}
+		filter.RunID = id
+	}
 	order := r.URL.Query().Get("sort")
 	if order == "" {
 		order = "level"

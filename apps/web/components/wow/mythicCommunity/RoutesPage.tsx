@@ -4,7 +4,7 @@ import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
 import { Below, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecIcon, SpecMark } from "@/components/wow/shared/rankings/RankParts";
 import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
 import { loadMythicPlusRuns } from "@/lib/games/wow/mythicPlusRuns";
-import { clock, runClock, runsRoles, withSpec, withoutSpec, type RunLink, type RunsQuery, type RunsResponse, type RunsRole } from "@/lib/games/wow/mythicPlusRunsTypes";
+import { clock, runClock, runsRoles, runsSearch, withSpec, withoutSpec, type RunLink, type RunsQuery, type RunsResponse, type RunsRole } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { trail } from "@/lib/routes/registry";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { dungeonLabel, Filters, GroupIcons, hrefWith, LoadState, NoMatch, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
@@ -106,7 +106,7 @@ function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
               return (
                 <>
                   <span className={styles.runName}>
-                    <a className={styles.runLink} href={runHref(prefix, run.id)} lang={name.lang}>{name.name}</a>
+                    <a className={styles.runLink} href={runHref(prefix, run.id) + runsSearch(query)} lang={name.lang}>{name.name}</a>
                     {run.video ? <Clapperboard className={styles.video} role="img" aria-label={copy.routes.video} /> : null}
                   </span>
                   <Below><GroupIcons group={run.group} specs={specs} size={22} /></Below>

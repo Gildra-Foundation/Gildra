@@ -10,7 +10,7 @@ import { dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { heroName, leaderboardSpec, talentsUrl } from "@/lib/games/wow/mplusLeaderboardView";
 import { clock, runClock } from "@/lib/games/wow/mythicPlusRunsTypes";
-import { runHref, upgradeMarks, type RunDetail, type RunLoad, type RunPlayer } from "@/lib/games/wow/mythicPlusRunTypes";
+import { runHref, upgradeMarks, type RunDetail, type RunSummary, type RunLoad, type RunPlayer } from "@/lib/games/wow/mythicPlusRunTypes";
 import { loadRunReplay, loadSimilarRoute, type ReplayView } from "@/lib/games/wow/mythicPlusRunLog";
 import type { ReplayStat } from "@/lib/games/wow/mythicPlusReplayModel";
 import { playerProfilePath } from "@/lib/wow/playerProfileView";
@@ -18,7 +18,7 @@ import type { DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { trail } from "@/lib/routes/registry";
 import { formatNumber } from "@/lib/format";
 import { RunReplay, type ReplayEnemyLabel } from "./RunReplay";
-import { dungeonLabel, isSeasonDungeon, type Locale } from "./CommunityParts";
+import { GroupIcons, specIndex, dungeonLabel, isSeasonDungeon, type Locale } from "./CommunityParts";
 import { communityCopy, type CommunityCopy } from "./communityCopy";
 import { routeViewerCopy } from "./routeViewerCopy";
 import styles from "./run.module.css";
@@ -26,10 +26,10 @@ import styles from "./run.module.css";
 const duration = (ms: number) => `PT${Math.round(ms / 1000)}S`;
 
 /** /wow/mythic-plus/routes/<id>: one top run — its numbers, the route on the map, the group and the bosses. */
-export function RunPage({ locale, load, id }: { locale: Locale; load: RunLoad; id: number }) {
+export function RunPage({ locale, load, id, search }: { locale: Locale; load: RunLoad; id: number; search: string }) {
   const copy = communityCopy[locale];
   const prefix = locale === "ru" ? "/ru" : "";
-  if (load.state !== "ready") return <Unavailable id={id} locale={locale} copy={copy} finder={`${prefix}/wow/mythic-plus/routes`} />;
+  if (load.state !== "ready") return <Unavailable search={search} run={load.state === "summary" ? load.run : undefined} id={id} locale={locale} copy={copy} finder={`${prefix}/wow/mythic-plus/routes`} />;
 
   const { run } = load;
   const slug = run.dungeon.slug;
@@ -45,7 +45,8 @@ export function RunPage({ locale, load, id }: { locale: Locale; load: RunLoad; i
       locale={locale}
       current="routes"
       art={season ? dungeonCardScene(season) : undefined}
-      breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.title(dungeon.name, run.level) })}
+      breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.title(dungeon.name, run.level) }).map(item =>
+        item.href === `${prefix}/wow/mythic-plus/routes` ? { ...item, href: `${item.href}${search}#runs` } : item)}
       eyebrow={[region ? copy.regions[region] ?? region.toUpperCase() : "", date].filter(Boolean).join(" · ")}
       title={<><span lang={dungeon.lang}>{dungeon.name}</span> +{run.level}</>}
       note={run.affixes.length ? (
@@ -222,10 +223,26 @@ function Player({ player, copy, locale, prefix }: { player: RunPlayer; copy: Com
 
 const compact = (value: number, locale: Locale) => formatNumber(value, locale, { notation: "compact", maximumFractionDigits: 1 });
 
-function Unavailable({ locale, copy, finder, id }: { locale: Locale; copy: CommunityCopy; finder: string; id: number }) {
+function Unavailable({ locale, copy, finder, id, search, run }: {
+  locale: Locale; copy: CommunityCopy; finder: string; id: number; search: string; run?: RunSummary;
+}) {
+  const title = run ? copy.run.title(dungeonLabel(run.dungeon.slug, run.dungeon.name, locale).name, run.level) : copy.run.unavailableTitle;
+  const timing = run && runClock(run);
+  const actions = <>
+    <a className={shared.link} href={`${finder}/${id}${search}`}>{copy.retry}</a>
+    <a className={shared.link} href={`${finder}${search}#runs`}>{copy.run.toFinder}</a>
+  </>;
   return (
-    <RankingsPage locale={locale} current="routes" breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.unavailableTitle })} title={copy.run.unavailableTitle}>
-      <AtlasError title={copy.run.unavailable} actions={<><a className={shared.link} href={`${finder}/${id}`}>{copy.retry}</a><a className={shared.link} href={finder}>{copy.run.toFinder}</a></>} />
+    <RankingsPage locale={locale} current="routes" breadcrumbs={trail(locale, "mythicPlusRoutes", { label: title })} title={title}
+      facts={timing && run ? [
+        { key: "time", value: clock(timing.clearMs), label: `${copy.run.timer} ${clock(timing.timerMs)}` },
+        { key: "region", value: copy.regions[run.region] ?? run.region.toUpperCase(), label: copy.region },
+      ] : undefined}>
+      {run ? <AtlasSection title={copy.run.groupTitle} id="summary">
+        <GroupIcons group={run.group} specs={specIndex(run.specs, locale)} />
+        <p role="status">{copy.run.summary}</p>
+        {actions}
+      </AtlasSection> : <AtlasError title={copy.run.unavailable} actions={actions} />}
     </RankingsPage>
   );
 }

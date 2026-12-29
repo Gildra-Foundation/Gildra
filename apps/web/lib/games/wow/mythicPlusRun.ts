@@ -2,13 +2,14 @@ import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { internalApiFetch } from "@/lib/api/internal";
+import type { RunsResponse } from "./mythicPlusRunsTypes";
 import { toRunDetail, type RunDetail, type RunLoad } from "./mythicPlusRunTypes";
 
 /**
  * One Mythic+ run for /wow/mythic-plus/routes/<id>, read from Raider.IO's public
  * run-details endpoint. Only the trimmed facts are cached (six hours, served stale
  * while a fresh copy is fetched); a failed answer is never cached, the page falls
- * back to a short "unavailable" state. Upstream calls are capped per minute, so
+ * back to the sampled leaderboard record. Upstream calls are capped per minute, so
  * crawlers walking run ids cannot push the server past Raider.IO's rate limit.
  */
 const upstream = "https://raider.io/api/v1/mythic-plus/run-details";
@@ -20,6 +21,11 @@ const fallbackSeason = "season-mn-2";
 let windowStart = 0;
 let windowCalls = 0;
 let blockedUntil = 0;
+
+// A no-log page can otherwise spend four more slots looking for a similar run.
+export function spareReplayBudget() {
+  return Date.now() >= blockedUntil && (Date.now() - windowStart > 60_000 || windowCalls < perMinute - 30);
+}
 
 export function takeRaiderIoSlot() {
   const now = Date.now();
@@ -64,13 +70,37 @@ async function currentSeason() {
   }
 }
 
-/** The run, "missing" (no such finished run) or "unavailable" (Raider.IO slow, down or busy). Shared by metadata and page. */
-export const loadMythicPlusRun = cache(async (id: number): Promise<RunLoad> => {
+/** Exact public snapshot, without claiming to have a replay or individual player details. */
+async function summary(id: number): Promise<RunLoad> {
+  try {
+    const response = await internalApiFetch(`/v1/meta/wow/mythic-plus/runs?id=${id}`, { timeoutMs: 3000, cache: "no-store" });
+    if (response.ok) {
+      const data = await response.json() as RunsResponse;
+      const run = data.runs.find(entry => entry.id === id);
+      const dungeon = run && data.dungeons.find(entry => entry.slug === run.dungeon);
+      if (run && dungeon) return { state: "summary", run: { ...run, dungeon, specs: data.specs } };
+    }
+  } catch { /* The finder may be unavailable too. */ }
+  return { state: "unavailable" };
+}
+
+const pending = new Map<number, Promise<RunLoad>>();
+
+async function readRun(id: number): Promise<RunLoad> {
   try {
     const run = await fetchRun(await currentSeason(), id);
     return run ? { state: "ready", run } : { state: "missing" };
   } catch (error) {
     if (!(error instanceof Busy)) console.error("Mythic+ run unavailable", error);
-    return { state: "unavailable" };
+    return summary(id);
   }
+}
+
+/** Share concurrent RU and EN reads. Never retain a rejected request or a fallback on retry. */
+export const loadMythicPlusRun = cache((id: number): Promise<RunLoad> => {
+  const active = pending.get(id);
+  if (active) return active;
+  const result = readRun(id).finally(() => pending.delete(id));
+  pending.set(id, result);
+  return result;
 });

@@ -8,7 +8,7 @@ import { sourceNpcNames } from "@/lib/wow/sourceNpcNames";
 import { replayFromRaiderIo, type MapNode, type RunReplay } from "./mythicPlusReplayModel";
 import { replayFromWarcraftLogs, satedDebuffs, type WclRunRaw } from "./mythicPlusReplayWcl";
 import { rankSimilarRuns } from "./mythicPlusRouteSelection";
-import { loadMythicPlusRun, takeRaiderIoSlot, pauseRaiderIo } from "./mythicPlusRun";
+import { loadMythicPlusRun, spareReplayBudget, takeRaiderIoSlot, pauseRaiderIo } from "./mythicPlusRun";
 import type { RunDetail } from "./mythicPlusRunTypes";
 
 /**
@@ -182,8 +182,10 @@ const loggedRuns = unstable_cache(async (season: string, slug: string): Promise<
 /** Bounded fallback: reuse cached run details and RIO logs, never fan out WCL searches. */
 export const loadSimilarRoute = cache(async (run: RunDetail): Promise<{ run: RunDetail; view: ReplayView } | null> => {
   try {
+    if (!spareReplayBudget()) return null;
     const candidates = rankSimilarRuns({ ...run, specs: run.players.map(p => p.specId) }, await loggedRuns(run.season, run.dungeon.slug));
     for (const candidate of candidates.slice(0, 3)) {
+      if (!spareReplayBudget()) break;
       const result = await loadMythicPlusRun(candidate.id);
       if (result.state !== "ready" || result.run.dungeon.slug !== run.dungeon.slug) continue;
       const map = maps[run.dungeon.slug];

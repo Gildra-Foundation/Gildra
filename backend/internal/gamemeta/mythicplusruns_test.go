@@ -155,6 +155,19 @@ func TestStatsAreConsistentWithTheSample(t *testing.T) {
 	}
 }
 
+func TestRunSummaryByID(t *testing.T) {
+	snapshot := testRunsSnapshot()
+	id := snapshot.Payload.Runs[2].ID
+	response, err := snapshot.Runs(RunsFilter{RunID: id}, "level", 1)
+	if err != nil || len(response.Runs) != 1 || response.Runs[0].ID != id || response.Sample.Runs != 1 {
+		t.Fatalf("run lookup returned %#v, %v", response.Runs, err)
+	}
+	missing, err := snapshot.Runs(RunsFilter{RunID: 9999999999}, "level", 1)
+	if err != nil || len(missing.Runs) != 0 {
+		t.Fatal("a missing run must not return the top run")
+	}
+}
+
 func TestRunsSortAndLinkOut(t *testing.T) {
 	snapshot := testRunsSnapshot()
 	response, err := snapshot.Runs(RunsFilter{}, "level", 3)
@@ -205,6 +218,7 @@ func TestMythicPlusRunsEndpoints(t *testing.T) {
 		{"/v1/meta/wow/mythic-plus/comps?specs=a,b", http.StatusBadRequest},
 		{"/v1/meta/wow/mythic-plus/stats?region=cn", http.StatusBadRequest},
 		{"/v1/meta/wow/mythic-plus/runs?minLevel=99", http.StatusBadRequest},
+		{"/v1/meta/wow/mythic-plus/runs?id=-1", http.StatusBadRequest},
 		{"/v1/meta/wow/mythic-plus/runs?sort=random", http.StatusBadRequest},
 		{"/v1/meta/wow/mythic-plus/runs?limit=500", http.StatusBadRequest},
 	} {

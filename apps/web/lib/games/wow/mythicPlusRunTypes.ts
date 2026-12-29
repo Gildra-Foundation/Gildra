@@ -47,7 +47,11 @@ export type RunDetail = {
   url: string;
 };
 
-export type RunLoad = { state: "ready"; run: RunDetail } | { state: "missing" } | { state: "unavailable" };
+export type RunSummary = Omit<import("./mythicPlusRunsTypes").RunLink, "dungeon"> & {
+  dungeon: { slug: string; name: string };
+  specs: import("./mythicPlusRunsTypes").RunsSpec[];
+};
+export type RunLoad = { state: "ready"; run: RunDetail } | { state: "summary"; run: RunSummary } | { state: "missing" } | { state: "unavailable" };
 
 /** Raider.IO's page of a run: the attribution link of the run page. */
 const raiderIoRunUrl = (season: string, id: number, level: number, dungeon: string) =>

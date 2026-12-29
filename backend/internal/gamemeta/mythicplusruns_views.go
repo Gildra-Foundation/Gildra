@@ -21,6 +21,7 @@ var runsRegions = map[string]bool{"us": true, "eu": true, "kr": true, "tw": true
 
 // RunsFilter narrows the run sample. Zero values mean "everything".
 type RunsFilter struct {
+	RunID    int64  `json:"id,omitempty"`
 	Dungeon  string `json:"dungeon"`
 	Region   string `json:"region"`
 	MinLevel int    `json:"minLevel"`
@@ -148,8 +149,15 @@ func containsAll(slots [5]int, chosen []int) bool {
 }
 
 func (s *RunsSnapshot) filtered(filter RunsFilter, dungeonID int) []Run {
-	runs := make([]Run, 0, len(s.Payload.Runs))
+	capacity := len(s.Payload.Runs)
+	if filter.RunID != 0 {
+		capacity = 1
+	}
+	runs := make([]Run, 0, capacity)
 	for _, run := range s.Payload.Runs {
+		if filter.RunID != 0 && run.ID != filter.RunID {
+			continue
+		}
 		if dungeonID != 0 && run.Dungeon != dungeonID {
 			continue
 		}
