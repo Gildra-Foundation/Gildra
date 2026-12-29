@@ -1,5 +1,8 @@
 export const visualCopy = {
   "en": {
+    "retailEdition": "Midnight (Retail)",
+    "foreverGuest": "Sign in with Battle.net. Then enter your realm and upload your character’s JSON file from WoWSims. Forever characters are imported manually.",
+    "foreverImport": "Enter your realm and upload your character’s JSON file from WoWSims to see gear and talents.",
     "overview": "My characters",
     "characters": "Switch character",
     "alts": "Alts",
@@ -31,6 +34,9 @@ export const visualCopy = {
     "talentsMismatch": "The exported talents do not match this tree. Starting with an empty build."
   },
   "ru": {
+    "retailEdition": "Midnight (Retail)",
+    "foreverGuest": "Войдите через Battle.net. Затем укажите сервер и загрузите JSON-файл персонажа из WoWSims. Героев Forever нужно импортировать вручную.",
+    "foreverImport": "Укажите сервер и загрузите JSON-файл персонажа из WoWSims, чтобы увидеть экипировку и таланты.",
     "overview": "Мои персонажи",
     "characters": "Сменить персонажа",
     "alts": "Альты",

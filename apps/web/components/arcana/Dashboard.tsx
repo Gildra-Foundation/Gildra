@@ -17,6 +17,7 @@ import { RetailGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
 import { HeroPortrait } from "./HeroPortrait";
 import { SectionIcon } from "./SectionIcon";
+import { visualCopy } from "./visualCopy";
 import { Navigation } from "./Navigation";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { accountLink } from "./accountLink";
@@ -94,7 +95,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
       ? guest
         ? t("Sign in with Battle.net, choose a character and select gear slots to find upgrades from the auction house, dungeons or raids.","Войдите через Battle.net, выберите персонажа и слоты экипировки. Ищите улучшения на аукционе, в подземельях или рейдах.")
         : t("Choose a character to see gear, talents and weekly progress.","Выберите персонажа, чтобы увидеть экипировку, таланты и прогресс недели.")
-      : t("Sign in and import a WoWSims character to see its gear and talents.","Войдите и импортируйте героя WoWSims, чтобы увидеть его экипировку и таланты.")}</p>
+      : guest ? visualCopy[lang].foreverGuest : visualCopy[lang].foreverImport}</p>
     {guest
       ? <AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>
       : <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")}</a>}
@@ -125,7 +126,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
       </div>
       <Navigation versions label={t("Game version","Версия игры")}>
         {(["retail","forever"] as const).map(v=><Link key={v} href={prefix+accountPath(v)+(tab==="overview"?"":"#"+tab)} aria-current={v===edition?"page":undefined}>
-          <Image src={"/assets/wow/versions/"+v+".png"} width={26} height={26} alt=""/>{v==="retail"?"Retail":"Forever"}
+          <Image src={"/assets/wow/versions/"+v+".png"} width={26} height={26} alt=""/>{v==="retail"?visualCopy[lang].retailEdition:"Forever"}
         </Link>)}
       </Navigation>
     </header>
@@ -175,7 +176,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
             <AtlasButton disabled={status==="saving"} onClick={()=>void updateAccount(a=>({...a,favorites:a.favorites.filter(f=>f!==item)}))}>{t("Remove","Удалить")}</AtlasButton></div>)}
         </>}
         {tab==="settings" && <>
-          <p>{t("Default edition","Версия по умолчанию")} · {account.edition==="forever"?"Forever":"Retail"}</p>
+          <p>{t("Default edition","Версия по умолчанию")} · {account.edition==="forever"?"Forever":visualCopy[lang].retailEdition}</p>
           <div className={styles.row}>
             {edition!==account.edition && <AtlasButton disabled={status==="saving"} onClick={()=>void updateAccount(a=>({...a,edition}))}>{t("Set as default","Использовать по умолчанию")}</AtlasButton>}
             {hero && <AtlasButton disabled={status==="saving"} onClick={()=>void updateAccount(a=>({...a,[edition]:undefined}))}>{t("Clear main character","Сбросить выбор героя")}</AtlasButton>}
