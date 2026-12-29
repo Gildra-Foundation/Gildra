@@ -107,7 +107,11 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
   const recipe = prof?.recipes.find(r => String(r.id) === recipeId);
   if (!prof || !recipe) notFound();
   const c = copy[lang];
-  const output = recipe.output ? { ...itemLook(prof, recipe.output.id), id: recipe.output.id, amount: recipe.output.quantityRange ? recipe.output.quantityRange.join('–') : recipe.output.quantity } : null;
+  const recipeItem = ({ id, quantity }: { id: number; quantity: number }) => {
+    const { item } = itemLook(prof, id);
+    return { id, quantity, name: item.name[lang], icon: professionIcon(item.icon), quality: item.quality, href: foreverItemPath(id, lang) };
+  };
+  const output = recipe.output ? { ...recipeItem(recipe.output), quantityRange: recipe.output.quantityRange } : null;
   const stats = [{ value: recipe.requiredSkill, label: c.required }, { value: recipe.yellow, label: c.yellow }, { value: recipe.grey, label: c.grey }]
     .filter((stat): stat is { value: number; label: string } => stat.value !== null);
   const learned = recipe.auto || recipe.trainers.length > 0 || recipe.sourceItems.length > 0;
@@ -116,25 +120,12 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
       eyebrow={recipe.new ? `${prof.name[lang]} · ${c.fresh}` : prof.name[lang]}
       crest={<Image src={professionIcon(recipe.icon)} alt="" width={64} height={64} unoptimized priority />}
       title={recipe.name[lang]} stats={stats.length ? stats : undefined} />
-    <AtlasSplit weights={output || learned ? [3, 2] : undefined}>
-      <div>
-        <RecipeMaterials lang={lang} reagents={recipe.reagents.map(reagent => {
-          const { item } = itemLook(prof, reagent.id);
-          return { id: reagent.id, quantity: reagent.quantity, name: item.name[lang], icon: professionIcon(item.icon), quality: item.quality, href: foreverItemPath(reagent.id, lang) };
-        })} />
-        {recipe.tools.length > 0 || recipe.station ? <dl className={styles.facts}>
+    <RecipeMaterials lang={lang} reagents={recipe.reagents.map(recipeItem)} output={output}
+      tools={recipe.tools.length > 0 || recipe.station ? <dl className={styles.facts}>
           {recipe.tools.length > 0 && <div><dt>{c.tools}</dt><dd>{recipe.tools.map(tool => gearName(tool, lang)).join(', ')}</dd></div>}
           {recipe.station && <div><dt>{c.station}</dt><dd>{gearName(recipe.station, lang)}</dd></div>}
         </dl> : null}
-      </div>
-      {output || learned ? <div className={styles.side}>
-        {output && <AtlasSection id="output" title={c.output}>
-          <ForeverList label={c.output}>
-            <ForeverListRow href={foreverItemPath(output.id, lang)} icon={<ForeverIcon src={professionIcon(output.item.icon)} size={40} />}
-              title={<span style={output.style}>{output.item.name[lang]}</span>} values={`× ${output.amount}`} />
-          </ForeverList>
-        </AtlasSection>}
-        {learned && <AtlasSection id="learn" title={c.acquisition}>
+      learning={learned && <AtlasSection id="learn" title={c.acquisition}>
           <ForeverList label={c.acquisition}>
             {recipe.auto ? <ForeverListRow title={c.automatic} /> : null}
             {recipe.trainers.map(name => {
@@ -148,7 +139,6 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
             })}
           </ForeverList>
         </AtlasSection>}
-      </div> : null}
-    </AtlasSplit>
+    />
   </ForeverFrame>;
 }
