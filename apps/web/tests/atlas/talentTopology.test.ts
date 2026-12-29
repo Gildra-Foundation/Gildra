@@ -30,3 +30,17 @@ test("a talent's picture: the file id, the known address, the icon's name, the n
   assert.match(resolveTalentIcon("other", [undefined], "other").iconUrl, /other\.jpg$/);
   assert.deepEqual(resolveTalentIcon("other", [undefined]), { iconUrl: UNVERIFIED_ICON, iconSource: "fallback", iconFallback: true });
 });
+
+test("shared hero trees apply only prerequisites belonging to the current specialization", () => {
+  // Elune's Chosen: Moon Guardian and Atmospheric Exposure require Guardian
+  // nodes in the class-wide order. Sunfury has the equivalent Arcane/Fire split.
+  for (const [heroId, requiredId] of [[94598, 82145], [94607, 92587], [94643, 102449]]) {
+    const hero = rawNodes([raw(heroId, 20, 20, { subTreeId: 60, requiresNode: requiredId })]);
+    const tree = { ...topology, fullNodeOrder: [heroId, requiredId], nodes: { class: [], spec: [], hero } };
+    const catalog = { ...choices, hero: new Map([[heroId, [choice(heroId)]]]) };
+    assert.deepEqual(placeTrees(tree, catalog).hero.nodes[0].requiresNodeIds, []);
+    const spec = rawNodes([raw(requiredId, 20, 20)]);
+    assert.deepEqual(placeTrees({ ...tree, nodes: { ...tree.nodes, spec } }, catalog).hero.nodes[0].requiresNodeIds, [requiredId]);
+    assert.deepEqual(placeTrees({ ...tree, fullNodeOrder: [] }, catalog).hero.nodes[0].requiresNodeIds, [requiredId]);
+  }
+});

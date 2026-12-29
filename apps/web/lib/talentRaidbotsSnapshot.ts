@@ -59,3 +59,17 @@ export function getRaidbotsTalentSnapshot(): Promise<RaidbotsTalentSnapshot> {
   cache.request = request;
   return previous ? Promise.resolve(previous) : request;
 }
+
+/** Version identifiers for leaderboard links. The shared snapshot may still be
+ * warming on the first request. The calculator also checks the actual import. */
+export async function publishedTreeVersions() {
+  const versions = new Map<number, string>();
+  const snapshot = await withDeadline(getRaidbotsTalentSnapshot(), 350, "Talent versions").catch(() => null);
+  for (const record of snapshot?.records ?? []) {
+    if (record && typeof record === "object" && "specId" in record && "treeHash" in record
+      && typeof record.specId === "number" && typeof record.treeHash === "string") {
+      versions.set(record.specId, record.treeHash.toLowerCase());
+    }
+  }
+  return versions;
+}

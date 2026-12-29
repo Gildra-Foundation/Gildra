@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { publishedTreeVersions } from "@/lib/talentRaidbotsSnapshot";
+import { canImportTalentString } from "@/lib/wowTalentLoadout";
 import type { CSSProperties } from "react";
 import { AtlasNotice, AtlasSection } from "@/components/atlas";
 import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
@@ -71,9 +73,10 @@ export async function SpecLeaderboardPage({ locale, spec, searchParams }: { loca
   );
 }
 
-function Build({ summary, spec, locale, copy, prefix }: { summary: LeaderboardSpecSummary; spec: LeaderboardSpec; locale: Locale; copy: LeaderboardCopy; prefix: string }) {
+async function Build({ summary, spec, locale, copy, prefix }: { summary: LeaderboardSpecSummary; spec: LeaderboardSpec; locale: Locale; copy: LeaderboardCopy; prefix: string }) {
   const heroes = summary.heroes.filter((hero) => hero.count > 0);
   if (!heroes.length && !summary.trinkets.length && !summary.weapons.length) return null;
+  const version = heroes.length ? (await publishedTreeVersions()).get(spec.theme.specId) : undefined;
   return (
     <AtlasSection id="build" title={copy.buildTitle}>
       <div className={styles.build}>
@@ -89,7 +92,9 @@ function Build({ summary, spec, locale, copy, prefix }: { summary: LeaderboardSp
                     <>
                       <span className={shared.muted}>{copy.topBuild}: {hero.top.name}, {realmName(hero.top.realm, locale)}, {formatScore(hero.top.score, locale)}</span>
                       <span className={styles.heroActions}>
-                        <a className={shared.link} href={talentsUrl(spec, hero.top.loadout, hero.id, prefix)}><TalentsIcon aria-hidden="true" />{copy.openBuild}</a>
+                        {canImportTalentString(hero.top.loadout, spec.theme.specId, version)
+                          ? <a className={shared.link} href={talentsUrl(spec, hero.top.loadout, hero.id, prefix)}><TalentsIcon aria-hidden="true" />{copy.openBuild}</a>
+                          : <span className={shared.muted}>{copy.incompatibleBuild}</span>}
                         <CopyLoadoutButton loadout={hero.top.loadout} labels={{ label: copy.copy, copied: copy.copied, failed: copy.copyFailed }} />
                       </span>
                     </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasNotice } from "@gildra/atlas-ui/AtlasNotice";
 import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
 import { copyText } from "@gildra/atlas-ui/clipboard";
 import Link from "next/link";
@@ -82,6 +84,11 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
   const names = talentThemeNames(theme, lang);
   const defaultBuildName = copy.defaultBuildName(names.spec);
   const isFury = theme.slug === "fury-warrior";
+  const [review, setReview] = useState<SanitizedLoadout | null>(null);
+  const reviewImport = (next: Loadout | null) => {
+    const imported = next && "adjusted" in next ? next as SanitizedLoadout : null;
+    setReview(imported?.adjusted || imported?.differentTree ? imported : null);
+  };
   const [notice, setNotice] = useState<Notice | null>(null);
   const showNotice = useCallback((message: string, persistent = false) => setNotice({ message, persistent }), []);
   const build = useTalentBuild(data, () => initialLoadoutFor(data, searchParams, isFury), copy, showNotice);
@@ -123,12 +130,12 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
     const fromUrl = loadoutFromSearch(data, params);
     let next: SanitizedLoadout | null = fromUrl.loadout;
     if (fromUrl.source === "invalid") showNotice(copy.brokenLoadout(names.spec), true);
-    else if (next?.adjusted) showNotice(copy.adjustedLink, true);
     if (fromUrl.source === "none" && !(isFury && params.has("returnTo"))) {
       const activeId = readStored(activeBuildKey(theme.slug));
       const decoded = decodeLoadout(library.find((item) => item.id === activeId)?.loadout ?? "");
       if (decoded) next = sanitizeLoadout(data, decoded);
     }
+    reviewImport(next);
     if (next) build.open(next);
     const saved = next ? library.find((item) => item.loadout === signatureOf(next)) : undefined;
     setOpened({ name: saved?.name ?? defaultBuildName, id: saved?.id ?? null, signature: saved?.loadout ?? null });
@@ -143,12 +150,13 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
 
   // The address always describes the build on screen (?build=<in-game string>&pvp=…), so a copied URL shares it.
   useEffect(() => {
+    if (review) return; // Keep the original link until the player accepts the imported ranks.
     const timer = window.setTimeout(() => {
       const url = withBuildInUrl(window.location.href, data, loadout);
       if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [data, loadout]);
+  }, [data, loadout, review]);
 
   useEffect(() => {
     if (!notice || notice.persistent) return;
@@ -201,7 +209,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
   };
 
   /** Puts another whole build on screen; the notice offers the way back. */
-  const load = (next: Loadout, from: OpenedBuild) => { build.replace(next); setSheetId(null); setOpened(from); };
+  const load = (next: Loadout, from: OpenedBuild) => { reviewImport(next); build.replace(next); setSheetId(null); setOpened(from); };
   const reset = () => {
     if (!spent.class && !spent.hero && !spent.spec && !loadout.pvp.some((id) => id !== null)) return;
     load(emptyLoadout(data), opened);
@@ -221,6 +229,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
     showNotice(kept ? message : copy.storageBlocked, !kept);
   };
   const saveBuild = (asCopy = false) => {
+    if (review) { showNotice(copy.reviewImport); return; }
     const name = opened.name.trim() || defaultBuildName;
     const { saved, builds: library } = withBuild(savedBuilds, theme.slug, asCopy ? null : opened.id, { name: asCopy ? `${name}${copy.copySuffix}` : name, loadout: signature, buildVersion: data.buildVersion });
     setOpened({ name: saved.name, id: saved.id, signature });
@@ -249,7 +258,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
   const importBuild = (next: SanitizedLoadout) => {
     load(next, { name: copy.importedBuildName(names.spec), id: null, signature: null });
     setImportOpen(false);
-    showNotice(next.adjusted ? copy.importedAdjusted : copy.imported);
+    if (!next.adjusted && !next.differentTree) showNotice(copy.imported);
   };
   const loadPopularBuild = (next: Loadout, name: string) => {
     load(next, { name: name.slice(0, BUILD_NAME_LIMIT), id: null, signature: null });
@@ -292,6 +301,16 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
     <main ref={calculatorRef} className={page.page} style={specColors(theme)} lang={lang} data-talent-page="" data-spec={theme.slug} data-hero={data.heroSubtreeId}>
       <TalentHero theme={theme} lang={lang}
         back={rotationFlow ? <button className={page.back} type="button" onClick={() => router.push(returnTo)}>{copy.backToRotation}</button> : null} />
+      {review ? (
+        <div role="alert" data-talent-import-review="">
+          <AtlasNotice tone="caution" title={copy.reviewImport}
+            action={<AtlasButton size="sm" onClick={() => setReview(null)}>{copy.useImported}</AtlasButton>}>
+            {review.differentTree ? copy.differentTree : null}{" "}
+            {review.adjusted ? copy.adjustedLink : null}{" "}
+            {review.lostTalents?.join(", ")}
+          </AtlasNotice>
+        </div>
+      ) : null}
       <section className={bench.toolbar} aria-label={copy.toolbarLabel} data-talent-toolbar="">
         <div className={bench.pick}>
           <SpecMenu current={theme} localePrefix={lang === "ru" ? "/ru" : ""} lang={lang} />
@@ -304,9 +323,9 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
         </div>
         <div className={bench.actions}>
           <button type="button" className={bench.iconButton} onClick={() => setImportOpen(true)} title={copy.importTitle} data-build-import-open=""><Upload aria-hidden="true" /><span>{copy.importShort}</span></button>
-          <button type="button" className={bench.iconButton} onClick={() => void copyOut(withBuildInUrl(window.location.href, data, loadout).toString(), copy.linkCopied)} title={copy.share} data-share-link=""><Link2 aria-hidden="true" /><span>{copy.linkShort}</span></button>
+          <button type="button" className={bench.iconButton} onClick={() => void copyOut(withBuildInUrl(window.location.href, data, loadout).toString(), copy.linkCopied)} title={copy.share} disabled={Boolean(review)} data-share-link=""><Link2 aria-hidden="true" /><span>{copy.linkShort}</span></button>
           <button type="button" className={bench.iconButton} onClick={reset} title={copy.resetShort} data-reset=""><RotateCcw aria-hidden="true" /><span>{copy.resetShort}</span></button>
-          <button type="button" className={bench.copy} onClick={() => void copyOut(encodeWoWTalentLoadout(data, loadout.ranks, loadout.choices), copy.gameStringCopied)} data-copy-game-string=""><ClipboardCopy aria-hidden="true" /><span>{copy.copyGameString}</span></button>
+          <button type="button" className={bench.copy} onClick={() => void copyOut(encodeWoWTalentLoadout(data, loadout.ranks, loadout.choices), copy.gameStringCopied)} disabled={Boolean(review)} data-copy-game-string=""><ClipboardCopy aria-hidden="true" /><span>{copy.copyGameString}</span></button>
         </div>
       </section>
       <PopularBuilds builds={builds} data={data} theme={theme} lang={lang} loadout={loadout} heroIcon={heroIcon} onLoad={loadPopularBuild} onOtherHero={openOtherHero} />
@@ -325,7 +344,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
           <TalentSearchField count={searchMatches?.size ?? 0} copy={copy} onQueryChange={setQuery} />
           <div className={bench.library}>
             <BuildLibraryMenu name={opened.name} builds={savedBuilds} activeId={opened.id} copy={copy} onRename={(name) => setOpened({ ...opened, name, signature: null })} onNew={createNewBuild} onSave={saveBuild} onLoad={loadSavedBuild} onDelete={deleteSavedBuild} />
-            <button type="button" className={bench.save} data-saved={buildSaved && !rotationFlow || undefined} disabled={rotationFlow && !build.complete} onClick={rotationFlow ? sendToRotation : () => saveBuild()}>
+            <button type="button" className={bench.save} data-saved={buildSaved && !rotationFlow || undefined} disabled={Boolean(review) || (rotationFlow && !build.complete)} onClick={rotationFlow ? sendToRotation : () => saveBuild()}>
               {buildSaved && !rotationFlow ? <Check aria-hidden="true" /> : <Save aria-hidden="true" />}
               <span>{rotationFlow ? (build.complete ? copy.useInTrainer : copy.pointsLeft(missingPoints)) : buildSaved ? copy.buildIsSaved : opened.id ? copy.saveChanges : copy.saveBuildCta}</span>
             </button>

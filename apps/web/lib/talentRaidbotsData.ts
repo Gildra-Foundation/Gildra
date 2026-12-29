@@ -96,6 +96,7 @@ export async function loadRaidbotsTalentData(theme: TalentSpecTheme, heroPathId:
     className: lang === "ru" ? theme.classNameRu : theme.className, specName: lang === "ru" ? theme.specNameRu : theme.specName,
     heroName: topology.heroName, heroSubtreeId,
     heroSelectionNodeId: topology.heroSelectionNodeId, heroSelectionEntryIndex: topology.heroSelectionEntryIndex,
+    treeHash: typeof record.treeHash === "string" ? record.treeHash.toLowerCase() : undefined,
     fullNodeOrder: topology.fullNodeOrder, loadoutNodes: loadoutNodes(topology),
     heroIconUrl: heroPaths.find((path) => path.id === heroSubtreeId)?.iconUrl ?? UNVERIFIED_ICON,
     heroPaths, trees,

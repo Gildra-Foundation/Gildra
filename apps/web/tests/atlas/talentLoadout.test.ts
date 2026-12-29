@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { TalentCalculatorData, TalentKind, TalentNode } from "../../lib/talentCalculatorTypes.ts";
-import { encodeWoWTalentLoadout } from "../../lib/wowTalentLoadout.ts";
+import { canImportTalentString, encodeWoWTalentLoadout, peekWoWTalentLoadout } from "../../lib/wowTalentLoadout.ts";
 import {
   buildSearchParams, countRanksByTree, createTalentNodeCatalog, decodeLoadout, encodeLoadout, loadoutFromSearch,
   nodeAvailability, nodeShape, parseBuildInput, removeInvalidDependents, sanitizeLoadout, treeGeometry, withBuildInUrl, withNodeRank,
@@ -246,5 +246,43 @@ describe("tooltip over a node", () => {
     const view = { width: 1000, height: 800 };
     assert.deepEqual(placeTooltipAbove(box(500, 400), 200, 100, view), { x: 420, y: 290 });
     assert.deepEqual(placeTooltipAbove(box(0, 50), 200, 100, view), { x: 12, y: 100 });
+  });
+});
+
+describe("leaderboard imports", () => {
+  it("checks specialization and tree version before offering a calculator link", () => {
+    const code = "CYGADBD3hSPCL9Y9gz68WcKvMAAAAAAAAAAAAAAAAAWoMbNjxMDwsMzMzMLMgZZmlZWYmxGLzsMmZM2wwAM22mZwY2GBmAAAAsYmZmZwmhxYAAYmBLDA";
+    const version = "4330dca1f4084b8ff5e0acf316a7bc0c";
+    assert.equal(peekWoWTalentLoadout(code)?.treeHash, version);
+    assert.ok(canImportTalentString(code, 102, version));
+    assert.ok(!canImportTalentString(code, 63, version));
+    assert.ok(!canImportTalentString(code, 102, "different"));
+    assert.ok(!canImportTalentString(code.slice(0, 20), 102, version));
+    const neutral = encodeWoWTalentLoadout(data, new Map(), new Map());
+    assert.ok(canImportTalentString(neutral, data.specId, version));
+  });
+
+  it("reports all affected ranks by name after removing locked dependents", () => {
+    const result = sanitizeLoadout(data, { ranks: ranksOf([["hero-12", 1], ["class-2", 1], ["class-4", 2]]), choices: new Map() });
+    assert.ok(result.adjusted);
+    assert.deepEqual(result.lostTalents, ["T12 (1 → 0)", "T2 (1 → 0)", "T4 (2 → 0)"]);
+  });
+
+  it("distinguishes hidden inactive hero ranks from unrecognized purchases", () => {
+    const code = encodeWoWTalentLoadout(data, ranksOf([["hero-11", 1]]), new Map());
+    const hidden = { ...data, trees: { ...data.trees, hero: { ...data.trees.hero, nodes: [] } } };
+    const params = new URLSearchParams({ import: code });
+    const lost = loadoutFromSearch(hidden, params).loadout;
+    assert.deepEqual(lost?.lostTalents, ["#11"]);
+    const stored = { ...hidden, loadoutNodes: hidden.loadoutNodes.map((node) => ({ ...node, heroSubtreeId: 60 })) };
+    assert.equal(loadoutFromSearch(stored, params).loadout?.adjusted, false);
+  });
+
+  it("flags a different tree on a directly shared link even without rank loss", () => {
+    const code = encodeWoWTalentLoadout(data, ranksOf([["hero-11", 1]]), new Map());
+    const build = code.slice(0, 4) + "B" + code.slice(5);
+    const imported = loadoutFromSearch({ ...data, treeHash: "other" }, new URLSearchParams({ build })).loadout;
+    assert.equal(imported?.differentTree, true);
+    assert.equal(imported?.adjusted, false);
   });
 });

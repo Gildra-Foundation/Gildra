@@ -75,8 +75,10 @@ export type TalentCalculatorData = {
   heroSubtreeId: number;
   heroSelectionNodeId: number;
   heroSelectionEntryIndex: number;
+  /** WoW tree version from the game snapshot, when published. */
+  treeHash?: string;
   fullNodeOrder: number[];
-  loadoutNodes: Array<{ nodeId: number; maxRanks: number; nodeType: TalentNodeType; freeNode: boolean; choiceEntryIds: number[] }>;
+  loadoutNodes: Array<{ nodeId: number; heroSubtreeId?: number; maxRanks: number; nodeType: TalentNodeType; freeNode: boolean; choiceEntryIds: number[] }>;
   heroIconUrl: string;
   /** Both hero paths of the specialization: icon of the path's first talent and its index in the in-game string. */
   heroPaths?: Array<{ id: number; iconUrl?: string; entryIndex: number }>;

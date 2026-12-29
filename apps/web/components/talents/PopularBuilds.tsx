@@ -30,7 +30,7 @@ export function PopularBuilds({ builds, data, theme, lang, loadout, heroIcon, on
   const shown = useMemo(() => {
     const presets = builds.map((build) => {
       const decoded = build.heroId && build.heroId !== data.heroSubtreeId ? null : decodeWoWTalentLoadout(data, build.loadout);
-      const preset = decoded && !decoded.truncated ? sanitizeLoadout(data, { ranks: decoded.ranks, choices: decoded.choices, pvp: EMPTY_PVP }) : null;
+      const preset = decoded && !decoded.truncated ? sanitizeLoadout(data, { ...decoded, pvp: EMPTY_PVP }) : null;
       return { build, preset, trees: preset && treesOf(preset) };
     });
     // Two strings can draw the same trees (one keeps old points in the other hero tree): one button each.

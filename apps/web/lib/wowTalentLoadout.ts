@@ -41,6 +41,13 @@ class BitWriter {
   }
 }
 
+/** A zero tree identifier is valid for exports from calculators without a game snapshot. */
+function readTreeHash(reader: BitReader) {
+  let hash = "";
+  for (let index = 0; index < 16; index++) hash += reader.read(8).toString(16).padStart(2, "0");
+  return /^0+$/.test(hash) ? undefined : hash;
+}
+
 function visibleNodes(data: TalentCalculatorData) {
   return new Map(Object.values(data.trees).flatMap((tree) => tree.nodes.map((node) => [node.nodeId, node] as const)));
 }
@@ -51,7 +58,9 @@ export function decodeWoWTalentLoadout(data: TalentCalculatorData, value: string
     const normalized = value.replace(/-/g, "+").replace(/_/g, "/").replace(/=+$/, "");
     const reader = new BitReader(normalized);
     if (reader.read(8) !== 2 || reader.read(16) !== data.specId) return null;
-    for (let index = 0; index < 16; index += 1) reader.read(8);
+    const treeHash = readTreeHash(reader);
+    const differentTree = Boolean(treeHash && data.treeHash && treeHash !== data.treeHash);
+    const unavailableNodeIds: number[] = [];
     const metadata = new Map(data.loadoutNodes.map((node) => [node.nodeId, node]));
     const visible = visibleNodes(data);
     const ranks = new Map<string, number>();
@@ -74,7 +83,12 @@ export function decodeWoWTalentLoadout(data: TalentCalculatorData, value: string
       const choiceIndex = isChoice ? reader.read(2) : 0;
       if (nodeId === data.heroSelectionNodeId) { heroEntryIndex = choiceIndex; continue; }
       const talentNode = visible.get(nodeId);
-      if (!talentNode) continue;
+      if (!talentNode) {
+        // Blizzard can keep an inactive hero path's ranks in the same string.
+        if (!node?.heroSubtreeId || node.heroSubtreeId === data.heroSubtreeId) unavailableNodeIds.push(nodeId);
+        continue;
+      }
+      if (rank > talentNode.maxRanks || (isChoice && !talentNode.choices[choiceIndex])) unavailableNodeIds.push(nodeId);
       ranks.set(talentNode.id, Math.min(talentNode.maxRanks, Math.max(1, rank)));
       if (talentNode.nodeType === "choice" && talentNode.choices[choiceIndex]) {
         choices.set(talentNode.id, talentNode.choices[choiceIndex].externalId);
@@ -82,21 +96,28 @@ export function decodeWoWTalentLoadout(data: TalentCalculatorData, value: string
     }
     // Reading past the end yields zero bits, so a cut-off string would still "decode".
     const truncated = reader.offset > normalized.length * 6;
-    return { ranks, choices, heroEntryIndex, truncated };
+    return { ranks, choices, heroEntryIndex, truncated, differentTree, unavailableNodeIds };
   } catch {
     return null;
   }
 }
 
 /** Header of an in-game talent string (format version and specialization), without the tree data. */
-export function peekWoWTalentLoadout(value: string): { version: number; specId: number } | null {
+export function peekWoWTalentLoadout(value: string): { version: number; specId: number; treeHash?: string } | null {
   try {
     if (!value || !/^[A-Za-z0-9+/=_-]+$/.test(value) || value.length < 8) return null;
     const reader = new BitReader(value.replace(/-/g, "+").replace(/_/g, "/").replace(/=+$/, ""));
-    return { version: reader.read(8), specId: reader.read(16) };
+    return { version: reader.read(8), specId: reader.read(16), treeHash: value.length >= 26 ? readTreeHash(reader) : undefined };
   } catch {
     return null;
   }
+}
+
+/** Reject an incompatible ranking link while preserving the original in-game copy action. */
+export function canImportTalentString(value: string, specId: number, version?: string) {
+  const header = peekWoWTalentLoadout(value);
+  return value.length > 26 && header?.version === 2 && header.specId === specId
+    && (!version || !header.treeHash || header.treeHash === version);
 }
 
 export function encodeWoWTalentLoadout(data: TalentCalculatorData, ranks: Map<string, number>, choices: Map<string, number>) {

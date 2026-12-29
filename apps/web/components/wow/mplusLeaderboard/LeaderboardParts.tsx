@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { publishedTreeVersions } from "@/lib/talentRaidbotsSnapshot";
+import { canImportTalentString } from "@/lib/wowTalentLoadout";
 import type { CSSProperties } from "react";
 import { ExternalLink, Search, X } from "lucide-react";
 import { AtlasButton, AtlasEmpty, AtlasError, AtlasHidden, AtlasInput, AtlasPagination, AtlasSelect } from "@/components/atlas";
@@ -40,7 +42,8 @@ export function PlayerName({ entry, locale, region }: { entry: Pick<LeaderboardE
 }
 
 /** `fixedSpec`: the specialization page, where every row is the same spec. */
-export function LeaderboardTable({ page, locale, copy, prefix, fixedSpec = false }: { page: LeaderboardPage; locale: Locale; copy: LeaderboardCopy; prefix: string; fixedSpec?: boolean }) {
+export async function LeaderboardTable({ page, locale, copy, prefix, fixedSpec = false }: { page: LeaderboardPage; locale: Locale; copy: LeaderboardCopy; prefix: string; fixedSpec?: boolean }) {
+  const versions = await publishedTreeVersions();
   if (!page.entries.length) return <AtlasEmpty title={copy.noMatches} />;
   const dash = <span aria-hidden="true">—</span>;
   return (
@@ -80,7 +83,7 @@ export function LeaderboardTable({ page, locale, copy, prefix, fixedSpec = false
             const spec = leaderboardSpec(entry.specId);
             return (
               <span className={styles.links}>
-                {spec && entry.loadout ? <a className={shared.link} href={talentsUrl(spec, entry.loadout, entry.heroId, prefix)} aria-label={copy.openTalents(entry.name)}><TalentsIcon aria-hidden="true" />{copy.talents}</a> : null}
+                {spec && entry.loadout && canImportTalentString(entry.loadout, entry.specId, versions.get(entry.specId)) ? <a className={shared.link} href={talentsUrl(spec, entry.loadout, entry.heroId, prefix)} aria-label={copy.openTalents(entry.name)}><TalentsIcon aria-hidden="true" />{copy.talents}</a> : null}
                 <a className={shared.link} href={raiderIoUrl(page.region, entry)} target="_blank" rel="noreferrer" aria-label={copy.openRaiderIo(entry.name)}>Raider.IO<ExternalLink aria-hidden="true" /></a>
               </span>
             );

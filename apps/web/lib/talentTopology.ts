@@ -77,14 +77,20 @@ export const inHeroPath = (node: RawNode, heroSubtreeId: number) => asNumber(nod
 
 export function placeTrees(topology: Topology, choices: NodeChoices): Record<TalentKind, TalentTree> {
   const heroNodes = topology.nodes.hero.filter((node) => inHeroPath(node, topology.heroSubtreeId));
+  // Hero trees are shared. Some requirements apply to the other specialization
+  // only (e.g. Lunar Beam on Elune's Chosen belongs to Guardian, not Balance).
+  // The class-wide serialization order identifies these foreign nodes. Keep
+  // unknown requirements and every node the current specialization provides.
+  const otherSpec = new Set(topology.fullNodeOrder);
+  for (const tree of Object.values(topology.nodes)) for (const node of tree) otherSpec.delete(node.id);
   return {
     class: placeNodes("class", topology.nodes.class, choices.class),
-    hero: placeNodes("hero", heroNodes, choices.hero),
+    hero: placeNodes("hero", heroNodes, choices.hero, otherSpec),
     spec: placeNodes("spec", topology.nodes.spec, choices.spec),
   };
 }
 
-function placeNodes(kind: TalentKind, rawNodes: RawNode[], grouped: Map<number, TalentChoice[]>) {
+function placeNodes(kind: TalentKind, rawNodes: RawNode[], grouped: Map<number, TalentChoice[]>, otherSpec?: Set<number>) {
   // Unplaced nodes (no grid position) or nodes without a talent are not part of the drawn tree.
   const visibleNodes = rawNodes.filter((raw) => (grouped.get(raw.id)?.length ?? 0) > 0 && raw.posX > 0 && raw.posY > 0).sort((a, b) => a.posY - b.posY || a.posX - b.posX || a.id - b.id);
   const xs = visibleNodes.map((node) => node.posX).filter((value) => value > 0);
@@ -114,7 +120,7 @@ function placeNodes(kind: TalentKind, rawNodes: RawNode[], grouped: Map<number, 
     const x = maxX === minX ? 50 : 9 + ((raw.posX - minX) / (maxX - minX)) * 82;
     const y = maxY === minY ? 50 : 4 + ((raw.posY - minY) / (maxY - minY)) * 92;
     const rankLevels = Array.isArray(raw.rankLevels) ? raw.rankLevels.map((level) => { const item = asRecord(level); return item ? { level: asNumber(item.level), maxRanks: Math.max(1, asNumber(item.maxRanks, 1)) } : null; }).filter((item): item is { level: number; maxRanks: number } => item !== null) : undefined;
-    const requires = asNumberArray(raw.requiresNode);
+    const requires = asNumberArray(raw.requiresNode).filter((id) => !otherSpec?.has(id));
     return {
       id: `${kind}-${raw.id}`, nodeId: raw.id, x, y, row: rowByY.get(raw.posY) ?? 0, column: columnByNode.get(raw) ?? 0,
       maxRanks: Math.max(1, asNumber(raw.maxRanks, Math.max(...choices.map((choice) => choice.maxRanks), 1))),
@@ -131,6 +137,7 @@ function placeNodes(kind: TalentKind, rawNodes: RawNode[], grouped: Map<number, 
 export function loadoutNodes(topology: Topology): TalentCalculatorData["loadoutNodes"] {
   return Object.values(topology.nodes).flat().map((node) => ({
     nodeId: node.id,
+    ...(asNumber(node.subTreeId) ? { heroSubtreeId: asNumber(node.subTreeId) } : {}),
     maxRanks: Math.max(1, asNumber(node.maxRanks, 1)),
     nodeType: node.type,
     freeNode: Boolean(node.freeNode),

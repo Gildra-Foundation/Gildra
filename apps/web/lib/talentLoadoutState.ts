@@ -8,7 +8,7 @@ export type RankMap = Map<string, number>;
 export type ChoiceMap = Map<string, number>;
 export type PvpSlots = Array<number | null>;
 export type Loadout = { ranks: RankMap; choices: ChoiceMap; pvp: PvpSlots };
-export type SanitizedLoadout = Loadout & { adjusted: boolean };
+export type SanitizedLoadout = Loadout & { adjusted: boolean; lostTalents?: string[]; differentTree?: boolean };
 export type TalentNodeCatalog = Map<number, TalentNode[]>;
 type NodeAvailability = { available: boolean; reason: string; blockerNodeIds: string[] };
 /** Words the availability check needs; the page passes its interface copy. */
@@ -138,7 +138,7 @@ export function withNodeRank(data: TalentCalculatorData, loadout: Loadout, node:
 }
 
 /** Keeps only ranks the current trees allow (known nodes, max ranks, requirements, own choices, distinct PvP). */
-export function sanitizeLoadout(data: TalentCalculatorData, decoded: { ranks: RankMap; choices: ChoiceMap; pvp?: PvpSlots }): SanitizedLoadout {
+export function sanitizeLoadout(data: TalentCalculatorData, decoded: { ranks: RankMap; choices: ChoiceMap; pvp?: PvpSlots; unavailableNodeIds?: number[]; differentTree?: boolean }): SanitizedLoadout {
   const nodes = nodeIndex(data);
   const ranks: RankMap = new Map();
   let adjusted = false;
@@ -169,7 +169,25 @@ export function sanitizeLoadout(data: TalentCalculatorData, decoded: { ranks: Ra
     if (value === null || value === undefined) return;
     if (allowedPvp.has(value) && !used.has(value)) { pvp[index] = value; used.add(value); } else adjusted = true;
   });
-  return { ranks, choices, pvp, adjusted };
+  // Compare actual purchased ranks after the dependency cascade, including any
+  // choices the current tree could not represent. Never silently drop a node.
+  const lost = new Set<string>();
+  const label = (id: string) => {
+    const node = nodes.get(id)?.node;
+    return node?.choices.find((choice) => choice.externalId === decoded.choices.get(id))?.name
+      || node?.choices[0]?.name || `#${id.split("-").at(-1)}`;
+  };
+  for (const [id, before] of decoded.ranks) {
+    const after = ranks.get(id) ?? 0;
+    if (after < before) lost.add(`${label(id)} (${before} → ${after})`);
+    else if (decoded.choices.has(id) && choices.get(id) !== decoded.choices.get(id)) lost.add(label(id));
+  }
+  for (const nodeId of decoded.unavailableNodeIds ?? []) {
+    const visible = [...nodes.values()].find((entry) => entry.node.nodeId === nodeId);
+    lost.add(visible ? label(visible.node.id) : `#${nodeId}`);
+  }
+  return { ranks, choices, pvp, adjusted: adjusted || lost.size > 0,
+    ...(lost.size ? { lostTalents: [...lost] } : {}), ...(decoded.differentTree ? { differentTree: true } : {}) };
 }
 
 export function emptyLoadout(data: TalentCalculatorData): SanitizedLoadout {
@@ -254,7 +272,7 @@ export function loadoutFromSearch(data: TalentCalculatorData, params: URLSearchP
   if (build) {
     const decoded = decodeWoWTalentLoadout(data, build);
     if (!decoded || decoded.truncated) return { loadout: null, source: "invalid" };
-    return { loadout: sanitizeLoadout(data, { ranks: decoded.ranks, choices: decoded.choices, pvp: decodePvp(params.get("pvp")) }), source: "url" };
+    return { loadout: sanitizeLoadout(data, { ...decoded, pvp: decodePvp(params.get("pvp")) }), source: "url" };
   }
   if (compact) {
     const decoded = decodeLoadout(compact);
@@ -320,7 +338,7 @@ export function parseBuildInput(data: TalentCalculatorData, input: string): Impo
       const decoded = decodeWoWTalentLoadout(data, value);
       if (!decoded || decoded.truncated) return { kind: "damaged" };
       if (decoded.heroEntryIndex !== undefined && decoded.heroEntryIndex !== data.heroSelectionEntryIndex) return { kind: "other-hero", value };
-      return { kind: "ok", loadout: sanitizeLoadout(data, { ranks: decoded.ranks, choices: decoded.choices }) };
+      return { kind: "ok", loadout: sanitizeLoadout(data, decoded) };
     }
     const compact = decodeLoadout(value);
     if (compact) return { kind: "ok", loadout: sanitizeLoadout(data, compact) };
