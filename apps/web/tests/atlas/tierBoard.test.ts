@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { tierCopy } from "../../components/blocks/wow/tierWorkspace/tierCopy.ts";
 import { fromTierEntry, groupByTier, listColumns, specInfo, tierWeight } from "../../components/blocks/wow/tierWorkspace/tierBoardRows.ts";
 import type { TierEntry } from "../../lib/platform/games/intelligence.ts";
 
@@ -70,5 +71,15 @@ describe("tier source requests", () => {
     assert.deepEqual([board.rating, board.players, board.winRate, board.change, board.sources], [2650.5, 120, 0.56, "up", 7]);
     const columns = listColumns([board]);
     assert.deepEqual([columns.rating, columns.players, columns.winRate, columns.change], [true, true, true, true]);
+  });
+});
+
+describe("empty arena ranking", () => {
+  it("explains the missing source and offers the actual consensus count", () => {
+    assert.equal(tierCopy.ru.noArenaData("WowArcana", "tank", "3v3", ""), "У WowArcana пока нет данных по танкам в 3v3.");
+    assert.equal(tierCopy.en.noArenaData("WowArcana", "tank", "3v3", "EU"), "WowArcana has no data for tanks in 3v3 (EU) yet.");
+    assert.equal(tierCopy.ru.compareAvailable(6), "Сравнить 6 специализаций");
+    assert.equal(tierCopy.ru.compareAvailable(1), "Сравнить 1 специализацию");
+    assert.equal(tierCopy.en.compareAvailable(6), "Compare 6 specializations");
   });
 });

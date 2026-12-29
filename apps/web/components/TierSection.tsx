@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } f
 import { ChevronDown, Columns3, LayoutGrid, List, Search } from "lucide-react";
 import { DamageIcon, HealerIcon, MeleeIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
 import { MythicPlusIcon, RaidsIcon } from "@gildra/atlas-ui/icons/sections";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasSwap } from "@gildra/atlas-ui/AtlasSwap";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
@@ -158,7 +159,6 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     return query;
   }, [sample, compare, sim, source, mode, bracket, region, showRegion, difficulty, sourceDifficulty, queryContext, keyType]);
   const list = useTierList(listQuery, initialSlices ?? NO_SLICES);
-  const comparison = useTierCompare(useMemo(() => compare ? { mode, role, bracket, difficulty: sourceDifficulty } : null, [compare, mode, role, bracket, sourceDifficulty]));
   const simData = useSimTier(sim && !sample);
 
   const serverRoles = mode === "pvp" ? undefined : intelligence.tierLists?.[mode]?.roles ?? (mode === "mythic_plus" ? intelligence.roles : undefined);
@@ -174,6 +174,10 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     return (activeRoles[value] ?? []).map((entry) => fromTierEntry(entry, specNames));
   }, [sim, simTables, targets, gear, activeRoles, specNames]);
   const roleEntries = useMemo(() => entriesFor(role), [entriesFor, role]);
+  // Only an empty, successfully loaded source warrants a comparison lookup.
+  const emptyArena = mode === "pvp" && !compare && showBracket && Boolean(list.data) && !roleEntries.length;
+  const needComparison = compare || emptyArena;
+  const comparison = useTierCompare(useMemo(() => needComparison ? { mode, role, bracket, difficulty: sourceDifficulty } : null, [needComparison, mode, role, bracket, sourceDifficulty]));
   const classes = useMemo(() => {
     const seen = new Map<string, string>();
     roleEntries.forEach((entry) => seen.set(entry.classSlug, entry.className));
@@ -327,7 +331,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     if (id === "sim") return simCopy.tab;
     return isTierSource(id) && id !== "gildra" ? SOURCE_SITES[id].name : id;
   }, [simCopy.tab]);
-  const busy = list.loading || simData.loading || comparison.loading;
+  const busy = list.loading || simData.loading || (compare && comparison.loading);
   /** While a switch loads, the board keeps the previous rows (dimmed) and swaps once the new ones are in. */
   const viewKey = [compare ? "compare" : layout, source, mode, role, bracket, region, difficulty, sourceDifficulty, contextValue, keyType, targets, gear, cls].join("|");
   const [held, setHeld] = useState({ key: viewKey, rows: filtered, comparison: comparison.data });
@@ -396,7 +400,18 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     </div>
   );
 
-  const emptyText = sim && simData.error ? simCopy.loadError : sample && !roleEntries.length ? copy.emptySample : sim ? simCopy.empty : copy.empty;
+  const comparisonCount = comparison.data?.consensus.length ?? 0;
+  const emptyText = emptyArena ? (
+    <>
+      {copy.noArenaData(sourceLabel(source), role, sourceCopy.brackets[bracket], showRegion && region !== "all" ? sourceCopy.regions[region] : "")}
+      {comparisonCount ? (
+        <span className={styles.compareAction}>
+          <AtlasButton size="sm" onClick={() => setLayout("compare")}>{copy.compareAvailable(comparisonCount)}</AtlasButton>
+          {showRegion && region !== "all" ? <span>{copy.allRegions}</span> : null}
+        </span>
+      ) : null}
+    </>
+  ) : sim && simData.error ? simCopy.loadError : sample && !roleEntries.length ? copy.emptySample : sim ? simCopy.empty : copy.empty;
   const listLabels = {
     caption: `${tierModeHeading(lang, mode, bracket)}: ${copy.roles[role]}`, rank: copy.rank, spec: copy.spec, tier: copy.tier, score: copy.score, rate: rateLabel,
     maxKey: copy.maxKey, trend: copy.trend, popularity: metricsKey === "ladder" ? sourceCopy.share : copy.popularity, popularityShort: metricsKey === "ladder" ? sourceCopy.share : copy.popularityShort,
@@ -434,7 +449,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
       <AtlasSection id={ANCHORS.builds} className={styles.section} title={title}
         aside={<>{busy ? <span className={styles.count} aria-live="polite">{sim ? simCopy.loading : copy.updating}</span> : null}{layoutToggle}</>}>
         {controls}
-        {list.error || comparison.error ? <p className={styles.alert} role="status">{sourceCopy.loadError}</p> : null}
+        {list.error || (compare && comparison.error) ? <p className={styles.alert} role="status">{sourceCopy.loadError}</p> : null}
         <AtlasSwap swapKey={held.key}>{ranking}</AtlasSwap>
         {/* The lists behind the role switch are part of the page's HTML, like any closed tab. */}
         {sample || sim || compare ? null : ROLES.filter((value) => value !== role && activeRoles[value]?.length).map((value) => (
