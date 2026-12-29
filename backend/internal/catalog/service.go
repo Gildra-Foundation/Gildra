@@ -496,6 +496,17 @@ var publicEntitySelectTemplate = `
 			SELECT jsonb_build_array(jsonb_build_object('type','item_requirements','class_mask',requirements.allowable_class_mask::text,
 				'required_level',requirements.required_level,'required_skill_id',requirements.required_skill_id,'required_skill_rank',requirements.required_skill_rank,
 				'race_mask_0',requirements.allowable_race_mask_0::text,'race_mask_1',requirements.allowable_race_mask_1::text,
+				'races',COALESCE((SELECT jsonb_agg(race.payload->>'Name_lang' ORDER BY race.row_id)
+					FROM catalog_db2_rows race
+					WHERE race.build_id=v.build_id AND race.table_name='ChrRaces' AND race.locale={locale}
+					  AND NULLIF(race.payload->>'Name_lang','') IS NOT NULL
+					  AND (requirements.allowable_race_mask_0,requirements.allowable_race_mask_1) NOT IN ((-1,-1),(0,0))
+					  AND CASE WHEN race.payload->>'PlayableRaceBit' ~ '^[0-9]{1,3}$' THEN
+					    CASE WHEN (race.payload->>'PlayableRaceBit')::int<64 THEN
+					      (requirements.allowable_race_mask_0 & (1::bigint << (race.payload->>'PlayableRaceBit')::int))<>0
+					    WHEN (race.payload->>'PlayableRaceBit')::int<128 THEN
+					      (requirements.allowable_race_mask_1 & (1::bigint << ((race.payload->>'PlayableRaceBit')::int-64)))<>0
+					    ELSE false END ELSE false END),'[]'::jsonb),
 				'required_ability_id',requirements.required_ability_id,'faction_id',requirements.min_faction_id,'reputation',requirements.min_reputation,
 				'holiday_id',requirements.required_holiday_id,'transmog_holiday_id',requirements.required_transmog_holiday_id))
 			|| COALESCE((SELECT jsonb_build_array(jsonb_build_object('type','item_effect_metadata','entries',jsonb_agg(jsonb_build_object('spell_id',effect.spell_id,'spell_name',effect.spell_name,'spell_target_status',effect.spell_target_status,'charges',effect.charges,'cooldown_ms',NULLIF(GREATEST(effect.cooldown_ms,0),0),'category_cooldown_ms',NULLIF(GREATEST(effect.category_cooldown_ms,0),0),'specialization_id',effect.specialization_id,'player_condition_id',effect.player_condition_id) ORDER BY effect.slot))) FROM catalog_item_effects effect WHERE effect.version_id=v.id),'[]'::jsonb) AS blocks

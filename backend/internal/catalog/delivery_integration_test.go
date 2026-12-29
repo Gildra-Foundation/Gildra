@@ -133,6 +133,29 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	exec(`INSERT INTO catalog_item_requirements(version_id,allowable_class_mask,allowable_race_mask_0,allowable_race_mask_1)
+ VALUES($1,-1,1,2),($2,-1,0,0)`, versions[40], versions[30])
+	exec(`INSERT INTO catalog_db2_rows(build_id,table_name,locale,row_id,payload,content_hash,source_url)
+ SELECT $1,'ChrRaces',locale,id,jsonb_build_object('PlayableRaceBit',racebit,'Name_lang',CASE WHEN locale='en_US' THEN en ELSE ru END),
+ digest('race','sha256'),'https://example.invalid' FROM
+ (VALUES(1,0,'Human','Человек'),(2,1,'Orc','Орк'),(3,65,'Elf','Эльф')) r(id,racebit,en,ru)
+ CROSS JOIN unnest(ARRAY['en_US','ru_RU']) AS locale`, build)
+	for locale, want := range map[string][]any{"ru_RU": {"Человек", "Эльф"}, "en_US": {"Human", "Elf"}} {
+		for id, expected := range map[int64][]any{40: want, 30: {}} {
+			entity, err := service.Get(ctx, entities[id], locale)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if entity.Tooltip == nil {
+				t.Fatalf("missing item tooltip %d", id)
+			}
+			blocks := entity.Tooltip.Blocks
+			index := blockIndex(blocks, "item_requirements")
+			if index < 0 || !reflect.DeepEqual(blocks[index]["races"], expected) {
+				t.Fatalf("unexpected race list for %s %d: %+v", locale, id, blocks)
+			}
+		}
+	}
 	ids := func(p SummaryParams) []int64 {
 		t.Helper()
 		p.Product = slug

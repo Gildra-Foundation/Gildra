@@ -6,6 +6,7 @@ import {
   type LootFacts, type Relationship,
 } from "../../components/database/recordSections.ts";
 import { formatQuestText, playerText } from "../../lib/gameText.ts";
+import { itemRaceRequirement } from "../../components/database/tooltipText.ts";
 import { itemStatNames } from "../../components/database/itemStats.ts";
 import { chargeCount, powerCost, spellDescriptionText } from "../../components/database/tooltipValues.ts";
 
@@ -26,6 +27,13 @@ describe("library record: game text", () => {
   it("addresses the player as the game does, not with template braces", () => {
     assert.equal(formatQuestText("Meet me by Dreadmaul, {class}. Thanks, {name}!", "en"), "Meet me by Dreadmaul, hero. Thanks, adventurer!");
     assert.equal(playerText("Спасибо, {name}.", "ru"), "Спасибо, герой.");
+  });
+
+  it("lists known races without treating an empty mask as proof of restrictions", () => {
+    assert.equal(itemRaceRequirement({ race_mask_0: "-1", race_mask_1: "-1" }, "ru"), "");
+    assert.match(itemRaceRequirement({ race_mask_0: "0", race_mask_1: "0" }, "ru"), /нет данных/);
+    assert.match(itemRaceRequirement({ race_mask_0: "4", race_mask_1: "0" }, "en"), /missing/);
+    assert.equal(itemRaceRequirement({ races: ["Human", "Dwarf", "Human"] }, "en"), "Races: Human, Dwarf");
   });
 
   it("names the stats of an item whose build gives types without values", () => {

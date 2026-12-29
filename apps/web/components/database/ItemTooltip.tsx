@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/i18n";
 import { itemStatNames, statName } from "./itemStats";
 import { tooltipContentCopy } from "./tooltipContentCopy";
 import { specializationName } from "./tooltipNames";
-import { formatDuration, formatMoney, itemClassNames, rows, type Block } from "./tooltipText";
+import { formatDuration, formatMoney, itemClassNames, itemRaceRequirement, rows, type Block } from "./tooltipText";
 import { chargeCount } from "./tooltipValues";
 
 export function ItemRegistry({ block, lang }: { block: Block; lang: Lang }) {
@@ -31,11 +31,11 @@ export function RecipeInfo({ block, lang }: { block: Block; lang: Lang }) {
 export function ItemRequirements({ block, lang }: { block: Block; lang: Lang }) {
   const copy = tooltipContentCopy[lang];
   const classNames = itemClassNames(block, lang);
-  const raceRestricted = String(block.race_mask_0 ?? "-1") !== "-1" || String(block.race_mask_1 ?? "-1") !== "-1";
-  if (!classNames.length && !raceRestricted) return null;
+  const races = itemRaceRequirement(block, lang);
+  if (!classNames.length && !races) return null;
   return <div className="db-tooltip-requirements">
     {classNames.length ? <div>{copy.classes}: {classNames.join(", ")}</div> : null}
-    {raceRestricted ? <div>{copy.raceRestricted}</div> : null}
+    {races ? <div>{races}</div> : null}
   </div>;
 }
 
@@ -60,15 +60,15 @@ export function ItemEffectMetadata({ entries, lang }: { entries: Block[]; lang: 
 export function ItemVariants({ entries, lang }: { entries: Block[]; lang: Lang }) {
   const copy = tooltipContentCopy[lang];
   const statsOf = (variant: Block) => rows(variant.stats)
-    .filter((stat) => stat.value !== null && stat.value !== undefined && String(stat.label || stat.key || ""));
+    .filter((stat) => stat.value !== null && stat.value !== undefined && String(stat.label || stat.key || stat.type || ""));
   const visible = entries.map((variant) => ({ variant, stats: statsOf(variant) })).filter(({ stats }) => stats.length);
   if (!visible.length) {
     // The stat budget of the build arrives without values (types and allocations only): the names still tell
     // a player which stats the piece carries ("Agility / Intellect, Stamina, Haste, Mastery").
     const names = itemStatNames(entries, lang);
-    return names.length ? <div className="db-tooltip-stat-names">{copy.statsLine}: {names.join(", ")}</div> : null;
+    return names.length ? <div className="db-tooltip-stat-names">{copy.statsLine}: {names.join(", ")}. {copy.statsUnavailable}</div> : null;
   }
-  const list = (stats: Block[]) => <div className="db-tooltip-related">{stats.map((stat, index) => <span key={`${String(stat.index)}-${index}`}>{String(stat.label || stat.key)}: {String(stat.value)}</span>)}</div>;
+  const list = (stats: Block[]) => <div className="db-tooltip-related">{stats.map((stat, index) => <span key={`${String(stat.index)}-${index}`}>{String(stat.label || (typeof stat.type === "number" ? statName(stat.type, lang) : stat.key))}: {String(stat.value)}</span>)}</div>;
   if (visible.length === 1) return <div className="db-tooltip-variants">{list(visible[0].stats)}</div>;
   return <div className="db-tooltip-variants">
     <b>{copy.itemVariants}</b>
@@ -99,7 +99,7 @@ export function WeaponDamage({ block, lang }: { block: Block; lang: Lang }) {
 }
 
 export function TooltipStats({ entries, lang }: { entries: Block[]; lang: Lang }) {
-  const visible = entries.filter((entry) => Number(entry.id ?? entry.stat_type ?? -1) >= 0 && Number.isFinite(Number(entry.value)));
+  const visible = entries.filter((entry) => Number(entry.id ?? entry.stat_type ?? -1) >= 0 && entry.value != null && Number.isFinite(Number(entry.value)));
   if (!visible.length) return null;
   return <div className="db-tooltip-stats">{visible.map((entry, index) => {
     const statID = Number(entry.id ?? entry.stat_type);

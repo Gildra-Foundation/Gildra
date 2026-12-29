@@ -60,6 +60,15 @@ export function itemClassNames(block: Block, lang: Lang) {
   return classMask === -1n ? [] : PLAYABLE_CLASS_IDS.filter((id) => (BigInt.asUintN(32, classMask) & (1n << BigInt(id - 1))) !== 0n).map((id) => className(id, lang));
 }
 
+/** An all-zero pair is also the import default for missing race data. Never claim a restriction from it. */
+export function itemRaceRequirement(block: Block, lang: Lang) {
+  const copy = tooltipContentCopy[lang];
+  const races = Array.isArray(block.races) ? Array.from(new Set(block.races.filter((race) => typeof race === "string" && race.trim()))) : [];
+  if (races.length) return `${copy.races}: ${races.join(", ")}`;
+  if (String(block.race_mask_0 ?? "-1") === "-1" && String(block.race_mask_1 ?? "-1") === "-1") return "";
+  return copy.raceUnavailable;
+}
+
 export function formatCastTime(milliseconds: number, lang: Lang) {
   const copy = tooltipContentCopy[lang];
   if (milliseconds <= 0) return copy.instant;

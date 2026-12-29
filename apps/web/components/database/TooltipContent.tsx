@@ -34,7 +34,7 @@ export function TooltipBody({ entity, lang, iconSymbol = "#ic-gem" }: { entity: 
   const mentions = rows(descriptionMentions);
   // The same words often come twice (item subtitle and quoted description, "Season 14 Elite"): the first one stays.
   const seenText = new Set<string>();
-  const hasStatAmounts = tooltip.blocks.some((block) => String(block.type ?? "") === "stats" && Array.isArray(block.entries) && block.entries.length > 0);
+  const hasStatAmounts = tooltip.blocks.some((block) => String(block.type ?? "") === "stats" && rows(block.entries).some((stat) => stat.value != null && Number.isFinite(Number(stat.value))));
   const blocks = tooltip.blocks.filter((block) => {
     if (["description", "name_description", "subtext"].includes(String(block.type ?? "")) && typeof block.text === "string" && block.text.trim()) {
       const key = block.text.trim().toLocaleLowerCase();
