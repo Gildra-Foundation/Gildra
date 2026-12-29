@@ -53,3 +53,6 @@ export function guideHash({ boss, difficulty, specId, role, pull }: GuideSelecti
   if (pull) params.set("raid-pull", pull);
   return `#${params}`;
 }
+
+// The map and the guide must agree on whether navigation stays in this tab.
+export const plainGuideClick = (event: Pick<MouseEvent, "defaultPrevented" | "button" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">) => !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;

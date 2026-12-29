@@ -8,7 +8,7 @@ import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasTabs, type AtlasTab } from "@gildra/atlas-ui/AtlasTabs";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
 import { raidGuideCopy } from "./raidGuideCopy";
-import { ABILITIES, guideHash, isGuideHash, readGuideSelection, type GuideSelection } from "./raidGuideState";
+import { ABILITIES, plainGuideClick, guideHash, isGuideHash, readGuideSelection, type GuideSelection } from "./raidGuideState";
 import type { RaidPlayers } from "./raidGuideTools.server";
 import { roleIcons } from "./raidMechanicIcons";
 import type { CounterKind, GuideRole, RaidLocale } from "./raidGuideTypes";
@@ -33,7 +33,6 @@ function subscribe(callback: () => void) {
 }
 const reveal = (element: Element | null | undefined) => element?.scrollIntoView({ block: "start", behavior: lessMotion() ? "instant" : "smooth" });
 const elementOf = (event: MouseEvent) => (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-const plainClick = (event: MouseEvent) => !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /** Holds the reader's choice (boss, difficulty, role) for a guide rendered on the server. */
 export function RaidGuideShell({ locale, bosses, players, accent, raid, children }: { locale: RaidLocale; bosses: RaidGuideBossLink[]; players: RaidPlayers; accent: string; raid: string; children: ReactNode }) {
@@ -78,7 +77,7 @@ export function RaidGuideShell({ locale, bosses, players, accent, raid, children
   }, [bosses]);
 
   function follow(event: MouseEvent<HTMLDivElement>) {
-    const link = plainClick(event) ? elementOf(event) : null;
+    const link = plainGuideClick(event) ? elementOf(event) : null;
     const target = link?.getAttribute("href") ?? "";
     if (!link || !isGuideHash(target, { bosses })) return;
     event.preventDefault();

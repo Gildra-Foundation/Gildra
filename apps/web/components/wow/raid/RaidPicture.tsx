@@ -22,7 +22,7 @@ export function RaidPicture({ view, sizes, children }: { view: RaidMapView; size
     <AtlasDialog open={open} onClose={() => setOpen(false)} label={view.alt} className={styles.pictureDialog}>
       <div className={styles.pictureLarge}>
         <button type="button" className={styles.textButton} onClick={() => setOpen(false)}><X aria-hidden="true" />{t.close}</button>
-        <RaidMap {...view} tools sizes="(max-width: 1240px) 100vw, 1200px" />
+        <RaidMap {...view} tools onNavigate={() => setOpen(false)} sizes="(max-width: 1240px) 100vw, 1200px" />
       </div>
     </AtlasDialog>
   </>;

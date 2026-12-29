@@ -5,6 +5,7 @@ import { useId, useState, type CSSProperties, type KeyboardEvent, type MouseEven
 import { Check, Grid2X2, Pencil, Trash2, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { RouteIcon } from "@gildra/atlas-ui/icons/game";
 import { useStored } from "@/lib/client/stored";
+import { plainGuideClick } from "./raidGuideState";
 import { raidGuideCopy } from "./raidGuideCopy";
 import { useRaidGuide } from "./RaidGuideShell";
 import type { RaidGuideFloor } from "./raidGuideTypes";
@@ -29,11 +30,12 @@ export type RaidMapView = {
 type Props = RaidMapView & {
   /** Zoom, grid, route and drawing under the map; without them it is a picture with pins. */
   tools?: boolean;
+  onNavigate?: () => void;
   sizes: string;
 };
 
 /** A map or an arena seen from above: boss pins, pull numbers, the way between them and the reader's own path. */
-export function RaidMap({ kind, image, alt, sketchKey, tools = false, pins = [], route, sizes }: Props) {
+export function RaidMap({ kind, image, alt, sketchKey, tools = false, pins = [], route, sizes, onNavigate }: Props) {
   const { locale, bosses, selection } = useRaidGuide();
   const t = raidGuideCopy[locale].map;
   const [zoom, setZoom] = useState(1);
@@ -42,6 +44,10 @@ export function RaidMap({ kind, image, alt, sketchKey, tools = false, pins = [],
   const [drawing, setDrawing] = useState(false);
   const [points, store] = useStored(sketchKey, sketchPoints);
   const save = (next: Point[]) => store(JSON.stringify(next));
+  const followPin = (event: MouseEvent<HTMLAnchorElement>) => {
+    // Let the same event bubble to RaidGuideShell to select and reveal the encounter.
+    if (plainGuideClick(event)) onNavigate?.();
+  };
   const hasWay = Boolean(route && (route.path || route.links.length));
 
   return <div data-raid-map={image.id}>
@@ -55,12 +61,12 @@ export function RaidMap({ kind, image, alt, sketchKey, tools = false, pins = [],
             {way ? route?.links.map(({ id, from, to }) => <path key={id} className={styles.way} d={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} />) : null}
             {points.length > 1 ? <polyline className={styles.own} points={points.map((point) => `${point.x},${point.y}`).join(" ")} /> : null}
           </svg>
-          {route?.markers.map((marker) => <a key={marker.pull} className={styles.pull} style={{ left: `${marker.x}%`, top: `${marker.y}%` }} href={`#raid-pull=${marker.pull}`}
+          {route?.markers.map((marker) => <a key={marker.pull} onClick={followPin} className={styles.pull} style={{ left: `${marker.x}%`, top: `${marker.y}%` }} href={`#raid-pull=${marker.pull}`}
             aria-label={`${raidGuideCopy[locale].pulls}: ${marker.index + 1}`} aria-current={selection.pull === marker.pull ? "true" : undefined}>{marker.index + 1}</a>)}
           {pins.map((pin) => {
             const index = bosses.findIndex((boss) => boss.id === pin.bossSlug);
             const boss = bosses[index];
-            return boss ? <a key={boss.id} className={styles.boss} style={{ left: `${pin.x}%`, top: `${pin.y}%` }} href={`#boss=${boss.id}`} title={boss.name}
+            return boss ? <a key={boss.id} onClick={followPin} className={styles.boss} style={{ left: `${pin.x}%`, top: `${pin.y}%` }} href={`#boss=${boss.id}`} title={boss.name}
               aria-label={`${raidGuideCopy[locale].bossNumber} ${index + 1}: ${boss.name}`} aria-current={selection.boss === boss.id ? "true" : undefined} data-raid-boss-pin={boss.id}>
               {boss.image ? <Image src={boss.image} alt="" width={36} height={36} /> : null}<b>{index + 1}</b>
             </a> : null;
