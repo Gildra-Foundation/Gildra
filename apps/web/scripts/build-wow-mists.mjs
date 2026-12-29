@@ -312,7 +312,7 @@ async function main() {
           cooldown: line("cooldown"),
           range: line("range"),
           cost: line("power_cost"),
-          description: { en: clean(tip.en_US?.description), ru: clean(tip.ru_RU?.description) },
+          description: { en: clean(tip.en_US?.description), ru: clean(tip.ru_RU?.description).replace(/сек\.\.(?!\.)/g, "сек.") },
         };
       }),
     }));

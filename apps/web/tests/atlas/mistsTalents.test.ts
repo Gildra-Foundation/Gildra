@@ -17,6 +17,7 @@ test("every class has six tiers of three talents with text and icons in both lan
           assert.ok(talent.name[lang] && talent.description[lang], `${talent.name.en} ${lang}`);
           assert.ok(!/\$[a-z0-9{]/i.test(talent.description[lang]), `${talent.name.en} ${lang}: template token`);
         }
+        assert.doesNotMatch(talent.description.ru, /сек\.\.(?!\.)/, talent.name.ru);
         assert.match(talent.icon, /^https:\/\/render\.worldofwarcraft\.com\//);
       }
     }

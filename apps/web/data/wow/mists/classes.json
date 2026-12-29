@@ -316,7 +316,7 @@
        },
        "description": {
         "en": "Roar ferociously, causing 71,278 damage to all enemies within 8 yards, knocking them back and knocking them down for 0.50 sec. Dragon Roar is always a critical strike and ignores all armor on the target.",
-        "ru": "Воин издает крик, наносящий 71278 ед. урона всем противникам в радиусе 8 м, отбрасывающий их назад и сбивающий с ног на 0,50 сек.. \"Рев дракона\" всегда имеет критический эффект и игнорирует броню противника."
+        "ru": "Воин издает крик, наносящий 71278 ед. урона всем противникам в радиусе 8 м, отбрасывающий их назад и сбивающий с ног на 0,50 сек. \"Рев дракона\" всегда имеет критический эффект и игнорирует броню противника."
        },
        "icon": "https://render.worldofwarcraft.com/classic-us/icons/56/ability_warrior_dragonroar.jpg"
       }
@@ -718,7 +718,7 @@
        },
        "description": {
         "en": "Consumes up to 3 Holy Power to place a protective Holy flame on a friendly target, which heals them for 27,697 to 31,853 and an additional 2,383 every 2.3 sec for 22.58 sec. Healing increased per charge of Holy Power. The heal over time is increased by 50% if used on the Paladin.\n\nReplaces Word of Glory.\n\nWhile inside of an Arena or Battleground, periodic healing from this spell is increased by 40% but it does not cause Illuminated Healing.",
-        "ru": "Поглощает до 3 зарядов энергии Света и окружает союзника божественным пламенем, восполняющим 27697 - 31853 ед. здоровья и сразу и еще 2383 ед. здоровья раз в 2,3 сек. в течение 22,58 сек.. Каждый поглощенный заряд энергии Света усиливает эффект. Эффективность периодического исцеления увеличивается на 50%, если вы применили способность к себе.\n\nЗаменяет \"Торжество\".\n\nНа аренах и полях боя периодическое исцеление от этого заклинания усиливается на 40%, но не вызывает срабатывание эффекта \"Озаряющее исцеление\"."
+        "ru": "Поглощает до 3 зарядов энергии Света и окружает союзника божественным пламенем, восполняющим 27697 - 31853 ед. здоровья и сразу и еще 2383 ед. здоровья раз в 2,3 сек. в течение 22,58 сек. Каждый поглощенный заряд энергии Света усиливает эффект. Эффективность периодического исцеления увеличивается на 50%, если вы применили способность к себе.\n\nЗаменяет \"Торжество\".\n\nНа аренах и полях боя периодическое исцеление от этого заклинания усиливается на 40%, но не вызывает срабатывание эффекта \"Озаряющее исцеление\"."
        },
        "icon": "https://render.worldofwarcraft.com/classic-us/icons/56/inv_torch_thrown.jpg"
       },
@@ -743,7 +743,7 @@
        },
        "description": {
         "en": "Protects the target with a shield of Holy Light for 22.96 sec. The shield absorbs up to 31,489 damage every 4.6 sec.\n\nCan be active only on one target at a time.\n\nHoly\nSacred Shield has no target limit, but a mana cost, and 3 charges with a 10 sec recharge time.",
-        "ru": "Свет небес защищает цель в течение 22,96 сек.. Поглощает максимум 31489 ед. урона раз в 4,6 сек.\n\nМожет действовать только на одну цель единовременно.\n\nСвет\n\"Священный щит\" может действовать на неограниченное количество целей, но расходует ману и имеет 3 заряда. Время восстановления заряда – 10 сек."
+        "ru": "Свет небес защищает цель в течение 22,96 сек. Поглощает максимум 31489 ед. урона раз в 4,6 сек.\n\nМожет действовать только на одну цель единовременно.\n\nСвет\n\"Священный щит\" может действовать на неограниченное количество целей, но расходует ману и имеет 3 заряда. Время восстановления заряда – 10 сек."
        },
        "icon": "https://render.worldofwarcraft.com/classic-us/icons/56/ability_paladin_blessedmending.jpg"
       }
@@ -1446,7 +1446,7 @@
        },
        "description": {
         "en": "Rapidly fire a spray of shots forward for 2.66 sec, dealing a total of 640% weapon damage to the enemy target and an average of 320% weapon damage to each other enemy target in front of you.\n\nUseable while moving.",
-        "ru": "В течение 2,66 сек.. охотник очень быстро стреляет, нанося 640% урона от оружия выбранной цели и 320% урона от оружия всем остальным противникам перед ним.\n\nМожно использовать во время движения."
+        "ru": "В течение 2,66 сек. охотник очень быстро стреляет, нанося 640% урона от оружия выбранной цели и 320% урона от оружия всем остальным противникам перед ним.\n\nМожно использовать во время движения."
        },
        "icon": "https://render.worldofwarcraft.com/classic-us/icons/56/ability_hunter_rapidregeneration.jpg"
       }
@@ -1753,7 +1753,7 @@
        },
        "description": {
         "en": "Increases movement speed by 70% for 4 sec and removes any movement-slowing effects. Does not break stealth.",
-        "ru": "Повышает скорость передвижения на 1% на 0,50 сек.. и снимает с вас любые затрудняющие передвижение эффекты. Не выводит из состояния незаметности."
+        "ru": "Повышает скорость передвижения на 1% на 0,50 сек. и снимает с вас любые затрудняющие передвижение эффекты. Не выводит из состояния незаметности."
        },
        "icon": "https://render.worldofwarcraft.com/classic-us/icons/56/rogue_burstofspeed.jpg"
       }
@@ -2921,7 +2921,7 @@
        },
        "description": {
         "en": "Suppresses movement slowing effects and increases your movement speed by 150% for 1.50 sec.\n\nThis spell may be cast while a cast time spell is in progress and is not on the global cooldown.",
-        "ru": "Освобождает от замедляющих эффектов и повышает скорость вашего передвижения на 150% на 1,50 сек..\n\nЭто заклинание можно произнести во время произнесения любого другого заклинания. Не влияет на общее время восстановления способностей."
+        "ru": "Освобождает от замедляющих эффектов и повышает скорость вашего передвижения на 150% на 1,50 сек.\n\nЭто заклинание можно произнести во время произнесения любого другого заклинания. Не влияет на общее время восстановления способностей."
        },
        "icon": "https://render.worldofwarcraft.com/classic-us/icons/56/spell_fire_burningspeed.jpg"
       },
@@ -3196,7 +3196,7 @@
        },
        "description": {
         "en": "Places a Nether Tempest on the target which deals 87,964 Arcane damage over 10.05 sec. Each time Nether Tempest deals damage, an additional 50% of that damage is also dealt to a random target within 10 yards. This spell is strongest when applied to 3 or 4 targets.",
-        "ru": "Противник несет в себе \"Бурю Пустоты\", получая 87964 ед. урона от тайной магии в течение 10,05 сек.. Каждый раз при получении урона от заклинания противник наносит 50% от полученного урона случайной цели в радиусе 10 м. Заклинание наносит наибольший урон, если применяется к 3 или 4 целям."
+        "ru": "Противник несет в себе \"Бурю Пустоты\", получая 87964 ед. урона от тайной магии в течение 10,05 сек. Каждый раз при получении урона от заклинания противник наносит 50% от полученного урона случайной цели в радиусе 10 м. Заклинание наносит наибольший урон, если применяется к 3 или 4 целям."
        },
        "icon": "https://render.worldofwarcraft.com/us/icons/56/spell_mage_nethertempest.jpg"
       },
@@ -3221,7 +3221,7 @@
        },
        "description": {
         "en": "The target becomes a Living Bomb, taking 95,543 Fire damage over 10.05 sec. When this effect ends, or the target dies, it explodes to deal an additional 9,554 Fire damage to the target and all other enemies within 10 yards. Limit 3 targets. This spell is strongest when applied to 1 or 2 targets.\n\nThis spell has a 1.0 sec global cooldown.",
-        "ru": "Противник становится живой бомбой, получая 95543 ед. урона от огня в течение 10,05 сек.. После смерти или по окончании действия эффекта происходит взрыв, наносящий цели и всем противникам в радиусе 10 м 9554 ед. урона от огня. Заклинание \"Живая бомба\" можно наложить не более чем на три цели единовременно. Заклинание наносит наибольший урон, если применяется к 1 или 2 целям.\n\nОбщее время восстановления способностей после применения заклинания – 1 сек."
+        "ru": "Противник становится живой бомбой, получая 95543 ед. урона от огня в течение 10,05 сек. После смерти или по окончании действия эффекта происходит взрыв, наносящий цели и всем противникам в радиусе 10 м 9554 ед. урона от огня. Заклинание \"Живая бомба\" можно наложить не более чем на три цели единовременно. Заклинание наносит наибольший урон, если применяется к 1 или 2 целям.\n\nОбщее время восстановления способностей после применения заклинания – 1 сек."
        },
        "icon": "https://render.worldofwarcraft.com/us/icons/56/ability_mage_livingbomb.jpg"
       },
@@ -3250,7 +3250,7 @@
        },
        "description": {
         "en": "Places a Frost Bomb on the target. After 3.35 sec, the bomb explodes, dealing 112,210 Frost damage to the primary target, and 56,156 Frost damage to all other targets within 10 yds. All affected targets are slowed by 70% for 2 sec. Frost Bomb's countdown and cooldown are reduced by haste. This spell is strongest when it can hit 5 or more targets with the explosion.",
-        "ru": "На цель накладывается эффект \"Ледяная бомба\". По прошествии 3,35 сек.. бомба взрывается, нанося 112210 ед. урона от магии льда основной цели и 56156 ед. урона от магии льда другим целям в радиусе 10 м. Скорость передвижения всех целей, получивших урон, понижается на 70% на 2 сек. Время перед детонацией и время восстановления эффекта \"Ледяная бомба\" сокращается в зависимости от характеристики скорости заклинателя. Заклинание наносит наибольший урон, если взрыв затрагивает 5 или более целей."
+        "ru": "На цель накладывается эффект \"Ледяная бомба\". По прошествии 3,35 сек. бомба взрывается, нанося 112210 ед. урона от магии льда основной цели и 56156 ед. урона от магии льда другим целям в радиусе 10 м. Скорость передвижения всех целей, получивших урон, понижается на 70% на 2 сек. Время перед детонацией и время восстановления эффекта \"Ледяная бомба\" сокращается в зависимости от характеристики скорости заклинателя. Заклинание наносит наибольший урон, если взрыв затрагивает 5 или более целей."
        },
        "icon": "https://render.worldofwarcraft.com/us/icons/56/spell_mage_frostbomb.jpg"
       }
@@ -5139,7 +5139,7 @@
        },
        "description": {
         "en": "You summon a whirling tornado around you which deals 9,971 to 15,235 damage to all nearby enemies every 0.64 sec, within 8 yards. Generates 1 Chi, if it hits at least 3 targets. Lasts 5.09 sec.\n\nReplaces Spinning Crane Kick.",
-        "ru": "Вы призываете вокруг себя бушующий торнадо, наносящий ближайшим противникам 9971-15235 ед. урона раз в 0,64 сек. Радиус действия – 8 м. Если этот эффект воздействует на 3 цели или больше, вы получаете 1 ед. энергии ци. Время действия – 5,09 сек..\n\nЗаменяет \"Танцующего журавля\"."
+        "ru": "Вы призываете вокруг себя бушующий торнадо, наносящий ближайшим противникам 9971-15235 ед. урона раз в 0,64 сек. Радиус действия – 8 м. Если этот эффект воздействует на 3 цели или больше, вы получаете 1 ед. энергии ци. Время действия – 5,09 сек.\n\nЗаменяет \"Танцующего журавля\"."
        },
        "icon": "https://render.worldofwarcraft.com/us/icons/56/ability_monk_rushingjadewind.jpg"
       },
