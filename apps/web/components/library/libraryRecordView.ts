@@ -5,6 +5,7 @@ import { catalogIconUrl } from "@/lib/games/wow/assets";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
 import { highlightLabel } from "@/components/database/databaseCopy";
+import { className, specializationName } from "@/components/database/tooltipNames";
 import { cleanGameText } from "@/components/database/gameMarkup";
 import { inventoryTypeName } from "@/components/database/inventoryTypes";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
@@ -30,6 +31,7 @@ export type LibraryRecordView = {
   slot?: string;
   requiredLevel?: number;
   /** Spell school and cast time, as the player reads them. */
+  spellContext?: string;
   school?: string;
   castTime?: string;
   /** One short line (NPC title, gem bonus, quest text), cut to a sentence. */
@@ -60,6 +62,20 @@ export function castTimeLabel(value: string, lang: Lang) {
   return copy.seconds(formatNumber(Number(ms[1]) / 1000, lang, 2));
 }
 
+/** Separate similarly named player spells and other versions without guessing who casts them. */
+function spellSummary(entity: LibrarySummary, lang: Lang) {
+  const sources = new Set<string>();
+  const copy = libraryCardCopy[lang];
+  let range: string | undefined;
+  for (const { key, value } of entity.highlights ?? []) {
+    if (key === "class_id") sources.add(className(Number(value), lang));
+    if (key === "specialization_id") sources.add(specializationName(Number(value), lang));
+    if (key === "spell_source") sources.add(value);
+    if (key === "range_yards" && Number(value) > 0) range = copy.range(formatNumber(Number(value), lang, 2));
+  }
+  return [`ID ${entity.externalId}`, ...sources, range].filter(Boolean).join(" · ");
+}
+
 export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = "wow"): LibraryRecordView {
   const view = catalogLocaleView({ ...entity, description: entity.description ?? "" }, lang);
   const typeLabel = entityTypeLabel(entity.type, lang);
@@ -70,6 +86,7 @@ export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = 
   const slot = highlight("inventory_type") ?? inventoryTypeName(entity.inventoryType, lang);
   const school = highlight("school");
   const cast = highlight("cast_time");
+  const spellContext = entity.type === "spell" ? spellSummary(entity, lang) : undefined;
   const iconUrl = catalogIconUrl(entity, product);
   const description = shortLine(cleanGameText(view.description, lang));
   return {
@@ -84,6 +101,7 @@ export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = 
     ...(entity.itemLevel ? { itemLevel: entity.itemLevel } : {}),
     ...(slot ? { slot } : {}),
     ...(required > 0 ? { requiredLevel: required } : {}),
+    ...(spellContext ? { spellContext } : {}),
     ...(school ? { school: highlightLabel("school", school, lang) } : {}),
     ...(cast ? { castTime: castTimeLabel(cast, lang) } : {}),
     ...(description ? { description } : {}),
@@ -103,7 +121,7 @@ function distinctRows(rows: LibraryRecordView[]) {
   const seen = new Set<string>();
   return rows.filter((row) => {
     if (!REPEATED_TYPES.has(row.type)) return true;
-    const key = JSON.stringify([row.type, row.name, row.description, row.iconUrl, row.school, row.castTime]);
+    const key = JSON.stringify([row.type, row.name, row.description, row.iconUrl, row.school, row.castTime, row.spellContext]);
     return !seen.has(key) && Boolean(seen.add(key));
   });
 }

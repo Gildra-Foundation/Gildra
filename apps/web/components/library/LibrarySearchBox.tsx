@@ -159,7 +159,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
           }
           const record = option.record;
           const colour = record.quality !== undefined ? itemQualityColors[record.quality as keyof typeof itemQualityColors] : undefined;
-          const meta = [record.typeLabel, record.itemLevel ? copy.levelShort(record.itemLevel) : null, record.slot].filter(Boolean).join(" · ");
+          const meta = [record.typeLabel, record.spellContext, record.itemLevel ? copy.levelShort(record.itemLevel) : null, record.slot].filter(Boolean).join(" · ");
           return (
             <li key={option.key} {...common} data-first={first || undefined}
               style={colour ? { "--record-quality": colour.frame, "--record-quality-text": colour.text } as CSSProperties : undefined}>

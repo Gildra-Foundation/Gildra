@@ -55,7 +55,7 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
         <CatalogRecordList>
           {list.rows.map((row) => (
             <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} iconSymbol={iconSymbol} quality={row.quality} description={row.description}
-              meta={[row.slot]} previewId={row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
+              meta={[row.spellContext, row.slot]} previewId={row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
           ))}
         </CatalogRecordList>
       )}
@@ -67,6 +67,7 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
 
 /** Under the name: what the record does, or for an item the slot the table left out as a column. */
 function subline(row: LibraryRecordView, columns: LibraryColumn[]) {
+  if (row.spellContext) return [row.spellContext, row.description].filter(Boolean).join(" · ");
   if (row.type !== "item") return row.description;
   return columns.includes("slot") ? undefined : row.slot;
 }

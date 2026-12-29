@@ -106,6 +106,16 @@ describe("library: record rows", () => {
     assert.deepEqual(mergeLibraryRows(libraryRecordViews([spell("a", { name: "Fireball" })], "en"), libraryRecordViews([spell("b", { name: "Fireball" }), spell("c", { name: "Frostbolt" })], "en")).map((row) => row.id), ["a", "c"]);
   });
 
+  it("identifies each spell by its class, specialization, range and own ID", () => {
+    const mage = summary({ type: "spell", name: "Frostbolt", externalId: 116, highlights: [
+      { key: "class_id", value: "8" }, { key: "specialization_id", value: "64" }, { key: "range_yards", value: "40" },
+    ] });
+    assert.equal(libraryRecordView(mage, "en").spellContext, "ID 116 · Mage · Frost · Range 40 yd");
+    assert.equal(libraryRecordView(mage, "ru").spellContext, "ID 116 · Маг · Лед · Дальность 40 м");
+    const unknown = { ...mage, id: "another", externalId: 999, highlights: [] };
+    assert.deepEqual(libraryRecordViews([mage, unknown], "en").map((row) => row.spellContext), ["ID 116 · Mage · Frost · Range 40 yd", "ID 999"]);
+  });
+
   it("names the slot from the summary's own field", () => {
     assert.equal(libraryRecordView(summary({ highlights: [], inventoryType: "SHIELD" }), "ru").slot, "Щит");
     assert.equal("slot" in libraryRecordView(summary({ highlights: [], inventoryType: "NON_EQUIP" }), "en"), false);

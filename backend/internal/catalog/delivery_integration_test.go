@@ -81,6 +81,8 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 	seed("spell", 100, "Fireball", "Огненный шар", nil, nil, "")
 	seed("spell", 101, "Fireball", "Огненный шар", nil, nil, "")
 	exec(`INSERT INTO catalog_spell_owners(spell_version_id,owner_type,owner_id,source) VALUES($1,'class',8,'db2')`, versions[101])
+	exec(`INSERT INTO catalog_spell_owners(spell_version_id,owner_type,owner_id,source) VALUES($1,'class',8,'raidbots'),($1,'specialization',64,'db2')`, versions[101])
+	exec(`INSERT INTO catalog_spells(version_id,max_range) VALUES($1,40)`, versions[101])
 	seed("item", 200, "Healing Potion", "Лечебное зелье", n(1), n(1), "")
 	seed("spell", 201, "Healing Potion", "Лечебное зелье", nil, nil, "")
 	seed("transmog_set", 300, "Gladiator Armor", "Доспехи гладиатора", nil, nil, "")
@@ -275,6 +277,25 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 		}
 		if len(page.Entities) == 0 || page.Entities[0].ExternalID != c.id {
 			t.Fatalf("query %s: %+v", c.q, page.Entities)
+		}
+	}
+	for _, q := range []string{"", "fireball"} {
+		page, err := service.Summaries(ctx, SummaryParams{Product: slug, Type: "spell", Query: q, Locale: "ru_RU", Limit: 6})
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, card := range page.Entities {
+			if card.ExternalID == 101 {
+				found = true
+				want := []Highlight{{Key: "class_id", Value: "8"}, {Key: "specialization_id", Value: "64"}, {Key: "range_yards", Value: "40"}}
+				if !reflect.DeepEqual(card.Highlights, want) {
+					t.Fatalf("spell %s: %v", q, card.Highlights)
+				}
+			}
+		}
+		if !found {
+			t.Fatal("missing class spell")
 		}
 	}
 	// Names answer first; descriptions, then similar names, only when they say little.

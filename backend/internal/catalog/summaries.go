@@ -117,6 +117,17 @@ var summaryFastQuery = `
 	ORDER BY entity.id LIMIT $5`
 
 func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryPage, error) {
+	page, err := s.summaryPage(ctx, params)
+	if err != nil {
+		return SummaryPage{}, err
+	}
+	if err := s.resolveSpellSummaries(ctx, page.Entities); err != nil {
+		return SummaryPage{}, err
+	}
+	return page, nil
+}
+
+func (s *Service) summaryPage(ctx context.Context, params SummaryParams) (SummaryPage, error) {
 	if err := validateSummarySort(params.Sort); err != nil {
 		return SummaryPage{}, err
 	}
