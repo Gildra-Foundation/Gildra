@@ -1,5 +1,5 @@
 import { raidHubEntries } from "@/lib/data/wow/raid/raidHubData";
-import { AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasButton, AtlasLinkButton } from "@gildra/atlas-ui/AtlasButton";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { ArrowLeft, ArrowUpRight, RefreshCw } from "lucide-react";
@@ -14,11 +14,11 @@ import { dungeonRoutes } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
 import { clock, runClock } from "@/lib/games/wow/mythicPlusRunsTypes";
-import { leaderboardSearch, talentsUrl, leaderboardSpec } from "@/lib/games/wow/mplusLeaderboardView";
+import { realmName, leaderboardSearch, talentsUrl, leaderboardSpec } from "@/lib/games/wow/mplusLeaderboardView";
 import { formatNumber } from "@/lib/format";
 import { trail } from "@/lib/routes/registry";
 import type { PlayerProfile } from "@/lib/wow/playerProfile";
-import { playerProfilePath, type PlayerBestRun, type PlayerKey, type PlayerRaid } from "@/lib/wow/playerProfileView";
+import { playerProfilePath, type PlayerStanding, type PlayerBestRun, type PlayerKey, type PlayerRaid } from "@/lib/wow/playerProfileView";
 import auditStyles from "./characterProfile.module.css";
 import { PlayerTalents } from "./PlayerTalents";
 import { playerProfileCopy, type PlayerProfileCopy } from "./playerProfileCopy";
@@ -177,20 +177,28 @@ function RaidProgress({ raids, locale, copy }: { raids: PlayerRaid[]; locale: Lo
 }
 
 /** Blizzard did not answer (or the per-minute budget is spent): the same frame, a short state and a retry. */
-export function PlayerProfileUnavailable({ locale, playerKey }: { locale: Locale; playerKey: PlayerKey }) {
+export function PlayerProfileUnavailable({ locale, playerKey, standing }: { locale: Locale; playerKey: PlayerKey; standing: PlayerStanding | null }) {
   const copy = playerProfileCopy[locale];
   const { region } = playerKey;
+  const checked = standing && new Intl.DateTimeFormat(numberLocale[locale], { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(standing.checkedAt));
   const retryHref = playerProfilePath(region, playerKey.realm, playerKey.name, locale === "ru" ? "/ru" : "");
   return (
-    <div className={`${auditStyles.page} ${styles.page}`} data-player-profile="unavailable">
+    <div className={`${auditStyles.page} ${styles.page}`} data-player-profile={standing ? "summary" : "unavailable"}>
         <AtlasHero
           align="start"
           breadcrumbs={crumbs(locale, region, copy.unavailableTitle).slice(0, -1)}
           breadcrumbsLabel={copy.breadcrumbs}
-          title={playerKey.name.charAt(0).toLocaleUpperCase(locale) + playerKey.name.slice(1)}
-          lede={copy.unavailable}
+          title={standing ? `${standing.name} · ${realmName(standing.realm, locale)}` : playerKey.name.charAt(0).toLocaleUpperCase(locale) + playerKey.name.slice(1)}
+          stats={standing ? [
+            { value: formatNumber(standing.score, locale, 1), label: copy.rating },
+            ...(standing.itemLevel ? [{ value: formatNumber(standing.itemLevel, locale), label: copy.itemLevel }] : []),
+          ] : undefined}
+          statsLabel={copy.summary}
+          lede={checked ? copy.standing(checked) : copy.unavailable}
           actions={<div className={styles.actions}>
-            <AtlasLinkButton variant="primary" href={retryHref} prefetch={false} icon={<RefreshCw aria-hidden="true" />}>{copy.retry}</AtlasLinkButton>
+            <form action={retryHref} method="get">
+              <AtlasButton type="submit" variant="primary" icon={<RefreshCw aria-hidden="true" />}>{copy.retry}</AtlasButton>
+            </form>
             <AtlasLinkButton href={leaderboardHref(locale, region)} icon={<ArrowLeft aria-hidden="true" />}>{copy.back}</AtlasLinkButton>
           </div>}
         />

@@ -8,6 +8,8 @@ import { BattleNetCharacterDataError, getBattleNetCharacterDetails, getBattleNet
 import type { BattleNetCharacter } from "./battleNetCharacters";
 import { toCharacterAuditSnapshot } from "./battleNetAuditSnapshot";
 import { bestRunsByDungeon, raidProgress, ratingColor, type PlayerBestRun, type PlayerKey, type PlayerRaid, type RaiderIoRun, type RawSeasonProfile } from "./playerProfileView";
+import { internalApiFetch } from "@/lib/api/internal";
+import { playerStanding, type PlayerStanding } from "./playerProfileView";
 import { withDeadline } from "@/lib/withDeadline";
 
 /**
@@ -37,7 +39,7 @@ export type PlayerProfile = {
   raids: PlayerRaid[];
   armoryUrl: string;
 };
-type PlayerProfileLoad = { state: "ready"; profile: PlayerProfile } | { state: "missing" } | { state: "unavailable" };
+type PlayerProfileLoad = { state: "ready"; profile: PlayerProfile } | { state: "missing" } | { state: "unavailable"; standing: PlayerStanding | null };
 
 class Busy extends Error {}
 
@@ -167,14 +169,14 @@ async function build(region: PlayerKey["region"], realm: string, name: string, l
       if (error instanceof BattleNetCharacterDataError && (error.code === "not_found" || error.code === "incomplete" || error.code === "forbidden")) return null;
       throw error;
     }),
-    blizzard<RawKeystoneProfile>(`${root}/mythic-keystone-profile`, token, region, locale),
-    blizzard<Parameters<typeof raidProgress>[0]>(`${root}/encounters/raids`, token, region, locale),
+    blizzard<RawKeystoneProfile>(`${root}/mythic-keystone-profile`, token, region, locale).catch(() => ({ body: null })),
+    blizzard<Parameters<typeof raidProgress>[0]>(`${root}/encounters/raids`, token, region, locale).catch(() => ({ body: null })),
     currentSeasonId(region).catch(() => null),
     raiderIoBestRuns(key),
   ]);
   if (!details) return { state: "missing" };
   const played = Boolean(seasonId && keystone.body?.seasons?.some((season) => season.id === seasonId));
-  const season = played ? (await blizzard<RawSeasonProfile>(`${root}/mythic-keystone-profile/season/${seasonId}`, token, region, locale)).body : null;
+  const season = played ? (await blizzard<RawSeasonProfile>(`${root}/mythic-keystone-profile/season/${seasonId}`, token, region, locale).catch(() => ({ body: null }))).body : null;
   const ratingValue = season?.mythic_rating?.rating ?? keystone.body?.current_mythic_rating?.rating ?? 0;
   const snapshot = plainGear(toCharacterAuditSnapshot(details, locale));
   const specId = profile.body.active_spec?.id ?? 0;
@@ -195,15 +197,31 @@ async function build(region: PlayerKey["region"], realm: string, name: string, l
 
 const cachedBuild = unstable_cache(build, ["player-profile", "v1"], { revalidate, tags: ["player-profile"] });
 
-/** The profile, "missing" (no such public character) or "unavailable" (Blizzard slow, down or busy). Shared by metadata and page. */
-export const loadPlayerProfile = cache(async (key: PlayerKey, locale: "en" | "ru"): Promise<PlayerProfileLoad> => {
+async function lastStanding(key: PlayerKey) {
   try {
-    return await cachedBuild(key.region, key.realm, key.name, locale);
-  } catch (error) {
+    const params = new URLSearchParams({ region: key.region, realm: key.realm, q: key.name });
+    const response = await internalApiFetch(`/v1/meta/wow/mythic-plus/leaderboard?${params}`, { timeoutMs: 3000, cache: "no-store" });
+    return response.ok ? playerStanding(key, await response.json()) : null;
+  } catch { return null; }
+}
+
+const pending = new Map<string, Promise<PlayerProfileLoad>>();
+
+// The page and its metadata parse separate objects. Use primitive cache keys so both read one profile.
+const loadProfile = cache((region: PlayerKey["region"], realm: string, name: string, locale: "en" | "ru") => {
+  const id = JSON.stringify([region, realm, name, locale]);
+  const active = pending.get(id);
+  if (active) return active;
+  const result = cachedBuild(region, realm, name, locale).catch(async (error): Promise<PlayerProfileLoad> => {
     if (!(error instanceof Busy)) console.error("Player profile unavailable", error);
-    return { state: "unavailable" };
-  }
+    return { state: "unavailable", standing: await lastStanding({ region, realm, name }) };
+  }).finally(() => pending.delete(id));
+  pending.set(id, result);
+  return result;
 });
+
+export const loadPlayerProfile = (key: PlayerKey, locale: "en" | "ru") =>
+  loadProfile(key.region, key.realm, key.name, locale);
 
 /** Talent tree of the profile's specialization and hero tree, for the read-only calculator. */
 export async function loadPlayerTalentData(profile: PlayerProfile, locale: "en" | "ru"): Promise<TalentCalculatorData | null> {

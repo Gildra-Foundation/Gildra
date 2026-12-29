@@ -70,6 +70,25 @@ func parsedFixture(t *testing.T) *LeaderboardSnapshot {
 	return snapshot
 }
 
+func TestConcurrentLeaderboardNameSearch(t *testing.T) {
+	for _, test := range []struct{ name, want string }{
+		{"Émptinêss", "emptiness"},
+		{"Go\u0308rdu\u0301nni", "gordunni"},
+		{"АндимУэрте Гордунни", "андимуэрте гордунни"},
+		{"Andymuerte Tarren Mill", "andymuerte tarren mill"},
+		{"아즈샤라", "아즈샤라"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			for i := 0; i < 100; i++ {
+				if got := foldSearch(test.name); got != test.want {
+					t.Fatalf("foldSearch(%q) = %q, want %q", test.name, got, test.want)
+				}
+			}
+		})
+	}
+}
+
 func TestLeaderboardOverallIsTop500ByRating(t *testing.T) {
 	page := parsedFixture(t).Query(LeaderboardQuery{Region: "eu", Page: 2, PageSize: 50})
 	if page.Depth != 500 || page.Total != 500 || page.Pages != 10 {

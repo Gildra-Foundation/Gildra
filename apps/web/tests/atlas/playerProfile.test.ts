@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { bestRunsByDungeon, keystoneUpgrades, parsePlayerKey, playerProfilePath, raidProgress, ratingColor } from "../../lib/wow/playerProfileView.ts";
+import { playerStanding, bestRunsByDungeon, keystoneUpgrades, parsePlayerKey, playerProfilePath, raidProgress, ratingColor } from "../../lib/wow/playerProfileView.ts";
 import { playerProfileCopy } from "../../components/wow/audit/playerProfileCopy.ts";
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
@@ -57,5 +57,18 @@ describe("Player profile data", () => {
   });
   it("has the same copy keys in both languages", () => {
     assert.deepEqual(Object.keys(playerProfileCopy.ru).sort(), Object.keys(playerProfileCopy.en).sort());
+  });
+});
+
+describe("Player leaderboard fallback", () => {
+  const key = { region: "eu", realm: "tarren-mill", name: "andymuerte" } as const;
+  const entry = { rank: 1, name: "Andymuerte", realm: { slug: key.realm, name: "Tarren Mill" }, role: "tank", specId: 250, classId: 6, score: 4468.7 } as const;
+  const page = { region: key.region, checkedAt: "2026-12-29T12:00:00Z", entries: [entry] };
+  it("only shows a dated exact match for name, realm and region", () => {
+    assert.equal(playerStanding(key, page)?.score, entry.score);
+    assert.equal(playerStanding({ ...key, name: "andy" }, page), null);
+    assert.equal(playerStanding({ ...key, realm: "other" }, page), null);
+    assert.equal(playerStanding({ ...key, region: "us" }, page), null);
+    assert.equal(playerStanding(key, { ...page, checkedAt: undefined }), null);
   });
 });

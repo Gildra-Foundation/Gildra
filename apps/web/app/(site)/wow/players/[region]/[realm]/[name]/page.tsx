@@ -20,7 +20,7 @@ export default async function Page({ params }: Props) {
   const talentData = load.state === "ready" ? await loadPlayerTalentData(load.profile, "en") : null;
   return (
     <CharacterProfileFrame locale="en">
-      {load.state === "ready" ? <PlayerProfilePage locale="en" profile={load.profile} talentData={talentData} /> : <PlayerProfileUnavailable locale="en" playerKey={key} />}
+      {load.state === "ready" ? <PlayerProfilePage locale="en" profile={load.profile} talentData={talentData} /> : <PlayerProfileUnavailable locale="en" playerKey={key} standing={load.standing} />}
     </CharacterProfileFrame>
   );
 }

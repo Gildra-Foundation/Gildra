@@ -1,3 +1,4 @@
+import type { LeaderboardPage } from "@/lib/games/wow/mplusLeaderboardView";
 import { dungeonRoutes, dungeonSlugs, type DungeonSlug } from "@/lib/data/wow/mythic/dungeonRoutes";
 
 /**
@@ -156,3 +157,11 @@ export function raidProgress(raw: RawRaids | null | undefined): PlayerRaid[] {
     return [{ id, name: entry.instance.name, slug: raidPages[id], total: Math.max(...modes.map((mode) => mode.total)), modes }];
   });
 }
+
+/** The board search also matches fragments and folded accents. Show only the exact public character. */
+export function playerStanding(key: PlayerKey, page: Pick<LeaderboardPage, "entries" | "region"> & { checkedAt?: string }) {
+  if (page.region !== key.region || !page.checkedAt || !Number.isFinite(Date.parse(page.checkedAt))) return null;
+  const entry = page.entries.find(row => row.realm.slug === key.realm && row.name.toLowerCase() === key.name);
+  return entry ? { name: entry.name, realm: entry.realm, score: entry.score, itemLevel: entry.itemLevel, checkedAt: page.checkedAt } : null;
+}
+export type PlayerStanding = NonNullable<ReturnType<typeof playerStanding>>;

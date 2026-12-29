@@ -12,8 +12,6 @@ import (
 	"unicode"
 
 	"github.com/jackc/pgx/v5"
-	"golang.org/x/text/runes"
-	"golang.org/x/text/transform"
 	"golang.org/x/text/unicode/norm"
 )
 
@@ -269,15 +267,17 @@ func ParseLeaderboardSnapshot(raw []byte) (*LeaderboardSnapshot, error) {
 	return snapshot, nil
 }
 
-var foldTransformer = transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn)), norm.NFC)
-
 // foldSearch lower-cases and strips accents, so "emptiness" finds "Émptinêss".
+// Snapshot loads and player searches run concurrently. Keep normalization
+// local to the string instead of sharing a mutable transform chain.
 func foldSearch(value string) string {
-	folded, _, err := transform.String(foldTransformer, value)
-	if err != nil {
-		folded = value
-	}
-	return strings.ToLower(folded)
+	stripped := strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Mn, r) {
+			return -1
+		}
+		return r
+	}, norm.NFD.String(value))
+	return strings.ToLower(norm.NFC.String(stripped))
 }
 
 func (s *LeaderboardSnapshot) realm(slug string) LeaderboardRealm {
