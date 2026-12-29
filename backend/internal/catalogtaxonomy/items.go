@@ -3,8 +3,9 @@ package catalogtaxonomy
 import (
 	"context"
 	"fmt"
-	"github.com/Gildra-Foundation/Gildra/backend/internal/itemquality"
 
+	"github.com/Gildra-Foundation/Gildra/backend/internal/itemquality"
+	"github.com/Gildra-Foundation/Gildra/backend/internal/itemslot"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -287,9 +288,13 @@ func classifyItem(ctx context.Context, tx pgx.Tx, categoryID int64, facet string
 			ON CONFLICT (version_id, category_id) DO NOTHING`, categoryID,
 			intAttribute(attributes, "item_class"), intAttribute(attributes, "item_subclass"), nullableIntAttribute(attributes, "inventory_type"))
 	case "equipment_slot":
+		slot := intAttribute(attributes, "inventory_type")
+		if slot == nil {
+			return nil, fmt.Errorf("equipment slot requires inventory_type")
+		}
 		return tx.Exec(ctx, base+`
-			AND ci.inventory_type ~ '^[0-9]+$' AND ci.inventory_type::int=$2
-			ON CONFLICT (version_id, category_id) DO NOTHING`, categoryID, intAttribute(attributes, "inventory_type"))
+			AND upper(btrim(ci.inventory_type))=ANY($2::text[])
+			ON CONFLICT (version_id, category_id) DO NOTHING`, categoryID, itemslot.Values(int(*slot)))
 	case "profession":
 		return tx.Exec(ctx, base+`
 			AND (v.payload #>> '{raidbots,profession,id}')::int=$2

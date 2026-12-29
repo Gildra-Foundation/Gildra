@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Gildra-Foundation/Gildra/backend/internal/itemslot"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -76,6 +77,7 @@ func encodeDeliveryCursor(c deliveryCursor) string {
 }
 
 func (s *Service) orderedSummaries(ctx context.Context, p SummaryParams, product, locale string, paths []string, total *int64) (SummaryPage, error) {
+	paths, inventory := itemslot.SplitFilters(p.Type, paths)
 	if len(paths) > 0 {
 		var found int
 		if err := s.postgres.QueryRow(ctx, `SELECT count(*) FROM catalog_categories c JOIN game_products p ON p.id=c.product_id WHERE p.slug=$1 AND c.entity_type=$2 AND c.path=ANY($3::text[])`, product, p.Type, paths).Scan(&found); err != nil {
@@ -140,6 +142,11 @@ func (s *Service) orderedSummaries(ctx context.Context, p SummaryParams, product
 	} else {
 		args = args[:13]
 	}
+	slotPredicate := ""
+	if inventory != nil {
+		args = append(args, inventory)
+		slotPredicate = fmt.Sprintf(" AND upper(btrim(item.inventory_type))=ANY($%d::text[]) ", len(args))
+	}
 	query := `WITH RECURSIVE requested_paths(path) AS (SELECT unnest($4::text[])), selected_categories(root_path,id) AS (
  SELECT r.path,c.id FROM requested_paths r JOIN catalog_categories c ON c.path=r.path
  WHERE c.product_id=(SELECT id FROM game_products WHERE slug=$1) AND c.entity_type=$3
@@ -154,7 +161,7 @@ func (s *Service) orderedSummaries(ctx context.Context, p SummaryParams, product
  LEFT JOIN game_entity_localizations fallback ON fallback.version_id=d.version_id AND fallback.locale='en_US'
  WHERE e.id=d.entity_id AND e.published_version_id=d.version_id AND e.deleted_at IS NULL
  ` + publicCatalogDisplayNamePredicate("l", "fallback") + publicCatalogUsabilityPredicate("e", "v") + expansionPredicate(p.Expansion, "e", "v", "$12") + `
- AND $12::text IS NOT NULL
+ AND $12::text IS NOT NULL ` + slotPredicate + `
  AND ($5::int IS NULL OR item.item_class_id=$5)
  AND ($6::int[] IS NULL OR item.item_subclass_id=ANY($6))
  AND (item.item_subclass_id IS NULL OR item.item_subclass_id<>ALL(COALESCE($7::int[],'{}')))

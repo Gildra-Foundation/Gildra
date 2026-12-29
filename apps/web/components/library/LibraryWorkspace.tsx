@@ -117,7 +117,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
                   <AtlasField key={filter.id} label={filter.label} htmlFor={`library-filter-${filter.id}`} className={styles.field}>
                     <AtlasSelect id={`library-filter-${filter.id}`} name="facet" defaultValue={selectedCategory(filter)?.path ?? ""} data-autosubmit key={`${filter.id}:${facets.join(",")}`}>
                       <option value="">{copy.any}</option>
-                      {filter.categories.map((category) => <option key={category.id} value={category.path}>{categoryName(category, lang)} · {formatNumber(category.count, lang)}</option>)}
+                      {filter.categories.map((category) => <option key={category.id} value={category.path}>{categoryName(category, lang)}{category.facet === "equipment_slot" ? null : ` · ${formatNumber(category.count, lang)}`}</option>)}
                     </AtlasSelect>
                   </AtlasField>
                 ))}

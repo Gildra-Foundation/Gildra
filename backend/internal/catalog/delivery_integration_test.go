@@ -99,6 +99,9 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 	}
 	exec(`UPDATE catalog_categories SET parent_id=$2 WHERE id=$1`, child, parent)
 	exec(`INSERT INTO game_entity_categories(version_id,category_id,source) VALUES($1,$2,'db2'),($1,$3,'db2'),($4,$2,'db2')`, versions[30], child, second, versions[20])
+	exec(`UPDATE catalog_items SET inventory_type='LEGS' WHERE version_id=$1`, versions[30])
+	exec(`UPDATE catalog_items SET inventory_type='7' WHERE version_id=$1`, versions[20])
+	exec(`UPDATE catalog_items SET inventory_type='HANDS' WHERE version_id=$1`, versions[40])
 	exec(`SELECT refresh_catalog_delivery_order($1)`, product)
 	service := NewService(db)
 	ids := func(p SummaryParams) []int64 {
@@ -154,6 +157,23 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 		}
 	}
 	for _, sort := range []string{"id", "current"} {
+		for _, c := range []struct {
+			facets []string
+			want   int
+		}{
+			{[]string{"equipment/slots/legs"}, 2},
+			{[]string{"equipment/slots/hands"}, 1},
+			{[]string{"equipment/slots/legs", "equipment/slots/hands"}, 0},
+			{[]string{"equipment/slots/legs", "color"}, 1},
+		} {
+			p := SummaryParams{Type: "item", Sort: sort, Facets: c.facets}
+			if got := ids(p); len(got) != c.want {
+				t.Fatalf("slots %v: %v", c.facets, got)
+			}
+			if total, err := service.summaryCount(ctx, p, slug, "ru_RU"); err != nil || total != int64(c.want) {
+				t.Fatalf("slot totals %v: %d %v", c.facets, total, err)
+			}
+		}
 		got := ids(SummaryParams{Type: "item", Sort: sort, Facets: []string{"equipment", "color"}})
 		if !reflect.DeepEqual(got, []int64{30}) {
 			t.Fatalf("facet intersection %s %v", sort, got)
@@ -222,6 +242,9 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 		{"a name inside its levels", SummaryParams{Query: "delta", Type: "item", MinItemLevel: n(285), MaxRequiredLevel: n(80)}, 1},
 		{"a name inside a facet", SummaryParams{Query: "gamma", Type: "item", Facets: []string{"equipment"}}, 1},
 		{"a name outside a facet", SummaryParams{Query: "delta", Type: "item", Facets: []string{"equipment"}}, 0},
+		{"named legs", SummaryParams{Query: "гамма", Type: "item", Facets: []string{"equipment/slots/legs"}}, 1},
+		{"other slot", SummaryParams{Query: "delta", Type: "item", Facets: []string{"equipment/slots/legs"}}, 0},
+		{"named hands", SummaryParams{Query: "delta", Type: "item", Facets: []string{"equipment/slots/hands"}}, 1},
 		{"an identifier", SummaryParams{Query: "300"}, 1},
 		{"signs only", SummaryParams{Query: "!?"}, 0},
 	} {

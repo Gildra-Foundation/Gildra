@@ -3,6 +3,8 @@ package catalogtaxonomy
 import (
 	"strings"
 	"testing"
+
+	"github.com/Gildra-Foundation/Gildra/backend/internal/itemslot"
 )
 
 func TestScopedTooltipSQLFiltersCandidateProduct(t *testing.T) {
@@ -73,6 +75,23 @@ func TestSlugify(t *testing.T) {
 	for _, test := range tests {
 		if got := slugify(test.input); got != test.want {
 			t.Errorf("slugify(%q) = %q, want %q", test.input, got, test.want)
+		}
+	}
+}
+
+func TestSlotsMatchDeliveryFilters(t *testing.T) {
+	for _, d := range itemDefinitions() {
+		if d.Facet != "equipment_slot" {
+			continue
+		}
+		remaining, values := itemslot.SplitFilters("item", []string{d.Path})
+		if len(remaining) != 0 || len(values) < 2 {
+			t.Errorf("%s requires numeric and named types", d.Path)
+		}
+		for _, value := range values {
+			if got := itemslot.Code(value); got != d.Attributes["inventory_type"] {
+				t.Errorf("%s alias %s matches %d", d.Path, value, got)
+			}
 		}
 	}
 }

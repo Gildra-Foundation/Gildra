@@ -5,11 +5,12 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"github.com/Gildra-Foundation/Gildra/backend/internal/itemquality"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/Gildra-Foundation/Gildra/backend/internal/itemquality"
+	"github.com/Gildra-Foundation/Gildra/backend/internal/itemslot"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -232,6 +233,7 @@ func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryP
 		return s.orderedSummaries(ctx, params, product, locale, filterPaths, total)
 	}
 	query := strings.TrimSpace(params.Query)
+	categories, inventory := itemslot.SplitFilters(strings.TrimSpace(params.Type), filterPaths)
 	summaryQuery := `
 		WITH RECURSIVE ` + searchPageCandidatesSQL("$5", narrowSearchSQL("$8", "$9", "$10", "$11", "$13", "$14", "$15"), len(filterPaths) > 0 || params.Expansion != "") + `
 		), requested_paths(path) AS (
@@ -266,6 +268,7 @@ func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryP
 				AND NOT EXISTS (SELECT 1 FROM requested_paths requested WHERE NOT EXISTS (
  SELECT 1 FROM game_entity_categories assignment JOIN selected_categories selected ON selected.id=assignment.category_id
  WHERE assignment.version_id=version.id AND selected.root_path=requested.path))
+				AND ($17::text[] IS NULL OR upper(btrim(item.inventory_type))=ANY($17))
 				AND ($8::int IS NULL OR item.item_level >= $8)
 				AND ($9::int IS NULL OR item.item_level <= $9)
 				AND ($10::int IS NULL OR item.required_level >= $10)
@@ -307,9 +310,9 @@ func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryP
 				version.payload #>> '{db2,IconFileDataID}',version.payload #>> '{db2,SpellIconFileID}')::bigint END
 		ORDER BY ` + summaryPageOrderBy(query)
 	queryArgs := []any{product, strings.TrimSpace(params.Type), cursorID, locale,
-		query, params.Limit + 1, filterPaths, params.MinItemLevel, params.MaxItemLevel,
+		query, params.Limit + 1, categories, params.MinItemLevel, params.MaxItemLevel,
 		params.MinRequiredLevel, params.MaxRequiredLevel, cursorRank, params.ItemClassID,
-		params.ItemSubclassIDs, params.ExcludedItemSubclassIDs, params.Expansion}
+		params.ItemSubclassIDs, params.ExcludedItemSubclassIDs, params.Expansion, inventory}
 	entities := make([]CardSummary, 0, params.Limit+1)
 	scan := func(rows pgx.Rows) error {
 		defer rows.Close()
@@ -492,6 +495,7 @@ func (s *Service) summaryCount(ctx context.Context, params SummaryParams, produc
 		}
 		return total, nil
 	}
+	categories, inventory := itemslot.SplitFilters(entityType, filterPaths)
 	var total int64
 	err = s.inSearchTransaction(ctx, func(tx pgx.Tx) error {
 		return tx.QueryRow(ctx, `
@@ -520,6 +524,7 @@ func (s *Service) summaryCount(ctx context.Context, params SummaryParams, produc
 			AND NOT EXISTS (SELECT 1 FROM requested_paths requested WHERE NOT EXISTS (
  SELECT 1 FROM game_entity_categories assignment JOIN selected_categories selected ON selected.id=assignment.category_id
  WHERE assignment.version_id=version.id AND selected.root_path=requested.path))
+			AND ($14::text[] IS NULL OR upper(btrim(item.inventory_type))=ANY($14))
 			AND ($5::int IS NULL OR item.item_level >= $5)
 			AND ($6::int IS NULL OR item.item_level <= $6)
 			AND ($7::int IS NULL OR item.required_level >= $7)
@@ -527,9 +532,9 @@ func (s *Service) summaryCount(ctx context.Context, params SummaryParams, produc
 			AND ($9::int IS NULL OR item.item_class_id=$9)
 			AND ($11::int[] IS NULL OR item.item_subclass_id=ANY($11::int[]))
 			AND (item.item_subclass_id IS NULL OR item.item_subclass_id<>ALL(COALESCE($12::int[],'{}')))
-			AND ($3='' OR search.version_id IS NOT NULL)`, product, entityType, query, filterPaths, params.MinItemLevel, params.MaxItemLevel,
+			AND ($3='' OR search.version_id IS NOT NULL)`, product, entityType, query, categories, params.MinItemLevel, params.MaxItemLevel,
 			params.MinRequiredLevel, params.MaxRequiredLevel, params.ItemClassID, locale,
-			params.ItemSubclassIDs, params.ExcludedItemSubclassIDs, params.Expansion).Scan(&total)
+			params.ItemSubclassIDs, params.ExcludedItemSubclassIDs, params.Expansion, inventory).Scan(&total)
 	})
 	if err != nil {
 		return 0, fmt.Errorf("count game entity summaries: %w", err)
@@ -624,8 +629,8 @@ func summaryHighlights(locale string, requiredLevel *int, inventoryType, school,
 }
 
 func inventoryTypeSummary(raw, locale string) string {
-	code, err := strconv.Atoi(raw)
-	if err != nil || code == 0 {
+	code := itemslot.Code(raw)
+	if code == 0 {
 		return ""
 	}
 	en := map[int]string{
