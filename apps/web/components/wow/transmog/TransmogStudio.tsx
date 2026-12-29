@@ -126,7 +126,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
       });
       const blob = await canvasBlob(canvas, output.type);
       const extension = blob.type === "image/webp" ? "webp" : "png";
-      downloadBlob(blob, `gildra-transmog-${state.format}-${width}x${height}.${extension}`);
+      downloadBlob(blob, `wowarcana-transmog-${state.format}-${width}x${height}.${extension}`);
       const saved = c.exported(`${width}×${height}`);
       setExportMessage(output.type === "image/webp" && extension !== "webp" ? `${saved}. ${c.webpFallback}` : saved);
     } catch {
