@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rememberSearch, restoreSearch } from "../../components/wow/forever/foreverPickerRestore.ts";
+import { pickerLocations, rememberSearch, restoreSearch } from "../../components/wow/forever/foreverPickerRestore.ts";
 import { allDungeons } from "../../components/wow/forever/instanceFacts.ts";
 
 const hall = "hall-of-thanes";
@@ -51,4 +51,15 @@ test("restore a queued guide job before its first checkpoint and require owner v
     if(descriptor) Object.defineProperty(globalThis,"sessionStorage",descriptor);
     else Reflect.deleteProperty(globalThis,"sessionStorage");
   }
+});
+
+test("raid and dungeon guide links both select their own verified drops", async () => {
+  const raid = "hyjal-summit";
+  const places = [{ id: raid, kind: "raid", count: 191 }, { id: hall, kind: "dungeon", count: 12 }, { id: "empty", kind: "raid", count: 0 }];
+  for (const slug of [raid, hall]) assert.equal(pickerLocations(places, slug).guide, slug);
+  for (const slug of [null, "empty", "unknown"]) assert.equal(pickerLocations(places, slug).guide, null);
+  const { guide } = pickerLocations(places, raid);
+  assert.equal(await restoreSearch(job.id, guide, async () => job), undefined);
+  const raidJob = { ...job, locations: [raid] };
+  assert.deepEqual((await restoreSearch(job.id, guide, async () => raidJob))?.job, raidJob);
 });

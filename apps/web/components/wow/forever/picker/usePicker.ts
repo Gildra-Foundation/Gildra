@@ -10,7 +10,7 @@ import {foreverStorage} from "@/lib/wow/gear/foreverStorage";
 import {parseSimcExport} from "@/lib/wow/gear/simcImport";
 import {useAuctionCalibration} from "@/lib/wow/gear/useAuctionCalibration";
 import {foreverPickerCopy} from "../foreverPickerCopy";
-import {rememberSearch,restoreSearch,validSlots} from "../foreverPickerRestore";
+import {pickerLocations,rememberSearch,restoreSearch,validSlots} from "../foreverPickerRestore";
 import {active,api,encounters,preset,rotationReplay,type Job,type Options,type Scenario} from "./pickerModel";
 
 /** Everything the search form holds: whose character it is, what to look for, the search that runs and the one restored. */
@@ -96,8 +96,7 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
     let live=true;
     api<Options>(endpoint).then(async o=>{
       if(!live) return;
-      const availableIds = new Set(o.locations?.filter(x=>x.count>0).map(x=>x.id));
-      const guide = !reload.openCurrent && dungeon && o.locations?.some(x=>x.id===dungeon && x.kind==="dungeon" && x.count>0) ? dungeon : null;
+      const {availableIds,guide} = pickerLocations(o.locations,reload.openCurrent ? null : dungeon);
       const restored = useMain && !heroKey && !reload.openCurrent ? null : await restoreSearch(o.latest,guide,async id=>{
         if(!live) return null;
         try { return await api<Job>(endpoint+"?id="+encodeURIComponent(id)); }

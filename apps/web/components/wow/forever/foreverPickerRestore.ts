@@ -11,6 +11,13 @@ type Search = {
 type Reference = { id: string; slots: number[] };
 const storageKey = (slug: string) => "forever:finder:v1:" + slug;
 
+/** Raid and dungeon guides share the historical "dungeon" query parameter. */
+export function pickerLocations(locations: readonly {id: string; count: number}[] | undefined, requested: string | null) {
+  const availableIds = new Set(locations?.filter(location => location.count > 0).map(location => location.id));
+  const guide = requested && availableIds.has(requested) ? requested : null;
+  return { availableIds, guide };
+}
+
 export function validSlots(values: unknown): values is number[] {
   return Array.isArray(values) && values.length > 0 && values.length <= foreverWireSlots.length &&
     values.every(i => Number.isInteger(i) && i >= 0 && i < foreverWireSlots.length) &&
