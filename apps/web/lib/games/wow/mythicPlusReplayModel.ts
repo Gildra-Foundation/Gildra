@@ -190,11 +190,11 @@ export function buildReplay(input: BuildInput): RunReplay {
     };
   });
 
-  // A death belongs to the pull being fought: the first pull that ends at or after it.
+  // Without a logged combat start, only the observed kill interval belongs to the pull.
   const deaths = [...input.deaths].sort((a, b) => a.atMs - b.atMs).map((death) => {
-    const pull = pulls.find((entry) => entry.toMs >= death.atMs - 2_000);
+    const pull = pulls.find((entry) => (entry.startMs ?? entry.fromMs) <= death.atMs && death.atMs <= entry.toMs);
     if (pull) pull.deaths += 1;
-    return pull ? { ...death, pull: pull.n } : death;
+    return { ...death, pull: pull?.n };
   });
 
   let forces = 0;

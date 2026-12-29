@@ -62,6 +62,7 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
   const copy = communityCopy[locale].replay;
   const viewer = routeViewerCopy[locale];
   const partial = incompleteForces(replay);
+  const unassigned = replay.deaths.filter((death) => !death.pull);
   const [selected, setSelected] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -213,6 +214,12 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
         </div>
       </div>
 
+      {unassigned.length ? (
+        <div>
+          <h3 className={styles.outside}>{copy.unassignedDeaths}</h3>
+          <Deaths deaths={unassigned} colors={colors} />
+        </div>
+      ) : null}
       <Timeline replay={replay} timerMs={timerMs} clearMs={clearMs} selected={selected} shown={shown} colors={colors} copy={copy} onChoose={choose} onHover={setHover} />
     </div>
   );
@@ -254,25 +261,29 @@ function PullPanel({ pull, replay, enemies, colors, copy, locale }: {
           );
         })}
       </ul>
-      {deaths.length ? (
-        <ul className={styles.deaths}>
-          {deaths.map((death, index) => (
-            <li key={`${death.player}-${death.atMs}-${index}`}>
-              <DeathIcon size={16} />
-              <time dateTime={timeAttr(death.atMs)}>{clock(death.atMs)}</time>
-              <b style={{ color: colors[death.player] }}>{death.player}</b>
-              {death.ability ? (
-                <span className={styles.killer} lang={death.ability.lang}>
-                  <ResilientImage src={/^[a-z0-9_]+$/.test(death.ability.icon ?? "") ? `https://render.worldofwarcraft.com/eu/icons/56/${death.ability.icon}.jpg` : undefined}
-                width={18} height={18} alt="" loading="lazy" fallback={<Sparkles size={18} aria-hidden="true" />} />
-                  {death.ability.name}
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {deaths.length ? <Deaths deaths={deaths} colors={colors} /> : null}
     </aside>
+  );
+}
+
+function Deaths({ deaths, colors }: { deaths: RunReplay["deaths"]; colors: Props["colors"] }) {
+  return (
+    <ul className={styles.deaths}>
+      {deaths.map((death, index) => (
+        <li key={`${death.player}-${death.atMs}-${index}`}>
+          <DeathIcon size={16} />
+          <time dateTime={timeAttr(death.atMs)}>{clock(death.atMs)}</time>
+          <b style={{ color: colors[death.player] }}>{death.player}</b>
+          {death.ability ? (
+            <span className={styles.killer} lang={death.ability.lang}>
+              <ResilientImage src={/^[a-z0-9_]+$/.test(death.ability.icon ?? "") ? `https://render.worldofwarcraft.com/eu/icons/56/${death.ability.icon}.jpg` : undefined}
+            width={18} height={18} alt="" loading="lazy" fallback={<Sparkles size={18} aria-hidden="true" />} />
+              {death.ability.name}
+            </span>
+          ) : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 

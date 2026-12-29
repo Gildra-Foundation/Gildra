@@ -138,3 +138,5 @@
   .marker[aria-pressed="true"], .pulls button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
   .curveLine { stroke: CanvasText; }
 }
+
+.outside { margin: 0 0 var(--atlas-space-2); color: var(--atlas-text-strong); font-size: var(--atlas-text-body); }

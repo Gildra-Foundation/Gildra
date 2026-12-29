@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import mdt from "../../data/wow/mythic-reviews/mdt.json";
-import { incompleteForces, clusterKills, placePulls, replayFromRaiderIo, type MapNode } from "../../lib/games/wow/mythicPlusReplayModel.ts";
+import { buildReplay, incompleteForces, clusterKills, placePulls, replayFromRaiderIo, type MapNode } from "../../lib/games/wow/mythicPlusReplayModel.ts";
 import { logPositionOnMap, replayFromWarcraftLogs, type WclRunRaw } from "../../lib/games/wow/mythicPlusReplayWcl.ts";
 import { toRunDetail } from "../../lib/games/wow/mythicPlusRunTypes.ts";
 
@@ -87,4 +87,14 @@ it("marks incomplete logs without treating a pack's force value as a per-enemy a
   assert.deepEqual(incompleteForces(partial), { recorded: 388, required: 551 });
   assert.equal(incompleteForces({ ...partial, totalForces: 380 }), null);
   assert.deepEqual(incompleteForces({ ...partial, totalForces: 0 }), { recorded: 388, required: 0 });
+});
+
+it("keeps deaths outside the displayed combat interval off the next pull", () => {
+  const replay = buildReplay({
+    source: "raiderio", durationMs: 180_000, totalForces: 30, nodes: [], fights: [],
+    kills: [56_000, 66_000, 122_000].map((atMs) => ({ atMs, count: 1, npcId: 7, forces: 10 })),
+    deaths: [15_000, 56_000, 66_000, 67_000, 97_000, 122_000, 123_000].map((atMs) => ({ atMs, player: "Tank" })),
+  });
+  assert.deepEqual(replay.deaths.map((death) => death.pull), [undefined, 1, 1, undefined, undefined, 2, undefined]);
+  assert.deepEqual(replay.pulls.map((pull) => pull.deaths), [2, 1]);
 });
