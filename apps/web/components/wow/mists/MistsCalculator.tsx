@@ -2,6 +2,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { mistsBuildQuery, type MistsBuild } from "@/lib/wow/mists/types";
+import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
 import styles from "./mists.module.css";
 
 type CalculatorTalent = { name: string; icon: string; meta: string[]; description: string };
@@ -37,7 +38,10 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
 
   useEffect(() => {
     const url = `${window.location.pathname}${mistsBuildQuery(build)}`;
-    if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(window.history.state, "", url);
+    if (url !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(window.history.state, "", url);
+      notifyLocaleQuery();
+    }
   }, [build]);
 
   const pick = (tier: number, column: number) => {

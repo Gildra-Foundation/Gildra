@@ -5,6 +5,7 @@ import { altPath, type Lang } from "@/lib/i18n-paths";
 import { singleLanguagePaths } from "@/lib/routes/registry";
 import { saveLocaleSwitch } from "./localeSwitch";
 import { localeSwitchCopy } from "./localeSwitchCopy";
+import { useLocaleQuery } from "./useLocaleQuery";
 import styles from "./localeSwitch.module.css";
 import "./localeTransition.css";
 
@@ -47,6 +48,7 @@ function clearLeaving() {
  * the page takes the switch back while the other one is still on its way.
  */
 export function LocaleSwitch({ path, lang }: { path: string; lang: Lang }) {
+  const query = useLocaleQuery(path);
   const root = useRef<HTMLElement>(null);
   const [pending, setPending] = useState<Lang | null>(null);
   const abandon = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -105,7 +107,7 @@ export function LocaleSwitch({ path, lang }: { path: string; lang: Lang }) {
   return <nav ref={root} className={styles.switch} data-locale-switch-root data-active={shown}
     aria-label={localeSwitchCopy[lang].label} aria-busy={pending ? true : undefined}>
     <span className={styles.pill} data-locale-switch-pill aria-hidden="true" />
-    {languages.map(item => <a key={item} className={styles.option} href={altPath(path, item)} hrefLang={item} lang={item}
+    {languages.map(item => <a key={item} className={styles.option} href={altPath(path, item) + query} hrefLang={item} lang={item}
       aria-current={item === lang ? "true" : undefined} data-shown={item === shown || undefined}
       onClick={event => choose(event, item)}>{item.toUpperCase()}</a>)}
   </nav>;

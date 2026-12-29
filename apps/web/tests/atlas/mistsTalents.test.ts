@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { localeQuery } from "../../components/platform/locale/useLocaleQuery.ts";
+import { footerLanguageHref } from "../../components/atlas/footerLanguageHref.ts";
 import { mistsClasses } from "../../lib/wow/mists/data.ts";
 import { mistsBuildQuery, parseMistsBuild } from "../../lib/wow/mists/types.ts";
 
@@ -30,4 +32,20 @@ test("a build round-trips through the address and ignores junk", () => {
   assert.equal(mistsBuildQuery(build), "?spec=fire&talents=120301");
   assert.deepEqual(parseMistsBuild(mage, "holy", "9x4"), { spec: null, picks: [0, 0, 0, 0, 0, 0] });
   assert.equal(mistsBuildQuery({ spec: null, picks: [0, 0, 0, 0, 0, 0] }), "");
+});
+
+test("both locale links retain the active Mists build, including picks made after page load", () => {
+  const mage = mistsClasses.find(cls => cls.slug === "mage")!;
+  const build = { spec: "fire", picks: [2, 3, 0, 0, 0, 2] };
+  const query = mistsBuildQuery(build);
+  const path = "/wow/mists/talents/mage";
+  for (const [from, to, target] of [[path, "ru", "/ru" + path], ["/ru" + path, "en", path]] as const) {
+    const href = footerLanguageHref(from, to) + localeQuery(from, query + "&ignored=1");
+    assert.equal(href, target + query);
+    const params = new URL(href, "https://wowarcana.com").searchParams;
+    assert.deepEqual(parseMistsBuild(mage, params.get("spec"), params.get("talents")), build);
+    assert.equal(localeQuery(from, ""), "");
+  }
+  assert.equal(localeQuery("/account", query), "");
+  assert.equal(localeQuery(null, query), "");
 });
