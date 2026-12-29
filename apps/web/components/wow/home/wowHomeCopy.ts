@@ -3,6 +3,8 @@ export const wowHomeCopy = {
   "ru": {
     "weeklyMeta": "Мета недели",
     "allMeta": "Вся мета",
+    metaShare: (count: string) => `Доля забегов с этой специализацией · топ-${count} Mythic+`,
+    metaDetails: (level: string) => `MythicStats считает, в скольких лучших забегах недели участвовала специализация. В группе бывает несколько бойцов, поэтому их доли могут в сумме превышать 100%. Средний уровень ключа +${level}.`,
     "roles": {
       "tank": "Танк",
       "healer": "Лекарь",
@@ -30,6 +32,8 @@ export const wowHomeCopy = {
   },
   "en": {
     "weeklyMeta": "This week’s meta",
+    metaShare: (count: string) => `Share of runs with each spec · top ${count} Mythic+ runs`,
+    metaDetails: (level: string) => `MythicStats counts how often a spec appeared in the week’s top runs. Several damage dealers can share a group, so their percentages can add up to more than 100%. Average key level +${level}.`,
     "allMeta": "Full meta",
     "roles": {
       "tank": "Tank",
