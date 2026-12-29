@@ -1,6 +1,7 @@
 export type Localized = { en: string; ru: string };
 export type ClassSlug = 'druid' | 'hunter' | 'mage' | 'paladin' | 'priest' | 'rogue' | 'shaman' | 'warlock' | 'warrior';
-export type ChangeStatus = 'added' | 'changed' | 'moved' | 'removed';
+export const changeStatuses = ['added', 'changed', 'moved', 'removed'] as const;
+export type ChangeStatus = typeof changeStatuses[number];
 export type ChangeRank = {
   rank: number; spellId?: number; level?: number;
   before?: Localized; after?: Localized;
@@ -17,9 +18,10 @@ export const PAGE_SIZE = 18;
 export function matchesChanges(rows: ClassChange[], classSlug: ClassSlug, query: ChangeQuery): ClassChange[] {
   const normalize = (text: string) => text.toLocaleLowerCase().replace(/ё/g, 'е').replace(/[’']/g, '');
   const words = normalize(query.q?.trim() ?? '').split(/\s+/).filter(Boolean);
+  const status = changeStatuses.find(value => value === query.status);
   return rows.filter(row => row.classSlug === classSlug
     && (!['talent', 'spellbook'].includes(query.kind ?? '') || row.kind === query.kind)
-    && (!['added', 'changed', 'removed'].includes(query.status ?? '') || row.status === query.status || (query.status === 'changed' && row.status === 'moved'))
+    && (!status || row.status === status)
     && words.every(word => normalize([row.name.en, row.name.ru, row.tree.en, row.tree.ru].join(' ')).includes(word)));
 }
 export function pageNumber(value: string | undefined, total: number): number {

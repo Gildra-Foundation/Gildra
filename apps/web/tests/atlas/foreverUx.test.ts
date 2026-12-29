@@ -4,6 +4,15 @@ import { createDungeonSearch, matchesSearch, matchesLevel, matchesLoot } from ".
 import { bossLootQuery } from "../../components/wow/forever/lootSource.ts";
 import { instanceName } from "../../components/wow/forever/instanceLocalization.ts";
 import { newDungeons, returningDungeonDetails } from "../../components/wow/forever/instanceData.ts";
+import { readChangeQuery } from "../../components/wow/forever/classes/query.ts";
+import { changeStatuses } from "../../data/wow/forever/classes/model.ts";
+
+test("the class change form accepts every listed status, including moved, and rejects invalid input", () => {
+  for (const status of changeStatuses) assert.equal(readChangeQuery({ status }).status, status);
+  assert.equal(readChangeQuery({ status: "moved" }).status, "moved");
+  assert.equal(readChangeQuery({ status: "unsupported" }).status, "");
+  assert.equal(readChangeQuery({ status: ["moved", "removed"] }).status, "");
+});
 
 test("all 28 dungeons remain unique and searchable by English and Russian names", () => {
   const rows = [...newDungeons, ...returningDungeonDetails];

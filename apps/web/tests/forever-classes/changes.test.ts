@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { matchesChanges, pageNumber, classSpellPath, type ClassChange } from '../../data/wow/forever/classes/model.ts';
+import { changeStatuses, matchesChanges, pageNumber, classSpellPath, type ClassChange } from '../../data/wow/forever/classes/model.ts';
 import { diffWords } from '../../data/wow/forever/classes/diff.ts';
 import { foreverClasses } from '../../data/wow/forever/classes/roster.ts';
 import { classHighlights } from '../../data/wow/forever/classes/highlights.ts';
@@ -56,7 +56,11 @@ test('bilingual search, combined filters and empty results preserve class isolat
   const ru = matchesChanges(rows, 'warrior', { q: 'улучшенное кровопускание', kind: 'talent' });
   assert.ok(en.length); assert.deepEqual(en, ru);
   assert.equal(matchesChanges(rows, 'warrior', { q: 'zzzzzzz' }).length, 0);
-  assert.ok(matchesChanges(rows, 'mage', { status: 'changed' }).every(r => ['changed','moved'].includes(r.status) && r.classSlug === 'mage'));
+  assert.deepEqual(new Set(changeStatuses), new Set(rows.map(row => row.status)));
+  for (const status of changeStatuses) {
+    assert.deepEqual(matchesChanges(rows, 'mage', { status }), rows.filter(row => row.classSlug === 'mage' && row.status === status));
+  }
+  assert.ok(matchesChanges(rows, 'mage', { status: 'moved' }).some(row => row.name.en === 'Wand Specialization'));
 });
 test('page inputs clamp safely and never produce an empty out-of-range page', () => {
   for (const v of ['-8','0','Infinity','1.1','nope',undefined]) assert.equal(pageNumber(v, 40), 1);

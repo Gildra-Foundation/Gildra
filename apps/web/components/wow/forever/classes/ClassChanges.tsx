@@ -2,7 +2,7 @@ import { ArrowRight, ChevronDown, Minus } from 'lucide-react';
 import { AtlasBadge, type AtlasBadgeTone } from '@gildra/atlas-ui/AtlasBadge';
 import { AtlasDisclosure } from '@gildra/atlas-ui/AtlasDisclosure';
 import { p, type Lang } from '@/lib/i18n-paths';
-import { classChangeIconUrl, classSpellPath, matchesChanges, pageNumber, PAGE_SIZE, type ChangeQuery, type ChangeRank, type ChangeStatus, type ClassChange, type ClassSlug } from '@/lib/data/wow/foreverClasses';
+import { changeStatuses, classChangeIconUrl, classSpellPath, matchesChanges, pageNumber, PAGE_SIZE, type ChangeQuery, type ChangeRank, type ChangeStatus, type ClassChange, type ClassSlug } from '@/lib/data/wow/foreverClasses';
 import { classesSnapshot as snapshot, classTrees, diffWords } from '@/lib/data/wow/foreverClasses';
 import { formatNumber } from "@/lib/format";
 import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverPager, ForeverSearch, ForeverSelect, foreverLink } from '../shared';
@@ -87,7 +87,7 @@ export function ClassChanges({ lang, classSlug, query, action, chooseClass = fal
       reset={query.kind || query.status || query.q ? base : undefined}
       search={<ForeverSearch name="q" label={t.search} placeholder={`${hint}…`} defaultValue={query.q || ''} />}>
       <ForeverSelect name="kind" label={t.kind} defaultValue={query.kind || ''} options={[{ value: '', label: t.all }, { value: 'spellbook', label: t.spellbook }, { value: 'talent', label: t.talents }]} />
-      <ForeverSelect name="status" label={t.status} defaultValue={query.status || ''} options={[{ value: '', label: t.all }, { value: 'added', label: t.added }, { value: 'changed', label: t.changed }, { value: 'removed', label: t.removed }]} />
+      <ForeverSelect name="status" label={t.status} defaultValue={query.status || ''} options={[{ value: '', label: t.all }, ...changeStatuses.map(value => ({ value, label: t[value] }))]} />
     </ForeverFilters>
     {visible.length ? <ul aria-label={t.changes} className={styles.changes}>{visible.map(row => <ChangeRow key={row.key} row={row} lang={lang} />)}</ul> : <ForeverEmpty lang={lang} reset={base} />}
     <ForeverPager lang={lang} label={t.changes} page={page} pages={pages} prev={page > 1 ? href(page - 1) : undefined} next={page < pages ? href(page + 1) : undefined} />
