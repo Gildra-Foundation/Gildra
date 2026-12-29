@@ -4,7 +4,7 @@ import { ExternalLink, Search, X } from "lucide-react";
 import { AtlasButton, AtlasEmpty, AtlasError, AtlasHidden, AtlasInput, AtlasPagination, AtlasSelect } from "@/components/atlas";
 import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import {
-  heroName, leaderboardClasses, leaderboardRegions, leaderboardRoleOf, leaderboardRoles, leaderboardSearch, leaderboardSpec,
+  classesForRole, heroName, leaderboardClasses, leaderboardRegions, leaderboardRoleOf, leaderboardRoles, leaderboardSearch, leaderboardSpec,
   raiderIoUrl, realmName, talentsUrl,
   type LeaderboardEntry, type LeaderboardPage, type LeaderboardQuery, type LeaderboardRegion, type LeaderboardSpec,
 } from "@/lib/games/wow/mplusLeaderboardView";
@@ -100,7 +100,8 @@ export function LeaderboardFilters({ page, query, action, locale, copy, fixedSpe
   const regionHref = (region: LeaderboardRegion) => `${action}${leaderboardSearch({ ...query, ...(fixedSpec ? { specId: undefined } : {}), region, realm: undefined, page: undefined })}`;
   const regions = <LinkSegment label={copy.regionsLabel} items={leaderboardRegions.map((region) => ({ key: region, label: region.toUpperCase(), title: copy.regions[region], href: regionHref(region), current: region === query.region }))} />;
   if (!page) return <FilterRow>{regions}</FilterRow>;
-  const specs = leaderboardClasses
+  const classes = classesForRole(query.role);
+  const specs = classes
     .filter((item) => !query.classId || item.classId === query.classId)
     .flatMap((item) => item.specs)
     .filter((spec) => !query.role || leaderboardRoleOf(spec.theme) === query.role);
@@ -119,7 +120,7 @@ export function LeaderboardFilters({ page, query, action, locale, copy, fixedSpe
             </AtlasSelect>
             <AtlasSelect aria-label={copy.class} name="class" defaultValue={query.classId ? String(query.classId) : ""}>
               <option value="">{copy.anyClass}</option>
-              {leaderboardClasses.map((item) => <option key={item.classId} value={item.classId}>{locale === "ru" ? item.classNameRu : item.className}</option>)}
+              {classes.map((item) => <option key={item.classId} value={item.classId}>{locale === "ru" ? item.classNameRu : item.className}</option>)}
             </AtlasSelect>
             <AtlasSelect aria-label={copy.spec} name="spec" defaultValue={query.specId ? String(query.specId) : ""}>
               <option value="">{copy.anySpec}</option>

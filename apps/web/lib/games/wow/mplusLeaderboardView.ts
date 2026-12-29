@@ -114,6 +114,10 @@ export const leaderboardClasses = Array.from(new Set(talentSpecThemes.map((theme
     return { classId, className: specs[0].theme.className, classNameRu: specs[0].theme.classNameRu, color: specs[0].color, specs };
   });
 
+export function classesForRole(role?: LeaderboardRole) {
+  return role ? leaderboardClasses.filter((item) => item.specs.some((spec) => leaderboardRoleOf(spec.theme) === role)) : leaderboardClasses;
+}
+
 export const heroName = (spec: LeaderboardSpec | null, heroId: number | undefined, locale: "en" | "ru", fallback = "") => {
   const path = heroId ? spec?.theme.heroPaths.find((hero) => hero.id === heroId) : undefined;
   return path ? (locale === "ru" ? path.nameRu : path.name) : fallback;
@@ -160,16 +164,20 @@ const bounded = (value: string, max: number) => {
 /** URL search params → a valid query; anything unknown is dropped rather than sent to the API. */
 export function parseLeaderboardQuery(params: RawParams, fixedSpecId?: number): LeaderboardQuery {
   const region = first(params.region);
-  const role = first(params.role);
+  const roleParam = first(params.role);
+  const role = !fixedSpecId && isLeaderboardRole(roleParam) ? roleParam : undefined;
   const realm = first(params.realm).toLowerCase();
   const q = first(params.q).trim().slice(0, 40);
-  const classId = bounded(first(params.class), 20);
+  const requestedClass = fixedSpecId ? undefined : bounded(first(params.class), 20);
+  const classId = classesForRole(role).find((item) => item.classId === requestedClass)?.classId;
   const specId = fixedSpecId ?? bounded(first(params.spec), 5000);
+  const spec = specId ? leaderboardSpec(specId) : null;
+  const compatible = spec && (!role || leaderboardRoleOf(spec.theme) === role) && (!classId || spec.theme.classId === classId);
   return {
     region: isLeaderboardRegion(region) ? region : "eu",
-    role: !fixedSpecId && isLeaderboardRole(role) ? role : undefined,
-    classId: fixedSpecId ? undefined : classId,
-    specId: specId && leaderboardSpec(specId) ? specId : undefined,
+    role,
+    classId,
+    specId: compatible ? specId : undefined,
     realm: /^[\p{Ll}\p{Lo}0-9'-]{2,64}$/u.test(realm) ? realm : undefined,
     q: q || undefined,
     page: bounded(first(params.page), 100),
