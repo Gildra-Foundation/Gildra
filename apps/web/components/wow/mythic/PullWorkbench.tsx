@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import clsx from "clsx";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Maximize, Minus, Plus } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasCheckbox, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
@@ -20,6 +20,7 @@ import type { DungeonPageModel } from "./dungeonPage.types";
 import { dungeonPageCopy } from "./dungeonPageCopy";
 import { bookKey } from "./guideCopy";
 import type { PlayerAdvice } from "./playerAdvice";
+import { pullLabels } from "./pullMapModel";
 import { PullPanel } from "./PullPanel";
 import { playerProfileKey } from "./playerProfileKey";
 import type { PullRoleSelection } from "./pullRoleStorage";
@@ -51,6 +52,9 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
   const copy = dungeonPageCopy[locale], label = ordered ? copy.pull : copy.group;
   const id = bookKey(slug);
   const root = useRef<HTMLElement>(null), viewport = useRef<HTMLDivElement>(null), strip = useRef<HTMLOListElement>(null);
+  const mapPlane = useRef<HTMLDivElement>(null);
+  const [mapWidth, setMapWidth] = useState(640);
+  const labels = useMemo(() => pullLabels(pulls, mapWidth), [pulls, mapWidth]);
   const [run] = useRun(id);
   const [storedRole, setRole] = usePullRole();
   const [active, setActive] = useState(0);
@@ -76,6 +80,16 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
     const choice = strip.current?.querySelector<HTMLElement>(`[data-pull-choice="${index}"]`), list = strip.current;
     if (choice && list) list.scrollTo({ left: choice.offsetLeft - list.clientWidth / 2 + choice.clientWidth / 2, behavior });
   }, []);
+
+  useEffect(() => {
+    const plane = mapPlane.current;
+    if (!plane) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setMapWidth(entry.contentRect.width);
+    });
+    observer.observe(plane);
+    return () => observer.disconnect();
+  }, [broken]);
 
   function select(index: number) {
     if (!visible.includes(index)) setFilter(0);
@@ -175,6 +189,11 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
           }}>
             {copy.filters.map((text, index) => <option key={text} value={index}>{index === 0 && !ordered ? copy.allShown : text}</option>)}
           </AtlasSelect>
+          <div className={styles.zoom} role="group" aria-label={copy.zoom}>
+            <button type="button" aria-label={copy.zoomIn} disabled={zoom === 400} onClick={() => scale(zoom + 50)}><Plus size={18} aria-hidden="true" /></button>
+            <button type="button" aria-label={copy.zoomOut} disabled={zoom === 100} onClick={() => scale(zoom - 50)}><Minus size={18} aria-hidden="true" /></button>
+            {zoom > 100 ? <button type="button" aria-label={copy.zoomReset} onClick={() => scale(100)}><Maximize size={16} aria-hidden="true" /></button> : null}
+          </div>
       </div>
 
       <ol ref={strip} className={styles.strip} aria-label={copy.pullList}>
@@ -193,24 +212,24 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
         <div className={clsx(styles.mapFrame, plate.rim)} style={plateStyle(slug, .16)}>
           <div ref={viewport} className={styles.viewport} role="region" aria-label={copy.map} tabIndex={0} onKeyDown={mapKeys} data-map-viewport>
             {broken ? <AtlasButton onClick={() => setBroken(false)}>{copy.retryMap}</AtlasButton> : (
-              <div className={styles.map} style={{ "--zoom": zoom / 100 } as CSSProperties}>
+              <div ref={mapPlane} className={styles.map} style={{ "--zoom": zoom / 100 } as CSSProperties}>
                 {/* The pins are percentages of the same 3:2 plane; a closer look loads a sharper file. */}
                 <Image src={mapImage} alt={copy.mapAlt(name)} width={1680} height={1120} sizes={`(max-width: 1099px) max(${zoom}vw, ${640 * zoom / 100}px), ${900 * zoom / 100}px`} quality={75} loading="eager" draggable={false} onError={() => setBroken(true)} />
                 {ordered && path ? <svg className={styles.path} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                   <polyline points={pulls.map((entry) => `${entry.x},${entry.y}`).join(" ")} vectorEffect="non-scaling-stroke" />
                 </svg> : null}
+                <svg className={styles.leaders} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  {visible.map((index) => (
+                    <line key={index} x1={pulls[index].x} y1={pulls[index].y} x2={labels[index].x} y2={labels[index].y} vectorEffect="non-scaling-stroke" />
+                  ))}
+                </svg>
                 {visible.map((index) => (
                   <button key={index} type="button" className={styles.pin} data-testid="mdt-pull-marker" data-pull-index={index} data-boss={pulls[index].boss || undefined} data-cleared={run.done.includes(index) || undefined}
-                    aria-pressed={active === index} aria-controls="pull-selected-panel" style={{ left: `${pulls[index].x}%`, top: `${pulls[index].y}%` }}
+                    aria-pressed={active === index} aria-controls="pull-selected-panel" style={{ left: `${labels[index].x}%`, top: `${labels[index].y}%` }}
                     aria-label={`${label} ${index + 1}${pulls[index].boss ? `, ${copy.boss}` : ""}`} onClick={() => select(index)}><span>{index + 1}</span></button>
                 ))}
               </div>
             )}
-          </div>
-          <div className={styles.zoom} role="group" aria-label={copy.zoom}>
-            <button type="button" aria-label={copy.zoomIn} disabled={zoom === 400} onClick={() => scale(zoom + 50)}><Plus size={18} aria-hidden="true" /></button>
-            <button type="button" aria-label={copy.zoomOut} disabled={zoom === 100} onClick={() => scale(zoom - 50)}><Minus size={18} aria-hidden="true" /></button>
-            {zoom > 100 ? <button type="button" aria-label={copy.zoomReset} onClick={() => scale(100)}><Maximize size={16} aria-hidden="true" /></button> : null}
           </div>
         </div>
 

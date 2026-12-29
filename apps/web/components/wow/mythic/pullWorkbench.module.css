@@ -6,7 +6,7 @@
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-2) var(--atlas-space-3); }
 .bar h2 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h2) / 1.25 var(--atlas-font-display); }
 .bar > div { margin: 0; }
-.view { display: flex; align-items: center; gap: var(--atlas-space-3); }
+.view { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); }
 
 /* One row of numbers: the route from the first pull to the last boss */
 .strip { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -23,9 +23,10 @@
 .mapFrame { position: relative; min-width: 0; overflow: hidden; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); }
 .viewport { width: 100%; aspect-ratio: 3 / 2; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .viewport:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
-.map { position: relative; width: calc(100% * var(--zoom)); cursor: grab; }
+.map { position: relative; min-width: calc(640px * var(--zoom)); width: calc(100% * var(--zoom)); cursor: grab; }
 .map:active { cursor: grabbing; }
 .map img { display: block; width: 100%; height: auto; user-select: none; }
+.leaders { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--atlas-text-strong); stroke-width: 2; pointer-events: none; }
 .path { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--atlas-bg); stroke-width: 3; stroke-dasharray: 7 5; stroke-linejoin: round; pointer-events: none; }
 
 .pin { position: absolute; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; translate: -50% -50%; cursor: pointer; }
@@ -39,7 +40,7 @@
 .pin:focus-visible { outline: none; }
 .pin:focus-visible span { outline: 3px solid var(--atlas-accent-strong); outline-offset: 2px; }
 
-.zoom { position: absolute; right: var(--atlas-space-4); bottom: var(--atlas-space-4); z-index: 4; display: grid; overflow: hidden; border-radius: var(--atlas-radius-control); background: var(--atlas-bg); }
+.zoom { display: flex; overflow: hidden; border-radius: var(--atlas-radius-control); background: var(--atlas-bg); }
 .zoom button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--atlas-text-strong); border: 0; background: none; cursor: pointer; }
 .zoom button:hover:not(:disabled) { background: var(--atlas-surface-raised); }
 .zoom button:disabled { color: var(--atlas-text-subtle); opacity: .5; cursor: default; }
@@ -82,13 +83,12 @@
 @media (max-width: 720px) {
   /* The map keeps a size at which the numbers don't overlap; it opens on the selected pull. */
   .viewport { aspect-ratio: auto; height: 270px; }
-  .map { min-width: calc(640px * var(--zoom)); }
   .strip button { height: 44px; }
   .bar, .view { grid-column: 1 / -1; }
   .strip { order: 1; }
   .board { order: 2; }
   .view { order: 3; justify-content: space-between; }
-  .view > :last-child { flex: 1; }
+  .view > :nth-last-child(2) { flex: 1; }
   .workbench > :not(.bar, .strip, .board, .view) { order: 4; }
   .spec { min-height: 44px; }
   .panelBody { padding-inline: var(--atlas-space-3); }
