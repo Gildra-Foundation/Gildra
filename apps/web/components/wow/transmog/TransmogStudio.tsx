@@ -212,8 +212,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
                 {stage.status === "loading" ? (
                   <div className={styles.loader} data-over-poster={poster ? "" : undefined} role="status" data-stage-pill>
                     <span className={styles.loaderRing} style={{ "--progress": `${Math.max(3, stage.progress)}%` } as CSSProperties} aria-hidden="true" />
-                    <span className={styles.loaderText}>{c.loadingPart(stage.progress)}</span>
-                    {slow && <AtlasButton size="sm" onClick={() => stageRef.current?.retry()}>{c.retry}</AtlasButton>}
+                    <span className={styles.loaderText}>{slow ? c.loadingSlow : c.loadingPart(stage.progress)}</span>
                   </div>
                 ) : null}
                 {preview && ready3d ? <p className={styles.stagePill} data-preview-pill>{c.trying(preview.look.name)}</p> : null}

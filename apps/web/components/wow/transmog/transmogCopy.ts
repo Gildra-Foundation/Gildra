@@ -25,7 +25,7 @@ type Copy = {
   stage: (name: string) => string;
   slotButton: (slot: string, item: string | null, hidden: boolean) => string;
   searchItemsIn: (slot: string) => string; armorFilter: string; trying: (name: string) => string;
-  loadingPart: (percent: number) => string; weight: (mb: number) => string;
+  loadingSlow: string; loadingPart: (percent: number) => string; weight: (mb: number) => string;
   saving: string; downloadShort: string; downloadWait: string; camera: string; weapons: string;
 };
 
@@ -66,6 +66,7 @@ export const transmogCopy: Record<"ru" | "en", Copy> = {
     slotButton: (slot, item, hidden) => `${slot}: ${item ?? "пусто"}${hidden ? ", скрыт" : ""}`,
     searchItemsIn: (slot) => `${slot}: название облика`, armorFilter: "Тип брони",
     trying: (name) => `Примерка: ${name}`,
+    loadingSlow: "Загрузка модели занимает больше времени…",
     loadingPart: (percent) => `Загружаем 3D${percent > 0 && percent < 100 ? ` · ${percent} %` : ""}`,
     weight: (mb) => `≈ ${mb} МБ`,
     saving: "Сохраняем…", downloadShort: "Скачать", downloadWait: "Скачать можно после загрузки 3D",
@@ -107,6 +108,7 @@ export const transmogCopy: Record<"ru" | "en", Copy> = {
     slotButton: (slot, item, hidden) => `${slot}: ${item ?? "empty"}${hidden ? ", hidden" : ""}`,
     searchItemsIn: (slot) => `${slot}: appearance name`, armorFilter: "Armor type",
     trying: (name) => `Trying on: ${name}`,
+    loadingSlow: "The model is taking longer to load…",
     loadingPart: (percent) => `Loading 3D${percent > 0 && percent < 100 ? ` · ${percent}%` : ""}`,
     weight: (mb) => `≈ ${mb} MB`,
     saving: "Saving…", downloadShort: "Download", downloadWait: "Download is available once 3D has loaded",

@@ -91,7 +91,7 @@ export function TransmogStage({ ref, requested, modelId, items, pose, paused, as
         charCustomization: { options },
         items: initial.map(([slot, display]) => [slot, display]),
         wheelEventValidation: (event: { originalEvent?: WheelEvent }) => stage.wheelZooms(event) || Boolean(rootRef.current?.contains(document.activeElement)),
-      }, { frame: FRAME, isCancelled: () => cancelled, onProgress: (fraction) => onStatus("loading", Math.round(fraction * 100)) });
+      }, { frame: FRAME, isCancelled: () => cancelled, onProgress: (fraction) => { if (!cancelled) onStatus("loading", Math.round(fraction * 100)); } });
       if (cancelled) return;
       appliedRef.current = new Map(initial);
       stage.resize(host);
