@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { pickerLocations, rememberSearch, restoreSearch } from "../../components/wow/forever/foreverPickerRestore.ts";
+import { marketLabel } from "../../components/wow/forever/foreverPickerCopy.ts";
 import { allDungeons } from "../../components/wow/forever/instanceFacts.ts";
 
 const hall = "hall-of-thanes";
@@ -62,4 +63,12 @@ test("raid and dungeon guide links both select their own verified drops", async 
   assert.equal(await restoreSearch(job.id, guide, async () => job), undefined);
   const raidJob = { ...job, locations: [raid] };
   assert.deepEqual((await restoreSearch(job.id, guide, async () => raidJob))?.job, raidJob);
+});
+
+test("narrow auction selectors show the distinguishing number first in both languages", () => {
+  for (const id of [110, 111, 112]) {
+    const house = { id, faction: 1, name: "Alliance Auction House" };
+    assert.equal(marketLabel(house, "en"), `${id} · Alliance`);
+    assert.equal(marketLabel(house, "ru"), `${id} · Альянс`);
+  }
 });

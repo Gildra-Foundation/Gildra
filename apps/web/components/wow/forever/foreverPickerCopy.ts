@@ -1,3 +1,14 @@
+import type { Lang } from "@/lib/i18n-paths";
+
+const marketNames = {
+  en: ["", "Alliance", "Horde", "Blackwater"],
+  ru: ["", "Альянс", "Орда", "Нейтральный"],
+};
+
+export function marketLabel(house: { id: number; faction: number; name: string }, lang: Lang) {
+  return `${house.id} · ${marketNames[lang][house.faction] || house.name}`;
+}
+
 export const foreverPickerCopy = {
   en: {
     missingSummons:{

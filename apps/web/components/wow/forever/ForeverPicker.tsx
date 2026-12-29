@@ -7,7 +7,7 @@ import {AtlasSegmented} from "@gildra/atlas-ui/AtlasSegmented";
 import type {Hero} from "@/lib/arcana/model";
 import type {Lang} from "@/lib/i18n-paths";
 import {CombatEditor,DurationPresets} from "../shared/combat/CombatEditor";
-import {foreverPickerCopy,pickerFailure} from "./foreverPickerCopy";
+import {foreverPickerCopy,marketLabel,pickerFailure} from "./foreverPickerCopy";
 import {LocationChoice,SlotChoice} from "./picker/PickerChoices";
 import {encounterName,encounters,names,preset,scenarios} from "./picker/pickerModel";
 import {PickerResults} from "./picker/PickerResults";
@@ -86,7 +86,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
           <AtlasSelect id="fa-market" value={house} onChange={e=>setHouse(Number(e.target.value))}>
             {!options && <option value={0}>{t("Loading markets…","Загружаем аукционы…")}</option>}
             {options?.houses.filter(h=>!faction||h.faction===faction||h.faction===3).map(h=><option key={h.id} value={h.id}>
-              {ru?["","Альянс","Орда","Нейтральный"][h.faction]:h.name} · {h.id}
+              {marketLabel(h,lang)}
             </option>)}
           </AtlasSelect>
         </AtlasField>
