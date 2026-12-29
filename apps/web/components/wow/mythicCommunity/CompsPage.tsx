@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { AtlasHidden, AtlasSection, AtlasSplit } from "@/components/atlas";
+import { AtlasEmpty, AtlasHidden, AtlasSection, AtlasSplit } from "@/components/atlas";
 import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
 import { Below, Meter, MeterValue, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecIcon, SpecMark } from "@/components/wow/shared/rankings/RankParts";
 import { loadMythicPlusComps } from "@/lib/games/wow/mythicPlusRuns";
@@ -7,7 +7,7 @@ import { runsRoles, withSpec, withoutSpec, type CompsResponse, type RunsQuery, t
 import { trail } from "@/lib/routes/registry";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { Filters, GroupIcons, hrefWith, LoadState, NoMatch, shareOf, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
-import { communityCopy, type CommunityCopy } from "./communityCopy";
+import { communityCopy, keyRangeLabel, type CommunityCopy } from "./communityCopy";
 import styles from "./community.module.css";
 
 const topRows = 26;
@@ -30,7 +30,7 @@ export async function CompsPage({ locale, query }: { locale: Locale; query: Runs
       lede={copy.comps.lede}
       facts={data?.sample.runs ? [
         { key: "runs", value: formatNumber(data.sample.runs, locale), label: copy.runsCount(data.sample.runs, "").trim() },
-        { key: "keys", value: `+${data.sample.minLevel}–${data.sample.maxLevel}`, label: copy.keyRange },
+        { key: "keys", value: keyRangeLabel(data.sample.minLevel, data.sample.maxLevel), label: copy.keyRange },
       ] : undefined}
     >
       {data ? <StaleNotice data={data} copy={copy} /> : null}
@@ -39,7 +39,7 @@ export async function CompsPage({ locale, query }: { locale: Locale; query: Runs
         <>
           <AtlasSplit weights={[2, 1]}>
             <TopCompositions {...ctx} />
-            <Fill {...ctx} />
+            {hasBuilder(ctx.data) ? <Fill {...ctx} /> : null}
           </AtlasSplit>
           {ctx.data.pairs.length ? <Pairs {...ctx} /> : null}
         </>
@@ -50,11 +50,15 @@ export async function CompsPage({ locale, query }: { locale: Locale; query: Runs
 
 type Ctx = { data: CompsResponse; query: RunsQuery; copy: CommunityCopy; locale: Locale; base: string; prefix: string; specs: Map<number, SpecView> };
 
+function hasBuilder({ fill }: CompsResponse) {
+  return fill.selected.length > 0 || runsRoles.some((role) => fill.open[role] > 0 && fill.candidates[role]?.length);
+}
+
 function TopCompositions({ data, query, copy, locale, base, prefix, specs }: Ctx) {
   const rows = data.compositions.slice(0, topRows);
   const top = Math.max(1, ...rows.map((row) => row.share));
   return (
-    <AtlasSection id="top" title={copy.comps.topTitle} aside={<a className={`${shared.link} ${styles.toBuilder}`} href="#fill">{copy.comps.fillTitle}</a>}>
+    <AtlasSection id="top" title={copy.comps.topTitle} aside={hasBuilder(data) ? <a className={`${shared.link} ${styles.toBuilder}`} href="#fill">{copy.comps.fillTitle}</a> : undefined}>
       {rows.length ? (
         <RankTable
           label={copy.comps.topTitle}
@@ -84,6 +88,10 @@ function TopCompositions({ data, query, copy, locale, base, prefix, specs }: Ctx
             },
           ]}
         />
+      ) : data.sample.runs > 0 ? (
+        <AtlasEmpty title={copy.comps.insufficient} action={
+          <a className={shared.link} href={hrefWith(`${prefix}/wow/mythic-plus/routes`, query)}>{copy.comps.viewRuns}</a>
+        }>{copy.comps.threshold(data.minSample)}</AtlasEmpty>
       ) : <NoMatch copy={copy} resetHref={base} />}
     </AtlasSection>
   );

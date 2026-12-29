@@ -35,8 +35,11 @@ const en = {
   invalidTitle: "This filter does not fit",
   invalid: "The dungeon is not in the current season or the group has more specs of a role than it can hold.",
   noMatchTitle: "No runs match",
-  noMatch: "No top run fits every filter. Remove a spec or lower the key level.",
+  noMatch: "Try another region, dungeon or key level.",
   comps: {
+    insufficient: "Too few runs with the same group",
+    threshold: (minimum: number) => `To rank a composition, we need at least ${minimum} runs with the same five specializations.`,
+    viewRuns: "View matching runs",
     breadcrumb: "Compositions",
     title: "Mythic+ team compositions",
     lede: "Groups that time the season's highest keys, and who to add to yours.",
@@ -160,8 +163,11 @@ const ru: CommunityCopy = {
   invalidTitle: "Фильтр не подходит",
   invalid: "Подземелья нет в текущем сезоне или в группе больше специализаций одной роли, чем мест.",
   noMatchTitle: "Подходящих забегов нет",
-  noMatch: "Ни один лучший забег не проходит все фильтры. Уберите специализацию или понизьте уровень ключа.",
+  noMatch: "Попробуйте другой регион, подземелье или уровень ключа.",
   comps: {
+    insufficient: "Мало забегов с одинаковым составом",
+    threshold: (minimum) => `Для рейтинга нужно не менее ${minimum} забегов с одним и тем же набором из пяти специализаций.`,
+    viewRuns: "Открыть найденные забеги",
     breadcrumb: "Составы",
     title: "Составы групп Mythic+",
     lede: "Группы, которые закрывают самые высокие ключи сезона, и кого добавить к вашей.",
@@ -250,3 +256,5 @@ const ru: CommunityCopy = {
 };
 
 export const communityCopy = { en, ru } as const;
+
+export const keyRangeLabel = (minimum: number, maximum: number) => minimum === maximum ? `+${minimum}` : `+${minimum}–${maximum}`;
