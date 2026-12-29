@@ -8,6 +8,11 @@ export function matchesSearch(query: string, values: string[]) {
   const haystack = searchText(values.join(" "));
   return searchText(query).split(/\s+/).every(word => haystack.includes(word));
 }
+/** Empty clears the filter. Invalid edits must not replace the active level. */
+export function validDungeonLevel(value: string) {
+  return value === "" || (/^\d{1,2}$/.test(value) && Number(value) >= 1 && Number(value) <= 60);
+}
+
 export function matchesLevel(level: string, min: number, max: number) {
   return level === "" || (Number(level) >= min && Number(level) <= max);
 }

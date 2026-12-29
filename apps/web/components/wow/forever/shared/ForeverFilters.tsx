@@ -77,11 +77,12 @@ export function ForeverSearch({ label, placeholder, id, className, ...input }: I
 }
 
 /** A level field: digits only, 1–60 unless the page says otherwise. */
-export function ForeverLevel({ label, id, min = 1, max = 60, className, ...input }: InputProps & { label: ReactNode }) {
+export function ForeverLevel({ label, id, min = 1, max = 60, className, error, ...input }: InputProps & { label: ReactNode; error?: string }) {
   const auto = useId();
   const fieldId = id ?? auto;
-  return <AtlasField label={label} htmlFor={fieldId} className={className ? `${styles.levelField} ${className}` : styles.levelField}>
-    <AtlasInput id={fieldId} type="number" inputMode="numeric" min={min} max={max} placeholder={`${min}–${max}`} {...input} />
+  return <AtlasField label={label} htmlFor={fieldId} error={error && <span id={`${fieldId}-error`}>{error}</span>}
+    className={className ? `${styles.levelField} ${className}` : styles.levelField}>
+    <AtlasInput id={fieldId} type="number" inputMode="numeric" aria-invalid={error ? true : undefined} aria-describedby={error ? `${fieldId}-error` : undefined} min={min} max={max} placeholder={`${min}–${max}`} {...input} />
   </AtlasField>;
 }
 

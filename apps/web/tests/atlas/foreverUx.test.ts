@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createDungeonSearch, matchesSearch, matchesLevel, matchesLoot } from "../../components/wow/forever/foreverFilters.ts";
+import { createDungeonSearch, matchesSearch, matchesLevel, matchesLoot, validDungeonLevel } from "../../components/wow/forever/foreverFilters.ts";
 import { bossLootQuery } from "../../components/wow/forever/lootSource.ts";
 import { instanceName } from "../../components/wow/forever/instanceLocalization.ts";
 import { newDungeons, returningDungeonDetails } from "../../components/wow/forever/instanceData.ts";
@@ -75,4 +75,9 @@ test("combines cached dungeon names with hit and loot terms across searches", ()
   assert.ok(!match("тень пустота").hit(dungeon, hit));
   assert.ok(match("blackrock 123 меч").item(dungeon, [123, "Меч", "Sword", "Boss", "Босс", 1, 60]));
   assert.ok(match("").direct(dungeon));
+});
+
+test("dungeon level edits apply only a whole playable level or an explicit reset", () => {
+  for (const value of ["", "1", "13", "60"]) assert.ok(validDungeonLevel(value));
+  for (const value of ["0", "-1", "61", "100", "3.5", "1e1", "abc"]) assert.equal(validDungeonLevel(value), false);
 });

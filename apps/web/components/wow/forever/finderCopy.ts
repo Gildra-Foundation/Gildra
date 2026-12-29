@@ -1,5 +1,6 @@
 export const finderCopy = {
   ru: {
+    levelError: "Укажите уровень от 1 до 60.",
     filters: "Фильтры и сортировка", hint: "Босс, предмет, ID, задание…", gear: "Поиск добычи",
     more: "Ещё результаты", found: "Найдено", region: "Континент",
     allRegions: "Все континенты", type: "Происхождение", any: "Все подземелья", returning: "Классические",
@@ -8,6 +9,7 @@ export const finderCopy = {
     next: "Следующий диапазон",
   },
   en: {
+    levelError: "Enter a level from 1 to 60.",
     filters: "Filters and sorting", hint: "Boss, item, ID, quest…", gear: "Find loot", more: "More results", found: "Results",
     region: "Continent", allRegions: "All continents", type: "Origin",
     any: "All dungeons", returning: "Classic", sort: "Sort by", level: "Level", short: "Fewest pulls",

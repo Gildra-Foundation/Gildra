@@ -26,7 +26,7 @@ import type { DungeonCardFacts } from "./instanceFacts";
 import { AtlasInstanceCard, AtlasInstanceLinks } from "@gildra/atlas-ui/AtlasInstanceCard";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { instanceLook } from "./InstanceCards";
-import { lootQueryId, createDungeonSearch, matchesLevel } from "./foreverFilters";
+import { lootQueryId, createDungeonSearch, matchesLevel, validDungeonLevel } from "./foreverFilters";
 import styles from "./foreverInstances.module.css";
 
 const searchCatalogue = createDungeonSearch();
@@ -55,6 +55,7 @@ function DungeonSearch({ lang, resetLimit }: { lang: Lang; resetLimit: () => voi
 
 function catalogFilters(filtersKey: string) {
   const params = new URLSearchParams(filtersKey);
+  const rawLevel = params.get("level") ?? "";
   const gear = selectedGear(params);
   const slot = params.get("lootSlot") ?? "";
   const origin = params.get("origin") ?? "";
@@ -65,7 +66,7 @@ function catalogFilters(filtersKey: string) {
     gear, slot, origin, region, progress, sort,
     gearOnly: !!(gear.player || slot),
     filtered: !!(origin || region || progress || sort),
-    level: params.get("level") ?? "",
+    rawLevel, level: validDungeonLevel(rawLevel) ? rawLevel : "",
     favorites: params.get("favorites") === "1",
   };
 }
@@ -81,6 +82,8 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
   const slotName = (id: number) => loot.slots[id] || loot.other;
   const options = useMemo(() => catalogFilters(filtersKey), [filtersKey]);
   const { gear, slot, origin, region, progress, sort, gearOnly, filtered, level, favorites } = options;
+  const [invalidLevel, setInvalidLevel] = useState<string | null>(null);
+  const levelError = invalidLevel !== null || !validDungeonLevel(options.rawLevel);
   const [limit, setLimit] = useState(8);
   const [tool, setTool] = useState<string | null>(null);
   const [mapLoaded, loadMap] = useState(false);
@@ -141,9 +144,18 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
     ? pages.filter(d => d.min > Number(level)).slice(0, 3) : [];
   return <div className={css.catalog}>
     <div className={css.bar}>
-      <ForeverFilters lang={lang} live inline onReset={query || level || favorites || gearOnly || filtered ? () => updateGuide({ q: "", level: "", favorites: "", region: "", progress: "", origin: "", order: "", player: "", spec: "", lootSlot: "" }) : undefined}
+      <ForeverFilters lang={lang} live inline onReset={query || level || levelError || favorites || gearOnly || filtered ? () => {
+        setInvalidLevel(null);
+        updateGuide({ q: "", level: "", favorites: "", region: "", progress: "", origin: "", order: "", player: "", spec: "", lootSlot: "" });
+      } : undefined}
         search={<DungeonSearch lang={lang} resetLimit={() => setLimit(8)} />}>
-        <ForeverLevel id="dungeon-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ level: e.target.value })} />
+        <ForeverLevel id="dungeon-level" label={t.yourLevel} value={invalidLevel ?? options.rawLevel}
+          error={levelError ? c.levelError : undefined} onChange={event => {
+            const { value, validity } = event.currentTarget;
+            if (validity.badInput || !validDungeonLevel(value)) return setInvalidLevel(value);
+            setInvalidLevel(null);
+            updateGuide({ level: value });
+          }} />
       </ForeverFilters>
       <CatalogTools lang={lang} dungeons={dungeons} options={options}
         hasRows={rows.length > 0} expanded={expanded} setTool={setTool} loadMap={loadMap} setLimit={setLimit}>
