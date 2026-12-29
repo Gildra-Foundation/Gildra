@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import { AtlasFillGrid, AtlasFrame, AtlasHero } from "@/components/atlas";
@@ -20,6 +21,8 @@ const roleGroup = (role: SpecEntry["role"]) => (role === "tank" || role === "hea
 /** /wow/classes: every playable class in the game's order with its specializations as rows — role, tier, best score, talents, rotation. */
 export async function ClassCatalogPage({ locale }: { locale: Locale }) {
   const copy = classCopy[locale];
+  // Read the cached standings at request time, including on the first visit after a build without API access.
+  await connection();
   const [tiers, boards] = await Promise.all([loadSpecTiers(), loadSpecBoards(midnightSpecializations)]);
   const bySlug = new Map<string, SpecEntry[]>();
   for (const spec of midnightSpecializations) bySlug.set(spec.classSlug, [...(bySlug.get(spec.classSlug) ?? []), spec]);
@@ -32,6 +35,7 @@ export async function ClassCatalogPage({ locale }: { locale: Locale }) {
         breadcrumbs={trail(locale, "classes")}
         breadcrumbsLabel={copy.breadcrumbs}
         title={copy.title}
+        lede={Object.keys(boards).length || Object.keys(tiers).length ? copy.standings : copy.standingsUnavailable}
         actions={<RoleFilter target="class-roster" label={copy.roleFilter} labels={copy.filters} />}
       />
       <div className={styles.roster} id="class-roster" data-role-filter="all">
