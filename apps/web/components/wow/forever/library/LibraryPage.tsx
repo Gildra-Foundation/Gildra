@@ -108,9 +108,10 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
   const edge = t.edges[query.edge as keyof typeof t.edges];
   const corrected = type === "recipe" ? undefined : correctedLevelRange({ ...query, type });
   const invalid = corrected ? { "aria-invalid": true, "aria-describedby": "level-range-error" } : undefined;
+  // A swap reuses this page. Remount edited inputs so their values follow the applied bounds.
   const levels = type === "recipe" ? [] : [
-    <ForeverLevel key="min" name="minLevel" label={t.min} max={LEVEL_CAP[type]} defaultValue={query.minLevel} {...invalid} />,
-    <ForeverLevel key="max" name="maxLevel" label={t.max} max={LEVEL_CAP[type]} defaultValue={query.maxLevel} {...invalid} />,
+    <ForeverLevel key={`min-${query.minLevel}`} name="minLevel" label={t.min} max={LEVEL_CAP[type]} defaultValue={query.minLevel} {...invalid} />,
+    <ForeverLevel key={`max-${query.maxLevel}`} name="maxLevel" label={t.max} max={LEVEL_CAP[type]} defaultValue={query.maxLevel} {...invalid} />,
   ];
   return <ForeverFrame lang={lang} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type] }]}
