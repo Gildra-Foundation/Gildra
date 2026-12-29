@@ -24,7 +24,7 @@
       await Promise.all([...reader.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = '/story-library/reader-runtime.js?v=20261023';
+        script.src = '/story-library/reader-runtime.js?v=20261229';
         script.onload = resolve;
         script.onerror = () => { script.remove(); reject(new Error('Reader unavailable')); };
         document.body.append(script);

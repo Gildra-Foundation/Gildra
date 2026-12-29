@@ -162,12 +162,12 @@ function releaseBook(){
   if(!reduced.matches){liftBusy=true;const a=book.animate([{transform:liftTransform(from,book.getBoundingClientRect())},{transform:'none'}],{duration:460,easing:'cubic-bezier(.4,0,.2,1)'});a.finished.finally(()=>{liftBusy=false;}).catch(()=>{});}
   holdButton.focus({preventScroll:true});
 }
-function updatePhonePage(){phonePage=viewport.scrollLeft>viewport.clientWidth/2?1:0;tabs.forEach((tab,i)=>tab.setAttribute('aria-current',i===phonePage?'page':'false'));}
+function updatePhonePage(){if(!phoneMode||!phoneQuery.matches)return;phonePage=viewport.scrollLeft>viewport.clientWidth/2?1:0;tabs.forEach((tab,i)=>tab.setAttribute('aria-current',i===phonePage?'page':'false'));}
 function turnTo(index){if(phase==='open')viewport.scrollTo({left:index*viewport.clientWidth,behavior:reduced.matches?'instant':'smooth'});}
 function selectChapter(index,focus=true){
   current=Math.max(0,Math.min(chapters.length-1,index));chapters.forEach((c,i)=>c.hidden=i!==current);links.forEach((a,i)=>a.setAttribute('aria-current',i===current?'page':'false'));story.scrollTop=0;
   $('#prev').disabled=current===0;$('#next').disabled=current===chapters.length-1;$('#counter').textContent=current===0?(en?'Preface':'Предисловие'):(en?`Chapter ${current} of ${chapters.length-1}`:`Глава ${current} из ${chapters.length-1}`);$('#chapterLabel').textContent=links[current].querySelector('span:last-child').textContent;
-  if(!focus)return;if(phoneMode)turnTo(1);story.focus({preventScroll:true});
+  readingProgress=0;if(!focus)return;phonePage=1;if(phoneMode)turnTo(1);story.focus({preventScroll:true});
   if(!reduced.matches)story.animate([{opacity:.3,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
 }
 cover.onclick=openBook;closeButton.onclick=closeBook;holdButton.onclick=liftBook;
@@ -178,10 +178,45 @@ libraryDialog?.addEventListener('cancel',event=>{event.preventDefault();if(!['op
 window.addEventListener('library:open',openBook);
 dialog.addEventListener('cancel',event=>{event.preventDefault();if(libraryMode&&!['open','held','closed'].includes(phase)&&finishMotion)finishMotion();closeBook();});
 heldDialog.addEventListener('cancel',event=>{event.preventDefault();releaseBook();});
-dialog.addEventListener('close',()=>{if(phoneMode&&phase!=='closed')finishClosed();});
+dialog.addEventListener('close',()=>{if(!dialog.open&&phoneMode&&phase!=='closed')finishClosed();});
 heldDialog.addEventListener('close',()=>{if(phase==='held'){readerHome.append(reader);document.body.style.overflow=savedOverflow;closeButton.textContent=closeLabel;setPhase('open');holdButton.focus({preventScroll:true});}});
 document.addEventListener('keydown',event=>{if(libraryMode&&event.key==='Escape'){event.preventDefault();window.libraryJourney?.escape();return;}if(event.key==='Escape'&&phase==='opening'&&finishMotion){event.preventDefault();finishMotion();closeBook();return;}if(event.key==='Escape'&&(phase==='open'||phase==='held')){event.preventDefault();closeBook();}});
-window.addEventListener('resize',()=>{if(finishMotion)finishMotion();if(phase==='open'&&phoneMode!==phoneQuery.matches){if(libraryMode)window.libraryJourney?.reset();else finishClosed();}if(phase==='open'&&phoneMode)viewport.scrollLeft=phonePage*viewport.clientWidth;});
+// Keep the same manuscript and chapter when the two-page spread becomes a phone dialog.
+let readingProgress=0;
+story.addEventListener('scroll',()=>{
+  const length=story.scrollHeight-story.clientHeight;
+  if(length>0&&phoneMode===phoneQuery.matches)readingProgress=story.scrollTop/length;
+},{passive:true});
+window.addEventListener('resize',()=>{
+  if(finishMotion)finishMotion();
+  if(phase==='held'&&phoneQuery.matches){
+    setPhase('open');
+    heldDialog.close();
+    closeButton.textContent=closeLabel;
+    phonePage=1;
+  }
+  if(phase!=='open')return;
+  if(phoneMode!==phoneQuery.matches){
+    phoneMode=phoneQuery.matches;
+    if(phoneMode){
+      if(libraryDialog)libraryDialog.close();else intro.hidden=false;
+      dialog.append(reader);
+      dialog.showModal();
+      document.body.style.overflow='hidden';
+    }else{
+      dialog.close();
+      readerHome.append(reader);
+      if(libraryDialog)libraryDialog.showModal();else intro.hidden=true;
+      document.body.style.overflow=libraryMode?'hidden':savedOverflow;
+    }
+    (phoneMode&&!phonePage?links[current]:story).focus({preventScroll:true});
+  }
+  if(phoneMode){
+    viewport.scrollTo({left:phonePage*viewport.clientWidth,behavior:'instant'});
+    updatePhonePage();
+  }
+  story.scrollTop=readingProgress*(story.scrollHeight-story.clientHeight);
+});
 ['pointerenter','pointerdown','focus'].forEach(event=>cover.addEventListener(event,warmBook,{passive:true}));
 const idleWarm=()=>window.requestIdleCallback?requestIdleCallback(warmBook,{timeout:1200}):setTimeout(warmBook,300);
 if(document.readyState==='complete')idleWarm();else window.addEventListener('load',idleWarm,{once:true});
