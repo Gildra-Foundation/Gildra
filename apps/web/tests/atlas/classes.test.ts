@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { heroShares } from "../../lib/games/wow/heroShares.ts";
 
 import { formatRussianTalentText, pickSpecVariant, resolvePluralForms } from "../../lib/talentText.ts";
 import { loadoutDistance, loadoutNodeRecords, loadoutSpecId, popularBuilds } from "../../lib/talentPopularBuilds.ts";
@@ -125,5 +126,20 @@ describe("class facts", () => {
       assert.equal(specStrengths[theme.slug]?.length, 3, `strengths of ${theme.slug}`);
       for (const hero of theme.heroPaths) assert.ok(heroTreeLines[hero.id], `hero tree ${hero.id} of ${theme.slug}`);
     }
+  });
+});
+
+describe("hero path percentages", () => {
+  const shares = (left: number, right: number) => heroShares([
+    { id: 1, name: "A", count: left }, { id: 2, name: "B", count: right },
+  ], 200).map(hero => Math.round(hero.share * 100));
+
+  it("allocates a half point only once for complementary paths", () => {
+    assert.deepEqual(shares(157, 43), [79, 21]);
+    assert.deepEqual(shares(197, 3), [99, 1]);
+    assert.deepEqual(shares(83, 117), [59, 41]);
+  });
+  it("does not distribute players without hero data", () => {
+    assert.deepEqual(shares(100, 40), [50, 20]);
   });
 });

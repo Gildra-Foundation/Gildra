@@ -1,4 +1,5 @@
 import "server-only";
+import { heroShares } from "./heroShares";
 import { publicMythicSnapshot } from "./publicMythicSnapshot";
 import { internalApiJson } from "@/lib/api/internal";
 import { runtimeFlags } from "@/lib/flags";
@@ -119,7 +120,7 @@ export async function loadSpecBoard(theme: TalentSpecTheme, full: boolean): Prom
   return {
     count,
     top: best ? { name: best.entry.name, realm: best.entry.realm.name, realmRu: best.entry.realm.nameRu, region: best.region, score: best.entry.score } : undefined,
-    heroes: [...heroCounts.values()].filter((hero) => hero.count > 0).map((hero) => ({ id: hero.id, name: hero.name, share: count ? hero.count / count : 0 })).sort((left, right) => right.share - left.share),
+    heroes: heroShares([...heroCounts.values()], count),
     trinkets: mergeItems(pages.map(({ page }) => ({ items: page.summary?.trinkets ?? [], sample: page.summary?.gearSample ?? 0 }))),
     weapons: mergeItems(pages.map(({ page }) => ({ items: page.summary?.weapons ?? [], sample: page.summary?.gearSample ?? 0 }))),
     builds: full ? popularBuilds(entries, { records: await treeRecords(theme, entries) }) : [],
