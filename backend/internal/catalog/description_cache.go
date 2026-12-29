@@ -181,6 +181,7 @@ func (s *Service) resolveDescriptions(ctx context.Context, entities []*Entity) e
 		if err := resolveEntityDescriptions(ctx, cache, entity); err != nil {
 			return err
 		}
+		reconcileSpellDamage(entity)
 	}
 	return nil
 }

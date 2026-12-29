@@ -23,7 +23,7 @@ func (s *Service) resolveSpellSummaries(ctx context.Context, cards []CardSummary
 		return nil
 	}
 	rows, err := s.postgres.Query(ctx, `
- SELECT e.id, v.build_id, spell.max_range,
+ SELECT e.id, v.build_id, spell.max_range, COALESCE(en.description,''), COALESCE(ru.description,''),
   ARRAY(SELECT DISTINCT o.owner_id FROM catalog_spell_owners o
    WHERE o.spell_version_id=v.id AND o.owner_type='class' ORDER BY 1),
   ARRAY(SELECT DISTINCT o.owner_id FROM catalog_spell_owners o
@@ -32,6 +32,8 @@ func (s *Service) resolveSpellSummaries(ctx context.Context, cards []CardSummary
    LATERAL jsonb_array_elements(CASE WHEN block->>'type'='spell_owners' THEN block->'entries' END) entry
    WHERE entry->>'owner_type' IN ('race','profession') AND entry->>'name'<>'' ORDER BY 1)
  FROM game_entities e JOIN game_entity_versions v ON v.id=e.published_version_id
+ LEFT JOIN game_entity_localizations en ON en.version_id=v.id AND en.locale='en_US'
+ LEFT JOIN game_entity_localizations ru ON ru.version_id=v.id AND ru.locale='ru_RU'
  LEFT JOIN catalog_spells spell ON spell.version_id=v.id
  LEFT JOIN catalog_entity_tooltips tooltip ON tooltip.version_id=v.id AND tooltip.locale=$2
  WHERE e.id=ANY($1::uuid[])`, ids, cards[0].Locale)
@@ -43,14 +45,24 @@ func (s *Service) resolveSpellSummaries(ctx context.Context, cards []CardSummary
 		var id uuid.UUID
 		var build int64
 		var yards *float64
+		var en, ru string
 		var classes, specs []int64
 		var sources []string
-		if err := rows.Scan(&id, &build, &yards, &classes, &specs, &sources); err != nil {
+		if err := rows.Scan(&id, &build, &yards, &en, &ru, &classes, &specs, &sources); err != nil {
 			return err
 		}
 		card := byID[id]
 		if card.BuildID == nil || *card.BuildID != build {
 			continue
+		}
+		if card.Product == "wow" && card.Description != "" {
+			if english, russian, changed := bilingualDamage(en, ru); changed {
+				if card.Locale == "ru_RU" {
+					card.Description = russian
+				} else {
+					card.Description = english
+				}
+			}
 		}
 		add := func(key, value string) { card.Highlights = append(card.Highlights, Highlight{Key: key, Value: value}) }
 		for _, class := range classes {
