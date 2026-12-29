@@ -47,7 +47,7 @@ export function ItemEffectMetadata({ entries, lang }: { entries: Block[]; lang: 
   if (!visible.length) return null;
   return <div className="db-tooltip-effect-meta">{visible.map(({ effect, charges }, index) => <div key={`${String(effect.spell_id)}-${index}`}>
     {charges > 0 ? <span>{copy.charges}: {charges} </span> : null}
-    {Number(effect.cooldown_ms ?? 0) > 0 ? <span>{copy.cooldown2}: {formatDuration(Number(effect.cooldown_ms), lang)} </span> : null}
+    {Number(effect.cooldown_ms ?? 0) > 0 ? <span>{copy.cooldown} {formatDuration(Number(effect.cooldown_ms), lang)} </span> : null}
     {Number(effect.specialization_id ?? 0) > 0 ? <span>{copy.specialization}: {specializationName(Number(effect.specialization_id), lang) || String(effect.specialization_id)}</span> : null}
   </div>)}</div>;
 }

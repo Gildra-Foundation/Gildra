@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { recordFacts } from "../../components/database/recordFacts.ts";
-import { className, requiredSkillLabel, subclassLabel } from "../../components/database/tooltipNames.ts";
-import { acquisitionLabel, formatDuration, formatMoney, formatPower, itemClassNames, safeTooltipText } from "../../components/database/tooltipText.ts";
+import { className, requiredSkillLabel, spellTalentRelationLabel, subclassLabel, talentRelationLabel } from "../../components/database/tooltipNames.ts";
+import { acquisitionLabel, formatCastTime, formatDuration, formatMoney, formatPower, itemClassNames, safeTooltipText } from "../../components/database/tooltipText.ts";
 import type { CatalogRecord } from "../../lib/api/client.ts";
 
 test("numbers of a tooltip read as the game writes them", () => {
@@ -22,6 +22,16 @@ test("codes of the game become words, unknown ones stay out", () => {
   assert.match(requiredSkillLabel(171, 50, "en"), /Alchemy \(50\)$/);
   assert.deepEqual(itemClassNames({ class_mask: 3 }, "en"), ["Warrior", "Paladin"]);
   assert.deepEqual(itemClassNames({ class_mask: -1 }, "en"), []);
+});
+
+test("spell details and summaries keep the same exact local cast time", () => {
+  assert.equal(formatCastTime(1750, "ru"), "Время применения 1,75 с");
+  assert.equal(formatCastTime(1750, "en"), "Cast time 1.75 sec");
+  const record = { tooltip: { blocks: [{ type: "cast_time", milliseconds: 1750 }, { type: "cooldown", milliseconds: 25000 }] } } as unknown as CatalogRecord;
+  assert.deepEqual(recordFacts(record, "ru").map(({ label, value }) => `${label} ${value}`), ["Время применения 1,75 с", "Восстановление 25 с"]);
+  assert.equal(spellTalentRelationLabel("modifies", "ru"), "изменяет это заклинание");
+  assert.equal(talentRelationLabel("modifies", "ru"), "Изменяет");
+  assert.equal(spellTalentRelationLabel("unknown", "ru"), "");
 });
 
 test("a source without a kind the page knows leaves no line", () => {

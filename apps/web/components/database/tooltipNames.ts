@@ -64,6 +64,14 @@ const LOOT_KINDS: Names = {
   container: ["Container", "Контейнер"], fishing: ["Fishing", "Рыбалка"], other: ["Other", "Другое"],
 };
 
+// A spell lists what a talent does to this spell. The reverse view
+// (a talent listing its spells) uses the action as a heading instead.
+const SPELL_TALENT_RELATIONS: Names = {
+  grants: ["grants this spell", "даёт это заклинание"],
+  replaces: ["replaces this spell", "заменяет это заклинание"],
+  modifies: ["modifies this spell", "изменяет это заклинание"],
+};
+
 const TALENT_RELATIONS: Names = {
   grants: ["Grants", "Даёт"],
   replaces: ["Replaces", "Заменяет"],
@@ -78,6 +86,7 @@ export const bindingLabel = (code: number, lang: Lang) => nameIn(BINDINGS, code,
 export const effectPrefix = (trigger: number, lang: Lang) => nameIn(EFFECT_PREFIXES, trigger, lang) ?? "";
 export const powerName = (type: number, lang: Lang) => nameIn(POWERS, type, lang) ?? tooltipContentCopy[lang].resource;
 export const lootKindLabel = (kind: string, lang: Lang) => nameIn(LOOT_KINDS, kind, lang) ?? kind;
+export const spellTalentRelationLabel = (relation: string, lang: Lang) => nameIn(SPELL_TALENT_RELATIONS, relation, lang) ?? "";
 export const talentRelationLabel = (relation: string, lang: Lang) => nameIn(TALENT_RELATIONS, relation, lang) ?? relation;
 export const inventoryTypeLabel = (code: number, lang: Lang) => inventoryTypeName(code, lang) ?? tooltipContentCopy[lang].equipment;
 export const subclassLabel = (classId: number, subclassId: number, lang: Lang) =>

@@ -102,7 +102,7 @@ function TooltipBlock({ block, entityType, wow, lang, mentions }: { block: Block
   if (type === "subtext" && typeof block.text === "string") { const text = safeTooltipText(block.text, lang); return text ? <div className="db-tooltip-subtext">{text}</div> : null; }
   if (type === "cast_time") return <div className="db-tooltip-mechanic">{formatCastTime(Number(block.milliseconds), lang)}</div>;
   if (type === "range") return <div className="db-tooltip-mechanic">{String(block.yards ?? "")} {copy.ydRange}</div>;
-  if (type === "cooldown") return <div className="db-tooltip-mechanic">{formatDuration(Number(block.milliseconds), lang)} {copy.cooldown}</div>;
+  if (type === "cooldown") return <div className="db-tooltip-mechanic">{copy.cooldown} {formatDuration(Number(block.milliseconds), lang)}</div>;
   if (type === "duration") return <div className="db-tooltip-mechanic">{copy.duration}: {formatDuration(Number(block.milliseconds), lang)}</div>;
   if (type === "power") return <div className="db-tooltip-mechanic">{formatPower(block, lang)}</div>;
   if (type === "sockets") return <div className="db-tooltip-socket">◇ {copy.hasSocket}</div>;

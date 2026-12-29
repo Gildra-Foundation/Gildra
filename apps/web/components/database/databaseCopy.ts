@@ -1,4 +1,4 @@
-import { formatNumber } from "@/lib/format";
+import { formatCastTime } from "./tooltipText";
 import type { Lang } from "@/lib/i18n";
 
 /**
@@ -81,12 +81,9 @@ export function highlightLabel(key: string, value: string, lang: Lang) {
     return value.split("+").map((school) => SPELL_SCHOOLS[school.trim()]?.[ru ? 1 : 0] ?? school).join(" + ");
   }
   if (key === "cast_time") {
-    if (/^instant$/i.test(value.trim())) return ru ? "Мгновенное действие" : "Instant";
+    if (/^instant$/i.test(value.trim())) return formatCastTime(0, lang);
     const ms = /^(\d+)\s*ms$/i.exec(value.trim());
-    if (ms) {
-      const text = formatNumber(Number(ms[1]) / 1000, lang, 2);
-      return ru ? `Применение: ${text} сек.` : `${text} sec cast`;
-    }
+    if (ms) return formatCastTime(Number(ms[1]), lang);
   }
   return value;
 }

@@ -2,7 +2,7 @@ import type { Lang } from "@/lib/i18n";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { verifiedMediaURL } from "./TooltipRelations";
 import { tooltipContentCopy } from "./tooltipContentCopy";
-import { specializationName, talentRelationLabel } from "./tooltipNames";
+import { specializationName, spellTalentRelationLabel, talentRelationLabel } from "./tooltipNames";
 import { formatDuration, formatGameNumber, rows, type Block } from "./tooltipText";
 
 export function SpellEffects({ entries, lang }: { entries: Block[]; lang: Lang }) {
@@ -28,8 +28,8 @@ export function SpellTalents({ entries, lang }: { entries: Block[]; lang: Lang }
   if (!unique.length) return null;
   return <div className="db-tooltip-talent-link"><b>{tooltipContentCopy[lang].relatedTalents}</b><span className="db-tooltip-related-inline">{unique.map((entry) => {
     const icon = verifiedMediaURL(String(entry.icon_url ?? ""));
-    const relation = String(entry.relationship ?? "grants");
-    return <span className="db-tooltip-owner-badge" key={String(entry.talent_id)}>{icon ? <img src={icon} alt="" loading="lazy" /> : null}<span>{String(entry.name)}{relation !== "grants" ? ` (${relation})` : ""}</span></span>;
+    const relation = spellTalentRelationLabel(String(entry.relationship ?? ""), lang);
+    return <span className="db-tooltip-owner-badge" key={String(entry.talent_id)}>{icon ? <img src={icon} alt="" loading="lazy" /> : null}<span>{String(entry.name)}{relation ? ` (${relation})` : ""}</span></span>;
   })}</span></div>;
 }
 

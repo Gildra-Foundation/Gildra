@@ -74,7 +74,8 @@ describe("library: record rows", () => {
     const spell = libraryRecordView(summary({ type: "spell", quality: undefined, itemLevel: undefined, highlights: [{ key: "school", value: "physical+fire" }, { key: "cast_time", value: "Instant" }] }), "ru");
     assert.equal(spell.castTime, "Мгновенно");
     assert.equal(castTimeLabel("1500 ms", "en"), "1.5 sec", "the column heading says Cast: the cell does not repeat it");
-    assert.equal(castTimeLabel("1500 ms", "ru"), "1,5 сек.");
+    assert.equal(castTimeLabel("1500 ms", "ru"), "1,5 с");
+    assert.equal(castTimeLabel("1750 ms", "ru"), "1,75 с");
     assert.match(spell.school ?? "", /\+/);
     assert.equal(spell.itemLevel, undefined);
   });

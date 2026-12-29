@@ -5,6 +5,7 @@ import { catalogIconUrl } from "@/lib/games/wow/assets";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
 import { highlightLabel } from "@/components/database/databaseCopy";
+import { formatDuration } from "@/components/database/tooltipText";
 import { className, specializationName } from "@/components/database/tooltipNames";
 import { cleanGameText } from "@/components/database/gameMarkup";
 import { inventoryTypeName } from "@/components/database/inventoryTypes";
@@ -59,7 +60,7 @@ export function castTimeLabel(value: string, lang: Lang) {
   if (/^instant$/i.test(value.trim())) return copy.instant;
   const ms = /^(\d+)\s*ms$/i.exec(value.trim());
   if (!ms) return value;
-  return copy.seconds(formatNumber(Number(ms[1]) / 1000, lang, 2));
+  return Number(ms[1]) === 0 ? copy.instant : formatDuration(Number(ms[1]), lang);
 }
 
 /** Separate similarly named player spells and other versions without guessing who casts them. */

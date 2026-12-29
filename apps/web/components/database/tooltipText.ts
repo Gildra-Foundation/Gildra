@@ -72,14 +72,14 @@ export function itemRaceRequirement(block: Block, lang: Lang) {
 export function formatCastTime(milliseconds: number, lang: Lang) {
   const copy = tooltipContentCopy[lang];
   if (milliseconds <= 0) return copy.instant;
-  return `${formatDuration(milliseconds, lang)} ${copy.cast}`;
+  return `${copy.factCast} ${formatDuration(milliseconds, lang)}`;
 }
 
 export function formatDuration(milliseconds: number, lang: Lang) {
   const copy = tooltipContentCopy[lang];
   const seconds = milliseconds / 1000;
   if (seconds >= 60 && seconds % 60 === 0) return `${seconds / 60} ${copy.min}`;
-  return `${Number.isInteger(seconds) ? seconds : seconds.toFixed(1)} ${copy.sec}`;
+  return `${formatNumber(seconds, lang, 3)} ${copy.sec}`;
 }
 
 export function formatPower(block: Block, lang: Lang) {

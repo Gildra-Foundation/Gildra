@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import { TYPE_SYMBOLS } from "@/components/database/typeSymbols";
+import { formatCastTime, formatDuration } from "@/components/database/tooltipText";
 import { tooltipContentCopy } from "@/components/database/tooltipContentCopy";
 import "@/components/database/catalogTooltip.css";
 import { recordIcon } from "@/lib/forever/database/recordIcon";
@@ -24,13 +25,6 @@ const resistances: Record<string, string> = {
 /** The snapshot names some attributes in English only. */
 const attributeName = (name: { en: string; ru?: string }, lang: ForeverLocale) =>
   lang === "ru" && (!name.ru || name.ru === name.en) ? resistances[name.en] ?? name.en : name[lang] || name.en;
-
-/** «3 min», «1.5 sec» — the way the game prints a span of time. */
-function span(milliseconds: number, lang: ForeverLocale) {
-  const copy = tooltipContentCopy[lang], seconds = milliseconds / 1000;
-  if (seconds >= 60 && seconds % 60 === 0) return `${number(seconds / 60, lang)} ${copy.min}`;
-  return `${number(seconds, lang, Number.isInteger(seconds) ? 0 : 1)} ${copy.sec}`;
-}
 
 /** Copper as gold, silver and copper. */
 function money(copper: number, lang: ForeverLocale) {
@@ -80,10 +74,10 @@ function tooltipLines(record: ForeverRecord, lang: ForeverLocale, questText?: Re
     if (rank) add("rank", rank, "db-tooltip-subtext");
     const pair = (key: string, left?: string, right?: string) => { if (left || right) lines.push(<div key={key} className="db-tooltip-stats"><div>{left ? <span>{left}</span> : null}{right ? <span>{right}</span> : null}</div></div>); };
     pair("cost", cost, range ? t.range(range) : undefined);
-    pair("cast", cast === undefined ? undefined : cast > 0 ? `${span(cast, lang)} ${copy.cast}` : copy.instant, cooldown ? `${span(cooldown, lang)} ${copy.cooldown}` : undefined);
+    pair("cast", cast === undefined ? undefined : formatCastTime(cast, lang), cooldown ? `${copy.cooldown} ${formatDuration(cooldown, lang)}` : undefined);
     if (record.requiredLevel && record.requiredLevel > 1) add("required", `${copy.requiresLevel} ${record.requiredLevel}`);
     if (description) add("description", description, "db-tooltip-spell-description");
-    if (duration && duration > 0) add("duration", `${copy.duration}: ${span(duration, lang)}`, "db-tooltip-mechanic");
+    if (duration && duration > 0) add("duration", `${copy.duration}: ${formatDuration(duration, lang)}`, "db-tooltip-mechanic");
     return lines;
   }
 
