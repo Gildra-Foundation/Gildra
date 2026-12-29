@@ -125,3 +125,9 @@ a.itemName:focus-visible { outline: 2px solid var(--atlas-accent-strong); outlin
 @media (forced-colors: active) { .slot, .panel, .palette { border-color: CanvasText; } .slot[data-selected] { outline: 2px solid Highlight; } }
 .confirm { display: grid; gap: var(--atlas-space-3); padding: var(--atlas-space-4); }
 .confirm ul { max-height: 36vh; overflow-y: auto; margin: 0; padding-inline-start: var(--atlas-space-4); }
+.paletteHeading a { display: none; }
+@media (max-width: 1099px) {
+  .paletteHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: var(--atlas-space-1); }
+  .paletteHeading a { display: inline-flex; gap: var(--atlas-space-1); align-items: center; min-height: var(--atlas-control-height); font-size: var(--atlas-text-small); color: var(--atlas-accent); font-variant-numeric: tabular-nums; }
+  .head .title { scroll-margin-block-start: var(--atlas-sticky-offset, 6rem); }
+}

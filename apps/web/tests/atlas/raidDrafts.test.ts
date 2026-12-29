@@ -24,3 +24,10 @@ test("a shared roster overrides only its own size and clears stay empty", () => 
   assert.equal(encodeRoster(switchDraft(draft, "mythic").roster), "");
   assert.equal(encodeRoster(readDrafts(new URLSearchParams(), storeDrafts(draft)).roster), "ga");
 });
+
+test("the roster shortcut describes occupancy in the selected language", async () => {
+  const { raidCompositionCopy } = await import("../../components/wow/raidComposition/raidCompositionCopy.ts");
+  assert.equal(raidCompositionCopy.ru.rosterCount(20, 20), "Состав · 20 из 20");
+  assert.equal(raidCompositionCopy.en.rosterCount(21, 30), "Roster · 21 of 30");
+  assert.match(raidCompositionCopy.ru.added("Друид (Баланс)", 5), /Друид \(Баланс\).*5/);
+});

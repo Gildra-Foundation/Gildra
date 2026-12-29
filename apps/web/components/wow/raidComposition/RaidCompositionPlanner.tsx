@@ -9,6 +9,8 @@ import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasShareButton } from "@gildra/atlas-ui/AtlasShareButton";
 import { AtlasWorkbench } from "@gildra/atlas-ui/AtlasWorkbench";
+import { notify } from "@gildra/atlas-ui/toast";
+import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryRecordPath } from "@/lib/library/recordPath";
@@ -109,7 +111,11 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
   const players = roster.filter(Boolean).length;
   const { groups, max } = RAID_SIZES[size];
 
-  const announce = useCallback((text: string) => setMessage(text), []);
+  const stacked = useMediaQuery("(max-width: 1099px)");
+  const announce = useCallback((text: string) => {
+    if (stacked && text) notify(text, { locale: lang });
+    setMessage(stacked ? "" : text);
+  }, [lang, stacked]);
   const groupOf = (index: number) => Math.floor(index / GROUP_SIZE) + 1;
   const label = (slug: string) => specName(specBySlug.get(slug)!, lang, copy);
 
@@ -173,7 +179,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
     else setDrafts({ ...switchDraft(drafts, "mythic"), roster: resizeRoster(TYPICAL_MYTHIC, "mythic") });
     setPending(null);
     setSelected(null);
-    announce("");
+    announce(copy.rosterCount(preset === "clear" ? 0 : TYPICAL_MYTHIC.length, preset === "clear" ? max : RAID_SIZES.mythic.max));
   };
 
   // Drag and drop (mouse): palette → slot, slot → slot, slot → palette removes.
@@ -240,7 +246,10 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
         </div>
       </div>
       <div className={styles.palette} data-drop={dropTarget === "palette" || undefined} onDragOver={overPalette} onDragLeave={() => setDropTarget(null)} onDrop={dropOnPalette}>
-        <h2 className={styles.title}>{copy.specs}</h2>
+        <div className={styles.paletteHeading}>
+          <h2 className={styles.title}>{copy.specs}</h2>
+          <a href="#raid-roster-title">{copy.rosterCount(players, max)} <ChevronDown aria-hidden="true" size={16} /></a>
+        </div>
         <ul className={styles.classes}>
           {PLANNER_CLASSES.map(({ classKey, specs }) => (
             <li key={classKey} className={styles.classCard} style={classStyle(specs[0])}>
@@ -270,7 +279,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
     <AtlasWorkbench rail={rail} width={336}>
       <section className={styles.panel} aria-labelledby="raid-roster-title">
         <div className={styles.head}>
-          <h2 id="raid-roster-title" className={styles.title}>{copy.rosterTitle}</h2>
+          <h2 id="raid-roster-title" tabIndex={-1} className={styles.title}>{copy.rosterTitle}</h2>
           <dl className={styles.summary}>
             <div data-role="players">
               <dt><Users aria-hidden="true" />{copy.players}</dt>
