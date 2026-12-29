@@ -64,6 +64,8 @@ function entries(locale: Locale): SiteSearchEntry[] {
     list.push({ t: entry.name[locale], s: label.profession[locale], h: `/wow/forever/professions/${entry.slug}`, k: entry.name[other], g: "section", d: "Forever" });
   }
 
+  // Search preserves insertion order for equal scores. Forever pages already filter to their own edition.
+  for (const entry of midnightClasses) list.push({ t: ru ? entry.nameRu : entry.nameEn, s: label.class[locale], h: `/wow/classes/${entry.slug}`, k: ru ? entry.nameEn : entry.nameRu, g: "class", i: classIcon(entry.slug), d: "Midnight" });
   for (const entry of foreverClasses) {
     list.push({ t: `${entry.name[locale]} — ${label.talents[locale]}`, s: label.talents[locale], h: `/wow/forever/talent-calc/${entry.slug}`, k: entry.name[other], g: "talents", i: classIcon(entry.slug), d: "Forever" });
     list.push({ t: entry.name[locale], s: label.class[locale], h: `/wow/forever/classes/${entry.slug}`, k: entry.name[other], g: "class", i: classIcon(entry.slug), d: "Forever" });
@@ -106,7 +108,6 @@ function entries(locale: Locale): SiteSearchEntry[] {
     list.push({ t: ru ? dungeon.nameRu : dungeon.name, s: label.dungeon[locale], h: `/wow/mythic-plus/midnight-season-2/${slug}`, k: ru ? dungeon.name : dungeon.nameRu, g: "dungeon", i: journalInstanceIcon(slug) ?? undefined });
   }
 
-  for (const entry of midnightClasses) list.push({ t: ru ? entry.nameRu : entry.nameEn, s: label.class[locale], h: `/wow/classes#${entry.slug}`, k: ru ? entry.nameEn : entry.nameRu, g: "class", i: classIcon(entry.slug) });
   for (const spec of midnightSpecializations) {
     list.push({
       t: ru ? `${spec.specNameRu} · ${spec.classNameRu}` : `${spec.specName} ${spec.className}`,
