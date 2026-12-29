@@ -13,6 +13,7 @@ type Copy = {
   statWeekly: string; statOneTime: string;
   region: string; regions: { eu: string; us: string };
   leveling: string; from: string; recipesFrom: string; sources: Record<RecipeSource, string>;
+  addSources: (names: string) => string; extendTo: (skill: number) => string;
   skill: string; recipe: string; reagents: string; cost: string;
   stepsLabel: string; shopping: string; item: string; need: string; have: string; band: (yellow: number, green: number, grey: number) => string;
   training: string; noPrice: string; short: string; reachedOnly: (skill: number) => string;
@@ -48,6 +49,7 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     region: "Region", regions: { eu: "Europe", us: "Americas" },
     leveling: "Leveling", from: "Current skill", recipesFrom: "Recipes you can use",
     sources: { start: "Known", trainer: "Trainer", research: "Discovery", specialization: "Specialization", vendor: "Vendor", quest: "Quest", drop: "Drop" },
+    addSources: (names) => `To continue, include recipes from these sources: ${names}.`, extendTo: (skill) => `Show route to ${skill}`,
     skill: "Skill", recipe: "Recipe", reagents: "Reagents", cost: "Cost",
     stepsLabel: "Leveling steps", shopping: "Shopping list", item: "Reagent", need: "Need", have: "Have",
     band: (yellow, green, grey) => `Orange to ${yellow}, yellow to ${green}, green to ${grey}`,
@@ -91,6 +93,7 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     region: "Регион", regions: { eu: "Европа", us: "Америка" },
     leveling: "Прокачка", from: "Текущий навык", recipesFrom: "Какие рецепты использовать",
     sources: { start: "Известные", trainer: "Наставник", research: "Открытие", specialization: "Специализация", vendor: "Торговец", quest: "Задание", drop: "Добыча" },
+    addSources: (names) => `Чтобы продолжить, добавьте источники рецептов: ${names}.`, extendTo: (skill) => `Показать путь до ${skill}`,
     skill: "Навык", recipe: "Рецепт", reagents: "Реагенты", cost: "Цена",
     stepsLabel: "Шаги прокачки", shopping: "Список покупок", item: "Реагент", need: "Нужно", have: "Есть",
     band: (yellow, green, grey) => `Оранжевый до ${yellow}, жёлтый до ${green}, зелёный до ${grey}`,

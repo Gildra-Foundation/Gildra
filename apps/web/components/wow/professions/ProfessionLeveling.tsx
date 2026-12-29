@@ -5,6 +5,7 @@ import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "re
 import { Check, ChevronDown, FlaskConical, GitBranch, GraduationCap, Info, ScrollText, Skull, Store } from "lucide-react";
 import { MaterialPlaque } from "@/components/classic/material/MaterialPlaque";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { libraryRecordPath } from "@/lib/library/recordPath";
@@ -179,6 +180,13 @@ export function ProfessionLeveling(props: Props) {
   const [legend, setLegend] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const route = useMemo(() => planRoute(recipes, items, prices, { from, to: maxSkill, sources }), [recipes, items, prices, from, maxSkill, sources]);
+  const extension = useMemo(() => {
+    if (route.reached >= maxSkill || sources.length === available.length) return null;
+    const full = planRoute(recipes, items, prices, { from, to: maxSkill, sources: available });
+    if (full.reached <= route.reached) return null;
+    const extra = available.filter(source => !sources.includes(source) && full.steps.some(step => step.recipe.source === source));
+    return { extra, reached: full.reached };
+  }, [route, maxSkill, sources, available, recipes, items, prices, from]);
   const list = useMemo(() => shoppingList(route.steps, items, prices), [route, items, prices]);
   const costs = list.map((entry) => buyCost(entry, entry.qty - (have[entry.item] ?? 0), items, prices));
   const reagents = costs.reduce((sum, cost) => sum + (cost?.total ?? 0), 0);
@@ -192,9 +200,13 @@ export function ProfessionLeveling(props: Props) {
   return <div className={styles.leveling} id="profession-leveling" style={{ ...DIFFICULTY_STYLE, ...professionAccentStyle(props.slug) }}>
     <MaterialPlaque kit={PROFESSION_KIT} as="aside" className={styles.summary} style={THIN_PLAQUE} data-answer aria-label={c.leveling}>
       <div className={styles.summaryHead}>
-        <span className={styles.summaryRange}>{from} → {route.reached}</span>
+        <span className={styles.summaryRange} aria-live="polite">{from} → {route.reached}</span>
         {route.priced && route.steps.length ? <strong className={styles.total}><AtlasMoney value={tidy(total)} locale={lang} /></strong> : null}
       </div>
+      {extension ? <>
+        <span className={shared.note}>{c.addSources(extension.extra.map(source => c.sources[source]).join(", "))}</span>
+        <AtlasButton type="button" onClick={() => setSources([...sources, ...extension.extra])}>{c.extendTo(extension.reached)}</AtlasButton>
+      </> : null}
       <label className={styles.skill}>
         <span className={styles.label}>{c.from}</span>
         <input className={styles.range} type="range" min={1} max={maxSkill - 1} value={from} aria-hidden="true" tabIndex={-1}
@@ -255,7 +267,7 @@ export function ProfessionLeveling(props: Props) {
       {route.steps.length === 0 ? <p className={shared.notice} role="status">{c.noRoute}</p> : <ol className={styles.steps} aria-label={c.stepsLabel}>
         {route.steps.map((step, i) => <Step key={`${step.from}-${step.recipe.id}`} step={step} index={i} props={props} />)}
       </ol>}
-      {route.steps.length && route.reached < maxSkill ? <p className={shared.notice} role="status">{c.reachedOnly(route.reached)}</p> : null}
+      {route.steps.length && route.reached < maxSkill && !extension ? <p className={shared.notice} role="status">{c.reachedOnly(route.reached)}</p> : null}
       {props.children}
     </div>
 
