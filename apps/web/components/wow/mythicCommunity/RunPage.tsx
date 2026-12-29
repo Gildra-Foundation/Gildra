@@ -9,7 +9,7 @@ import { rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecIcon, 
 import { dungeonCardScene } from "@/lib/wow/dungeonArtDirection";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { heroName, leaderboardSpec, talentsUrl } from "@/lib/games/wow/mplusLeaderboardView";
-import { clock } from "@/lib/games/wow/mythicPlusRunsTypes";
+import { clock, runClock } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { runHref, upgradeMarks, type RunDetail, type RunLoad, type RunPlayer } from "@/lib/games/wow/mythicPlusRunTypes";
 import { loadRunReplay, loadSimilarRoute, type ReplayView } from "@/lib/games/wow/mythicPlusRunLog";
 import type { ReplayStat } from "@/lib/games/wow/mythicPlusReplayModel";
@@ -37,7 +37,7 @@ export function RunPage({ locale, load, id }: { locale: Locale; load: RunLoad; i
   const dungeon = dungeonLabel(slug, run.dungeon.name, locale);
   const region = run.players[0]?.region;
   const date = run.completedAt ? new Intl.DateTimeFormat(copy.dateLocale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(run.completedAt)) : "";
-  const delta = run.timerMs - run.clearMs;
+  const { clearMs, timerMs, delta } = runClock(run);
   const body = { run, season, copy, locale, prefix };
 
   return (
@@ -60,7 +60,7 @@ export function RunPage({ locale, load, id }: { locale: Locale; load: RunLoad; i
         </ul>
       ) : undefined}
       facts={[
-        { key: "time", value: <time dateTime={duration(run.clearMs)}>{clock(run.clearMs)}</time>, label: `${copy.run.timer} ${clock(run.timerMs)}` },
+        { key: "time", value: <time dateTime={duration(clearMs)}>{clock(clearMs)}</time>, label: `${copy.run.timer} ${clock(timerMs)}` },
         { key: "left", value: <span className={styles.delta} data-tone={delta >= 0 ? "positive" : "negative"}>{delta >= 0 ? "" : "+"}{clock(Math.abs(delta))}</span>, label: delta >= 0 ? copy.run.timed(run.chests) : copy.run.over },
         ...(run.deaths !== null ? [{ key: "deaths", value: formatNumber(run.deaths, locale), label: copy.run.deaths }] : []),
         ...(run.score ? [{ key: "score", value: formatNumber(run.score, locale, 1), label: copy.run.score }] : []),
@@ -95,7 +95,7 @@ function RunBody({ run, season, copy, locale, prefix, view, fallback }: BodyProp
       {view ? <RouteSection run={run} view={view} season={season} copy={copy} locale={locale} />
         : fallback ? (
           <RouteSection run={fallback.run} view={fallback.view} season={season} copy={copy} locale={locale}
-            note={<>{viewer.similar}: +{fallback.run.level} · {clock(fallback.run.clearMs)} <a className={shared.link} href={runHref(prefix, fallback.run.id)}>{viewer.open}</a></>} />
+            note={<>{viewer.similar}: +{fallback.run.level} · {clock(runClock(fallback.run).clearMs)} <a className={shared.link} href={runHref(prefix, fallback.run.id)}>{viewer.open}</a></>} />
         )
           : view === null ? (
             <AtlasSection id="route" title={copy.replay.title}>
@@ -131,13 +131,14 @@ function RouteSection({ run, view, season, copy, locale, note }: { run: RunDetai
 
 /** Clear time against the timer of a run without a log: one bar with the +3/+2/+1 marks and the boss fights on it. */
 function RunClock({ run, copy }: { run: RunDetail; copy: CommunityCopy }) {
+  const { clearMs, timerMs } = runClock(run);
   const scale = Math.max(run.timerMs, run.clearMs);
   const at = (ms: number) => `${Math.min(100, (ms / scale) * 100)}%`;
   const marks = [...upgradeMarks].map((mark) => ({ label: `+${mark.chests}`, ms: run.timerMs * mark.share })).concat({ label: "+1", ms: run.timerMs });
   return (
     <AtlasSection id="clock" title={copy.run.timerTitle}>
       <div className={shared.panel}>
-        <div className={styles.bar} role="img" aria-label={`${copy.run.clear} ${clock(run.clearMs)} / ${copy.run.timer} ${clock(run.timerMs)}`}>
+        <div className={styles.bar} role="img" aria-label={`${copy.run.clear} ${clock(clearMs)} / ${copy.run.timer} ${clock(timerMs)}`}>
           <span className={styles.track}>
             <span className={styles.fill} data-over={run.clearMs > run.timerMs ? "" : undefined} style={{ inlineSize: at(run.clearMs) }} />
             {run.encounters.map((boss, index) => (
@@ -151,7 +152,7 @@ function RunClock({ run, copy }: { run: RunDetail; copy: CommunityCopy }) {
             <span key={`pin-${boss.name}-${index}`} className={styles.pin} style={{ insetInlineStart: at((boss.startMs + boss.endMs) / 2) }}>{index + 1}</span>
           ))}
         </div>
-        <div className={styles.axis} aria-hidden="true"><span>0:00</span><span>{clock(scale)}</span></div>
+        <div className={styles.axis} aria-hidden="true"><span>0:00</span><span>{clock(Math.max(timerMs, clearMs))}</span></div>
       </div>
     </AtlasSection>
   );

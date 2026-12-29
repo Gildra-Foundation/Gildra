@@ -139,3 +139,16 @@ export function clock(ms: number) {
   const seconds = Math.round(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+/**
+ * Raider.IO includes the final millisecond of the allowed second (28:00.999).
+ * Display that second, reconcile the visible times and preserve the raw outcome,
+ * including finishes less than half a second either side of the threshold.
+ * Keep raw milliseconds for ranking, log matching and upgrade calculations.
+ */
+export function runClock({ timerMs, clearMs }: { timerMs: number; clearMs: number }) {
+  const limit = Math.floor(timerMs / 1000) * 1000;
+  const rounded = Math.round(clearMs / 1000) * 1000;
+  const clear = clearMs <= timerMs ? Math.min(limit, rounded) : Math.max(limit + 1000, rounded);
+  return { timerMs: limit, clearMs: clear, delta: limit - clear };
+}

@@ -4,7 +4,7 @@ import { communityCopy } from "@/components/wow/mythicCommunity/communityCopy";
 import { dungeonLabel } from "@/components/wow/mythicCommunity/CommunityParts";
 import { pageOpenGraph, pairedAlternates } from "@/lib/seo/metadata";
 import { loadMythicPlusRun } from "./mythicPlusRun";
-import { clock } from "./mythicPlusRunsTypes";
+import { clock, runClock } from "./mythicPlusRunsTypes";
 
 /**
  * Title and description of a run page. Run pages stay out of the index: thousands of
@@ -19,6 +19,6 @@ export async function runMetadata(id: number, locale: "en" | "ru"): Promise<Meta
   const { run } = load;
   const dungeon = dungeonLabel(run.dungeon.slug, run.dungeon.name, locale).name;
   const title = copy.run.metaTitle(dungeon, run.level);
-  const description = copy.run.metaDescription(dungeon, run.level, clock(run.clearMs));
+  const description = copy.run.metaDescription(dungeon, run.level, clock(runClock(run).clearMs));
   return { title, description, robots, alternates, openGraph: pageOpenGraph(locale, { title, description, path: String(alternates.canonical) }) };
 }

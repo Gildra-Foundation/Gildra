@@ -13,7 +13,7 @@ import { dungeonBackdropSmall } from "@/lib/wow/dungeonArtDirection";
 import { dungeonRoutes } from "@/lib/data/wow/mythic/dungeonRoutes";
 import { wowSourceName, wowSourceNameLang } from "@/lib/wow/sourceLocale";
 import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
-import { clock } from "@/lib/games/wow/mythicPlusRunsTypes";
+import { clock, runClock } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { leaderboardSearch, talentsUrl, leaderboardSpec } from "@/lib/games/wow/mplusLeaderboardView";
 import { formatNumber } from "@/lib/format";
 import { trail } from "@/lib/routes/registry";
@@ -107,6 +107,7 @@ function BestRuns({ runs, locale, copy }: { runs: PlayerBestRun[]; locale: Local
         <ol className={styles.runs}>
           {runs.map((run) => {
             const name = dungeonName(run, locale);
+            const shown = run.timerMs ? runClock({ timerMs: run.timerMs, clearMs: run.durationMs }) : null;
             const used = run.timerMs ? Math.min(100, (run.durationMs / run.timerMs) * 100) : undefined;
             const body = <>
               <span className={styles.runArt} aria-hidden="true">
@@ -120,7 +121,7 @@ function BestRuns({ runs, locale, copy }: { runs: PlayerBestRun[]; locale: Local
                 <span className={styles.runDungeon} lang={name.lang}>{name.name}</span>
                 {used !== undefined ? <span className={styles.runClock} data-depleted={!run.timed || undefined} aria-hidden="true"><span style={{ inlineSize: `${used}%` }} /></span> : null}
                 <span className={styles.runMeta}>
-                  <span><b>{clock(run.durationMs)}</b>{run.timerMs ? ` / ${clock(run.timerMs)}` : ""}</span>
+                  <span><b>{clock(shown?.clearMs ?? run.durationMs)}</b>{shown ? ` / ${clock(shown.timerMs)}` : ""}</span>
                   {run.completedAt ? <time dateTime={new Date(run.completedAt).toISOString()}>{date.format(new Date(run.completedAt))}</time> : null}
                 </span>
               </span>

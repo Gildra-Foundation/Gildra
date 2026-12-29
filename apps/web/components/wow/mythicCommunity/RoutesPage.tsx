@@ -4,7 +4,7 @@ import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
 import { Below, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecIcon, SpecMark } from "@/components/wow/shared/rankings/RankParts";
 import { runHref } from "@/lib/games/wow/mythicPlusRunTypes";
 import { loadMythicPlusRuns } from "@/lib/games/wow/mythicPlusRuns";
-import { clock, runsRoles, withSpec, withoutSpec, type RunLink, type RunsQuery, type RunsResponse, type RunsRole } from "@/lib/games/wow/mythicPlusRunsTypes";
+import { clock, runClock, runsRoles, withSpec, withoutSpec, type RunLink, type RunsQuery, type RunsResponse, type RunsRole } from "@/lib/games/wow/mythicPlusRunsTypes";
 import { trail } from "@/lib/routes/registry";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { dungeonLabel, Filters, GroupIcons, hrefWith, LoadState, NoMatch, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
@@ -96,7 +96,7 @@ function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
       aside={query.dungeon ? <a className={shared.link} href={`https://keystone.guru/routes/retail/${query.dungeon}`} rel="noreferrer" target="_blank">{copy.routes.guru}<ArrowUpRight aria-hidden="true" /></a> : undefined}>
       <RankTable
         label={copy.routes.resultsTitle}
-        rows={data.runs}
+        rows={data.runs.map((run) => ({ ...run, ...runClock(run) }))}
         rowKey={(run) => String(run.id)}
         columns={[
           { key: "key", header: copy.routes.key, className: styles.keyCol, cell: (run) => <span className={shared.key}>+{run.level}<span className={styles.stars} role="img" aria-label={copy.routes.upgrades(run.chests)}>{"★".repeat(run.chests)}</span></span> },

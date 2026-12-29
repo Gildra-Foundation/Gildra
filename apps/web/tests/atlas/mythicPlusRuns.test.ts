@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { clock, parseRunsQuery, runsSearch, withSpec, withoutSpec } from "../../lib/games/wow/mythicPlusRunsTypes.ts";
+import { clock, runClock, parseRunsQuery, runsSearch, withSpec, withoutSpec } from "../../lib/games/wow/mythicPlusRunsTypes.ts";
 import { parseRunId, runHref, toRunDetail } from "../../lib/games/wow/mythicPlusRunTypes.ts";
 import { communityCopy } from "../../components/wow/mythicCommunity/communityCopy.ts";
 import { staticPaths } from "../../lib/games/wow/sitemap.ts";
@@ -73,5 +73,20 @@ describe("Mythic+ run page", () => {
     assert.equal(parseRunId("24026346"), 24026346);
     for (const value of ["", "0", "012", "1e5", "24026346-24-ruby", "99999999999", "-4"]) assert.equal(parseRunId(value), null, value);
     assert.equal(runHref("/ru", 5), "/ru/wow/mythic-plus/routes/5");
+  });
+});
+
+describe("Mythic+ inclusive keystone timer", () => {
+  it("uses the atlas limit and subtracts displayed times", () => {
+    const run = runClock({ timerMs: 1_680_999, clearMs: 1_667_000 });
+    assert.deepEqual([clock(run.timerMs), clock(run.clearMs), clock(run.delta)], ["28:00", "27:47", "0:13"]);
+    assert.equal(clock(runClock({ timerMs: 1_800_999, clearMs: 1_790_400 }).timerMs), "30:00");
+  });
+
+  it("cannot turn a timed run into overtime or hide an overrun", () => {
+    for (const timerMs of [1_680_999, 1_680_000]) {
+      assert.equal(runClock({ timerMs, clearMs: timerMs }).delta, 0);
+      assert.equal(runClock({ timerMs, clearMs: timerMs + 1 }).delta, -1_000);
+    }
   });
 });
