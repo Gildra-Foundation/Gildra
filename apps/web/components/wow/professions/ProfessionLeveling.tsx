@@ -9,10 +9,11 @@ import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import {
-  buyCost, DEFAULT_ROUTE_SOURCES, planRoute, professionIconUrl, ROUTE_SOURCES, shoppingList, skillBand, wayCommand,
+  buyCost, planRoute, professionIconUrl, ROUTE_SOURCES, shoppingList, skillBand, wayCommand,
   type RouteStep, type SpecializationUnlock,
 } from "@/lib/wow/professions/leveling";
 import type { ProfessionCurrency, ProfessionItem, ProfessionPlace, ProfessionPrices, ProfessionRecipe, RecipeCost, RecipePlace, RecipeSource } from "@/lib/wow/professions/types";
+import { useLevelingSettings } from "./useLevelingSettings";
 import { CopyCommand } from "./CopyCommand";
 import { ProfessionIcon as FramedIcon } from "./hub/ProfessionParts";
 import { PROFESSION_KIT, professionAccentStyle } from "./hub/professionKit";
@@ -174,17 +175,15 @@ export function ProfessionLeveling(props: Props) {
   const c = professionsCopy[lang];
   const legendId = useId(), listId = useId();
   const available = useMemo(() => ROUTE_SOURCES.filter((source) => recipes.some((recipe) => recipe.source === source)), [recipes]);
-  const [from, setFrom] = useState(1);
+  const { from, setFrom, sources, setSources, have, setHave } = useLevelingSettings(props.slug, maxSkill, available);
   const [legend, setLegend] = useState(false);
-  const [sources, setSources] = useState<RecipeSource[]>(() => available.filter((source) => DEFAULT_ROUTE_SOURCES.includes(source)));
   const [listOpen, setListOpen] = useState(false);
-  const [have, setHave] = useState<Record<number, number>>({});
   const route = useMemo(() => planRoute(recipes, items, prices, { from, to: maxSkill, sources }), [recipes, items, prices, from, maxSkill, sources]);
   const list = useMemo(() => shoppingList(route.steps, items, prices), [route, items, prices]);
   const costs = list.map((entry) => buyCost(entry, entry.qty - (have[entry.item] ?? 0), items, prices));
   const reagents = costs.reduce((sum, cost) => sum + (cost?.total ?? 0), 0);
   const total = reagents + route.trainingCost;
-  const toggle = (source: RecipeSource) => setSources((current) => current.includes(source) ? current.filter((s) => s !== source) : [...current, source]);
+  const toggle = (source: RecipeSource) => setSources(sources.includes(source) ? sources.filter((s) => s !== source) : [...sources, source]);
   const groups = [
     { key: "auction", title: c.fromAuction, rows: list.map((entry, i) => ({ entry, cost: costs[i] })).filter(({ entry }) => !entry.buy?.vendor) },
     { key: "vendor", title: c.fromVendor, rows: list.map((entry, i) => ({ entry, cost: costs[i] })).filter(({ entry }) => entry.buy?.vendor) },
@@ -240,7 +239,7 @@ export function ProfessionLeveling(props: Props) {
                   </th>
                   <td data-numeric className={clsx(styles.need, styles.needCell)}>{entry.qty.toLocaleString(lang)}</td>
                   <td data-numeric><input className={styles.have} type="number" inputMode="numeric" min={0} value={have[entry.item] ?? ""} placeholder="0" aria-label={`${c.have}: ${info?.name[lang] ?? entry.item}`}
-                    onChange={(event) => { const value = Math.max(0, Math.floor(Number(event.target.value) || 0)); setHave((current) => ({ ...current, [entry.item]: value })); }} /></td>
+                    onChange={(event) => { const value = Math.max(0, Math.floor(Number(event.target.value) || 0)); setHave(entry.item, value); }} /></td>
                   {route.priced ? <td data-numeric>{cost ? <AtlasMoney value={tidy(cost.total)} locale={lang} /> : <span className={shared.note}>{c.noPrice}</span>}</td> : null}
                 </tr>;
               })}

@@ -1,8 +1,11 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 /** Only carry the choices supported by the same tool in the other language. */
 export function localeQuery(path: string | null, search: string) {
+  if (path && /^\/(?:ru\/)?wow\/professions\/[^/]+\/?$/.test(path)) {
+    return new URLSearchParams(search).get("region") === "us" ? "?region=us" : "";
+  }
   if (!path || !/^\/(?:ru\/)?wow\/mists\/talents\/[^/]+\/?$/.test(path)) return "";
   const params = new URLSearchParams(search);
   const build = new URLSearchParams();
@@ -29,4 +32,10 @@ function subscribe(update: () => void) {
 
 export function useLocaleQuery(path: string | null) {
   return useSyncExternalStore(subscribe, () => localeQuery(path, window.location.search), () => "");
+}
+
+// A rewritten region can change without changing the visible pathname.
+export function LocaleQuerySignal() {
+  useEffect(notifyLocaleQuery, []);
+  return null;
 }

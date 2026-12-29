@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import vm from "node:vm";
 
+import { localeQuery } from "../../components/platform/locale/useLocaleQuery.ts";
 import { localeArrivalScript } from "../../components/platform/locale/localeArrivalScript.ts";
 import { LOCALE_SWITCH_KEY, readingAnchor } from "../../components/platform/locale/localeSwitch.ts";
 
@@ -113,4 +114,14 @@ describe("locale arrival script", () => {
     assert.deepEqual(older.scrolls, [900, 900]);
     assert.equal(older.dataset.localeArrival, "4");
   });
+});
+
+it("profession language links follow the selected price region in both locales", () => {
+  for (const prefix of ["", "/ru"]) {
+    const path = prefix + "/wow/professions/jewelcrafting";
+    assert.equal(localeQuery(path, "?region=us&unrelated=1"), "?region=us");
+    assert.equal(localeQuery(path, "?region=eu"), "");
+    assert.equal(localeQuery(path, ""), "");
+    assert.equal(localeQuery(prefix + "/account", "?region=us"), "");
+  }
 });
