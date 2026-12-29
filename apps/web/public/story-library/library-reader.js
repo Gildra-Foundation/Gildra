@@ -51,6 +51,10 @@
     }
   }
   cover.addEventListener('click', firstOpen);
+  document.querySelector('.descend').addEventListener('click', event => {
+    event.preventDefault();
+    cover.click();
+  });
   ['pointerenter', 'focus'].forEach(event => cover.addEventListener(event, () => prepareReader().catch(() => {}), {once: true}));
   const prefetch = () => prepareReader().catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(prefetch, {timeout: 1500});
