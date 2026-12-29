@@ -1,4 +1,4 @@
-import { LIBRARY_INTERNAL_NAME } from "@/lib/library/internalName";
+import { isInternalRecord, LIBRARY_INTERNAL_NAME } from "@/lib/library/internalName";
 
 /**
  * Pure logic of the related-records part of a library record page: which
@@ -33,7 +33,7 @@ function groupRank(key: string) {
  * again (an item "obtained from" a recipe that also "creates" it); empty groups go.
  */
 export function relationGroups(relationships: Relationship[]): RelationGroup[] {
-  const visible = relationships.filter((entry) => !LIBRARY_INTERNAL_NAME.test(entry.entity.name ?? ""));
+  const visible = relationships.filter(({ entity }) => !isInternalRecord(entity.name, entity.type, entity.externalId));
   const grouped = Array.from(Map.groupBy(visible, (entry) => `${entry.direction}:${entry.relation}`))
     .map(([key, entries]) => ({ key, entries }))
     .sort((left, right) => groupRank(left.key) - groupRank(right.key));

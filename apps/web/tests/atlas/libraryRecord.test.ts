@@ -78,6 +78,15 @@ describe("library record: tooltip values", () => {
 });
 
 describe("library record: related groups", () => {
+  it("offers only playable specializations on class pages in either language", () => {
+    for (const name of ["Initial", "Начальный"]) {
+      const initial = rel("incoming", "belongs_to", { type: "specialization", externalId: 1456, name });
+      const havoc = rel("incoming", "belongs_to", { type: "specialization", externalId: 577, name: "Havoc" });
+      assert.deepEqual(relationGroups([initial, havoc])[0].entries, [havoc]);
+      assert.deepEqual(relationGroups([initial]), []);
+    }
+  });
+
   it("leaves client placeholders out and shows a record once, in the group a player looks for first", () => {
     const recipe = { id: "recipe", type: "recipe", name: "Thunderfury" };
     const groups = relationGroups([
