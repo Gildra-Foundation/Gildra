@@ -52,6 +52,8 @@ export function CookieNotice() {
     const content = document.getElementById("atlas-content");
     const mounts = new MutationObserver(apply);
     if (content) mounts.observe(content, { childList: true, subtree: true });
+    // The notification host mounts directly under body on the first toast.
+    mounts.observe(document.body, { childList: true });
     return () => {
       observer.disconnect();
       mounts.disconnect();

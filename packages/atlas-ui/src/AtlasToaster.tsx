@@ -15,6 +15,8 @@ let root: Root | null = null;
 export function showAtlasToast(message: string, tone: AtlasToastTone, locale: "en" | "ru") {
   if (!root) {
     const host = document.createElement("div");
+    host.dataset.cookieNoticeSpace = "";
+    host.className = styles.host;
     document.body.appendChild(host);
     root = createRoot(host);
     root.render(

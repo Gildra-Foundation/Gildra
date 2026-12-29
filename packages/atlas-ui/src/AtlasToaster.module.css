@@ -1,4 +1,8 @@
 /* atlas:strict — Valyro owns the toast stack, timers, swipe and F8; atlas supplies the surface. */
+/* Only the host receives the measured, non-inheriting notice height. */
+.host { --toast-clearance: var(--cookie-notice-space, 0px); }
+.toaster :global(.ui-toaster[data-y="bottom"]) { margin-block-end: var(--toast-clearance, 0px); }
+
 .toaster {
   --ui-toast-bg: var(--atlas-surface-raised);
   --ui-toast-fg: var(--atlas-text-strong);
