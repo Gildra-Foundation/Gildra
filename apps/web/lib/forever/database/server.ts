@@ -255,3 +255,21 @@ export async function foreverSearch(query: ForeverQuery) {
   const records = offsets ? Array.from(offsets.subarray(start, start + 48), i => index[i]) : index.slice(start, start + 48);
   return { edition: "forever" as const, type, page, pages, total, categories, records };
 }
+
+/** Only ambiguous quest rows need a second line. Resolve their links from this page and the cached NPC index. */
+export async function questRecipients(rows: ForeverSummary[], lang: ForeverLocale) {
+  const name = (row: ForeverSummary) => row.name[lang] || row.name.en;
+  const counts = new Map<string, number>();
+  for (const row of rows) counts.set(name(row), (counts.get(name(row)) ?? 0) + 1);
+  const duplicates = rows.filter(row => row.type === "quest" && counts.get(name(row))! > 1);
+  const result = new Map<number, string>();
+  if (!duplicates.length) return result;
+  const { index } = await searchIndex("npc");
+  await Promise.all(duplicates.map(async row => {
+    const quest = await foreverRecord("quest", row.id);
+    const recipient = quest?.relations.find(edge => edge.kind === "endsAt" && edge.type === "npc");
+    const npc = recipient && index.find(entry => entry.id === recipient.id);
+    if (npc) result.set(row.id, name(npc));
+  }));
+  return result;
+}

@@ -18,7 +18,7 @@ import { recordIcon } from "@/lib/forever/database/recordIcon";
 import { FOREVER_TYPES, foreverRecordPath, isForeverType, type ForeverLocale, type ForeverRecord, type ForeverRelation, type ForeverSummary, type ForeverType } from "@/lib/forever/database/contract";
 import { questRecipientMention } from "@/lib/forever/database/questRecipient";
 import { withRussianEffects } from "@/lib/forever/database/effects";
-import { foreverRecord, foreverSearch, foreverTotals, libraryNeighbors, type ForeverQuery } from "@/lib/forever/database/server";
+import { foreverRecord, foreverSearch, foreverTotals, libraryNeighbors, questRecipients, type ForeverQuery } from "@/lib/forever/database/server";
 import { spellRank, spellSchool } from "@/lib/forever/database/spellFacts";
 import { professionBySlug } from "@/lib/forever/guides/professions";
 import { FOREVER_UI_TEXTURES } from "@/lib/games/wow/assets";
@@ -92,6 +92,7 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
   const found = name ? Object.fromEntries(await Promise.all(FOREVER_TYPES.map(async entry => [entry, (await foreverSearch({ type: entry, q: name })).total] as const))) as Record<ForeverType, number> : undefined;
   const result = await foreverSearch({ ...query, type: isForeverType(query.type) ? query.type : found ? FOREVER_TYPES.reduce((best, entry) => (found[entry] > found[best] ? entry : best)) : undefined });
   const type = result.type;
+  const recipients = type === "quest" ? await questRecipients(result.records, lang) : undefined;
   const tabUrl = (entry: ForeverType) => (name ? `${typeUrl(lang, entry)}&${new URLSearchParams({ q: name })}` : typeUrl(lang, entry));
   const pageUrl = (page: number) => {
     const params = new URLSearchParams({ type });
@@ -132,6 +133,7 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
         ]} />
         : <ForeverList label={t.types[type]} className={styles.records}>
           {result.records.map(record => <ForeverListRow key={record.id} href={foreverRecordPath(record.type, record.id, lang)} title={shownName(record, lang)}
+            note={recipients?.has(record.id) ? `${t.edges.endsAt} · ${recipients.get(record.id)}` : undefined}
             icon={<ForeverIcon src={recordIcon(record)} size={36} />} values={type === "recipe" && query.category ? undefined : recordLine(record, lang).filter(Boolean).join(" · ") || undefined} />)}
         </ForeverList>}
       <ForeverPager lang={lang} label={t.types[type]} page={result.page} pages={result.pages}
