@@ -2,7 +2,23 @@
 
 import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { reversedBounds } from "@/lib/library/levelBounds";
 import { trackCatalogEvent } from "@/lib/catalogAnalytics";
+
+function validateRange(range: HTMLElement, swap = false) {
+  const [from, to] = range.querySelectorAll<HTMLInputElement>("input[type=number]");
+  const message = range.querySelector<HTMLElement>("[data-range-error]");
+  if (!from || !to || !message) return;
+  if (swap) [from.value, to.value] = [to.value, from.value];
+  const invalid = reversedBounds(from.value, to.value);
+  for (const field of [from, to]) {
+    field.setAttribute("aria-invalid", String(invalid));
+    if (invalid) field.setAttribute("aria-describedby", `library-range-${from.name}`);
+    else field.removeAttribute("aria-describedby");
+  }
+  message.hidden = !invalid;
+  return invalid ? from : undefined;
+}
 
 type CatalogEvent = Parameters<typeof trackCatalogEvent>[0];
 
@@ -44,10 +60,23 @@ export function CatalogBehavior({ rootId, lang, zeroResults }: { rootId: string;
       trackCatalogEvent(name as CatalogEvent, lang, { ...properties, ...extra });
     };
 
+    const onInput = (event: Event) => {
+      if (!(event.target instanceof HTMLInputElement)) return;
+      const range = event.target.closest<HTMLElement>("[data-level-range]");
+      if (range) validateRange(range);
+    };
+
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       track(event.target.closest("[data-track]"));
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const swap = event.target.closest("[data-swap-range]")?.closest<HTMLElement>("[data-level-range]");
+      if (swap) {
+        validateRange(swap, true);
+        swap.querySelector<HTMLInputElement>("input")?.focus();
+        swap.closest("form")?.requestSubmit();
+        return;
+      }
       const back = event.target.closest<HTMLAnchorElement>("a[data-history-back]");
       if (back && window.history.length > 1) {
         event.preventDefault();
@@ -71,6 +100,14 @@ export function CatalogBehavior({ rootId, lang, zeroResults }: { rootId: string;
       const form = event.target;
       if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-catalog-form")) return;
       event.preventDefault();
+      for (const range of form.querySelectorAll<HTMLElement>("[data-level-range]")) {
+        const invalid = validateRange(range);
+        if (!invalid) continue;
+        const toggle = form.querySelector<HTMLInputElement>("#library-filters-toggle");
+        if (toggle) toggle.checked = true;
+        invalid.focus();
+        return;
+      }
       const data = new FormData(form);
       const params = new URLSearchParams();
       data.forEach((value, key) => {
@@ -86,10 +123,12 @@ export function CatalogBehavior({ rootId, lang, zeroResults }: { rootId: string;
       if (select instanceof HTMLSelectElement && select.hasAttribute("data-autosubmit")) select.form?.requestSubmit();
     };
 
+    root.addEventListener("input", onInput);
     root.addEventListener("click", onClick);
     root.addEventListener("submit", onSubmit);
     root.addEventListener("change", onChange);
     return () => {
+      root.removeEventListener("input", onInput);
       root.removeEventListener("click", onClick);
       root.removeEventListener("submit", onSubmit);
       root.removeEventListener("change", onChange);

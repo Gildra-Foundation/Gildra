@@ -23,6 +23,8 @@ export const libraryCardCopy = {
     allResults: (query: string) => `Все результаты: «${query}»`,
     suggestionsLabel: "Подсказки поиска",
     filters: "Фильтры",
+    invalidRange: "Минимальный уровень выше максимального.",
+    swapRange: "Поменять местами",
     tooShort: "Введите хотя бы три буквы",
   },
   en: {
@@ -46,6 +48,8 @@ export const libraryCardCopy = {
     allResults: (query: string) => `All results for “${query}”`,
     suggestionsLabel: "Search suggestions",
     filters: "Filters",
+    invalidRange: "Minimum level exceeds maximum level.",
+    swapRange: "Swap levels",
     tooShort: "Type at least three letters",
   },
 } satisfies Record<Lang, Record<string, unknown>>;

@@ -12,9 +12,14 @@ try {
     const upper = main.getByRole("spinbutton").nth(1);
     const submit = main.getByRole("button", { name: /^(Apply|Применить)$/ });
     await page.goto(base + prefix + "/library/items");
-    await lower.fill("20");
-    await upper.fill("80");
+    await lower.fill("80");
+    await upper.fill("20");
     await submit.click();
+    await main.getByRole("alert").waitFor();
+    assert.equal(await lower.getAttribute("aria-invalid"), "true");
+    assert.equal(await upper.getAttribute("aria-invalid"), "true");
+    assert.equal(new URL(page.url()).search, "");
+    await main.getByRole("button", { name: /^(Swap levels|Поменять местами)$/ }).click();
     await page.waitForURL(url => url.searchParams.get("minLevel") === "20");
     await main.getByRole("table").waitFor();
     assert.doesNotMatch(await main.innerText(), /(?:Found|Найдено):\s*—/);

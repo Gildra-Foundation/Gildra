@@ -1,3 +1,4 @@
+import { invalidLibraryBounds } from "@/lib/library/levelBounds";
 import { libraryProduct, libraryProductPath, emptyProductDataset } from "@/lib/library/product";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -61,11 +62,12 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
   // A filtered list the catalog cannot answer (a slow facet query) leaves the page and its filters in place;
   // only a failure of the plain list closes the page.
   const narrowed = facets.length > 0 || [filters.q, filters.cursor, filters.minLevel, filters.maxLevel, filters.minRequiredLevel, filters.maxRequiredLevel].some((value) => value?.trim());
+  const invalidBounds = invalidLibraryBounds(filters);
   let listFailed = false;
   let catalog, categories, entityTypes, products;
   try {
     [catalog, categories, entityTypes, products] = await Promise.all([
-      getCatalogPage({ ...catalogParams, includeTotal: false }).catch((error): CatalogPage => {
+      invalidBounds ? { data: [], pagination: { hasMore: false } } : getCatalogPage({ ...catalogParams, includeTotal: false }).catch((error): CatalogPage => {
         if (!narrowed) throw error;
         console.error("library filtered list unavailable", error);
         listFailed = true;
@@ -97,7 +99,7 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
         <LibraryWorkspace
           lang={lang}
           dataset={dataset}
-          totalCount={listFailed || !narrowed ? undefined : <Suspense fallback={null}><CatalogTotal className={styles.found} params={{ ...catalogParams, cursor: undefined }} /></Suspense>}
+          totalCount={invalidBounds || listFailed || !narrowed ? undefined : <Suspense fallback={null}><CatalogTotal className={styles.found} params={{ ...catalogParams, cursor: undefined }} /></Suspense>}
           catalog={catalog}
           categories={categories}
           entityType={entityTypes.find((entry) => entry.type === dataset.entityType)}

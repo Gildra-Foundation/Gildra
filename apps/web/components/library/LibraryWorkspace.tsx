@@ -1,3 +1,4 @@
+import { invalidLibraryBounds, reversedBounds } from "@/lib/library/levelBounds";
 import { libraryCopy } from "@/components/library/libraryCopy";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -77,6 +78,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
   const selectedCategory = (filter: Filter) => filter.categories.find((category) => facets.includes(category.path));
   const known = new Map(filters.flatMap((filter) => filter.categories.map((category) => [category.path, category] as const)));
   const levelCount = items ? LEVELS.filter((key) => levels[key]).length : 0;
+  const invalidBounds = invalidLibraryBounds(state);
   const tooShort = searchTooShort(query);
   const narrowed = Boolean(query.trim() || facets.length || levelCount);
   const rows = libraryRecordViews(catalog.data, lang, selectedProduct);
@@ -85,7 +87,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
     dataset: dataset.slug, product: selectedProduct, q: query, facets,
     minLevel: level(state.minLevel), maxLevel: level(state.maxLevel), minRequiredLevel: level(state.minRequiredLevel), maxRequiredLevel: level(state.maxRequiredLevel),
   };
-  const zeroResults = !catalog.data.length && narrowed && !failed && !tooShort ? JSON.stringify({ query, type: dataset.entityType, facets: facets.join(",") }) : undefined;
+  const zeroResults = !catalog.data.length && narrowed && !failed && !invalidBounds && !tooShort ? JSON.stringify({ query, type: dataset.entityType, facets: facets.join(",") }) : undefined;
   const hidden = (fields: Record<string, string>) => Object.entries(fields).filter(([key, value]) => value && !(key === "product" && value === "wow"))
     .map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />);
   const filterCount = facets.length + levelCount + (selectedProduct === "wow" ? 0 : 1);
@@ -106,7 +108,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
           {hasFilters ? (
             <>
               {/* Phones fold the selects under one toggle (a checkbox, so it works without JavaScript); wider screens always show them. */}
-              <input id="library-filters-toggle" type="checkbox" className={styles.filtersToggle} aria-controls="library-filters" />
+              <input id="library-filters-toggle" type="checkbox" defaultChecked={invalidBounds} className={styles.filtersToggle} aria-controls="library-filters" />
               <label htmlFor="library-filters-toggle" className={styles.filtersButton}>
                 <SlidersHorizontal aria-hidden="true" />{libraryCardCopy[lang].filters}{filterCount ? <b>{filterCount}</b> : null}
               </label>
@@ -122,13 +124,21 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
                 {/* Facets chosen by URL that no select offers stay applied. */}
                 {facets.filter((facet) => !known.has(facet)).map((facet) => <input key={facet} type="hidden" name="facet" value={facet} />)}
                 {items ? <>
-                  {([[copy.itemLevel, "minLevel", "maxLevel", copy.itemLevelFrom, copy.itemLevelTo], [copy.charLevel, "minRequiredLevel", "maxRequiredLevel", copy.charLevelFrom, copy.charLevelTo]] as const).map(([title, from, to, fromLabel, toLabel]) => (
-                    <fieldset key={`${from}:${levels[from]}:${levels[to]}`} className={styles.levels}>
-                      <legend>{title}</legend>
-                      <AtlasInput name={from} type="number" min="0" max="9999" inputMode="numeric" defaultValue={levels[from]} placeholder={copy.from} aria-label={fromLabel} />
-                      <AtlasInput name={to} type="number" min="0" max="9999" inputMode="numeric" defaultValue={levels[to]} placeholder={copy.to} aria-label={toLabel} />
-                    </fieldset>
-                  ))}
+                  {([[copy.itemLevel, "minLevel", "maxLevel", copy.itemLevelFrom, copy.itemLevelTo], [copy.charLevel, "minRequiredLevel", "maxRequiredLevel", copy.charLevelFrom, copy.charLevelTo]] as const).map(([title, from, to, fromLabel, toLabel]) => {
+                    const reversed = reversedBounds(levels[from], levels[to]);
+                    const message = `library-range-${from}`;
+                    return (
+                      <fieldset key={`${from}:${levels[from]}:${levels[to]}`} className={styles.levels} data-level-range>
+                        <legend>{title}</legend>
+                        <AtlasInput name={from} type="number" aria-invalid={reversed} aria-describedby={reversed ? message : undefined} min="0" max="9999" inputMode="numeric" defaultValue={levels[from]} placeholder={copy.from} aria-label={fromLabel} />
+                        <AtlasInput name={to} type="number" aria-invalid={reversed} aria-describedby={reversed ? message : undefined} min="0" max="9999" inputMode="numeric" defaultValue={levels[to]} placeholder={copy.to} aria-label={toLabel} />
+                        <div className={styles.rangeError} hidden={!reversed} data-range-error>
+                          <span id={message} role="alert">{libraryCardCopy[lang].invalidRange}</span>
+                          <AtlasButton type="button" size="sm" data-swap-range>{libraryCardCopy[lang].swapRange}</AtlasButton>
+                        </div>
+                      </fieldset>
+                    );
+                  })}
                   <AtlasButton type="submit" size="sm">{copy.apply}</AtlasButton>
                 </> : null}
                 {products.length > 1 ? (
@@ -174,7 +184,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
               rows={rows} next={next} query={listQuery} nextHref={next ? link({ cursor: next }) : undefined} iconSymbol={entityType?.iconSymbol} />
             <LibraryHoverPreview rootId={RESULTS_ID} lang={lang} iconSymbol={entityType?.iconSymbol} loadingLabel={libraryCardCopy[lang].hoverLoading} />
           </>
-        ) : failed ? (
+        ) : invalidBounds ? null : failed ? (
           <AtlasError title={libraryCardCopy[lang].moreError} titleAs="h3"
             actions={<AtlasButton data-catalog-retry>{libraryCardCopy[lang].retry}</AtlasButton>} />
         ) : (
