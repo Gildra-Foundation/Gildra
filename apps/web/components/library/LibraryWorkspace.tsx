@@ -123,7 +123,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
                 {facets.filter((facet) => !known.has(facet)).map((facet) => <input key={facet} type="hidden" name="facet" value={facet} />)}
                 {items ? <>
                   {([[copy.itemLevel, "minLevel", "maxLevel", copy.itemLevelFrom, copy.itemLevelTo], [copy.charLevel, "minRequiredLevel", "maxRequiredLevel", copy.charLevelFrom, copy.charLevelTo]] as const).map(([title, from, to, fromLabel, toLabel]) => (
-                    <fieldset key={from} className={styles.levels}>
+                    <fieldset key={`${from}:${levels[from]}:${levels[to]}`} className={styles.levels}>
                       <legend>{title}</legend>
                       <AtlasInput name={from} type="number" min="0" max="9999" inputMode="numeric" defaultValue={levels[from]} placeholder={copy.from} aria-label={fromLabel} />
                       <AtlasInput name={to} type="number" min="0" max="9999" inputMode="numeric" defaultValue={levels[to]} placeholder={copy.to} aria-label={toLabel} />
