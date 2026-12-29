@@ -50,6 +50,18 @@ try {
   }
   await context.close();
  }
+ // A first visit must allow spending points while the consent choice is pending.
+ for (const lang of ['en', 'ru']) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await page.goto(`${base}${lang === 'ru' ? '/ru' : ''}/wow/forever/talent-calc/warrior`);
+  const notice = page.getByRole('region', { name: lang === 'ru' ? 'Файлы cookie' : 'Cookies' });
+  await notice.waitFor();
+  const add = page.getByRole('button', { name: lang === 'ru' ? 'Добавить ранг' : 'Add rank', exact: true });
+  await add.tap({ timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('[data-points-left]')?.textContent === '50');
+  check(await notice.isVisible(), `rank-without-consent:${lang}`);
+  await page.close();
+ }
  // Index geometry and all nine edition-aware class destinations.
  for(const width of [1440,390,320]) for(const lang of ['en','ru']) {
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});

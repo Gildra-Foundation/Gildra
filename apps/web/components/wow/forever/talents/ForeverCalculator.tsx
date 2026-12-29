@@ -200,7 +200,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
           onShow={(node, focused) => { setShown({ tree, node }); if (focused) setFocusNodes(current => ({ ...current, [tree.id]: node.id })); }}
           onEdit={edit} onKey={(event, node) => navigate(event, tree, node)} onReset={() => resetTree(tree)} />)}
       </div>
-      <aside className={styles.detail} aria-label={t.inspector}>
+      <aside className={styles.detail} aria-label={t.inspector} data-cookie-notice-space>
         <TalentDetail tree={shown.tree} node={shown.node} rank={build.ranks[shown.node.id] ?? 0} lang={lang} left={budget - spent}
           requirements={requirementText(shown.tree, shown.node)}
           canAdd={Boolean(changeRank(cls, build, shown.node.id, 1))} canRemove={Boolean(changeRank(cls, build, shown.node.id, -1))}
