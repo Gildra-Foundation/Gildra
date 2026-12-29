@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, ChevronDown, Eraser, Users, X } from "lucide-react";
 import { HealerIcon, MeleeIcon, RangedIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
+import { AtlasDialog } from "@gildra/atlas-ui/AtlasDialog";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasShareButton } from "@gildra/atlas-ui/AtlasShareButton";
 import { AtlasWorkbench } from "@gildra/atlas-ui/AtlasWorkbench";
@@ -15,10 +16,11 @@ import { classColors } from "@/lib/atlas/dataPalette";
 import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import { classIcon, specIcon } from "@/lib/games/wow/assets";
 import {
-  ARMORS, COVERAGE, GROUP_SIZE, PLANNER_CLASSES, RAID_SIZES, ROLES, TYPICAL_MYTHIC, armorCounts, coverageOf, decodeRoster,
+  ARMORS, COVERAGE, GROUP_SIZE, PLANNER_CLASSES, RAID_SIZES, ROLES, TYPICAL_MYTHIC, armorCounts, coverageOf,
   emptyRoster, encodeRoster, isRaidSize, resizeRoster, roleCounts, specBySlug, spellOf,
-  type CoverageItem, type PlannerSpec, type RaidSize, type Roster,
+  type CoverageItem, type PlannerSpec, type Roster,
 } from "@/lib/wow/raidComposition/model";
+import { readDrafts, storeDrafts, switchDraft } from "@/lib/wow/raidComposition/drafts";
 import { raidCompositionCopy, type RaidCompositionCopy } from "./raidCompositionCopy";
 import styles from "./raidComposition.module.css";
 
@@ -72,8 +74,10 @@ const DRAG_TYPE = "application/x-gildra-raid-slot";
 /** The specs to pick from in the rail; the groups and what they bring beside it. */
 export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libraryOpen: boolean }) {
   const copy = raidCompositionCopy[lang];
-  const [size, setSize] = useState<RaidSize>("mythic");
-  const [roster, setRoster] = useState<Roster>(() => emptyRoster("mythic"));
+  const [drafts, setDrafts] = useState(() => readDrafts(new URLSearchParams(), null));
+  const { size, roster } = drafts;
+  const setRoster = (edit: (current: Roster) => Roster) => setDrafts((prev) => ({ ...prev, roster: edit(prev.roster) }));
+  const [pending, setPending] = useState<"typical" | "clear" | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
@@ -83,12 +87,9 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
   // State from the shared link first, otherwise the visitor's last roster.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const from = (params.has("r") || params.has("size") ? Object.fromEntries(params) : readStoredJson(STORAGE_KEY)) as { size?: string; r?: unknown } | null;
-    const nextSize = isRaidSize(from?.size) ? from.size : "mythic";
     // The address and storage exist only in the browser: read once after hydration so the server HTML stays the empty roster.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSize(nextSize);
-    setRoster(decodeRoster(typeof from?.r === "string" ? from.r : "", nextSize));
+    setDrafts(readDrafts(params, readStoredJson(STORAGE_KEY)));
     setReady(true);
   }, []);
 
@@ -99,8 +100,8 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
     if (size === "mythic") url.searchParams.delete("size"); else url.searchParams.set("size", size);
     if (code) url.searchParams.set("r", code); else url.searchParams.delete("r");
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-    writeStoredJson(STORAGE_KEY, { size, r: code });
-  }, [ready, roster, size]);
+    writeStoredJson(STORAGE_KEY, storeDrafts(drafts));
+  }, [ready, drafts, roster, size]);
 
   const coverage = useMemo(() => coverageOf(roster), [roster]);
   const roles = useMemo(() => roleCounts(roster), [roster]);
@@ -155,16 +156,24 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
 
   const chooseSize = (value: string) => {
     if (!isRaidSize(value) || value === size) return;
-    setSize(value);
-    setRoster((current) => resizeRoster(current, value));
+    setDrafts(switchDraft(drafts, value));
     setSelected(null);
+    announce("");
+  };
+
+  const affected = (preset: "clear" | "typical") => {
+    const target = preset === "clear" ? roster : size === "mythic" ? roster : drafts.other;
+    return target?.flatMap((slug, index) => slug && (preset === "clear" || slug !== TYPICAL_MYTHIC[index])
+      ? [copy.filledSlot(groupOf(index), index % GROUP_SIZE + 1, label(slug))] : []) ?? [];
   };
 
   const applyPreset = (preset: "clear" | "typical") => {
-    if (preset === "clear") { setRoster(emptyRoster(size)); setSelected(null); return; }
-    setSize("mythic");
-    setRoster(resizeRoster(TYPICAL_MYTHIC, "mythic"));
+    if (!pending && affected(preset).length) { setPending(preset); return; }
+    if (preset === "clear") setRoster(() => emptyRoster(size));
+    else setDrafts({ ...switchDraft(drafts, "mythic"), roster: resizeRoster(TYPICAL_MYTHIC, "mythic") });
+    setPending(null);
     setSelected(null);
+    announce("");
   };
 
   // Drag and drop (mouse): palette → slot, slot → slot, slot → palette removes.
@@ -210,6 +219,18 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
 
   const rail = (
     <>
+      {pending ? (
+        <AtlasDialog open onClose={() => setPending(null)} label={copy.confirm[pending]}>
+          <div className={styles.confirm}>
+            <h2 className={styles.title}>{copy.confirm[pending]}</h2>
+            <ul tabIndex={0}>{affected(pending).map((name) => <li key={name}>{name}</li>)}</ul>
+            <div className={styles.presets}>
+              <AtlasButton onClick={() => setPending(null)}>{copy.cancel}</AtlasButton>
+              <AtlasButton onClick={() => applyPreset(pending)}>{copy[pending]}</AtlasButton>
+            </div>
+          </div>
+        </AtlasDialog>
+      ) : null}
       <div className={styles.controls}>
         <AtlasSegmented aria-label={copy.size} value={size} onValueChange={chooseSize} fullWidth
           options={(["mythic", "flex"] as const).map((value) => ({ value, label: copy.sizes[value] }))} />
