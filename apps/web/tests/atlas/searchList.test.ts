@@ -8,6 +8,12 @@ describe("site search: show more", () => {
     assert.equal(searchListParams({ q: "topaz", kind: "items", game: "wow" }, "c1").toString(), "q=topaz&type=items&game=wow&cursor=c1");
   });
 
+  it("retains the selected edition when opening more results", () => {
+    const next = (product: string) => searchListParams({ q: "thunderfury", kind: "items", product }, "c1");
+    assert.equal(next("wow_classic_hardcore").get("product"), "wow_classic_hardcore");
+    assert.equal(next("wow").has("product"), false);
+  });
+
   it("takes a cursor from the address bar only when it looks like one", () => {
     assert.equal(searchCursor("eyJpZCI6IjEyMyJ9"), "eyJpZCI6IjEyMyJ9");
     for (const bad of ["", "a b", "../x", "a/b", "x".repeat(129), ["a", "b"], null, undefined]) assert.equal(searchCursor(bad), "", `rejected: ${JSON.stringify(bad)}`);

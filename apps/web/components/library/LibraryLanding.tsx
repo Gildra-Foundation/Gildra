@@ -40,6 +40,7 @@ export function LibraryLanding({ lang, datasets, products, samples, selectedProd
           // The whole library is searched on /search; a plain GET form works without JavaScript, the field suggests as you type.
           <form id="library-search" className={styles.search} role="search" aria-label={copy.searchTitle} action={`${prefix}/search`} method="get">
             <AtlasHidden><label htmlFor="library-search-input">{copy.searchFieldLabel}</label></AtlasHidden>
+            {selectedProduct !== "wow" && <input type="hidden" name="product" value={selectedProduct} />}
             <LibrarySearchBox lang={lang} id="library-search-input" placeholder={copy.searchPlaceholder} product={selectedProduct} sections={sections} required />
             <AtlasButton type="submit" variant="primary" icon={<Search aria-hidden="true" />}>{copy.searchSubmit}</AtlasButton>
           </form>

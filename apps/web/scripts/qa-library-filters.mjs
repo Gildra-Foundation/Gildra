@@ -32,6 +32,20 @@ try {
     await page.waitForURL(url => url.searchParams.get("q") === "thunderfury");
     const query = new URL(page.url()).searchParams;
     assert.ok(!query.has("minLevel") && !query.has("maxLevel"));
+    const edition = "wow_classic_hardcore";
+    await page.goto(base + prefix + "/library?product=" + edition);
+    await main.getByRole("combobox").fill("thunderfury");
+    if (prefix) {
+      await main.getByRole("option", { name: /Все результаты/ }).click();
+    } else {
+      await main.getByRole("button", { name: "Search" }).click();
+    }
+    await page.waitForURL(url => url.pathname === prefix + "/search" && url.searchParams.get("product") === edition);
+    await main.getByRole("heading", { name: /Classic Hardcore/ }).waitFor();
+    await main.getByRole("link", { name: /^(Items|Предметы)$/ }).click();
+    await page.waitForURL(url => url.searchParams.get("type") === "items");
+    const weapon = main.getByRole("link", { name: /Thunderfury|Гро[мз]овая Ярость/i }).first();
+    assert.equal(new URL(await weapon.getAttribute("href"), base).searchParams.get("product"), edition);
     await page.close();
   }
 } finally {

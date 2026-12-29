@@ -19,7 +19,7 @@ import { internalApiJson } from "@/lib/api/internal";
 type RemotePage<T> = { data: T[]; pagination?: { hasMore?: boolean; nextCursor?: string } };
 /** One page of a game's search: the records, and for WoW the catalog's total and the cursor of the next page. */
 type SearchResultPage = Pick<CatalogQueryResult, "items" | "total" | "next">;
-type WowPaging = { cursor?: string; includeTotal?: boolean };
+type WowPaging = { product?: string; cursor?: string; includeTotal?: boolean };
 type GenshinWeapon = {
   id: number; slug: string; name: string; rarity: number; weaponType: string;
   baseAttack?: number; secondaryStat?: string; secondaryStatValue?: number;
@@ -97,7 +97,7 @@ async function wowItems(query: string, locale: ApiLocale, limit: number): Promis
   return wowItemRows(page, locale);
 }
 
-function wowItemRows(page: CatalogPage, locale: ApiLocale): PlatformCatalogItem[] {
+function wowItemRows(page: CatalogPage, locale: ApiLocale, product = "wow"): PlatformCatalogItem[] {
   // An English-only record keeps its English name (game names stay English) instead of "Spell #id".
   page.data = page.data.map((item) => { const view = catalogLocaleView(item, locale === "ru_RU" ? "ru" : "en"); return { ...view, name: view.name || item.name }; });
   return page.data.map((item) => {
@@ -111,7 +111,7 @@ function wowItemRows(page: CatalogPage, locale: ApiLocale): PlatformCatalogItem[
       name: item.name || `${locale === "ru_RU" ? "Предмет" : "Item"} #${item.externalId}`,
       // No synthetic English filler: the search UI labels the record type itself.
       description: compactText(item.description, ""),
-      iconUrl: catalogIconUrl(item, "wow"), href: libraryRecordPath(locale === "ru_RU" ? "ru" : "en", item.type, item.id, item.slug || item.externalId, item.product),
+      iconUrl: catalogIconUrl(item, product), href: libraryRecordPath(locale === "ru_RU" ? "ru" : "en", item.type, item.id, item.slug || item.externalId, item.product || product),
       meta: ["World of Warcraft", item.itemLevel ? `Item level ${item.itemLevel}` : `ID ${item.externalId}`],
       attributes,
     };
@@ -209,19 +209,20 @@ async function searchOneGame(gameId: CatalogGameId, kind: SearchKind, query: str
   if (gameId === "diablo") throw new Error("Diablo catalog is not available");
   if (gameId === "wow") {
     if (kind === "characters") return [];
+    const product = paging.product ?? "wow";
     const found = await getCatalogPage({
-      locale, product: "wow", ...(kind === "items" ? { type: "item" } : {}), query, limit,
+      locale, product, ...(kind === "items" ? { type: "item" } : {}), query, limit,
       cursor: paging.cursor, includeTotal: paging.includeTotal ?? false, timeoutMs: catalogLookupTimeoutMs,
     });
     const page = withoutInternalRecords(found, locale);
-    if (kind === "items") return { items: wowItemRows(page, locale), ...wowPaging(found) };
+    if (kind === "items") return { items: wowItemRows(page, locale, product), ...wowPaging(found) };
     // An English-only record keeps its English name (game names stay English) instead of "Spell #id".
     page.data = page.data.map((item) => { const view = catalogLocaleView(item, locale === "ru_RU" ? "ru" : "en"); return { ...view, name: view.name || item.name }; });
     return {
       items: page.data.map((item): PlatformCatalogItem => ({
         id: `wow:${item.id}`, gameId: "wow", kind: item.type === "item" ? "items" : "entities", entityType: item.type,
         name: item.name || `${entityTypeLabel(item.type, locale === "ru_RU" ? "ru" : "en")} #${item.externalId}`, description: compactText(item.description, ""),
-        iconUrl: catalogIconUrl(item, "wow"), href: libraryRecordPath(locale === "ru_RU" ? "ru" : "en", item.type, item.id, item.slug || item.externalId, item.product),
+        iconUrl: catalogIconUrl(item, product), href: libraryRecordPath(locale === "ru_RU" ? "ru" : "en", item.type, item.id, item.slug || item.externalId, item.product || product),
         meta: ["World of Warcraft"],
         attributes: {
           ...(item.quality !== undefined ? { Quality: item.quality } : {}), ...(item.itemLevel ? { "Item Level": item.itemLevel } : {}),
@@ -258,10 +259,10 @@ async function searchOneGame(gameId: CatalogGameId, kind: SearchKind, query: str
  * carries `total` and, while there are more records, `next`.
  */
 export async function searchCatalogGame(input: {
-  gameId: CatalogGameId; kind: SearchKind; query: string; locale: ApiLocale; limitPerGame?: number; cursor?: string; includeTotal?: boolean;
+  gameId: CatalogGameId; kind: SearchKind; query: string; locale: ApiLocale; product?: string; limitPerGame?: number; cursor?: string; includeTotal?: boolean;
 }): Promise<CatalogQueryResult> {
   try {
-    const found = await searchOneGame(input.gameId, input.kind, input.query, input.locale, input.limitPerGame ?? 12, { cursor: input.cursor, includeTotal: input.includeTotal });
+    const found = await searchOneGame(input.gameId, input.kind, input.query, input.locale, input.limitPerGame ?? 12, { product: input.product, cursor: input.cursor, includeTotal: input.includeTotal });
     return Array.isArray(found) ? { items: found, unavailableGames: [] } : { ...found, unavailableGames: [] };
   } catch {
     return { items: [], unavailableGames: [input.gameId] };

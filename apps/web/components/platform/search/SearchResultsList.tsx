@@ -25,7 +25,7 @@ type Props = {
  */
 export function SearchResultsList({ lang, rows: firstRows, next, query, nextHref }: Props) {
   const list = usePagedList({
-    name: "search", scope: `${query.game ?? ""}:`, rows: firstRows, next,
+    name: "search", scope: `${query.game ?? ""}:${query.product ?? "wow"}:`, rows: firstRows, next,
     merge: (rows, more) => distinctRows(appendRows(rows, more)),
     moreUrl: (cursor) => {
       const params = searchListParams(query, cursor);

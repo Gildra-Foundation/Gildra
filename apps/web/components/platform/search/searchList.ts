@@ -26,6 +26,7 @@ export type SearchListQuery = {
   kind: SearchKind;
   /** Named only while the site searches several games. */
   game?: string;
+  product?: string;
 };
 
 /** Query string of a "show more" request and of the next-page address without JavaScript. */
@@ -33,6 +34,7 @@ export function searchListParams(query: SearchListQuery, cursor: string) {
   const params = new URLSearchParams({ q: query.q });
   if (query.kind !== "all") params.set("type", query.kind);
   if (query.game) params.set("game", query.game);
+  if (query.product && query.product !== "wow") params.set("product", query.product);
   params.set("cursor", cursor);
   return params;
 }

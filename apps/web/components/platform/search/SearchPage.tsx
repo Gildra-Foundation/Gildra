@@ -5,6 +5,7 @@ import { AtlasButton, AtlasFrame, AtlasHero } from "@/components/atlas";
 import { LibraryDatasetGroups, LibraryLinkGroup } from "@/components/library/LibraryDatasetGroups";
 import { pageGlyphs } from "@/components/platform/navigation/SiteGlyphs";
 import { getLibraryDatasets } from "@/lib/api/client";
+import { libraryProductPath } from "@/lib/library/product";
 import { p } from "@/lib/i18n-paths";
 import { popularTools } from "./popularTools";
 import { SearchShortcut } from "./SearchShortcut";
@@ -18,9 +19,12 @@ import { catalogGames, type CatalogGameId, type CatalogQueryResult, type SearchK
 import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import styles from "./searchPage.module.css";
 
-function searchHref(lang: Lang, query: string, kind: SearchKind, games: CatalogGameId[]) {
+const editions: Record<string, string> = { wow_classic: "Classic", wow_classic_era: "Classic Era", wow_classic_hardcore: "Classic Hardcore" };
+
+function searchHref(lang: Lang, query: string, kind: SearchKind, games: CatalogGameId[], product: string) {
   const params = new URLSearchParams();
   if (query) params.set("q", query);
+  if (product !== "wow") params.set("product", product);
   if (kind !== "all") params.set("type", kind);
   if (games.length < catalogGames.length) games.forEach((game) => params.append("game", game));
   const base = `${lang === "ru" ? "/ru" : ""}/search`;
@@ -45,11 +49,13 @@ export function SearchPage({
   kind,
   selectedGames,
   results,
+  product,
   cursor = "",
 }: {
   lang: Lang;
   query: string;
   kind: SearchKind;
+  product: string;
   selectedGames: CatalogGameId[];
   results: { gameId: CatalogGameId; result: Promise<CatalogQueryResult> }[];
   /** The page was opened at a later page of the results (the next-page address without JavaScript). */
@@ -63,19 +69,20 @@ export function SearchPage({
     <AtlasFrame lang={lang} scene="archive" dataAttributes={{ "data-search-root": true }}>
       <SearchShortcut inputId="platform-search-input" />
       <AtlasHero
-        breadcrumbs={[{ label: t.wow, href: prefix || "/" }, { label: t.library, href: `${prefix}/library` }, { label: t.crumb }]}
+        breadcrumbs={[{ label: t.wow, href: prefix || "/" }, { label: t.library, href: libraryProductPath(`${prefix}/library`, product) }, { label: t.crumb }]}
         breadcrumbsLabel={t.breadcrumbsLabel}
-        title={t.title}
+        title={editions[product] ? `${t.title} · ${editions[product]}` : t.title}
         className={styles.hero}
         actions={<>
           <SearchRouteForm className={styles.searchForm} action={`${prefix}/search`} role="search">
             <span className={styles.searchField}>
               <Search className={styles.searchIcon} aria-hidden="true" />
               <input name="q" type="search" aria-label={t.inputLabel} defaultValue={query} placeholder={t.placeholder} autoComplete="off" autoFocus={!query} />
+              {product !== "wow" && <input type="hidden" name="product" value={product} />}
               {kind !== "all" ? <input type="hidden" name="type" value={kind} /> : null}
               {selectedGames.length < catalogGames.length ? selectedGames.map((game) => <input key={game} type="hidden" name="game" value={game} />) : null}
               {query
-                ? <Link className={styles.clearQuery} href={searchHref(lang, "", kind, selectedGames)} aria-label={t.clearQuery}><X aria-hidden="true" /></Link>
+                ? <Link className={styles.clearQuery} href={searchHref(lang, "", kind, selectedGames, product)} aria-label={t.clearQuery}><X aria-hidden="true" /></Link>
                 : <kbd title={t.shortcut} aria-label={t.shortcut}>/</kbd>}
             </span>
             <AtlasButton type="submit" variant="primary">{t.submit}</AtlasButton>
@@ -83,7 +90,7 @@ export function SearchPage({
           {query ? (
             <nav className={styles.kindTabs} aria-label={t.kindsLabel}>
               {kinds.map((value) => (
-                <Link aria-current={kind === value ? "page" : undefined} href={searchHref(lang, query, value, selectedGames)} key={value}>
+                <Link aria-current={kind === value ? "page" : undefined} href={searchHref(lang, query, value, selectedGames, product)} key={value}>
                   {value === "all" ? t.all : value === "characters" ? t.characters : t.items}
                 </Link>
               ))}
@@ -97,6 +104,7 @@ export function SearchPage({
           <aside className={styles.games}>
             <SearchRouteForm action={`${prefix}/search`}>
               {query ? <input type="hidden" name="q" value={query} /> : null}
+              {product !== "wow" && <input type="hidden" name="product" value={product} />}
               {kind !== "all" ? <input type="hidden" name="type" value={kind} /> : null}
               <h2>{t.games}</h2>
               {catalogGames.filter((game) => game.available).map((game) => (
@@ -114,12 +122,12 @@ export function SearchPage({
         <section className={styles.results} data-results={query ? "" : undefined} aria-label={query ? t.results : undefined}>
           {query ? (
             <Suspense fallback={<p className={styles.resultCount} aria-live="polite">{t.counting}</p>}>
-              <SearchResultCount results={results} lang={lang} query={query} />
+              <SearchResultCount product={product} results={results} lang={lang} query={query} />
             </Suspense>
-          ) : <SearchStart lang={lang} />}
+          ) : <SearchStart product={product} lang={lang} />}
           {results.map(({ gameId, result }) => (
             <Suspense key={gameId} fallback={<SearchGameFallback gameId={gameId} lang={lang} />}>
-              <SearchGameResults gameId={gameId} result={result} lang={lang} list={{ q: query, kind, ...(multiGame ? { game: gameId } : {}) }} cursor={cursor} />
+              <SearchGameResults gameId={gameId} result={result} lang={lang} list={{ q: query, kind, product, ...(multiGame ? { game: gameId } : {}) }} cursor={cursor} />
             </Suspense>
           ))}
         </section>
@@ -150,7 +158,7 @@ async function SearchGameResults({
   if (!result.items.length) return null;
   return (
     // A new query is a new list: the key drops the rows "show more" added to the previous one.
-    <SearchResultsList key={`${list.q}|${list.kind}|${cursor}`} lang={lang} rows={distinctRows(result.items.map((item) => searchRow(item, lang)))} next={result.next} query={list}
+    <SearchResultsList key={`${list.q}|${list.kind}|${list.product}|${cursor}`} lang={lang} rows={distinctRows(result.items.map((item) => searchRow(item, lang)))} next={result.next} query={list}
       nextHref={result.next ? `${lang === "ru" ? "/ru" : ""}/search?${searchListParams(list, result.next)}` : undefined} />
   );
 }
@@ -161,10 +169,12 @@ function SearchGameFallback({ gameId, lang }: { gameId: CatalogGameId; lang: Lan
 }
 
 async function SearchResultCount({
+  product,
   results,
   lang,
   query,
 }: {
+  product: string;
   results: { gameId: CatalogGameId; result: Promise<CatalogQueryResult> }[];
   lang: Lang;
   query: string;
@@ -180,15 +190,15 @@ async function SearchResultCount({
   if (unavailable) return null;
   return <>
     <p className={styles.resultCount} role="status">{searchTooShort(query) ? <b>{t.tooShort}</b> : !count ? <><b>{t.empty}</b> {t.emptyHint}</> : total !== undefined ? t.foundFor(total, query) : t.resultsFor(count, query)}</p>
-    {!count ? <SearchStart lang={lang} /> : null}
+    {!count ? <SearchStart product={product} lang={lang} /> : null}
   </>;
 }
 
 /** What a player can open without a query: the site's tools and every section of the library. */
-async function SearchStart({ lang }: { lang: Lang }) {
-  const datasets = await getLibraryDatasets(lang === "ru" ? "ru_RU" : "en_US").catch(() => []);
+async function SearchStart({ lang, product }: { lang: Lang; product: string }) {
+  const datasets = await getLibraryDatasets(lang === "ru" ? "ru_RU" : "en_US", product).catch(() => []);
   return (
-    <LibraryDatasetGroups lang={lang} datasets={datasets}>
+    <LibraryDatasetGroups product={product} lang={lang} datasets={datasets}>
       <LibraryLinkGroup id="search-tools" title={searchCopy[lang].tools} links={popularTools(lang).map((link) => {
         const Glyph = pageGlyphs[link.icon];
         return { href: p(lang, link.href), name: link.label[lang], icon: <Glyph size={20} /> };

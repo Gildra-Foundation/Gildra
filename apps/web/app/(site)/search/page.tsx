@@ -1,3 +1,4 @@
+import { libraryProduct } from "@/lib/library/product";
 import type { Metadata } from "next";
 import { pairedAlternates } from "@/lib/seo/metadata";
 import { SearchPage } from "@/components/platform/search/SearchPage";
@@ -13,11 +14,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-type Params = { q?: string; type?: string; game?: string | string[]; cursor?: string | string[] };
+type Params = { product?: string; q?: string; type?: string; game?: string | string[]; cursor?: string | string[] };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const query = (params.q ?? "").trim().slice(0, 200);
+  const product = libraryProduct(params.product) ?? "wow";
   const cursor = searchCursor(params.cursor);
   const kind: SearchKind = params.type === "characters" || params.type === "items" ? params.type : "all";
   const rawGames = Array.isArray(params.game) ? params.game : params.game ? [params.game] : [];
@@ -27,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   const results = !query ? [] : games.map((gameId) => ({
     gameId,
     // The first page asks the catalog to count every match; a later page (the address without JavaScript) only continues.
-    result: searchCatalogGame({ gameId, kind, query, locale: "en_US", limitPerGame: searchPageSize, ...(cursor ? { cursor } : { includeTotal: true }) }),
+    result: searchCatalogGame({ gameId, kind, query, product, locale: "en_US", limitPerGame: searchPageSize, ...(cursor ? { cursor } : { includeTotal: true }) }),
   }));
-  return <SearchPage lang="en" query={query} kind={kind} selectedGames={games} results={results} cursor={cursor} />;
+  return <SearchPage product={product} lang="en" query={query} kind={kind} selectedGames={games} results={results} cursor={cursor} />;
 }
