@@ -32,3 +32,5 @@
   .wide { display: none; }
   .type li a { min-height: 44px; }
 }
+
+.rangeError { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-negative); }

@@ -27,6 +27,7 @@ import { formatNumber } from "@/lib/format";
 import { ForeverFrame } from "../ForeverFrame";
 import { instanceName } from "../instanceLocalization";
 import { ForeverEmpty, ForeverFilters, ForeverHero, ForeverIcon, ForeverLevel, ForeverList, ForeverListRow, ForeverPager, ForeverSearch, ForeverSelect, ForeverStack, ForeverTabs, foreverLink, sharedCopy } from "../shared";
+import { correctedLevelRange } from "./levelRange";
 import { libraryCopy } from "./libraryCopy";
 import { RecordTooltip, hasTooltip, typeSymbol } from "./RecordTooltip";
 import { slotNames } from "./slotNames";
@@ -105,9 +106,11 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
   const [sourceType, sourceId] = (query.related ?? "").split(":");
   const source = isForeverType(sourceType) && /^[1-9]\d{0,9}$/.test(sourceId ?? "") ? await foreverRecord(sourceType, Number(sourceId)) : null;
   const edge = t.edges[query.edge as keyof typeof t.edges];
+  const corrected = type === "recipe" ? undefined : correctedLevelRange({ ...query, type });
+  const invalid = corrected ? { "aria-invalid": true, "aria-describedby": "level-range-error" } : undefined;
   const levels = type === "recipe" ? [] : [
-    <ForeverLevel key="min" name="minLevel" label={t.min} max={LEVEL_CAP[type]} defaultValue={query.minLevel} />,
-    <ForeverLevel key="max" name="maxLevel" label={t.max} max={LEVEL_CAP[type]} defaultValue={query.maxLevel} />,
+    <ForeverLevel key="min" name="minLevel" label={t.min} max={LEVEL_CAP[type]} defaultValue={query.minLevel} {...invalid} />,
+    <ForeverLevel key="max" name="maxLevel" label={t.max} max={LEVEL_CAP[type]} defaultValue={query.maxLevel} {...invalid} />,
   ];
   return <ForeverFrame lang={lang} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type] }]}
@@ -122,7 +125,10 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
         {levels}
       </ForeverFilters>
       {/* The filter bar above already offers «Reset». */}
-      {result.records.length === 0 ? <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty> : type === "item"
+      {corrected ? <div role="alert" className={styles.rangeError}>
+        <span id="level-range-error">{t.levelConflict}</span>
+        <AtlasLinkButton prefetch={false} href={`${base(lang)}?${corrected}`}>{t.swapLevels}</AtlasLinkButton>
+      </div> : result.records.length === 0 ? <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty> : type === "item"
         ? <AtlasTable layout="rows" label={t.types.item} rows={result.records} rowKey={record => String(record.id)} className={styles.items} columns={[
           { key: "name", header: t.search, rowHeader: true, cell: record => <Link href={foreverRecordPath(record.type, record.id, lang)} prefetch={false} style={{ color: qualityColour(record.quality)?.text }}>
             <ResilientImage src={recordIcon(record)} alt="" width={36} height={36} loading="lazy" fallback={<CatalogGlyph symbol={typeSymbol(record.type)} />} />{shownName(record, lang)}</Link> },

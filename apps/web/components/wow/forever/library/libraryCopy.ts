@@ -1,5 +1,6 @@
 export const libraryCopy = {
   en: {
+    levelConflict: "Minimum level cannot exceed maximum level.", swapLevels: "Swap levels",
     title: "Forever Library", crumb: "Library", showAll: "Show all", search: "Name", type: "Category", quality: "Quality", all: "All", min: "Min. level", max: "Max. level", profession: "Profession", related: "Related", similar: "Similar items", slot: "Slot", itemLevel: "Item level", required: "Req. level", levels: "Levels", tooltip: "In-game tooltip", openRecipe: "Recipe in the profession",
     professions: { alchemy:"Alchemy", blacksmithing:"Blacksmithing", enchanting:"Enchanting", engineering:"Engineering", leatherworking:"Leatherworking", tailoring:"Tailoring", herbalism:"Herbalism", mining:"Mining", skinning:"Skinning", cooking:"Cooking", "first-aid":"First Aid", fishing:"Fishing" },
     types: { item: "Items", spell: "Spells", npc: "NPCs", quest: "Quests", recipe: "Recipes" },
@@ -17,6 +18,7 @@ export const libraryCopy = {
     edges: { "reverse:creates":"Created by", "reverse:reagent":"Reagent for", "reverse:sells":"Sold by", "reverse:drops":"Dropped by", "reverse:reward":"Reward from", "reverse:choice":"Reward from", "reverse:startsAt":"Starts quests", "reverse:endsAt":"Ends quests", "reverse:effect":"Used by", "reverse:ability":"Taught by recipes", "reverse:learnedFrom":"Teaches", "reverse:previous":"Next quest", "reverse:next":"Previous quest", sells:"Sells", drops:"Drops", effect: "Effects", creates: "Creates", reagent: "Reagents", learnedFrom: "Learned from", ability: "Ability", startsAt: "Starts with", endsAt: "Ends with", reward: "Rewards", choice: "Choose a reward", previous: "Previous quest", next: "Next quest" },
   },
   ru: {
+    levelConflict: "Минимальный уровень не может быть выше максимального.", swapLevels: "Поменять местами",
     title: "Библиотека Forever", crumb: "Библиотека", showAll: "Показать все", search: "Название", type: "Категория", quality: "Качество", all: "Все", min: "Мин. уровень", max: "Макс. уровень", profession: "Профессия", related: "Связанные записи", similar: "Похожие предметы", slot: "Ячейка", itemLevel: "Ур. предмета", required: "Треб. уровень", levels: "Уровни", tooltip: "Игровая подсказка", openRecipe: "Рецепт в профессии",
     professions: { alchemy:"Алхимия", blacksmithing:"Кузнечное дело", enchanting:"Наложение чар", engineering:"Инженерное дело", leatherworking:"Кожевничество", tailoring:"Портняжное дело", herbalism:"Травничество", mining:"Горное дело", skinning:"Снятие шкур", cooking:"Кулинария", "first-aid":"Первая помощь", fishing:"Рыбная ловля" },
     types: { item: "Предметы", spell: "Заклинания", npc: "Персонажи", quest: "Задания", recipe: "Рецепты" },
