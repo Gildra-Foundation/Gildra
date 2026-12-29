@@ -167,7 +167,23 @@ export const foreverRealms: readonly NavigationRealm[] = [
   { id: "forever-library", label: { en: "Library", ru: "Библиотека" }, hub: "/wow/forever/library",
     groups: [{ links: [{ href: "/wow/forever/library", icon: "library", label: { en: "Library", ru: "Библиотека" }, note: { en: "Items, spells, NPCs and quests", ru: "Предметы, заклинания, NPC и задания" } }] }] },
 ];
-export const realmsFor = (_lang: Lang, path = "/") => (within(barePathOf(path), "/wow/forever") || within(barePathOf(path), "/account/forever")) ? foreverRealms : navigationRealms;
+
+/** The Mists release currently has a roster and one calculator for each of its eleven classes. */
+export const mistsRealms: readonly NavigationRealm[] = [
+  { id: "mists-classes", label: { en: "Classes", ru: "Классы" }, hub: "/wow/mists",
+    art: "/assets/wow/loading/talents-wow.webp",
+    groups: [{ links: [
+      { href: "/wow/mists", icon: "classes", label: { en: "Classes and talents", ru: "Классы и таланты" },
+        note: { en: "Mists of Pandaria Classic", ru: "Mists of Pandaria Classic" } },
+    ] }] },
+];
+
+export function realmsFor(_lang: Lang, path = "/") {
+  const page = barePathOf(path);
+  if (within(page, "/wow/mists")) return mistsRealms;
+  if (within(page, "/wow/forever") || within(page, "/account/forever")) return foreverRealms;
+  return navigationRealms;
+}
 
 /** Locale prefix and trailing slash removed: the page identity the bar compares. */
 export const barePathOf = (path: string) => path.replace(/^\/ru(?=\/|$)/, "").replace(/\/$/, "") || "/";
@@ -177,7 +193,7 @@ const within = (path: string, href: string) => path === href || path.startsWith(
 /** The realm the reader stands in (the longest matching link wins). */
 export function currentRealm(barePath: string) {
   let best: { realm: NavigationRealm; href: string } | null = null;
-  for (const realm of [...navigationRealms, ...foreverRealms]) {
+  for (const realm of [...navigationRealms, ...foreverRealms, ...mistsRealms]) {
     const hrefs = [realm.hub, ...realm.groups.flatMap(group => group.links.map(link => link.href)), ...(realm.also ?? [])];
     for (const href of hrefs) {
       if (within(barePath, href) && (!best || href.length > best.href.length)) best = { realm, href };

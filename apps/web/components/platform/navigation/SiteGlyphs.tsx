@@ -23,6 +23,7 @@ export const pageGlyphs: Record<NavigationIcon, SiteGlyph> = {
 export const realmGlyphs: Record<string, SiteGlyph> = {
   classes: ClassesIcon, mythic: MythicPlusIcon, raids: RaidsIcon, meta: TierListIcon, tools: AuctionIcon, library: LibraryIcon,
   articles: ArticlesIcon,
+  "mists-classes": ClassesIcon,
   "forever-classes": ClassesIcon, "forever-talent-calc": TalentsIcon, "forever-dungeons": MythicPlusIcon, "forever-raids": RaidsIcon,
   "forever-tier-lists": TierListIcon, "forever-professions": ProfessionsIcon, "forever-library": LibraryIcon,
 };

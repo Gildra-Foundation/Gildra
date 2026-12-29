@@ -6,6 +6,7 @@ import { midnightSpecializations, midnightClasses } from "@/lib/data/wow/special
 import { CLASS_ICONS, classIcon } from "@/lib/games/wow/assets";
 import { professionIndex } from "@/lib/data/wow/professionIndex";
 import { professionIconUrl } from "@/lib/wow/professions/leveling";
+import { mistsClasses } from "@/lib/wow/mists/data";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { instanceArt } from "@/components/wow/forever/instanceArt";
 import { foreverRaids, newDungeons, returningDungeonDetails } from "@/components/wow/forever/instanceData";
@@ -113,6 +114,14 @@ function groups(): Record<string, Group> {
       { href: "/library/encounters", glyph: "bosses", label: { en: "Bosses", ru: "Боссы" } },
     ],
   };
+  const mistsRoster: Group = {
+    kind: "class",
+    title: { en: "Talent calculators", ru: "Калькуляторы талантов" },
+    picks: mistsClasses.map(cls => {
+      const key = iconKeyOf(cls.slug.replaceAll("-", ""));
+      return { href: `/wow/mists/talents/${cls.slug}`, label: cls.name, image: key ? classIcon(key) ?? undefined : undefined, tint: cls.color };
+    }),
+  };
   // The nine classes of the Forever version, in the order of its roster.
   const foreverRoster: Group = {
     kind: "class",
@@ -136,12 +145,13 @@ function groups(): Record<string, Group> {
   };
   return {
     classes, mythic: dungeons, raids, meta: tierLists, tools: professions, library: collections,
+    "mists-classes": mistsRoster,
     "forever-classes": foreverRoster, "forever-dungeons": foreverDungeons, "forever-raids": foreverRaidDoors,
   };
 }
 
 /** Realms whose picks stand in alphabetical order. */
-const ALPHABETICAL = new Set(["classes"]);
+const ALPHABETICAL = new Set(["classes", "mists-classes"]);
 
 /**
  * Built on the server (root document) in the page's language and handed to the bar as props, so the

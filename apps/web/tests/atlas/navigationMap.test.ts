@@ -8,6 +8,8 @@ import { barePathOf, currentRealm, realmsFor } from "../../components/platform/n
 const expected: Record<string, string | null> = {
   "/": null,
   "/wow": null,
+  "/wow/mists": "mists-classes",
+  "/wow/mists/talents/mage": "mists-classes",
   "/wow/forever": null,
   "/wow/forever/dungeons": "forever-dungeons",
   "/wow/forever/dungeons/wailing-caverns": "forever-dungeons",
@@ -66,9 +68,9 @@ describe("navigation: the tab each page lights", () => {
 
 describe("navigation: the menus", () => {
   it("every realm's hub is one of its own pages and every page has a drawn icon", async () => {
-    const { foreverRealms, navigationRealms, linksFor } = await import("../../components/platform/navigation/navigationMap.ts");
+    const { foreverRealms, mistsRealms, navigationRealms, linksFor } = await import("../../components/platform/navigation/navigationMap.ts");
     const glyphs = readFileSync(new URL("../../components/platform/navigation/SiteGlyphs.tsx", import.meta.url), "utf8");
-    for (const realm of [...navigationRealms, ...foreverRealms]) {
+    for (const realm of [...navigationRealms, ...foreverRealms, ...mistsRealms]) {
       const links = linksFor(realm, "ru");
       assert.ok(links.some(link => link.href === realm.hub), `${realm.id}: ${realm.hub} is not one of its pages`);
       for (const link of links) assert.match(glyphs, new RegExp(`\\b${link.icon}:`), `${link.href}: no icon ${link.icon}`);
@@ -95,5 +97,27 @@ it("the shared desktop and mobile menus leave characters to the account menu", (
         }
       }
     }
+  }
+});
+
+it("Mists class menus on desktop and mobile lead to all eleven calculators in this edition", async () => {
+  const { navigationPicks } = await import("../../components/platform/navigation/navigationPicks.ts");
+  const { mistsClasses } = await import("../../lib/wow/mists/data.ts");
+  for (const locale of ["en", "ru"] as const) {
+    const path = (locale === "ru" ? "/ru" : "") + "/wow/mists";
+    const picks = navigationPicks(locale);
+    for (const page of [path, path + "/talents/mage"]) {
+      const realms = realmsFor(locale, page);
+      assert.deepEqual(realms.map(realm => realm.hub), ["/wow/mists"]);
+      const menu = picks[realms[0].id]!;
+      assert.equal(menu.picks.length, 11);
+      for (const cls of mistsClasses) {
+        const pick = menu.picks.find(item => item.label === cls.name[locale]);
+        assert.equal(pick?.href, `/wow/mists/talents/${cls.slug}`);
+        assert.ok(pick?.image);
+      }
+    }
+    assert.equal(picks.classes!.picks.length, 13);
+    assert.equal(picks["forever-classes"]!.picks.length, 9);
   }
 });
