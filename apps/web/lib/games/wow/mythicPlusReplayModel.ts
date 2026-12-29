@@ -243,3 +243,10 @@ export function replayFromRaiderIo(run: {
 
 /** Share of the dungeon's forces, as the game shows it. */
 export const forcesShare = (forces: number, total: number) => (total > 0 ? Math.min(100, (forces / total) * 100) : 0);
+
+/** The value in a logged kill is already the pack total. Never scale the recorded kills up to a completed key. */
+export function incompleteForces(replay: Pick<RunReplay, "totalForces" | "pulls">) {
+  const recorded = replay.pulls.reduce((total, pull) => total + pull.forces, 0);
+  if (replay.totalForces > 0 && recorded >= replay.totalForces) return null;
+  return { recorded, required: replay.totalForces };
+}

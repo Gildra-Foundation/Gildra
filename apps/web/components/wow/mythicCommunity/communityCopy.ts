@@ -123,6 +123,9 @@ const en = {
     previous: "Previous pull",
     next: "Next pull",
     timeline: "Run timeline",
+    incomplete: "Incomplete route",
+    recorded: (recorded: number, required: number) => `The log accounts for ${recorded} of ${required} required enemy forces. Following these pulls alone may leave you short.`,
+    unknownForces: "The required enemy forces are unknown. Check the route before starting.",
     noLogTitle: "No log for this run",
   },
 };
@@ -251,6 +254,9 @@ const ru: CommunityCopy = {
     previous: "Предыдущий пул",
     next: "Следующий пул",
     timeline: "Ход забега по времени",
+    incomplete: "Маршрут неполный",
+    recorded: (recorded, required) => `В журнале учтено ${recorded} из ${required} очков сил врага. Для завершения ключа этих пулов может не хватить.`,
+    unknownForces: "Неизвестно, сколько сил врага нужно набрать. Проверьте маршрут перед стартом.",
     noLogTitle: "Лога этого забега нет",
   },
 };

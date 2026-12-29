@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import mdt from "../../data/wow/mythic-reviews/mdt.json";
-import { clusterKills, placePulls, replayFromRaiderIo, type MapNode } from "../../lib/games/wow/mythicPlusReplayModel.ts";
+import { incompleteForces, clusterKills, placePulls, replayFromRaiderIo, type MapNode } from "../../lib/games/wow/mythicPlusReplayModel.ts";
 import { logPositionOnMap, replayFromWarcraftLogs, type WclRunRaw } from "../../lib/games/wow/mythicPlusReplayWcl.ts";
 import { toRunDetail } from "../../lib/games/wow/mythicPlusRunTypes.ts";
 
@@ -78,4 +78,13 @@ describe("Mythic+ run replay", () => {
     assert.equal(unlogged.log, undefined);
     assert.equal(replayFromRaiderIo(unlogged, den.nodes), null);
   });
+});
+
+it("marks incomplete logs without treating a pack's force value as a per-enemy amount", () => {
+  const full = replayFromRaiderIo(run, den.nodes)!;
+  assert.equal(incompleteForces(full), null);
+  const partial = replayFromRaiderIo({ ...run, log: { kills: [[1000, 7, 3, 388]], deaths: [], totalForces: 551 } }, [])!;
+  assert.deepEqual(incompleteForces(partial), { recorded: 388, required: 551 });
+  assert.equal(incompleteForces({ ...partial, totalForces: 380 }), null);
+  assert.deepEqual(incompleteForces({ ...partial, totalForces: 0 }), { recorded: 388, required: 0 });
 });

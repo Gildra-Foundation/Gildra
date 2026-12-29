@@ -9,10 +9,11 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, ZoomIn, ZoomOut } fr
 import { BloodlustIcon, BossIcon, DeathIcon } from "@gildra/atlas-ui/icons/game";
 import { stepPull } from "@/lib/games/wow/mythicPlusRouteSelection";
 import { clock } from "@/lib/games/wow/mythicPlusRunsTypes";
-import { forcesShare, type ReplayPull, type RunReplay } from "@/lib/games/wow/mythicPlusReplayModel";
+import { forcesShare, incompleteForces, type ReplayPull, type RunReplay } from "@/lib/games/wow/mythicPlusReplayModel";
 import { upgradeMarks } from "@/lib/games/wow/mythicPlusRunTypes";
 import { formatPercent } from "@/lib/format";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { AtlasNotice } from "@gildra/atlas-ui/AtlasNotice";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { communityCopy } from "./communityCopy";
 import styles from "./runReplay.module.css";
@@ -60,6 +61,7 @@ function spread(pulls: ReplayPull[]) {
 export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clearMs }: Props) {
   const copy = communityCopy[locale].replay;
   const viewer = routeViewerCopy[locale];
+  const partial = incompleteForces(replay);
   const [selected, setSelected] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -116,6 +118,11 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
       if (event.target instanceof HTMLInputElement || event.altKey || event.metaKey || event.ctrlKey) return;
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); setPlaying(false); choose(stepPull(replay.pulls.map(p => p.n), selected, event.key === "ArrowRight" ? 1 : -1), true); }
     }}>
+      {partial ? (
+        <AtlasNotice tone="caution" title={copy.incomplete}>
+          {partial.required > 0 ? copy.recorded(partial.recorded, partial.required) : copy.unknownForces}
+        </AtlasNotice>
+      ) : null}
       <div className={styles.workspace} data-map={map ? "" : undefined}>
         <div className={styles.stage}>
         <div className={styles.controls}>
@@ -197,7 +204,7 @@ export function RunReplay({ locale, replay, map, enemies, colors, timerMs, clear
             {replay.pulls.map(entry => <li key={entry.n} data-pull={entry.n}><button type="button" aria-pressed={selected === entry.n} aria-controls="run-pull" onClick={() => { setPlaying(false); choose(entry.n, true); }}>
               <b>{entry.n}</b>
               <span className={styles.pullName}>{entry.boss ? <><BossIcon size={16} />{entry.boss}</> : copy.enemies(entry.enemies.reduce((sum, enemy) => sum + enemy.count, 0))}</span>
-              <span className={styles.pullNumbers}>{formatPercent(forcesShare(entry.forces, replay.totalForces || 1), locale)}</span>
+              <span className={styles.pullNumbers}>{replay.totalForces > 0 ? formatPercent(forcesShare(entry.forces, replay.totalForces), locale) : "—"}</span>
               <span className={styles.pullNumbers}>{clock(entry.toMs - (entry.startMs ?? entry.fromMs))}</span>
             </button></li>)}
           </ol>
