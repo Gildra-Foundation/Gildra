@@ -16,6 +16,8 @@ try {
     await upper.fill("80");
     await submit.click();
     await page.waitForURL(url => url.searchParams.get("minLevel") === "20");
+    await main.getByRole("table").waitFor();
+    assert.doesNotMatch(await main.innerText(), /(?:Found|Найдено):\s*—/);
     await main.getByRole("link", { name: /^(Reset all|Сбросить всё)$/ }).click();
     await page.waitForURL(url => !url.search);
     assert.equal(await lower.inputValue(), "");

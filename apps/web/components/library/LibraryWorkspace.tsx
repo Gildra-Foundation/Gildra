@@ -152,7 +152,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
       <div className={styles.results} id={RESULTS_ID}>
         {narrowed ? (
           <div className={styles.applied} aria-live="polite">
-            {query.trim() ? null : <p className={styles.found}>{copy.found}: <b>{totalCount ?? "—"}</b></p>}
+            {totalCount}
             <ul className={styles.chips} aria-label={copy.appliedLabel}>
               {query.trim() ? <li><a className={styles.chip} href={link({ q: "" })} data-catalog-nav>«{query.trim()}»<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden></a></li> : null}
               {facets.map((facet) => (

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AtlasFrame, AtlasHero } from "@/components/atlas";
 import { LibraryWorkspace } from "@/components/library/LibraryWorkspace";
+import styles from "./libraryWorkspace.module.css";
 import { CatalogTotal } from "@/components/database/CatalogTotal";
 import { PageShell } from "@/components/layout/PageShell";
 import { LibraryUnavailable } from "@/components/library/LibraryUnavailable";
@@ -96,7 +97,7 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
         <LibraryWorkspace
           lang={lang}
           dataset={dataset}
-          totalCount={listFailed ? undefined : <Suspense fallback="…"><CatalogTotal params={{ ...catalogParams, cursor: undefined }} /></Suspense>}
+          totalCount={listFailed || !narrowed ? undefined : <Suspense fallback={null}><CatalogTotal className={styles.found} params={{ ...catalogParams, cursor: undefined }} /></Suspense>}
           catalog={catalog}
           categories={categories}
           entityType={entityTypes.find((entry) => entry.type === dataset.entityType)}
