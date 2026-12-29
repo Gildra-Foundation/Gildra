@@ -235,7 +235,7 @@ func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryP
 	query := strings.TrimSpace(params.Query)
 	categories, inventory := itemslot.SplitFilters(strings.TrimSpace(params.Type), filterPaths)
 	summaryQuery := `
-		WITH RECURSIVE ` + searchPageCandidatesSQL("$5", narrowSearchSQL("$8", "$9", "$10", "$11", "$13", "$14", "$15"), len(filterPaths) > 0 || params.Expansion != "") + `
+		WITH RECURSIVE ` + searchPageCandidatesSQL("$5", params.fuzzyNamesSQL("$8", "$9"), narrowSearchSQL("$8", "$9", "$10", "$11", "$13", "$14", "$15"), len(filterPaths) > 0 || params.Expansion != "") + `
 		), requested_paths(path) AS (
 			SELECT unnest($7::text[])
 		), selected_categories(root_path,id) AS (
@@ -354,7 +354,7 @@ func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryP
 		// request instead of returning a silently truncated page.
 		err = scan(rows)
 	} else {
-		err = s.inSearchTransaction(ctx, func(tx pgx.Tx) error {
+		err = s.inSearchTransactionWithTimeout(ctx, params.pageSearchTimeout(), func(tx pgx.Tx) error {
 			rows, err := tx.Query(ctx, summaryQuery, queryArgs...)
 			if err != nil {
 				return fmt.Errorf("list game entity summaries: %w", err)
@@ -499,7 +499,7 @@ func (s *Service) summaryCount(ctx context.Context, params SummaryParams, produc
 	var total int64
 	err = s.inSearchTransaction(ctx, func(tx pgx.Tx) error {
 		return tx.QueryRow(ctx, `
-		WITH RECURSIVE `+searchCountCandidatesSQL("$3", narrowSearchSQL("$5", "$6", "$7", "$8", "$9", "$11", "$12"))+`
+		WITH RECURSIVE `+searchCountCandidatesSQL("$3", params.fuzzyNamesSQL("$5", "$6"), narrowSearchSQL("$5", "$6", "$7", "$8", "$9", "$11", "$12"))+`
 		), requested_paths(path) AS (
 			SELECT unnest($4::text[])
 		), selected_categories(root_path,id) AS (
@@ -664,7 +664,7 @@ const (
 	nameSearchLimit          = 4000
 	fuzzySearchMinQueryRunes = 4
 	fuzzySearchThreshold     = "0.5"
-	searchStatementTimeout   = "8s"
+	searchStatementTimeout   = 8 * time.Second
 )
 
 // narrowSearchSQL puts the item filters of a query on catalog_delivery_order, so
@@ -681,26 +681,44 @@ func narrowSearchSQL(minItem, maxItem, minRequired, maxRequired, class, subclass
 				AND (named.item_subclass_id IS NULL OR named.item_subclass_id<>ALL(COALESCE({excluded}::int[],'{}')))`)
 }
 
+// Limit the expensive trigram recheck to the two published item names within
+// the requested level interval. The COALESCE expression and both locales match
+// catalog_delivery_item_level_idx. The usual publication, visibility and level
+// checks still run after ranking. Both bounds are validated as non-negative,
+// so the indexed sentinel for an unknown level (-1) cannot match.
+func (p SummaryParams) fuzzyNamesSQL(minItem, maxItem string) string {
+	if strings.TrimSpace(p.Type) == "item" && p.MinItemLevel != nil && p.MaxItemLevel != nil {
+		return `SELECT version_id,locale,name FROM catalog_delivery_order
+			WHERE product_id=(SELECT id FROM game_products WHERE slug=$1)
+				AND locale IN ('en_US','ru_RU') AND entity_type='item'
+				AND COALESCE(item_level,-1) BETWEEN ` + minItem + `::int AND ` + maxItem + `::int
+				AND name % {q} OFFSET 0`
+	}
+	// OFFSET 0 keeps the trigram GIN scan on unbounded searches; pushing
+	// the locale filter down can cause millions of similarity checks.
+	return `SELECT version_id,locale,name FROM game_entity_localizations WHERE name % {q} OFFSET 0`
+}
+
 // searchPageCandidatesSQL ranks the candidates of one page. Only the best
 // nameSearchLimit names are ranked in full, unless a facet or an expansion,
 // which the names table cannot answer, still has to filter them.
-func searchPageCandidatesSQL(q, narrow string, filteredLater bool) string {
+func searchPageCandidatesSQL(q, fuzzyNames, narrow string, filteredLater bool) string {
 	limit := strconv.Itoa(nameSearchLimit)
 	if filteredLater {
 		limit = "ALL"
 	}
-	return strongSearchSQL(q, narrow, limit) + rankedCandidatesSQL
+	return strongSearchSQL(q, fuzzyNames, narrow, limit) + rankedCandidatesSQL
 }
 
 // searchCountCandidatesSQL finds every match for a total; nothing is ranked.
-func searchCountCandidatesSQL(q, narrow string) string {
-	return strongSearchSQL(q, narrow, "ALL") + `search_candidates(version_id) AS MATERIALIZED (
+func searchCountCandidatesSQL(q, fuzzyNames, narrow string) string {
+	return strongSearchSQL(q, fuzzyNames, narrow, "ALL") + `search_candidates(version_id) AS MATERIALIZED (
 			SELECT version_id FROM strong_search UNION SELECT version_id FROM fuzzy_search`
 }
 
 // strongSearchSQL defines strong_search and fuzzy_search over published
 // versions for the search text bound to placeholder q (for example "$5").
-func strongSearchSQL(q, narrow, nameLimit string) string {
+func strongSearchSQL(q, fuzzyNames, narrow, nameLimit string) string {
 	return strings.NewReplacer("{q}", q, "{narrow}", narrow, "{nameLimit}", nameLimit,
 		"{fallbackBelow}", strconv.Itoa(fuzzySearchFallbackBelow),
 		"{describedLimit}", strconv.Itoa(describedSearchLimit),
@@ -741,9 +759,7 @@ func strongSearchSQL(q, narrow, nameLimit string) string {
 			WHERE {q}~'^[0-9]+$' AND numeric_entity.external_id={q}::bigint AND numeric_entity.deleted_at IS NULL
 		), fuzzy_search(version_id,rank) AS MATERIALIZED (
 			SELECT fuzzy.version_id,6000+(similarity(fuzzy.name,{q})*1000)::int
-			-- OFFSET 0 keeps the trigram GIN scan; with the locale filter pushed
-			-- down the planner walks the locale btree and runs 7 M similarity checks.
-			FROM (SELECT version_id,locale,name FROM game_entity_localizations WHERE name % {q} OFFSET 0) fuzzy
+			FROM (` + fuzzyNames + `) fuzzy
 			JOIN game_entities published ON published.published_version_id=fuzzy.version_id AND published.deleted_at IS NULL AND published.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR published.entity_type=$2)
 			WHERE (SELECT count(DISTINCT version_id) FROM strong_search) < {fallbackBelow}
 				AND char_length({q}) >= {minRunes} AND {q}!~'^[0-9]+$' AND fuzzy.locale IN ('en_US','ru_RU')
@@ -771,9 +787,27 @@ const rankedCandidatesSQL = `search_candidates(version_id,rank) AS MATERIALIZED 
 				SELECT version_id,rank FROM strong_search UNION ALL SELECT version_id,rank FROM fuzzy_search
 			) candidate JOIN game_entities published ON published.published_version_id=candidate.version_id AND published.deleted_at IS NULL AND published.product_id=(SELECT id FROM game_products WHERE slug=$1) AND ($2='' OR published.entity_type=$2) WHERE candidate.rank>0 GROUP BY candidate.version_id,published.id,published.product_id,published.entity_type,published.external_id`
 
+// Only retail item text searches with both item-level bounds may scan
+// enough cold pages to need extra time. Leave room inside the library's
+// 15-second request for reading the selected items and their effects.
+func (p SummaryParams) pageSearchTimeout() time.Duration {
+	product, query := strings.TrimSpace(p.Product), strings.TrimSpace(p.Query)
+	if (product == "" || product == "wow") && strings.TrimSpace(p.Type) == "item" &&
+		p.MinItemLevel != nil && p.MaxItemLevel != nil && query != "" {
+		if _, err := strconv.ParseUint(query, 10, 64); err != nil {
+			return 12 * time.Second
+		}
+	}
+	return searchStatementTimeout
+}
+
 // inSearchTransaction runs a catalog text search with the fuzzy threshold and a
 // statement timeout scoped to this read-only transaction.
 func (s *Service) inSearchTransaction(ctx context.Context, run func(pgx.Tx) error) error {
+	return s.inSearchTransactionWithTimeout(ctx, searchStatementTimeout, run)
+}
+
+func (s *Service) inSearchTransactionWithTimeout(ctx context.Context, timeout time.Duration, run func(pgx.Tx) error) error {
 	tx, err := s.postgres.BeginTx(ctx, pgx.TxOptions{AccessMode: pgx.ReadOnly})
 	if err != nil {
 		return fmt.Errorf("begin catalog search: %w", err)
@@ -783,7 +817,7 @@ func (s *Service) inSearchTransaction(ctx context.Context, run func(pgx.Tx) erro
 		"SET LOCAL pg_trgm.similarity_threshold = " + fuzzySearchThreshold,
 		// Optional filters and sorts require parameter-specific index plans.
 		"SET LOCAL plan_cache_mode = force_custom_plan",
-		"SET LOCAL statement_timeout = '" + searchStatementTimeout + "'",
+		fmt.Sprintf("SET LOCAL statement_timeout = %d", timeout.Milliseconds()),
 	} {
 		if _, err := tx.Exec(ctx, setting); err != nil {
 			return fmt.Errorf("configure catalog search: %w", err)

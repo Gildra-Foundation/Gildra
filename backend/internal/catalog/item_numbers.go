@@ -267,6 +267,9 @@ func completeItemTooltip(entity *Entity, tables *itemscaling.Tables, sparse, reg
 				level = numbers.ItemLevel
 			}
 			if index := blockIndex(blocks, "item_level"); index >= 0 && level > 0 {
+				if base := int64Value(blocks[index]["value"]); base > 0 && int64(level) != base {
+					blocks[index]["base_level"] = base
+				}
 				blocks[index]["value"] = level
 			}
 			if own {

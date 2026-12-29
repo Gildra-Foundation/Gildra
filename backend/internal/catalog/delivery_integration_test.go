@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -102,8 +104,33 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 	exec(`UPDATE catalog_items SET inventory_type='LEGS' WHERE version_id=$1`, versions[30])
 	exec(`UPDATE catalog_items SET inventory_type='7' WHERE version_id=$1`, versions[20])
 	exec(`UPDATE catalog_items SET inventory_type='HANDS' WHERE version_id=$1`, versions[40])
+	exec(`INSERT INTO catalog_entity_tooltips(version_id,locale,blocks,content_hash)
+ SELECT $1,locale,'[{"type":"item_level","value":14},{"type":"armor","value":100}]'::jsonb,digest('scaled','sha256')
+ FROM unnest(ARRAY['en_US','ru_RU']) AS locale`, versions[40])
 	exec(`SELECT refresh_catalog_delivery_order($1)`, product)
 	service := NewService(db)
+	// The extended timeout is transaction-local. Counts and ordered pages keep
+	// their existing timeout even when they follow a bounded item search.
+	timeoutIs := func(want string) func(pgx.Tx) error {
+		return func(tx pgx.Tx) error {
+			var got string
+			if err := tx.QueryRow(ctx, "SHOW statement_timeout").Scan(&got); err != nil {
+				return err
+			}
+			if got != want {
+				return fmt.Errorf("statement_timeout = %s, want %s", got, want)
+			}
+			return nil
+		}
+	}
+	filtered := SummaryParams{Type: "item", Query: "thunderfury", MinItemLevel: n(20), MaxItemLevel: n(80)}
+	if err := service.inSearchTransactionWithTimeout(ctx, filtered.pageSearchTimeout(), timeoutIs("12s")); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.inSearchTransaction(ctx, timeoutIs("8s")); err != nil {
+		t.Fatal(err)
+	}
+
 	ids := func(p SummaryParams) []int64 {
 		t.Helper()
 		p.Product = slug
@@ -132,6 +159,28 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 		}
 		t.Fatal("pagination did not end")
 		return nil
+	}
+	// A scaled tooltip must never rewrite the level used to select the row.
+	for _, locale := range []string{"en_US", "ru_RU"} {
+		for _, q := range []string{"delta", ""} {
+			p := SummaryParams{Product: slug, Type: "item", Locale: locale, Limit: 6, Query: q, MinItemLevel: n(285), MaxItemLevel: n(285)}
+			page, err := service.Summaries(ctx, p)
+			if err != nil || len(page.Entities) == 0 {
+				t.Fatalf("inclusive item range %q %s: %v", q, locale, err)
+			}
+			for _, card := range page.Entities {
+				if card.ItemLevel == nil || *card.ItemLevel != 285 {
+					t.Fatalf("non-matching level %+v", card)
+				}
+				if q != "" && !strings.Contains(card.Description, "14 · ") {
+					t.Fatalf("scaled stats lack their own level: %q", card.Description)
+				}
+			}
+			p.MinItemLevel, p.MaxItemLevel = n(14), n(14)
+			if got := ids(p); len(got) != 0 {
+				t.Errorf("scaled level changed filters: %v", got)
+			}
+		}
 	}
 	// Equal levels are stably resolved by UUID, and reverse scans invert ties too.
 	for _, sort := range []string{"current", "item_level_desc", "item_level_asc", "required_level_desc", "required_level_asc", "name_asc", "name_desc"} {
@@ -265,5 +314,40 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 	exec(`SELECT refresh_catalog_delivery_order($1)`, product)
 	if _, err := service.Summaries(ctx, p); err == nil {
 		t.Fatal("stale generation cursor accepted")
+	}
+
+	// Narrowing the published name search must preserve the relative order and
+	// pagination of both literal names and trigram-only matches across locales.
+	seed("item", 701, "Thunderfury, Blessed Blade", "Грозовая Ярость", n(29), n(1), "")
+	seed("item", 702, "Thunderfury, Blessed Blade", "Грозовая Ярость", n(29), n(1), "")
+	seed("item", 703, "Thunder", "Гром", n(31), n(1), "")
+	seed("item", 704, "Thunderfury", "Грозовая Ярость", n(100), n(1), "")
+	seed("item", 705, "Thunderfuri", "Гроза", nil, nil, "")
+	exec(`SELECT refresh_catalog_delivery_order($1)`, product)
+	for _, locale := range []string{"en_US", "ru_RU"} {
+		full := SummaryParams{Type: "item", Query: "thunderfury", Locale: locale}
+		var expected []int64
+		for _, id := range ids(full) {
+			if id >= 701 && id <= 703 {
+				expected = append(expected, id)
+			}
+		}
+		if len(expected) != 3 || expected[2] != 703 {
+			t.Fatalf("expected literal and fuzzy matches: %v", expected)
+		}
+		for _, bounds := range [][2]int{{20, 80}, {29, 31}, {40, 40}} {
+			filtered := full
+			filtered.MinItemLevel, filtered.MaxItemLevel = n(bounds[0]), n(bounds[1])
+			want := expected
+			if bounds[0] == 40 {
+				want = nil
+			}
+			if got := ids(filtered); !reflect.DeepEqual(got, want) {
+				t.Fatalf("published level search %s %v: got %v want %v", locale, bounds, got, want)
+			}
+			if total, err := service.summaryCount(ctx, filtered, slug, locale); err != nil || total != int64(len(want)) {
+				t.Fatalf("filtered total %s %v: %d %v", locale, bounds, total, err)
+			}
+		}
 	}
 }

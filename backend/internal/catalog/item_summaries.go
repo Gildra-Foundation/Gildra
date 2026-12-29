@@ -68,12 +68,14 @@ func (s *Service) resolveItemSummaries(ctx context.Context, cards []CardSummary)
 	for _, e := range entities {
 		card := &cards[indices[e.ID]]
 		var lines, effects, sockets []string
+		var scaledLevel int
 		for _, b := range e.Tooltip.Blocks {
 			switch b["type"] {
 			case "item_level":
-				// The row shows the level the numbers belong to.
-				if level := int(int64Value(b["value"])); level > 0 && card.ItemLevel != nil {
-					card.ItemLevel = &level
+				// Filtering, sorting, totals and ordered rows all use catalog_items.item_level.
+				// The scaled tooltip level qualifies the numbers only.
+				if level := int(int64Value(b["value"])); level > 0 && card.ItemLevel != nil && *card.ItemLevel != level {
+					scaledLevel = level
 				}
 			case "weapon_damage", "armor", "stats":
 				if line := itemNumbersLine(b, e.Locale); line != "" {
@@ -90,6 +92,13 @@ func (s *Service) resolveItemSummaries(ctx context.Context, cards []CardSummary)
 					effects = append(effects, text)
 				}
 			}
+		}
+		if scaledLevel > 0 && len(lines) > 0 {
+			label := "Scaled item level"
+			if e.Locale == "ru_RU" {
+				label = "Уровень предмета после пересчёта"
+			}
+			lines[0] = fmt.Sprintf("%s %d · %s", label, scaledLevel, lines[0])
 		}
 		if len(sockets) > 0 {
 			effects = sockets

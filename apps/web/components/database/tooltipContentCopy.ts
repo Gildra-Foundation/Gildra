@@ -3,6 +3,7 @@ export const tooltipContentCopy = {
   en: {
     descriptionIsNotResolved: "Description is not resolved for this build yet.",
     itemLevel: "Item level",
+    baseLevel: "Base item level",
     requiresLevel: "Requires Level",
     maximumStack: "Maximum stack",
     weaponSpeed: "Speed",
@@ -117,6 +118,7 @@ export const tooltipContentCopy = {
   ru: {
     descriptionIsNotResolved: "Описание ещё не разрешено для этой сборки.",
     itemLevel: "Уровень предмета",
+    baseLevel: "Базовый уровень предмета",
     requiresLevel: "Требуется уровень",
     maximumStack: "Максимум в стопке",
     weaponSpeed: "Скорость",

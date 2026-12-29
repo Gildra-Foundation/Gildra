@@ -78,7 +78,10 @@ function TooltipBlock({ block, entityType, wow, lang, mentions }: { block: Block
   const type = String(block.type ?? "");
   if (type === "name") return null;
   if (type === "achievement_info") return <AchievementTooltip block={block} lang={lang} />;
-  if (type === "item_level") return <div className="db-tooltip-level">{copy.itemLevel} {String(block.value ?? "")}</div>;
+  if (type === "item_level") return <div className="db-tooltip-level">
+    {copy.itemLevel} {String(block.value ?? "")}
+    {Number(block.base_level) > 0 ? <div className="db-tooltip-muted">{copy.baseLevel} {String(block.base_level)}</div> : null}
+  </div>;
   if (type === "slot") return <div>{inventoryTypeLabel(Number(block.code), lang)}</div>;
   if (type === "subclass") return <div className="db-tooltip-muted">{subclassLabel(Number(block.class_id), Number(block.subclass_id), lang)}</div>;
   if (type === "binding") return <div>{bindingLabel(Number(block.code), lang)}</div>;

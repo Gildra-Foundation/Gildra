@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -117,5 +118,55 @@ func TestExternalIDsRejectsAmbiguousBatchFilters(t *testing.T) {
 	}
 	if strings.Contains(summaryFastQuery, "external_id=ANY") {
 		t.Fatal("ordinary queries must retain their existing parameter and index path")
+	}
+}
+
+func TestFuzzyNamesUseDeliveryOnlyWithinAnItemLevelRange(t *testing.T) {
+	minLevel, maxLevel := 20, 80
+	for _, p := range []SummaryParams{
+		{Type: "spell", MinItemLevel: &minLevel, MaxItemLevel: &maxLevel},
+		{Type: "item", MinItemLevel: &minLevel},
+		{Type: "item", MaxItemLevel: &maxLevel},
+		{Type: "item", Facets: []string{"equipment/slots/hands"}},
+		{},
+	} {
+		if !strings.Contains(p.fuzzyNamesSQL("$8", "$9"), "game_entity_localizations") {
+			t.Errorf("unexpected fuzzy search scope %+v", p)
+		}
+	}
+	p := SummaryParams{Type: "item", MinItemLevel: &minLevel, MaxItemLevel: &maxLevel}
+	for _, args := range [][2]string{{"$8", "$9"}, {"$5", "$6"}} {
+		sql := p.fuzzyNamesSQL(args[0], args[1])
+		if !strings.Contains(sql, "catalog_delivery_order") || !strings.Contains(sql, "COALESCE(item_level,-1) BETWEEN "+args[0]+"::int AND "+args[1]+"::int") {
+			t.Errorf("level search must match the delivery index: %s", sql)
+		}
+	}
+}
+
+func TestPageSearchTimeoutOnlyExtendsBoundedRetailItemText(t *testing.T) {
+	minLevel, maxLevel := 20, 80
+	bounded := SummaryParams{Type: "item", Product: "wow", Query: "thunderfury", MinItemLevel: &minLevel, MaxItemLevel: &maxLevel}
+	for _, product := range []string{"wow", ""} {
+		p := bounded
+		p.Product = product
+		if got := p.pageSearchTimeout(); got != 12*time.Second {
+			t.Errorf("%+v got %s", p, got)
+		}
+	}
+	for _, change := range []func(*SummaryParams){
+		func(p *SummaryParams) { p.Product = "wow_classic_hardcore" },
+		func(p *SummaryParams) { p.Type = "spell" },
+		func(p *SummaryParams) { p.Type = "" },
+		func(p *SummaryParams) { p.Query = "  " },
+		func(p *SummaryParams) { p.Query = "19019" },
+		func(p *SummaryParams) { p.MinItemLevel = nil },
+		func(p *SummaryParams) { p.MaxItemLevel = nil },
+		func(p *SummaryParams) { *p = SummaryParams{Type: "item", Facets: []string{"equipment/slots/hands"}} },
+	} {
+		p := bounded
+		change(&p)
+		if got := p.pageSearchTimeout(); got != 8*time.Second {
+			t.Errorf("%+v got %s", p, got)
+		}
 	}
 }
