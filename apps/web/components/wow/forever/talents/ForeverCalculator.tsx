@@ -46,6 +46,11 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   const spent = spentPoints(build.ranks);
   const budget = Math.min(cls.maxPoints, pointBudget(build.level, build.talented));
 
+  const budgetNotes = [
+    spent > 0 && `${t.requiredLevel}: ${requiredLevel(cls, build)}`,
+    build.talented > 0 && budget === cls.maxPoints && t.pointCap(budget),
+  ].filter(Boolean).join(" · ");
+
   function publicPath() {
     return foreverCalculatorPath(lang,cls.slug)+"?build="+encodeBuild(cls,snapshot,build);
   }
@@ -163,7 +168,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
       <p className={styles.budget}>
         <strong data-points-left>{budget - spent}</strong>
         <span>{t.remaining}</span>
-        {spent > 0 && <small>{t.requiredLevel}: {requiredLevel(cls,build)}</small>}
+        {budgetNotes && <small aria-live="polite">{budgetNotes}</small>}
       </p>
       <div className={styles.actions}>
         <AtlasButton icon={<Undo2 aria-hidden size={16} />} disabled={!history.length} onClick={undo}>{t.undo}</AtlasButton>
