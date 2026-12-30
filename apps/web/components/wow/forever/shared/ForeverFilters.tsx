@@ -92,15 +92,18 @@ type ForeverOption = { value: string | number; label: string };
 const WIDE_OPTION = 28;
 
 /** A list of choices; the first option is the page's «All» / «Any». `width` (px) fits a list of short values (a level, a count). */
-export function ForeverSelect({ label, options, width, id, className, ...select }: Omit<ComponentProps<"select">, "children"> & { label: ReactNode; options: readonly ForeverOption[]; width?: number }) {
+export function ForeverSelect({ label, options, width, fullRow, id, className, ...select }: Omit<ComponentProps<"select">, "children"> & { label: ReactNode; options: readonly ForeverOption[]; width?: number; fullRow?: boolean }) {
   const auto = useId();
   const fieldId = id ?? auto;
-  const wide = !width && options.some(option => option.label.length > WIDE_OPTION);
+  const wide = fullRow || (!width && options.some(option => option.label.length > WIDE_OPTION));
+  const control = <AtlasSelect id={fieldId} {...select}>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</AtlasSelect>;
+  // Native closed selects crop long values on one line. Keep the system picker and let the visible name wrap.
+  const choice = fullRow && options.find(option => option.value === select.value)?.label;
   // AtlasField takes no data attributes: the marks of the bar's layout sit on a wrapper.
   return <div className={className ? `${styles.selectField} ${className}` : styles.selectField}
     data-wide={wide ? "" : undefined} style={width ? { "--forever-field": `${width}px` } as CSSProperties : undefined}>
     <AtlasField label={label} htmlFor={fieldId}>
-      <AtlasSelect id={fieldId} {...select}>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</AtlasSelect>
+      {choice ? <div className={styles.wrappedSelect}>{control}<span aria-hidden="true">{choice}</span></div> : control}
     </AtlasField>
   </div>;
 }

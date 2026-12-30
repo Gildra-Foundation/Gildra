@@ -55,6 +55,17 @@
 .filterFields > :not(.selectField, .levelField) { flex: none; width: auto; }
 .filters[data-inline] .selectField { width: var(--forever-field, 180px); }
 .searchField { min-width: 0; }
+.wrappedSelect { display: grid; min-width: 0; }
+.wrappedSelect > * { grid-area: 1 / 1; }
+.wrappedSelect select { color: transparent; }
+.wrappedSelect > [aria-hidden] {
+  position: relative; align-self: center; padding: var(--atlas-space-2) 36px var(--atlas-space-2) var(--atlas-space-3);
+  pointer-events: none; overflow-wrap: anywhere; color: var(--atlas-text-strong); font-size: var(--atlas-text-body); line-height: var(--atlas-leading-snug);
+}
+@media (forced-colors: active) {
+  .wrappedSelect > [aria-hidden] { display: none; }
+  .wrappedSelect select { color: ButtonText; }
+}
 .levelField input { font-variant-numeric: tabular-nums; }
 /* Fields and selects are one height, so their labels sit on one line. */
 .filters :global(.ui-text-input) { min-height: var(--atlas-control-height); box-sizing: border-box; }
