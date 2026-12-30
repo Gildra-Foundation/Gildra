@@ -17,7 +17,15 @@ func (s *Service) listedCategories(ctx context.Context, product, entityType, loc
  UNION
  SELECT d.ancestor,c.id FROM descendants d JOIN categories c ON c.parent_id=d.descendant
  ), visible AS MATERIALIZED (
- SELECT assignment.category_id,e.id
+ SELECT assignment.category_id,e.id,
+ CASE WHEN c.entity_type='currency' AND c.facet='category' THEN (
+   SELECT NULLIF(btrim(db2.payload->>'Name_lang'),'') FROM catalog_db2_rows db2
+   WHERE db2.build_id=v.build_id AND db2.locale=$2 AND db2.table_name='CurrencyCategory'
+     AND db2.row_id=CASE WHEN v.payload #>> '{db2,CategoryID}' ~ '^[0-9]+$'
+       THEN (v.payload #>> '{db2,CategoryID}')::bigint END
+ ) END category_name,
+ CASE WHEN c.entity_type='currency' AND c.facet='category' THEN
+   COALESCE(NULLIF(l.name,''),fallback.name) END example
  FROM categories c JOIN game_entity_categories assignment ON assignment.category_id=c.id
  JOIN game_entities e ON e.published_version_id=assignment.version_id AND e.product_id=c.product_id
  AND e.entity_type=c.entity_type AND e.deleted_at IS NULL
@@ -26,11 +34,12 @@ func (s *Service) listedCategories(ctx context.Context, product, entityType, loc
  LEFT JOIN game_entity_localizations fallback ON fallback.version_id=v.id AND fallback.locale='en_US'
  WHERE true `+publicCatalogDisplayNamePredicate("l", "fallback")+listedRecordPredicate("e", "v", "l", "fallback")+`
  ), counts AS (
- SELECT d.ancestor,count(DISTINCT visible.id) entity_count FROM descendants d
+ SELECT d.ancestor,count(DISTINCT visible.id) entity_count,
+ COALESCE(min(visible.category_name),min(visible.example)) currency_name FROM descendants d
  JOIN visible ON visible.category_id=d.descendant GROUP BY d.ancestor
  )
  SELECT c.id,c.entity_type,c.facet,c.slug,c.path,COALESCE(parent.path,''),
- COALESCE(NULLIF(l.name,''),fallback.name,c.slug),COALESCE(NULLIF(l.description,''),fallback.description,''),counts.entity_count,c.sort_order
+ COALESCE(CASE WHEN c.facet='category' THEN counts.currency_name END,NULLIF(l.name,''),fallback.name,c.slug),COALESCE(NULLIF(l.description,''),fallback.description,''),counts.entity_count,c.sort_order
  FROM categories c JOIN counts ON counts.ancestor=c.id
  LEFT JOIN categories parent ON parent.id=c.parent_id
  LEFT JOIN catalog_category_localizations l ON l.category_id=c.id AND l.locale=$2
