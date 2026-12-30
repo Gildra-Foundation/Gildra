@@ -25,6 +25,11 @@ export function libraryDatasetForType(type: string) {
   return LIBRARY_TYPE_DATASET[type] ?? LIBRARY_LOOSE_RECORDS;
 }
 
+/** A recipe's quality sprite is part of the name in DB2, never its address. */
+export function libraryRecordSlug(type: string, slug: string) {
+  return type === "recipe" || type === "spell" ? slug.replace(/-a-professions-chaticon-quality-(?:\d+-)?tier\d+(?:-\d+)*-a$/i, "") : slug;
+}
+
 /**
  * `/library/<dataset>/<id>/<slug>` (and its /ru twin); non-retail editions keep `?product=`.
  * The record is read by its UUID, so the type is not part of the address: a dataset holds one
@@ -32,7 +37,7 @@ export function libraryDatasetForType(type: string) {
  */
 export function libraryRecordPath(lang: Lang, type: string, id: string, slug: string | number | undefined | null, product = "wow") {
   const query = product && product !== "wow" ? `?product=${encodeURIComponent(product)}` : "";
-  return `${lang === "ru" ? "/ru" : ""}/library/${libraryDatasetForType(type)}/${encodeURIComponent(id)}/${encodeURIComponent(String(slug || "record"))}${query}`;
+  return `${lang === "ru" ? "/ru" : ""}/library/${libraryDatasetForType(type)}/${encodeURIComponent(id)}/${encodeURIComponent(libraryRecordSlug(type, String(slug || "record")))}${query}`;
 }
 
 /**

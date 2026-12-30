@@ -1,6 +1,7 @@
 import { libraryEditions } from "@/lib/library/product";
 import { LocaleQuerySignal } from "@/components/platform/locale/useLocaleQuery";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
+import { recordName } from "./CatalogRecordRow";
 import { RecordSearch } from "./RecordSearch";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
@@ -190,7 +191,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
       title={(
         <span className={styles.heroTitle} style={heroStyle} data-quality={qualityColour ? quality : undefined}>
           <RecordIcon url={entity.iconUrl} symbol={iconSymbol} size={56} />
-          <span className={styles.heroName} data-long={displayName.length > 34 || undefined}>{displayName}</span>
+          <span className={styles.heroName} data-long={displayName.length > 34 || undefined}>{recordName(displayName)}</span>
         </span>
       )}
       lede={text && !long ? (englishFallback ? <span lang="en">{text}</span> : text) : undefined}

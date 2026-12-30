@@ -1,5 +1,5 @@
 import { apiInternalUrl } from "../env.ts";
-import { LIBRARY_LOOSE_RECORDS, LIBRARY_TYPE_DATASET, libraryRecordPath } from "./recordPath.ts";
+import { LIBRARY_LOOSE_RECORDS, LIBRARY_TYPE_DATASET, libraryRecordPath, libraryRecordSlug } from "./recordPath.ts";
 import { libraryProduct } from "./product.ts";
 import { handOverRecord } from "./recordHandoff.ts";
 
@@ -60,7 +60,7 @@ type RecordAddress = { type: string; id: string; slug?: string | null; externalI
 /** The record's own address when it is opened under another dataset, the shared "records" path or a stale slug. */
 export function movedRecordAddress(lang: "en" | "ru", dataset: string, slug: string, record: RecordAddress, product = "wow") {
   const home = LIBRARY_TYPE_DATASET[record.type];
-  const own = record.slug || String(record.externalId);
+  const own = libraryRecordSlug(record.type, record.slug || String(record.externalId));
   let named = slug;
   try { named = decodeURIComponent(slug); } catch { /* a malformed escape is not the record's slug */ }
   return (home && home !== dataset) || named !== own ? libraryRecordPath(lang, record.type, record.id, own, product) : null;

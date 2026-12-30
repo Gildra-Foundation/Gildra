@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { unknownLibraryDataset } from "../../lib/library/routeGuard.ts";
+import { movedRecordAddress, unknownLibraryDataset } from "../../lib/library/routeGuard.ts";
 
 const slugs = async () => new Set(["items", "spells", "achievements", "quest-reward-packages"]);
 
@@ -26,4 +26,10 @@ describe("library: a dataset that does not exist is a 404", () => {
   it("does not call a dataset missing when the catalog cannot be asked", async () => {
     assert.equal(await unknownLibraryDataset("/library/nosuch", null, async () => null), false);
   });
+});
+
+it("redirects a stale recipe sprite URL once, preserving the edition", () => {
+  const recipe = { type: "recipe", id: "uuid", externalId: 1, slug: "refine-glass-a-professions-chaticon-quality-12-tier2-20-20-a" };
+  assert.equal(movedRecordAddress("en", "recipes", recipe.slug, recipe, "wow_classic"), "/library/recipes/uuid/refine-glass?product=wow_classic");
+  assert.equal(movedRecordAddress("en", "recipes", "refine-glass", recipe), null);
 });

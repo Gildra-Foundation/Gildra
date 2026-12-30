@@ -234,3 +234,11 @@ it("keeps all three Scatter Shot specializations distinct in results and suggest
   assert.equal(rankLibrarySuggestions(rows, "scatter").length, 3);
   assert.equal(libraryRecordView(talents[0], "ru").spellContext, "Охотник · Повелитель зверей");
 });
+
+it("reads the recipe quality instead of the game sprite code", () => {
+  const sprite = "|A:Professions-ChatIcon-Quality-12-Tier2:20:20|a";
+  const recipe = { type: "recipe", externalId: 1, id, name: `Refine Glass ${sprite}`, slug: "refine-glass-a-professions-chaticon-quality-12-tier2-20-20-a" };
+  assert.equal(libraryRecordView(recipe, "en").name, "Refine Glass · Quality 2");
+  assert.equal(libraryRecordView({ ...recipe, name: `Стекло ${sprite}` }, "ru").name, "Стекло · Качество 2");
+  assert.equal(libraryRecordView(recipe, "en").href, `/library/recipes/${id}/refine-glass`);
+});

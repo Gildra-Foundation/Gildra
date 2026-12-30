@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
 import { AtlasInput } from "@gildra/atlas-ui/AtlasField";
 import { ResilientImage } from "@/components/media/ResilientImage";
+import { recordName } from "@/components/database/CatalogRecordRow";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import { librarySuggestionFilters, matchLibraryDatasets, type LibraryRecordView } from "@/components/library/libraryRecordView";
@@ -195,7 +196,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
                   <ResilientImage src={record.iconUrl} alt="" width={28} height={28} loading="lazy" fallback={<CatalogGlyph symbol="#ic-gem" />} />
                 </span>
                 <span className={styles.text}>
-                  <span className={styles.name}>{record.name}</span>
+                  <span className={styles.name}>{recordName(record.name)}</span>
                   <span className={styles.meta}>{meta}</span>
                 </span>
               </Link>

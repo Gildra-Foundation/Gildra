@@ -39,6 +39,10 @@
   -webkit-line-clamp: 2;
 }
 
+.link:has(> .rank) { display: block; overflow-wrap: anywhere; }
+.rank { display: inline-block; max-width: 100%; }
+.rank svg { display: inline-block; vertical-align: -0.1em; }
+
 /* The whole row is the link; the action sits above it. */
 .link::after { content: ""; position: absolute; inset: 0; }
 .link:focus-visible { outline: none; }

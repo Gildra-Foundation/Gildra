@@ -1,3 +1,4 @@
+import { Gem } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ResilientImage } from "@/components/media/ResilientImage";
@@ -47,6 +48,13 @@ export function CatalogRecordList({ children, label }: { children: ReactNode; la
   return <div className={styles.lists}><ul className={styles.list} aria-label={label}>{children}</ul></div>;
 }
 
+/** The visible quality label also names the gem for assistive technology. */
+export function recordName(name: string) {
+  const rank = / · ((?:Качество|Quality) [1-9])$/.exec(name);
+  if (!rank) return name;
+  return <>{name.slice(0, rank.index)} <span className={styles.rank}><Gem aria-hidden="true" size="0.9em" /> {rank[1]}</span></>;
+}
+
 /** One catalog record in one compact row: icon, name (the whole row is the link), one line of what it is. */
 export function CatalogRecordRow({ href, name, typeLabel, iconUrl, iconSymbol, quality, description, meta = [], wrapMeta, action, previewId, track }: CatalogRecordRowProps) {
   const facts = [typeLabel, ...meta, description].filter((entry) => entry !== null && entry !== undefined && entry !== "");
@@ -55,7 +63,7 @@ export function CatalogRecordRow({ href, name, typeLabel, iconUrl, iconSymbol, q
     <li className={styles.row} data-hover-preview={previewId} data-hover-icon={previewId ? iconUrl || undefined : undefined} data-quality={colour ? quality : undefined} style={colour}>
       <RecordIcon url={iconUrl} symbol={iconSymbol} />
       <div className={styles.body}>
-        <Link href={href} prefetch={false} className={styles.link} data-track={track?.event} data-track-props={track ? JSON.stringify(track.props) : undefined}>{name}</Link>
+        <Link href={href} prefetch={false} className={styles.link} data-track={track?.event} data-track-props={track ? JSON.stringify(track.props) : undefined}>{recordName(name)}</Link>
         {facts.length ? <p className={styles.meta} data-wrap={wrapMeta || undefined}>{facts.map((fact, index) => <span key={index}>{index ? "\u00a0· " : null}{fact}</span>)}</p> : null}
       </div>
       {action ? <div className={styles.action}>{action}</div> : null}

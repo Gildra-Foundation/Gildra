@@ -1,3 +1,4 @@
+import { craftingText } from "@/lib/library/crafting";
 import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { cleanGameText } from "./gameMarkup";
@@ -44,7 +45,7 @@ export function cleanWowText(value: string, lang: Lang) {
 export function acquisitionLabel(block: Block, lang: Lang) {
   const copy = tooltipContentCopy[lang];
   const sourceType = String(block.source_type ?? "");
-  const name = String(block.name ?? "");
+  const name = craftingText(String(block.name ?? ""), lang);
   const location = String(block.location ?? "");
   if (sourceType === "encounter") {
     const prefix = copy.droppedBy;

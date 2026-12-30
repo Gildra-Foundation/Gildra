@@ -1,3 +1,4 @@
+import { craftingText } from "./library/crafting";
 import { isInternalRecord } from "./library/internalName";
 import type { Lang } from "./i18n-paths";
 
@@ -9,6 +10,13 @@ type CatalogText = {
 
 /** A display projection only: keep the API's original source payload intact. */
 export function catalogLocaleView<T extends CatalogText>(record: T, lang: Lang): T {
+  const display = localizedRecord(record, lang);
+  if (!display.name?.includes("|A:Professions-") && !record.name?.includes("|A:Professions-")) return display;
+  return { ...display, name: craftingText(display.name || record.name, lang),
+    description: craftingText(display.description ?? "", lang), resolvedDescription: craftingText(display.resolvedDescription ?? "", lang) };
+}
+
+function localizedRecord<T extends CatalogText>(record: T, lang: Lang): T {
   const locale = lang === "ru" ? "ru_RU" : "en_US";
   const source = record.localizations?.[locale];
   if (lang === "ru" && record.type === "creature" && (!source?.name || wrongName(source.name, lang, record.type))) {
