@@ -17,7 +17,7 @@ type Copy = {
   skill: string; recipe: string; reagents: string; cost: string;
   stepsLabel: string; shopping: string; item: string; need: string; have: string; band: (yellow: number, green: number, grey: number) => string;
   training: string; noPrice: string; short: string; reachedOnly: (skill: number) => string;
-  noPrices: string; noRoute: string;
+  noPrices: string; noRoute: string; complete: string; skillRange: string;
   profit: string; profitLabel: string; sale: string; median: string; margin: string; perCraft: string; showAll: (n: number) => string; showLess: string; noProfit: string;
   gathered: string; gatheredLabel: string; min: string; listed: string;
   trainer: string; knowledge: string; weekly: string; oneTime: string; points: string; source: string;
@@ -47,6 +47,7 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     description: (name) => `Midnight ${name}: leveling 1–100 at live auction prices, shopping list, profitable crafts, trainer, knowledge points and treasures, specializations.`,
     statWeekly: "Knowledge a week", statOneTime: "One-time knowledge",
     region: "Region", regions: { eu: "Europe", us: "Americas" },
+    complete: "Maximum skill reached. No more leveling needed.", skillRange: "Enter a whole number from 1 to",
     leveling: "Leveling", from: "Current skill", recipesFrom: "Recipes you can use",
     sources: { start: "Known", trainer: "Trainer", research: "Discovery", specialization: "Specialization", vendor: "Vendor", quest: "Quest", drop: "Drop" },
     addSources: (names) => `To continue, include recipes from these sources: ${names}.`, extendTo: (skill) => `Show route to ${skill}`,
@@ -91,6 +92,7 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     description: (name) => `${name} в Midnight: прокачка 1–100 по живым ценам аукциона, список покупок, выгодные рецепты, наставник, очки знаний и сокровища, специализации.`,
     statWeekly: "Знаний в неделю", statOneTime: "Знаний разово",
     region: "Регион", regions: { eu: "Европа", us: "Америка" },
+    complete: "Навык уже максимальный. Дальше прокачивать не нужно.", skillRange: "Введите целое число от 1 до",
     leveling: "Прокачка", from: "Текущий навык", recipesFrom: "Какие рецепты использовать",
     sources: { start: "Известные", trainer: "Наставник", research: "Открытие", specialization: "Специализация", vendor: "Торговец", quest: "Задание", drop: "Добыча" },
     addSources: (names) => `Чтобы продолжить, добавьте источники рецептов: ${names}.`, extendTo: (skill) => `Показать путь до ${skill}`,

@@ -174,6 +174,10 @@ function Step({ step, index, props }: { step: RouteStep; index: number; props: P
 export function ProfessionLeveling(props: Props) {
   const { lang, recipes, items, prices, maxSkill, records, libraryOpen } = props;
   const c = professionsCopy[lang];
+  const [draft, setDraft] = useState<string | null>(null);
+  const skillId = useId();
+  const validSkill = (raw: string) => /^\d+$/.test(raw) && Number(raw) >= 1 && Number(raw) <= maxSkill;
+  const invalid = draft !== null && !validSkill(draft);
   const legendId = useId(), listId = useId();
   const available = useMemo(() => ROUTE_SOURCES.filter((source) => recipes.some((recipe) => recipe.source === source)), [recipes]);
   const { from, setFrom, sources, setSources, have, setHave } = useLevelingSettings(props.slug, maxSkill, available);
@@ -207,13 +211,21 @@ export function ProfessionLeveling(props: Props) {
         <span className={shared.note}>{c.addSources(extension.extra.map(source => c.sources[source]).join(", "))}</span>
         <AtlasButton type="button" onClick={() => setSources([...sources, ...extension.extra])}>{c.extendTo(extension.reached)}</AtlasButton>
       </> : null}
-      <label className={styles.skill}>
-        <span className={styles.label}>{c.from}</span>
-        <input className={styles.range} type="range" min={1} max={maxSkill - 1} value={from} aria-hidden="true" tabIndex={-1}
-          onChange={(event) => setFrom(Number(event.target.value))} />
-        <input className={styles.number} type="number" inputMode="numeric" min={1} max={maxSkill - 1} value={from}
-          onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value)) setFrom(Math.min(maxSkill - 1, Math.max(1, Math.floor(value)))); }} />
-      </label>
+      <div className={styles.skill}>
+        <label className={styles.label} htmlFor={skillId}>{c.from}<br />1–{maxSkill}</label>
+        <input className={styles.range} type="range" min={1} max={maxSkill} value={from} aria-label={c.from}
+          onChange={event => { setDraft(null); setFrom(Number(event.target.value)); }} />
+        <input id={skillId} className={styles.number} type="number" inputMode="numeric" min={1} max={maxSkill} step={1} value={draft ?? from}
+          aria-invalid={invalid} aria-describedby={invalid ? `${skillId}-error` : undefined}
+          onChange={event => {
+            const raw = event.target.value;
+            setDraft(raw);
+            if (validSkill(raw)) setFrom(Number(raw));
+          }}
+          onKeyDown={event => { if (event.key === "Escape" || (event.key === "Enter" && !invalid)) setDraft(null); }}
+          onBlur={() => { if (!invalid) setDraft(null); }} />
+      </div>
+      {invalid ? <p id={`${skillId}-error`} className={shared.notice} role="status">{c.skillRange} {maxSkill}.</p> : null}
       <fieldset className={styles.sources}>
         <AtlasHidden as="legend">{c.recipesFrom}</AtlasHidden>
         {available.map((source) => {
@@ -263,11 +275,11 @@ export function ProfessionLeveling(props: Props) {
     </MaterialPlaque>
 
     <div className={styles.route}>
-      {!route.priced ? <p className={shared.notice} role="status">{c.noPrices}</p> : null}
-      {route.steps.length === 0 ? <p className={shared.notice} role="status">{c.noRoute}</p> : <ol className={styles.steps} aria-label={c.stepsLabel}>
+      {from < maxSkill && !route.priced ? <p className={shared.notice} role="status">{c.noPrices}</p> : null}
+      {route.steps.length === 0 ? <p className={shared.notice} role="status">{from === maxSkill ? c.complete : c.noRoute}</p> : <ol className={styles.steps} aria-label={c.stepsLabel}>
         {route.steps.map((step, i) => <Step key={`${step.from}-${step.recipe.id}`} step={step} index={i} props={props} />)}
       </ol>}
-      {route.steps.length && route.reached < maxSkill && !extension ? <p className={shared.notice} role="status">{c.reachedOnly(route.reached)}</p> : null}
+      {route.steps.length > 0 && route.reached < maxSkill && !extension ? <p className={shared.notice} role="status">{c.reachedOnly(route.reached)}</p> : null}
       {props.children}
     </div>
 

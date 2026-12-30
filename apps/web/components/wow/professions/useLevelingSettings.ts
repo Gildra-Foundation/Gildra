@@ -23,7 +23,7 @@ function settings(raw: string | null) {
 /** Prices and translations change between pages. The character's settings stay in this tab. */
 export function useLevelingSettings(slug: string, maxSkill: number, available: RecipeSource[]) {
   const [saved, write] = useStored(`gildra:leveling:${slug}`, settings, "session");
-  const from = Math.min(maxSkill - 1, Math.max(1, saved.from));
+  const from = Math.min(maxSkill, Math.max(1, saved.from));
   const sources = useMemo(() => available.filter(source => saved.sources.includes(source)), [available, saved]);
   const have = saved.have;
   const save = (next: Partial<typeof saved>) => write(JSON.stringify({ from, sources, have, ...next }));
