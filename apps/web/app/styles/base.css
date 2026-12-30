@@ -48,7 +48,7 @@ button { color: inherit; font-family: inherit; cursor: pointer; }
 /* Let compound controls put focus on their frame. Keep the native fallback
    inside standalone fields, even inside a scrolling or clipped panel. */
 :root :is(input, select, textarea):focus-visible { outline-offset: -2px; }
-.workspace-content.gildra-atlas .ui-field .ui-field__input:focus-visible { outline: none; }
+:root .ui-field .ui-field__input:focus-visible { outline: none; }
 
 /* Page column of block pages without an AtlasFrame (components/layout/PageShell.tsx).
    A query container: blocks adapt to the column they live in, not to the viewport. */

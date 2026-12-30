@@ -66,7 +66,7 @@
   border-color:var(--atlas-accent);
   background:var(--atlas-accent-wash);
 }
-.pick label:has(:focus-visible) { outline:2px solid var(--atlas-accent-strong); outline-offset:2px }
+.pick label:has(input:focus-visible) { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; --ui-focus-ring: 0 0 transparent; }
 .tile :global(.ui-checkbox__control) { order:1; margin-inline-start:auto; flex:none }
 .tile :global(.ui-checkbox__label) {
   display:flex; gap:var(--atlas-space-2); align-items:center;

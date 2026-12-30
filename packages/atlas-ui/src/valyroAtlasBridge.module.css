@@ -17,6 +17,8 @@
   --ui-field-shadow: 0 0 transparent;
   --ui-field-border-hover: var(--atlas-accent);
   --ui-field-focus-border-color: var(--atlas-accent-strong);
+  --ui-field-focus-ring: inset 0 0 0 1px var(--atlas-accent-strong);
+  --ui-field-focus-ring-invalid: inset 0 0 0 1px var(--ui-danger);
   --ui-field-placeholder: var(--atlas-text-subtle);
   --ui-surface-texture: none;
   --ui-highlight: 0 0 transparent;
