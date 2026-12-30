@@ -257,7 +257,7 @@ export async function foreverSearch(query: ForeverQuery) {
 }
 
 /** Only ambiguous quest rows need a second line. Resolve their links from this page and the cached NPC index. */
-export async function questRecipients(rows: ForeverSummary[], lang: ForeverLocale) {
+export async function questRowNotes(rows: ForeverSummary[], lang: ForeverLocale, endsAt: string) {
   const name = (row: ForeverSummary) => row.name[lang] || row.name.en;
   const counts = new Map<string, number>();
   for (const row of rows) counts.set(name(row), (counts.get(name(row)) ?? 0) + 1);
@@ -265,11 +265,18 @@ export async function questRecipients(rows: ForeverSummary[], lang: ForeverLocal
   const result = new Map<number, string>();
   if (!duplicates.length) return result;
   const { index } = await searchIndex("npc");
-  await Promise.all(duplicates.map(async row => {
+  const details = await Promise.all(duplicates.map(async row => {
     const quest = await foreverRecord("quest", row.id);
     const recipient = quest?.relations.find(edge => edge.kind === "endsAt" && edge.type === "npc");
     const npc = recipient && index.find(entry => entry.id === recipient.id);
-    if (npc) result.set(row.id, name(npc));
+    const objective = quest?.description?.[lang]?.trim().split(/(?<=[.!?])\s+/, 1)[0];
+    return { id: row.id, title: name(row), recipient: npc && name(npc), objective };
   }));
+  for (const { id, title, recipient, objective } of details) {
+    // Consecutive steps can share both the quest name and the turn-in NPC.
+    const shared = details.some(step => step.id !== id && step.title === title && step.recipient === recipient);
+    if (objective && (shared || !recipient)) result.set(id, objective);
+    else if (recipient) result.set(id, `${endsAt} · ${recipient}`);
+  }
   return result;
 }
