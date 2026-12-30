@@ -236,7 +236,7 @@ func entityNeedsDescriptionValues(entity *Entity) bool {
 	return entityHasDescriptionTemplates(entity)
 }
 
-var descriptionTemplateToken = regexp.MustCompile(`\$(?:@spelldesc|[?A-Za-z{]|[0-9]+[A-Za-z])`)
+var descriptionTemplateToken = regexp.MustCompile(`\$(?:@spell(?:desc|name)|[?A-Za-z{]|[0-9]+[A-Za-z])`)
 
 func entityHasDescriptionTemplates(entity *Entity) bool {
 	if entity == nil {

@@ -473,3 +473,11 @@ func TestItemSummaryRealSource(t *testing.T) {
 		}
 	}
 }
+
+func TestRecipeSpellNameTriggersDescriptionResolution(t *testing.T) {
+	build := int64(1608)
+	recipe := Entity{Type: "recipe", BuildID: &build, Tooltip: &Tooltip{Blocks: []map[string]any{{"type": "description", "text": "Learn to create $@spellname1230888."}}}}
+	if !entityNeedsDescriptionValues(&recipe) {
+		t.Fatal("skipped recipe containing only a name reference")
+	}
+}

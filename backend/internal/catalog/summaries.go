@@ -79,7 +79,7 @@ var summaryFastQuery = `
 		COALESCE(NULLIF(localized.slug,''),NULLIF(fallback.slug,''),entity.canonical_slug),$4::text,
 		(localized.version_id IS NULL OR NULLIF(localized.name,'') IS NULL) AS locale_fallback,
 		COALESCE(NULLIF(localized.name,''),fallback.name,''),
-		CASE WHEN COALESCE(NULLIF(localized.description,''),fallback.description,'') ~ '\$(?:@spelldesc|[?A-Za-z{]|[0-9]+[A-Za-z])' THEN ''
+		CASE WHEN COALESCE(NULLIF(localized.description,''),fallback.description,'') ~ '\$(?:@spell(?:desc|name)|[?A-Za-z{]|[0-9]+[A-Za-z])' THEN ''
 			ELSE COALESCE(NULLIF(localized.description,''),fallback.description,'') END,
 		COALESCE(source_icon.icon_name,direct_icon.icon_name,db2_icon.icon_name,
 			NULLIF(version.payload #>> '{raidbots,icon}',''),NULLIF(version.payload #>> '{raidbots,spellIcon}','')),
@@ -301,7 +301,7 @@ func (s *Service) summaryPage(ctx context.Context, params SummaryParams) (Summar
 			COALESCE(NULLIF(localized.slug,''),NULLIF(fallback.slug,''),entity.canonical_slug),$4::text,
 			(localized.version_id IS NULL OR NULLIF(localized.name,'') IS NULL) AS locale_fallback,
 			COALESCE(NULLIF(localized.name,''),fallback.name,''),
-		CASE WHEN COALESCE(NULLIF(localized.description,''),fallback.description,'') ~ '\$(?:@spelldesc|[?A-Za-z{]|[0-9]+[A-Za-z])' THEN ''
+		CASE WHEN COALESCE(NULLIF(localized.description,''),fallback.description,'') ~ '\$(?:@spell(?:desc|name)|[?A-Za-z{]|[0-9]+[A-Za-z])' THEN ''
 			ELSE COALESCE(NULLIF(localized.description,''),fallback.description,'') END,
 			COALESCE(source_icon.icon_name,direct_icon.icon_name,db2_icon.icon_name,
 				NULLIF(version.payload #>> '{raidbots,icon}',''),NULLIF(version.payload #>> '{raidbots,spellIcon}','')),

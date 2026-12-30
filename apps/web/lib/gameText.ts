@@ -16,6 +16,7 @@ const UNKNOWN_VALUE = /\ba game-defined value\b|значени(?:е|я|ем|ю),
 /** Description or effect text as a player reads it: unresolved values as X, quest addresses as words. */
 export function playerText(text: string, lang: Lang) {
   if (!text) return text;
+  if (/\$@spellname\d+/i.test(text)) return "";
   return formatQuestText(text.replaceAll(UNKNOWN_VALUE, "X"), lang)
     // A level cap needs a number. The same unresolved counter may arrive in either language.
     .replace(/\s*Cannot be used by players higher than level (?:the maximum level|\$ctrmax\d+)\./gi, "")

@@ -123,7 +123,7 @@ function TooltipBlock({ block, entityType, product, lang, mentions }: { block: B
   // Skill line ids, catalogue counts and the first recipes in alphabetical order are no facts for a player:
   // the profession page links to its recipes instead.
   if (type === "profession_info") return null;
-  if (type === "recipe_info") return <RecipeInfo block={block} lang={lang} />;
+  if (type === "recipe_info") return <RecipeInfo block={block} lang={lang} product={product} />;
   if (type === "item_requirements") return <ItemRequirements block={block} lang={lang} />;
   if (type === "item_registry") return <ItemRegistry block={block} lang={lang} />;
   if (type === "item_effect_metadata" && Array.isArray(block.entries)) return <ItemEffectMetadata entries={block.entries as Block[]} lang={lang} />;
@@ -138,7 +138,7 @@ function TooltipBlock({ block, entityType, product, lang, mentions }: { block: B
   if (type === "description" && typeof block.text === "string") {
     const text = safeTooltipText(block.text, lang);
     if (!text) return null;
-    return entityType === "spell" || entityType === "talent" || entityType === "pvp_talent"
+    return (entityType === "recipe" && mentions.length > 0) || entityType === "spell" || entityType === "talent" || entityType === "pvp_talent"
       ? <RichDescription product={product} text={text} mentions={mentions} lang={lang} />
       : <div className="db-tooltip-description">“{text}”</div>;
   }

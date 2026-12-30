@@ -16,6 +16,9 @@
 .db-tooltip-owner-path>.db-tooltip-owner-badge{flex:0 0 auto}
 .db-tooltip-owner-badge img{width:18px;height:18px;border:1px solid var(--atlas-line);border-radius:var(--atlas-radius);object-fit:cover}.db-tooltip-owner-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db-tooltip-talent-link{margin-top:6px;color:#7fff7f}
+/* Let a long recipe spell wrap with its surrounding quotes and punctuation. */
+.db-tooltip-panel:has(.db-tooltip-recipe-info) .db-tooltip-inline-ability { display: inline; margin: 0; vertical-align: baseline; }
+.db-tooltip-panel:has(.db-tooltip-recipe-info) .db-tooltip-inline-ability img { display: none; }
 .db-tooltip-related-inline{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.db-tooltip-recipe-info{display:grid;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--atlas-line-soft)}
 
 .db-wow-tooltip{

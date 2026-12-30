@@ -1,3 +1,4 @@
+import { libraryRecordPath } from "@/lib/library/recordPath";
 import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { itemStatNames, statName } from "./itemStats";
@@ -13,7 +14,7 @@ export function ItemRegistry({ block, lang }: { block: Block; lang: Lang }) {
   return <div className="db-tooltip-item-context db-tooltip-muted">{tooltipContentCopy[lang].theItemExistsIn}</div>;
 }
 
-export function RecipeInfo({ block, lang }: { block: Block; lang: Lang }) {
+export function RecipeInfo({ block, lang, product }: { block: Block; lang: Lang; product: string }) {
   const copy = tooltipContentCopy[lang];
   const professions = rows(block.professions);
   const reagents = rows(block.reagents);
@@ -23,7 +24,11 @@ export function RecipeInfo({ block, lang }: { block: Block; lang: Lang }) {
     {professions.length ? <div><b>{copy.profession}:</b> {professions.map((entry) => `${String(entry.name || entry.external_id)}${Number(entry.min_skill_rank ?? 0) > 0 ? ` (${String(entry.min_skill_rank)})` : ""}`).join(", ")}</div> : null}
     {outputs.length ? <div className="db-tooltip-related"><b>{copy.creates}:</b>{outputs.map((entry) => <span key={String(entry.external_id)}>{String(entry.name || `Item #${entry.external_id}`)}</span>)}</div> : null}
     {reagents.length ? <div className="db-tooltip-related"><b>{copy.reagents}:</b>{reagents.map((entry, index) => <span key={`${String(entry.external_id)}-${index}`}>{String(entry.name || `Item #${entry.external_id}`)} ×{String(entry.quantity ?? 0)}{Number(entry.recraft_quantity ?? 0) > 0 ? ` (${copy.recraft}: ${String(entry.recraft_quantity)})` : ""}</span>)}</div> : null}
-    {currencies.length ? <div className="db-tooltip-related"><b>{copy.currency}:</b>{currencies.map((entry) => <span key={String(entry.external_id)}>#{String(entry.external_id)} ×{String(entry.quantity ?? 0)}</span>)}</div> : null}
+    {currencies.length ? <div className="db-tooltip-related"><b>{copy.currency}:</b>{currencies.map((entry) => <span key={String(entry.external_id)}>
+      {entry.entity_id && entry.name
+        ? <a className="db-tooltip-inline-ability" href={libraryRecordPath(lang, "currency", String(entry.entity_id), String(entry.slug || entry.external_id), product)}>{String(entry.name)}</a>
+        : String(entry.name || copy.unknownCurrency)} ×{String(entry.quantity ?? 0)}
+    </span>)}</div> : null}
   </div>;
 }
 
