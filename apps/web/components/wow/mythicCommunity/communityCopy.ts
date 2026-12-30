@@ -36,6 +36,7 @@ const en = {
   invalid: "The dungeon is not in the current season or the group has more specs of a role than it can hold.",
   noMatchTitle: "No runs match",
   noMatch: "Try another region, dungeon or key level.",
+  noMatchSpecs: "Remove a specialization from your group to find more routes.",
   comps: {
     insufficient: "Too few runs with the same group",
     threshold: (minimum: number) => `To rank a composition, we need at least ${minimum} runs with the same five specializations.`,
@@ -171,6 +172,7 @@ const ru: CommunityCopy = {
   invalid: "Подземелья нет в текущем сезоне или в группе больше специализаций одной роли, чем мест.",
   noMatchTitle: "Подходящих забегов нет",
   noMatch: "Попробуйте другой регион, подземелье или уровень ключа.",
+  noMatchSpecs: "Уберите одну специализацию из группы, чтобы найти больше маршрутов.",
   comps: {
     insufficient: "Мало забегов с одинаковым составом",
     threshold: (minimum) => `Для рейтинга нужно не менее ${minimum} забегов с одним и тем же набором из пяти специализаций.`,

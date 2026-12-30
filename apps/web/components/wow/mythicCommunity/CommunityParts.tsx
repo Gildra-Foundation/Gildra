@@ -118,8 +118,8 @@ export function LoadState({ result, copy, resetHref }: { result: RunsLoad<unknow
   return <AtlasEmpty title={copy.emptyTitle}>{copy.empty}</AtlasEmpty>;
 }
 
-export function NoMatch({ copy, resetHref }: { copy: CommunityCopy; resetHref: string }) {
-  return <AtlasEmpty title={copy.noMatchTitle} action={<a className={shared.link} href={resetHref}>{copy.reset}</a>}>{copy.noMatch}</AtlasEmpty>;
+export function NoMatch({ copy, resetHref, message = copy.noMatch }: { copy: CommunityCopy; resetHref: string; message?: string }) {
+  return <AtlasEmpty title={copy.noMatchTitle} action={<a className={shared.link} href={resetHref}>{copy.reset}</a>}>{message}</AtlasEmpty>;
 }
 
 export function StaleNotice({ data, copy }: { data: RunsEnvelope; copy: CommunityCopy }) {

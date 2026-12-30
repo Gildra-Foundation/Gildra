@@ -90,7 +90,7 @@ function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
   const date = (run: RunLink) => <time dateTime={run.completedAt}>{day.format(new Date(run.completedAt))}</time>;
   const region = (run: RunLink) => copy.regionsShort[run.region] ?? run.region.toUpperCase();
   const limit = query.limit ?? pageSize;
-  if (!data.runs.length) return <NoMatch copy={copy} resetHref={base} />;
+  if (!data.runs.length) return <NoMatch copy={copy} resetHref={base} message={query.specs?.length ? copy.noMatchSpecs : copy.noMatch} />;
   return (
     <AtlasSection id="runs" className={styles.results} title={copy.routes.resultsTitle}
       aside={query.dungeon ? <a className={shared.link} href={`https://keystone.guru/routes/retail/${query.dungeon}`} rel="noreferrer" target="_blank">{copy.routes.guru}<ArrowUpRight aria-hidden="true" /></a> : undefined}>
