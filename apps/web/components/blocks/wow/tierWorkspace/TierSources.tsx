@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import clsx from "clsx";
+import { ArrowLeftRight } from "lucide-react";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { AtlasTable, type AtlasColumn } from "@gildra/atlas-ui/AtlasTable";
 import { requestJson, RequestError } from "@/lib/client/request";
@@ -108,6 +109,9 @@ export function SourceCompare({ lang, caption, data, sourceLabel, renderSpec, sp
 
   return (
     <div className={clsx(styles.tableBox, styles.compareTable)} aria-busy={busy} data-loading={busy || undefined}>
+      {columns.length > 1 && <small className={styles.compareHint}>
+        {copy.sources}: {columns.length} · {copy.scrollSources} <ArrowLeftRight size={16} aria-hidden="true" />
+      </small>}
       <AtlasTable label={caption} rows={rows} rowKey={({ entry }) => `${entry.classSlug}:${entry.specSlug}`} columns={[
         { key: "rank", header: "#", className: styles.compareRank, cell: (_row, index) => index + 1 },
         { key: "spec", header: copy.spec, rowHeader: true, className: styles.compareSpec, cell: ({ spec }) => <SpecCell entry={spec} href={href(spec)} icon={renderSpec(spec)} /> },

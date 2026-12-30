@@ -122,6 +122,7 @@
 .trendDown { color: var(--atlas-negative); }
 .trendFlat { color: var(--atlas-text-subtle); }
 
+.compareHint { display: none; }
 .compareTable table .compareCol { width: 110px; text-align: center; }
 .compareSpec { min-width: 180px; }
 .compareNone { color: var(--atlas-text-subtle); }
@@ -145,6 +146,7 @@
   .colScore { width: auto; }
   .scoreInner { grid-template-columns: auto; }
   .scoreInner .bar { display: none; }
+  .compareHint { display: flex; align-items: center; justify-content: flex-end; gap: var(--atlas-space-1); margin-bottom: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
   .compareTable table .compareCol { width: 52px; }
   .compareSpec { min-width: 140px; }
   /* The spec column stays put while the source columns scroll under it. */
