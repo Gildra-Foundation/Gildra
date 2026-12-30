@@ -17,6 +17,15 @@ const UNKNOWN_VALUE = /\ba game-defined value\b|значени(?:е|я|ем|ю),
 export function playerText(text: string, lang: Lang) {
   if (!text) return text;
   return formatQuestText(text.replaceAll(UNKNOWN_VALUE, "X"), lang)
+    // A substituted period can already include the unit printed by the effect template.
+    .replace(/(\d)\s+(sec|сек)\.?\s+\2(?=[.\s,;!]|$)/gi, "$1 $2")
+    .replace(/(\d)\s+sec\.?\s+seconds?\b/gi, "$1 sec")
+    .replace(/Получение урон от истечения кровью раз в (?=\d)/g, "Урон от кровотечения раз в ")
+    // Collapse a whole unresolved combo table only when every duration agrees.
+    .replace(/:\s+1 point\s*:\s*X damage over (\d+) sec\.(?:\s+[2-5] points:\s*X damage over \1 sec\.){4}\s*$/i, ". Damage is dealt over $1 sec.")
+    .replace(/:\s+1 при[её]м\s*:\s*X ед\. урона за (\d+) сек\.(?:\s+[2-5] при[её]м(?:а|ов):\s*X ед\. урона за \1 сек\.){4}\s*$/i, ". Урон наносится в течение $1 с.")
+    .replace(/\bHealing X health(?= every \d)/gi, "Restores health")
+    .replace(/Восполняет X ед\. здоровья(?= раз в \d)/gi, "Восстанавливает здоровье")
     // "X%" / "X сек." read as they are; "на X." at the end of a sentence too. Doubled spaces from the source go.
     .replaceAll(/[ \t]{2,}/g, " ");
 }

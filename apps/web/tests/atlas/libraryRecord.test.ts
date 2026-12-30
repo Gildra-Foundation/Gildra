@@ -17,6 +17,21 @@ const rel = (direction: Relationship["direction"], relation: string, entity: Par
 };
 
 describe("library record: game text", () => {
+  it("preserves bleed intervals and resolved damage while collapsing a wholly unknown combo table", () => {
+    const en = [1, 2, 3, 4, 5].map(n => n + (n === 1 ? " point " : " points") + ": X damage over 12 sec.").join("\n");
+    const ru = ["1 прием", "2 приема", "3 приема", "4 приема", "5 приемов"].map(n => n + ": X ед. урона за 12 сек.").join("\n");
+    assert.equal(playerText("Bleed damage every 2 sec seconds. Damage scales:\n" + en, "en"), "Bleed damage every 2 sec. Damage scales. Damage is dealt over 12 sec.");
+    assert.equal(playerText("Получение урон от истечения кровью раз в 2 сек сек. Урон растёт: " + ru, "ru"), "Урон от кровотечения раз в 2 сек. Урон растёт. Урон наносится в течение 12 с.");
+    assert.match(playerText("Damage scales: " + en.replace("X", "15"), "en"), /15 damage over 12 sec/);
+    assert.match(playerText("Урон растёт: " + ru.replace("12 сек", "10 сек"), "ru"), /10 сек/);
+  });
+
+  it("keeps a known healing interval without inventing a per-tick value", () => {
+    assert.equal(playerText("Healing a game-defined value health every 3 sec sec.", "en"), "Restores health every 3 sec.");
+    assert.equal(playerText("Восполняет значение, определяемое игрой ед. здоровья раз в 3 сек сек.", "ru"), "Восстанавливает здоровье раз в 3 сек.");
+    assert.equal(playerText("Healing 300 health every 2 sec. sec.", "en"), "Healing 300 health every 2 sec.");
+  });
+
   it("reads values the catalog could not resolve as X, in both languages", () => {
     assert.equal(playerText("Deals a game-defined value Fire damage to a random enemy.", "en"), "Deals X Fire damage to a random enemy.");
     assert.equal(playerText("Наносит значение, определяемое игрой ед. урона от огня.", "ru"), "Наносит X ед. урона от огня.");
