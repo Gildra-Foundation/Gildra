@@ -268,6 +268,7 @@
 .searchField input::-webkit-search-cancel-button { display: none; }
 .searchField input::placeholder { color: var(--atlas-text-subtle); }
 .searchClear { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--atlas-radius); background: none; color: var(--atlas-text-muted); cursor: pointer; }
+.searchField:focus-within .searchClear:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .searchClear:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); }
 .searchClear svg { width: 15px; height: 15px; }
 .searchBox:has(input:focus) { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }

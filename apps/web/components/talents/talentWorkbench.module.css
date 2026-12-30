@@ -87,7 +87,7 @@
 .select:hover, .select[aria-expanded="true"] { border-color: var(--atlas-line-strong); }
 
 .heroSwitch a:focus-visible, .iconButton:focus-visible, .copy:focus-visible, .save:focus-visible, .chip:focus-visible,
-.search button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+.search:focus-within button[type="button"]:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .select:focus-visible, .toast button:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
 
 /* Phones: one tree at a time, picked by name with its points. */

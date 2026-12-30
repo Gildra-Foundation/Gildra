@@ -24,7 +24,7 @@
 .comboIcon + .comboInput { padding-left: 38px; }
 .comboField:has(.comboClear) .comboInput { padding-right: var(--atlas-control-height); }
 .comboClear { position: absolute; right: 0; display: grid; place-items: center; width: var(--atlas-control-height); height: 100%; color: var(--atlas-text); cursor: pointer; background: none; border: 0; }
-.comboClear:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+.comboField:focus-within .comboClear:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .comboClear + .comboBusy { left: 13px; }
 .comboField:has(.comboBusy) .comboIcon { visibility: hidden; }
 .comboInput::placeholder { color: var(--atlas-text-subtle); }
