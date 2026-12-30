@@ -18,7 +18,10 @@
 .levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .levels > legend { margin-bottom: 6px; padding: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
 
-.levels input[aria-invalid=true] { border-color: var(--atlas-negative); }
+.levels :global(.ui-field):has(> input[aria-invalid=true]) {
+  border-color: var(--atlas-negative);
+  --ui-field-focus-ring: inset 0 0 0 1px var(--atlas-negative);
+}
 .rangeError:not([hidden]) { display: grid; grid-column: 1 / -1; gap: var(--atlas-space-1); color: var(--atlas-negative); font-size: var(--atlas-text-small); }
 
 /* ---------- The other datasets of the area ---------- */
