@@ -1,3 +1,4 @@
+import { recipeItemNames } from "@/lib/library/crafting";
 import "server-only";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import type { ReactNode } from "react";
@@ -166,11 +167,12 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   if (instance) groups = groups.filter((group) => group.key !== "outgoing:belongs_to");
   if (bosses.length) groups = groups.filter((group) => group.key !== "incoming:belongs_to");
 
+  const materials = recipeItemNames(entity.tooltip?.blocks);
   const row = (record: RelatedRecord, options: { mixed?: boolean; meta?: string[]; typeLabel?: string } = {}) => (
     <CatalogRecordRow
       key={record.id}
       href={href(record)}
-      name={shownName(lang, record)}
+      name={materials.get(record.id) ?? shownName(lang, record)}
       typeLabel={options.typeLabel ?? (options.mixed ? entityTypeLabel(record.type, lang) : undefined)}
       iconUrl={record.iconUrl}
       iconSymbol={TYPE_SYMBOLS[record.type]}

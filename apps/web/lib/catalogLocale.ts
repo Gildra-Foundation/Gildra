@@ -1,4 +1,4 @@
-import { craftingText } from "./library/crafting";
+import { craftingText, refiningRecipe } from "./library/crafting";
 import { isInternalRecord } from "./library/internalName";
 import type { Lang } from "./i18n-paths";
 
@@ -12,6 +12,8 @@ type CatalogText = {
 export function catalogLocaleView<T extends CatalogText>(record: T, lang: Lang): T {
   const display = localizedRecord(record, lang);
   if (!display.name?.includes("|A:Professions-") && !record.name?.includes("|A:Professions-")) return display;
+  const recipe = record.type === "recipe" ? refiningRecipe(display.tooltip, record.localizations?.en_US?.resolvedDescription ?? "", lang) : undefined;
+  if (recipe) return { ...display, ...recipe, name: craftingText(display.name || record.name, lang), resolvedDescription: recipe.description };
   return { ...display, name: craftingText(display.name || record.name, lang),
     description: craftingText(display.description ?? "", lang), resolvedDescription: craftingText(display.resolvedDescription ?? "", lang) };
 }

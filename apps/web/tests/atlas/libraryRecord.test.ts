@@ -197,3 +197,19 @@ describe("library record: bounded reads", () => {
     assert.ok(peak <= 2);
   });
 });
+
+it("refining uses localized item names, real quantities and separate quality labels", async () => {
+  const { refiningRecipe, recipeItemNames } = await import("../../lib/library/crafting.ts");
+  const marker = "|A:Professions-ChatIcon-Quality-12-Tier1:20:20|a";
+  const english = `Refine 18 Duskshrouded Stone ${marker} to 1 Duskshrouded Stone ${marker.replace("Tier1", "Tier2")}.`;
+  const input = { name: "Затемненный камень", quantity: 18, entity_id: "first" };
+  const output = { name: "Затемненный камень", entity_id: "last" };
+  const tooltip = { blocks: [{ type: "recipe_info", reagents: [input], outputs: [output] }, { type: "description", text: `ур. 18 ${marker}` }] };
+  const projected = refiningRecipe(tooltip, english, "ru");
+  assert.equal(projected?.description, "Затемненный камень · Качество 1 ×18 → Затемненный камень · Качество 2 ×1");
+  const links = recipeItemNames(projected?.tooltip.blocks);
+  assert.equal(links.get("last"), "Затемненный камень · Качество 2");
+  assert.equal(links.get("first"), "Затемненный камень · Качество 1");
+  assert.equal(refiningRecipe(tooltip, english.replace("18", "19"), "en"), undefined);
+  assert.equal(input.name, "Затемненный камень");
+});
