@@ -5,6 +5,8 @@ export const entityDetailCopy = {
   ru: {
     breadcrumbsLabel: "Навигация",
     library: "Библиотека",
+    mapOpen: "Показать на карте мира",
+    mapMissing: "Для этой локации нет схемы или привязки к карте мира.",
     qualityNames: { 0: "Низкое", 1: "Обычное", 2: "Необычное", 3: "Редкое", 4: "Эпическое", 5: "Легендарное", 6: "Артефакт", 7: "Фамильная ценность" } as Record<number, string>,
     modelLabel: (name: string) => `${name} — модель`,
     artLabel: (name: string) => `${name} — изображение`,
@@ -26,6 +28,8 @@ export const entityDetailCopy = {
   en: {
     breadcrumbsLabel: "Breadcrumbs",
     library: "Library",
+    mapOpen: "Open on world map",
+    mapMissing: "No map or world map location is available for this area.",
     qualityNames: { 0: "Poor", 1: "Common", 2: "Uncommon", 3: "Rare", 4: "Epic", 5: "Legendary", 6: "Artifact", 7: "Heirloom" } as Record<number, string>,
     modelLabel: (name: string) => `${name} — model`,
     artLabel: (name: string) => `${name} — picture`,

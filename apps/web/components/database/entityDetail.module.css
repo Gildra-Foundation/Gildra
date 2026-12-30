@@ -54,6 +54,9 @@
 
 /* ---------- Picture and 3D model ---------- */
 .art { margin: 0; }
+.art .map { position: relative; overflow: hidden; border-radius: var(--atlas-radius-card); }
+.art .map img { position: absolute; max-width: none; border-radius: 0; background: none; }
+.art figcaption { margin-top: var(--atlas-space-2); }
 .art img,
 .artStage { display: block; width: 100%; height: auto; border-radius: var(--atlas-radius-card); background: var(--atlas-surface-sunken); object-fit: cover; }
 .art[data-art="tile"] :is(img, .artStage) { aspect-ratio: 2; }

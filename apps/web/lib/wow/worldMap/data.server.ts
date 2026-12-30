@@ -99,3 +99,8 @@ export function worldMapChildren(map: AtlasMap, lang: Lang) {
   const byId = new Map(worldMapBundle(lang).maps.map((entry) => [entry.id, entry]));
   return map.children.map((id) => byId.get(id)).filter((child): child is AtlasMap => Boolean(child));
 }
+
+/** Includes indoor floors and phases without standalone pages. */
+export function worldMapRecords() {
+  return load().data.maps;
+}

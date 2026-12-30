@@ -1,7 +1,11 @@
 import { RecordSearch } from "./RecordSearch";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
-import { AtlasFrame, AtlasHero, AtlasWorkbench } from "@/components/atlas";
+import { pictureTiles } from "@gildra/farsight/tiles";
+import { PictureTiles } from "@/components/wow/worldMap/ui/PictureTiles";
+import { recordMaps } from "@/lib/library/recordMaps";
+import { worldMapPages, worldMapRecords } from "@/lib/wow/worldMap/data.server";
+import { AtlasFrame, AtlasHero, AtlasLinkButton, AtlasWorkbench } from "@/components/atlas";
 import { PageShell } from "@/components/layout/PageShell";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
@@ -97,7 +101,10 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const facts = recordFacts(entity, lang);
   const fact = (key: string) => facts.find((entry) => entry.key === key)?.value;
   // A tooltip with nothing but the name (item sets, some NPCs) adds nothing to the hero: the page goes without it.
-  const tooltipBlocks = (entity.tooltip?.blocks ?? []).filter((block) => !["name", "provenance"].includes(String(block.type ?? "")));
+  const isMap = entity.type === "map";
+  const world = entity.tooltip?.blocks?.find(block => block.type === "world_info");
+  const maps = isMap && entity.product === "wow" && world ? recordMaps(world.ui_map_ids, worldMapRecords(), worldMapPages(), lang) : [];
+  const tooltipBlocks = (entity.tooltip?.blocks ?? []).filter((block) => !["name", "provenance"].includes(String(block.type ?? "")) && !(isMap && block.type === "world_info"));
   // Art of the record (an instance's Adventure Guide scene, a creature's portrait) opens the rail when there
   // is no 3D model. A tooltip that would only repeat the description or the creature type then goes:
   // the description is on the page, the type stands in the label line.
@@ -124,7 +131,16 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const text = !tooltipEntity && !hasUnresolvedTemplate(heroDescription) ? heroDescription.trim() : "";
   const long = text.length > 180;
 
-  const rail = art || tooltipEntity || listed.length ? <>
+  const rail = art || tooltipEntity || listed.length || isMap ? <>
+    {isMap && !maps.length ? <p className={styles.text}>{copy.mapMissing}</p> : null}
+    {maps.map(({ id, name, art, href }, index) => (
+      <figure key={id} className={styles.art} data-answer>
+        <div className={styles.map} role="img" aria-label={name} style={{ aspectRatio: art.width / art.height }}>
+          <PictureTiles tiles={pictureTiles(art, id, 480)} loading={index ? "lazy" : "eager"} />
+        </div>
+        {href ? <figcaption><AtlasLinkButton href={href} prefetch={false}>{copy.mapOpen}</AtlasLinkButton></figcaption> : null}
+      </figure>
+    ))}
     {art ? (
       // A picture that fails to load keeps its stage (the record's glyph on the sunken ground), never a collapsed frame.
       <figure className={styles.art} data-art={art.kind} aria-label={copy.artLabel(displayName)}>
