@@ -1,3 +1,4 @@
+import { LocaleQuerySignal } from "@/components/platform/locale/useLocaleQuery";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { AtlasButton, AtlasFrame, AtlasHero, AtlasHidden } from "@/components/atlas";
@@ -31,6 +32,7 @@ export function LibraryLanding({ lang, datasets, products, samples, selectedProd
 
   return (
     <AtlasFrame lang={lang} scene="archive" dataAttributes={{ "data-library-root": true }}>
+      <LocaleQuerySignal key={selectedProduct} />
       <AtlasHero
         className={styles.hero}
         breadcrumbs={[{ label: copy.wow, href: prefix || "/" }, { label: copy.library }]}

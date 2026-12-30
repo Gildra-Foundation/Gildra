@@ -1,5 +1,6 @@
 import { invalidLibraryBounds } from "@/lib/library/levelBounds";
-import { libraryProduct, libraryProductPath, emptyProductDataset } from "@/lib/library/product";
+import { LocaleQuerySignal } from "@/components/platform/locale/useLocaleQuery";
+import { libraryEditions, libraryProduct, libraryProductPath, emptyProductDataset } from "@/lib/library/product";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AtlasFrame, AtlasHero } from "@/components/atlas";
@@ -18,9 +19,6 @@ import type { Metadata } from "next";
 
 export type LibraryDatasetFilters = { q?: string; product?: string; facet?: string | string[]; cursor?: string; minLevel?: string; maxLevel?: string; minRequiredLevel?: string; maxRequiredLevel?: string };
 
-/** The other editions the library keeps, as players call them; the main one goes without a name. */
-const EDITIONS: Record<string, string | undefined> = { wow_classic: "MoP Classic", wow_classic_era: "Classic Era", wow_classic_hardcore: "Classic Hardcore" };
-
 /** Title, description (the dataset's line for players) and EN/RU alternates of /library/<dataset>. */
 export async function libraryDatasetMetadata(lang: "en" | "ru", slug: string, selectedProduct?: string): Promise<Metadata> {
   const product = libraryProduct(selectedProduct);
@@ -28,7 +26,7 @@ export async function libraryDatasetMetadata(lang: "en" | "ru", slug: string, se
   const head = await libraryDatasetHead(slug, lang === "ru" ? "ru_RU" : "en_US", product);
   const line = libraryDatasetLine({ slug, description: head.description }, lang);
   const what = line ? `${line.charAt(0).toLowerCase()}${line.slice(1)}` : "";
-  return pageMetadata(lang, libraryProductPath(`/library/${slug}`, product), familyWords.dataset(lang, head.name, what, EDITIONS[product]),
+  return pageMetadata(lang, libraryProductPath(`/library/${slug}`, product), familyWords.dataset(lang, head.name, what, libraryEditions[product]),
     emptyProductDataset(head) || LIBRARY_HIDDEN_DATASETS.has(slug) ? { robots: { index: false, follow: true } } : {});
 }
 
@@ -90,7 +88,9 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
   return (
     <PageShell lang={lang} frame>
       <AtlasFrame lang={lang} scene="archive" dataAttributes={{ "data-library-root": true }}>
+        <LocaleQuerySignal key={product} />
         <AtlasHero
+          eyebrow={libraryEditions[product]}
           breadcrumbs={[{ label: copy.wow, href: prefix || "/" }, { label: copy.library, href: `${prefix}/library${product === "wow" ? "" : `?product=${encodeURIComponent(product)}`}` }, { label: dataset.name }]}
           breadcrumbsLabel={copy.breadcrumbsLabel}
           title={dataset.name}

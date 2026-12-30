@@ -6,3 +6,8 @@ export function libraryProductPath(path: string, product: string) {
   return product === "wow" ? path : `${path}?product=${encodeURIComponent(product)}`;
 }
 export function emptyProductDataset(head: { entityCount?: number }) { return head.entityCount === 0; }
+
+/** The editions outside the live game's catalog. */
+export const libraryEditions: Record<string, string | undefined> = {
+  wow_classic: "MoP Classic", wow_classic_era: "Classic Era", wow_classic_hardcore: "Classic Hardcore",
+};

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRef, type MouseEvent } from "react";
 import { useGlide } from "@gildra/atlas-ui/AtlasGlide";
-import { wowPortalFor, wowPortalHref, wowPortals, type WowPortalId } from "@/lib/games/wowPortals";
+import { useLocaleQuery } from "../locale/useLocaleQuery";
+import { selectedPortal, wowPortalHref, wowPortals, type WowPortalId } from "@/lib/games/wowPortals";
 import { usePortalPath } from "./toolbarPath";
 import { useChosen } from "./useChosen";
 import styles from "./wowVersionStrip.module.css";
@@ -15,8 +16,9 @@ import styles from "./wowVersionStrip.module.css";
 export function WowVersionStrip({ variant = "bar" }: { variant?: "bar" | "sheet" }) {
   const path = usePortalPath();
   const lang = /^\/ru(?:\/|$)/.test(path) ? "ru" : "en";
-  const current = wowPortalFor(path);
-  const [shown, setShown] = useChosen<WowPortalId>(path, current.id);
+  const edition = useLocaleQuery(/^\/(?:ru\/)?library(?:\/|$)/.test(path) ? path : null);
+  const current = selectedPortal(path, edition);
+  const [shown, setShown] = useChosen<WowPortalId | null>(path + edition, current);
   const list = useRef<HTMLUListElement>(null);
   useGlide(list, "[data-shown]");
   const choose = (event: MouseEvent<HTMLAnchorElement>, id: WowPortalId) => {
@@ -29,7 +31,7 @@ export function WowVersionStrip({ variant = "bar" }: { variant?: "bar" | "sheet"
     <ul ref={list} className={styles.list}>
       {wowPortals.map(portal => <li key={portal.id}>
         <Link className={styles.version} href={wowPortalHref(lang, portal, path)} prefetch={false} data-version={portal.id}
-          aria-current={portal.id === current.id ? "true" : undefined} data-shown={portal.id === shown || undefined}
+          aria-current={portal.id === current ? "true" : undefined} data-shown={portal.id === shown || undefined}
           onClick={(event) => choose(event, portal.id)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- an 18 px emblem; the optimiser would only add a request hop */}
           <img className={styles.emblem} src={portal.emblem} alt="" width={18} height={18} decoding="async" />

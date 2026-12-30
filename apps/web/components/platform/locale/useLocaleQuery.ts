@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
+import { libraryProduct } from "@/lib/library/product";
 
 /** Only carry the choices supported by the same tool in the other language. */
 export function localeQuery(path: string | null, search: string) {
@@ -10,6 +11,10 @@ export function localeQuery(path: string | null, search: string) {
       if (value) market.set(key, value);
     }
     return market.size ? `?${market}` : "";
+  }
+  if (path && /^\/(?:ru\/)?library(?:\/|$)/.test(path)) {
+    const product = libraryProduct(new URLSearchParams(search).get("product") ?? undefined);
+    return product && product !== "wow" ? `?product=${product}` : "";
   }
   if (path && /^\/(?:ru\/)?wow\/professions\/[^/]+\/?$/.test(path)) {
     return new URLSearchParams(search).get("region") === "us" ? "?region=us" : "";

@@ -45,7 +45,7 @@ export const wowPortals: readonly WowPortal[] = [
     label: { en: "Mists of Pandaria Classic", ru: "Mists of Pandaria Classic" },
     shortLabel: { en: "MoP Classic", ru: "MoP Classic" },
     path: "/wow/mists",
-    sections: { classes: "/wow/mists", talents: "/wow/mists" },
+    sections: { classes: "/wow/mists", talents: "/wow/mists", library: "/library?product=wow_classic" },
   },
 ];
 
@@ -56,6 +56,16 @@ const within = (path: string, prefix: string) => path === prefix || path.startsW
 export function wowPortalFor(path: string): WowPortal {
   const page = bare(path).replace(/^\/account\/forever(?=\/|$)/, "/wow/forever");
   return wowPortals.find((portal) => portal.id !== "retail" && within(page, portal.path)) ?? wowPortals[0];
+}
+
+/** Era and Hardcore have no matching option on the version strip. */
+export function selectedPortal(path: string, search: string): WowPortalId | null {
+  if (within(bare(path), "/library")) {
+    const product = new URLSearchParams(search).get("product");
+    if (product === "wow_classic") return "mists";
+    if (product === "wow_classic_era" || product === "wow_classic_hardcore") return null;
+  }
+  return wowPortalFor(path).id;
 }
 
 /** Retail pages that are the same part of the site as a version's section without sharing its address. */

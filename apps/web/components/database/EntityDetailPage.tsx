@@ -1,3 +1,5 @@
+import { libraryEditions } from "@/lib/library/product";
+import { LocaleQuerySignal } from "@/components/platform/locale/useLocaleQuery";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import { RecordSearch } from "./RecordSearch";
 import { catalogLocaleView } from "@/lib/catalogLocale";
@@ -124,6 +126,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const labelParts = [englishFallback ? copy.englishOriginal : undefined, fact("slot"), fact("subclass"), fact("slot") ? undefined : typeLabel, creatureType].filter(Boolean) as string[];
   const label = (
     <span className={styles.label}>
+      {libraryEditions[entity.product] ? <span>{libraryEditions[entity.product]}</span> : null}
       {qualityColour && quality !== undefined ? <span className={styles.qualityValue} style={heroStyle}>{copy.qualityNames[quality]}</span> : null}
       {labelParts.map((part) => <span key={part}>{part}</span>)}
     </span>
@@ -197,6 +200,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   return (
     <PageShell lang={lang} frame>
       <AtlasFrame lang={lang} scene="archiveDeep" dataAttributes={{ "data-database-entity": true }}>
+        <LocaleQuerySignal key={entity.product} />
         {libraryDataset ? (
           <div className={styles.detailGrid}>
             <div className={styles.summary}>
