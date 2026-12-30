@@ -12,4 +12,10 @@ for (const locale of ["en", "ru"] as const) {
     for (const href of ["/", "/wow/forever", "/wow/mists", "/privacy"]) assert.ok(hrefs.includes(href), href);
     assert.ok(footerGroups(locale).find(group => group.id === "world")!.links.some(link => link.href === "/wow/map"));
   });
+
+  it(`Mists calculators link to their own class roster in the hero group (${locale})`, () => {
+    const hero = footerGroups(locale, true).find(group => group.id === "hero")!;
+    assert.ok(hero.links.some(link => link.href === "/wow/mists"));
+    assert.ok(!hero.links.some(link => link.href === "/wow/classes"));
+  });
 }

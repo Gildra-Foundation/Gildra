@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterNavigation } from "@/components/atlas/FooterNavigation";
 import type { CSSProperties } from "react";
 import { AtlasFillGrid, AtlasFrame, AtlasHero } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
@@ -11,7 +12,7 @@ import styles from "./mists.module.css";
 /** The Mists of Pandaria Classic hub: every class with its specializations and a way into its talents. */
 export function MistsHome({ lang }: { lang: Lang }) {
   const t = mistsCopy[lang];
-  return <AtlasFrame lang={lang} scene="classes">
+  return <AtlasFrame lang={lang} scene="classes" footer={{ links: <FooterNavigation locale={lang} mists /> }}>
     <AtlasHero title={t.title} breadcrumbsLabel={trailLabel(lang)} breadcrumbs={trail(lang, "wow", { label: t.title })} />
     <AtlasFillGrid as="ul" min={360} max={3} className={styles.roster}>
       {mistsClasses.map(cls => <section key={cls.slug} id={cls.slug} className={styles.classCard}

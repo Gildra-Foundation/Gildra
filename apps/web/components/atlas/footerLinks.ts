@@ -1,5 +1,5 @@
 
-import { foreverRealms, navigationRealms, linksFor, type NavigationLink } from "@/components/platform/navigation/navigationMap";
+import { foreverRealms, mistsRealms, navigationRealms, linksFor, type NavigationLink } from "@/components/platform/navigation/navigationMap";
 import { wowPortals } from "@/lib/games/wowPortals";
 import type { Lang } from "@/lib/i18n-paths";
 
@@ -12,7 +12,7 @@ export const footerCopy = {
 export const footerLanguageNames = { en: "English", ru: "Русский" } as const;
 
 /** Intent groups consume the shared map; newly added destinations stay visible. */
-export function footerGroups(locale: Lang) {
+export function footerGroups(locale: Lang, mists = false) {
   const all = navigationRealms.flatMap(realm => linksFor(realm, locale));
   const select = (icons: string[]) => icons.flatMap(icon => all.filter(link => link.icon === icon));
   // The reader's characters open from the account button, not from the menus.
@@ -28,6 +28,11 @@ export function footerGroups(locale: Lang) {
   ];
   const used = new Set(groups.flatMap(group => group.links.map(link => link.href)));
   groups.find(group => group.id === "world")!.links.push(...all.filter(link => !used.has(link.href)));
+  if (mists) {
+    const hero = groups.find(group => group.id === "hero")!;
+    const roster = mistsRealms.flatMap(realm => linksFor(realm, locale)).find(link => link.icon === "classes");
+    if (roster) hero.links = hero.links.map(link => link.href === "/wow/classes" ? roster : link);
+  }
   return groups;
 }
 

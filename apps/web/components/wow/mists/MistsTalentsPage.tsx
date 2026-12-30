@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterNavigation } from "@/components/atlas/FooterNavigation";
 import type { CSSProperties } from "react";
 import { AtlasFrame, AtlasHero, AtlasShareButton } from "@/components/atlas";
 import { p, type Lang } from "@/lib/i18n-paths";
@@ -48,7 +49,7 @@ function forCalculator(cls: MistsClass, lang: Lang): CalculatorClass {
 export function MistsClassTalentsPage({ lang, cls, build }: { lang: Lang; cls: MistsClass; build: MistsBuild }) {
   const t = mistsCopy[lang];
   const title = t.classTalents(cls.name[lang]);
-  return <AtlasFrame lang={lang} scene="classes">
+  return <AtlasFrame lang={lang} scene="classes" footer={{ links: <FooterNavigation locale={lang} mists /> }}>
     <AtlasHero title={title} breadcrumbsLabel={trailLabel(lang)}
       breadcrumbs={trail(lang, "wow", { label: t.title, href: p(lang, "/wow/mists") }, { label: title })} />
     <ClassPicker lang={lang} current={cls.slug} />
