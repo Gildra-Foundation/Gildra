@@ -134,7 +134,7 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
             {recipe.auto ? <ForeverListRow title={c.automatic} /> : null}
             {recipe.trainers.map(name => {
               const trainer = prof.trainers.find(entry => entry.name === name);
-              return <ForeverListRow key={name} title={trainer ? trainerName(trainer, lang) : name} note={trainer && trainerPlace(trainer, lang)} values={c.trainer} />;
+              return <ForeverListRow key={name} title={trainerName(trainer ?? { name }, lang)} note={trainer && trainerPlace(trainer, lang)} values={c.trainer} />;
             })}
             {recipe.sourceItems.map(id => {
               const source = itemLook(prof, id);

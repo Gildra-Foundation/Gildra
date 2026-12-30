@@ -20,6 +20,9 @@ const gear: Readonly<Record<string, string>> = {
 };
 
 export const gearName = (name: string, lang: Lang) => lang === 'ru' ? gear[name] ?? name : name;
-export const trainerName = (trainer: Pick<Trainer, 'id' | 'name'>, lang: Lang) => lang === 'ru' ? names[trainer.id] ?? trainer.name : trainer.name;
+export function trainerName(trainer: { id?: number; name: string }, lang: Lang) {
+  if (lang === 'en') return trainer.name;
+  return (trainer.id && names[trainer.id]) || `${trainer.name} (англ.)`;
+}
 /** The zone of a trainer and the point to walk to. */
 export const trainerPlace = (trainer: Trainer, lang: Lang) => trainer.zone ? `${instanceName(trainer.zone, lang)}${trainer.x !== null && trainer.y !== null ? ` · ${trainer.x}, ${trainer.y}` : ''}` : undefined;

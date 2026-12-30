@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { trainerName } from "../../lib/forever/guides/professionNames.ts";
 import { batchQuantity } from "../../components/wow/forever/professions/batch.ts";
 import { professionBySlug, professions, recipesForPage } from "../../lib/forever/guides/professions.ts";
 
@@ -33,4 +34,13 @@ test("filtering by skill keeps unknown requirements separate without losing reci
     assert.equal(recipesForPage(prof, { q }, 25).recipes.length, 1);
     assert.equal(recipesForPage(prof, { skill: "1", q: "no match" }, 25).unknown.length, 0);
   }
+});
+
+test("trainer lists and recipes mark English names only when the Russian name is missing", () => {
+  for (const [id, name] of [[257021, "Halassa Fernbreeze"], [257018, "Naleeia Tattermend"]] as const) {
+    assert.equal(trainerName({ id, name }, "ru"), name + " (англ.)");
+    assert.equal(trainerName({ id, name }, "en"), name);
+  }
+  assert.equal(trainerName({ name: "Cook Torka" }, "ru"), "Cook Torka (англ.)");
+  assert.equal(trainerName({ id: 514, name: "Smith Argus" }, "ru"), "Кузнец Аргус");
 });
