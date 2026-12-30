@@ -45,3 +45,17 @@ func TestPublicCatalogUsabilityPredicateFailsClosedForRetailQuests(t *testing.T)
 		}
 	}
 }
+
+func TestHiddenCurrencyFactsAreNotPlayerText(t *testing.T) {
+	entity := Entity{Type: "currency", Description: "тестирование", Localizations: map[string]EntityLocalization{
+		"en_US": {ResolvedDescription: "Soul Triats [DNT]"},
+	}, Tooltip: &Tooltip{Blocks: []map[string]any{{"type": "description", "text": "testing"}}}}
+	appendWorldTooltip(&entity, map[string]any{"currency_category": map[string]any{"Name_lang": "Hidden"}})
+	if len(entity.Tooltip.Blocks) != 0 || entity.Description != "" || entity.Localizations["en_US"].ResolvedDescription != "" {
+		t.Fatalf("internal text displayed: %+v", entity)
+	}
+	appendWorldTooltip(&entity, map[string]any{"currency_category": map[string]any{"Name_lang": "Midnight"}})
+	if len(entity.Tooltip.Blocks) != 1 {
+		t.Fatal("removed a real category")
+	}
+}

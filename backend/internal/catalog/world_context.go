@@ -236,19 +236,25 @@ func appendWorldTooltip(entity *Entity, facts map[string]any) {
 	}
 	if entity.Type == "currency" {
 		if category, ok := facts["currency_category"].(map[string]any); ok {
-			if name, ok := category["Name_lang"].(string); ok {
+			if name, ok := category["Name_lang"].(string); ok && !strings.Contains(strings.ToLower(name), "hidden") {
 				add(name)
 			}
 		}
 	}
-	if entity.Type == "faction" {
-		technical := func(text string) bool { return strings.Contains(strings.ToLower(text), "npc faction only") }
+	if entity.Type == "faction" || entity.Type == "currency" {
+		technical := func(text string) bool {
+			if entity.Type == "currency" {
+				t := strings.ToLower(strings.TrimSpace(text))
+				return strings.Contains(t, "[dnt]") || t == "test" || t == "testing" || t == "тестирование" || t == "тест"
+			}
+			return strings.Contains(strings.ToLower(text), "npc faction only")
+		}
 		if technical(entity.Description) {
 			entity.Description = ""
 			entity.ResolvedDescription = ""
 		}
 		for locale, loc := range entity.Localizations {
-			if technical(loc.Description) {
+			if technical(loc.Description) || technical(loc.ResolvedDescription) {
 				loc.Description = ""
 				loc.ResolvedDescription = ""
 				entity.Localizations[locale] = loc

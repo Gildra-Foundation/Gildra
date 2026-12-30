@@ -65,7 +65,7 @@ var sitemapEntriesQuery = `
 			AND entity.deleted_at IS NULL AND entity.published_version_id IS NOT NULL
 			AND entity.id >= $3 AND ($4::uuid IS NULL OR entity.id < $4)
 			` + publicCatalogDisplayNamePredicate("en", "en") + `
-			` + publicCatalogUsabilityPredicate("entity", "version") + `
+			` + listedRecordPredicate("entity", "version", "en") + `
 			AND (en.name !~ '[А-Яа-яЁё]' OR ` + sitemapScriptExempt("entity", "en.name") + `)
 		ORDER BY entity.id
 		LIMIT 50001`

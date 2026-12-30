@@ -144,7 +144,7 @@ func (s *Service) Relationships(ctx context.Context, params RelationshipParams) 
 			JOIN game_entity_versions version ON version.id=entity.published_version_id AND version.build_id=raw_links.build_id
 			LEFT JOIN game_entity_localizations localized ON localized.version_id=version.id AND localized.locale=$4
 			LEFT JOIN game_entity_localizations fallback ON fallback.version_id=version.id AND fallback.locale='en_US'
-			WHERE true ` + publicCatalogDisplayNamePredicate("localized", "fallback") + publicCatalogUsabilityPredicate("entity", "version") + `
+			WHERE true ` + publicCatalogDisplayNamePredicate("localized", "fallback") + listedRecordPredicate("entity", "version", "fallback") + `
 		)`
 	var total int64
 	if err := s.postgres.QueryRow(ctx, baseSQL+`

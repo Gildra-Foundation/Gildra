@@ -39,3 +39,22 @@ func publicCatalogUsabilityPredicate(entityAlias, versionAlias string) string {
 			)
 		)`
 }
+
+// Library lists, recommendations and searches exclude hidden counters before
+// pagination. Their direct record links remain valid. Category names come from
+// the same build as the currency, including "Dragon Racing UI (Hidden)".
+func listedRecordPredicate(entity, version, english string) string {
+	return publicCatalogUsabilityPredicate(entity, version) + `
+ AND (` + entity + `.entity_type <> 'currency' OR (
+   COALESCE(` + english + `.name, '') !~* '\m(DNT|unused|testing|test)\M'
+   AND COALESCE(` + english + `.description, '') !~* '\[DNT\]|^\s*(testing|test|тестирование|тест)\s*$'
+   AND NOT EXISTS (
+     SELECT 1 FROM catalog_db2_rows category
+     WHERE category.build_id=` + version + `.build_id AND category.locale='en_US'
+      AND category.table_name='CurrencyCategory'
+      AND category.row_id=CASE WHEN ` + version + `.payload #>> '{db2,CategoryID}' ~ '^[0-9]+$'
+        THEN (` + version + `.payload #>> '{db2,CategoryID}')::bigint END
+      AND category.payload->>'Name_lang' ILIKE '%hidden%'
+   )
+ ))`
+}
