@@ -60,7 +60,9 @@
 .tierRow { display: grid; grid-template-columns: 60px minmax(0, 1fr); overflow: clip; border-radius: var(--atlas-radius-control); background: color-mix(in srgb, var(--tier-accent) 7%, var(--atlas-surface-sunken)); }
 .tierBadge { display: grid; grid-row: 1 / span 2; place-items: center; margin: 0; color: var(--atlas-bg); background: var(--tier-accent, var(--atlas-accent)); font: 700 1.875rem / 1 var(--atlas-font-display); }
 /* The same columns in every tier, so the icons stand one under another. */
-.tierSpecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); margin: 0; padding: 4px; list-style: none; }
+.tierSpecs { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); margin: 0; padding: 4px; list-style: none; }
+.tierSpecs:lang(ru) { grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); }
+@media (min-width: 1280px) { .tierSpecs { grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); } }
 .tierSpecs li { display: grid; min-width: 0; }
 
 .tierSpecs .chip { display: grid; justify-items: center; align-content: start; gap: 6px; width: 100%; padding: 8px 4px; border: 0; border-radius: var(--atlas-radius-control); color: var(--atlas-text); background: none; font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
@@ -137,6 +139,7 @@
 @media (max-width: 720px) {
   .filterRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filterRow > :is(.segmented, .searchControl), .control:only-child, .control:last-child:nth-child(odd):not(.segmented ~ .control) { grid-column: 1 / -1; }
+  .control:has(:is(#tier-source, #sim-gear, #tier-content)) { grid-column: 1 / -1; }
   .secondary, .compareRank, .compareAgree { display: none; }
   .tableBox table :is(thead, tbody) :is(th, td) { padding-inline: var(--atlas-space-2); }
   .colScore { width: auto; }
@@ -150,17 +153,18 @@
 @media (max-width: 520px) {
   /* The view switch is its three icons on the heading's line: one row less above the tiers. */
   .viewSwitch :global(.ui-segmented-control__label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .filterRow { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .filterRow { grid-template-columns: minmax(0, 1fr); }
   /* A dozen icons need no search on a phone; the class filter stays. */
   .filterRow > .searchControl { display: none; }
   .tierBoard { padding: 14px; }
   .tierRow { grid-template-columns: 34px minmax(0, 1fr); }
   .tierBadge { font-size: 1.375rem; }
-  .tierSpecs { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 2px; }
+  .tierSpecs { padding: 2px; }
+  .tierSpecs:lang(ru) { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+  .chipName:lang(ru) { letter-spacing: -.03em; }
   .tierSpecs .chip { gap: 4px; padding: 6px 1px; }
   .chip .specIcon { width: 48px; height: 48px; }
   .tierSpecs .chip { padding-inline: 0; }
-  .chipName { font-size: .75rem; letter-spacing: -.03em; }
   .specInner { gap: var(--atlas-space-2); }
   .specInner .specIcon { width: 32px; height: 32px; }
   .wideOnly, .colRank { display: none; }
