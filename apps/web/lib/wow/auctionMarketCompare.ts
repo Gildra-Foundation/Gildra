@@ -28,6 +28,12 @@ type CompareRow<T extends Comparable> = {
   group: { start: boolean; end: boolean; size: number };
 };
 
+/** Invalid drafts must not change the last quoted total or the share link. */
+export function parseQuantity(text: string) {
+  const value = Number(text);
+  return /^\d+$/.test(text) && value >= 1 && value <= COMPARE_QUANTITY_MAX ? value : null;
+}
+
 export function clampQuantity(value: number) {
   return Number.isFinite(value) ? Math.max(1, Math.min(COMPARE_QUANTITY_MAX, Math.floor(value))) : COMPARE_QUANTITY_DEFAULT;
 }
