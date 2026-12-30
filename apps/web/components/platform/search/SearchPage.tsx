@@ -8,6 +8,7 @@ import { getLibraryDatasets } from "@/lib/api/client";
 import { libraryProductPath } from "@/lib/library/product";
 import { p } from "@/lib/i18n-paths";
 import { popularTools } from "./popularTools";
+import { LocaleQuerySignal } from "../locale/useLocaleQuery";
 import { SearchShortcut } from "./SearchShortcut";
 import { SearchRouteForm } from "./SearchRouteForm";
 import { SearchResultsList } from "./SearchResultsList";
@@ -67,6 +68,7 @@ export function SearchPage({
   const multiGame = catalogGames.length > 1;
   return (
     <AtlasFrame lang={lang} scene="archive" dataAttributes={{ "data-search-root": true }}>
+      <LocaleQuerySignal key={JSON.stringify([query, kind, product, selectedGames])} />
       <SearchShortcut inputId="platform-search-input" />
       <AtlasHero
         breadcrumbs={[{ label: t.wow, href: prefix || "/" }, { label: t.library, href: libraryProductPath(`${prefix}/library`, product) }, { label: t.crumb }]}

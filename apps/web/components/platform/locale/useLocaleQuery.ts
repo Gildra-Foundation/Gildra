@@ -4,6 +4,14 @@ import { libraryProduct } from "@/lib/library/product";
 
 /** Only carry the choices supported by the same tool in the other language. */
 export function localeQuery(path: string | null, search: string) {
+  if (path && /^\/(?:ru\/)?search\/?$/.test(path)) {
+    // Results and pagination change with language. Keep the criteria and start at page one.
+    const criteria = new URLSearchParams();
+    for (const [key, value] of new URLSearchParams(search)) {
+      if (value && ["q", "type", "product", "game"].includes(key)) criteria.append(key, value);
+    }
+    return criteria.size ? `?${criteria}` : "";
+  }
   if (path && /^\/(?:ru\/)?wow\/auction\/?$/.test(path)) {
     const source = new URLSearchParams(search), market = new URLSearchParams();
     for (const key of ["region", "realm", "cat", "q", "from", "all", "sort", "dir", "items", "view", "qty", "csort", "item", "market"]) {

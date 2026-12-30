@@ -144,3 +144,12 @@ it("both locale links retain the selected raid encounter or dungeon pull", () =>
   }
   assert.equal(localeGuideHash(null, boss), "");
 });
+
+it("retains search criteria in language links without copying a locale-specific cursor", () => {
+  const criteria = new URLSearchParams("q=синий меч&type=items&product=wow&game=one&game=two");
+  for (const path of ["/search", "/ru/search/"]) {
+    assert.equal(localeQuery(path, `?${criteria}&cursor=old&other=1`), `?${criteria}`);
+    assert.equal(localeQuery(path, "?q=&cursor=old"), "");
+  }
+  assert.equal(localeQuery("/search/other", "?q=a"), "");
+});
