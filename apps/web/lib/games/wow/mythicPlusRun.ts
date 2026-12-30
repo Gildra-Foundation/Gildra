@@ -2,8 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { internalApiFetch } from "@/lib/api/internal";
+import { rememberResult, savedResult } from "./mythicPlusRunSnapshot";
 import type { RunsResponse } from "./mythicPlusRunsTypes";
-import { toRunDetail, type RunDetail, type RunLoad } from "./mythicPlusRunTypes";
+import { toRunDetail, type RunLoad } from "./mythicPlusRunTypes";
 
 /**
  * One Mythic+ run for /wow/mythic-plus/routes/<id>, read from Raider.IO's public
@@ -42,7 +43,7 @@ export function pauseRaiderIo(retryAfter: string | null) {
 
 class Busy extends Error {}
 
-const fetchRun = unstable_cache(async (season: string, id: number): Promise<RunDetail | null> => {
+const fetchRun = unstable_cache(async (season: string, id: number) => {
   if (!takeRaiderIoSlot()) throw new Busy("Raider.IO run budget spent");
   const response = await fetch(`${upstream}?season=${encodeURIComponent(season)}&id=${id}`, {
     cache: "no-store",
@@ -55,8 +56,10 @@ const fetchRun = unstable_cache(async (season: string, id: number): Promise<RunD
   }
   if (response.status === 400 || response.status === 404) return null;
   if (!response.ok) throw new Error(`Raider.IO run ${id} failed (${response.status})`);
-  return toRunDetail(await response.json());
-}, ["mythic-plus-run", "v2"], { revalidate, tags: ["mythic-plus-run"] });
+  const run = toRunDetail(await response.json());
+  if (!run || run.id !== id || run.season !== season) throw new Error("Incomplete or mismatched run details");
+  return { run, at: Date.now() };
+}, ["mythic-plus-run", "v3"], { revalidate, tags: ["mythic-plus-run"] });
 
 /** Slug of the season our run sample belongs to (the run endpoint needs it). */
 async function currentSeason() {
@@ -71,14 +74,14 @@ async function currentSeason() {
 }
 
 /** Exact public snapshot, without claiming to have a replay or individual player details. */
-async function summary(id: number): Promise<RunLoad> {
+async function summary(season: string, id: number): Promise<RunLoad> {
   try {
     const response = await internalApiFetch(`/v1/meta/wow/mythic-plus/runs?id=${id}`, { timeoutMs: 3000, cache: "no-store" });
     if (response.ok) {
       const data = await response.json() as RunsResponse;
       const run = data.runs.find(entry => entry.id === id);
       const dungeon = run && data.dungeons.find(entry => entry.slug === run.dungeon);
-      if (run && dungeon) return { state: "summary", run: { ...run, dungeon, specs: data.specs } };
+      if (data.season?.slug === season && run && dungeon) return { state: "summary", run: { ...run, dungeon, specs: data.specs } };
     }
   } catch { /* The finder may be unavailable too. */ }
   return { state: "unavailable" };
@@ -87,12 +90,15 @@ async function summary(id: number): Promise<RunLoad> {
 const pending = new Map<number, Promise<RunLoad>>();
 
 async function readRun(id: number): Promise<RunLoad> {
+  const season = await currentSeason();
   try {
-    const run = await fetchRun(await currentSeason(), id);
-    return run ? { state: "ready", run } : { state: "missing" };
+    const result = await fetchRun(season, id);
+    rememberResult(season, id, result?.run ?? null, result?.at ?? Date.now());
+    return result ? { state: "ready", run: result.run } : { state: "missing" };
   } catch (error) {
     if (!(error instanceof Busy)) console.error("Mythic+ run unavailable", error);
-    return summary(id);
+    const run = savedResult(season, id);
+    return run ? { state: "summary", run } : summary(season, id);
   }
 }
 

@@ -228,6 +228,9 @@ function Unavailable({ locale, copy, finder, id, search, run }: {
 }) {
   const title = run ? copy.run.title(dungeonLabel(run.dungeon.slug, run.dungeon.name, locale).name, run.level) : copy.run.unavailableTitle;
   const timing = run && runClock(run);
+  const saved = run && "savedAt" in run ? new Intl.DateTimeFormat(copy.dateLocale, {
+    day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC",
+  }).format(run.savedAt) : "";
   const actions = <>
     <a className={shared.link} href={`${finder}/${id}${search}`}>{copy.retry}</a>
     <a className={shared.link} href={`${finder}${search}#runs`}>{copy.run.toFinder}</a>
@@ -236,11 +239,11 @@ function Unavailable({ locale, copy, finder, id, search, run }: {
     <RankingsPage locale={locale} current="routes" breadcrumbs={trail(locale, "mythicPlusRoutes", { label: title })} title={title}
       facts={timing && run ? [
         { key: "time", value: clock(timing.clearMs), label: `${copy.run.timer} ${clock(timing.timerMs)}` },
-        { key: "region", value: copy.regions[run.region] ?? run.region.toUpperCase(), label: copy.region },
+        ...(run.region ? [{ key: "region", value: copy.regions[run.region] ?? run.region.toUpperCase(), label: copy.region }] : []),
       ] : undefined}>
-      {run ? <AtlasSection title={copy.run.groupTitle} id="summary">
-        <GroupIcons group={run.group} specs={specIndex(run.specs, locale)} />
-        <p role="status">{copy.run.summary}</p>
+      {run ? <AtlasSection title={saved ? copy.run.result : copy.run.groupTitle} id="summary">
+        {"group" in run ? <GroupIcons group={run.group} specs={specIndex(run.specs, locale)} /> : null}
+        <p role="status">{saved ? copy.run.savedSummary(saved) : copy.run.summary}</p>
         {actions}
       </AtlasSection> : <AtlasError title={copy.run.unavailable} actions={actions} />}
     </RankingsPage>

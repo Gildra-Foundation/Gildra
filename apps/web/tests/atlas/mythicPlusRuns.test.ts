@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { rememberResult, savedResult } from "../../lib/games/wow/mythicPlusRunSnapshot.ts";
 
 import { clock, runClock, parseRunsQuery, runsSearch, withSpec, withoutSpec } from "../../lib/games/wow/mythicPlusRunsTypes.ts";
 import { parseRunId, runHref, toRunDetail } from "../../lib/games/wow/mythicPlusRunTypes.ts";
@@ -89,4 +90,21 @@ describe("Mythic+ inclusive keystone timer", () => {
       assert.equal(runClock({ timerMs, clearMs: timerMs + 1 }).delta, -1_000);
     }
   });
+});
+
+it("retains a dated result outside the finder, only for the requested run and season", () => {
+  const run = toRunDetail(JSON.parse(readFileSync(new URL("../fixtures/raiderio-run-details.json", import.meta.url), "utf8")))!;
+  const { season, id } = run;
+  rememberResult(season, id, run, 1234);
+  const result = savedResult(season, id, 12345)!;
+  assert.equal(result.clearMs, run.clearMs);
+  assert.equal(result.savedAt, 1234);
+  assert.ok(!("players" in result) && !("log" in result));
+  assert.equal(savedResult("other", id), undefined);
+  assert.equal(savedResult(season, id + 1), undefined);
+  assert.throws(() => rememberResult(season, id + 1, run, 1234));
+  assert.equal(savedResult(season, id, 8 * 86400000), undefined);
+  rememberResult(season, id, run, 1234);
+  rememberResult(season, id, null, 1235);
+  assert.equal(savedResult(season, id, 1236), undefined);
 });

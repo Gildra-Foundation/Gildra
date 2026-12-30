@@ -47,7 +47,11 @@ export type RunDetail = {
   url: string;
 };
 
-export type RunSummary = Omit<import("./mythicPlusRunsTypes").RunLink, "dungeon"> & {
+export type RunSnapshot = Pick<RunDetail, "id" | "dungeon" | "level" | "clearMs" | "timerMs"> & {
+  region: string; savedAt: number;
+};
+
+export type RunSummary = RunSnapshot | Omit<import("./mythicPlusRunsTypes").RunLink, "dungeon"> & {
   dungeon: { slug: string; name: string };
   specs: import("./mythicPlusRunsTypes").RunsSpec[];
 };
