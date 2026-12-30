@@ -125,3 +125,12 @@ it("profession language links follow the selected price region in both locales",
     assert.equal(localeQuery(prefix + "/account", "?region=us"), "");
   }
 });
+
+it("keeps the active auction, comparison and open item in both languages", () => {
+  const market = "region=us&realm=area-52&items=237366%2C237359&view=compare&qty=74&csort=-cost&item=237366&market=realm";
+  for (const path of ["/wow/auction", "/ru/wow/auction/"]) {
+    assert.equal(localeQuery(path, "?" + market + "&ignored=1"), "?" + market);
+    assert.equal(localeQuery(path, "?q=ore&from=weapons&sort=min"), "?q=ore&from=weapons&sort=min");
+  }
+  assert.equal(localeQuery("/wow/auction/tools", market), "");
+});

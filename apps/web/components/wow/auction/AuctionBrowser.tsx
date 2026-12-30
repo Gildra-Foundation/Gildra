@@ -15,6 +15,7 @@ import type { CompareSortKey } from "@/lib/wow/auctionMarketCompare";
 import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { useRequest } from "@/lib/client/useRequest";
+import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
 import { auctionCopy } from "./auctionCopy";
 import { AuctionCategories } from "./AuctionCategories";
 import { AuctionCombobox, type ComboOption } from "./AuctionCombobox";
@@ -65,6 +66,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
     if (memory.region && next.region !== memory.region) params.set("region", next.region);
     const query = params.toString().replace(/%2C/g, ","), url = `${window.location.pathname}${query ? `?${query}` : ""}`;
     if (mode === "push") window.history.pushState(null, "", url); else window.history.replaceState(null, "", url);
+    notifyLocaleQuery();
     if (patch.region !== undefined || patch.realm !== undefined) remember(next.region, next.realm);
   }, [view, memory.region]);
 

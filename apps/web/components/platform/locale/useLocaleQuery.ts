@@ -3,6 +3,14 @@ import { useEffect, useSyncExternalStore } from "react";
 
 /** Only carry the choices supported by the same tool in the other language. */
 export function localeQuery(path: string | null, search: string) {
+  if (path && /^\/(?:ru\/)?wow\/auction\/?$/.test(path)) {
+    const source = new URLSearchParams(search), market = new URLSearchParams();
+    for (const key of ["region", "realm", "cat", "q", "from", "all", "sort", "dir", "items", "view", "qty", "csort", "item", "market"]) {
+      const value = source.get(key);
+      if (value) market.set(key, value);
+    }
+    return market.size ? `?${market}` : "";
+  }
   if (path && /^\/(?:ru\/)?wow\/professions\/[^/]+\/?$/.test(path)) {
     return new URLSearchParams(search).get("region") === "us" ? "?region=us" : "";
   }
