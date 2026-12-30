@@ -2,9 +2,9 @@
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--atlas-space-2); min-width: 0; }
 .field { display: grid; gap: var(--atlas-space-1); min-width: 0; }
 .field > label { color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); }
-.trigger.trigger { min-height: 50px; padding-inline: var(--atlas-space-2) var(--atlas-space-3); border-radius: 12px; border-color: var(--atlas-line); border-top-color: var(--atlas-line-strong); background: var(--ruby-dark-glass); box-shadow: inset 0 1px 0 var(--atlas-line-soft), 0 4px 12px var(--atlas-bg); transition: border-color var(--atlas-duration) var(--atlas-ease), box-shadow var(--atlas-duration) var(--atlas-ease); }
-.trigger.trigger:is(:hover, :focus-visible, [data-open]):not(:disabled) { border-color: var(--ruby-selection-edge); box-shadow: inset 0 1px 0 var(--atlas-line-strong), 0 0 18px var(--atlas-accent-glow); }
-.trigger.trigger:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 3px; }
+.trigger.trigger { min-height: 50px; padding-inline: var(--atlas-space-2) var(--atlas-space-3); border-radius: 12px; border-color: var(--atlas-line); border-top-color: var(--atlas-line-strong); background: var(--ruby-dark-glass); box-shadow: none; transition: border-color var(--atlas-duration) var(--atlas-ease); }
+.trigger.trigger:hover:not(:disabled) { border-color: var(--ruby-selection-edge); }
+.field .trigger.trigger:is(:focus, [data-open]) { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; box-shadow: none; }
 .trigger.trigger :global(.ui-select__value) { color: var(--atlas-text-strong); font-weight: 500; }
 .portrait { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border: 1px solid var(--atlas-line-strong); border-radius: 8px; overflow: hidden; background: var(--atlas-surface-sunken); color: var(--atlas-text-muted); box-shadow: inset 0 1px 0 var(--atlas-line-soft); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
