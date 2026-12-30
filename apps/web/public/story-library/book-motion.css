@@ -55,7 +55,7 @@ body[data-book-state='opening'] .reader,body[data-book-state='closing'] .reader{
 
 @media(min-width:1200px){.intro{grid-template-columns:1fr .8fr;padding-left:27vw}.intro h1{font-size:clamp(40px,3.7vw,58px)}}
 @media(min-width:821px) and (max-width:1199px){.reader{display:block}.book-viewport{width:100%}.intro{padding-inline:6vw}.intro h1{font-size:46px}}
-@media(max-width:820px){
+@media(max-width:820px), (max-height:520px){
   .intro{display:flex;flex-direction:column;min-height:calc(100svh - 120px);gap:24px;padding:24px 22px 36px;text-align:center}
   .intro-copy{padding:18px 22px;max-width:460px}.intro h1{font-size:42px;margin:14px 0}.kicker{justify-content:center}.ornament{margin:auto;background-position:center}.subtitle{font-size:18px}
   .cover{width:min(63vw,270px);min-width:0}.cover-title strong{font-size:29px}.cover-title small{font-size:7px}.cover-hint{color:#e3d8c0;text-shadow:0 2px 7px #142339}

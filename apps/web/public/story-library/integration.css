@@ -14,3 +14,41 @@ button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
     backdrop-filter: none;
   }
 }
+
+/* A short window cannot fit the portrait folio. Keep the two swipe targets,
+   letting the chapter use the whole width and the contents stay one tap away. */
+@media (max-height: 520px) {
+  .phone-book .reader:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--deep);
+  }
+  .phone-book .book-viewport {
+    --page-width: 100vw;
+    grid-column: 1 / -1;
+    height: 100%;
+    margin: 0;
+    background: var(--paper);
+  }
+  .phone-book .book { height: 100% !important; aspect-ratio: auto; filter: none; }
+  .phone-book .book-artwork, .phone-book .reader-toolbar, .phone-book .page-label,
+  .phone-book .left-page h2, .phone-book .divider { display: none; }
+  .phone-book .left-page, .phone-book .right-page {
+    top: 8px;
+    bottom: 0;
+    width: 50%;
+    padding-inline: max(4vw, env(safe-area-inset-left)) max(4vw, env(safe-area-inset-right)) !important;
+  }
+  .phone-book .left-page { left: 0; }
+  .phone-book .right-page { left: 50%; }
+  .phone-book .story, .phone-book .contents { width: 100%; max-width: 72ch; margin-inline: auto; }
+  .phone-book .chapter-link { min-height: 44px; font-size: 16px; }
+  .phone-book .page-controls { padding: 0; }
+  .phone-book .book-actions { min-width: max-content; padding-right: max(16px, env(safe-area-inset-right)); }
+  .phone-book .book-actions .close-book { width: auto; white-space: nowrap; }
+  .phone-book .phone-pager button, .phone-book .close-book { min-height: 44px; }
+}

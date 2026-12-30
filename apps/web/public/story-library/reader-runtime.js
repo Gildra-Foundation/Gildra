@@ -12,7 +12,7 @@ closeButton.textContent=closeLabel;
 let liftBusy=false;
 const chapters=[...document.querySelectorAll('.chapter')], links=[...document.querySelectorAll('.chapter-link')];
 const tabs=[$('#phoneContents'),$('#phoneStory')];
-const phoneQuery=matchMedia('(max-width:820px)'), reduced={get matches(){return window.libraryReducedMotion()}};
+const phoneQuery=matchMedia('(max-width:820px), (max-height:520px)'), reduced={get matches(){return window.libraryReducedMotion()}};
 let current=0, phase='closed', phoneMode=false, loading=false, running=[], timers=[], finishMotion=null, savedOverflow='', phonePage=0;
 const motion=document.createElement('div');
 motion.className='leaf-motion'; motion.hidden=true; motion.setAttribute('aria-hidden','true');
