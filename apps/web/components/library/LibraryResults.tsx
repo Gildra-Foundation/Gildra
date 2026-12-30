@@ -54,7 +54,8 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
       ) : (
         <CatalogRecordList>
           {list.rows.map((row) => (
-            <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} iconSymbol={iconSymbol} quality={row.quality} description={row.description}
+            <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} iconSymbol={iconSymbol} quality={row.quality} description={row.type === "pvp_talent" ? undefined : row.description}
+              wrapMeta={row.type === "pvp_talent"}
               meta={[row.spellContext, row.slot]} previewId={row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
           ))}
         </CatalogRecordList>

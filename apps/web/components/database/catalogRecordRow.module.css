@@ -45,6 +45,7 @@
 .link:focus-visible::after { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 
 .meta { display: -webkit-box; margin: 0; overflow: hidden; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: lining-nums tabular-nums; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.meta[data-wrap] { display: block; overflow-wrap: anywhere; }
 .action { position: relative; z-index: 1; flex: none; }
 
 @media (hover: hover) {

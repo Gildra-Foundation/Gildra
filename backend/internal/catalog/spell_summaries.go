@@ -8,13 +8,13 @@ import (
 	"github.com/google/uuid"
 )
 
-// Resolve only the page of published spells. Owner rows may come from
+// Resolve only the page of published spells and PvP talents. Owner rows may come from
 // several imports; identical owners from different sources are one label.
 func (s *Service) resolveSpellSummaries(ctx context.Context, cards []CardSummary) error {
 	byID := make(map[uuid.UUID]*CardSummary)
 	var ids []uuid.UUID
 	for i := range cards {
-		if cards[i].Type == "spell" {
+		if cards[i].Type == "spell" || cards[i].Type == "pvp_talent" {
 			byID[cards[i].ID] = &cards[i]
 			ids = append(ids, cards[i].ID)
 		}
@@ -24,10 +24,18 @@ func (s *Service) resolveSpellSummaries(ctx context.Context, cards []CardSummary
 	}
 	rows, err := s.postgres.Query(ctx, `
  SELECT e.id, v.build_id, spell.max_range, COALESCE(en.description,''), COALESCE(ru.description,''),
-  ARRAY(SELECT DISTINCT o.owner_id FROM catalog_spell_owners o
-   WHERE o.spell_version_id=v.id AND o.owner_type='class' ORDER BY 1),
-  ARRAY(SELECT DISTINCT o.owner_id FROM catalog_spell_owners o
-   WHERE o.spell_version_id=v.id AND o.owner_type='specialization' ORDER BY 1),
+  CASE WHEN e.entity_type='pvp_talent' THEN ARRAY(
+   SELECT (sv.payload #>> '{db2,ClassID}')::bigint
+   FROM game_entities spec JOIN game_entity_versions sv ON sv.id=spec.published_version_id
+   WHERE spec.product_id=e.product_id AND spec.entity_type='specialization' AND spec.deleted_at IS NULL
+    AND spec.external_id=NULLIF(v.payload #>> '{db2,SpecID}','')::bigint AND sv.build_id=v.build_id
+    AND sv.payload #>> '{db2,ClassID}' ~ '^[1-9][0-9]*$')
+   ELSE ARRAY(SELECT DISTINCT o.owner_id FROM catalog_spell_owners o
+    WHERE o.spell_version_id=v.id AND o.owner_type='class' ORDER BY 1) END,
+  CASE WHEN e.entity_type='pvp_talent' THEN ARRAY(
+   SELECT (v.payload #>> '{db2,SpecID}')::bigint WHERE v.payload #>> '{db2,SpecID}' ~ '^[1-9][0-9]*$')
+   ELSE ARRAY(SELECT DISTINCT o.owner_id FROM catalog_spell_owners o
+    WHERE o.spell_version_id=v.id AND o.owner_type='specialization' ORDER BY 1) END,
   ARRAY(SELECT DISTINCT entry->>'name' FROM jsonb_array_elements(tooltip.blocks) block,
    LATERAL jsonb_array_elements(CASE WHEN block->>'type'='spell_owners' THEN block->'entries' END) entry
    WHERE entry->>'owner_type' IN ('race','profession') AND entry->>'name'<>'' ORDER BY 1)
@@ -55,7 +63,7 @@ func (s *Service) resolveSpellSummaries(ctx context.Context, cards []CardSummary
 		if card.BuildID == nil || *card.BuildID != build {
 			continue
 		}
-		if card.Product == "wow" && card.Description != "" {
+		if card.Type == "spell" && card.Product == "wow" && card.Description != "" {
 			if english, russian, changed := bilingualSpellValues(en, ru); changed {
 				if card.Locale == "ru_RU" {
 					card.Description = russian

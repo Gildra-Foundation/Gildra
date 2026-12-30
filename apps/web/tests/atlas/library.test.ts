@@ -225,3 +225,12 @@ it("search suggestions inherit all active facets and draft levels but not the ol
   assert.equal(filters?.minRequiredLevel, 0);
   assert.equal(filters?.q, "");
 });
+
+it("keeps all three Scatter Shot specializations distinct in results and suggestions", () => {
+  const talents = [253, 254, 255].map((spec) => summary({ type: "pvp_talent", id: String(spec), name: "Scatter Shot",
+    highlights: [{ key: "class_id", value: "3" }, { key: "specialization_id", value: String(spec) }] }));
+  const rows = libraryRecordViews(talents, "en");
+  assert.deepEqual(rows.map(row => row.spellContext), ["Hunter · Beast Mastery", "Hunter · Marksmanship", "Hunter · Survival"]);
+  assert.equal(rankLibrarySuggestions(rows, "scatter").length, 3);
+  assert.equal(libraryRecordView(talents[0], "ru").spellContext, "Охотник · Повелитель зверей");
+});

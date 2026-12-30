@@ -74,6 +74,7 @@ function spellSummary(entity: LibrarySummary, lang: Lang) {
     if (key === "spell_source") sources.add(value);
     if (key === "range_yards" && Number(value) > 0) range = copy.range(formatNumber(Number(value), lang, 2));
   }
+  if (entity.type === "pvp_talent") return [...sources].filter(Boolean).join(" · ") || `ID ${entity.externalId}`;
   return [`ID ${entity.externalId}`, ...sources, range].filter(Boolean).join(" · ");
 }
 
@@ -87,7 +88,7 @@ export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = 
   const slot = highlight("inventory_type") ?? inventoryTypeName(entity.inventoryType, lang);
   const school = highlight("school");
   const cast = highlight("cast_time");
-  const spellContext = entity.type === "spell" ? spellSummary(entity, lang) : undefined;
+  const spellContext = entity.type === "spell" || entity.type === "pvp_talent" ? spellSummary(entity, lang) : undefined;
   const iconUrl = catalogIconUrl(entity, product);
   const description = shortLine(cleanGameText(view.description, lang));
   return {
@@ -177,7 +178,7 @@ export function rankLibrarySuggestions(views: LibraryRecordView[], query: string
   const seen = new Set<string>();
   const unique = views.filter((view) => {
     if (isInternalRecord(view.name, view.type, view.externalId)) return false;
-    const key = `${view.type}:${view.name.toLocaleLowerCase()}`;
+    const key = `${view.type}:${view.name.toLocaleLowerCase()}:${view.type === "pvp_talent" ? view.spellContext : ""}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

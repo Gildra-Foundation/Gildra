@@ -18,6 +18,7 @@ type CatalogRecordRowProps = {
   description?: string;
   /** Short facts in one line ("Item level 40", "Fire", "ID 100290"). */
   meta?: ReactNode[];
+  wrapMeta?: boolean;
   /** Small action at the end of the row (tooltip preview). */
   action?: ReactNode;
   /** Record id for the hover tooltip (LibraryHoverPreview around the list). */
@@ -47,7 +48,7 @@ export function CatalogRecordList({ children, label }: { children: ReactNode; la
 }
 
 /** One catalog record in one compact row: icon, name (the whole row is the link), one line of what it is. */
-export function CatalogRecordRow({ href, name, typeLabel, iconUrl, iconSymbol, quality, description, meta = [], action, previewId, track }: CatalogRecordRowProps) {
+export function CatalogRecordRow({ href, name, typeLabel, iconUrl, iconSymbol, quality, description, meta = [], wrapMeta, action, previewId, track }: CatalogRecordRowProps) {
   const facts = [typeLabel, ...meta, description].filter((entry) => entry !== null && entry !== undefined && entry !== "");
   const colour = qualityStyle(quality);
   return (
@@ -55,7 +56,7 @@ export function CatalogRecordRow({ href, name, typeLabel, iconUrl, iconSymbol, q
       <RecordIcon url={iconUrl} symbol={iconSymbol} />
       <div className={styles.body}>
         <Link href={href} prefetch={false} className={styles.link} data-track={track?.event} data-track-props={track ? JSON.stringify(track.props) : undefined}>{name}</Link>
-        {facts.length ? <p className={styles.meta}>{facts.map((fact, index) => <span key={index}>{index ? "\u00a0· " : null}{fact}</span>)}</p> : null}
+        {facts.length ? <p className={styles.meta} data-wrap={wrapMeta || undefined}>{facts.map((fact, index) => <span key={index}>{index ? "\u00a0· " : null}{fact}</span>)}</p> : null}
       </div>
       {action ? <div className={styles.action}>{action}</div> : null}
     </li>
