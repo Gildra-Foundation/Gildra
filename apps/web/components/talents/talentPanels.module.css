@@ -53,7 +53,7 @@
 .pickerSlots img { flex: none; width: 32px; height: 32px; border-radius: 50%; }
 .pickerSlots b { color: var(--atlas-text-muted); }
 .pickerSlots small { overflow: hidden; font-size: var(--atlas-text-small); line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
-.options { display: grid; align-content: start; overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--atlas-line-soft); }
+.options { display: grid; grid-auto-rows: max-content; align-content: start; overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--atlas-line-soft); }
 .option { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-3); min-height: 60px; padding: var(--atlas-space-2); border: 0; border-bottom: 1px solid var(--atlas-line-soft); background: transparent; color: var(--atlas-text); text-align: start; cursor: pointer; }
 .option img { width: 40px; height: 40px; border-radius: 6px; }
 .option:hover:not(:disabled), .option[aria-selected="true"] { background: var(--atlas-surface-selected); }
