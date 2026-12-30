@@ -56,7 +56,7 @@ func (s *Service) resolveSpellSummaries(ctx context.Context, cards []CardSummary
 			continue
 		}
 		if card.Product == "wow" && card.Description != "" {
-			if english, russian, changed := bilingualDamage(en, ru); changed {
+			if english, russian, changed := bilingualSpellValues(en, ru); changed {
 				if card.Locale == "ru_RU" {
 					card.Description = russian
 				} else {

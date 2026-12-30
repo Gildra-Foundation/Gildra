@@ -14,37 +14,39 @@ import (
 var (
 	damageEN        = regexp.MustCompile(`(?i)(?:^|[\s(])([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)\s+(?:(?:frost|fire|nature|arcane|shadow|holy|physical|chaos)\s+)?damage\b`)
 	damageRU        = regexp.MustCompile(`(?i)(?:^|[\s(])([0-9]{1,3}(?:[ \x{00A0}\x{202F}][0-9]{3})+|[0-9]+)\s+ед\.\s+урона`)
+	healingEN       = regexp.MustCompile(`(?i)\bheal(?:s|ing)?(?:\s+[a-z']+){0,6}\s+for\s+([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:$|[.!,;)](?:\s|$)|\s+(?:health|over|every|and)\b)`)
+	healingRU       = regexp.MustCompile(`(?i)(?:^|[\s(])([0-9]{1,3}(?:[ \x{00A0}\x{202F}][0-9]{3})+|[0-9]+)\s+ед\.\s+здоровья`)
 	remainingValues = regexp.MustCompile(`[0-9]+`)
 )
 
-type damageSample struct {
+type spellSample struct {
 	before, after string
 	amount        int
 }
 
-func singleDamage(text string, pattern *regexp.Regexp) (damageSample, bool) {
+func singleAmount(text string, pattern *regexp.Regexp) (spellSample, bool) {
 	matches := pattern.FindAllStringSubmatchIndex(text, 2)
 	if len(matches) != 1 || strings.Contains(text, "$") {
-		return damageSample{}, false
+		return spellSample{}, false
 	}
 	start, end := matches[0][2], matches[0][3]
 	before := strings.TrimSpace(text[:start])
 	if strings.HasSuffix(before, "-") || strings.HasSuffix(before, "–") || strings.HasSuffix(before, "—") {
-		return damageSample{}, false
+		return spellSample{}, false
 	}
 	digits := strings.NewReplacer(",", "", " ", "", "\u00a0", "", "\u202f", "").Replace(text[start:end])
 	value, err := strconv.Atoi(digits)
-	return damageSample{text[:start], text[end:], value}, err == nil && value > 0
+	return spellSample{text[:start], text[end:], value}, err == nil && value > 0
 }
 
 // Compare one unambiguous flat damage amount only. Other numbers (duration,
 // percentages, target count) must match; never pair values by position.
 func bilingualDamage(en, ru string) (string, string, bool) {
-	a, ok := singleDamage(en, damageEN)
+	a, ok := singleAmount(en, damageEN)
 	if !ok {
 		return en, ru, false
 	}
-	b, ok := singleDamage(ru, damageRU)
+	b, ok := singleAmount(ru, damageRU)
 	if !ok || a.amount == b.amount || !slices.Equal(remainingValues.FindAllString(a.before+a.after, -1), remainingValues.FindAllString(b.before+b.after, -1)) {
 		return en, ru, false
 	}
@@ -53,12 +55,31 @@ func bilingualDamage(en, ru string) (string, string, bool) {
 		b.before + span + b.after + " Диапазон показывает расхождение в английском и русском описаниях этой версии игры. Фактический урон может отличаться.", true
 }
 
-func reconcileSpellDamage(entity *Entity) {
+// Do not turn two healing examples into a game range. Label the source of each
+// value, only for a single heal with matching duration and other quantities.
+func bilingualSpellValues(en, ru string) (string, string, bool) {
+	if english, russian, changed := bilingualDamage(en, ru); changed {
+		return english, russian, true
+	}
+	a, ok := singleAmount(en, healingEN)
+	if !ok || damageEN.MatchString(en) || damageRU.MatchString(ru) {
+		return en, ru, false
+	}
+	b, ok := singleAmount(ru, healingRU)
+	if !ok || a.amount == b.amount || !slices.Equal(remainingValues.FindAllString(a.before+a.after, -1), remainingValues.FindAllString(b.before+b.after, -1)) {
+		return en, ru, false
+	}
+	pair := "(EN " + strconv.Itoa(a.amount) + " / RU " + strconv.Itoa(b.amount) + ")"
+	return a.before + pair + a.after + " The English and Russian descriptions give different healing values for this version.",
+		b.before + pair + b.after + " Для этой версии в английском и русском описаниях указано разное количество исцеления.", true
+}
+
+func reconcileSpellValues(entity *Entity) {
 	if entity == nil || entity.Type != "spell" || entity.Product != "wow" || entity.BuildID == nil {
 		return
 	}
 	en, ru := entity.Localizations["en_US"], entity.Localizations["ru_RU"]
-	enText, ruText, changed := bilingualDamage(en.ResolvedDescription, ru.ResolvedDescription)
+	enText, ruText, changed := bilingualSpellValues(en.ResolvedDescription, ru.ResolvedDescription)
 	if !changed {
 		return
 	}

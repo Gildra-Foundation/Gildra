@@ -34,7 +34,7 @@ func TestSpellDamageReconciliationKeepsRawDescriptions(t *testing.T) {
 				"en_US": {Description: "Take 185 Frost damage.", ResolvedDescription: "Take 185 Frost damage."},
 				"ru_RU": {Description: "Наносит 182 ед. урона.", ResolvedDescription: "Наносит 182 ед. урона."},
 			}, Tooltip: &Tooltip{PlainText: raw, Blocks: []map[string]any{{"type": "description", "text": raw}}}}
-		reconcileSpellDamage(&entity)
+		reconcileSpellValues(&entity)
 		if entity.RawDescription != raw || entity.Localizations[locale].Description != raw {
 			t.Fatal("overwrote source")
 		}
@@ -42,6 +42,26 @@ func TestSpellDamageReconciliationKeepsRawDescriptions(t *testing.T) {
 			if !strings.Contains(text, "182–185") {
 				t.Errorf("%s missing shared range: %q", locale, text)
 			}
+		}
+	}
+}
+
+func TestBilingualHealing(t *testing.T) {
+	const en = "A fast spell that heals an ally for 2,625."
+	const ru = "Быстро восполняет союзнику 2567 ед. здоровья."
+	a, b, ok := bilingualSpellValues(en, ru)
+	if !ok || !strings.Contains(a, "EN 2625 / RU 2567") || !strings.Contains(b, "EN 2625 / RU 2567") {
+		t.Fatalf("unlabelled examples: %s %s", a, b)
+	}
+	for _, pair := range [][2]string{
+		{en, "Восполняет 2625 ед. здоровья."},
+		{"Heals an ally for 1,528 over 15 sec.", "Восполняет 1560 ед. здоровья за 12 сек."},
+		{"Heals an ally for 5% of their health.", "Восполняет союзнику 5 ед. здоровья."},
+		{"Heals an ally for 2,625 and heals for 250.", ru},
+		{"Hits an enemy for 2,625.", ru},
+	} {
+		if _, _, changed := bilingualSpellValues(pair[0], pair[1]); changed {
+			t.Errorf("changed ambiguous pair: %v", pair)
 		}
 	}
 }
