@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import styles from "./auction.module.css";
@@ -17,6 +17,17 @@ export function AuctionCombobox({ id, label, value, onText, options, onPick, onD
 }) {
   const listId = useId(), [open, setOpen] = useState(false), [active, setActive] = useState(-1);
   const shown = open && (options.length > 0 || Boolean(empty && value.trim().length >= 2 && !busy));
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const menu = list.current;
+    const row = menu?.children[active];
+    if (!shown || !menu || !row) return;
+    // Scroll only the popup, leaving the input and the page in place.
+    const box = menu.getBoundingClientRect(), item = row.getBoundingClientRect();
+    const top = box.top + menu.clientTop, bottom = top + menu.clientHeight;
+    if (item.top < top) menu.scrollTop += item.top - top;
+    else if (item.bottom > bottom) menu.scrollTop += item.bottom - bottom;
+  }, [active, shown, options]);
   const pick = (option: ComboOption) => { onPick(option); setOpen(false); setActive(-1); };
   const dismiss = () => { setOpen(false); setActive(-1); onDiscard?.(); };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -50,9 +61,9 @@ export function AuctionCombobox({ id, label, value, onText, options, onPick, onD
         onFocus={() => setOpen(true)} onBlur={dismiss} onKeyDown={onKeyDown} />
       {busy ? <span className={styles.comboBusy} aria-hidden="true" /> : null}
     </div>
-    <ul id={listId} role="listbox" aria-label={label} className={styles.comboList} hidden={!shown} onMouseDown={event => event.preventDefault()}>
+    <ul ref={list} id={listId} role="listbox" aria-label={label} className={styles.comboList} hidden={!shown} onMouseDown={event => event.preventDefault()}>
       {options.map((option, index) => <li key={option.key} id={`${listId}-${index}`} role="option" aria-selected={index === active}
-        className={styles.comboOption} onMouseEnter={() => setActive(index)} onClick={() => pick(option)}>{option.render ?? option.label}</li>)}
+        className={styles.comboOption} onMouseMove={() => setActive(index)} onClick={() => pick(option)}>{option.render ?? option.label}</li>)}
       {!options.length && empty ? <li role="presentation" className={styles.comboEmpty}>{empty}</li> : null}
     </ul>
   </div>;
