@@ -19,7 +19,7 @@ function useSlice(source: Map<string, number>, keys: Set<string>) {
 /** The build on screen: its points, what one step does to it, and the build a reset or a load replaced. */
 export function useTalentBuild(data: TalentCalculatorData, initial: () => Loadout, copy: TalentCalculatorCopy, notify: (message: string) => void) {
   const [loadout, setLoadout] = useState(initial);
-  const [replaced, setReplaced] = useState<Loadout | null>(null);
+  const [replaced, setReplaced] = useState<{ loadout: Loadout; restore: () => void } | null>(null);
   const budgets = useMemo(() => talentPointBudgets(data), [data]);
   const catalog = useMemo(() => createTalentNodeCatalog(data), [data]);
   const spent = useMemo(() => countRanksByTree(loadout.ranks, data), [data, loadout.ranks]);
@@ -74,10 +74,13 @@ export function useTalentBuild(data: TalentCalculatorData, initial: () => Loadou
     loadout, budgets, catalog, spent, ranks, choices, setNodeRank, cycleNodeChoice, rankOf, setPvp,
     complete: TALENT_KINDS.every((kind) => spent[kind] === budgets[kind]),
     /** Another whole build, with a way back to this one. */
-    replace: (next: Loadout) => { setReplaced(loadout); setLoadout(next); },
-    undo: replaced ? () => { setLoadout(replaced); setReplaced(null); } : null,
+    replace: (next: Loadout, restore: () => void) => { setReplaced({ loadout, restore }); setLoadout(next); },
+    undo: replaced ? () => { setLoadout(replaced.loadout); replaced.restore(); setReplaced(null); } : null,
     /** The build of the address or the one opened last: no way back, and the same build changes nothing. */
-    open: useCallback((next: Loadout) => setLoadout((now) => signatureOf(now) === signatureOf(next) ? now : next), []),
+    open: useCallback((next: Loadout) => {
+      setReplaced(null);
+      setLoadout((now) => signatureOf(now) === signatureOf(next) ? now : next);
+    }, []),
   };
 }
 

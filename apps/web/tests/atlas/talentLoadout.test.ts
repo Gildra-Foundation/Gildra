@@ -155,6 +155,17 @@ describe("talent import box", () => {
     }
   });
 
+  it("retains the original build and rejected PvP choices for review, excluding unrelated URL state", () => {
+    const link = "https://wowarcana.com/talents/arms-warrior?" + new URLSearchParams({ build: game, pvp: "999999", returnTo: "unrelated" });
+    const result = parseBuildInput(data, link);
+    assert.equal(result.kind, "ok");
+    if (result.kind !== "ok") return;
+    assert.equal(result.loadout.adjusted, true);
+    assert.deepEqual(result.loadout.lostTalents, ["PvP · #999999"]);
+    assert.deepEqual([...(result.source ?? [])], [["build", game], ["pvp", "999999"]]);
+    assert.deepEqual(loadoutFromSearch(data, result.source!).loadout, result.loadout);
+  });
+
   it("names what is wrong: empty, another spec, another hero path, damaged, unknown", () => {
     assert.equal(parseBuildInput(data, "   ").kind, "empty");
     const otherSpec = encodeWoWTalentLoadout({ ...data, specId: 258 }, new Map(), new Map());

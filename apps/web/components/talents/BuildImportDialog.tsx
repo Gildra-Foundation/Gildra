@@ -15,7 +15,7 @@ type Props = {
   data: TalentCalculatorData;
   lang: TalentCopyLang;
   otherHero?: TalentHeroPath;
-  onImport: (loadout: SanitizedLoadout) => void;
+  onImport: (loadout: SanitizedLoadout, source?: URLSearchParams) => void;
   /** An in-game string of the other hero path: its page opens it. */
   onOtherHero: (build: string, heroId: number, pvp?: string) => void;
   onClose: () => void;
@@ -41,7 +41,7 @@ export function BuildImportDialog({ data, lang, otherHero, onImport, onOtherHero
   const message = problem(result, copy, otherSpecName, otherHero ? heroPathName(otherHero, lang) : "");
   const ready = result?.kind === "ok" || (result?.kind === "other-hero" && Boolean(otherHero));
   const apply = () => {
-    if (result?.kind === "ok") onImport(result.loadout);
+    if (result?.kind === "ok") onImport(result.loadout, result.source);
     else if (result?.kind === "other-hero" && otherHero) onOtherHero(result.value, otherHero.id, result.pvp);
   };
   return <TalentDialog titleId="tc-import-title" heading={copy.importTitle} closeLabel={copy.closeImport} onClose={onClose} focus="textarea" data-build-import-dialog="">

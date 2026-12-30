@@ -162,16 +162,17 @@ export function sanitizeLoadout(data: TalentCalculatorData, decoded: { ranks: Ra
     const node = nodes.get(id)?.node;
     if (node?.nodeType === "choice" && !choices.has(id) && node.choices[0]) choices.set(id, node.choices[0].externalId);
   });
-  const allowedPvp = new Set(data.pvpTalents.map((talent) => talent.externalId));
+  const lost = new Set<string>();
+  const allowedPvp = new Map(data.pvpTalents.map((talent) => [talent.externalId, talent.name]));
   const pvp: PvpSlots = [null, null, null];
   const used = new Set<number>();
   (decoded.pvp ?? []).slice(0, 3).forEach((value, index) => {
     if (value === null || value === undefined) return;
-    if (allowedPvp.has(value) && !used.has(value)) { pvp[index] = value; used.add(value); } else adjusted = true;
+    if (allowedPvp.has(value) && !used.has(value)) { pvp[index] = value; used.add(value); }
+    else lost.add(`PvP · ${allowedPvp.get(value) || `#${value}`}`);
   });
   // Compare actual purchased ranks after the dependency cascade, including any
   // choices the current tree could not represent. Never silently drop a node.
-  const lost = new Set<string>();
   const label = (id: string) => {
     const node = nodes.get(id)?.node;
     return node?.choices.find((choice) => choice.externalId === decoded.choices.get(id))?.name
@@ -285,7 +286,7 @@ export function loadoutFromSearch(data: TalentCalculatorData, params: URLSearchP
 
 export type ImportResult =
   | { kind: "empty" }
-  | { kind: "ok"; loadout: SanitizedLoadout }
+  | { kind: "ok"; loadout: SanitizedLoadout; source?: URLSearchParams }
   /** An in-game string of the same spec that picked the other hero path. */
   | { kind: "other-hero"; value: string; pvp?: string }
   /** An in-game string of another specialization. */
@@ -311,7 +312,7 @@ export function parseBuildInput(data: TalentCalculatorData, input: string): Impo
       pvp = url.searchParams.get("pvp") || undefined;
     } else {
       const fromUrl = loadoutFromSearch(data, url.searchParams);
-      if (fromUrl.loadout) return { kind: "ok", loadout: fromUrl.loadout };
+      if (fromUrl.loadout) return { kind: "ok", loadout: fromUrl.loadout, source: new URLSearchParams({ loadout: url.searchParams.get("loadout")! }) };
       if (fromUrl.source === "invalid") return { kind: "damaged" };
     }
     // Talent calculators (Wowhead and others) put the in-game string in the path.
@@ -345,7 +346,11 @@ export function parseBuildInput(data: TalentCalculatorData, input: string): Impo
       const decoded = decodeWoWTalentLoadout(data, value);
       if (!decoded || decoded.truncated) return { kind: "damaged" };
       if (decoded.heroEntryIndex !== undefined && decoded.heroEntryIndex !== data.heroSelectionEntryIndex) return { kind: "other-hero", value, pvp };
-      return { kind: "ok", loadout: sanitizeLoadout(data, { ...decoded, pvp: decodePvp(pvp ?? null) }) };
+      return {
+        kind: "ok",
+        loadout: sanitizeLoadout(data, { ...decoded, pvp: decodePvp(pvp ?? null) }),
+        source: new URLSearchParams({ build: value, ...(pvp ? { pvp } : {}) }),
+      };
     }
     const compact = decodeLoadout(value);
     if (compact) return { kind: "ok", loadout: sanitizeLoadout(data, compact) };

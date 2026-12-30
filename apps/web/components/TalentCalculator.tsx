@@ -209,7 +209,18 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
   };
 
   /** Puts another whole build on screen; the notice offers the way back. */
-  const load = (next: Loadout, from: OpenedBuild) => { reviewImport(next); build.replace(next); setSheetId(null); setOpened(from); };
+  const load = (next: Loadout, from: OpenedBuild) => {
+    const original = window.location.href;
+    build.replace(next, () => {
+      setOpened(opened);
+      setReview(review);
+      // A pending review owns the unmodified link, including rejected talents.
+      if (review) window.history.replaceState(window.history.state, "", original);
+    });
+    reviewImport(next);
+    setSheetId(null);
+    setOpened(from);
+  };
   const reset = () => {
     if (!spent.class && !spent.hero && !spent.spec && !loadout.pvp.some((id) => id !== null)) return;
     load(emptyLoadout(data), opened);
@@ -255,8 +266,14 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
     writeBuildLibrary(theme.slug, savedBuilds, null);
     showNotice(copy.newBuildCreated, true);
   };
-  const importBuild = (next: SanitizedLoadout) => {
+  const importBuild = (next: SanitizedLoadout, source?: URLSearchParams) => {
     load(next, { name: copy.importedBuildName(names.spec), id: null, signature: null });
+    if (source && (next.adjusted || next.differentTree)) {
+      const url = withBuildInUrl(window.location.href, data, emptyLoadout(data));
+      url.searchParams.set("hero", String(data.heroSubtreeId));
+      source.forEach((value, key) => url.searchParams.set(key, value));
+      window.history.replaceState(window.history.state, "", url);
+    }
     setImportOpen(false);
     if (!next.adjusted && !next.differentTree) showNotice(copy.imported);
   };
