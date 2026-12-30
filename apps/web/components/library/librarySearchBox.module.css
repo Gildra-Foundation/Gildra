@@ -12,6 +12,7 @@
   right: 0;
   left: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   max-height: min(70vh, 520px);
   margin: 0;
   padding: var(--atlas-space-1);
@@ -30,6 +31,7 @@
   --record-quality: var(--atlas-line);
   --record-quality-text: var(--atlas-text-strong);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border-radius: calc(var(--atlas-radius) - 2px);
   cursor: pointer;
 }
@@ -74,26 +76,26 @@
 .icon svg,
 .allIcon svg { width: 16px; height: 16px; }
 
-.text { display: grid; min-width: 0; }
+.text { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 
 .name {
-  overflow: hidden;
   color: var(--record-quality-text);
   font-size: var(--atlas-text-body);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .option[data-kind="section"] .name,
 .option[data-kind="all"] .name { color: var(--atlas-text-strong); }
 
 .meta {
-  overflow: hidden;
   color: var(--atlas-text-subtle);
   font-size: var(--atlas-text-small);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .go { flex: none; width: 16px; height: 16px; margin-left: auto; color: var(--atlas-accent); }
