@@ -46,7 +46,7 @@
 .shopTable { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: left; }
 .shopTable tbody th, .shopTable td { padding: 3px 0 3px 8px; border-bottom: 1px solid var(--atlas-line-soft); vertical-align: middle; font-weight: 400; }
 .shopTable tbody th { padding-inline-start: 0; }
-.shopTable tbody th > span { overflow-wrap: break-word; hyphens: none; }
+.shopTable tbody th > span { overflow-wrap: anywhere; hyphens: none; }
 .shopTable td[data-numeric] { white-space: nowrap; }
 .shopTable tbody .groupRow > * { padding-block: 6px 4px; border-color: var(--atlas-line); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 600; }
 .shopTable tbody:last-child tr:last-child > * { border-bottom: 0; }
@@ -138,9 +138,13 @@
   .have { width: 3rem; }
   .shopTable tbody th, .shopTable td { padding-inline-start: 6px; }
   .shopTable tbody th { padding-inline-start: 0; }
-  .shopTable tbody th > span { overflow-wrap: break-word; hyphens: none; }
   .shopTable .needCell { display: none; }
   .qty { display: inline; color: var(--atlas-text-strong); font-weight: 600; }
+}
+@media (max-width: 359px) {
+  /* Keep the item name and quantity readable alongside the stock field and coins. */
+  .shopTable th[scope="row"] > span > [aria-hidden="true"]:first-child { display: none; }
+  .short { padding-inline-start: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .chip span, .body, .listToggle svg { transition: none; } }
 :global([data-motion="reduced"]) :is(.chip span, .body, .listToggle svg), :global([data-ui-motion="reduce"]) :is(.chip span, .body, .listToggle svg) { transition: none; }
