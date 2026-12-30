@@ -1,3 +1,5 @@
+import { pluralRu } from "@gildra/atlas-ui/format";
+
 /** Strings of CombatStateInspector.tsx in both languages. */
 export const combatStateInspectorCopy = {
   en: {
@@ -11,7 +13,7 @@ export const combatStateInspectorCopy = {
     interval: "interval",
     singleUse: "single use",
     procsBuffs: "Procs and buffs",
-    windows: "windows",
+    windows: (count: number) => count === 1 ? "window" : "windows",
   },
   ru: {
     resourcesAt: (time: string) => `Ресурсы на ${time}`,
@@ -24,6 +26,6 @@ export const combatStateInspectorCopy = {
     interval: "интервал",
     singleUse: "одно применение",
     procsBuffs: "Проки и баффы",
-    windows: "окон",
+    windows: (count: number) => pluralRu(count, "окно", "окна", "окон"),
   },
 };

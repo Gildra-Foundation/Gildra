@@ -75,7 +75,7 @@ export function CombatStateInspector({ result, lang, cursor, onCursor, onFinding
 
     {procGroups.length ? <section className={styles.panel} aria-labelledby="proc-state-title">
       <h3 id="proc-state-title">{copy.procsBuffs}</h3>
-      <ul className={styles.rows}>{procGroups.map((proc) => <li key={proc.name}><button type="button" onClick={() => onCursor(proc.firstTime)}><span><strong>{proc.name}</strong><small>{proc.count} {copy.windows} · {Math.round(proc.duration * 10) / 10} {copy.unitS}</small></span><time>{stamp(proc.firstTime)}</time></button></li>)}</ul>
+      <ul className={styles.rows}>{procGroups.map((proc) => <li key={proc.name}><button type="button" onClick={() => onCursor(proc.firstTime)}><span><strong>{proc.name}</strong><small>{proc.count} {copy.windows(proc.count)} · {Math.round(proc.duration * 10) / 10} {copy.unitS}</small></span><time>{stamp(proc.firstTime)}</time></button></li>)}</ul>
     </section> : null}
   </div>;
 }
