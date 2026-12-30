@@ -38,6 +38,12 @@
 .facts dd { margin: 0; color: var(--atlas-text-strong); font-weight: 600; }
 
 .dungeon { display: inline-flex; align-items: center; min-height: 36px; color: var(--atlas-text-strong); font-weight: 600; text-decoration: none; }
+.dungeonDetails { display: none; }
+@container (max-width: 639px) {
+  /* Keep the native summary above the ranking link's full-cell touch area. */
+  .dungeonDetails.dungeonDetails { display: block; position: relative; border: 0; font-size: var(--atlas-text-small); font-weight: 400; }
+  .dungeonDetails .stack { margin-block: var(--atlas-space-1); }
+}
 .stack { display: flex; block-size: 12px; overflow: hidden; border-radius: 3px; background: var(--atlas-line-soft); }
 .stack > span { block-size: 100%; background: var(--step-color); }
 .legend { display: flex; gap: var(--atlas-space-4); margin: 0; padding: 0; list-style: none; }

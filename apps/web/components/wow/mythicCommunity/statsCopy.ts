@@ -35,6 +35,7 @@ const en = {
   runsAtHighest: "Runs at it",
   atHighest: (count: number, runs: string) => `${runs} ${count === 1 ? "run" : "runs"}`,
   levelMix: "Key levels",
+  dungeonDetails: "Run details",
   standout: "Favored here",
   standoutHint: (spec: string, here: string, overall: string) => `${spec}: ${here} of the top runs here, ${overall} in all dungeons`,
 };
@@ -75,6 +76,7 @@ const ru: StatsCopy = {
   runsAtHighest: "Забегов на нём",
   atHighest: (count, runs) => `${runs} ${pluralRu(count, "забег", "забега", "забегов")}`,
   levelMix: "Уровни ключей",
+  dungeonDetails: "О забегах",
   standout: "Чаще, чем везде",
   standoutHint: (spec, here, overall) => `${spec}: ${here} топ-забегов здесь, ${overall} во всех подземельях`,
 };

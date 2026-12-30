@@ -286,6 +286,15 @@ function Dungeons({ data, copy, text, locale, specs, query, prefix }: Ctx) {
   const levels = [...new Set(data.dungeonStats.flatMap((row) => (row.levels ?? []).map((level) => level.level)))].sort((a, b) => a - b);
   /** 1…5 colour steps of the key-level ramp: the highest level is always the brightest. */
   const step = (level: number) => Math.max(1, 5 - (levels.length - 1 - levels.indexOf(level)));
+  const mix = (row: DungeonStats) => row.levels?.length ? (
+    <span className={styles.stack} role="img" aria-label={row.levels.map((level) => `+${level.level} ${formatPercent((level.runs / row.runs) * 100, locale)}`).join(", ")}>
+      {row.levels.map((level) => <span key={level.level} data-step={step(level.level)} style={{ inlineSize: `${(level.runs / row.runs) * 100}%` }} title={`+${level.level}: ${formatPercent((level.runs / row.runs) * 100, locale)}`} />)}
+    </span>
+  ) : null;
+  const standout = (row: DungeonStats) => {
+    const spec = row.standout ? specs.get(row.standout.spec) : undefined;
+    return spec && row.standout ? text.standoutHint(specLabel(spec), formatPercent(row.standout.presence, locale), formatPercent(row.standout.overall, locale)) : "";
+  };
   return (
     <AtlasSection id="dungeons" title={text.dungeonsTitle}
       aside={levels.length > 1 ? <ul className={styles.legend} aria-label={text.levelMix}>{levels.map((level) => <li key={level} data-step={step(level)}>+{level}</li>)}</ul> : undefined}>
@@ -302,6 +311,16 @@ function Dungeons({ data, copy, text, locale, specs, query, prefix }: Ctx) {
                 <>
                   <a className={styles.dungeon} href={hrefWith(`${prefix}/wow/mythic-plus/routes`, { dungeon: row.slug, region: query.region })} lang={name.lang} data-current={row.slug === query.dungeon ? "" : undefined}>{name.name}</a>
                   {row.bestTimeLeft !== undefined ? <Below>{text.bestMargin}: {formatPercent(row.bestTimeLeft, locale)}</Below> : null}
+                  {row.levels?.length || standout(row) ? (
+                    <AtlasDisclosure className={styles.dungeonDetails} summary={text.dungeonDetails}>
+                      {standout(row) ? <span>{standout(row)}</span> : null}
+                      {row.levels?.length ? <span>
+                        {text.levelMix}
+                        {mix(row)}
+                        {row.levels.map(level => `+${level.level} · ${formatPercent(level.runs / row.runs * 100, locale)}`).join(", ")}
+                      </span> : null}
+                    </AtlasDisclosure>
+                  ) : null}
                 </>
               );
             },
@@ -310,16 +329,12 @@ function Dungeons({ data, copy, text, locale, specs, query, prefix }: Ctx) {
           { key: "runs", header: text.runsAtHighest, numeric: true, className: `${rankColumns.wide} ${rankColumns.roomy}`, cell: (row) => row.runsAtMax ? formatNumber(row.runsAtMax, locale) : "—" },
           { key: "margin", header: text.bestMargin, numeric: true, className: rankColumns.wide, cell: (row) => row.bestTimeLeft !== undefined ? formatPercent(row.bestTimeLeft, locale) : "—" },
           {
-            key: "levels", header: text.levelMix, className: `${rankColumns.wide} ${rankColumns.fill}`, cell: (row) => row.levels?.length ? (
-              <span className={styles.stack} role="img" aria-label={row.levels.map((level) => `+${level.level} ${formatPercent((level.runs / row.runs) * 100, locale)}`).join(", ")}>
-                {row.levels.map((level) => <span key={level.level} data-step={step(level.level)} style={{ inlineSize: `${(level.runs / row.runs) * 100}%` }} title={`+${level.level}: ${formatPercent((level.runs / row.runs) * 100, locale)}`} />)}
-              </span>
-            ) : null,
+            key: "levels", header: text.levelMix, className: `${rankColumns.wide} ${rankColumns.fill}`, cell: (row) => mix(row),
           },
           {
             key: "standout", header: text.standout, className: `${rankColumns.wide} ${styles.standout}`, cell: (row) => {
               const spec = row.standout ? specs.get(row.standout.spec) : undefined;
-              return spec && row.standout ? <span title={text.standoutHint(specLabel(spec), formatPercent(row.standout.presence, locale), formatPercent(row.standout.overall, locale))}><SpecMark spec={spec} below={<> · {formatPercent(row.standout.presence, locale)}</>} /></span> : null;
+              return spec && row.standout ? <span title={standout(row)}><SpecMark spec={spec} below={<> · {formatPercent(row.standout.presence, locale)}</>} /></span> : null;
             },
           },
         ]}
