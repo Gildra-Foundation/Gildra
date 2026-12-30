@@ -22,6 +22,25 @@ export function ForeverPicker({lang}:{lang:Lang}) {
   return <PickerForm key={dungeon} lang={lang} dungeon={dungeon} />;
 }
 
+function EncounterNumber({id,label,min,max,value,setValue,lang}:{
+  id:string;label:string;min:number;max:number;value:string;setValue:(value:string)=>void;lang:Lang;
+}) {
+  const number=Number(value);
+  const invalid=!Number.isInteger(number)||number<min||number>max;
+  const help=<span id={id+"-help"}>{invalid && foreverPickerCopy[lang].integerHint}{min}–{max}</span>;
+  return <AtlasField htmlFor={id} label={label} hint={help} error={invalid && help}>
+    <AtlasInput id={id} type="number" inputMode="numeric" required min={min} max={max} value={value}
+      aria-invalid={invalid || undefined} aria-describedby={id+"-help"} onChange={e=>setValue(e.target.value)}
+      onInvalid={event=>{
+        event.preventDefault();
+        const field=event.currentTarget;
+        if(field.form?.querySelector("input:invalid")!==field) return;
+        field.focus({preventScroll:true});
+        field.scrollIntoView({block:"center"});
+      }}/>
+  </AtlasField>;
+}
+
 export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;hero?:Hero}) {
   const copy=foreverPickerCopy[lang];
   const ru=lang==="ru";
@@ -101,7 +120,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
         <LocationChoice shown={source!=="market"} lang={lang} dungeon={dungeon} options={options} locations={locations} setLocations={setLocations}
           hasRolls={hasRolls} randomProperties={randomProperties} setRandomProperties={setRandomProperties}/>
         <SlotChoice lang={lang} selected={selected} onChange={changeSlots}/>
-        <AtlasField htmlFor="fa-mode" label={copy.searchMode} hint={mode==="quick"?undefined:
+        <AtlasField className={styles.encounter} htmlFor="fa-mode" label={copy.searchMode} hint={mode==="quick"?undefined:
           mode==="enhanced"?t("Includes enchants, armor kits and scopes. May take hours.",
             "С чарами, накладками и прицелами. Может занять часы."):copy.fullHint}>
           <AtlasSelect id="fa-mode" value={mode} onChange={e=>setMode(e.target.value)}>
@@ -110,7 +129,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
             {source!=="loot" && <option value="enhanced">{t("Full + enchants","Полный + чары")}</option>}
           </AtlasSelect>
         </AtlasField>
-        <AtlasField htmlFor="fa-scenario" label={t("Main encounter","Основной бой")}>
+        <AtlasField className={styles.encounter} htmlFor="fa-scenario" label={t("Main encounter","Основной бой")}>
           <AtlasSelect id="fa-scenario" value={scenario} onChange={e=>{
             const name=e.target.value as typeof scenario;
             setScenario(name);
@@ -122,12 +141,10 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
             {scenarios.map(name=><option key={name} value={name}>{encounters[name][ru?"ru":"en"]}</option>)}
           </AtlasSelect>
         </AtlasField>
-        {scenario!=="profile" && <AtlasField htmlFor="fa-seconds" label={t("Duration in seconds","Длительность в секундах")}>
-          <AtlasInput id="fa-seconds" type="number" required min={30} max={600} value={seconds} onChange={e=>setSeconds(e.target.value)}/>
-        </AtlasField>}
-        {scenario==="aoe" && <AtlasField htmlFor="fa-targets" label={t("Targets","Число целей")}>
-          <AtlasInput id="fa-targets" type="number" required min={1} max={8} value={targets} onChange={e=>setTargets(e.target.value)}/>
-        </AtlasField>}
+        {scenario!=="profile" && <EncounterNumber id="fa-seconds" label={t("Duration in seconds","Длительность в секундах")}
+          min={30} max={600} value={seconds} setValue={setSeconds} lang={lang}/>}
+        {scenario==="aoe" && <EncounterNumber id="fa-targets" label={t("Targets","Число целей")}
+          min={1} max={8} value={targets} setValue={setTargets} lang={lang}/>}
         <div className={`${styles.wide} ${styles.lengths}`}><span>{t("Fight length","Длительность боя")}</span><DurationPresets ru={ru} value={primary?.fightLengthSeconds} set={n=>{
           if(scenario==="profile"){setScenario("single-target");setTargets("1");}setSeconds(String(n));
         }}/></div>
