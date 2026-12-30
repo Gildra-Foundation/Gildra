@@ -2,16 +2,16 @@ import Link from "next/link";
 import { publishedTreeVersions } from "@/lib/talentRaidbotsSnapshot";
 import { canImportTalentString } from "@/lib/wowTalentLoadout";
 import type { CSSProperties } from "react";
-import { ExternalLink, Search, X } from "lucide-react";
-import { AtlasButton, AtlasEmpty, AtlasError, AtlasHidden, AtlasInput, AtlasPagination, AtlasSelect } from "@/components/atlas";
+import { ExternalLink } from "lucide-react";
+import { AtlasEmpty, AtlasError, AtlasHidden, AtlasPagination } from "@/components/atlas";
 import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import {
-  classesForRole, heroName, leaderboardClasses, leaderboardRegions, leaderboardRoleOf, leaderboardRoles, leaderboardSearch, leaderboardSpec,
+  heroName, leaderboardClasses, leaderboardRegions, leaderboardSearch, leaderboardSpec,
   raiderIoUrl, realmName, talentsUrl,
   type LeaderboardEntry, type LeaderboardPage, type LeaderboardQuery, type LeaderboardRegion, type LeaderboardSpec,
 } from "@/lib/games/wow/mplusLeaderboardView";
 import { Below, FilterRow, LinkSegment, rankColumns, rankingsStyles as shared, RankTable, SpecIcon, SpecMark, type SpecFace } from "@/components/wow/shared/rankings/RankParts";
-import { RankingsForm } from "@/components/wow/shared/rankings/RankingsForm";
+import { LeaderboardForm } from "./LeaderboardForm";
 import { playerProfilePath } from "@/lib/wow/playerProfileView";
 import { formatNumber } from "@/lib/format";
 import type { LeaderboardCopy } from "./leaderboardCopy";
@@ -103,42 +103,11 @@ export function LeaderboardFilters({ page, query, action, locale, copy, fixedSpe
   const regionHref = (region: LeaderboardRegion) => `${action}${leaderboardSearch({ ...query, ...(fixedSpec ? { specId: undefined } : {}), region, realm: undefined, page: undefined })}`;
   const regions = <LinkSegment label={copy.regionsLabel} items={leaderboardRegions.map((region) => ({ key: region, label: region.toUpperCase(), title: copy.regions[region], href: regionHref(region), current: region === query.region }))} />;
   if (!page) return <FilterRow>{regions}</FilterRow>;
-  const classes = classesForRole(query.role);
-  const specs = classes
-    .filter((item) => !query.classId || item.classId === query.classId)
-    .flatMap((item) => item.specs)
-    .filter((spec) => !query.role || leaderboardRoleOf(spec.theme) === query.role);
   const realms = [...page.realms].sort((a, b) => realmName(a, locale).localeCompare(realmName(b, locale), locale));
-  const active = Boolean(query.role || query.classId || (!fixedSpec && query.specId) || query.realm || query.q);
   return (
     <FilterRow>
       {regions}
-      <RankingsForm key={JSON.stringify(query)} action={action} label={copy.filtersLabel} hash="#list" clears={{ role: "spec", class: "spec" }}>
-        {query.region !== "eu" ? <input type="hidden" name="region" value={query.region} /> : null}
-        {!fixedSpec ? (
-          <>
-            <AtlasSelect aria-label={copy.role} name="role" defaultValue={query.role ?? ""}>
-              <option value="">{copy.anyRole}</option>
-              {leaderboardRoles.map((role) => <option key={role} value={role}>{copy.roles[role]}</option>)}
-            </AtlasSelect>
-            <AtlasSelect aria-label={copy.class} name="class" defaultValue={query.classId ? String(query.classId) : ""}>
-              <option value="">{copy.anyClass}</option>
-              {classes.map((item) => <option key={item.classId} value={item.classId}>{locale === "ru" ? item.classNameRu : item.className}</option>)}
-            </AtlasSelect>
-            <AtlasSelect aria-label={copy.spec} name="spec" defaultValue={query.specId ? String(query.specId) : ""}>
-              <option value="">{copy.anySpec}</option>
-              {specs.map((spec) => <option key={spec.theme.specId} value={spec.theme.specId}>{specName(spec, locale)} · {className(spec, locale)}</option>)}
-            </AtlasSelect>
-          </>
-        ) : null}
-        <AtlasSelect aria-label={copy.realm} name="realm" defaultValue={query.realm ?? ""}>
-          <option value="">{copy.anyRealm}</option>
-          {realms.map((realm) => <option key={realm.slug} value={realm.slug}>{realmName(realm, locale)}</option>)}
-        </AtlasSelect>
-        <AtlasInput aria-label={copy.search} name="q" type="search" defaultValue={query.q ?? ""} placeholder={copy.searchPlaceholder} icon={<Search aria-hidden="true" />} maxLength={40} autoComplete="off" />
-        <AtlasButton type="submit">{copy.apply}</AtlasButton>
-        {active ? <a className={shared.link} href={`${action}${leaderboardSearch({ region: query.region })}#list`}><X aria-hidden="true" />{copy.reset}</a> : null}
-      </RankingsForm>
+      <LeaderboardForm applied={query} realms={realms} action={action} locale={locale} fixedSpec={fixedSpec} />
     </FilterRow>
   );
 }
