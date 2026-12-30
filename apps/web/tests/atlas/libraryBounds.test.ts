@@ -10,3 +10,10 @@ test("library level ranges are numeric, inclusive and independent", () => {
   assert.equal(invalidLibraryBounds({ minRequiredLevel: "12", maxRequiredLevel: "0" }), true);
   assert.equal(invalidLibraryBounds({ minLevel: "80", maxRequiredLevel: "20" }), false);
 });
+
+test("parsed suggestion bounds reject reversed ranges including a zero upper limit", () => {
+  assert.equal(invalidLibraryBounds({ minLevel: 80, maxLevel: 12 }), true);
+  assert.equal(invalidLibraryBounds({ minRequiredLevel: 12, maxRequiredLevel: 0 }), true);
+  assert.equal(invalidLibraryBounds({ minLevel: 80, maxLevel: 80 }), false);
+  assert.equal(invalidLibraryBounds({ minLevel: 80 }), false);
+});

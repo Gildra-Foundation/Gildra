@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCatalogPage } from "@/lib/api/client";
 import { catalogReadable, catalogSessionPresent } from "@/lib/library/server";
-import { libraryRecordView, rankLibrarySuggestions } from "@/components/library/libraryRecordView";
+import { libraryRecordView, parseLibraryListQuery, rankLibrarySuggestions } from "@/components/library/libraryRecordView";
+import { invalidLibraryBounds } from "@/lib/library/levelBounds";
 import { catalogSearchQuery } from "@/lib/platform/catalog/searchQuery";
 
 /**
@@ -21,11 +22,18 @@ export async function GET(request: NextRequest) {
   if (!q || q.length > 200 || (dataset && !/^[a-z0-9-]{2,64}$/.test(dataset)) || !/^[a-z0-9_]{2,64}$/.test(product)) {
     return NextResponse.json({ message: "Invalid suggestion query" }, { status: 400 });
   }
+  const filters = dataset ? parseLibraryListQuery(params) : undefined;
+  if (filters === null) return NextResponse.json({ message: "Invalid suggestion filters" }, { status: 400 });
   if (!(await catalogReadable())) return NextResponse.json({ message: "The library is closed" }, { status: 401 });
+  // An unfinished range can be reversed while editing. It cannot match a record.
+  if (filters && invalidLibraryBounds(filters)) return NextResponse.json({ records: [] });
   const privateRead = await catalogSessionPresent();
   try {
     // The widest page the catalog gives: dozens of same-named spells ("Fire") fold into one row before the cut.
-    const page = await getCatalogPage({ locale: lang === "ru" ? "ru_RU" : "en_US", product, dataset, query: q, limit: 100, includeTotal: false, timeoutMs: 6000 });
+    const page = await getCatalogPage({ locale: lang === "ru" ? "ru_RU" : "en_US", product, dataset, query: q,
+      facets: filters?.facets, minItemLevel: filters?.minLevel, maxItemLevel: filters?.maxLevel,
+      minRequiredLevel: filters?.minRequiredLevel, maxRequiredLevel: filters?.maxRequiredLevel,
+      limit: 100, includeTotal: false, timeoutMs: 6000 });
     const records = rankLibrarySuggestions(page.data.map((entity) => libraryRecordView(entity, lang, product)), q, 8);
     return NextResponse.json({ records }, {
       headers: { "Cache-Control": privateRead ? "private, no-store" : "public, max-age=300, stale-while-revalidate=3600" },

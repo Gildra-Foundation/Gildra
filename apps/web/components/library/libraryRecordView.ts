@@ -216,6 +216,15 @@ const SLUG = /^[a-z0-9-]{2,64}$/;
 const CURSOR = /^[A-Za-z0-9_=-]{0,1024}$/;
 const LEVEL_KEYS = ["minLevel", "maxLevel", "minRequiredLevel", "maxRequiredLevel"] as const;
 
+/** Include even unapplied ranges: submitting the search also submits those controls. */
+export function librarySuggestionFilters(fields: FormData) {
+  const params = new URLSearchParams();
+  for (const key of ["facet", ...LEVEL_KEYS]) {
+    for (const value of fields.getAll(key)) if (typeof value === "string" && value.trim()) params.append(key, value.trim());
+  }
+  return params.toString();
+}
+
 function level(value: string | null) {
   if (value === null || value.trim() === "") return undefined;
   const parsed = Number(value);

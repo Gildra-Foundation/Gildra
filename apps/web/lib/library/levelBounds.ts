@@ -1,10 +1,11 @@
+type Level = string | number;
 type LibraryBounds = {
-  minLevel?: string; maxLevel?: string;
-  minRequiredLevel?: string; maxRequiredLevel?: string;
+  minLevel?: Level; maxLevel?: Level;
+  minRequiredLevel?: Level; maxRequiredLevel?: Level;
 };
 
-export function reversedBounds(from?: string, to?: string) {
-  return Boolean(from?.trim() && to?.trim() && Number(from) > Number(to));
+export function reversedBounds(from?: Level, to?: Level) {
+  return Boolean(String(from ?? "").trim() && String(to ?? "").trim() && Number(from) > Number(to));
 }
 
 export function invalidLibraryBounds(filters: LibraryBounds) {

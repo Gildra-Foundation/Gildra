@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  castTimeLabel, libraryColumns, libraryListSearch, libraryRecordView, libraryRecordViews, matchLibraryDatasets, mergeLibraryRows, parseLibraryListQuery, rankLibrarySuggestions,
+  castTimeLabel, librarySuggestionFilters, libraryColumns, libraryListSearch, libraryRecordView, libraryRecordViews, matchLibraryDatasets, mergeLibraryRows, parseLibraryListQuery, rankLibrarySuggestions,
   type LibraryRecordView, type LibrarySummary,
 } from "../../components/library/libraryRecordView.ts";
 import { relationTitle, relationshipAttributes } from "../../components/database/entityDetailCopy.ts";
@@ -208,4 +208,20 @@ describe("library: record relations", () => {
     assert.deepEqual(relationshipAttributes({ order_index: 7, difficulty_mask: -1 }, "en", yesNo), []);
     assert.deepEqual(relationshipAttributes({ chance_percent: 12.5, quantity: 2 }, "ru", yesNo), ["Шанс добычи: 12.5%", "Количество: 2"]);
   });
+});
+
+it("search suggestions inherit all active facets and draft levels but not the old query", () => {
+  const form = new FormData();
+  form.set("q", "old");
+  for (const facet of ["equipment/slots/legs", "cloth", ""]) form.append("facet", facet);
+  form.set("minLevel", "80");
+  form.set("minRequiredLevel", "0");
+  form.set("maxLevel", "");
+  const params = new URLSearchParams(librarySuggestionFilters(form));
+  params.set("dataset", "items");
+  const filters = parseLibraryListQuery(params);
+  assert.deepEqual(filters?.facets, ["equipment/slots/legs", "cloth"]);
+  assert.equal(filters?.minLevel, 80);
+  assert.equal(filters?.minRequiredLevel, 0);
+  assert.equal(filters?.q, "");
 });
