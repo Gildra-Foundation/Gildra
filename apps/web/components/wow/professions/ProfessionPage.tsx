@@ -95,7 +95,7 @@ export async function ProfessionPage({ lang, slug, region: regionCode }: { lang:
 
     <RelatedLinks label={relatedCopy[lang].label} links={(professionAuctionCategories[slug] ?? []).flatMap((key) => {
       const category = auctionCategory(key);
-      return category ? [{ href: auctionCategoryHref(lang, key), label: `${relatedCopy[lang].auction}: ${auctionCategoryNames[lang][category.key]}`,
+      return category ? [{ href: `${auctionCategoryHref(lang, key)}&region=${region}`, label: `${relatedCopy[lang].auction}: ${auctionCategoryNames[lang][category.key]}`,
         icon: <Image src={auctionIconUrl(category.icon)} alt="" width={20} height={20} unoptimized loading="lazy" /> }] : [];
     })} />
     <nav className={styles.others} aria-label={c.otherProfessions}>
