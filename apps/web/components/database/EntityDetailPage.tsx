@@ -104,7 +104,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const isMap = entity.type === "map";
   const world = entity.tooltip?.blocks?.find(block => block.type === "world_info");
   const maps = isMap && entity.product === "wow" && world ? recordMaps(world.ui_map_ids, worldMapRecords(), worldMapPages(), lang) : [];
-  const tooltipBlocks = (entity.tooltip?.blocks ?? []).filter((block) => !["name", "provenance"].includes(String(block.type ?? "")) && !(isMap && block.type === "world_info"));
+  const tooltipBlocks = (entity.tooltip?.blocks ?? []).filter((block) => !["name", "provenance"].includes(String(block.type ?? "")) && !((isMap || entity.type === "faction") && block.type === "world_info"));
   // Art of the record (an instance's Adventure Guide scene, a creature's portrait) opens the rail when there
   // is no 3D model. A tooltip that would only repeat the description or the creature type then goes:
   // the description is on the page, the type stands in the label line.

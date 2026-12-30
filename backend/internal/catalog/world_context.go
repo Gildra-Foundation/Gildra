@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -181,6 +182,10 @@ func enrichWorldFacts(entity *Entity, facts map[string]any) {
 	}
 }
 
+// Published faction notes can be developer tags, patch tracking labels or
+// short NPC assignment comments. Keep the actual reputation lore.
+var factionNote = regexp.MustCompile(`(?i)\[(?:dnt|dnd)\]|^\s*\d+\.(?:\d+|x)(?:\.\d+)*\s+|npc(?:/creature| faction) only`)
+
 func appendWorldTooltip(entity *Entity, facts map[string]any) {
 	add := func(text string) {
 		if text == "" {
@@ -247,7 +252,7 @@ func appendWorldTooltip(entity *Entity, facts map[string]any) {
 				t := strings.ToLower(strings.TrimSpace(text))
 				return strings.Contains(t, "[dnt]") || t == "test" || t == "testing" || t == "тестирование" || t == "тест"
 			}
-			return strings.Contains(strings.ToLower(text), "npc faction only")
+			return factionNote.MatchString(text)
 		}
 		if technical(entity.Description) {
 			entity.Description = ""

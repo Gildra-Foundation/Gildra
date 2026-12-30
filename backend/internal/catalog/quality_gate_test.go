@@ -59,3 +59,14 @@ func TestHiddenCurrencyFactsAreNotPlayerText(t *testing.T) {
 		t.Fatal("removed a real category")
 	}
 }
+
+func TestFactionNotesAreNotLore(t *testing.T) {
+	for _, text := range []string{"[DNT] Haranir tribe on haronar", "12.0 Z1 Eversong - Main Faction, Paragon", "12.0.5 Ritual Sites - Feature, Paragon", "NPC Faction Only"} {
+		if !factionNote.MatchString(text) {
+			t.Errorf("unfiltered note: %s", text)
+		}
+	}
+	if factionNote.MatchString("The 12.0 campaign.") || factionNote.MatchString("12 веков назад") {
+		t.Fatal("filtered player-facing text")
+	}
+}

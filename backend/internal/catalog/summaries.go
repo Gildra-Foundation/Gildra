@@ -121,6 +121,12 @@ func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryP
 	if err != nil {
 		return SummaryPage{}, err
 	}
+	for i := range page.Entities {
+		card := &page.Entities[i]
+		if card.Type == "faction" && factionNote.MatchString(card.Description) {
+			card.Description = ""
+		}
+	}
 	if err := s.resolveSpellSummaries(ctx, page.Entities); err != nil {
 		return SummaryPage{}, err
 	}
