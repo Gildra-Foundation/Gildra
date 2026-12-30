@@ -269,7 +269,8 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
     if (rotationFlow) params.set("returnTo", returnTo);
     router.push(p(lang, `/talents/${theme.slug}?${params}`), { scroll: false });
   };
-  const openOtherHero = (gameString: string, heroId: number) => goToHero(new URLSearchParams({ build: gameString }), heroId);
+  const openOtherHero = (gameString: string, heroId: number, pvp?: string) =>
+    goToHero(new URLSearchParams({ build: gameString, ...(pvp ? { pvp } : {}) }), heroId);
   const switchHero = (event: ReactMouseEvent<HTMLAnchorElement>, heroId: number) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

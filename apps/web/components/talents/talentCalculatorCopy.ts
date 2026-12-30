@@ -151,6 +151,7 @@ const ru = {
   importDataLabel: "Данные сборки",
   cancel: "Отмена",
   verifyAndLoad: "Загрузить",
+  switchAndLoad: "Сменить путь и загрузить",
   // Spec menu
   specMenu: {
     trigger: "Специализация",
@@ -277,6 +278,7 @@ const en: TalentCalculatorCopy = {
   importDataLabel: "Build data",
   cancel: "Cancel",
   verifyAndLoad: "Load",
+  switchAndLoad: "Switch path and load",
   specMenu: {
     trigger: "Specialization",
     loading: "Loading specializations…",

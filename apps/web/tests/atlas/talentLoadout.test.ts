@@ -140,6 +140,21 @@ describe("talent import box", () => {
     }
   });
 
+  it("routes pasted links by the in-game hero selector before applying ranks and PvP", () => {
+    const other = { ...data, heroSelectionEntryIndex: 1, heroSubtreeId: 60 };
+    const build = encodeWoWTalentLoadout(other, ranksOf([["hero-11", 1], ["hero-12", 1]]), new Map());
+    for (const key of ["build", "import"]) {
+      const link = "https://wowarcana.com/ru/talents/arms-warrior?" + new URLSearchParams({ hero: "62", [key]: build, pvp: "0.7.0" });
+      assert.deepEqual(parseBuildInput(data, link), { kind: "other-hero", value: build, pvp: "0.7.0" });
+      const result = parseBuildInput(other, link);
+      assert.equal(result.kind, "ok");
+      if (result.kind === "ok") {
+        assert.equal(countRanksByTree(result.loadout.ranks, other).hero, 2);
+        assert.deepEqual(result.loadout.pvp, [null, 7, null]);
+      }
+    }
+  });
+
   it("names what is wrong: empty, another spec, another hero path, damaged, unknown", () => {
     assert.equal(parseBuildInput(data, "   ").kind, "empty");
     const otherSpec = encodeWoWTalentLoadout({ ...data, specId: 258 }, new Map(), new Map());

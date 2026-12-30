@@ -17,7 +17,7 @@ type Props = {
   otherHero?: TalentHeroPath;
   onImport: (loadout: SanitizedLoadout) => void;
   /** An in-game string of the other hero path: its page opens it. */
-  onOtherHero: (build: string, heroId: number) => void;
+  onOtherHero: (build: string, heroId: number, pvp?: string) => void;
   onClose: () => void;
 };
 
@@ -39,17 +39,17 @@ export function BuildImportDialog({ data, lang, otherHero, onImport, onOtherHero
   const otherSpec = result?.kind === "other-spec" ? getTalentSpecThemeById(result.specId) : undefined;
   const otherSpecName = otherSpec ? talentThemeNames(otherSpec, lang).spec : "";
   const message = problem(result, copy, otherSpecName, otherHero ? heroPathName(otherHero, lang) : "");
-  const ready = result?.kind === "ok" || result?.kind === "other-hero";
+  const ready = result?.kind === "ok" || (result?.kind === "other-hero" && Boolean(otherHero));
   const apply = () => {
     if (result?.kind === "ok") onImport(result.loadout);
-    else if (result?.kind === "other-hero" && otherHero) onOtherHero(result.value, otherHero.id);
+    else if (result?.kind === "other-hero" && otherHero) onOtherHero(result.value, otherHero.id, result.pvp);
   };
   return <TalentDialog titleId="tc-import-title" heading={copy.importTitle} closeLabel={copy.closeImport} onClose={onClose} focus="textarea" data-build-import-dialog="">
     <label><span className="sr-only">{copy.importDataLabel}</span><textarea data-build-import value={value} aria-invalid={Boolean(message) || undefined} aria-describedby={message ? "tc-import-status" : undefined} onChange={(event) => setValue(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && ready) { event.preventDefault(); apply(); } }} placeholder={copy.importPlaceholder} spellCheck={false} /></label>
     {message ? <p className={panels.importError} id="tc-import-status" role="alert" data-import-state={result?.kind}>
       <span>{message}</span>
-      {otherSpec && result?.kind === "other-spec" ? <Link href={p(lang, `/talents/${otherSpec.slug}?build=${encodeURIComponent(result.value)}`)} prefetch={false}>{copy.openSpec(otherSpecName)}</Link> : null}
+      {otherSpec && result?.kind === "other-spec" ? <Link href={p(lang, `/talents/${otherSpec.slug}?${new URLSearchParams({ build: result.value, ...(result.pvp ? { pvp: result.pvp } : {}) })}`)} prefetch={false}>{copy.openSpec(otherSpecName)}</Link> : null}
     </p> : null}
-    <footer><button type="button" className={panels.button} onClick={onClose}>{copy.cancel}</button><button type="button" className={`${panels.button} ${panels.primary}`} data-build-import-apply onClick={apply} disabled={!ready}><Upload />{copy.verifyAndLoad}</button></footer>
+    <footer><button type="button" className={panels.button} onClick={onClose}>{copy.cancel}</button><button type="button" className={`${panels.button} ${panels.primary}`} data-build-import-apply onClick={apply} disabled={!ready}><Upload />{result?.kind === "other-hero" ? copy.switchAndLoad : copy.verifyAndLoad}</button></footer>
   </TalentDialog>;
 }

@@ -287,9 +287,9 @@ export type ImportResult =
   | { kind: "empty" }
   | { kind: "ok"; loadout: SanitizedLoadout }
   /** An in-game string of the same spec that picked the other hero path. */
-  | { kind: "other-hero"; value: string }
+  | { kind: "other-hero"; value: string; pvp?: string }
   /** An in-game string of another specialization. */
-  | { kind: "other-spec"; specId: number; value: string }
+  | { kind: "other-spec"; specId: number; value: string; pvp?: string }
   | { kind: "damaged" }
   | { kind: "unknown" };
 
@@ -300,13 +300,20 @@ export function parseBuildInput(data: TalentCalculatorData, input: string): Impo
   const raw = input.trim().replace(/^talents=/i, "").replace(/^["']|["']$/g, "");
   if (!raw) return { kind: "empty" };
   const candidates: string[] = [];
+  let pvp: string | undefined;
   try {
     const url = new URL(raw);
-    const fromUrl = loadoutFromSearch(data, url.searchParams);
-    if (fromUrl.loadout) return { kind: "ok", loadout: fromUrl.loadout };
     const build = url.searchParams.get("build") ?? url.searchParams.get("import");
-    if (build) candidates.push(build);
-    else if (fromUrl.source === "invalid") return { kind: "damaged" };
+    // The string names its own hero path. Decoding the URL against the current
+    // tree first would silently omit the ranks of the other path.
+    if (build) {
+      candidates.push(build);
+      pvp = url.searchParams.get("pvp") || undefined;
+    } else {
+      const fromUrl = loadoutFromSearch(data, url.searchParams);
+      if (fromUrl.loadout) return { kind: "ok", loadout: fromUrl.loadout };
+      if (fromUrl.source === "invalid") return { kind: "damaged" };
+    }
     // Talent calculators (Wowhead and others) put the in-game string in the path.
     const last = url.pathname.split("/").filter(Boolean).pop();
     if (last) candidates.push(decodeURIComponent(last));
@@ -334,11 +341,11 @@ export function parseBuildInput(data: TalentCalculatorData, input: string): Impo
     const header = peekWoWTalentLoadout(value);
     if (header && looksLikeGameString(value)) {
       if (header.version !== 2) return { kind: "damaged" };
-      if (header.specId !== data.specId) return { kind: "other-spec", specId: header.specId, value };
+      if (header.specId !== data.specId) return { kind: "other-spec", specId: header.specId, value, pvp };
       const decoded = decodeWoWTalentLoadout(data, value);
       if (!decoded || decoded.truncated) return { kind: "damaged" };
-      if (decoded.heroEntryIndex !== undefined && decoded.heroEntryIndex !== data.heroSelectionEntryIndex) return { kind: "other-hero", value };
-      return { kind: "ok", loadout: sanitizeLoadout(data, decoded) };
+      if (decoded.heroEntryIndex !== undefined && decoded.heroEntryIndex !== data.heroSelectionEntryIndex) return { kind: "other-hero", value, pvp };
+      return { kind: "ok", loadout: sanitizeLoadout(data, { ...decoded, pvp: decodePvp(pvp ?? null) }) };
     }
     const compact = decodeLoadout(value);
     if (compact) return { kind: "ok", loadout: sanitizeLoadout(data, compact) };

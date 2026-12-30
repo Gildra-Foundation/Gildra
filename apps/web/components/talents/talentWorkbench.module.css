@@ -120,6 +120,16 @@
   .workspace { display: block; margin-top: var(--atlas-space-2); }
   .trees { position: relative; display: grid; grid-auto-columns: 100%; grid-auto-flow: column; align-items: stretch; gap: var(--atlas-space-3); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .trees::-webkit-scrollbar { display: none; }
+  /* After importing a different hero path, size the strip to the visible tree.
+     Offscreen neighbours still stretch to fill the strip for swipe detection. */
+  .tabs:has([data-tree-tab="class"][aria-pressed="true"]) + .workspace [data-tree]:not([data-tree="class"]),
+  .tabs:has([data-tree-tab="hero"][aria-pressed="true"]) + .workspace [data-tree]:not([data-tree="hero"]),
+  .tabs:has([data-tree-tab="spec"][aria-pressed="true"]) + .workspace [data-tree]:not([data-tree="spec"]) {
+    contain: size;
+    overflow: clip;
+  }
+  .trees > [data-tree="hero"] { padding-block: var(--atlas-space-5); }
+  .toolbar, .tabs, .strip { margin-top: var(--atlas-space-2); }
   .trees > [data-tree] { position: relative; scroll-snap-align: start; scroll-snap-stop: always; }
   .trees > [data-tree="class"], .trees > [data-tree="hero"], .trees > [data-tree="spec"] { grid-row: 1; grid-column: auto; }
   .trees [data-tree-canvas] { max-width: 560px; }
