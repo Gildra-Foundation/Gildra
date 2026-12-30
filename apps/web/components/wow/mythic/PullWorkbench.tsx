@@ -10,6 +10,7 @@ import { AtlasCheckbox, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { BloodlustIcon, BossIcon } from "@gildra/atlas-ui/icons/game";
 import { lessMotion } from "@gildra/atlas-ui/motionPreference";
+import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
 import { readStoredJson } from "@/lib/client/stored";
 import type { Lang } from "@/lib/i18n-paths";
 import { formatPercent } from "@/lib/format";
@@ -91,10 +92,11 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
     return () => observer.disconnect();
   }, [broken]);
 
-  function select(index: number) {
-    if (!visible.includes(index)) setFilter(0);
+  function select(index: number, nextFilter = filter) {
+    setFilter(matches[nextFilter](index) ? nextFilter : 0);
     setActive(index);
     history.replaceState(history.state, "", `#pull-${index + 1}`);
+    notifyLocaleQuery();
     requestAnimationFrame(() => reveal(index));
   }
   function scale(next: number) {
@@ -183,9 +185,9 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
           {ordered ? <AtlasCheckbox label={copy.path} checked={path} onCheckedChange={(next) => setPath(next === true)} /> : null}
           <AtlasSelect aria-label={copy.markers} value={filter} onChange={(event) => {
             const next = Number(event.target.value);
-            setFilter(next);
             const first = pulls.findIndex((_, index) => matches[next](index));
-            if (first >= 0 && !matches[next](active)) { setActive(first); requestAnimationFrame(() => reveal(first)); }
+            if (first >= 0 && !matches[next](active)) select(first, next);
+            else setFilter(next);
           }}>
             {copy.filters.map((text, index) => <option key={text} value={index}>{index === 0 && !ordered ? copy.allShown : text}</option>)}
           </AtlasSelect>
