@@ -174,10 +174,10 @@ export function PullWorkbench({ locale, slug, name, bosses, mapImage, ordered, p
   };
 
   return (
-    <section id="map" ref={root} tabIndex={-1} className={`${styles.workbench} ${page.tokens}`} data-expanded={expanded || undefined} data-testid="mdt-map" aria-labelledby="route-heading">
+    <section id="map" data-answer ref={root} tabIndex={-1} className={`${styles.workbench} ${page.tokens}`} data-expanded={expanded || undefined} data-testid="mdt-map" aria-labelledby="route-heading">
       <div className={styles.bar}>
         <h2 id="route-heading">{copy.route}</h2>
-        <StartRun label={copy.startRun} slug={id} ru={locale === "ru"} floors={pulls.map(() => 1)} />
+        <StartRun activeIndex={place < 0 ? -1 : active} label={copy.startRun} slug={id} ru={locale === "ru"} floors={pulls.map(() => 1)} />
         <RunControls progressAfterStart groupLabel={ordered ? undefined : copy.groups} clearLabel={ordered ? undefined : copy.clearGroup} title={name} bosses={bosses} slug={id} ru={locale === "ru"}
           total={pulls.length} index={place < 0 ? -1 : active} visible={visible} next={(index) => select(index ?? 0)} expanded={expanded} expand={() => setExpanded(!expanded)} />
       </div>

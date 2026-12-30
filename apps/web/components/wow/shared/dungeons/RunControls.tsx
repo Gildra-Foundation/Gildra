@@ -9,23 +9,28 @@ import { navigateDungeon } from "./navigateDungeon";
 import { useRun } from "./useDungeonSave";
 import styles from "./run.module.css";
 
-export function StartRun({ slug, ru, floors, label }: { label?: string; floors: number[]; slug: string; ru: boolean }) {
+export function StartRun({ slug, ru, floors, label, activeIndex }: { activeIndex?: number; label?: string; floors: number[]; slug: string; ru: boolean }) {
   const [run, save] = useRun(slug);
-  return <AtlasButton variant="primary" icon={<Route />} onClick={() => {
-    if (run.finished) {
-      (document.getElementById("run-summary") as HTMLDialogElement | null)?.showModal();
-      return;
-    }
-    if (!run.started) save({ ...run, started: Date.now() });
-    const index = floors.findIndex((_, i) => !run.done.includes(i));
-    if (index >= 0) navigateDungeon(`#pull-${index + 1}`, floors[index]);
-    const map = document.getElementById("map");
-    if (map) {
-      map.tabIndex = -1;
-      map.focus({ preventScroll: true });
-      map.scrollIntoView({ behavior: lessMotion() ? "instant" : "smooth" });
-    }
-  }}>{run.finished ? (dungeonText(ru).runSummary) : run.started ? (dungeonText(ru).resumeRun) : (label ?? dungeonText(ru).startRun)}</AtlasButton>;
+  const copy = dungeonText(ru);
+  const index = floors.findIndex((_, i) => !run.done.includes(i));
+  const running = Boolean(run.started && !run.finished);
+  return <>
+    {running && <strong role="status">{copy.runInProgress}</strong>}
+    {(!running || index !== activeIndex) && <AtlasButton variant="primary" icon={<Route />} onClick={() => {
+      if (run.finished) {
+        (document.getElementById("run-summary") as HTMLDialogElement | null)?.showModal();
+        return;
+      }
+      if (!run.started) save({ ...run, started: Date.now() });
+      if (index >= 0) navigateDungeon(`#pull-${index + 1}`, floors[index]);
+      const map = document.getElementById("map");
+      if (map) {
+        map.tabIndex = -1;
+        map.focus({ preventScroll: true });
+        map.scrollIntoView({ behavior: lessMotion() ? "instant" : "smooth" });
+      }
+    }}>{run.finished ? copy.runSummary : running ? copy.currentPull : (label ?? copy.startRun)}</AtlasButton>}
+  </>;
 }
 
 function Elapsed({ start, end }: { start: number; end?: number }) {
