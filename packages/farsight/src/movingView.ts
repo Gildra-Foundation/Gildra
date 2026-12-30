@@ -67,6 +67,8 @@ export abstract class MovingView extends MapView {
 
   get moving() { return Boolean(this.flight || this.velocity || this.wheel || this.pointers.size || this.stretch || this.springing); }
   get focus() { return this.maps.get(this.focusId) ?? null; }
+  /** Query-only updates must wait for the destination, even when reduced motion skips the animation. */
+  get pendingFlight() { return this.flown; }
   /** True once after a flight to a place. */
   takeFlown() { const value = this.flown; this.flown = false; return value; }
 
@@ -108,10 +110,12 @@ export abstract class MovingView extends MapView {
     this.wheel = null;
   }
 
-  jumpTo(camera: Camera) {
+  jumpTo(camera: Camera, options?: { restore?: boolean }) {
     this.letGo();
     this.flight = null;
-    this.camera = this.limits.limit(camera, undefined, null);
+    // A settled camera restored from history may already be off centre. Do not
+    // recenter it against the panels of the view we are leaving.
+    this.camera = this.limits.limit(camera, undefined, options?.restore ? camera : null);
     this.invalidate();
     this.scheduleSettle();
   }

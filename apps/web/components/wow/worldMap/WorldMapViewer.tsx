@@ -39,7 +39,7 @@ function showsPoint(engine: Farsight, page: AtlasMap, poi: AtlasPoi) {
   return source && contains(page.frame, ...engine.mapPoint(source, poi.x, poi.y));
 }
 
-type Selected = { type: "poi"; poi: AtlasPoi } | { type: "event"; event: AtlasEvent } | null;
+type Selected = { type: "poi"; poi: AtlasPoi; landing?: number } | { type: "event"; event: AtlasEvent } | null;
 const isWide = (map: AtlasMap | undefined) => map?.type === "continent" || map?.type === "world";
 /** A moment as its patch: 4.1 → "5.1". */
 const patchOf = (at: number) => `${Math.floor(at) + 1}.${Math.floor((at % 1) * 10 + 1e-6)}`;
@@ -125,12 +125,21 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   /** Writes the view into the address. `refresh`: only the query changed (era, card, comparison) — not a move: it must not use up a flight's history step. */
   const settle = useEffectEvent((focused: AtlasMap, camera: Camera, refresh: boolean) => {
     const engine = engineRef.current;
-    if (!engine || !started) return;
-    const page = engine.chain(focused.id).findLast((map) => map.page || map.id === homeId) ?? focused;
+    if (!engine || !started || (refresh && (engine.pendingFlight || restoring.current))) return;
+    const poi = selected?.type === "poi" ? selected.poi : null;
+    let page = engine.chain(focused.id).findLast((map) => map.page || map.id === homeId) ?? focused;
+    // The phone's dock can put the screen centre in a neighbouring zone.
+    // Keep a visible landing on its own page, even while the dock resizes.
+    const source = poi && engine.maps.get(poi.map);
+    if (poi && source && selected?.type === "poi" && selected.landing !== undefined) {
+      const [x, y] = engine.project(...engine.mapPoint(source, poi.x, poi.y));
+      if (x >= 0 && x <= engine.size.width && y >= 0 && y <= engine.size.height) {
+        page = engine.chain(selected.landing).findLast((map) => map.page || map.id === homeId) ?? page;
+      }
+    }
     const whole = engine.fitMap(page.id);
     if (!whole) return;
     const elsewhere = position !== null && era !== null && Math.abs(pos - today) > 1e-6;
-    const poi = selected?.type === "poi" ? selected.poi : null;
     const onPage = poi && showsPoint(engine, page, poi);
     // Opening the panel happens before the flight settles. Keep the previous history entry intact.
     if (refresh && poi && !onPage) return;
@@ -148,13 +157,16 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     const next = { mapId: page.id, depth: page.depth };
     // Flying into a place (or a level up or down) is a step Back can return from; panning only rewrites the entry.
     if (refresh && entry.current && entry.current.mapId !== next.mapId) return;
-    const push = !refresh && !restoring.current && pushesHistory(entry.current, next, engine.takeFlown());
+    const flown = !refresh && engine.takeFlown();
+    const push = !refresh && !restoring.current && pushesHistory(entry.current, next, flown);
     if (!refresh) { restoring.current = false; entry.current = next; }
     if (url === window.location.pathname + window.location.search) return;
-    // A fresh state (null): the router then takes the new address as its own (usePathname, the EN/RU links);
-    // passing its current state would mark the call as the router's own and skip that.
-    if (push) window.history.pushState(null, "", url);
-    else window.history.replaceState(null, "", url);
+    // The incoming card changes the map's usable area. On the same screen, restore the
+    // exact camera instead of resolving a relative zoom against the outgoing card.
+    // Use a fresh state so Next also picks up the new address for the language links.
+    const state = { atlasView: { url, camera, ...engine.size } };
+    if (push) window.history.pushState(state, "", url);
+    else window.history.replaceState(state, "", url);
   });
 
   const onFocus = useEffectEvent((chain: AtlasMap[]) => {
@@ -191,8 +203,8 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     opening.current = { whole: Boolean(map && !camera), event: (!link.view && event) || null, compare: link.compare && link.compareAt === null };
     if (!map) return;
     const poi = link.poi && points.get(link.poi);
-    if (!event && poi && showsPoint(engine, map, poi)) setSelected({ type: "poi", poi });
-    engine.limits.target = map.id;
+    if (!event && poi && showsPoint(engine, map, poi)) setSelected({ type: "poi", poi, landing: map.id });
+    engine.limits.target = !event && poi && showsPoint(engine, map, poi) ? poi.map : map.id;
     if (camera) engine.jumpTo(camera);
     else engine.jumpToMap(map.id);
     entry.current = { mapId: map.id, depth: map.depth };
@@ -309,12 +321,15 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     entry.current = { mapId: map.id, depth: map.depth };
     const poi = to.poi && points.get(to.poi);
     const event = bundle?.events.find(item => item.id === to.event);
-    setSelected(event ? { type: "event", event } : poi && showsPoint(engine, map, poi) ? { type: "poi", poi } : null);
-    engine.limits.target = map.id;
-    const camera = cameraOf(engine, map, to.view);
-    if (camera) engine.flyTo(camera);
+    setSelected(event ? { type: "event", event } : poi && showsPoint(engine, map, poi) ? { type: "poi", poi, landing: map.id } : null);
+    engine.limits.target = !event && poi && showsPoint(engine, map, poi) ? poi.map : map.id;
+    const saved = window.history.state?.atlasView;
+    const restore = Boolean(to.view && saved?.url === window.location.pathname + window.location.search &&
+      saved.width === engine.size.width && saved.height === engine.size.height);
+    const camera = restore ? saved.camera as Camera : cameraOf(engine, map, to.view);
+    if (camera) engine.jumpTo(camera, { restore });
     else if (gate && engine.maps.has(gate.map)) engine.jumpToPoint(gate.map, gate.x, gate.y);
-    else engine.flyToMap(map.id);
+    else engine.jumpToMap(map.id);
   });
   useEffect(() => {
     const pop = () => onPop();
@@ -360,7 +375,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     if (poi.target !== undefined && engine.maps.has(poi.target)) { openMap(poi.target); return; }
     if (!engine.maps.has(poi.map)) return;
     setGuide(null);
-    setSelected({ type: "poi", poi });
+    setSelected({ type: "poi", poi, landing: poi.map });
     // Points of a big map: come close enough to see the place itself.
     engine.flyToPoint(poi.map, poi.x, poi.y, isWide(engine.maps.get(poi.map)) ? 5 : 1.8);
   };
@@ -435,7 +450,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       <div ref={surface} className={styles.surface} tabIndex={0} role="application" aria-label={copy.map} aria-roledescription={copy.map}
         data-alive={layers.alive && !reduced ? "" : undefined} data-ready={started ? "" : undefined}
         data-pointer={hoverMap !== null && hoverMap !== focus?.id ? "" : undefined}>
-        <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+        <canvas ref={canvas} className={styles.canvas} role="img" aria-labelledby="world-map-title" />
         <MapMarkers ref={markers} engine={engineRef} surface={surface} lang={lang} index={index} points={points} layers={layers} era={era} still={reduced}
           selected={selected ? (selected.type === "poi" ? `poi ${selected.poi.id}` : `event ${selected.event.id}`) : null} hoverMap={hoverMap} entrance={entrance?.era === era?.id ? entrance : null}
           onHoverMap={highlight} onMap={openMap} onEvent={openEvent}

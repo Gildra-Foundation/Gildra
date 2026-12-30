@@ -8,6 +8,7 @@ import { FocusPicker } from "../src/focus";
 import { FramePace } from "../src/framePace";
 import { dragBand, throwSpeed } from "../src/gestures";
 import type { AtlasMap } from "../src/maps";
+import { MovingView } from "../src/movingView";
 import { MapView } from "../src/mapView";
 import { Once } from "../src/once";
 import { isWithin, liesIn, mapSet, subtreeOf } from "../src/sets";
@@ -31,6 +32,30 @@ function viewOf(id: number) {
 const land = { of: () => null, has: (map: AtlasMap, x: number, y: number) => x >= map.frame[0] && x <= map.frame[2] && y >= map.frame[1] && y <= map.frame[3] };
 
 describe("view", () => {
+  it("can check a flight before committing history without consuming it", () => {
+    class TestView extends MovingView {
+      hasGround() { return true; }
+      invalidate() {}
+      scheduleSettle() {}
+      markMoving() {}
+      setHover() {}
+      blink(change: () => void) { change(); }
+    }
+    for (const reducedMotion of [true, false]) {
+      const view = new TestView(base, { ...viewOf(COAST).options, reducedMotion });
+      view.width = 1200;
+      view.height = 800;
+      view.camera = view.fitWhole(mapOf(COAST));
+      view.flyToPoint(ISLE, 0.5, 0.5);
+      assert.equal(view.pendingFlight, true);
+      assert.equal(view.takeFlown(), true);
+      assert.equal(view.pendingFlight, false);
+      const saved = { ...view.camera, x: view.camera.x + 1 / view.camera.scale };
+      view.jumpTo(saved, { restore: true });
+      assert.deepEqual(view.camera, saved);
+    }
+  });
+
   it("cuts, places and compares boxes", () => {
     const a: Box = [0, 0, 4, 4], b: Box = [2, 1, 6, 3];
     assert.deepEqual(clipBox(a, b), [2, 1, 4, 3]);
