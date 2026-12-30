@@ -122,6 +122,7 @@ export function useRotationTrainer({ abilities, rules, slug, storageScope, chara
   }, [duration, state.phase]);
 
   const pause = useCallback(() => setState((current) => {
+    if (current.phase === "countdown") return { ...current, phase: "paused" };
     if (current.phase !== "running") return current;
     const elapsedMs = current.elapsedBeforeRun + performance.now() - current.startedAt;
     return { ...current, phase: "paused", elapsedMs, elapsedBeforeRun: elapsedMs, remainingMs: Math.max(0, duration * 1000 - elapsedMs) };
@@ -129,7 +130,7 @@ export function useRotationTrainer({ abilities, rules, slug, storageScope, chara
   const resume = useCallback(() => {
     inputRef.current?.focus({ preventScroll: true });
     setState((current) => current.phase === "paused"
-      ? { ...current, phase: "running", startedAt: performance.now(), lastCorrectAt: 0 }
+      ? { ...current, phase: current.countdown > 0 ? "countdown" : "running", startedAt: performance.now(), lastCorrectAt: 0 }
       : current);
   }, []);
 

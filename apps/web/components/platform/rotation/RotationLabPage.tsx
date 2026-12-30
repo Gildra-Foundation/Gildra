@@ -90,6 +90,7 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
   const tr = t(lang);
   const copy = rotationLabCopy[lang];
   const [labMode, setLabMode] = useState<LabMode>("simulation");
+  const [trainingStarted, setTrainingStarted] = useState(false);
   const [scenario, setScenario] = useState<RotationScenario>("single-target");
   const [fightLength, setFightLength] = useState(120);
   const [targets, setTargets] = useState(1);
@@ -258,9 +259,12 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
         <button type="button" aria-pressed={labMode === "training"} aria-controls={labMode === "training" ? "lab-training-panel" : undefined} onClick={() => setLabMode("training")}><Dumbbell aria-hidden="true" />{copy.modeTraining}</button>
       </div>
 
-      {labMode === "training" ? (
-        <div id="lab-training-panel">
+      {(labMode === "training" || trainingStarted) && (
+        <div id="lab-training-panel" hidden={labMode !== "training"}>
           <RotationTrainer
+            key={`${preset.slug}:${characterStorageScope(characterSlug, dataMode)}`}
+            visible={labMode === "training"}
+            onActive={setTrainingStarted}
             abilities={displayAbilities}
             rules={rules}
             slug={preset.slug}
@@ -277,7 +281,8 @@ function RotationLabPageContent({ preset, spellbookAbilities = [], lang, charact
             comboName={selectedComboName}
           />
         </div>
-      ) : (
+      )}
+      {labMode === "simulation" && (
         <div id="lab-simulation-panel" className={styles.simulation}>
           <PriorityEditor abilities={displayAbilities} rules={rules} aplRules={aplRules} aplOptions={preset.aplOptions ?? { resources: [], buffs: [], cooldowns: preset.defaultRules }} lang={lang} onChange={changePriority} onAplChange={changeApl} onReset={() => reset(true)} interactionsDisabled={status === "running"} />
           <BuildOptimizer slug={preset.slug} specialization={specLabel} lang={lang} abilities={displayAbilities} scenario={scenario} fightLength={fightLength} targets={targets} rules={rules} aplRules={aplRules} characterSlug={characterSlug} dataMode={dataMode} connectedTalentLoadout={connectedTalentLoadout} currentResult={result} resultMatchesCurrent={!isDirty} sectionTitle={copy.buildTitle} onScenarioChange={chooseScenario} onFightLengthChange={setFightLength} onTargetsChange={setTargets} onTalentLoadoutChange={setActiveTalentLoadout} onOptimized={acceptOptimized} onUseCombo={useCombo} onSimulate={() => void run()} onReset={() => reset()} simulateLabel={status === "running" ? tr("Simulating") : tr("Start simulation")} simulating={status === "running"}>

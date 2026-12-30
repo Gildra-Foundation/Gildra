@@ -19,7 +19,7 @@ import { formatClock } from "@gildra/atlas-ui/format";
 const clock = (ms: number) => formatClock(Math.ceil(ms / 1000));
 const dpsText = (value: number | null) => value === null ? "—" : value >= 1_000 ? compactDps(value) : String(value);
 
-export function RotationTrainer({ abilities, rules, slug, lang, storageScope, characterSlug, dataMode, referenceDps, referenceApm, referenceSequence, referenceSequenceSource, comboSequence, comboSequenceSource, comboName }: {
+type TrainerInputs = {
   abilities: RotationAbility[];
   rules: string[];
   slug: string;
@@ -34,7 +34,18 @@ export function RotationTrainer({ abilities, rules, slug, lang, storageScope, ch
   comboSequence?: string[];
   comboSequenceSource?: RotationSequenceSource;
   comboName?: string;
+};
+
+export function RotationTrainer({ visible, onActive, ...inputs }: TrainerInputs & {
+  visible: boolean;
+  onActive: (active: boolean) => void;
 }) {
+  // A simulation can change while this drill is paused. Resume its original sequence
+  // until the player explicitly switches to the new one or ends the drill.
+  const [session, setSession] = useState<TrainerInputs | null>(null);
+  const { abilities, rules, slug, lang, storageScope, characterSlug, dataMode, referenceDps, referenceApm, referenceSequence, referenceSequenceSource, comboSequence, comboSequenceSource, comboName } = session ?? inputs;
+  const changed = session && (rules !== inputs.rules || comboSequence !== inputs.comboSequence
+    || referenceDps !== inputs.referenceDps || referenceSequence?.join() !== inputs.referenceSequence?.join());
   const tr = t(lang);
   const trainer = useRotationTrainer({ abilities, rules, slug, storageScope, characterSlug, dataMode, referenceDps, referenceApm, referenceSequence, referenceSequenceSource, comboSequence, comboSequenceSource });
   const [configOpen, setConfigOpen] = useState(false);
@@ -63,13 +74,25 @@ export function RotationTrainer({ abilities, rules, slug, lang, storageScope, ch
     return () => window.clearTimeout(timer);
   }, [resetNotice]);
 
+  const pause = trainer.pause;
+  useEffect(() => {
+    if (!visible) pause();
+  }, [visible, pause]);
+  useEffect(() => {
+    if (complete) { setSession(null); onActive(false); }
+  }, [complete, onActive]);
+
   const start = () => {
     if (!trainer.canStart) return setConfigOpen(true);
     setConfigOpen(false);
     setResetNotice("");
+    setSession(inputs);
+    onActive(true);
     trainer.start();
   };
   const resetDrill = () => {
+    setSession(null);
+    onActive(false);
     trainer.resetSession();
     setResetNotice(copy.drillResetTimerDps);
   };
@@ -103,6 +126,10 @@ export function RotationTrainer({ abilities, rules, slug, lang, storageScope, ch
         </div>
       </header>
 
+      {changed ? <div className={lab.buttonRow}>
+        <span role="status">{copy.previousSetup}</span>
+        <button type="button" onClick={resetDrill}>{copy.applyChanges}</button>
+      </div> : null}
       {resetNotice ? <p className={lab.muted} role="status">{resetNotice}</p> : null}
       {!trainer.hydrated ? <p id="trainer-config-error" className={lab.muted} role="status">{copy.loadingYourActionBar}</p> : null}
       {trainer.hydrated && !trainer.canStart && !active ? <div id="trainer-config-error" className={styles.validation} role="alert"><span><strong>{tr("Action bar needs attention")}</strong> {missingNames ? `${tr("Bind the required skills")}: ${missingNames}.` : tr("Every required skill needs a unique key.")}</span><button type="button" onClick={() => { trainer.resetLayout(); setConfigOpen(true); }}><RotateCcw aria-hidden="true" />{tr("Restore required skills")}</button></div> : null}
