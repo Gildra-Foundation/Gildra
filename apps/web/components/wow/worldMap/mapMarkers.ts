@@ -104,7 +104,7 @@ function nameBox(marker: Placed, side: LabelSide): Box {
   return [sx - r - 3 - w, sy - h / 2, sx - r - 3, sy + h / 2];
 }
 
-export function pickMarkers(info: FrameInfo, index: MarkerIndex, layers: Layers, era: AtlasEra | null, project: (x: number, y: number) => [number, number], artIn: (map: AtlasMap) => unknown, lang: "en" | "ru" = "en"): Array<Marker & { sx: number; sy: number }> {
+export function pickMarkers(info: FrameInfo, index: MarkerIndex, layers: Layers, era: AtlasEra | null, project: (x: number, y: number) => [number, number], artIn: (map: AtlasMap) => unknown, lang: "en" | "ru" = "en", selected?: AtlasPoi): Array<Marker & { sx: number; sy: number }> {
   // Deep in, a continent's terrain covers the painted pictures (and their words): names come from the data instead.
   const deep = (info.ground ?? 0) > 0.6;
   // Words the game painted into the pictures in view: labels keep clear of them.
@@ -208,6 +208,13 @@ export function pickMarkers(info: FrameInfo, index: MarkerIndex, layers: Layers,
         out.push({ owner: map.id, key: `e${event.id}`, type: "event", label: event.title, ax, ay, priority: current ? 0 : 3, event, current });
       }
     }
+  }
+  // Keep the search result above overlapping maps and hidden marker layers.
+  const owner = selected && index.byId.get(selected.map);
+  if (selected && owner) {
+    const [ax, ay] = point(owner, selected.x, selected.y);
+    out.unshift({ owner: owner.id, key: `p${selected.id}`, type: "poi", kind: selected.kind, label: selected.name,
+      ax, ay, priority: -1, showLabel: true, poi: selected, faction: selected.faction });
   }
   // Project, cull, then place the most important first without overlaps; fewer on a small screen.
   const placed: Placed[] = [];

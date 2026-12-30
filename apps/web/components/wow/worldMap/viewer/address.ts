@@ -12,7 +12,7 @@ export function readAddress(search: string) {
   const patch = (v: string | null) => (v && /^\d+(\.\d+){0,2}$/.test(v) ? patchPosition(v) : null);
   const x = num("x"), y = num("y"), z = num("z"), cmp = params.get("cmp");
   return {
-    entrance: params.get("entrance"), era: params.get("era"), event: params.get("event"),
+    entrance: params.get("entrance"), era: params.get("era"), event: params.get("event"), poi: params.get("poi"),
     view: x !== null && y !== null && z !== null ? { x, y, z } : null,
     // cmp=1: compare with what changed here; cmp=<patch>: that moment on the left.
     compare: cmp !== null && cmp !== "0", compareAt: patch(cmp === "1" ? null : cmp),
@@ -28,7 +28,7 @@ export function cameraOf(engine: Farsight, map: AtlasMap, view: View | null): Ca
 
 /** The address of what is on screen. */
 export function mapAddress(prefix: string, page: AtlasMap, homeId: number | null, shown: {
-  view: View | null; entrance?: string; era: string | null; at: string | null; event?: string; compare?: number;
+  view: View | null; entrance?: string; era: string | null; at: string | null; event?: string; poi?: string; compare?: number;
 }) {
   const { view, entrance, era, at, event, compare } = shown;
   const params = new URLSearchParams();
@@ -40,6 +40,7 @@ export function mapAddress(prefix: string, page: AtlasMap, homeId: number | null
   if (entrance) params.set("entrance", entrance);
   if (era) params.set("era", era);
   if (at) params.set("at", at);
+  if (shown.poi) params.set("poi", shown.poi);
   if (event) params.set("event", event);
   if (compare !== undefined) params.set("cmp", positionToPatch(compare));
   const query = params.toString();

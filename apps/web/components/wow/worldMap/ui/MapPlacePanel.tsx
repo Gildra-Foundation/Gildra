@@ -44,9 +44,10 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, cu
   const events = facts?.events.filter((event) => event.id !== chosen) ?? [];
   const instances = facts?.instances ?? [];
   const hasLists = Boolean(instances.length || events.length || places.length);
-  // A new choice opens the sheet; the place's lists stay folded until asked for.
-  const [shown, setShown] = useState(selection);
-  if (shown !== selection) { setShown(selection); if (selection) setOpen(true); }
+  // Show the selected point without covering its pin with the list of other places.
+  const selectionKey = selection?.type === "poi" ? selection.poi.id : chosen;
+  const [shown, setShown] = useState(selectionKey);
+  if (shown !== selectionKey) { setShown(selectionKey); setOpen(selection?.type === "event" ? true : null); }
   if (!selection && !hasLists) return null;
 
   const fold = (section: Section) => {
@@ -178,7 +179,7 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, cu
       ) : null}
       <div id="map-place-sheet" className={styles.sheetBody} hidden={!open && !selection} data-map-ui-scroll>
         {detail}
-        {lists}
+        {open ? lists : null}
       </div>
     </div>
   );

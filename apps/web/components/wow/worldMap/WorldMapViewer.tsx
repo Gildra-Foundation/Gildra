@@ -6,7 +6,7 @@ import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import type { AtlasEvent, AtlasMap, AtlasPoi, Lang } from "@/lib/wow/worldMap/bundle";
 import { entranceTarget } from "../forever/entranceTarget";
 import { instanceName } from "../forever/instanceLocalization";
-import type { Camera } from "@gildra/farsight/camera";
+import { contains, type Camera } from "@gildra/farsight/camera";
 import type { MapSet } from "@gildra/farsight/sets";
 import type { FrameInfo, Insets, MapEffect } from "@gildra/farsight/types";
 import { Farsight } from "@gildra/farsight/Farsight";
@@ -32,6 +32,12 @@ import { useMapData, useMoments } from "./viewer/useMapData";
 import { worldMapCopy } from "./worldMapCopy";
 import { eraAt, eraFromParam, eventComparison, eventMoment, hiddenAt, mapIdOfPath, mapLine, orderedEras, positionToPatch, pushesHistory, restOf, viewToQuery } from "./worldMapModel";
 import styles from "./worldMapViewer.module.css";
+
+// A flight master belongs to a zone even when a city map covers the landing.
+function showsPoint(engine: Farsight, page: AtlasMap, poi: AtlasPoi) {
+  const source = engine.maps.get(poi.map);
+  return source && contains(page.frame, ...engine.mapPoint(source, poi.x, poi.y));
+}
 
 type Selected = { type: "poi"; poi: AtlasPoi } | { type: "event"; event: AtlasEvent } | null;
 const isWide = (map: AtlasMap | undefined) => map?.type === "continent" || map?.type === "world";
@@ -124,6 +130,10 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     const whole = engine.fitMap(page.id);
     if (!whole) return;
     const elsewhere = position !== null && era !== null && Math.abs(pos - today) > 1e-6;
+    const poi = selected?.type === "poi" ? selected.poi : null;
+    const onPage = poi && showsPoint(engine, page, poi);
+    // Opening the panel happens before the flight settles. Keep the previous history entry intact.
+    if (refresh && poi && !onPage) return;
     const url = mapAddress(lang === "ru" ? "/ru" : "", page, homeId, {
       // Still where "show this map whole" left it (panels may have changed size since): no view in the URL.
       view: engine.atHome(focused.id) && (focused.id === page.id || focused.id === entrance?.map) ? null : viewToQuery(camera, page.frame, whole.scale, whole),
@@ -131,6 +141,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       era: elsewhere ? era.id : null,
       // A moment other than the era's resting one (a phase: Theramore in ruins from 5.1) is kept exactly.
       at: elsewhere && Math.abs(pos - restOf(eras, era)) > 0.004 ? positionToPatch(pos) : null,
+      poi: onPage ? poi.id : undefined,
       event: selected?.type === "event" ? selected.event.id : undefined,
       compare: compare?.left,
     });
@@ -179,6 +190,9 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     // (The event's place, unless the link has its own view.)
     opening.current = { whole: Boolean(map && !camera), event: (!link.view && event) || null, compare: link.compare && link.compareAt === null };
     if (!map) return;
+    const poi = link.poi && points.get(link.poi);
+    if (!event && poi && showsPoint(engine, map, poi)) setSelected({ type: "poi", poi });
+    engine.limits.target = map.id;
     if (camera) engine.jumpTo(camera);
     else engine.jumpToMap(map.id);
     entry.current = { mapId: map.id, depth: map.depth };
@@ -293,6 +307,10 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     if (!map) return;
     restoring.current = true;
     entry.current = { mapId: map.id, depth: map.depth };
+    const poi = to.poi && points.get(to.poi);
+    const event = bundle?.events.find(item => item.id === to.event);
+    setSelected(event ? { type: "event", event } : poi && showsPoint(engine, map, poi) ? { type: "poi", poi } : null);
+    engine.limits.target = map.id;
     const camera = cameraOf(engine, map, to.view);
     if (camera) engine.flyTo(camera);
     else if (gate && engine.maps.has(gate.map)) engine.jumpToPoint(gate.map, gate.x, gate.y);
@@ -340,6 +358,8 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     if (!engine) return;
     // A point that is a place of its own (Dalaran over the Broken Isles) opens that map.
     if (poi.target !== undefined && engine.maps.has(poi.target)) { openMap(poi.target); return; }
+    if (!engine.maps.has(poi.map)) return;
+    setGuide(null);
     setSelected({ type: "poi", poi });
     // Points of a big map: come close enough to see the place itself.
     engine.flyToPoint(poi.map, poi.x, poi.y, isWide(engine.maps.get(poi.map)) ? 5 : 1.8);

@@ -26,6 +26,14 @@ describe("world map viewer", () => {
     assert.ok(broken.view === null && broken.at === null && broken.compare && broken.compareAt === null);
   });
 
+  it("restores a selected marker with its destination camera", () => {
+    const view = { x: 0.4, y: 0.2, z: 1.8 };
+    const address = mapAddress("", mapOf(ORGRIMMAR), COSMIC, { poi: "flight:42", view, era: null, at: null });
+    const parsed = readAddress(new URL(address, "https://wowarcana.com").search);
+    assert.deepEqual(parsed.view, view);
+    assert.equal(parsed.poi, "flight:42");
+  });
+
   it("tells the places around the map in view", () => {
     const { maps } = base, durotar = mapOf(DUROTAR), kalimdor = mapOf(KALIMDOR);
     assert.equal(whereabouts(maps, DUROTAR), "Durotar, Kalimdor");

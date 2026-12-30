@@ -165,7 +165,10 @@ export abstract class MovingView extends MapView {
   /** Centre a point of a map with the map shown at least whole. */
   flyToPoint(id: number, x: number, y: number, zoom = 1.6) {
     const map = this.maps.get(id);
-    if (map) this.flyTo(this.cameraAt(map, x, y, zoom));
+    if (!map) return;
+    // Clamp the landing against the destination, never the map we are leaving.
+    this.limits.target = id;
+    this.flyTo(this.cameraAt(map, x, y, zoom));
   }
 
   /** "Show the map whole": the map in view fitted entirely, on any screen. */

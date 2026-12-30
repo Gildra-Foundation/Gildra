@@ -68,7 +68,7 @@ export function MapMarkers({ ref, engine, surface, lang, index, points, layers, 
   /** When the markers were last chosen; 0: they are to be chosen anew. */
   const picked = useRef(0);
 
-  useEffect(() => { picked.current = 0; engine.current?.invalidate(); }, [engine, layers, index, entrance]);
+  useEffect(() => { picked.current = 0; engine.current?.invalidate(); }, [engine, layers, index, entrance, selected]);
   useEffect(() => () => window.clearTimeout(tipTimer.current), []);
 
   /** Where a point is on screen. */
@@ -112,7 +112,8 @@ export function MapMarkers({ ref, engine, surface, lang, index, points, layers, 
     const now = performance.now();
     if (changed || now - picked.current > (info.moving ? 160 : 60)) {
       picked.current = now;
-      const next = pickMarkers(info, index, layers, era, (ax, ay) => e.project(ax, ay), (map) => map.art, lang);
+      const point = selected?.startsWith("poi ") ? points.get(selected.slice(4)) : undefined;
+      const next = pickMarkers(info, index, layers, era, (ax, ay) => e.project(ax, ay), (map) => map.art, lang, point);
       if (next.length !== markers.length || next.some((marker, i) => marker.key !== markers[i].key)) setMarkers(next);
       // Checks read the markers of the frame beside the engine (dev builds or ?debug only, as the engine itself).
       const probe = window as Window & { __worldMap?: unknown; __worldMapMarkers?: unknown };
