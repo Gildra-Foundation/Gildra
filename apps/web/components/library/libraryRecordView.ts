@@ -1,3 +1,4 @@
+import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import type { Lang } from "@/lib/i18n-paths";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { formatNumber } from "@/lib/format";
@@ -80,7 +81,7 @@ function spellSummary(entity: LibrarySummary, lang: Lang) {
 
 export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = "wow"): LibraryRecordView {
   const view = catalogLocaleView({ ...entity, description: entity.description ?? "" }, lang);
-  const typeLabel = entityTypeLabel(entity.type, lang);
+  const typeLabel = isKeystoneGuide(entity) ? libraryCardCopy[lang].keystoneGuide : entityTypeLabel(entity.type, lang);
   // An English-only record keeps its English name on the Russian page (game names stay English) instead of "Spell #id".
   const name = view.name || entity.name || `${typeLabel} #${entity.externalId}`;
   const highlight = (key: string) => entity.highlights?.find((entry) => entry.key === key)?.value;

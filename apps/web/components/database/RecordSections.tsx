@@ -1,4 +1,5 @@
 import "server-only";
+import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -103,13 +104,15 @@ async function neighbourRecords(entity: GameEntity, lang: Lang, known: Set<strin
   const distance = (id: number) => Math.abs(id - entity.externalId);
   const externalIds = Array.from({ length: 81 }, (_, index) => entity.externalId - 40 + index).filter((id) => id > 0 && id !== entity.externalId);
   const page = await getCatalogPage({ externalIds, type: entity.type, product: entity.product, locale: locale(lang), limit: 100, timeoutMs: 4000 }).catch(() => null);
-  const near = (page?.data ?? []).filter((record) => record.id !== entity.id && !known.has(record.id) && record.name !== entity.name)
+  const eligible = (record: RelatedRecord) => record.id !== entity.id && !known.has(record.id) && record.name !== entity.name
+    && isKeystoneGuide(record) === isKeystoneGuide(entity);
+  const near = (page?.data ?? []).filter(eligible)
     .sort((left, right) => distance(left.externalId) - distance(right.externalId));
   const distinct = (rows: LibraryRecordView[]) => distinctBy(rows, (view) => JSON.stringify([view.name, view.slot, view.itemLevel, view.quality, view.type === "item" ? "" : view.description]));
   const views = distinct(libraryRecordViews(near, lang, entity.product));
-  if (!page || views.length >= NEIGHBOURS || known.size >= NEIGHBOURS) return views.slice(0, NEIGHBOURS);
+  if (!page || isKeystoneGuide(entity) || views.length >= NEIGHBOURS || known.size >= NEIGHBOURS) return views.slice(0, NEIGHBOURS);
   const extra = await getCatalogPage({ dataset, product: entity.product, locale: locale(lang), limit: 24, timeoutMs: 2000 }).catch(() => null);
-  const other = (extra?.data ?? []).filter(record => record.id !== entity.id && !known.has(record.id) && record.name !== entity.name);
+  const other = (extra?.data ?? []).filter(eligible);
   return distinct(mergeLibraryRows(views, libraryRecordViews(other, lang, entity.product))).slice(0, NEIGHBOURS);
 }
 
@@ -139,9 +142,11 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   const short = lang === "ru" ? "ru" : "en";
   let groups = relationGroups(relationships);
 
+  const guide = isKeystoneGuide(entity);
+  const instance = entity.type === "encounter" && !guide ? encounterInstance(relationships) : undefined;
   const [loot, instanceRelations, sourceInstances, namesakes, recipesHref, neighbours] = await Promise.all([
-    entity.type === "encounter" ? lootFacts(relationships, lang, entity.product).then((facts) => lootRows(relationships, facts)) : Promise.resolve([] as LootRow[]),
-    entity.type === "encounter" && encounterInstance(relationships) ? relationsOf(encounterInstance(relationships)!.id, lang) : Promise.resolve([] as Relationship[]),
+    entity.type === "encounter" && !guide ? lootFacts(relationships, lang, entity.product).then((facts) => lootRows(relationships, facts)) : Promise.resolve([] as LootRow[]),
+    instance ? relationsOf(instance.id, lang) : Promise.resolve([] as Relationship[]),
     entity.type === "item"
       ? bossInstances(groups.find((group) => group.key === "outgoing:obtained_from")?.entries.map((entry) => entry.entity).filter((record) => record.type === "encounter") ?? [], lang)
       : Promise.resolve(new Map<string, RelatedRecord | undefined>()),
@@ -154,7 +159,6 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   ]);
   const namesakeInstances = namesakes.length ? await bossInstances(namesakes, lang) : new Map<string, RelatedRecord | undefined>();
 
-  const instance = entity.type === "encounter" ? encounterInstance(relationships) : undefined;
   const steps = instance ? bossNeighbours(instanceRelations, entity.id) : { previous: undefined, next: undefined };
   const bosses = entity.type === "instance" ? instanceBosses(relationships) : [];
   // What the dedicated sections show is not repeated as a group.
@@ -240,7 +244,7 @@ export async function RecordSections({ entity, relationships: related, lang, dat
     // One or two rows over the limit are not worth a button.
     const folded = rows.length > GROUP_ROWS + 2 ? rows.slice(GROUP_ROWS) : [];
     return (
-      <Section key={key} id={`record-${key.replace(/\W/g, "-")}`} title={relationTitle(direction, relation, short)}
+      <Section key={key} id={`record-${key.replace(/\W/g, "-")}`} title={entries.every(entry => isKeystoneGuide(entry.entity)) ? copy.keystoneGuide : relationTitle(direction, relation, short)}
         more={sampled && recipesHref ? { href: recipesHref, label: copy.allRecipes(shownName(lang, entity as RelatedRecord)) } : undefined}>
         <CatalogRecordList>{folded.length ? rows.slice(0, GROUP_ROWS) : rows}</CatalogRecordList>
         {folded.length ? <AtlasDisclosure className={sections.rest} summary={copy.showAll(folded.length)}><CatalogRecordList>{folded}</CatalogRecordList></AtlasDisclosure> : null}
@@ -249,7 +253,7 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   });
 
   const neighbourList = neighbours.length && dataset ? (
-    <Section id="record-more" title={<Link href={dataset.href} prefetch={false}>{copy.more(dataset.name)}<ArrowRight aria-hidden="true" /></Link>}>
+    <Section id="record-more" title={<Link href={guide ? `${dataset.href}#keystone-guide` : dataset.href} prefetch={false}>{guide ? copy.keystoneGuide : copy.more(dataset.name)}<ArrowRight aria-hidden="true" /></Link>}>
       <CatalogRecordList>
         {neighbours.map((view) => (
           <CatalogRecordRow key={view.id} href={view.href} name={view.name} iconUrl={view.iconUrl} iconSymbol={TYPE_SYMBOLS[view.type]} quality={view.quality}

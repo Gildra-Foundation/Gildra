@@ -1,10 +1,11 @@
+import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import type { Lang } from "@/lib/i18n-paths";
 import { clipDescription } from "@/lib/seo/metadata";
 import { fitTitle, type PageWords } from "@/lib/seo/pageWords";
 import { recordKinds, recordSeoCopy } from "./recordSeoCopy";
 
 type Block = Record<string, unknown>;
-type SeoRecord = { type: string; name: string; description?: string; quality?: number; tooltip?: { blocks?: Block[] | null } | null };
+type SeoRecord = { type: string; externalId?: number; name: string; description?: string; quality?: number; tooltip?: { blocks?: Block[] | null } | null };
 /** A fact the record page prints (components/database recordFacts): `itemLevel`, `slot`, `cast`… */
 type SeoFact = { key: string; value: string };
 
@@ -107,7 +108,7 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 export function recordWords(record: SeoRecord, lang: Lang, facts: readonly SeoFact[] = []): PageWords {
   const copy = recordSeoCopy[lang];
   const { name } = record;
-  const kind = recordKinds[record.type]?.[lang] ?? copy.record;
+  const kind = recordKinds[isKeystoneGuide(record) ? "keystone_guide" : record.type]?.[lang] ?? copy.record;
   const details = recordDetails(record, lang, facts);
   const shown = details.facts.filter(isText);
   const known = shown.filter((entry, index) => !shown.slice(0, index).some((earlier) => earlier.includes(entry)));

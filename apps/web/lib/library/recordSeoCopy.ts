@@ -8,6 +8,7 @@ export const recordKinds: Record<string, Kind> = {
   quest: { en: "Quest", ru: "задание" }, recipe: { en: "Recipe", ru: "рецепт" }, mount: { en: "Mount", ru: "транспорт" },
   toy: { en: "Toy", ru: "игрушка" }, battle_pet: { en: "Battle Pet", ru: "боевой питомец" },
   transmog_set: { en: "Transmog Set", ru: "комплект обликов" }, achievement: { en: "Achievement", ru: "достижение" },
+  keystone_guide: { en: "Mythic+ Guide", ru: "справка по ключам" },
   instance: { en: "Dungeon or Raid", ru: "подземелье или рейд" }, encounter: { en: "Boss", ru: "босс" },
   area: { en: "Location", ru: "место" }, map: { en: "Map", ru: "карта" }, faction: { en: "Faction", ru: "фракция" },
   currency: { en: "Currency", ru: "валюта" }, profession: { en: "Profession", ru: "профессия" }, class: { en: "Class", ru: "класс" },

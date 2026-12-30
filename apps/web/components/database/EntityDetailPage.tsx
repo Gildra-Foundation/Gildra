@@ -1,3 +1,4 @@
+import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import { RecordSearch } from "./RecordSearch";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
@@ -86,12 +87,14 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const unresolvedDescription = hasUnresolvedTemplate(rawDescription);
   // Blizzard placeholders such as $s1 or $@spelldesc never reach the public UI.
   const description = unresolvedDescription ? "" : rawDescription;
-  const typeLabel = entityTypeLabel(entity.type, lang, entityType?.label);
+  const guide = isKeystoneGuide(entity);
+  const typeLabel = guide ? copy.keystoneGuide : entityTypeLabel(entity.type, lang, entityType?.label);
   const displayName = entity.name || englishName || `${typeLabel} #${entity.externalId}`;
   const productQuery = entity.product === "wow" ? "" : `?product=${encodeURIComponent(entity.product)}`;
   const iconSymbol = entityType?.iconSymbol ?? "#ic-gem";
   const breadcrumbs = [
     { label: copy.library, href: `${prefix}/library${productQuery}` },
+    guide ? { label: copy.keystoneGuide, href: `${prefix}/library/encounters#keystone-guide` } :
     libraryDataset ? { label: libraryDataset.name, href: `${prefix}/library/${encodeURIComponent(libraryDataset.slug)}${productQuery}` } : { label: entityType?.label ?? typeLabel },
     { label: displayName },
   ];
@@ -199,7 +202,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
             <div className={styles.summary}>
               {heading}
               {rail}
-              <RecordSearch lang={lang} section={libraryDataset.name}
+              <RecordSearch lang={lang} section={guide ? copy.keystoneGuide : libraryDataset.name}
                 action={`${prefix}/library/${encodeURIComponent(libraryDataset.slug)}`} product={entity.product} />
             </div>
             <div className={styles.content}>{main}</div>

@@ -1,3 +1,4 @@
+import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import { isInternalRecord, LIBRARY_INTERNAL_NAME } from "@/lib/library/internalName";
 
 /**
@@ -61,7 +62,7 @@ function order(entry: Relationship) {
 /** Bosses of an instance in the Adventure Guide's order. */
 export function instanceBosses(relationships: Relationship[]) {
   return relationships
-    .filter((entry) => entry.direction === "incoming" && entry.relation === "belongs_to" && entry.entity.type === "encounter")
+    .filter((entry) => entry.direction === "incoming" && entry.relation === "belongs_to" && entry.entity.type === "encounter" && !isKeystoneGuide(entry.entity))
     .sort((left, right) => order(left) - order(right) || left.entity.name.localeCompare(right.entity.name));
 }
 

@@ -3,6 +3,7 @@ import type { Lang } from "@/lib/i18n-paths";
 /** Interface copy of library record lists, the search suggestions and the hover preview (no lib/i18n: used by client code too). */
 export const libraryCardCopy = {
   ru: {
+    keystoneGuide: "Справка по эпохальным ключам",
     instant: "Мгновенно",
     range: (yards: string) => `Дальность ${yards} м`,
     levelShort: (level: number) => `Ур. предмета ${level}`,
@@ -29,6 +30,7 @@ export const libraryCardCopy = {
     tooShort: "Введите номер или хотя бы три буквы",
   },
   en: {
+    keystoneGuide: "Mythic+ guide",
     instant: "Instant",
     range: (yards: string) => `Range ${yards} yd`,
     levelShort: (level: number) => `Item level ${level}`,

@@ -1,5 +1,7 @@
 "use client";
 
+import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
+import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import { CatalogRecordList, CatalogRecordRow } from "@/components/database/CatalogRecordRow";
 import { RecordPreviewButton } from "@/components/database/RecordPreviewButton";
 import { libraryCardCopy } from "@/components/library/libraryCardCopy";
@@ -36,6 +38,8 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
     moreUrl: (cursor) => `/api/platform/library/records?${libraryListSearch(query, cursor, lang)}`,
   });
 
+  const guides = query.dataset === "encounters" && query.product === "wow" ? list.rows.filter(isKeystoneGuide) : [];
+  const rows = guides.length ? list.rows.filter(row => !isKeystoneGuide(row)) : list.rows;
   const preview = (row: LibraryRecordView) => (
     <RecordPreviewButton id={row.id} externalId={row.externalId} type={row.type} lang={lang} iconSymbol={iconSymbol} iconUrl={row.iconUrl}
       labels={{ label: copy.previewLabel(row.name), loading: copy.previewLoading, error: copy.previewError, retry: copy.retry }}
@@ -47,21 +51,28 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
     <div className={styles.list} onClickCapture={list.rememberPlace}>
       {columns.length ? (
         <RecordTable nameLabel={copy.columns.name} columns={columns.map((key) => ({ key, label: copy.columns[key], numeric: key === "itemLevel" || key === "requiredLevel" }))}
-          iconSymbol={iconSymbol} actionLabel={copy.preview} rows={list.rows.map((row) => ({
+          iconSymbol={iconSymbol} actionLabel={copy.preview} rows={rows.map((row) => ({
             id: row.id, href: row.href, name: row.name, iconUrl: row.iconUrl, quality: row.quality, description: subline(row, columns), track: track(row), action: preview(row),
             facts: { ...row, quality: copy.quality[row.quality as keyof typeof copy.quality] },
           }))} />
-      ) : (
+      ) : rows.length ? (
         <CatalogRecordList>
-          {list.rows.map((row) => (
+          {rows.map((row) => (
             <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} iconSymbol={iconSymbol} quality={row.quality} description={row.type === "pvp_talent" ? undefined : row.description}
               wrapMeta={row.type === "pvp_talent"}
               meta={[row.spellContext, row.slot]} previewId={row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
           ))}
         </CatalogRecordList>
-      )}
+      ) : null}
 
       <ListMore lang={lang} list={list} nextHref={nextHref} styles={styles} />
+      {guides.length ? (
+        <AtlasSection id="keystone-guide" title={copy.keystoneGuide}>
+          <CatalogRecordList>
+            {guides.map(row => <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} description={row.description} />)}
+          </CatalogRecordList>
+        </AtlasSection>
+      ) : null}
     </div>
   );
 }

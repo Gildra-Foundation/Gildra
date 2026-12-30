@@ -1,8 +1,10 @@
+import { libraryCardCopy } from "@/components/library/libraryCardCopy";
 import type { Lang } from "@/lib/i18n";
 
 /** Interface copy of a library record page (/library/<dataset>/<id>/<slug>). */
 export const entityDetailCopy = {
   ru: {
+    keystoneGuide: libraryCardCopy.ru.keystoneGuide,
     breadcrumbsLabel: "Навигация",
     library: "Библиотека",
     mapOpen: "Показать на карте мира",
@@ -27,6 +29,7 @@ export const entityDetailCopy = {
     no: "нет",
   },
   en: {
+    keystoneGuide: libraryCardCopy.en.keystoneGuide,
     breadcrumbsLabel: "Breadcrumbs",
     library: "Library",
     mapOpen: "Open on world map",
