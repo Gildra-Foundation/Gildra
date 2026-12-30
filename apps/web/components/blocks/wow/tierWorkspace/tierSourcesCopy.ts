@@ -8,6 +8,7 @@ const brackets: Record<PvpBracket, string> = { "3v3": "3v3", "2v2": "2v2", shuff
 export const tierSourcesCopy = {
   ru: {
     source: "Источник",
+    noDungeonBreakdown: "Для wow.gg сейчас нет данных по отдельным подземельям.",
     allDifficulties: "Все",
     loadError: "Не удалось загрузить тир-лист источника. Попробуйте ещё раз позже.",
     compareTitle: "Тир по источникам",
@@ -30,6 +31,7 @@ export const tierSourcesCopy = {
   },
   en: {
     source: "Source",
+    noDungeonBreakdown: "The wow.gg breakdown by dungeon is currently unavailable.",
     allDifficulties: "All",
     loadError: "Could not load this source's tier list. Try again later.",
     compareTitle: "Tier by source",

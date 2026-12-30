@@ -187,8 +187,8 @@ async function wowIntelligence(lang: Lang): Promise<GameIntelligence> {
     apiRequest<TierSnapshot>("/v1/meta/wow/tier-list?activity=raid&role=dps&limit=40"),
     apiRequest<TierSnapshot>("/v1/meta/wow/tier-list?activity=raid&role=healer&limit=20"),
     apiRequest<TierSnapshot>("/v1/meta/wow/tier-list?activity=raid&role=tank&limit=20"),
-    apiRequest<TierContextsResponse>("/v1/meta/wow/tier-list/contexts?activity=mythic_plus").then((value) => value.contexts).catch(() => []),
-    apiRequest<TierContextsResponse>("/v1/meta/wow/tier-list/contexts?activity=raid").then((value) => value.contexts).catch(() => []),
+    apiRequest<TierContextsResponse>(`/v1/meta/wow/tier-list/contexts?activity=mythic_plus&locale=${locale}`).then((value) => value.contexts).catch(() => []),
+    apiRequest<TierContextsResponse>(`/v1/meta/wow/tier-list/contexts?activity=raid&locale=${locale}`).then((value) => value.contexts).catch(() => []),
     getCatalogEntityTypes(locale, "wow").catch(() => []),
     getLibraryDatasets(locale, "wow").catch(() => []),
   ]);

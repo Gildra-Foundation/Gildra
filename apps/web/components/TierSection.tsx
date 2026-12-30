@@ -129,7 +129,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     if (mode === "pvp") return [];
     for (const context of intelligence.tierContexts ?? []) {
       if (context.activity !== mode || context.selectionType === "all") continue;
-      // The API names dungeons, raids and bosses in Russian only; the English page leaves them out.
+      // New encounters can still have the Russian source name until the English journal catches up.
       if (lang !== "ru" && /[Ѐ-ӿ]/.test(context.selectionName)) continue;
       unique.set(contextKey(context), context);
     }
@@ -396,6 +396,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
           </span>
         ) : null}
       </div>
+      {wowgg && mode === "mythic_plus" && !contexts.length ? <small role="status">{sourceCopy.noDungeonBreakdown}</small> : null}
       {options.length ? <div className={styles.filterRow}>{options.map((option, index) => <Fragment key={index}>{option}</Fragment>)}</div> : null}
     </div>
   );
