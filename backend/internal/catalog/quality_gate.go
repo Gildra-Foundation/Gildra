@@ -43,12 +43,13 @@ func publicCatalogUsabilityPredicate(entityAlias, versionAlias string) string {
 // Library lists, recommendations and searches exclude hidden counters before
 // pagination. Their direct record links remain valid. Category names come from
 // the same build as the currency, including "Dragon Racing UI (Hidden)".
-func listedRecordPredicate(entity, version, english string) string {
+func listedRecordPredicate(entity, version, localized, english string) string {
 	return publicCatalogUsabilityPredicate(entity, version) + `
  AND (` + entity + `.entity_type <> 'creature'
    OR COALESCE(` + english + `.name, '') !~* '\mSound\s+(Event\s+)?Stalker\M')
  AND (` + entity + `.entity_type <> 'currency' OR (
-   COALESCE(` + english + `.name, '') !~* '\m(DNT|unused|testing|test)\M'
+   COALESCE(NULLIF(` + localized + `.name,''), ` + english + `.name, '') !~* ` + currencyCounterPattern + `
+   AND COALESCE(` + english + `.name, '') !~* '\m(DNT|unused|testing|test)\M'
    AND COALESCE(` + english + `.description, '') !~* '\[DNT\]|^\s*(testing|test|тестирование|тест)\s*$'
    AND NOT EXISTS (
      SELECT 1 FROM catalog_db2_rows category
@@ -60,3 +61,7 @@ func listedRecordPredicate(entity, version, english string) string {
    )
  ))`
 }
+
+// Mirror the additional currency exclusions in web/lib/library/internalName.ts
+// before pagination so facet totals, list totals and visible cards agree.
+const currencyCounterPattern = `'\s[-–]\s.*\s[-–]\s|(^|[[:space:]_(<\[])(dnd|obsolete|reuse)([[:space:]_)>\]:-]|$)|личный рекорд|лучшее время|^Vignette\s|^\d+\.(\d+|x)(\.\d+)*\s|^<.*>$|\(\d{5,}\)$'`

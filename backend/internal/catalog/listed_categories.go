@@ -5,13 +5,13 @@ import (
 	"fmt"
 )
 
-// Achievement categories are a small, bounded facet set. Count the published
+// Achievement and currency categories are a small, bounded facet set. Count the published
 // assignments in one query using the requested locale and the list's exact
 // visibility gates. The legacy category cache is RU-only and has older gates.
-func (s *Service) achievementCategories(ctx context.Context, product, locale string) ([]Category, error) {
+func (s *Service) listedCategories(ctx context.Context, product, entityType, locale string) ([]Category, error) {
 	rows, err := s.postgres.Query(ctx, `WITH RECURSIVE categories AS MATERIALIZED (
  SELECT c.* FROM catalog_categories c JOIN game_products p ON p.id=c.product_id
- WHERE p.slug=$1 AND c.entity_type='achievement'
+ WHERE p.slug=$1 AND c.entity_type=$3
  ), descendants AS (
  SELECT id ancestor,id descendant FROM categories
  UNION
@@ -20,11 +20,11 @@ func (s *Service) achievementCategories(ctx context.Context, product, locale str
  SELECT assignment.category_id,e.id
  FROM categories c JOIN game_entity_categories assignment ON assignment.category_id=c.id
  JOIN game_entities e ON e.published_version_id=assignment.version_id AND e.product_id=c.product_id
- AND e.entity_type='achievement' AND e.deleted_at IS NULL
+ AND e.entity_type=c.entity_type AND e.deleted_at IS NULL
  JOIN game_entity_versions v ON v.id=assignment.version_id
  LEFT JOIN game_entity_localizations l ON l.version_id=v.id AND l.locale=$2
  LEFT JOIN game_entity_localizations fallback ON fallback.version_id=v.id AND fallback.locale='en_US'
- WHERE true `+publicCatalogDisplayNamePredicate("l", "fallback")+publicCatalogUsabilityPredicate("e", "v")+`
+ WHERE true `+publicCatalogDisplayNamePredicate("l", "fallback")+listedRecordPredicate("e", "v", "l", "fallback")+`
  ), counts AS (
  SELECT d.ancestor,count(DISTINCT visible.id) entity_count FROM descendants d
  JOIN visible ON visible.category_id=d.descendant GROUP BY d.ancestor
@@ -35,9 +35,9 @@ func (s *Service) achievementCategories(ctx context.Context, product, locale str
  LEFT JOIN categories parent ON parent.id=c.parent_id
  LEFT JOIN catalog_category_localizations l ON l.category_id=c.id AND l.locale=$2
  LEFT JOIN catalog_category_localizations fallback ON fallback.category_id=c.id AND fallback.locale='en_US'
- ORDER BY c.path,c.sort_order,c.id`, product, normalizeLocale(locale))
+ ORDER BY c.path,c.sort_order,c.id`, product, normalizeLocale(locale), entityType)
 	if err != nil {
-		return nil, fmt.Errorf("list achievement categories: %w", err)
+		return nil, fmt.Errorf("list %s categories: %w", entityType, err)
 	}
 	defer rows.Close()
 	result := make([]Category, 0, 256)

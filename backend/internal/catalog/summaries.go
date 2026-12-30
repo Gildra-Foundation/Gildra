@@ -104,7 +104,7 @@ var summaryFastQuery = `
 	WHERE entity.deleted_at IS NULL
 		AND entity.product_id=(SELECT id FROM game_products WHERE slug=$1)
 		` + publicCatalogDisplayNamePredicate("localized", "fallback") + `
-		` + listedRecordPredicate("entity", "version", "fallback") + `
+		` + listedRecordPredicate("entity", "version", "localized", "fallback") + `
 		AND ($2='' OR entity.entity_type=$2)
 		AND ($6::int IS NULL OR item.item_level >= $6)
 		AND ($7::int IS NULL OR item.item_level <= $7)
@@ -280,7 +280,7 @@ func (s *Service) summaryPage(ctx context.Context, params SummaryParams) (Summar
 			LEFT JOIN catalog_items item ON item.version_id=version.id
 			WHERE entity.deleted_at IS NULL AND product.slug=$1
 				` + publicCatalogDisplayNamePredicate("localized", "fallback") + `
-				` + listedRecordPredicate("entity", "version", "fallback") + expansionPredicate(params.Expansion, "entity", "version", "$16") + " AND $16::text IS NOT NULL " + `
+				` + listedRecordPredicate("entity", "version", "localized", "fallback") + expansionPredicate(params.Expansion, "entity", "version", "$16") + " AND $16::text IS NOT NULL " + `
 				AND ($2='' OR entity.entity_type=$2)
 				AND NOT EXISTS (SELECT 1 FROM requested_paths requested WHERE NOT EXISTS (
  SELECT 1 FROM game_entity_categories assignment JOIN selected_categories selected ON selected.id=assignment.category_id
@@ -537,7 +537,7 @@ func (s *Service) summaryCount(ctx context.Context, params SummaryParams, produc
 
 		WHERE entity.deleted_at IS NULL AND product.slug=$1 AND ($2='' OR entity.entity_type=$2)
 			`+publicCatalogDisplayNamePredicate("localized", "fallback")+`
-			`+listedRecordPredicate("entity", "version", "fallback")+expansionPredicate(params.Expansion, "entity", "version", "$13")+" AND $13::text IS NOT NULL "+`
+			`+listedRecordPredicate("entity", "version", "localized", "fallback")+expansionPredicate(params.Expansion, "entity", "version", "$13")+" AND $13::text IS NOT NULL "+`
 			AND NOT EXISTS (SELECT 1 FROM requested_paths requested WHERE NOT EXISTS (
  SELECT 1 FROM game_entity_categories assignment JOIN selected_categories selected ON selected.id=assignment.category_id
  WHERE assignment.version_id=version.id AND selected.root_path=requested.path))

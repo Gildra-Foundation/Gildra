@@ -160,7 +160,7 @@ func (s *Service) orderedSummaries(ctx context.Context, p SummaryParams, product
  LEFT JOIN game_entity_localizations l ON l.version_id=d.version_id AND l.locale=$2
  LEFT JOIN game_entity_localizations fallback ON fallback.version_id=d.version_id AND fallback.locale='en_US'
  WHERE e.id=d.entity_id AND e.published_version_id=d.version_id AND e.deleted_at IS NULL
- ` + publicCatalogDisplayNamePredicate("l", "fallback") + listedRecordPredicate("e", "v", "fallback") + expansionPredicate(p.Expansion, "e", "v", "$12") + `
+ ` + publicCatalogDisplayNamePredicate("l", "fallback") + listedRecordPredicate("e", "v", "l", "fallback") + expansionPredicate(p.Expansion, "e", "v", "$12") + `
  AND $12::text IS NOT NULL ` + slotPredicate + `
  AND ($5::int IS NULL OR item.item_class_id=$5)
  AND ($6::int[] IS NULL OR item.item_subclass_id=ANY($6))

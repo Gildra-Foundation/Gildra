@@ -233,8 +233,9 @@ func productFreshness(activeBuild, releaseStatus, releaseBuild, checkStatus, obs
 }
 
 func (s *Service) Categories(ctx context.Context, product, entityType, locale string) ([]Category, error) {
-	if strings.TrimSpace(entityType) == "achievement" {
-		return s.achievementCategories(ctx, strings.TrimSpace(product), locale)
+	entityType = strings.TrimSpace(entityType)
+	if entityType == "achievement" || entityType == "currency" {
+		return s.listedCategories(ctx, strings.TrimSpace(product), entityType, locale)
 	}
 	if strings.TrimSpace(entityType) == "" {
 		return nil, invalidRequest("entity type is required")
