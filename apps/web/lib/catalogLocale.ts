@@ -1,3 +1,4 @@
+import { isInternalRecord } from "./library/internalName";
 import type { Lang } from "./i18n-paths";
 
 type LocalizedFields = { name: string; description: string; resolvedDescription: string };
@@ -10,6 +11,11 @@ type CatalogText = {
 export function catalogLocaleView<T extends CatalogText>(record: T, lang: Lang): T {
   const locale = lang === "ru" ? "ru_RU" : "en_US";
   const source = record.localizations?.[locale];
+  if (lang === "ru" && record.type === "creature" && (!source?.name || wrongName(source.name, lang, record.type))) {
+    const english = record.localizations?.en_US?.name;
+    if (english && !isInternalRecord(english, "creature")) return { ...record, name: english, localeFallback: true,
+      description: "", rawDescription: "", resolvedDescription: "", tooltip: undefined };
+  }
   // An explicitly English achievement still tells a player how to earn it.
   // Keep the fallback flag so the UI labels the source and SEO skips the Russian duplicate.
   if (!source && lang === "ru" && record.type === "achievement" && record.localeFallback && record.resolvedLocale === "en_US") {

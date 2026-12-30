@@ -27,3 +27,18 @@ it("lists the 13 classes and 40 specializations a player chooses from", async ()
   assert.ok(!isInternalRecord("Ferocity", "spell", 74));
   assert.ok(!isInternalRecord("Warrior", "class"));
 });
+
+it("drops sound anchors while preserving untranslated NPC names", async () => {
+  const { isInternalRecord } = await import("../../lib/library/internalName.ts");
+  const { catalogLocaleView } = await import("../../lib/catalogLocale.ts");
+  const marker = "Sound Stalker - 12.1 Raid - Temple of Ula'Tek";
+  for (const name of [marker, "Hornswog Chorus Sound Stalker A", "Sound Event Stalker"]) {
+    assert.ok(isInternalRecord(name, "creature"));
+  }
+  assert.ok(!isInternalRecord("Sound Stalker", "spell"));
+  assert.ok(!isInternalRecord("Resound Stalker", "creature"));
+  assert.ok(!isInternalRecord("Stalker", "creature"));
+  const original = { name: "Lady Liadrin", description: "", resolvedDescription: "" };
+  const display = catalogLocaleView({ type: "creature", name: original.name, localizations: { ru_RU: original, en_US: original } }, "ru");
+  assert.equal(display.name, original.name);
+});

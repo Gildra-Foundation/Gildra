@@ -45,6 +45,8 @@ func publicCatalogUsabilityPredicate(entityAlias, versionAlias string) string {
 // the same build as the currency, including "Dragon Racing UI (Hidden)".
 func listedRecordPredicate(entity, version, english string) string {
 	return publicCatalogUsabilityPredicate(entity, version) + `
+ AND (` + entity + `.entity_type <> 'creature'
+   OR COALESCE(` + english + `.name, '') !~* '\mSound\s+(Event\s+)?Stalker\M')
  AND (` + entity + `.entity_type <> 'currency' OR (
    COALESCE(` + english + `.name, '') !~* '\m(DNT|unused|testing|test)\M'
    AND COALESCE(` + english + `.description, '') !~* '\[DNT\]|^\s*(testing|test|тестирование|тест)\s*$'

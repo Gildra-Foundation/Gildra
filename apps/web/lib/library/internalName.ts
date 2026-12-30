@@ -23,6 +23,7 @@ const NOT_PLAYABLE: Record<string, (id: number) => boolean> = {
 /** A record the lists leave out: unnamed, tagged as internal, one of the game's hidden counters, or not a player's class or specialization. */
 export function isInternalRecord(name: string | null | undefined, type?: string, externalId?: number) {
   const value = (name ?? "").trim();
+  if (type === "creature" && /\bSound\s+(?:Event\s+)?Stalker\b/i.test(value)) return true;
   return !value || LIBRARY_INTERNAL_NAME.test(value) || (type === "currency" && COUNTER_PATH.test(value))
     || Boolean(type && externalId !== undefined && NOT_PLAYABLE[type]?.(externalId));
 }
