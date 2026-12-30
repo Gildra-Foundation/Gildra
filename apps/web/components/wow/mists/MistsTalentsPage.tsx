@@ -12,13 +12,17 @@ import styles from "./mists.module.css";
 /** The other classes above a calculator: one strip, the current class marked. */
 function ClassPicker({ lang, current }: { lang: Lang; current: string }) {
   return <nav className={styles.classPicker} aria-label={mistsCopy[lang].classes}>
-    {mistsClasses.map(cls => <Link key={cls.slug} href={p(lang, `/wow/mists/talents/${cls.slug}`)} prefetch={false}
-      className={styles.classPick} style={{ "--class-color": cls.color } as CSSProperties} title={cls.name[lang]}
-      aria-current={cls.slug === current ? "page" : undefined}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
-      <img src={cls.icon} alt="" width={24} height={24} decoding="async" />
-      <span>{cls.name[lang]}</span>
-    </Link>)}
+    {mistsClasses.map(cls => {
+      const props = { className: styles.classPick, style: { "--class-color": cls.color } as CSSProperties, title: cls.name[lang] };
+      const label = <>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
+        <img src={cls.icon} alt="" width={24} height={24} decoding="async" />
+        <span>{cls.name[lang]}</span>
+      </>;
+      // A link to the bare class URL would discard the build before Share reads it.
+      return cls.slug === current ? <span key={cls.slug} {...props} aria-current="page">{label}</span>
+        : <Link key={cls.slug} {...props} href={p(lang, `/wow/mists/talents/${cls.slug}`)} prefetch={false}>{label}</Link>;
+    })}
   </nav>;
 }
 
@@ -48,7 +52,7 @@ export function MistsClassTalentsPage({ lang, cls, build }: { lang: Lang; cls: M
     <AtlasHero title={title} breadcrumbsLabel={trailLabel(lang)}
       breadcrumbs={trail(lang, "wow", { label: t.title, href: p(lang, "/wow/mists") }, { label: title })} />
     <ClassPicker lang={lang} current={cls.slug} />
-    <MistsCalculator cls={forCalculator(cls, lang)} initial={build}
+    <MistsCalculator key={cls.slug} cls={forCalculator(cls, lang)} initial={build}
       copy={{ spec: t.spec, level: t.level, tiers: t.tiers, reset: t.reset }}
       share={<AtlasShareButton title={`${title} — ${t.title}`} locale={lang} />} />
   </AtlasFrame>;

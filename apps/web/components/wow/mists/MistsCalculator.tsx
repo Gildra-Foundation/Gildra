@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { mistsBuildQuery, type MistsBuild } from "@/lib/wow/mists/types";
 import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
@@ -36,7 +36,7 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
   const firstPicked = initial.picks.findIndex(Boolean);
   const [shown, setShown] = useState<Spot>(firstPicked >= 0 ? { tier: firstPicked, column: initial.picks[firstPicked] - 1 } : { tier: 0, column: 0 });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const url = `${window.location.pathname}${mistsBuildQuery(build)}`;
     if (url !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(window.history.state, "", url);
