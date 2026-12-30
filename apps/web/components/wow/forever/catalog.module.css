@@ -10,7 +10,7 @@
 .control:is([aria-expanded="true"], [aria-pressed="true"], [data-active]) { border-color: var(--atlas-accent); color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
 .control svg { flex: none; }
 .control[aria-expanded="true"] svg:last-child, .preview[open] summary svg { rotate: 180deg; }
-.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: end; gap: var(--atlas-space-3); max-width: 960px; }
+.tools { display: grid; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: end; gap: var(--atlas-space-3); max-width: 960px; }
 .tools[hidden] { display: none; }
 .results { display: grid; gap: var(--atlas-space-2); }
 .results > button { justify-self: start; }
