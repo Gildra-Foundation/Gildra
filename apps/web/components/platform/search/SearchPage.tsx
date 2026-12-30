@@ -11,6 +11,7 @@ import { popularTools } from "./popularTools";
 import { LocaleQuerySignal } from "../locale/useLocaleQuery";
 import { SearchShortcut } from "./SearchShortcut";
 import { SearchRouteForm } from "./SearchRouteForm";
+import { SearchCounts, SearchShownCount } from "./SearchShownCount";
 import { SearchResultsList } from "./SearchResultsList";
 import { searchCopy } from "./searchCopy";
 import { distinctRows, searchListParams, type SearchListQuery } from "./searchList";
@@ -118,16 +119,18 @@ export function SearchPage({
         ) : null}
 
         <section className={styles.results} data-results={query ? "" : undefined} aria-label={query ? t.results : undefined}>
-          {query ? (
-            <Suspense fallback={<p className={styles.resultCount} aria-live="polite">{t.counting}</p>}>
-              <SearchResultCount product={product} results={results} lang={lang} query={query} />
-            </Suspense>
-          ) : <SearchStart product={product} lang={lang} />}
-          {results.map(({ gameId, result }) => (
-            <Suspense key={gameId} fallback={<SearchGameFallback gameId={gameId} lang={lang} />}>
-              <SearchGameResults gameId={gameId} result={result} lang={lang} list={{ q: query, kind, product, ...(multiGame ? { game: gameId } : {}) }} cursor={cursor} />
-            </Suspense>
-          ))}
+          <SearchCounts key={JSON.stringify([query, kind, product, selectedGames, cursor])}>
+            {query ? (
+              <Suspense fallback={<p className={styles.resultCount} aria-live="polite">{t.counting}</p>}>
+                <SearchResultCount product={product} results={results} lang={lang} query={query} />
+              </Suspense>
+            ) : <SearchStart product={product} lang={lang} />}
+            {results.map(({ gameId, result }) => (
+              <Suspense key={gameId} fallback={<SearchGameFallback gameId={gameId} lang={lang} />}>
+                <SearchGameResults gameId={gameId} result={result} lang={lang} list={{ q: query, kind, product, ...(multiGame ? { game: gameId } : {}) }} cursor={cursor} />
+              </Suspense>
+            ))}
+          </SearchCounts>
         </section>
       </div>
     </AtlasFrame>
@@ -178,16 +181,17 @@ async function SearchResultCount({
   query: string;
 }) {
   const all = await Promise.all(results.map(({ result }) => result));
-  const count = all.reduce((total, result) => total + result.items.length, 0);
+  const shown = all.map((result) => distinctRows(result.items.map((item) => searchRow(item, lang))).length);
+  const count = shown.reduce((sum, length) => sum + length, 0);
   // What the catalog counted for the query. A search that fits one page is counted by its rows.
-  const totals = all.map((result) => (result.next ? result.total : distinctRows(result.items.map((item) => searchRow(item, lang))).length));
+  const totals = all.map((result, index) => (result.next ? result.total : shown[index]));
   const total = totals.every((value) => value !== undefined) ? totals.reduce<number>((sum, value) => sum + (value ?? 0), 0) : undefined;
   const unavailable = all.every((result) => result.unavailableGames.length > 0);
   const t = searchCopy[lang];
   // A catalog that did not answer has found nothing and counted nothing: its own line under this one says so.
   if (unavailable) return null;
   return <>
-    <p className={styles.resultCount} role="status">{searchTooShort(query) ? <b>{t.tooShort}</b> : !count ? <><b>{t.empty}</b> {t.emptyHint}</> : total !== undefined ? t.foundFor(total, query) : t.resultsFor(count, query)}</p>
+    <p className={styles.resultCount} role="status">{searchTooShort(query) ? <b>{t.tooShort}</b> : !count ? <><b>{t.empty}</b> {t.emptyHint}</> : total !== undefined ? t.foundFor(total, query) : <SearchShownCount lang={lang} initial={count} query={query} />}</p>
     {!count ? <SearchStart product={product} lang={lang} /> : null}
   </>;
 }

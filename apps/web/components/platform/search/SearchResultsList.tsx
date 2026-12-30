@@ -5,6 +5,7 @@ import { ListMore } from "@/components/library/ListMore";
 import { appendRows, usePagedList } from "@/lib/client/usePagedList";
 import type { Lang } from "@/lib/i18n-paths";
 import { distinguishSpells, distinctRows, searchListParams, type SearchListQuery, type SearchRow } from "./searchList";
+import { useExtraRows } from "./SearchShownCount";
 import styles from "./searchPage.module.css";
 
 type Props = {
@@ -33,6 +34,8 @@ export function SearchResultsList({ lang, rows: firstRows, next, query, nextHref
       return `/api/platform/search/more?${params}`;
     },
   });
+
+  useExtraRows(query.game ?? "wow", list.rows.length - firstRows.length);
 
   return (
     <div className={styles.found} onClickCapture={list.rememberPlace}>
