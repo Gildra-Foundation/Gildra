@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent,type SetStateAction} from "react";
+import {useCallback,useEffect,useEffectEvent,useMemo,useRef,useState,type FormEvent,type SetStateAction} from "react";
 import type {Hero} from "@/lib/arcana/model";
 import {currentOwner,useArcana} from "@/lib/arcana/store";
 import type {Lang} from "@/lib/i18n-paths";
@@ -11,6 +11,7 @@ import {parseSimcExport} from "@/lib/wow/gear/simcImport";
 import {useAuctionCalibration} from "@/lib/wow/gear/useAuctionCalibration";
 import {foreverPickerCopy} from "../foreverPickerCopy";
 import {pickerLocations,rememberSearch,restoreSearch,validSlots} from "../foreverPickerRestore";
+import {clearPickerSwitch,readPickerSwitch,savePickerSwitch} from "./pickerLocale";
 import {active,api,encounters,preset,rotationReplay,validBudget,type Job,type Options,type Scenario} from "./pickerModel";
 
 /** Everything the search form holds: whose character it is, what to look for, the search that runs and the one restored. */
@@ -26,8 +27,11 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
   const {account} = useArcana();
   const forever = hero ?? account.forever;
   const heroKey = hero ? "arcana:"+currentOwner()+":"+hero.id : undefined;
-  const [choice,choose] = useState<string>();
+  const [incoming] = useState(()=>hero ? undefined : readPickerSwitch(lang,dungeon));
+  const handoff = useRef(incoming);
+  const [choice,choose] = useState<string | undefined>(incoming?.choice);
   const useMain = !!forever?.profile && (choice===undefined || choice==="main");
+  const selectedHero = useMain || hero ? forever?.id : undefined;
   const demo = hero || useMain ? "" : choice==="main" ? "" : choice??"warrior-fury";
   const [preferredHouse,setHouse]=useState(0), [budget,setBudget]=useState("10000");
   const [inventory,setInventory]=useState("");
@@ -124,12 +128,44 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
         setJob(previous);
         setJobId(previous.id);
       }
+      // The visible form at language switch wins over an older search, including a queued job.
+      const draft = handoff.current;
+      if(draft) {
+        clearPickerSwitch();
+        if(draft.choice!=="main" || useMain) handoff.current=undefined;
+        if(draft.choice && draft.choice!=="main" && !o.profiles.some(x=>x.id===draft.choice)) choose(undefined);
+        pendingSlots.current=undefined;
+        setSelected(draft.selected);
+        setSource(draft.source);
+        setLocations(draft.locations.filter(id=>availableIds.has(id)));
+        setRandomProperties(draft.randomProperties);
+        setHouse(draft.house);
+        setBudget(draft.budget);
+        setMode(draft.mode);
+        setScenario(draft.scenario);
+        setSeconds(draft.seconds);
+        setTargets(draft.targets);
+        setCompare(draft.compare);
+      }
     }).catch(e=>{if(live) setError(e.message)});
     return ()=>{live=false};
-  },[reload,dungeon,useMain,forever?.id,heroKey]);
+  },[reload,dungeon,useMain,selectedHero,heroKey]);
   const validHouses=options?.houses.filter(h=>!faction||h.faction===faction||h.faction===3)??[];
   const house=validHouses.some(h=>h.id===preferredHouse)?preferredHouse:
     (validHouses.find(h=>h.id===defaultHouse(faction))??validHouses[0])?.id??0;
+  const rememberLanguageChange=useEffectEvent((event:MouseEvent)=>{
+    if(!options || hero || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link=event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[hreflang]") : null;
+    const target=lang==="en"?"ru":"en";
+    if(!link || link.hreflang!==target || link.origin!==location.origin ||
+      link.pathname.replace(/^\/ru(?=\/)/,"")!=="/wow/forever/auction") return;
+    savePickerSwitch(target,dungeon,{choice:useMain?"main":demo,source,locations,randomProperties,house,budget,
+      selected,mode,scenario,seconds,targets,compare});
+  });
+  useEffect(()=>{
+    document.addEventListener("click",rememberLanguageChange,true);
+    return ()=>document.removeEventListener("click",rememberLanguageChange,true);
+  },[]);
   // A restored completed job is already loaded. Only poll active or newly opened searches.
   const pollId = job?.id===jobId && !active(job) ? "" : jobId;
   // Prepare saved characters and explicitly chosen demos only. Files and

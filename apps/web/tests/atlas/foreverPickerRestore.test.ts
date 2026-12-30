@@ -78,3 +78,25 @@ test("auction budgets accept whole gold within the worker limits", () => {
   for (const value of ["0", "1", "200", "10000000"]) assert.ok(validBudget(value));
   for (const value of ["", "-1", "12.5", "12,5", "10000001", "1e2"]) assert.ok(!validBudget(value));
 });
+
+test("the other language receives an isolated picker draft with no imported character data", async () => {
+  const { savePickerSwitch, readPickerSwitch, clearPickerSwitch } = await import("../../components/wow/forever/picker/pickerLocale.ts");
+  const draft = {
+    choice: "mage-fire", source: "market", locations: [], randomProperties: false, house: 110,
+    budget: "200", selected: [0], mode: "quick", scenario: "profile" as const, seconds: "120", targets: "1", compare: [],
+  };
+  for (const lang of ["en", "ru"] as const) {
+    const input = { ...draft, profile: "private", inventory: "private", file: "private" };
+    savePickerSwitch(lang, hall, input);
+    assert.equal(readPickerSwitch(lang, null), undefined);
+    assert.equal(readPickerSwitch(lang === "en" ? "ru" : "en", hall), undefined);
+    const saved = readPickerSwitch(lang, hall);
+    assert.ok(saved && !JSON.stringify(saved).includes("private"));
+    for (const [k,v] of Object.entries(draft)) assert.deepEqual(saved[k as keyof typeof saved], v);
+    clearPickerSwitch();
+    assert.equal(readPickerSwitch(lang, hall), undefined);
+    savePickerSwitch(lang, hall, { ...draft, selected: [99] });
+    assert.equal(readPickerSwitch(lang, hall), undefined);
+    clearPickerSwitch();
+  }
+});
