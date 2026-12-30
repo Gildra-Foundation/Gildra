@@ -41,6 +41,13 @@
   gap:var(--atlas-space-4);
 }
 .form > * { min-width:0 }
+.form input[type=file], .form textarea {
+  min-width:0; max-width:100%; min-height:var(--atlas-control-height);
+  padding:var(--atlas-space-2); border:1px solid var(--atlas-line); border-radius:var(--atlas-radius-control);
+  background:var(--atlas-surface-sunken); color:var(--atlas-text-strong); font:inherit;
+}
+.form input[type=file]::file-selector-button { margin-inline-end:var(--atlas-space-2); cursor:pointer }
+.form textarea { font-size:max(16px, var(--atlas-text-body)); resize:vertical }
 .form .compare { grid-column:auto; align-self:center }
 .form .compare:has(textarea), .form .compare[open] { grid-column:1/-1 }
 .form .action { grid-column:-2/-1; align-self:end }
