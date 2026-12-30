@@ -37,6 +37,7 @@ const en = {
   levelMix: "Key levels",
   dungeonDetails: "Run details",
   standout: "Favored here",
+  standoutBasis: "The percentages show how often a specialization appears in top runs here and across all dungeons in the selected region.",
   standoutHint: (spec: string, here: string, overall: string) => `${spec}: ${here} of the top runs here, ${overall} in all dungeons`,
 };
 
@@ -77,7 +78,8 @@ const ru: StatsCopy = {
   atHighest: (count, runs) => `${runs} ${pluralRu(count, "забег", "забега", "забегов")}`,
   levelMix: "Уровни ключей",
   dungeonDetails: "О забегах",
-  standout: "Чаще, чем везде",
+  standout: "Особенно популярны здесь",
+  standoutBasis: "Проценты показывают, как часто специализацию берут в топ-забеги здесь и во всех подземельях выбранного региона.",
   standoutHint: (spec, here, overall) => `${spec}: ${here} топ-забегов здесь, ${overall} во всех подземельях`,
 };
 

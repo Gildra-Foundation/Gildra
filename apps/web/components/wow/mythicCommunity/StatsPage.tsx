@@ -296,7 +296,7 @@ function Dungeons({ data, copy, text, locale, specs, query, prefix }: Ctx) {
     return spec && row.standout ? text.standoutHint(specLabel(spec), formatPercent(row.standout.presence, locale), formatPercent(row.standout.overall, locale)) : "";
   };
   return (
-    <AtlasSection id="dungeons" title={text.dungeonsTitle}
+    <AtlasSection id="dungeons" title={text.dungeonsTitle} description={rows.some(row => row.standout) ? text.standoutBasis : undefined}
       aside={levels.length > 1 ? <ul className={styles.legend} aria-label={text.levelMix}>{levels.map((level) => <li key={level} data-step={step(level)}>+{level}</li>)}</ul> : undefined}>
       <RankTable
         label={text.dungeonsTitle}
@@ -334,7 +334,7 @@ function Dungeons({ data, copy, text, locale, specs, query, prefix }: Ctx) {
           {
             key: "standout", header: text.standout, className: `${rankColumns.wide} ${styles.standout}`, cell: (row) => {
               const spec = row.standout ? specs.get(row.standout.spec) : undefined;
-              return spec && row.standout ? <span title={standout(row)}><SpecMark spec={spec} below={<> · {formatPercent(row.standout.presence, locale)}</>} /></span> : null;
+              return spec && row.standout ? <span title={standout(row)}><SpecMark spec={spec} below={<> · {formatPercent(row.standout.presence, locale)} / {formatPercent(row.standout.overall, locale)}</>} /></span> : null;
             },
           },
         ]}
