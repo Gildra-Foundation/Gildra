@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useId, useMemo, useState, type ReactNode, type SetStateAction } from "react";
 import { ArrowDown, ArrowUp, ClipboardPaste, Dumbbell, Edit3, Play, Plus, RotateCcw, Save, Search, Share2, Trash2, X } from "lucide-react";
 import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import type { Lang } from "@/lib/i18n";
@@ -127,6 +127,11 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [shareTag, setShareTag] = useState("");
+  const [importResult, setImportResult] = useState<"invalid" | "imported" | null>(null);
+  const importMessageId = useId();
+  useEffect(() => {
+    if (importResult) document.getElementById(importMessageId)?.scrollIntoView({ block: "nearest" });
+  }, [importMessageId, importResult]);
   const byId = useMemo(() => {
     const catalog = new Map(abilities.map((ability) => [ability.id, ability]));
     for (const ability of [...combos, ...scores.map((score) => score.result)].flatMap((run) => run.abilities ?? [])) {
@@ -293,6 +298,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   };
   const exportCombo = async (combo: SavedRotationCombo) => {
     const tag = encodeShareTag({ spec: slug, name: comboLabel(combo), scenario: combo.scenario, targetCount: combo.targetCount, rules: combo.rules, aplRules: combo.aplRules, sequence: combo.sequence });
+    setImportResult(null);
     setShareTag(tag);
     try {
       await copyText(tag);
@@ -304,7 +310,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   const importCombo = () => {
     const payload = readShareTag(shareTag, slug, abilities.map((ability) => ability.id));
     if (!payload || !selectedBuild) {
-      setError(copy.theTagIsInvalid);
+      setImportResult("invalid");
       return;
     }
     const timestamp = now();
@@ -317,7 +323,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     setReadyComboId(combo.id);
     setShareTag("");
     setError("");
-    setNotice(copy.rotationImportedRunA);
+    setImportResult("imported");
   };
   const saveCurrentPriority = () => {
     if (!selectedBuild) return;
@@ -433,8 +439,18 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
         <summary>{copy.comboArsenal}{buildCombos.length ? ` (${buildCombos.length})` : ""}</summary>
         <div className={styles.libraryTools}>
           <button type="button" onClick={saveCurrentPriority}><Save aria-hidden="true" />{copy.saveRotation}</button>
-          <div className={styles.inlineForm}><input aria-label={copy.rotationTag} value={shareTag} onChange={(event) => setShareTag(event.target.value)} placeholder={copy.pasteAGld1Tag} /><button type="button" disabled={!shareTag.trim()} onClick={importCombo}><ClipboardPaste aria-hidden="true" />{copy.import}</button></div>
+          <div className={styles.inlineForm}>
+            <input aria-label={copy.rotationTag} value={shareTag} placeholder={copy.pasteAGld1Tag}
+              aria-invalid={importResult === "invalid"} aria-describedby={importResult ? importMessageId : undefined}
+              onChange={(event) => { setShareTag(event.target.value); setImportResult(null); }} />
+            <button type="button" disabled={!shareTag.trim()} onClick={importCombo}><ClipboardPaste aria-hidden="true" />{copy.import}</button>
+          </div>
         </div>
+        {importResult && <div id={importMessageId} role={importResult === "invalid" ? "alert" : "status"}>
+          <AtlasNotice tone={importResult === "invalid" ? "caution" : "info"}>
+            {importResult === "invalid" ? copy.theTagIsInvalid : copy.rotationImportedRunA}
+          </AtlasNotice>
+        </div>}
         {buildCombos.length ? <ul className={styles.combos}>{buildCombos.map((combo) => editingComboId === combo.id ? <li key={combo.id} className={styles.comboEditor}>
           <label className={styles.field}><span>{copy.comboName}</span><input value={comboName} maxLength={64} onChange={(event) => setComboName(event.target.value)} /></label>
           <ol>{comboSequence.map((abilityId, index) => { const ability = byId.get(abilityId); return ability ? <li key={`${abilityId}-${index}`}><b>{index + 1}</b><AbilityIcon ability={ability} size="sm" /><span>{ability.name}</span><span className={styles.rowActions}><button type="button" aria-label={`${copy.moveUp}: ${ability.name}`} disabled={index === 0} onClick={() => moveComboStep(index, -1)}><ArrowUp /></button><button type="button" aria-label={`${copy.moveDown}: ${ability.name}`} disabled={index === comboSequence.length - 1} onClick={() => moveComboStep(index, 1)}><ArrowDown /></button><button type="button" aria-label={`${copy.remove}: ${ability.name}`} disabled={comboSequence.length <= 1} onClick={() => setComboSequence((current) => current.filter((_, step) => step !== index))}><X /></button></span></li> : null; })}</ol>
