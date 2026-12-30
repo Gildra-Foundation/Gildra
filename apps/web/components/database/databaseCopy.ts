@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/i18n";
 export const databaseCopy = {
   ru: {
     searchLabel: (name: string) => `Поиск: ${name}`,
-    searchPlaceholder: "Название…",
+    searchPlaceholder: "Название или номер…",
     searchSubmit: "Найти",
     gameVersion: "Издание игры",
     any: "Любой",
@@ -36,7 +36,7 @@ export const databaseCopy = {
   },
   en: {
     searchLabel: (name: string) => `Search ${name}`,
-    searchPlaceholder: "Name…",
+    searchPlaceholder: "Name or ID…",
     searchSubmit: "Search",
     gameVersion: "Game edition",
     any: "Any",

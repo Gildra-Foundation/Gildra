@@ -16,7 +16,14 @@ describe("catalog search text", () => {
     for (const name of ["Sen'jin", "Xal'atath's Bargain", "Kel’Thuzad", "Two-Handed Sword", "Сал'ухан", "10.2.7"]) assert.equal(catalogSearchQuery(name), name);
   });
 
-  it("asks nothing for less than three letters or digits", () => {
+  it("allows exact numeric IDs even when shorter than a text query", () => {
+    for (const id of ["1", "17", "017", "1234"]) {
+      assert.equal(catalogSearchQuery(` ${id} `), id);
+      assert.equal(searchTooShort(id), false);
+    }
+  });
+
+  it("asks nothing for short text queries", () => {
     for (const text of ["", " ", "a", "я", "a'", "ab", "ме", "x2", '"', "'\";--", "%", "+", "🔥", "?!", "(a)"]) assert.equal(catalogSearchQuery(text), "", JSON.stringify(text));
     assert.equal(catalogSearchQuery("щит"), "щит");
     assert.equal(catalogSearchQuery("x-42"), "x-42");

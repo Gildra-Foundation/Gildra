@@ -25,7 +25,7 @@ export const libraryCardCopy = {
     filters: "Фильтры",
     invalidRange: "Минимальный уровень выше максимального.",
     swapRange: "Поменять местами",
-    tooShort: "Введите хотя бы три буквы",
+    tooShort: "Введите номер или хотя бы три буквы",
   },
   en: {
     instant: "Instant",
@@ -50,6 +50,6 @@ export const libraryCardCopy = {
     filters: "Filters",
     invalidRange: "Minimum level exceeds maximum level.",
     swapRange: "Swap levels",
-    tooShort: "Type at least three letters",
+    tooShort: "Enter an ID or at least three letters",
   },
 } satisfies Record<Lang, Record<string, unknown>>;
