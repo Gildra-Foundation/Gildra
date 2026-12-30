@@ -1,6 +1,7 @@
 "use client";
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
+import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { mistsBuildQuery, type MistsBuild } from "@/lib/wow/mists/types";
 import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
 import styles from "./mists.module.css";
@@ -33,6 +34,7 @@ function TalentCard({ talent }: { talent: CalculatorTalent }) {
  */
 export function MistsCalculator({ cls, initial, copy, share }: { cls: CalculatorClass; initial: MistsBuild; copy: Copy; share: ReactNode }) {
   const [build, setBuild] = useState(initial);
+  const inlineDetail = useMediaQuery("(max-width: 900px)");
   const firstPicked = initial.picks.findIndex(Boolean);
   const [shown, setShown] = useState<Spot>(firstPicked >= 0 ? { tier: firstPicked, column: initial.picks[firstPicked] - 1 } : { tier: 0, column: 0 });
 
@@ -75,8 +77,11 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
                 data-dimmed={build.picks[tierIndex] !== 0 && !chosen || undefined}
                 data-shown={shown.tier === tierIndex && shown.column === column || undefined}
                 onClick={() => pick(tierIndex, column)}
-                onPointerEnter={event => { if (event.pointerType === "mouse") setShown({ tier: tierIndex, column }); }}
-                onFocus={() => setShown({ tier: tierIndex, column })}>
+                onPointerEnter={event => { if (!inlineDetail && event.pointerType === "mouse") setShown({ tier: tierIndex, column }); }}
+                onFocus={event => {
+                  // Touch focuses before click. Moving inline details then would move the button out from under the finger.
+                  if (event.currentTarget.matches(":focus-visible")) setShown({ tier: tierIndex, column });
+                }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
                 <img src={talent.icon} alt="" width={40} height={40} decoding="async" />
                 <span>{talent.name}</span>
