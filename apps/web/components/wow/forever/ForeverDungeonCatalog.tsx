@@ -2,14 +2,15 @@
 import world from "./dungeonWorld.json";
 import { memo, useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { RaidGearFields } from "./raids/RaidGearFields";
-import { matchesGear, selectedGear } from "./raids/gearFilter";
+import { foreverClasses } from "@/lib/data/wow/foreverRoster";
+import { matchesGear, raidSpecs, selectedGear } from "./raids/gearFilter";
 import type { GuideIndex } from "./guide.types";
 import { finderCopy } from "./finderCopy";
 import { instanceDetailCopy } from "./instanceDetailCopy";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ChevronDown, Gem, Map as WorldMap, MapPin, SlidersHorizontal, Star } from "lucide-react";
+import { ChevronDown, Gem, Map as WorldMap, MapPin, SlidersHorizontal, Star, X } from "lucide-react";
 import { AtlasFillGrid } from "@gildra/atlas-ui/AtlasFillGrid";
 import { BossIcon, TimerIcon } from "@gildra/atlas-ui/icons/game";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
@@ -215,6 +216,19 @@ const CatalogTools = memo(function CatalogTools({
     ["progress", c.progress, progress, [["", c.any], ["new", c.untouched], ["active", c.started], ["done", c.cleared]]],
     ["order", c.sort, sort, [["", c.level], ["short", c.short], ["record", c.record]]],
   ] as const;
+  const active: { key: string; label: string }[] = [];
+  if (!hasRows) {
+    for (const [key, , value, choices] of filters) {
+      if (!value || key === "order") continue;
+      const label = choices.find(([id]) => id === value)?.[1];
+      if (label) active.push({ key, label });
+    }
+    const player = foreverClasses.find(row => row.slug === gear.player);
+    const spec = raidSpecs(gear.player).find(row => row.slug === gear.spec);
+    if (player) active.push({ key: "player", label: player.name[lang] });
+    if (spec) active.push({ key: "spec", label: spec.name[lang] });
+    if (slot) active.push({ key: "lootSlot", label: loot.slots[Number(slot)] || loot.other });
+  }
   const tools = [
     ["filters", c.filters, SlidersHorizontal, filtered],
     ["loot", c.gear, Gem, gearOnly],
@@ -244,6 +258,13 @@ const CatalogTools = memo(function CatalogTools({
               onChange={e => { setLimit(8); updateGuide({ lootSlot: e.target.value }); }}
               options={[{ value: "", label: loot.allSlots }, ...slots]} />
       </div>
+      {active.length > 0 && <div role="group" aria-label={c.active} className={css.active}>
+        {active.map(({ key, label }) => <AtlasButton key={key} aria-label={c.remove(label)}
+          icon={<X size={15} aria-hidden />} onClick={() => {
+            setLimit(8);
+            updateGuide(key === "player" ? { player: "", spec: "" } : { [key]: "" });
+          }}>{label}</AtlasButton>)}
+      </div>}
     </>
   );
 });

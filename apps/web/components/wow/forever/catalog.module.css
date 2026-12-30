@@ -4,7 +4,7 @@
 .card { content-visibility: auto; contain-intrinsic-size: auto 340px; overflow-clip-margin: 24px; }
 @media (max-width: 640px) { .card { contain-intrinsic-size: auto 155px; } }
 .bar { display: grid; gap: var(--atlas-space-3); min-width: 0; }
-.toolsRow { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
+.active, .toolsRow { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
 .control { display: inline-flex; align-items: center; gap: var(--atlas-space-2); min-height: 44px; padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); color: var(--atlas-text); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
 .control:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
 .control:is([aria-expanded="true"], [aria-pressed="true"], [data-active]) { border-color: var(--atlas-accent); color: var(--atlas-text-strong); background: var(--atlas-surface-raised); }
