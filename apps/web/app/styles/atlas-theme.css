@@ -198,10 +198,9 @@
    Zero specificity: a component's own scroll margin still wins. */
 :where(.gildra-atlas, [data-atlas-scope]) :where(:focus-visible) { scroll-margin-block: calc(var(--atlas-sticky-top) + var(--atlas-space-3)) var(--atlas-space-3); }
 
-/* Forced colours drop box-shadows, and several search fields draw their focus
-   only as a glow on the wrapper: give the focused text field a system outline. */
+/* Keep the system highlight on the element that owns the focus indicator. */
 @media (forced-colors: active) {
-  :where(.gildra-atlas, [data-atlas-scope]) :is(input, textarea, select):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  :where(.gildra-atlas, [data-atlas-scope]) :is(input, textarea, select):focus-visible { outline-color: Highlight !important; }
 }
 
 /* Links of the atlas wear the theme accent. Without this a link that sets no

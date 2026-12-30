@@ -3,7 +3,7 @@
 button.launch { flex: none; min-height: var(--atlas-control-compact); padding: 0 var(--atlas-space-2); }
 .launch:hover, .dialog button:hover { border-color: var(--atlas-line-strong); }
 .dialog button[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-surface-raised); }
-.launch:focus-visible, .dialog :is(button, select):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.launch:focus-visible, .dialog button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
 .dialog { position: fixed; inset: 0; box-sizing: border-box; width: min(940px, 96vw); max-width: none; height: min(820px, 93dvh); max-height: none; margin: auto; padding: 0; overscroll-behavior: contain; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-card); background: var(--atlas-bg); color: var(--atlas-text); }
 .dialog[data-full="true"] { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
 .dialog::backdrop { background: var(--atlas-dungeon-backdrop); }

@@ -31,8 +31,8 @@
 .input::placeholder { color: var(--atlas-text-subtle); }
 .input:hover,
 .select:hover { border-color: var(--atlas-line-strong); }
-.input:focus-visible,
-.select:focus-visible { border-color: var(--atlas-accent-strong); outline: none; box-shadow: var(--atlas-ring-focus); }
+.input:focus,
+.select:focus { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .invalid .input,
 .invalid .select { border-color: var(--atlas-negative); }
 

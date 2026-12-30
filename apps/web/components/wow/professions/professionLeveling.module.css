@@ -6,7 +6,8 @@
 .leveling a { color: inherit; text-decoration: none; }
 .leveling a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .leveling [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.number:focus-visible, .have:focus-visible, .legendButton:focus-visible, .chip input:focus-visible + span { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
+.legendButton:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
+.chip input:focus-visible + span { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 
 /* ---------- The plaque ---------- */
 .summary.summary { display: flex; flex-direction: column; gap: var(--atlas-space-2); padding: var(--atlas-space-4) 18px; }

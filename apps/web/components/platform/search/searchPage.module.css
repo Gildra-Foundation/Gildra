@@ -16,7 +16,7 @@
   background: var(--atlas-surface-sunken);
 }
 
-.searchField:focus-within { border-color: var(--atlas-accent); box-shadow: 0 0 0 1px var(--atlas-accent); }
+.searchField:has(input:focus) { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .searchIcon { width: 18px; height: 18px; flex: none; color: var(--atlas-text-muted); }
 
 .searchField input { flex: 1; width: 0; min-width: 0; height: 42px; border: 0; outline: 0; background: none; color: var(--atlas-text-strong); font-family: var(--atlas-font-ui); font-size: var(--atlas-text-lead); }

@@ -218,7 +218,8 @@
 .search { width: min(100%, 23rem); min-height: 44px; padding: 0 var(--atlas-space-3); color: var(--atlas-text-muted); background: var(--atlas-surface-sunken); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); }
 .search input { flex: 1; min-width: 0; color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-lead); background: transparent; border: 0; outline: 0; }
 .search input::placeholder { color: var(--atlas-text-muted); }
-.search:focus-within, .filters button:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
+.search:focus-within { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+.filters button:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 2px; }
 .empty { margin: 0; }
 .none { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3) var(--atlas-space-4); margin-top: var(--atlas-space-4); }
 .none p { margin: 0; font-size: var(--atlas-text-lead); }

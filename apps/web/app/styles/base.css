@@ -41,11 +41,13 @@ button { color: inherit; font-family: inherit; cursor: pointer; }
   min-height: calc(100svh - var(--atlas-sticky-top));
   padding: 0 0 var(--cookie-notice-space, 0px);
 }
-.workspace-content.gildra-atlas :is(a, button, input, select, textarea, summary):focus-visible {
+.workspace-content.gildra-atlas :is(a, button, summary):focus-visible {
   outline: 2px solid var(--atlas-accent-strong);
   outline-offset: 3px;
 }
-/* A kit text field draws the ring around its whole box. */
+/* Let compound controls put focus on their frame. Keep the native fallback
+   inside standalone fields, even inside a scrolling or clipped panel. */
+:root :is(input, select, textarea):focus-visible { outline-offset: -2px; }
 .workspace-content.gildra-atlas .ui-field .ui-field__input:focus-visible { outline: none; }
 
 /* Page column of block pages without an AtlasFrame (components/layout/PageShell.tsx).

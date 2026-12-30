@@ -39,7 +39,7 @@
 .lab :is(textarea, input:not([type="range"])) { min-width: 0; min-height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); font: 400 var(--atlas-text-body) / 1.3 var(--atlas-font-ui); }
 .lab textarea { padding-block: var(--atlas-space-2); resize: vertical; }
 .lab input[type="range"] { min-width: 0; accent-color: var(--atlas-accent); }
-.lab :is(button, a, select, input, textarea, summary):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
+.lab :is(button, a, summary):focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
 
 .settings { display: grid; gap: var(--atlas-space-3); }
 .settings .panelHeader { margin-bottom: 0; }

@@ -65,9 +65,9 @@
 .optionState svg { width: 16px; height: 16px; }
 .empty { display: grid; justify-items: start; gap: var(--atlas-space-3); padding: var(--atlas-space-4) 0; }
 
-.slot:focus-visible, .button:focus-visible, .popover button:focus-visible, .buildName input:focus-visible,
-.dialog header button:focus-visible, .dialog textarea:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
-.option:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+.slot:focus-visible, .button:focus-visible, .popover button:focus-visible,
+.dialog header button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
+.buildName input:focus-visible, .dialog textarea:focus-visible, .option:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 
 /* ---------- Loading ---------- */
 .block { display: block; height: var(--atlas-control-height); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); }

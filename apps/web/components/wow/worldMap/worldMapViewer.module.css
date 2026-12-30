@@ -270,7 +270,7 @@
 .searchClear { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--atlas-radius); background: none; color: var(--atlas-text-muted); cursor: pointer; }
 .searchClear:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); }
 .searchClear svg { width: 15px; height: 15px; }
-.searchBox:focus-within { border-color: var(--atlas-accent-strong); box-shadow: var(--atlas-ring-focus); }
+.searchBox:has(input:focus) { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 /* The field's frame shows the focus; the bare input inside draws no second ring. */
 .searchBox:focus-within .searchField input:focus-visible { outline: none; }
 .hits {
@@ -546,9 +546,9 @@
 @media (max-width: 700px) {
   /* The results span the whole header row (the slot), not just the narrow field. */
   .searchBox { position: static; flex: 1; min-width: 0; }
-  .searchBox, .searchBox:focus-within { border: 0; background: none; box-shadow: none; }
+  .searchBox, .searchBox:has(input:focus) { border: 0; background: none; outline: none; }
   .searchField { border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface); }
-  .searchBox:focus-within .searchField { border-color: var(--atlas-accent-strong); }
+  .searchField:has(input:focus) { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
   .hits { left: 0; right: 0; }
   /* The tools sit in the header row next to the search; pinch zooms. */
   .controls { position: static; display: flex; }

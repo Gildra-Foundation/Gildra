@@ -45,7 +45,7 @@
 .control option, .control optgroup { color: var(--atlas-text); background: var(--atlas-surface); }
 .control input::placeholder { color: var(--atlas-text-muted); font-weight: 500; }
 .control:hover { border-color: var(--atlas-line-strong); }
-.control:focus-within { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.control:focus-within { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .searchControl { flex: 1 1 150px; }
 .label { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 

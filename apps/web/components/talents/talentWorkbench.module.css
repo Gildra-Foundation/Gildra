@@ -74,7 +74,7 @@
 .library > .save { flex: 1 1 auto; }
 
 .search, .select { display: flex; align-items: center; gap: var(--atlas-space-2); width: 100%; min-width: 0; height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-strong); }
-.search:focus-within { border-color: var(--atlas-accent); }
+.search:has(input:focus) { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .search label { display: grid; place-items: center; }
 .search svg, .select svg { flex: none; width: 16px; height: 16px; color: var(--atlas-text-muted); }
 .search input { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 400 var(--atlas-text-small) / 1.3 var(--atlas-font-ui); }
@@ -87,7 +87,8 @@
 .select:hover, .select[aria-expanded="true"] { border-color: var(--atlas-line-strong); }
 
 .heroSwitch a:focus-visible, .iconButton:focus-visible, .copy:focus-visible, .save:focus-visible, .chip:focus-visible,
-.search button:focus-visible, .select:focus-visible, .toast button:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
+.search button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
+.select:focus-visible, .toast button:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 1px; }
 
 /* Phones: one tree at a time, picked by name with its points. */
 .tabs { display: none; }

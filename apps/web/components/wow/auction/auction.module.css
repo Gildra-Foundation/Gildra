@@ -24,12 +24,12 @@
 .comboIcon + .comboInput { padding-left: 38px; }
 .comboField:has(.comboClear) .comboInput { padding-right: var(--atlas-control-height); }
 .comboClear { position: absolute; right: 0; display: grid; place-items: center; width: var(--atlas-control-height); height: 100%; color: var(--atlas-text); cursor: pointer; background: none; border: 0; }
-.comboClear:focus-visible { box-shadow: var(--atlas-ring-focus); }
+.comboClear:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .comboClear + .comboBusy { left: 13px; }
 .comboField:has(.comboBusy) .comboIcon { visibility: hidden; }
 .comboInput::placeholder { color: var(--atlas-text-subtle); }
 .comboInput:hover { border-color: var(--atlas-line-strong); }
-.comboInput:focus-visible { border-color: var(--atlas-accent-strong); outline: none; box-shadow: var(--atlas-ring-focus); }
+.comboInput:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 .comboInput:disabled { cursor: progress; opacity: .7; }
 .comboBusy { position: absolute; right: 14px; width: 14px; height: 14px; border: 2px solid var(--atlas-line); border-top-color: var(--atlas-accent); border-radius: 50%; animation: auctionSpin var(--atlas-duration-spin) linear infinite; }
 @keyframes auctionSpin { to { rotate: 360deg; } }
@@ -217,7 +217,7 @@ td[data-best] .metricTrack > span { background: var(--atlas-accent); }
 .qtyPreset:hover { border-color: var(--atlas-line-strong); color: var(--atlas-text-strong); }
 .qtyPreset[aria-pressed="true"] { border-color: var(--atlas-accent); background: var(--atlas-accent-wash); color: var(--atlas-text-strong); }
 .qtyInput { width: 5.5rem; min-height: var(--atlas-control-compact); padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-control); background: var(--atlas-surface-sunken); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; text-align: right; }
-.qtyInput:focus-visible { border-color: var(--atlas-accent-strong); outline: none; box-shadow: var(--atlas-ring-focus); }
+.qtyInput:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: -2px; }
 
 /* Without room for seven columns every item is a stacked row: name, three values, then the cost and the difference. */
 @container (max-width: 880px) {
