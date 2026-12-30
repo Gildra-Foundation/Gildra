@@ -6,7 +6,7 @@ import { AtlasTable } from '@gildra/atlas-ui/AtlasTable';
 import { AtlasCheckbox, AtlasSection } from '@/components/atlas';
 import { itemQualityColors } from '@/lib/atlas/dataPalette';
 import { foreverItemPath } from '@/lib/forever/guides/links';
-import { professions, professionBySlug, recipesForPage, type RecipeFilters, type Profession, type Recipe } from '@/lib/forever/guides/professions';
+import { professions, professionBySlug, recipeExample, recipesForPage, type RecipeFilters, type Profession, type Recipe } from '@/lib/forever/guides/professions';
 import { gearName, trainerName, trainerPlace } from '@/lib/forever/guides/professionNames';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { ForeverFrame } from '../ForeverFrame';
@@ -76,7 +76,7 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
       stats={[{ value: prof.recipes.length, label: c.recipes }, ...(fresh ? [{ value: fresh, label: c.fresh }] : [])]} />
     <AtlasSection id="recipes" title={c.recipes}>
       <ForeverFilters inline lang={lang} action={list} submit={c.find} reset={filtered ? list : undefined}
-        search={<ForeverSearch name="q" label={c.search} placeholder={c.hint} defaultValue={filters.q ?? ''} />}>
+        search={<ForeverSearch name="q" label={c.search} placeholder={recipeExample([...recipes, ...unknown], lang)} defaultValue={filters.q ?? ''} />}>
         <ForeverLevel name="skill" label={c.skill} max={prof.maxSkill} defaultValue={filters.skill ?? ''} />
         <ForeverSelect name="source" label={c.source} defaultValue={filters.source ?? 'all'}
           options={[{ value: 'all', label: c.all }, { value: 'trainer', label: c.trainer }, { value: 'recipe', label: c.recipe }, { value: 'automatic', label: c.automatic }]} />

@@ -47,3 +47,11 @@ export function recipesForPage(profession: Profession, filters: RecipeFilters, s
     unknown: unknown.slice(Math.max(0, start - matches.length), Math.max(0, start + size - matches.length)),
   };
 }
+
+/** Use a short name (or a whole word of one) that is searchable with the current filters. */
+export function recipeExample(recipes: Recipe[], lang: keyof LocaleText) {
+  const names = recipes.map(recipe => recipe.name[lang]);
+  return names.find(name => name.length <= 11) ??
+    names.flatMap(name => name.split(/\s+/)).find(word => word.length >= 4 && word.length <= 11) ??
+    names.find(name => name.length <= 13) ?? '';
+}

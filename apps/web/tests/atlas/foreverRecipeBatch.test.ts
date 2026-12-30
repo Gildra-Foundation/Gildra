@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { trainerName } from "../../lib/forever/guides/professionNames.ts";
 import { batchQuantity } from "../../components/wow/forever/professions/batch.ts";
-import { professionBySlug, professions, recipesForPage } from "../../lib/forever/guides/professions.ts";
+import { filterRecipes, professionBySlug, professions, recipeExample, recipesForPage } from "../../lib/forever/guides/professions.ts";
 
 test("the output and each reagent use the same craft count", () => {
   for (const [slug, id, totals] of [["leatherworking", 2149, ["20", "10"]], ["alchemy", 1245250, ["10", "10"]]] as const) {
@@ -43,4 +43,15 @@ test("trainer lists and recipes mark English names only when the Russian name is
   }
   assert.equal(trainerName({ name: "Cook Torka" }, "ru"), "Cook Torka (англ.)");
   assert.equal(trainerName({ id: 514, name: "Smith Argus" }, "ru"), "Кузнец Аргус");
+});
+
+test("every profession suggests a short example that finds a real recipe in each language", () => {
+  for (const profession of professions) {
+    for (const lang of ["en", "ru"] as const) {
+      const q = recipeExample(profession.recipes.slice(0, 25), lang);
+      assert.ok(q.length && q.length <= 13, profession.slug);
+      assert.ok(filterRecipes(profession, { q }).length, profession.slug);
+      if (profession.slug === "fishing") assert.equal(q, lang === "en" ? "Fish Bowl" : "Аквариум");
+    }
+  }
 });
