@@ -30,7 +30,7 @@ export const searchCopy = {
     tooShort: "Введите хотя бы три буквы",
     empty: "В библиотеке ничего не найдено.",
     emptyHint: "Попробуйте более общий запрос или другое написание. Названия можно искать на русском и английском.",
-    itemLevel: "Уровень предмета",
+    itemLevel: "Базовый уровень предмета",
     results: "Результаты поиска",
   },
   en: {
@@ -59,7 +59,7 @@ export const searchCopy = {
     tooShort: "Type at least three letters",
     empty: "No matching records.",
     emptyHint: "Try a broader term or another spelling. Names can be searched in English and Russian.",
-    itemLevel: "Item level",
+    itemLevel: "Base item level",
     results: "Search results",
   },
 } satisfies Record<Lang, Record<string, unknown>>;
