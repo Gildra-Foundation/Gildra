@@ -117,7 +117,8 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const creature = (entity.tooltip?.blocks ?? []).find((block) => String(block.type ?? "") === "creature_info");
   // A creature's type ("Elemental") joins it when no tooltip on the page says it.
   const creatureType = !tooltipEntity && typeof creature?.creature_type === "string" && creature.creature_type.trim() ? creature.creature_type.trim() : undefined;
-  const labelParts = [fact("slot"), fact("subclass"), fact("slot") ? undefined : typeLabel, creatureType].filter(Boolean) as string[];
+  const englishFallback = lang === "ru" && entity.type === "achievement" && entity.localeFallback && entity.resolvedLocale === "en_US";
+  const labelParts = [englishFallback ? copy.englishOriginal : undefined, fact("slot"), fact("subclass"), fact("slot") ? undefined : typeLabel, creatureType].filter(Boolean) as string[];
   const label = (
     <span className={styles.label}>
       {qualityColour && quality !== undefined ? <span className={styles.qualityValue} style={heroStyle}>{copy.qualityNames[quality]}</span> : null}
@@ -164,7 +165,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
 
   const main = <>
     {unresolvedDescription && !tooltipEntity ? <p className={styles.warning} role="status">{copy.unresolved}</p> : null}
-    {long ? <p className={styles.text}>{text}</p> : null}
+    {long ? <p lang={englishFallback ? "en" : undefined} className={styles.text}>{text}</p> : null}
     {model ? <figure className={styles.model} aria-label={copy.modelLabel(displayName)}>{model}</figure> : null}
     {/* Loot tables, boss lists and sources read more records: they stream in after the hero. */}
     <Suspense fallback={<RecordSectionsSkeleton />}>
@@ -186,7 +187,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
           <span className={styles.heroName} data-long={displayName.length > 34 || undefined}>{displayName}</span>
         </span>
       )}
-      lede={text && !long ? text : undefined}
+      lede={text && !long ? (englishFallback ? <span lang="en">{text}</span> : text) : undefined}
     />
   );
 

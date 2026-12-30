@@ -10,6 +10,13 @@ type CatalogText = {
 export function catalogLocaleView<T extends CatalogText>(record: T, lang: Lang): T {
   const locale = lang === "ru" ? "ru_RU" : "en_US";
   const source = record.localizations?.[locale];
+  // An explicitly English achievement still tells a player how to earn it.
+  // Keep the fallback flag so the UI labels the source and SEO skips the Russian duplicate.
+  if (!source && lang === "ru" && record.type === "achievement" && record.localeFallback && record.resolvedLocale === "en_US") {
+    const english = record.localizations?.en_US;
+    if (english?.name) return { ...record, name: english.name, description: english.resolvedDescription || english.description,
+      rawDescription: english.description, resolvedDescription: english.resolvedDescription, tooltip: undefined };
+  }
   if (source) {
     const invalidName = wrongName(source.name, lang, record.type);
     return { ...record, name: invalidName ? "" : source.name, description: invalidName ? "" : displayText(source.resolvedDescription || source.description, lang),

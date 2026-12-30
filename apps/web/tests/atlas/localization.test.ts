@@ -162,3 +162,12 @@ test("Retail raid progress recognizes full journal titles and both apostrophes",
     assert.equal(wowSourceName(name, "en"), name);
   }
 });
+
+test("explicit English fallback keeps the achievement name and requirement for a labelled page", () => {
+  const original = { name: "Dual Talent Specialization", description: "", resolvedDescription: "Visit your class trainer at level 40." };
+  const display = catalogLocaleView({ type: "achievement", name: "", description: "", locale: "ru_RU", resolvedLocale: "en_US",
+    localeFallback: true, localizations: { en_US: original } }, "ru");
+  assert.equal(display.name, original.name);
+  assert.equal(display.description, original.resolvedDescription);
+  assert.equal(display.localeFallback, true);
+});
