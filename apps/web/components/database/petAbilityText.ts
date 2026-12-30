@@ -5,10 +5,8 @@ import { tooltipContentCopy } from "./tooltipContentCopy";
 // BattlePetAbility supplies the descriptions and unlock levels. Its effect and
 // turn parameters are separate tables, so the numbers inside these functions
 // identify effects, not damage, accuracy or durations.
-function abilityText(raw: string, lang: Lang) {
-  const clean = cleanWowText(raw, lang);
-  const title = /^(.+? \(\d+\):)\s*/.exec(clean);
-  const text = clean.slice(title?.[0].length ?? 0)
+function abilityText(clean: string) {
+  return clean
     .replace(/^(?:\[StandardAccuracy\([^\]]*\)\]\s*Hit Chance|Вероятность попадания:\s*\[StandardAccuracy\([^\]]*\)\])\s*/i, "")
     .replace(/дополнительно (?=\[StandardDamage)/gi, "дополнительный ")
     .replace(/\[StandardDamage\([^\]]*\)\]\s+ед\.\s+\|3-\d+\(\[School\([^\]]*\)\]\)/gi, "урон")
@@ -20,16 +18,20 @@ function abilityText(raw: string, lang: Lang) {
     // Keep independently readable sentences when the game adds a new formula.
     .filter(part => !/\[[^\]]*\(|\|[034]|\$[A-Za-z]|\bX\b/.test(part))
     .join(" ").replace(/\s+([.,;])/g, "$1").trim();
-  if (!title) return text;
-  return text ? `${title[1]} ${text}` : title[1].slice(0, -1);
 }
 
 export function battlePetBlocks(blocks: Block[], lang: Lang) {
   let unresolved = false;
-  const result = blocks.map(block => {
-    if (block.type !== "effect" || typeof block.text !== "string" || !/\[\w+\(/.test(block.text)) return block;
-    unresolved = true;
-    return { ...block, text: abilityText(block.text, lang) };
+  const result = blocks.map((block): Block => {
+    if (block.type !== "effect" || typeof block.text !== "string") return block;
+    const clean = cleanWowText(block.text, lang);
+    const title = /^(.+?) \((\d+)\):\s*/.exec(clean);
+    const body = clean.slice(title?.[0].length ?? 0);
+    const formulas = /\[\w+\(/.test(body);
+    if (formulas) unresolved = true;
+    const text = formulas ? abilityText(body) : body;
+    if (!title) return formulas ? { ...block, text } : block;
+    return { type: "pet_ability", name: title[1], level: Number(title[2]), text };
   });
   if (unresolved) result.push({ type: "subtext", text: tooltipContentCopy[lang].petValues });
   return result;

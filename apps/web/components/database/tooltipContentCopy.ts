@@ -1,6 +1,7 @@
 /** Strings of TooltipContent.tsx in both languages (roadmap item 76). */
 export const tooltipContentCopy = {
   en: {
+    petUnlock: (level: number) => `Unlocks at level ${level}`,
     petValues: "Damage depends on your pet’s stats. Exact chances and durations are unavailable for some abilities.",
     descriptionIsNotResolved: "Description is not resolved for this build yet.",
     itemLevel: "Item level",
@@ -117,6 +118,7 @@ export const tooltipContentCopy = {
     equipment: "Equipment",
   },
   ru: {
+    petUnlock: (level: number) => `Открывается на ${level}-м уровне`,
     petValues: "Урон зависит от характеристик питомца. Для некоторых способностей неизвестны точные шансы срабатывания и длительность.",
     descriptionIsNotResolved: "Описание ещё не разрешено для этой сборки.",
     itemLevel: "Уровень предмета",

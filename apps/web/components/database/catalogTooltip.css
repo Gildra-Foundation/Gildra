@@ -92,3 +92,11 @@
 @media (forced-colors:active){.db-tooltip-panel,.db-tooltip-icon{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
 /* The dialog floats over the page: an opaque face. */
 .db-wow-tooltip.is-expanded .db-tooltip-panel{background:var(--atlas-surface-raised)}
+
+.db-tooltip-pet-ability {
+  margin-block: var(--atlas-space-2);
+  padding-block-start: var(--atlas-space-2);
+  border-top: 1px solid var(--atlas-line-soft);
+  color: var(--atlas-text);
+}
+.db-tooltip-pet-ability strong { color: var(--atlas-text-strong); }

@@ -134,6 +134,10 @@ function TooltipBlock({ block, entityType, product, lang, mentions }: { block: B
   if (type === "spell_effects" && Array.isArray(block.entries)) return <SpellEffects entries={block.entries as Block[]} lang={lang} />;
   if (type === "unique_equipped") return <div>{copy.uniqueEquipped}</div>;
   if (type === "use" || type === "equip") { const text = safeTooltipText(block.text, lang); return text ? <div className="db-tooltip-effect">{text}</div> : null; }
+  if (type === "pet_ability") return <div className="db-tooltip-pet-ability">
+    <div><strong>{String(block.name)}</strong> · <span className="db-tooltip-muted">{copy.petUnlock(Number(block.level))}</span></div>
+    {safeTooltipText(block.text, lang)}
+  </div>;
   if (type === "effect") { const text = safeTooltipText(cleanWowText(String(block.text ?? ""), lang), lang); return text ? <div className="db-tooltip-effect">{effectPrefix(Number(block.trigger), lang)}{text}</div> : null; }
   if (type === "description" && typeof block.text === "string") {
     const text = safeTooltipText(block.text, lang);
