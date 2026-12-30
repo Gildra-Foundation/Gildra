@@ -1,5 +1,6 @@
 "use client";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { X } from "lucide-react";
 import clsx from "clsx";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import styles from "./auction.module.css";
@@ -10,9 +11,9 @@ export type ComboOption = { key: string; label: string; render?: ReactNode };
  * A text field with a list of suggestions (ARIA 1.2 combobox): arrows move through the list, Enter picks,
  * Escape closes. With `onSubmitText`, Enter without a highlighted option submits the typed text.
  */
-export function AuctionCombobox({ id, label, value, onText, options, onPick, onDiscard, onSubmitText, placeholder, empty, icon, busy, disabled, className }: {
+export function AuctionCombobox({ id, label, value, onText, options, onPick, clearLabel, onDiscard, onSubmitText, placeholder, empty, icon, busy, disabled, className }: {
   id: string; label: string; value: string; onText: (text: string) => void; options: readonly ComboOption[];
-  onPick: (option: ComboOption) => void; onDiscard?: () => void; onSubmitText?: (text: string) => void; placeholder?: string; empty?: string;
+  onPick: (option: ComboOption) => void; clearLabel?: string; onDiscard?: () => void; onSubmitText?: (text: string) => void; placeholder?: string; empty?: string;
   icon?: ReactNode; busy?: boolean; disabled?: boolean; className?: string;
 }) {
   const listId = useId(), [open, setOpen] = useState(false), [active, setActive] = useState(-1);
@@ -59,6 +60,8 @@ export function AuctionCombobox({ id, label, value, onText, options, onPick, onD
         value={value} placeholder={placeholder} disabled={disabled} maxLength={100}
         onChange={event => { onText(event.target.value); setOpen(true); setActive(-1); }}
         onFocus={() => setOpen(true)} onBlur={dismiss} onKeyDown={onKeyDown} />
+      {clearLabel && value && onSubmitText ? <button type="button" className={styles.comboClear} aria-label={clearLabel}
+        onClick={() => { document.getElementById(id)?.focus(); dismiss(); onSubmitText(""); }}><X size={16} aria-hidden="true" /></button> : null}
       {busy ? <span className={styles.comboBusy} aria-hidden="true" /> : null}
     </div>
     <ul ref={list} id={listId} role="listbox" aria-label={label} className={styles.comboList} hidden={!shown} onMouseDown={event => event.preventDefault()}>

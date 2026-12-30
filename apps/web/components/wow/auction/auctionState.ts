@@ -9,7 +9,7 @@ import { clampQuantity, COMPARE_QUANTITY_DEFAULT, compareSortKeys, type CompareS
  */
 export type AuctionView = {
   region: AuctionRegion; realm: string;
-  category: AuctionCategoryKey | ""; q: string;
+  category: AuctionCategoryKey | ""; returnTo?: AuctionCategoryKey; q: string;
   items: number[]; compare: boolean;
   item: number | null; itemMarket: "commodities" | "realm";
   sort: AuctionSortKey | ""; dir: "asc" | "desc"; all: boolean;
@@ -35,6 +35,7 @@ export function readAuctionView(params: URLSearchParams, remembered: { region?: 
   const category = auctionCategory(params.get("cat"));
   view.category = category ? category.key : view.q ? "" : DEFAULT_CATEGORY;
   if (category && view.q) view.q = "";
+  if (view.q) view.returnTo = auctionCategory(params.get("from"))?.key;
   view.items = [...new Set((params.get("items") ?? "").split(",").map(id).filter((v): v is number => v !== null))].slice(0, AUCTION_COMPARE_LIMIT);
   view.compare = params.get("view") === "compare" && view.items.length > 0;
   view.item = id(params.get("item") ?? "");
@@ -55,7 +56,10 @@ export function writeAuctionView(view: AuctionView): URLSearchParams {
   const params = new URLSearchParams();
   if (view.region !== "eu") params.set("region", view.region);
   if (view.realm) params.set("realm", view.realm);
-  if (view.q) params.set("q", view.q);
+  if (view.q) {
+    params.set("q", view.q);
+    if (view.returnTo && view.returnTo !== DEFAULT_CATEGORY) params.set("from", view.returnTo);
+  }
   else if (view.category && view.category !== DEFAULT_CATEGORY) params.set("cat", view.category);
   if (view.all) params.set("all", "1");
   if (view.sort) { params.set("sort", view.sort); if (view.dir === "desc") params.set("dir", "desc"); }

@@ -23,7 +23,7 @@ import { auctionErrorMessage } from "./auctionErrors";
 import { AuctionItemDetail } from "./AuctionItemDetail";
 import { AuctionMarketTable, AuctionSort } from "./AuctionMarketTable";
 import { AuctionError, AuctionItemLabel } from "./AuctionMarketParts";
-import { auctionApi as api, auctionRequest, currentItems, nextCompareSort, nextSort, readAuctionView, toggleItem, writeAuctionView, type AuctionView } from "./auctionState";
+import { auctionApi as api, auctionRequest, currentItems, DEFAULT_CATEGORY, nextCompareSort, nextSort, readAuctionView, toggleItem, writeAuctionView, type AuctionView } from "./auctionState";
 import styles from "./auction.module.css";
 
 type Remembered = { region?: string; realms?: Record<string, string> };
@@ -84,7 +84,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   /* Search box: suggestions from the market as you type, Enter shows every match. */
   const [findText, setFindText] = useState<string | null>(null);
   const typed = findText ?? view.q, settled = useDebounced(typed.trim(), 300);
-  const suggestUrl = findText !== null && settled.length >= 2 ? api({ action: "market", region: view.region, lang, q: settled, limit: "8", ...(view.realm ? { realm: view.realm } : {}) }) : null;
+  const suggestUrl = findText !== null && settled === typed.trim() && settled.length >= 2 ? api({ action: "market", region: view.region, lang, q: settled, limit: "8", ...(view.realm ? { realm: view.realm } : {}) }) : null;
   const suggestions = useRequest<AuctionMarketView>(suggestUrl, auctionRequest);
   const suggestOptions = useMemo<ComboOption[]>(() => (suggestions.data?.items ?? []).map(item => ({
     key: `${item.market}:${item.itemId}`, label: item.name ?? String(item.itemId),
@@ -165,8 +165,13 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const openStable = useStableHandler(open);
   const submitSearch = (text: string) => {
     const q = text.trim();
+    if (!q) {
+      setFindText(null);
+      if (view.q) go({ q: "", category: view.returnTo ?? DEFAULT_CATEGORY, sort: "", all: false, item: null });
+      return;
+    }
     if (q.length < 2 && !/^\d$/.test(q)) return;
-    setFindText(null); go({ q, category: "", compare: false, sort: "", all: false, item: null });
+    setFindText(null); go({ q, returnTo: view.category || view.returnTo, category: "", compare: false, sort: "", all: false, item: null });
   };
 
   const title = view.compare ? c.compareTitle : view.q ? `«${view.q}»` : category ? c.categories[category.key] : "";
@@ -176,7 +181,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
     <div className={styles.toolbar} data-realm={needsRealm || undefined}>
       <AuctionCombobox id="auction-find" className={styles.findField} label={c.find} value={typed} placeholder={view.compare ? c.addItem : c.findPlaceholder}
         icon={<Search size={16} />} busy={suggestions.loading} options={suggestOptions} empty={suggestions.data ? c.noSuggestions : undefined}
-        onText={setFindText} onSubmitText={submitSearch}
+        clearLabel={c.clearSearch} onText={setFindText} onSubmitText={submitSearch}
         onPick={option => {
           const [market, id] = option.key.split(":"), item = suggestions.data?.items.find(row => `${row.market}:${row.itemId}` === option.key);
           if (view.compare && item) { add(item); setFindText(""); return; }
