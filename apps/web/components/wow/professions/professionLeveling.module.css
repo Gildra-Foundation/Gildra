@@ -22,7 +22,7 @@
 .number, .have { padding: 0 var(--atlas-space-2); border: 1px solid var(--atlas-line); border-radius: 6px; background: var(--atlas-surface-sunken); color: var(--atlas-text-strong); font: inherit; font-size: var(--atlas-text-body); font-variant-numeric: tabular-nums; text-align: right; appearance: textfield; }
 .number::-webkit-inner-spin-button, .have::-webkit-inner-spin-button { display: none; }
 .number { width: 3.75rem; min-height: 36px; }
-.have { width: 3.125rem; min-height: 30px; }
+.have { width: calc(6ch + 2 * var(--atlas-space-1) + 2px); padding-inline: var(--atlas-space-1); min-height: var(--atlas-control-compact); }
 
 .sources { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .chip { position: relative; display: inline-flex; }
@@ -135,7 +135,6 @@
   .summary.summary { padding: 14px; }
   .sources { flex-wrap: nowrap; margin-inline: -14px; padding: 2px 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .chip, .legendButton { flex: none; }
-  .have { width: 3rem; }
   .shopTable tbody th, .shopTable td { padding-inline-start: 6px; }
   .shopTable tbody th { padding-inline-start: 0; }
   .shopTable .needCell { display: none; }
