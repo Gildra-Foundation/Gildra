@@ -15,7 +15,7 @@
 .sub { margin: var(--atlas-space-4) 0 var(--atlas-space-1); color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.4 var(--atlas-font-ui); }
 .text { margin: 0; font-size: var(--atlas-text-body); line-height: 1.5; }
 /* Beside the heading, without moving it: the lists of the page start on one line. */
-.crafts { display: flex; align-items: center; gap: var(--atlas-space-2); margin-block: -10px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); white-space: nowrap; }
+.crafts { display: flex; align-items: center; gap: var(--atlas-space-2); margin-block-start: -10px; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); white-space: nowrap; }
 .crafts > * { width: 76px; }
 .crafts input { width: 100%; }
 .side { display: grid; gap: var(--atlas-space-5); }
