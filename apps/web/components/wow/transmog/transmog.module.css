@@ -355,9 +355,9 @@
   /* Phone: stage on top, slots as a scrolling row, the picker a bottom sheet that leaves the stage in view. */
   .studio {
     --stage-h: clamp(300px, calc(100dvh - var(--atlas-sticky-top) - 440px), 118vw); --sheet-h: 56dvh; --sheet-peek: 92px;
-    gap: var(--atlas-space-3); padding-bottom: calc(var(--sheet-peek) + var(--atlas-space-3));
+    gap: var(--atlas-space-3); padding-bottom: var(--atlas-space-3);
   }
-  .studio[data-sheet-open] { --stage-h: max(220px, calc(100dvh - var(--atlas-sticky-top) - var(--sheet-h) - 92px)); }
+  .studio[data-sheet-open] { padding-bottom: calc(var(--sheet-peek) + var(--atlas-space-3)); --stage-h: max(220px, calc(100dvh - var(--atlas-sticky-top) - var(--sheet-h) - 92px)); }
   .head { gap: var(--atlas-space-3); }
   .toolbar { flex-wrap: wrap; gap: var(--atlas-space-2); }
   .identity { flex: 1 1 100%; }
@@ -383,12 +383,12 @@
     position: fixed; inset: auto 0 0; z-index: 30; height: var(--sheet-h); padding: 0 var(--atlas-space-3);
     border: 0; border-top: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius-card) var(--atlas-radius-card) 0 0;
     background: var(--atlas-surface); box-shadow: var(--atlas-shadow-panel);
-    transform: translateY(calc(100% - var(--sheet-peek) - env(safe-area-inset-bottom)));
-    transition: transform var(--atlas-duration-slow) var(--atlas-ease);
   }
-  .panel[data-sheet="open"] { transform: none; }
-  /* The folded sheet steps down while the site footer is on screen. */
-  .studio[data-footer-in-view]:not([data-sheet-open]) .panel { transform: translateY(100%); }
+  /* Stay reachable on short frames too, then scroll away with the wardrobe before the footer. */
+  .panel[data-sheet="closed"] {
+    position: sticky; height: calc(var(--sheet-peek) + env(safe-area-inset-bottom)); overflow: clip;
+  }
+  .panel[data-sheet="closed"] .tabs > [role="tabpanel"] { visibility: hidden; }
   .sheetHandle {
     display: flex; justify-content: center; align-items: center; flex: none; width: 100%; height: 28px; padding: 0; border: 0; background: none; cursor: pointer;
   }

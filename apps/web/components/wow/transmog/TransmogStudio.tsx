@@ -61,16 +61,6 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
   const [light, setLight] = useState({ brightness: 1, contrast: 1, shadow: 0.6 });
   const [output, setOutput] = useState<{ scale: 1 | 2; type: FrameSettings["type"] }>({ scale: 1, type: "image/png" });
   const maxScale = useMediaQuery("not all and (pointer: coarse)") ? 2 : 1, scale = Math.min(output.scale, maxScale);
-  const [footerInView, setFooterInView] = useState(false);
-
-  // Phone: the folded sheet steps aside while the site footer is on screen, so it never covers the legal line.
-  useEffect(() => {
-    const footer = [...document.querySelectorAll("footer")].pop();
-    if (!footer || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => setFooterInView(entries.some((entry) => entry.isIntersecting)));
-    observer.observe(footer);
-    return () => observer.disconnect();
-  }, []);
 
   // Once 3D is ready, warm the first page of every slot and of the sets in idle time.
   useEffect(() => {
@@ -186,8 +176,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
   const frameSettings: FrameSettings = { format: state.format, background: state.background, pose: state.pose, ...light, title: state.title, subtitle: state.subtitle, mark: state.mark, ...output };
 
   return (
-    <section className={styles.studio} aria-label={c.title} data-transmog-ready={outfit.ready || undefined} data-sheet-open={sheetOpen || undefined}
-      data-footer-in-view={footerInView || undefined}>
+    <section className={styles.studio} aria-label={c.title} data-transmog-ready={outfit.ready || undefined} data-sheet-open={sheetOpen || undefined}>
       <div className={styles.head}>
         {hero}
         <TransmogToolbar lang={lang} outfit={outfit} onShare={() => void share()}
