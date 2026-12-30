@@ -76,10 +76,14 @@ export function SearchPage({
         title={editions[product] ? `${t.title} · ${editions[product]}` : t.title}
         className={styles.hero}
         actions={<>
-          <SearchRouteForm className={styles.searchForm} action={`${prefix}/search`} role="search">
+          <SearchRouteForm key={query} className={styles.searchForm} action={`${prefix}/search`} role="search"
+            tabs={query ? { query, label: t.kindsLabel, choices: kinds.map((value) => ({
+              current: kind === value, href: searchHref(lang, "", value, selectedGames, product),
+              title: value === "all" ? t.all : value === "characters" ? t.characters : t.items,
+            })) } : undefined}>
             <span className={styles.searchField}>
               <Search className={styles.searchIcon} aria-hidden="true" />
-              <input name="q" type="search" aria-label={t.inputLabel} defaultValue={query} placeholder={t.placeholder} autoComplete="off" autoFocus={!query} />
+              <input id="platform-search-input" name="q" type="search" aria-label={t.inputLabel} defaultValue={query} placeholder={t.placeholder} autoComplete="off" autoFocus={!query} />
               {product !== "wow" && <input type="hidden" name="product" value={product} />}
               {kind !== "all" ? <input type="hidden" name="type" value={kind} /> : null}
               {selectedGames.length < catalogGames.length ? selectedGames.map((game) => <input key={game} type="hidden" name="game" value={game} />) : null}
@@ -89,15 +93,7 @@ export function SearchPage({
             </span>
             <AtlasButton type="submit" variant="primary">{t.submit}</AtlasButton>
           </SearchRouteForm>
-          {query ? (
-            <nav className={styles.kindTabs} aria-label={t.kindsLabel}>
-              {kinds.map((value) => (
-                <Link aria-current={kind === value ? "page" : undefined} href={searchHref(lang, query, value, selectedGames, product)} key={value}>
-                  {value === "all" ? t.all : value === "characters" ? t.characters : t.items}
-                </Link>
-              ))}
-            </nav>
-          ) : null}
+
         </>}
       />
 
