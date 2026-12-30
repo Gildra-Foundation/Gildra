@@ -17,6 +17,9 @@ const UNKNOWN_VALUE = /\ba game-defined value\b|значени(?:е|я|ем|ю),
 export function playerText(text: string, lang: Lang) {
   if (!text) return text;
   return formatQuestText(text.replaceAll(UNKNOWN_VALUE, "X"), lang)
+    // A level cap needs a number. The same unresolved counter may arrive in either language.
+    .replace(/\s*Cannot be used by players higher than level (?:the maximum level|\$ctrmax\d+)\./gi, "")
+    .replace(/\s*Игроки выше (?:the maximum level|максимальный уровень|\$ctrmax\d+)-го уровня не могут применить этот предмет\./gi, "")
     // A substituted period can already include the unit printed by the effect template.
     .replace(/(\d)\s+(sec|сек)\.?\s+\2(?=[.\s,;!]|$)/gi, "$1 $2")
     .replace(/(\d)\s+sec\.?\s+seconds?\b/gi, "$1 sec")

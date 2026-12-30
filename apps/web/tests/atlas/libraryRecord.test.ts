@@ -17,6 +17,13 @@ const rel = (direction: Relationship["direction"], relation: string, entity: Par
 };
 
 describe("library record: game text", () => {
+  it("drops only the unresolved level cap from item effects", () => {
+    assert.equal(playerText("Castable in combat. Cannot be used by players higher than level the maximum level.", "en"), "Castable in combat.");
+    assert.equal(playerText("Можно применять в бою. Игроки выше the maximum level-го уровня не могут применить этот предмет.", "ru"), "Можно применять в бою.");
+    const known = "Cannot be used by players higher than level 80.";
+    assert.equal(playerText(known, "en"), known);
+  });
+
   it("preserves bleed intervals and resolved damage while collapsing a wholly unknown combo table", () => {
     const en = [1, 2, 3, 4, 5].map(n => n + (n === 1 ? " point " : " points") + ": X damage over 12 sec.").join("\n");
     const ru = ["1 прием", "2 приема", "3 приема", "4 приема", "5 приемов"].map(n => n + ": X ед. урона за 12 сек.").join("\n");
