@@ -5,7 +5,7 @@ import { altPath, type Lang } from "@/lib/i18n-paths";
 import { singleLanguagePaths } from "@/lib/routes/registry";
 import { saveLocaleSwitch } from "./localeSwitch";
 import { localeSwitchCopy } from "./localeSwitchCopy";
-import { useLocaleQuery } from "./useLocaleQuery";
+import { localeGuideHash, useLocaleQuery } from "./useLocaleQuery";
 import styles from "./localeSwitch.module.css";
 import "./localeTransition.css";
 
@@ -82,9 +82,9 @@ export function LocaleSwitch({ path, lang }: { path: string; lang: Lang }) {
       return;
     }
     if (to === lang || pending) return;
-    const guide = /^\/(?:ru\/)?wow\/mythic-plus(?:\/|$)/.test(window.location.pathname);
-    const destination = altPath(path, to) + window.location.search + (guide ? window.location.hash : "");
-    saveLocaleSwitch(destination, root.current?.closest("header") ?? null);
+    const page = altPath(path, to) + window.location.search;
+    const destination = page + localeGuideHash(path, window.location.hash);
+    saveLocaleSwitch(page, root.current?.closest("header") ?? null);
     setPending(to);
     // The pill, the loading line and the dissolve start on this frame, not
     // after a React render that a busy page could push past the start of the navigation.

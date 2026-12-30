@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import vm from "node:vm";
 
-import { localeQuery } from "../../components/platform/locale/useLocaleQuery.ts";
+import { localeGuideHash, localeQuery } from "../../components/platform/locale/useLocaleQuery.ts";
 import { localeArrivalScript } from "../../components/platform/locale/localeArrivalScript.ts";
 import { LOCALE_SWITCH_KEY, readingAnchor } from "../../components/platform/locale/localeSwitch.ts";
 
@@ -133,4 +133,14 @@ it("keeps the active auction, comparison and open item in both languages", () =>
     assert.equal(localeQuery(path, "?q=ore&from=weapons&sort=min"), "?q=ore&from=weapons&sort=min");
   }
   assert.equal(localeQuery("/wow/auction/tools", market), "");
+});
+
+it("both locale links retain the selected raid encounter or dungeon pull", () => {
+  const boss = "#boss=vaelgor-ezzorak&difficulty=heroic&spec=63";
+  for (const prefix of ["", "/ru"]) {
+    assert.equal(localeGuideHash(prefix + "/wow/raids/the-voidspire", boss), boss);
+    assert.equal(localeGuideHash(prefix + "/wow/mythic-plus/midnight-season-2/voidscar-arena", "#pull-6"), "#pull-6");
+    assert.equal(localeGuideHash(prefix + "/wow/raids-other", boss), "");
+  }
+  assert.equal(localeGuideHash(null, boss), "");
 });

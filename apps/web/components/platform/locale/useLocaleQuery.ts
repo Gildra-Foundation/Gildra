@@ -29,17 +29,25 @@ export function notifyLocaleQuery() {
   window.dispatchEvent(new Event("wow-locale-query"));
 }
 
+// Both the footer and header must name the selected encounter, even when
+// the link opens in another tab where the reading-position handoff is absent.
+export function localeGuideHash(path: string | null, hash: string) {
+  return path && /^\/(?:ru\/)?wow\/(?:raids|mythic-plus)(?:\/|$)/.test(path) ? hash : "";
+}
+
 function subscribe(update: () => void) {
+  window.addEventListener("hashchange", update);
   window.addEventListener("popstate", update);
   window.addEventListener("wow-locale-query", update);
   return () => {
+    window.removeEventListener("hashchange", update);
     window.removeEventListener("popstate", update);
     window.removeEventListener("wow-locale-query", update);
   };
 }
 
 export function useLocaleQuery(path: string | null) {
-  return useSyncExternalStore(subscribe, () => localeQuery(path, window.location.search), () => "");
+  return useSyncExternalStore(subscribe, () => localeQuery(path, window.location.search) + localeGuideHash(path, window.location.hash), () => "");
 }
 
 // A rewritten region can change without changing the visible pathname.
