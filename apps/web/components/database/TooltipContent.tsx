@@ -1,3 +1,4 @@
+import { battlePetBlocks } from "./petAbilityText";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import type { CatalogRecord } from "@/lib/api/client";
 import { formatNumber } from "@/lib/format";
@@ -35,7 +36,8 @@ export function TooltipBody({ entity, lang, iconSymbol = "#ic-gem" }: { entity: 
   // The same words often come twice (item subtitle and quoted description, "Season 14 Elite"): the first one stays.
   const seenText = new Set<string>();
   const hasStatAmounts = tooltip.blocks.some((block) => String(block.type ?? "") === "stats" && rows(block.entries).some((stat) => stat.value != null && Number.isFinite(Number(stat.value))));
-  const blocks = tooltip.blocks.filter((block) => {
+  const source = entity.type === "battle_pet" ? battlePetBlocks(tooltip.blocks, lang) : tooltip.blocks;
+  const blocks = source.filter((block) => {
     if (["description", "name_description", "subtext"].includes(String(block.type ?? "")) && typeof block.text === "string" && block.text.trim()) {
       const key = block.text.trim().toLocaleLowerCase();
       if (seenText.has(key)) return false;

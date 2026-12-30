@@ -213,3 +213,15 @@ it("refining uses localized item names, real quantities and separate quality lab
   assert.equal(refiningRecipe(tooltip, english.replace("18", "19"), "en"), undefined);
   assert.equal(input.name, "Затемненный камень");
 });
+
+it("keeps pet skill levels, known effects and literal durations without client formulas", async () => {
+  const { battlePetBlocks } = await import("../../components/database/petAbilityText.ts");
+  const effects = (text: string) => [{ type: "effect", text }];
+  const ru = battlePetBlocks(effects("Укус (1): Вероятность попадания: [StandardAccuracy(1,1)] Наносит [StandardDamage(1,1)] ед. |3-9([School()])."), "ru");
+  assert.equal(ru[0].text, "Укус (1): Наносит урон.");
+  const en = battlePetBlocks(effects("Eye (2): Increases damage by [abs(abilityStateMod(25,154))]% for 1 round."), "en");
+  assert.equal(en[0].text, "Eye (2): Increases damage for 1 round.");
+  const beam = battlePetBlocks(effects("Beam (10): Damage increases by [FormatDamage(foo() * AttackBonus())] each time. Max [FormatDamage(points())] [School()] damage."), "en");
+  assert.equal(beam[0].text, "Beam (10): Damage increases each time.");
+  assert.equal(beam[1].type, "subtext");
+});
