@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { batchQuantity } from "../../components/wow/forever/professions/batch.ts";
-import { professionBySlug } from "../../lib/forever/guides/professions.ts";
+import { professionBySlug, professions, recipesForPage } from "../../lib/forever/guides/professions.ts";
 
 test("the output and each reagent use the same craft count", () => {
   for (const [slug, id, totals] of [["leatherworking", 2149, ["20", "10"]], ["alchemy", 1245250, ["10", "10"]]] as const) {
@@ -11,4 +11,26 @@ test("the output and each reagent use the same craft count", () => {
     assert.equal(batchQuantity(recipe.output!, 1), "1");
   }
   assert.equal(batchQuantity({ quantity: 1, quantityRange: [1, 3] }, 10), "10–30");
+});
+
+test("filtering by skill keeps unknown requirements separate without losing recipes across pages", () => {
+  for (const profession of professions) {
+    const { pages } = recipesForPage(profession, { skill: "300" }, 25);
+    const ids: number[] = [];
+    for (let page = 1; page <= pages; page++) {
+      const { recipes, unknown } = recipesForPage(profession, { skill: "300", page: String(page) }, 25);
+      assert.ok(recipes.every(recipe => recipe.requiredSkill !== null));
+      assert.ok(unknown.every(recipe => recipe.requiredSkill === null));
+      assert.ok(recipes.length + unknown.length <= 25);
+      ids.push(...[...recipes, ...unknown].map(row => row.id));
+    }
+    assert.equal(ids.length, profession.recipes.length);
+    assert.deepEqual(new Set(ids), new Set(profession.recipes.map(row => row.id)));
+  }
+  for (const [slug, q] of [["herbalism", "Ароматная свеча"], ["fishing", "Fish Bowl"]]) {
+    const prof = professionBySlug(slug)!;
+    assert.equal(recipesForPage(prof, { skill: "300", q }, 25).unknown.length, 1);
+    assert.equal(recipesForPage(prof, { q }, 25).recipes.length, 1);
+    assert.equal(recipesForPage(prof, { skill: "1", q: "no match" }, 25).unknown.length, 0);
+  }
 });

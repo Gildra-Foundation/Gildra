@@ -6,7 +6,7 @@ import { AtlasTable } from '@gildra/atlas-ui/AtlasTable';
 import { AtlasCheckbox, AtlasSection } from '@/components/atlas';
 import { itemQualityColors } from '@/lib/atlas/dataPalette';
 import { foreverItemPath } from '@/lib/forever/guides/links';
-import { professions, professionBySlug, filterRecipes, pageNumber, type RecipeFilters, type Profession, type Recipe } from '@/lib/forever/guides/professions';
+import { professions, professionBySlug, recipesForPage, type RecipeFilters, type Profession, type Recipe } from '@/lib/forever/guides/professions';
 import { gearName, trainerName, trainerPlace } from '@/lib/forever/guides/professionNames';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { ForeverFrame } from '../ForeverFrame';
@@ -51,10 +51,7 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
   const prof = professionBySlug(slug);
   if (!prof) notFound();
   const c = copy[lang];
-  const found = filterRecipes(prof, filters);
-  const pages = Math.max(1, Math.ceil(found.length / PAGE));
-  const page = pageNumber(filters.page, found.length, PAGE);
-  const recipes = found.slice((page - 1) * PAGE, page * PAGE);
+  const { recipes, unknown, pages, page } = recipesForPage(prof, filters, PAGE);
   const list = `${path(lang, slug)}#recipes`;
   const pageHref = (n: number) => {
     const q = new URLSearchParams();
@@ -64,6 +61,14 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
   };
   const filtered = Boolean(filters.q || filters.skill || filters.fresh || (filters.source && filters.source !== 'all') || (filters.camp && filters.camp !== 'all'));
   const fresh = prof.recipes.filter(recipe => recipe.new).length;
+  const table = (rows: Recipe[], label: string) => <AtlasTable layout="rows" className={styles.recipes} label={label} rows={rows} rowKey={recipe => String(recipe.id)} columns={[
+    { key: 'name', header: c.recipeName, rowHeader: true, cell: recipe => <Link className={styles.name} href={path(lang, `${slug}/${recipe.id}`)} prefetch={false}>
+      <Image src={professionIcon(recipe.icon)} alt="" width={36} height={36} unoptimized loading="lazy" /><span>{recipe.name[lang]}{recipe.new ? <> <small>{c.freshShort}</small></> : null}</span></Link> },
+    { key: 'skill', header: c.skillShort, numeric: true, cell: recipe => recipe.requiredSkill ?? '—' },
+    { key: 'reagents', header: c.materials, className: styles.reagentsCell, cell: recipe => <ul className={styles.reagents}>{recipe.reagents.map(reagent => <li key={reagent.id}>
+      <Link href={foreverItemPath(reagent.id, lang)} prefetch={false}><Image src={professionIcon(prof.items[reagent.id].icon)} alt="" width={20} height={20} unoptimized loading="lazy" />{reagent.quantity} × {prof.items[reagent.id].name[lang]}</Link></li>)}</ul> },
+    { key: 'source', header: c.source, className: styles.sourceCell, cell: recipe => recipeSource(recipe, lang) || '—' },
+  ]} />;
   return <ForeverFrame lang={lang} page="professions">
     <ForeverHero lang={lang} trail={[{ label: c.crumb, href: path(lang) }, { label: prof.name[lang] }]} eyebrow={c.kinds[prof.kind]}
       crest={<Image src={professionIcon(prof.icon)} alt="" width={64} height={64} unoptimized priority />}
@@ -78,14 +83,13 @@ export function ProfessionPage({ lang, slug, filters }: { lang: Lang; slug: stri
         <ForeverSelect name="camp" label={c.camp} defaultValue={filters.camp ?? 'all'} options={[{ value: 'all', label: c.any }, { value: 'yes', label: c.onlyCamp }]} />
         <div className={styles.check}><AtlasCheckbox name="fresh" value="yes" defaultChecked={filters.fresh === 'yes'} label={c.fresh} /></div>
       </ForeverFilters>
-      {recipes.length ? <AtlasTable layout="rows" className={styles.recipes} label={c.recipes} rows={recipes} rowKey={recipe => String(recipe.id)} columns={[
-        { key: 'name', header: c.recipeName, rowHeader: true, cell: recipe => <Link className={styles.name} href={path(lang, `${slug}/${recipe.id}`)} prefetch={false}>
-          <Image src={professionIcon(recipe.icon)} alt="" width={36} height={36} unoptimized loading="lazy" /><span>{recipe.name[lang]}{recipe.new ? <> <small>{c.freshShort}</small></> : null}</span></Link> },
-        { key: 'skill', header: c.skillShort, numeric: true, cell: recipe => recipe.requiredSkill ?? '—' },
-        { key: 'reagents', header: c.materials, className: styles.reagentsCell, cell: recipe => <ul className={styles.reagents}>{recipe.reagents.map(reagent => <li key={reagent.id}>
-          <Link href={foreverItemPath(reagent.id, lang)} prefetch={false}><Image src={professionIcon(prof.items[reagent.id].icon)} alt="" width={20} height={20} unoptimized loading="lazy" />{reagent.quantity} × {prof.items[reagent.id].name[lang]}</Link></li>)}</ul> },
-        { key: 'source', header: c.source, className: styles.sourceCell, cell: recipe => recipeSource(recipe, lang) || '—' },
-      ]} /> : <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty>}
+      {recipes.length > 0 && table(recipes, c.recipes)}
+      {unknown.length > 0 && <>
+        <h3 className={styles.sub}>{c.unknownSkill}</h3>
+        <p className={styles.text}>{c.unknownHint}</p>
+        {table(unknown, c.unknownSkill)}
+      </>}
+      {!recipes.length && !unknown.length && <ForeverEmpty lang={lang}>{filtered ? sharedCopy[lang].emptyText : undefined}</ForeverEmpty>}
       <ForeverPager lang={lang} label={c.recipes} page={page} pages={pages} prev={page > 1 ? pageHref(page - 1) : undefined} next={page < pages ? pageHref(page + 1) : undefined} />
     </AtlasSection>
     <AtlasSplit className={styles.about} weights={prof.trainers.length ? [1, 2] : undefined}>
@@ -119,7 +123,7 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
     <ForeverHero lang={lang} trail={[{ label: c.crumb, href: path(lang) }, { label: prof.name[lang], href: path(lang, slug) }, { label: recipe.name[lang] }]}
       eyebrow={recipe.new ? `${prof.name[lang]} · ${c.fresh}` : prof.name[lang]}
       crest={<Image src={professionIcon(recipe.icon)} alt="" width={64} height={64} unoptimized priority />}
-      title={recipe.name[lang]} stats={stats.length ? stats : undefined} />
+      title={recipe.name[lang]} lede={recipe.requiredSkill === null ? c.unknownSkill : undefined} stats={stats.length ? stats : undefined} />
     <RecipeMaterials lang={lang} reagents={recipe.reagents.map(recipeItem)} output={output}
       tools={recipe.tools.length > 0 || recipe.station ? <dl className={styles.facts}>
           {recipe.tools.length > 0 && <div><dt>{c.tools}</dt><dd>{recipe.tools.map(tool => gearName(tool, lang)).join(', ')}</dd></div>}

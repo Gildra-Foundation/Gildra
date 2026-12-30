@@ -30,3 +30,20 @@ export function pageNumber(value: string | undefined, count: number, size = 50) 
   const number = value && /^\d+$/.test(value) ? Number(value) : 1;
   return Math.max(1, Math.min(Math.ceil(count / size) || 1, Number.isSafeInteger(number) ? number : 1));
 }
+
+/** Keep unknown minima separate. The yellow and grey thresholds say nothing about when a skill can be learned. */
+export function recipesForPage(profession: Profession, filters: RecipeFilters, size: number) {
+  const matches = filterRecipes(profession, filters);
+  const unknown = /^\d{1,3}$/.test(filters.skill ?? '') ? filterRecipes(
+    { ...profession, recipes: profession.recipes.filter(recipe => recipe.requiredSkill === null) },
+    { ...filters, skill: undefined },
+  ) : [];
+  const count = matches.length + unknown.length;
+  const page = pageNumber(filters.page, count, size);
+  const start = (page - 1) * size;
+  return {
+    page, pages: Math.max(1, Math.ceil(count / size)),
+    recipes: matches.slice(start, start + size),
+    unknown: unknown.slice(Math.max(0, start - matches.length), Math.max(0, start + size - matches.length)),
+  };
+}
