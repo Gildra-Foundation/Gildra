@@ -17,6 +17,7 @@ import { ForeverChips, ForeverCrest, ForeverCrests, ForeverHero, ForeverIcon, Fo
 import { ClassChanges } from './ClassChanges';
 import { ClassRoleFilter } from './ClassRoleFilter';
 import { ComparisonCredit, RoleBadges, rolesOf, treesOf } from './classParts';
+import { changesHref } from './query';
 import { classesCopy } from './classesCopy';
 import styles from './classes.module.css';
 
@@ -117,7 +118,7 @@ export function ForeverChangesPage({ lang, c, query }: { lang: Lang; c: ForeverC
   const base = p(lang, '/wow/forever/changes');
   return <ForeverFrame lang={lang} page="changes">
     <ForeverHero lang={lang} trail={[{ label: t.changes }]} title={t.changes} lede={t.lede} />
-    <ForeverChips label={t.class} chips={foreverClasses.map(entry => ({ href: `${base}?class=${entry.slug}#changes`, label: entry.name[lang], icon: classIcon(entry.icon)!, active: entry.slug === c.slug }))} />
+    <ForeverChips label={t.class} chips={foreverClasses.map(entry => ({ href: changesHref(base, query, entry.slug), label: entry.name[lang], icon: classIcon(entry.icon)!, active: entry.slug === c.slug }))} />
     <AtlasSection id="changes" title={c.name[lang]}
       aside={<Link className={foreverLink} href={p(lang, `/wow/forever/classes/${c.slug}`)} prefetch={false}>{t.aboutClass}<ArrowRight aria-hidden="true" /></Link>}>
       <ClassChanges lang={lang} classSlug={c.slug} query={query} action="/wow/forever/changes" chooseClass />

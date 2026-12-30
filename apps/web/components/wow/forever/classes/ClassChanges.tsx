@@ -6,6 +6,7 @@ import { changeStatuses, classChangeIconUrl, classSpellPath, matchesChanges, pag
 import { classesSnapshot as snapshot, classTrees, diffWords } from '@/lib/data/wow/foreverClasses';
 import { formatNumber } from "@/lib/format";
 import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverPager, ForeverSearch, ForeverSelect, foreverLink } from '../shared';
+import { changesHref } from './query';
 import { classesCopy } from './classesCopy';
 import styles from './classes.module.css';
 
@@ -73,17 +74,11 @@ export function ClassChanges({ lang, classSlug, query, action, chooseClass = fal
   const page = pageNumber(query.page, filtered.length);
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const base = `${p(lang, action)}${chooseClass ? `?class=${classSlug}` : ''}#changes`;
-  function href(nextPage: number) {
-    const search = new URLSearchParams();
-    if (chooseClass) search.set('class', classSlug);
-    for (const key of ['kind', 'status', 'q'] as const) if (query[key]) search.set(key, query[key]!);
-    if (nextPage > 1) search.set('page', String(nextPage));
-    return `${p(lang, action)}${search.size ? `?${search}` : ''}#changes`;
-  }
+  const href = (nextPage: number) => changesHref(p(lang, action), query, chooseClass ? classSlug : undefined, nextPage);
   // The hint names what can be typed: two changes of this class and one of its trees.
   const hint = [own.find(row => row.status === 'changed'), own.find(row => row.status === 'added')].flatMap(row => row ? [row.name[lang]] : []).concat(classTrees[classSlug][0].name[lang]).join(', ');
   return <>
-    <ForeverFilters lang={lang} inline action={`${p(lang, action)}#changes`} hidden={{ class: chooseClass ? classSlug : undefined }}
+    <ForeverFilters key={href(page)} lang={lang} inline action={`${p(lang, action)}#changes`} hidden={{ class: chooseClass ? classSlug : undefined }}
       reset={query.kind || query.status || query.q ? base : undefined}
       search={<ForeverSearch name="q" label={t.search} placeholder={`${hint}…`} defaultValue={query.q || ''} />}>
       <ForeverSelect name="kind" label={t.kind} defaultValue={query.kind || ''} options={[{ value: '', label: t.all }, { value: 'spellbook', label: t.spellbook }, { value: 'talent', label: t.talents }]} />

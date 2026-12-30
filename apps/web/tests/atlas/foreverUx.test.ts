@@ -4,7 +4,7 @@ import { createDungeonSearch, matchesSearch, matchesLevel, matchesLoot, validDun
 import { bossLootQuery } from "../../components/wow/forever/lootSource.ts";
 import { instanceName } from "../../components/wow/forever/instanceLocalization.ts";
 import { newDungeons, returningDungeonDetails } from "../../components/wow/forever/instanceData.ts";
-import { readChangeQuery } from "../../components/wow/forever/classes/query.ts";
+import { changesHref, readChangeQuery } from "../../components/wow/forever/classes/query.ts";
 import { changeStatuses } from "../../data/wow/forever/classes/model.ts";
 
 test("the class change form accepts every listed status, including moved, and rejects invalid input", () => {
@@ -80,4 +80,13 @@ test("combines cached dungeon names with hit and loot terms across searches", ()
 test("dungeon level edits apply only a whole playable level or an explicit reset", () => {
   for (const value of ["", "1", "13", "60"]) assert.ok(validDungeonLevel(value));
   for (const value of ["0", "-1", "61", "100", "3.5", "1e1", "abc"]) assert.equal(validDungeonLevel(value), false);
+});
+
+test("class links keep applied filters and restart pagination", () => {
+  const query = readChangeQuery({ kind: "talent", status: "moved", q: "Fire & Лёд", page: "4" });
+  const href = changesHref("/ru/wow/forever/changes", query, "mage");
+  const url = new URL(href, "https://wowarcana.com");
+  assert.equal(url.hash, "#changes");
+  assert.deepEqual(Object.fromEntries(url.searchParams), { class: "mage", kind: "talent", status: "moved", q: "Fire & Лёд" });
+  assert.equal(changesHref("/wow/forever/classes/mage", {}, undefined, 2), "/wow/forever/classes/mage?page=2#changes");
 });
