@@ -187,7 +187,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
       </AtlasSelect>
       {needsRealm ? <AuctionCombobox id="auction-realm" className={styles.realmField} label={c.realm} value={realmText ?? realmName}
         placeholder={realms.loading ? c.loadingRealms : c.realmPick} disabled={!realms.data}
-        options={realmOptions} empty={c.realmEmpty} onText={setRealmText}
+        options={realmOptions} empty={c.realmEmpty} onText={setRealmText} onDiscard={() => setRealmText(null)}
         onPick={option => { setRealmText(null); go({ realm: option.key }, "replace"); }} /> : null}
     </div>
     {needsRealm && realms.error ? <div className={styles.error} role="alert"><p>{auctionErrorMessage(realms.error.code, lang)}</p><AtlasButton size="sm" onClick={realms.reload}>{c.retry}</AtlasButton></div> : null}
@@ -204,7 +204,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
     <div className={styles.answer} data-item={beside && detail ? true : undefined}>
       <section id="auction-results" className={styles.results} aria-labelledby="auction-results-title">
         <div className={styles.resultsHead}>
-          <h2 id="auction-results-title" className={styles.resultsTitle}>{title}</h2>
+          <h2 id="auction-results-title" className={styles.resultsTitle}>{title} · {view.region.toUpperCase()}{needsRealm && view.realm ? ` · ${realmName || view.realm}` : ""}</h2>
           {!view.compare && !view.q && split.split ? <AtlasSegmented className={styles.segmented} size="sm" aria-label={c.all} value={view.all ? "all" : "current"}
             onValueChange={value => go({ all: value === "all" }, "replace")} options={[{ value: "current", label: c.current }, { value: "all", label: c.all }]} /> : null}
           {!view.compare && rows.length ? <AuctionSort lang={lang} sort={view.sort} dir={view.dir} onSort={sortBy} /> : null}

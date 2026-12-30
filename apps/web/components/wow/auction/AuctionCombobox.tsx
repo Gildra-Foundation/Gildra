@@ -10,14 +10,15 @@ export type ComboOption = { key: string; label: string; render?: ReactNode };
  * A text field with a list of suggestions (ARIA 1.2 combobox): arrows move through the list, Enter picks,
  * Escape closes. With `onSubmitText`, Enter without a highlighted option submits the typed text.
  */
-export function AuctionCombobox({ id, label, value, onText, options, onPick, onSubmitText, placeholder, empty, icon, busy, disabled, className }: {
+export function AuctionCombobox({ id, label, value, onText, options, onPick, onDiscard, onSubmitText, placeholder, empty, icon, busy, disabled, className }: {
   id: string; label: string; value: string; onText: (text: string) => void; options: readonly ComboOption[];
-  onPick: (option: ComboOption) => void; onSubmitText?: (text: string) => void; placeholder?: string; empty?: string;
+  onPick: (option: ComboOption) => void; onDiscard?: () => void; onSubmitText?: (text: string) => void; placeholder?: string; empty?: string;
   icon?: ReactNode; busy?: boolean; disabled?: boolean; className?: string;
 }) {
   const listId = useId(), [open, setOpen] = useState(false), [active, setActive] = useState(-1);
   const shown = open && (options.length > 0 || Boolean(empty && value.trim().length >= 2 && !busy));
   const pick = (option: ComboOption) => { onPick(option); setOpen(false); setActive(-1); };
+  const dismiss = () => { setOpen(false); setActive(-1); onDiscard?.(); };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault(); setOpen(true);
@@ -26,8 +27,15 @@ export function AuctionCombobox({ id, label, value, onText, options, onPick, onS
     } else if (event.key === "Enter") {
       if (shown && active >= 0 && options[active]) { event.preventDefault(); pick(options[active]); }
       else if (onSubmitText) { event.preventDefault(); setOpen(false); onSubmitText(value); }
+      else {
+        event.preventDefault();
+        const text = value.trim().toLowerCase();
+        const exact = options.filter(option => option.label.toLowerCase() === text || option.key === text);
+        if (exact.length === 1) pick(exact[0]);
+        else dismiss();
+      }
     } else if (event.key === "Escape") {
-      if (open) { event.preventDefault(); setOpen(false); setActive(-1); }
+      if (open) { event.preventDefault(); dismiss(); }
     }
   };
   return <div className={clsx(styles.combo, className)}>
@@ -39,7 +47,7 @@ export function AuctionCombobox({ id, label, value, onText, options, onPick, onS
         aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
         value={value} placeholder={placeholder} disabled={disabled} maxLength={100}
         onChange={event => { onText(event.target.value); setOpen(true); setActive(-1); }}
-        onFocus={() => setOpen(true)} onBlur={() => { setOpen(false); setActive(-1); }} onKeyDown={onKeyDown} />
+        onFocus={() => setOpen(true)} onBlur={dismiss} onKeyDown={onKeyDown} />
       {busy ? <span className={styles.comboBusy} aria-hidden="true" /> : null}
     </div>
     <ul id={listId} role="listbox" aria-label={label} className={styles.comboList} hidden={!shown} onMouseDown={event => event.preventDefault()}>
