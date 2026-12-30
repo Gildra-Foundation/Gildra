@@ -98,7 +98,8 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
       <CatalogBehavior rootId={ROOT_ID} lang={lang} zeroResults={zeroResults} />
 
       <AtlasWorkbench width={280} rail={<>
-        <form className={styles.toolbar} role="search" action={base} method="get" data-catalog-form data-track="catalog_search_submitted" data-track-props={JSON.stringify({ type: dataset.entityType })}>
+        {/* Leaving a filtered list also discards unsubmitted drafts, including errors in collapsed controls. */}
+        <form key={narrowed ? "filtered" : "all"} className={styles.toolbar} role="search" action={base} method="get" data-catalog-form data-track="catalog_search_submitted" data-track-props={JSON.stringify({ type: dataset.entityType })}>
           <div className={styles.search}>
             <AtlasHidden><label htmlFor="library-dataset-search">{copy.searchLabel(dataset.name)}</label></AtlasHidden>
             <LibrarySearchBox key={query} lang={lang} id="library-dataset-search" defaultValue={query} placeholder={copy.searchPlaceholder} dataset={dataset.slug} product={selectedProduct} />
