@@ -7,6 +7,7 @@ import type { SearchKind } from "@/lib/platform/catalog/types";
  */
 export type SearchRow = {
   id: string;
+  spellId?: number;
   href: string;
   name: string;
   typeLabel: string;
@@ -52,8 +53,17 @@ export function searchCursor(value: string | string[] | null | undefined) {
  */
 export function distinctRows(rows: SearchRow[]) {
   const seen = new Set<string>();
-  return rows.filter(({ typeLabel, name, description, iconUrl, quality, meta }) => {
-    const look = JSON.stringify([typeLabel, name, description, iconUrl, quality, meta]);
+  return rows.filter(({ typeLabel, name, description, iconUrl, quality, meta, spellId }) => {
+    const look = JSON.stringify([typeLabel, name, description, iconUrl, quality, meta, spellId]);
     return !seen.has(look) && seen.add(look);
   });
+}
+
+/** A second page can introduce a namesake of a spell already on screen. */
+export function distinguishSpells(rows: SearchRow[]) {
+  const count = new Map<string, number>();
+  for (const row of rows) if (row.spellId) count.set(row.name, (count.get(row.name) ?? 0) + 1);
+  return rows.map((row) => row.spellId && (count.get(row.name) ?? 0) > 1
+    ? { ...row, meta: [`ID ${row.spellId}`, ...row.meta] }
+    : row);
 }

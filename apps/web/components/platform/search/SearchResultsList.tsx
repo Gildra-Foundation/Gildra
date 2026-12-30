@@ -4,7 +4,7 @@ import { CatalogRecordList, CatalogRecordRow } from "@/components/database/Catal
 import { ListMore } from "@/components/library/ListMore";
 import { appendRows, usePagedList } from "@/lib/client/usePagedList";
 import type { Lang } from "@/lib/i18n-paths";
-import { distinctRows, searchListParams, type SearchListQuery, type SearchRow } from "./searchList";
+import { distinguishSpells, distinctRows, searchListParams, type SearchListQuery, type SearchRow } from "./searchList";
 import styles from "./searchPage.module.css";
 
 type Props = {
@@ -36,7 +36,7 @@ export function SearchResultsList({ lang, rows: firstRows, next, query, nextHref
 
   return (
     <div className={styles.found} onClickCapture={list.rememberPlace}>
-      {Array.from(Map.groupBy(list.rows, (row) => row.typeLabel)).map(([type, group]) => (
+      {Array.from(Map.groupBy(distinguishSpells(list.rows), (row) => row.typeLabel)).map(([type, group]) => (
         <section key={type} aria-label={type}>
           <h2 className={styles.groupTitle}>{type} <small>{group.length}</small></h2>
           <CatalogRecordList>

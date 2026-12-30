@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { distinctRows, searchCursor, searchListParams } from "../../components/platform/search/searchList.ts";
+import { distinguishSpells, distinctRows, searchCursor, searchListParams } from "../../components/platform/search/searchList.ts";
 
 describe("site search: show more", () => {
   it("carries the page's query and the cursor, and leaves the default kind out", () => {
@@ -24,4 +24,12 @@ it("shows one row for records a reader cannot tell apart", () => {
   const row = { id: "a", name: "Thrall", typeLabel: "NPC", href: "/a", meta: [] };
   const rows = [row, { ...row, id: "b", href: "/b" }, { ...row, id: "c", description: "The Earthen Ring" }, { ...row, id: "d", typeLabel: "Spell" }, { ...row, id: "e", meta: ["Instant"] }];
   assert.deepEqual(distinctRows(rows).map(({ id }) => id), ["a", "c", "d", "e"]);
+});
+
+it("distinguishes same-name spells after appending a page without mutating stored rows", () => {
+  const row = { id: "a", name: "Огонь", typeLabel: "Заклинание", spellId: 3, href: "/a", meta: ["Огонь"] };
+  assert.deepEqual(distinguishSpells([row]), [row]);
+  const rows = distinctRows([row, { ...row, id: "b", spellId: 7, href: "/b" }]);
+  assert.deepEqual(distinguishSpells(rows).map((entry) => entry.meta[0]), ["ID 3", "ID 7"]);
+  assert.deepEqual(row.meta, ["Огонь"]);
 });

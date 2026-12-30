@@ -22,6 +22,7 @@ function wowFacts(item: PlatformCatalogItem, lang: Lang) {
     itemLevel ? `${searchCopy[lang].itemLevel}\u00a0${itemLevel}` : "",
     text("inventory_type"),
     required > 0 ? card.requiredLevel(required) : "",
+    text("spell_source"),
     text("school") ? highlightLabel("school", text("school"), lang) : "",
     text("cast_time") ? highlightLabel("cast_time", text("cast_time"), lang) : "",
   ].filter(Boolean);
@@ -38,6 +39,7 @@ export function searchRow(item: PlatformCatalogItem, lang: Lang): SearchRow {
   const iconSymbol = wow ? TYPE_SYMBOLS[item.entityType] : undefined;
   return {
     id: item.id,
+    ...(wow && item.entityType === "spell" && typeof item.attributes["Spell ID"] === "number" ? { spellId: item.attributes["Spell ID"] } : {}),
     href: item.href,
     name: item.name,
     typeLabel: gameName ? `${gameName} · ${typeLabel}` : typeLabel,
