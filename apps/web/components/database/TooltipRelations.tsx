@@ -35,7 +35,7 @@ export function TooltipOwners({ entries, lang }: { entries: Record<string, unkno
 	</div>;
 }
 
-export function RichDescription({ text, mentions, lang }: { text: string; mentions: Record<string, unknown>[]; lang: Lang }) {
+export function RichDescription({ text, mentions, product, lang }: { text: string; mentions: Record<string, unknown>[]; product: string; lang: Lang }) {
 	const normalized = text.toLocaleLowerCase();
 	const references = mentions.filter((mention) => String(mention.text ?? "") && normalized.includes(String(mention.text).toLocaleLowerCase()));
 	if (!references.length) return <div className="db-tooltip-spell-description">{text}</div>;
@@ -52,7 +52,7 @@ export function RichDescription({ text, mentions, lang }: { text: string; mentio
 		if (selectedIndex > offset) parts.push(text.slice(offset, selectedIndex));
 		const label = text.slice(selectedIndex, selectedIndex + String(selected.text).length);
 		const icon = verifiedMediaURL(String(selected.icon_url ?? ""));
-		parts.push(<a className="db-tooltip-inline-ability" href={libraryRecordPath(lang, String(selected.entity_type ?? "spell"), String(selected.entity_id ?? ""), String(selected.external_id ?? "record"))} key={`${String(selected.entity_id)}-${selectedIndex}`}>
+		parts.push(<a className="db-tooltip-inline-ability" href={libraryRecordPath(lang, String(selected.entity_type ?? "spell"), String(selected.entity_id ?? ""), String(selected.external_id ?? "record"), product)} key={`${String(selected.entity_id)}-${selectedIndex}`}>
 			{icon ? <img src={icon} alt="" loading="lazy" /> : null}<span>{label}</span>
 		</a>);
 		offset = selectedIndex + label.length;

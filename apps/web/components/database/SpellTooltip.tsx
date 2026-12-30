@@ -33,14 +33,14 @@ export function SpellTalents({ entries, lang }: { entries: Block[]; lang: Lang }
   })}</span></div>;
 }
 
-export function TalentSpells({ entries, lang }: { entries: Block[]; lang: Lang }) {
+export function TalentSpells({ entries, product, lang }: { entries: Block[]; product: string; lang: Lang }) {
   if (!entries.length) return null;
   return <div className="db-tooltip-talent-spells"><b>{tooltipContentCopy[lang].relatedSpellsAndEffects}</b>{entries.map((entry) => {
     const relation = String(entry.relationship ?? "grants");
     const icon = verifiedMediaURL(String(entry.icon_url ?? ""));
     const effects = rows(entry.effects);
     return <div className="db-tooltip-talent-spell" key={`${relation}-${String(entry.entity_id)}`}>
-      <a className="db-tooltip-owner-badge" href={libraryRecordPath(lang, "spell", String(entry.entity_id ?? ""), String(entry.external_id ?? "spell"))}>
+      <a className="db-tooltip-owner-badge" href={libraryRecordPath(lang, "spell", String(entry.entity_id ?? ""), String(entry.external_id ?? "spell"), product)}>
         {icon ? <img src={icon} alt="" loading="lazy" /> : null}<span>{talentRelationLabel(relation, lang)}: {String(entry.name || `Spell #${String(entry.external_id)}`)}</span>
       </a>
       <SpellEffects entries={effects} lang={lang} />

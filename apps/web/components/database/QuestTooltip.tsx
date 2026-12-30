@@ -10,7 +10,7 @@ import { tooltipContentCopy } from "./tooltipContentCopy";
 import { questRewardTypeLabel } from "./tooltipNames";
 import { formatMoney, rows, type Block } from "./tooltipText";
 
-export function QuestInfo({ block, wow, lang }: { block: Block; wow: boolean; lang: Lang }) {
+export function QuestInfo({ block, wow, product, lang }: { block: Block; wow: boolean; product: string; lang: Lang }) {
   const objectives = rows(block.objectives).filter((objective) => String(objective.description || (objective.target as Block | null)?.name || "").trim());
   const lines = rows(block.quest_lines).filter((line) => line.name);
   const locations = rows(block.locations);
@@ -21,7 +21,7 @@ export function QuestInfo({ block, wow, lang }: { block: Block; wow: boolean; la
     const record = (value ?? {}) as Block;
     const name = label || String(record.name || "");
     return record.entity_id && record.entity_type && name
-      ? <Link href={libraryRecordPath(lang, String(record.entity_type), String(record.entity_id), String(record.slug || record.external_id))}>{name}</Link>
+      ? <Link href={libraryRecordPath(lang, String(record.entity_type), String(record.entity_id), String(record.slug || record.external_id), product)}>{name}</Link>
       : name;
   };
   const neighbours = (value: unknown) => rows(value).filter((entry) => (entry.target as Block | null)?.name);
@@ -43,7 +43,7 @@ export function QuestInfo({ block, wow, lang }: { block: Block; wow: boolean; la
     {names(requirements.races) ? <div>{copy.races}: {names(requirements.races)}</div> : null}
     {requirements.breadcrumb ? <div>{copy.breadcrumbQuest}: {target(requirements.breadcrumb)}</div> : null}
     {requirements.start_item ? <div>{copy.startsWithItem}: {target(requirements.start_item)}</div> : null}
-    {rewards.length ? <QuestRewards rewards={rewards} wow={wow} lang={lang} /> : null}
+    {rewards.length ? <QuestRewards product={product} rewards={rewards} wow={wow} lang={lang} /> : null}
   </div>;
 }
 
@@ -53,7 +53,7 @@ function RewardIcon({ reward, wow }: { reward: Block; wow: boolean }) {
   return <ResilientImage src={icon} alt="" loading="lazy" fallback={<span className="db-tooltip-reward-marker" aria-hidden="true">◇</span>} />;
 }
 
-export function QuestRewardPackage({ block, wow, lang }: { block: Block; wow: boolean; lang: Lang }) {
+export function QuestRewardPackage({ block, wow, product, lang }: { block: Block; wow: boolean; product: string; lang: Lang }) {
   const copy = tooltipContentCopy[lang];
   const items = rows(block.items);
   return <div className="db-tooltip-quest-info">
@@ -68,14 +68,14 @@ export function QuestRewardPackage({ block, wow, lang }: { block: Block; wow: bo
         const quantity = Number(item.quantity ?? 0);
         const content = <><RewardIcon reward={item} wow={wow} /><span><strong>{label}</strong><small>{quantity > 0 ? `×${formatNumber(quantity, lang, 3)}` : ""}</small></span></>;
         return entityID
-          ? <Link className="db-tooltip-reward" href={libraryRecordPath(lang, "item", entityID, externalID || "item")} key={`${externalID}-${index}`}>{content}</Link>
+          ? <Link className="db-tooltip-reward" href={libraryRecordPath(lang, "item", entityID, externalID || "item", product)} key={`${externalID}-${index}`}>{content}</Link>
           : <span className="db-tooltip-reward" key={`${externalID}-${index}`}>{content}</span>;
       })}</div>
     </div> : <div className="db-tooltip-muted">{copy.thePackageHasNo}</div>}
   </div>;
 }
 
-function QuestRewards({ rewards, wow, lang }: { rewards: Block[]; wow: boolean; lang: Lang }) {
+function QuestRewards({ rewards, wow, product, lang }: { rewards: Block[]; wow: boolean; product: string; lang: Lang }) {
   const copy = tooltipContentCopy[lang];
   const guaranteed = rewards.filter((reward) => !Boolean(reward.choice));
   const choices = rewards.filter((reward) => Boolean(reward.choice));
@@ -91,7 +91,7 @@ function QuestRewards({ rewards, wow, lang }: { rewards: Block[]; wow: boolean; 
     const details = [questRewardAmount(type, amount, lang), Boolean(reward.choice) ? copy.choice : ""].filter(Boolean).join(" · ");
     const content = <><RewardIcon reward={reward} wow={wow} /><span><strong className={`quality-${quality}`}>{label}</strong>{details ? <small>{details}</small> : null}</span></>;
     return entityID
-      ? <Link className="db-tooltip-reward" href={libraryRecordPath(lang, entityType, entityID, slug)} key={`${type}-${externalID}-${index}`}>{content}</Link>
+      ? <Link className="db-tooltip-reward" href={libraryRecordPath(lang, entityType, entityID, slug, product)} key={`${type}-${externalID}-${index}`}>{content}</Link>
       : <span className="db-tooltip-reward" key={`${type}-${externalID}-${index}`}>{content}</span>;
   };
   return <div className="db-tooltip-related db-tooltip-rewards">

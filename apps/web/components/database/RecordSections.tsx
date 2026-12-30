@@ -36,7 +36,6 @@ const PROFESSION_SAMPLE = 12;
 const GROUP_ROWS = 12;
 const NEIGHBOURS = 12;
 const locale = (lang: Lang) => (lang === "ru" ? "ru_RU" as const : "en_US" as const);
-const href = (lang: Lang, record: RelatedRecord) => libraryRecordPath(lang, record.type, record.id, record.slug || record.externalId, record.product);
 const shownName = (lang: Lang, record: RelatedRecord) => catalogLocaleView({ ...record, name: record.name ?? "" }, lang).name || record.name || `${entityTypeLabel(record.type, lang)} #${record.externalId}`;
 
 /** Rows a player cannot tell apart (one name, one line of facts) stand once: a set or an item stored per season. */
@@ -55,12 +54,12 @@ async function relationsOf(id: string, lang: Lang): Promise<Relationship[]> {
  * of all items, then the full record of each row that still lacks quality or
  * slot (bounded, a few at a time, short timeout — a slow read leaves the cell empty).
  */
-async function lootFacts(relationships: Relationship[], lang: Lang) {
+async function lootFacts(relationships: Relationship[], lang: Lang, product: string) {
   const items = relationships.filter((entry) => entry.direction === "incoming" && entry.relation === "obtained_from" && entry.entity.type === "item");
   const facts = new Map<string, LootFacts>();
   if (!items.length) return facts;
   const externalIds = Array.from(new Set(items.map((entry) => entry.entity.externalId))).slice(0, 100);
-  const summaries = await getCatalogPage({ externalIds, type: "item", locale: locale(lang), limit: 100, timeoutMs: 4000 }).then((page) => page.data).catch(() => []);
+  const summaries = await getCatalogPage({ externalIds, type: "item", product, locale: locale(lang), limit: 100, timeoutMs: 4000 }).then((page) => page.data).catch(() => []);
   for (const summary of summaries) {
     const slot = summary.highlights?.find((entry) => entry.key === "inventory_type")?.value ?? inventoryTypeName((summary as { inventoryType?: string }).inventoryType, lang);
     facts.set(summary.id, { ...(summary.itemLevel ? { itemLevel: summary.itemLevel } : {}), ...(typeof summary.quality === "number" ? { quality: summary.quality } : {}), ...(slot ? { slot } : {}) });
@@ -134,13 +133,14 @@ async function professionRecipesHref(entity: GameEntity, lang: Lang) {
  */
 export async function RecordSections({ entity, relationships: related, lang, dataset }: Props) {
   // Related records carry no edition of their own: they stand in the edition of the page's record.
+  const href = (record: RelatedRecord) => libraryRecordPath(lang, record.type, record.id, record.slug || record.externalId, entity.product);
   const relationships = related.map((entry) => ({ ...entry, entity: withCatalogIcon(entry.entity, entity.product) }));
   const copy = entityDetailCopy[lang];
   const short = lang === "ru" ? "ru" : "en";
   let groups = relationGroups(relationships);
 
   const [loot, instanceRelations, sourceInstances, namesakes, recipesHref, neighbours] = await Promise.all([
-    entity.type === "encounter" ? lootFacts(relationships, lang).then((facts) => lootRows(relationships, facts)) : Promise.resolve([] as LootRow[]),
+    entity.type === "encounter" ? lootFacts(relationships, lang, entity.product).then((facts) => lootRows(relationships, facts)) : Promise.resolve([] as LootRow[]),
     entity.type === "encounter" && encounterInstance(relationships) ? relationsOf(encounterInstance(relationships)!.id, lang) : Promise.resolve([] as Relationship[]),
     entity.type === "item"
       ? bossInstances(groups.find((group) => group.key === "outgoing:obtained_from")?.entries.map((entry) => entry.entity).filter((record) => record.type === "encounter") ?? [], lang)
@@ -165,7 +165,7 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   const row = (record: RelatedRecord, options: { mixed?: boolean; meta?: string[]; typeLabel?: string } = {}) => (
     <CatalogRecordRow
       key={record.id}
-      href={href(lang, record)}
+      href={href(record)}
       name={shownName(lang, record)}
       typeLabel={options.typeLabel ?? (options.mixed ? entityTypeLabel(record.type, lang) : undefined)}
       iconUrl={record.iconUrl}
@@ -179,15 +179,15 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   const bossNav = instance ? (
     <nav className={sections.bossNav} aria-label={copy.bossNav}>
       {steps.previous ? (
-        <Link className={sections.bossStep} href={href(lang, steps.previous)} prefetch={false} rel="prev">
+        <Link className={sections.bossStep} href={href(steps.previous)} prefetch={false} rel="prev">
           <ArrowLeft aria-hidden="true" /><span><small>{copy.previousBoss}</small>{shownName(lang, steps.previous)}</span>
         </Link>
       ) : null}
-      <Link className={sections.bossHome} href={href(lang, instance)} prefetch={false}>
+      <Link className={sections.bossHome} href={href(instance)} prefetch={false}>
         <RecordIcon url={instance.iconUrl} symbol={TYPE_SYMBOLS.instance} size={32} />{shownName(lang, instance)}
       </Link>
       {steps.next ? (
-        <Link className={`${sections.bossStep} ${sections.bossNext}`} href={href(lang, steps.next)} prefetch={false} rel="next">
+        <Link className={`${sections.bossStep} ${sections.bossNext}`} href={href(steps.next)} prefetch={false} rel="next">
           <span><small>{copy.nextBoss}</small>{shownName(lang, steps.next)}</span><ArrowRight aria-hidden="true" />
         </Link>
       ) : null}
@@ -198,7 +198,7 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   const lootTable = loot.length ? (
     <Section id="record-loot" title={copy.loot}>
       <RecordTable nameLabel={copy.columns.item} columns={lootColumns.map((key) => ({ key, label: copy.columns[key], numeric: key === "itemLevel" }))} iconSymbol={TYPE_SYMBOLS.item}
-        rows={loot.map((entry) => ({ id: entry.id, href: href(lang, entry), name: shownName(lang, entry), iconUrl: entry.iconUrl, quality: entry.quality,
+        rows={loot.map((entry) => ({ id: entry.id, href: href(entry), name: shownName(lang, entry), iconUrl: entry.iconUrl, quality: entry.quality,
           facts: { slot: entry.slot, kind: entry.kind, itemLevel: itemLevelCell(entry.itemLevels) } }))} />
     </Section>
   ) : null;
@@ -208,7 +208,7 @@ export async function RecordSections({ entity, relationships: related, lang, dat
       <ol className={sections.bossList}>
         {bosses.map(({ entity: boss }) => (
           <li key={boss.id} data-hover-preview={boss.id} data-hover-icon={boss.iconUrl || undefined}>
-            <Link href={href(lang, boss)} prefetch={false}><RecordIcon url={boss.iconUrl} symbol={TYPE_SYMBOLS.encounter} />{shownName(lang, boss)}</Link>
+            <Link href={href(boss)} prefetch={false}><RecordIcon url={boss.iconUrl} symbol={TYPE_SYMBOLS.encounter} />{shownName(lang, boss)}</Link>
           </li>
         ))}
       </ol>

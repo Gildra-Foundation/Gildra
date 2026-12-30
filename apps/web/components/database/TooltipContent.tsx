@@ -66,18 +66,19 @@ export function TooltipBody({ entity, lang, iconSymbol = "#ic-gem" }: { entity: 
       <div className="db-tooltip-panel">
         <div className="db-tooltip-name" id={`tooltip-name-${entity.id}`}>{entity.name || `${entity.type.replaceAll("_", " ")} #${entity.externalId}`}</div>
         {shown.map((block, index) => (
-          <TooltipBlock key={`${String(block.type)}-${index}`} block={block} entityType={entity.type} wow={isWowProduct(entity.product)} lang={lang} mentions={mentions} />
+          <TooltipBlock key={`${String(block.type)}-${index}`} block={block} entityType={entity.type} product={entity.product ?? "wow"} lang={lang} mentions={mentions} />
         ))}
       </div>
     </>
   );
 }
 
-function TooltipBlock({ block, entityType, wow, lang, mentions }: { block: Block; entityType: string; wow: boolean; lang: Lang; mentions: Block[] }) {
+function TooltipBlock({ block, entityType, product, lang, mentions }: { block: Block; entityType: string; product: string; lang: Lang; mentions: Block[] }) {
+  const wow = isWowProduct(product);
   const copy = tooltipContentCopy[lang];
   const type = String(block.type ?? "");
   if (type === "name") return null;
-  if (type === "achievement_info") return <AchievementTooltip block={block} lang={lang} />;
+  if (type === "achievement_info") return <AchievementTooltip product={product} block={block} lang={lang} />;
   if (type === "item_level") return <div className="db-tooltip-level">
     {copy.itemLevel} {String(block.value ?? "")}
     {Number(block.base_level) > 0 ? <div className="db-tooltip-muted">{copy.baseLevel} {String(block.base_level)}</div> : null}
@@ -113,7 +114,7 @@ function TooltipBlock({ block, entityType, wow, lang, mentions }: { block: Block
   }
   if (type === "spell_owners" && Array.isArray(block.entries)) return <TooltipOwners entries={block.entries as Block[]} lang={lang} />;
   if (type === "spell_talents" && Array.isArray(block.entries)) return <SpellTalents entries={block.entries as Block[]} lang={lang} />;
-  if (type === "talent_spells" && Array.isArray(block.entries)) return <TalentSpells entries={block.entries as Block[]} lang={lang} />;
+  if (type === "talent_spells" && Array.isArray(block.entries)) return <TalentSpells product={product} entries={block.entries as Block[]} lang={lang} />;
   if (type === "talent_info") return <TalentInfo block={block} lang={lang} />;
   // Skill line ids, catalogue counts and the first recipes in alphabetical order are no facts for a player:
   // the profession page links to its recipes instead.
@@ -123,9 +124,9 @@ function TooltipBlock({ block, entityType, wow, lang, mentions }: { block: Block
   if (type === "item_registry") return <ItemRegistry block={block} lang={lang} />;
   if (type === "item_effect_metadata" && Array.isArray(block.entries)) return <ItemEffectMetadata entries={block.entries as Block[]} lang={lang} />;
   if (type === "item_variants" && Array.isArray(block.entries)) return <ItemVariants entries={block.entries as Block[]} lang={lang} />;
-  if (type === "quest_info") return <QuestInfo block={block} wow={wow} lang={lang} />;
-  if (type === "quest_reward_package") return <QuestRewardPackage block={block} wow={wow} lang={lang} />;
-  if (type === "creature_info") return <CreatureInfo block={block} lang={lang} />;
+  if (type === "quest_info") return <QuestInfo product={product} block={block} wow={wow} lang={lang} />;
+  if (type === "quest_reward_package") return <QuestRewardPackage product={product} block={block} wow={wow} lang={lang} />;
+  if (type === "creature_info") return <CreatureInfo product={product} block={block} lang={lang} />;
   if (type === "spell_effects" && Array.isArray(block.entries)) return <SpellEffects entries={block.entries as Block[]} lang={lang} />;
   if (type === "unique_equipped") return <div>{copy.uniqueEquipped}</div>;
   if (type === "use" || type === "equip") { const text = safeTooltipText(block.text, lang); return text ? <div className="db-tooltip-effect">{text}</div> : null; }
@@ -134,7 +135,7 @@ function TooltipBlock({ block, entityType, wow, lang, mentions }: { block: Block
     const text = safeTooltipText(block.text, lang);
     if (!text) return null;
     return entityType === "spell" || entityType === "talent" || entityType === "pvp_talent"
-      ? <RichDescription text={text} mentions={mentions} lang={lang} />
+      ? <RichDescription product={product} text={text} mentions={mentions} lang={lang} />
       : <div className="db-tooltip-description">“{text}”</div>;
   }
   return null;
