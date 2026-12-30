@@ -225,3 +225,14 @@ it("keeps pet skill levels, known effects and literal durations without client f
   assert.equal(beam[0].text, "Beam (10): Damage increases each time.");
   assert.equal(beam[1].type, "subtext");
 });
+
+it("toy flavour survives once while resolved effects take precedence over template quotes", async () => {
+  const { toyBlocks } = await import("../../components/database/toyText.ts");
+  const effect = { type: "effect", text: "Summon a Coffer Chomper for 5 min." };
+  const duplicate = { type: "description", text: "Summon a Coffer Chomper for a game-defined value." };
+  const flavour = { type: "description", text: "Let the hunt begin!" };
+  assert.deepEqual(toyBlocks([duplicate, effect], "en"), [effect]);
+  assert.deepEqual(toyBlocks([flavour, effect, { type: "description", text: flavour.text + "\n" + effect.text }], "en"), [flavour, effect]);
+  const russian = { type: "effect", text: "Призывает Хрустящик на 5 мин." };
+  assert.deepEqual(toyBlocks([russian, { type: "description", text: "Призывает Хрустящик на значение, определяемое игрой." }], "ru"), [russian]);
+});
