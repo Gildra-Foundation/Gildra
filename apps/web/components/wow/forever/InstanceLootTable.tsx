@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { finderCopy } from "./finderCopy";
 import { GuideValue } from "./shared/GuideValue";
 import { lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
 import { currentLootSource, groupedSources, matchesDropBoss, lootSource as source } from "./lootSource";
@@ -19,7 +21,7 @@ import { ForeverFilters, ForeverLevel, ForeverSearch, ForeverSelect } from "./sh
 import { ForeverEmpty } from "./shared/ForeverStates";
 import { instanceDetailCopy } from "./instanceDetailCopy";
 import { instanceName } from "./instanceLocalization";
-import { matchesLoot } from "./foreverFilters";
+import { matchesLoot, validDungeonLevel } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
 export type LootItem = { id: number; name: Record<Lang, string>; icon: string; level: number; itemLevel: number; slot: number; boss: string; url: string; quality?: number; chase?: boolean; external?: boolean;
   disputed?: { alternate: string } & Record<Lang, string>; dropper?: Record<Lang,string>; record?: ForeverRecord; specs?: number[]; bis?: Partial<Record<string, string>>; rate?: { groupBuild?: number; smallSample?: boolean; lootWindows?: number; source?: string; member?: Record<Lang, string>; percent: number; href: string; rare?: boolean; seen?: number; trials?: number } };
@@ -40,7 +42,10 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
   const query = params.get("lootSearch") ?? initialQuery;
   const text = dungeonText(lang === "ru");
   const raid = raidBoss !== undefined;
-  const level = raid ? "" : params.get("lootLevel") ?? "";
+  const rawLevel = raid ? "" : params.get("lootLevel") ?? "";
+  const [invalidLevel, setInvalidLevel] = useState<string | null>(null);
+  const levelError = invalidLevel !== null || !validDungeonLevel(rawLevel);
+  const level = validDungeonLevel(rawLevel) ? rawLevel : "";
   const all = params.get("showDrops") === "all";
   const gear = selectedGear(params);
   if (!items?.length) return null;
@@ -54,9 +59,12 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
     : selected === "Gelihast" && enemies.has("Geilhast") ? "Geilhast" : "";
   const slotId = Number(params.get("lootSlot"));
   const slot = slotId && items.some(row => row.slot === slotId) ? t.slots[slotId] || t.other : "";
-  const filtered = Boolean(gear.player || query || slot || boss || level);
-  const reset = () => updateGuide({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
-    lootFrom: "", lootSearch: "", lootSlot: "", showDrops: "" });
+  const filtered = Boolean(gear.player || query || slot || boss || level || levelError);
+  const reset = () => {
+    setInvalidLevel(null);
+    updateGuide({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
+      lootFrom: "", lootSearch: "", lootSlot: "", showDrops: "" });
+  };
   const rows = items.filter(row =>
     matchesGear(row.id, gear) && matchesLoot(query, row) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || matchesDropBoss(row, boss) || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
@@ -65,7 +73,13 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, initialQuery = 
     <ForeverFilters lang={lang} live inline onReset={filtered ? reset : undefined}
       search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => updateGuide({ lootSearch: e.target.value, raidItem: "", lootFrom: boss })} />}>
       <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => updateGuide({ lootSlot: e.target.value ? String(items.find(row => (t.slots[row.slot] || t.other) === e.target.value)?.slot) : "" })} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
-      {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={level} onChange={e => updateGuide({ lootLevel: e.target.value })} />}
+      {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={invalidLevel ?? rawLevel}
+        error={levelError ? finderCopy[lang].levelError : undefined} onChange={event => {
+          const { value, validity } = event.currentTarget;
+          if (validity.badInput || !validDungeonLevel(value)) return setInvalidLevel(value);
+          setInvalidLevel(null);
+          updateGuide({ lootLevel: value });
+        }} />}
       <ForeverSelect id="loot-boss" label={t.enemy} value={boss} onChange={e => updateGuide({ lootFrom: e.target.value, raidItem: "" })} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
     </ForeverFilters>
     <div className={styles.tools}>
