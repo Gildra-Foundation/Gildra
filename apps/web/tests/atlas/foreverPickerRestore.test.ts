@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { pickerLocations, rememberSearch, restoreSearch } from "../../components/wow/forever/foreverPickerRestore.ts";
+import { validBudget } from "../../components/wow/forever/picker/pickerModel.ts";
 import { marketLabel } from "../../components/wow/forever/foreverPickerCopy.ts";
 import { allDungeons } from "../../components/wow/forever/instanceFacts.ts";
 
@@ -71,4 +72,9 @@ test("narrow auction selectors show the distinguishing number first in both lang
     assert.equal(marketLabel(house, "en"), `${id} · Alliance`);
     assert.equal(marketLabel(house, "ru"), `${id} · Альянс`);
   }
+});
+
+test("auction budgets accept whole gold within the worker limits", () => {
+  for (const value of ["0", "1", "200", "10000000"]) assert.ok(validBudget(value));
+  for (const value of ["", "-1", "12.5", "12,5", "10000001", "1e2"]) assert.ok(!validBudget(value));
 });

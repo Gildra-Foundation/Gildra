@@ -11,6 +11,9 @@ export function marketLabel(house: { id: number; faction: number; name: string }
 
 export const foreverPickerCopy = {
   en: {
+    budgetRange: "Whole gold, 0 to 10,000,000.",
+    budgetError: "Enter a whole number from 0 to 10,000,000.",
+    fixBudget: "Check budget",
     missingSummons:{
       eskhandar:"DPS excludes the spirit summoned by the four-piece Eskhandar bonus.",
       whelpling:"Matron’s Call can summon a whelpling only when casting heals.",
@@ -91,6 +94,9 @@ export const foreverPickerCopy = {
     buyouts: "Buyout listings",
   },
   ru: {
+    budgetRange: "Целое число от 0 до 10 000 000.",
+    budgetError: "Введите целое число от 0 до 10 000 000.",
+    fixBudget: "Проверьте бюджет",
     missingSummons:{
       eskhandar:"DPS без урона духа, которого призывают четыре вещи Эскхандара.",
       whelpling:"Matron’s Call может призвать дракончика только при применении лечащих заклинаний.",

@@ -11,7 +11,7 @@ import {parseSimcExport} from "@/lib/wow/gear/simcImport";
 import {useAuctionCalibration} from "@/lib/wow/gear/useAuctionCalibration";
 import {foreverPickerCopy} from "../foreverPickerCopy";
 import {pickerLocations,rememberSearch,restoreSearch,validSlots} from "../foreverPickerRestore";
-import {active,api,encounters,preset,rotationReplay,type Job,type Options,type Scenario} from "./pickerModel";
+import {active,api,encounters,preset,rotationReplay,validBudget,type Job,type Options,type Scenario} from "./pickerModel";
 
 /** Everything the search form holds: whose character it is, what to look for, the search that runs and the one restored. */
 export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;hero?:Hero}) {
@@ -136,7 +136,8 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
   // inventory remain in the browser until the player submits the search.
   const prepareProfile = useMain && options?.signedIn ? forever?.profile : undefined;
   const prepareDemo = demo && choice === demo ? demo : undefined;
-  const eligible = !invalidPolicy && options && house && source==="market" && Number(budget)>0 && !busy && !pollId &&
+  const invalidBudget = source!=="loot" && !validBudget(budget);
+  const eligible = !invalidBudget && !invalidPolicy && options && house && source==="market" && Number(budget)>0 && !busy && !pollId &&
     (prepareProfile || prepareDemo);
   useAuctionCalibration(endpoint, !options && !error ? undefined : eligible ? foreverCalibration({
     profile:prepareProfile, demo:prepareDemo, house, budgetGold:Number(budget), encounter:primary, combatPolicy,
@@ -168,7 +169,9 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
     return ()=>{live=false;clearTimeout(timer)};
   },[pollId]);
   async function submit(event:FormEvent) {
-    event.preventDefault(); setBusy(true); setError("");
+    event.preventDefault();
+    if(invalidBudget)return;
+    setBusy(true); setError("");
     try {
       if(!demo && (!file||file.size>250*1024)) throw new Error(t("Select a WoWSims JSON up to 250 KiB.","Выберите JSON WoWSims до 250 КиБ."));
       const profile=demo?undefined:JSON.parse(await file!.text());
@@ -186,7 +189,7 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
         } else owned=parseSimcExport(inventory,"forever");
       }
       if(invalidPolicy)throw new Error(t("Check your selected abilities.","Проверьте выбранные способности."));
-      const body={combatPolicy:combatPolicy?parseCombatPolicy(combatPolicy,"forever"):undefined,source,locations:source==="market"?[]:locations,house,budgetGold:Number(budget),mode:mode==="enhanced"?"full":mode,
+      const body={combatPolicy:combatPolicy?parseCombatPolicy(combatPolicy,"forever"):undefined,source,locations:source==="market"?[]:locations,house,budgetGold:source==="loot"?0:Number(budget),mode:mode==="enhanced"?"full":mode,
         ...(hasRolls&&randomProperties?{randomProperties:true}:{}),enhanced:mode==="enhanced",slots:selected,encounter:primary,compareScenarios:compare.filter(x=>!sameAsPrimary(x)).map(preset),
         ...(demo?{demo}:{profile,inventory:owned})};
       const j=await admit(()=>api<Job>(endpoint,"POST",body),ms=>new Promise<boolean>(resolve=>{
@@ -228,7 +231,7 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
     inventory, storage, confirmedBags, setConfirmedBags,
     changeInventory:(next:string)=>{setInventory(next);setConfirmedBags(false);},
     source, changeSource, locations, setLocations, hasRolls, randomProperties, setRandomProperties,
-    faction, house, setHouse, budget, setBudget, selected, changeSlots, mode, setMode,
+    faction, house, setHouse, budget, setBudget, invalidBudget, selected, changeSlots, mode, setMode,
     scenario, setScenario, seconds, setSeconds, targets, setTargets, primary, sameAsPrimary, compare, setCompare,
     rotationSpec, character, talents:demo?undefined:actor?.talentsString, combatPolicy, invalidPolicy:!!invalidPolicy, applySetup,
     editorKey:scope+":"+editorVersion, resetEditor:()=>resetEditor(v=>v+1),

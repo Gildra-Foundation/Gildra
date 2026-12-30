@@ -28,7 +28,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
   const t=(en:string,ruText:string)=>ru?ruText:en;
   const picker=usePicker({lang,dungeon,hero});
   const {options,forever,useMain,demo,choose,file,resetImport,inventory,changeInventory,storage,confirmedBags,setConfirmedBags,
-    source,changeSource,locations,setLocations,hasRolls,randomProperties,setRandomProperties,faction,house,setHouse,budget,setBudget,
+    source,changeSource,locations,setLocations,hasRolls,randomProperties,setRandomProperties,faction,house,setHouse,budget,setBudget,invalidBudget,
     selected,changeSlots,mode,setMode,scenario,setScenario,seconds,setSeconds,targets,setTargets,primary,sameAsPrimary,compare,setCompare,
     rotationSpec,character,talents,combatPolicy,invalidPolicy,applySetup,editorKey,busy,pending,waiting,stopWaiting,error,submit,retry}=picker;
   const failure=pickerFailure(error,lang);
@@ -36,6 +36,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
     : !demo&&!file ? t("Choose a file","Выберите файл")
     : !demo&&storage&&!confirmedBags ? t("Confirm inventory","Подтвердите вещи")
     : source!=="market"&&!locations.length ? t("Select a location","Выберите локацию")
+    : invalidBudget ? copy.fixBudget
     : !selected.length ? t("Select slots","Выберите слоты") : t("Find gear","Подобрать экипировку");
   if (!options && !error) return <AtlasSection id="auction-search">
     <ForeverSkeleton lang={lang} count={5} />
@@ -90,8 +91,11 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
             </option>)}
           </AtlasSelect>
         </AtlasField>
-        <AtlasField htmlFor="fa-budget" label={t("Budget, gold","Бюджет, золото")}>
-          <AtlasInput id="fa-budget" type="number" min={0} max={10000000} step={1} required value={budget} onChange={e=>setBudget(e.target.value)} />
+        <AtlasField htmlFor="fa-budget" label={t("Budget, gold","Бюджет, золото")}
+          hint={<span id="fa-budget-help">{copy.budgetRange}</span>}
+          error={invalidBudget && <span id="fa-budget-help">{copy.budgetError}</span>}>
+          <AtlasInput id="fa-budget" aria-invalid={invalidBudget || undefined} aria-describedby="fa-budget-help"
+            type="number" inputMode="numeric" min={0} max={10000000} step={1} required value={budget} onChange={e=>setBudget(e.target.value)} />
         </AtlasField>
         </>}
         <LocationChoice shown={source!=="market"} lang={lang} dungeon={dungeon} options={options} locations={locations} setLocations={setLocations}
@@ -136,7 +140,7 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
             <AtlasCheckbox key={name} id={"fa-compare-"+name} label={encounterName(preset(name),lang)} checked={compare.includes(name)}
               onCheckedChange={checked=>setCompare(old=>checked?[...old,name]:old.filter(x=>x!==name))}/>)}</div>
         </details>
-        <div className={styles.action}><AtlasButton type="submit" variant="primary" disabled={invalidPolicy||(!demo&&(!file||!!storage&&!confirmedBags))||!options||!selected.length||(source!=="loot"&&!house)||(source!=="market"&&!locations.length)||busy||pending}>{action}</AtlasButton></div>
+        <div className={styles.action}><AtlasButton type="submit" variant="primary" disabled={invalidBudget||invalidPolicy||(!demo&&(!file||!!storage&&!confirmedBags))||!options||!selected.length||(source!=="loot"&&!house)||(source!=="market"&&!locations.length)||busy||pending}>{action}</AtlasButton></div>
       </form>
       {waiting && <div className={styles.action} data-admission>
         <span role="status">{t("Queue full. Retrying automatically…","Очередь заполнена. Повторим автоматически…")}</span>

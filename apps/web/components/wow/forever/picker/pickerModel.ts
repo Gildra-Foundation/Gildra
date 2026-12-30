@@ -17,6 +17,10 @@ import {dropBossName} from "../dropBossNames";
 import {foreverPickerCopy,noAnswer} from "../foreverPickerCopy";
 import {instanceName} from "../instanceLocalization";
 
+export function validBudget(value: string) {
+  return /^\d+$/.test(value) && Number(value) <= 10_000_000;
+}
+
 export const names: Record<string, [string,string]> = {
   "druid-balance":["Balance druid","Друид, баланс"], "hunter-marksmanship":["Marksmanship hunter","Охотник, стрельба"],
   "mage-fire":["Fire mage","Маг, огонь"], "paladin-retribution":["Retribution paladin","Паладин, воздаяние"],
