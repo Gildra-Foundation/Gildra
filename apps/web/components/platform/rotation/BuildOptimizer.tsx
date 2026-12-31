@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type SetStateAction } from "react";
 import { ArrowDown, ArrowUp, ClipboardPaste, Dumbbell, Edit3, Play, Plus, RotateCcw, Save, Search, Share2, Trash2, X } from "lucide-react";
 import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import type { Lang } from "@/lib/i18n";
@@ -115,6 +115,9 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
   const [buildName, setBuildName] = useState("");
   const [talentLoadout, setTalentLoadout] = useState("");
   const [editingComboId, setEditingComboId] = useState<string | null>(null);
+  const comboNameRef = useRef<HTMLInputElement>(null);
+  const comboNameErrorId = useId();
+  const [nameError, setNameError] = useState(false);
   const [comboName, setComboName] = useState("");
   const [comboSequence, setComboSequence] = useState<string[]>([]);
   const [addAbility, setAddAbility] = useState(abilities[0]?.id ?? "");
@@ -289,9 +292,15 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
     }
   };
 
-  const editCombo = (combo: SavedRotationCombo) => { setEditingComboId(combo.id); setComboName(comboLabel(combo)); setComboSequence([...combo.sequence]); };
+  const editCombo = (combo: SavedRotationCombo) => { setEditingComboId(combo.id); setNameError(false); setComboName(comboLabel(combo)); setComboSequence([...combo.sequence]); };
   const saveCombo = () => {
-    if (!editingComboId || !comboName.trim() || !comboSequence.length) return;
+    if (!editingComboId || !comboSequence.length) return;
+    if (!comboName.trim()) {
+      setNameError(true);
+      comboNameRef.current?.focus({ preventScroll: true });
+      comboNameRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
+      return;
+    }
     setCombos((current) => current.map((combo) => combo.id === editingComboId ? { ...combo, name: comboName.trim(), nameSource: "custom", sequence: [...comboSequence], sequenceSource: "custom-apl", updatedAt: now() } : combo));
     setEditingComboId(null);
     setNotice(copy.comboUpdated);
@@ -452,7 +461,13 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
           </AtlasNotice>
         </div>}
         {buildCombos.length ? <ul className={styles.combos}>{buildCombos.map((combo) => editingComboId === combo.id ? <li key={combo.id} className={styles.comboEditor}>
-          <label className={styles.field}><span>{copy.comboName}</span><input value={comboName} maxLength={64} onChange={(event) => setComboName(event.target.value)} /></label>
+          <label className={styles.field}>
+            <span>{copy.comboName}</span>
+            <input ref={comboNameRef} value={comboName} maxLength={64} required aria-invalid={nameError}
+              aria-describedby={nameError ? comboNameErrorId : undefined}
+              onChange={(event) => { setComboName(event.target.value); if (event.target.value.trim()) setNameError(false); }} />
+          </label>
+          {nameError && <div role="alert" id={comboNameErrorId}><AtlasNotice tone="caution">{copy.comboNameRequired}</AtlasNotice></div>}
           <ol>{comboSequence.map((abilityId, index) => { const ability = byId.get(abilityId); return ability ? <li key={`${abilityId}-${index}`}><b>{index + 1}</b><AbilityIcon ability={ability} size="sm" /><span>{ability.name}</span><span className={styles.rowActions}><button type="button" aria-label={`${copy.moveUp}: ${ability.name}`} disabled={index === 0} onClick={() => moveComboStep(index, -1)}><ArrowUp /></button><button type="button" aria-label={`${copy.moveDown}: ${ability.name}`} disabled={index === comboSequence.length - 1} onClick={() => moveComboStep(index, 1)}><ArrowDown /></button><button type="button" aria-label={`${copy.remove}: ${ability.name}`} disabled={comboSequence.length <= 1} onClick={() => setComboSequence((current) => current.filter((_, step) => step !== index))}><X /></button></span></li> : null; })}</ol>
           <div className={styles.inlineForm}><AtlasSelect aria-label={copy.abilityToAdd} value={addAbility} onChange={(event) => setAddAbility(event.target.value)}>{abilities.filter((ability) => ability.id !== "bloodlust").map((ability) => <option key={ability.id} value={ability.id}>{ability.name}</option>)}</AtlasSelect><button type="button" onClick={() => addAbility && setComboSequence((current) => [...current, addAbility])}><Plus aria-hidden="true" />{copy.addStep}</button></div>
           <div className={styles.buttonRow}><button type="button" data-primary="" onClick={saveCombo}><Save aria-hidden="true" />{copy.saveChanges}</button><button type="button" onClick={() => setEditingComboId(null)}>{copy.cancel}</button></div>
