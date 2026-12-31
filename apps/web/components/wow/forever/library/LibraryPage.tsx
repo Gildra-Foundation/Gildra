@@ -110,8 +110,8 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
   const invalid = corrected ? { "aria-invalid": true, "aria-describedby": "level-range-error" } : undefined;
   // A swap reuses this page. Remount edited inputs so their values follow the applied bounds.
   const levels = type === "recipe" ? [] : [
-    <ForeverLevel key={`min-${query.minLevel}`} name="minLevel" label={t.min} max={LEVEL_CAP[type]} defaultValue={query.minLevel} {...invalid} />,
-    <ForeverLevel key={`max-${query.maxLevel}`} name="maxLevel" label={t.max} max={LEVEL_CAP[type]} defaultValue={query.maxLevel} {...invalid} />,
+    <ForeverLevel key={`min-${query.minLevel}`} name="minLevel" className={type === "item" ? styles.itemBound : undefined} label={type === "item" ? t.minItem : t.min} max={LEVEL_CAP[type]} defaultValue={query.minLevel} {...invalid} />,
+    <ForeverLevel key={`max-${query.maxLevel}`} name="maxLevel" className={type === "item" ? styles.itemBound : undefined} label={type === "item" ? t.maxItem : t.max} max={LEVEL_CAP[type]} defaultValue={query.maxLevel} {...invalid} />,
   ];
   return <ForeverFrame lang={lang} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type] }]}
@@ -135,7 +135,7 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
             <ResilientImage src={recordIcon(record)} alt="" width={36} height={36} loading="lazy" fallback={<CatalogGlyph symbol={typeSymbol(record.type)} />} />{shownName(record, lang)}</Link> },
           { key: "slot", header: t.slot, cell: record => record.slotId ? slotNames[lang][record.slotId] ?? "—" : "—" },
           { key: "quality", header: t.quality, className: styles.wide, cell: record => record.quality === undefined ? "—" : t.qualities[record.quality] },
-          { key: "level", header: t.itemLevel, numeric: true, className: styles.wide, cell: record => record.level ?? "—" },
+          { key: "level", header: t.itemLevel, numeric: true, cell: record => record.level ?? "—" },
           { key: "required", header: t.required, numeric: true, cell: record => record.requiredLevel && record.requiredLevel > 1 ? record.requiredLevel : "—" },
         ]} />
         : <ForeverList label={t.types[type]} className={styles.records}>
