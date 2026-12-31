@@ -23,7 +23,7 @@ export function RecordSearch({ lang, action, section, placeholder, type, product
     {type && <input type="hidden" name="type" value={type} />}
     {product && <input type="hidden" name="product" value={product} />}
     <AtlasInput className={styles.query} type="search" name="q" placeholder={placeholder ?? section}
-      aria-label={copy.searchFieldLabel} enterKeyHint="search" />
+      aria-label={`${section} · ${copy.searchFieldLabel}`} enterKeyHint="search" />
     <AtlasButton type="submit">{copy.searchSubmit}</AtlasButton>
   </SearchRouteForm>;
 }

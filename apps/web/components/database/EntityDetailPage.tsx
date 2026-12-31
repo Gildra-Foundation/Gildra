@@ -206,6 +206,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
               {heading}
               {rail}
               <RecordSearch lang={lang} section={guide ? copy.keystoneGuide : libraryDataset.name}
+                placeholder={libraryDataset.slug === "transmog-sets" ? copy.setSearch : undefined}
                 action={`${prefix}/library/${encodeURIComponent(libraryDataset.slug)}`} product={entity.product} />
             </div>
             <div className={styles.content}>{main}</div>
