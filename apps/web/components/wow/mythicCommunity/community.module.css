@@ -33,7 +33,7 @@
 .results.results { margin-top: 0; }
 .keyCol { width: 84px; }
 .stars { margin-inline-start: var(--atlas-space-1); color: var(--atlas-accent-2); font-size: var(--atlas-text-small); }
-.runLink { display: inline-flex; align-items: center; min-height: 36px; color: var(--atlas-text-strong); font-weight: 600; text-decoration: none; }
+.runLink { scroll-margin-block-start: calc(var(--atlas-sticky-top) + 60px); display: inline-flex; align-items: center; min-height: 36px; color: var(--atlas-text-strong); font-weight: 600; text-decoration: none; }
 .runLink:hover { text-decoration: underline; text-underline-offset: .2em; }
 .runName { display: flex; align-items: center; }
 .nowrap { white-space: nowrap; }

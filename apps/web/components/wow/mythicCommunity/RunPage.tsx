@@ -46,7 +46,7 @@ export function RunPage({ locale, load, id, search }: { locale: Locale; load: Ru
       current="routes"
       art={season ? dungeonCardScene(season) : undefined}
       breadcrumbs={trail(locale, "mythicPlusRoutes", { label: copy.run.title(dungeon.name, run.level) }).map(item =>
-        item.href === `${prefix}/wow/mythic-plus/routes` ? { ...item, href: `${item.href}${search}#runs` } : item)}
+        item.href === `${prefix}/wow/mythic-plus/routes` ? { ...item, href: `${item.href}${search}#run-${id}` } : item)}
       eyebrow={[region ? copy.regions[region] ?? region.toUpperCase() : "", date].filter(Boolean).join(" · ")}
       title={<><span lang={dungeon.lang}>{dungeon.name}</span> +{run.level}</>}
       note={run.affixes.length ? (
@@ -233,7 +233,7 @@ function Unavailable({ locale, copy, finder, id, search, run }: {
   }).format(run.savedAt) : "";
   const actions = <>
     <a className={shared.link} href={`${finder}/${id}${search}`}>{copy.retry}</a>
-    <a className={shared.link} href={`${finder}${search}#runs`}>{copy.run.toFinder}</a>
+    <a className={shared.link} href={`${finder}${search}#run-${id}`}>{copy.run.toFinder}</a>
   </>;
   return (
     <RankingsPage locale={locale} current="routes" breadcrumbs={trail(locale, "mythicPlusRoutes", { label: title })} title={title}

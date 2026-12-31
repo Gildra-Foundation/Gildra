@@ -9,6 +9,7 @@ import { trail } from "@/lib/routes/registry";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { dungeonLabel, Filters, GroupIcons, hrefWith, LoadState, NoMatch, specIndex, specLabel, StaleNotice, type Locale, type SpecView } from "./CommunityParts";
 import { communityCopy, type CommunityCopy } from "./communityCopy";
+import { RunPosition } from "./RunPosition";
 import styles from "./community.module.css";
 
 const pageSize = 30;
@@ -94,6 +95,7 @@ function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
   return (
     <AtlasSection id="runs" className={styles.results} title={copy.routes.resultsTitle}
       aside={query.dungeon ? <a className={shared.link} href={`https://keystone.guru/routes/retail/${query.dungeon}`} rel="noreferrer" target="_blank">{copy.routes.guru}<ArrowUpRight aria-hidden="true" /></a> : undefined}>
+      <RunPosition />
       <RankTable
         label={copy.routes.resultsTitle}
         rows={data.runs.map((run) => ({ ...run, ...runClock(run) }))}
@@ -106,7 +108,7 @@ function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
               return (
                 <>
                   <span className={styles.runName}>
-                    <a className={styles.runLink} href={runHref(prefix, run.id) + runsSearch(query)} lang={name.lang}>{name.name}</a>
+                    <a id={`run-${run.id}`} className={styles.runLink} href={runHref(prefix, run.id) + runsSearch(query)} lang={name.lang}>{name.name}</a>
                     {run.video ? <Clapperboard className={styles.video} role="img" aria-label={copy.routes.video} /> : null}
                   </span>
                   <Below><GroupIcons group={run.group} specs={specs} size={22} /></Below>
