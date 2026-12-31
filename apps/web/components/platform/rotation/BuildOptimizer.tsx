@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ClipboardPaste, Dumbbell, Edit3, Play, Plus, Rotate
 import { TalentsIcon } from "@gildra/atlas-ui/icons/sections";
 import type { Lang } from "@/lib/i18n";
 import type { RotationAbility, RotationAplRule, RotationBuildProfile, RotationScenario, RotationSimulationResult, SavedRotationCombo } from "@/lib/platform/rotation/types";
+import { editSavedRotation } from "./editSavedRotation";
 import { AbilityIcon } from "./AbilityIcon";
 import styles from "./rotationLab.module.css";
 import Link from "next/link";
@@ -301,7 +302,7 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
       comboNameRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
       return;
     }
-    setCombos((current) => current.map((combo) => combo.id === editingComboId ? { ...combo, name: comboName.trim(), nameSource: "custom", sequence: [...comboSequence], sequenceSource: "custom-apl", updatedAt: now() } : combo));
+    setCombos((current) => current.map((combo) => combo.id === editingComboId ? editSavedRotation(combo, comboName, comboSequence, now()) : combo));
     setEditingComboId(null);
     setNotice(copy.comboUpdated);
   };

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test, { afterEach } from "node:test";
+import { editSavedRotation } from "../../components/platform/rotation/editSavedRotation.ts";
 import { compactDps } from "../../components/platform/rotation/compactDps.ts";
 import { encodeShareTag, readShareTag } from "../../components/platform/rotation/rotationShareTag.ts";
 import { requestSimulation, simulationProblem } from "../../components/platform/rotation/simulationRequest.ts";
@@ -43,4 +44,23 @@ test("a busy engine is asked again, a refusal is not", async () => {
 
 test("damage is shortened", () => {
   assert.deepEqual([1_234_567, 45_600].map(compactDps), ["1.23M", "46K"]);
+});
+
+test("renaming preserves measured DPS, but reordering or removing actions invalidates it", () => {
+  const saved = {
+    ...payload, id: "local", buildId: "ref", buildName: "Fire", dps: 58000, engine: "simc",
+    sequenceSource: "simulation-trace" as const, verified: true, verificationDelta: 52, createdAt: 1, updatedAt: 2,
+  };
+  const renamed = editSavedRotation(saved, " New ", [...saved.sequence], 3);
+  assert.equal(renamed.name, "New");
+  assert.equal(renamed.dps, saved.dps);
+  assert.equal(renamed.sequenceSource, "simulation-trace");
+  for (const sequence of [["a", "a", "b"], ["b", "a"], ["b", "a", "a", "b"]]) {
+    const edited = editSavedRotation(saved, saved.name, sequence, 4);
+    assert.deepEqual(edited.sequence, sequence);
+    assert.equal(edited.dps, 0);
+    assert.equal(edited.engine, "not-simulated");
+    assert.equal(edited.verified, undefined);
+    assert.equal(edited.verificationDelta, undefined);
+  }
 });
