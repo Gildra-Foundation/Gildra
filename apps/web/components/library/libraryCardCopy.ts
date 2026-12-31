@@ -27,6 +27,7 @@ export const libraryCardCopy = {
     filters: "Фильтры",
     invalidRange: "Минимальный уровень выше максимального.",
     swapRange: "Поменять местами",
+    incompatibleTypes: "Выберите один тип. Снимите фильтр брони или оружия.",
     tooShort: "Введите номер или хотя бы три буквы",
   },
   en: {
@@ -54,6 +55,7 @@ export const libraryCardCopy = {
     filters: "Filters",
     invalidRange: "Minimum level exceeds maximum level.",
     swapRange: "Swap levels",
+    incompatibleTypes: "Remove either the armor type or the weapon type to see matching items.",
     tooShort: "Enter an ID or at least three letters",
   },
 } satisfies Record<Lang, Record<string, unknown>>;

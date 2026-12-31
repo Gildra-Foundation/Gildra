@@ -1,3 +1,4 @@
+import { incompatibleItemFacets } from "@/lib/library/itemFacets";
 import { catalogSearchQuery } from "@/lib/platform/catalog/searchQuery";
 import "server-only";
 import { cookies } from "next/headers";
@@ -209,7 +210,7 @@ export async function getCatalogPage({
   // Typed text goes to the catalog without quotes and punctuation (lib/platform/catalog/searchQuery.ts);
   // text with nothing to match (one letter, punctuation only) is an empty list, not a request.
   const search = catalogSearchQuery(query);
-  if (query.trim() && !search) return { data: [], pagination: { hasMore: false, total: 0 } };
+  if ((query.trim() && !search) || incompatibleItemFacets(facets)) return { data: [], pagination: { hasMore: false, total: 0 } };
   const params = new URLSearchParams({ product, locale, limit: String(limit), includeTotal: String(includeTotal) });
   if (externalIds?.length) params.set("externalIds", externalIds.join(","));
   if (dataset) params.set("dataset", dataset);

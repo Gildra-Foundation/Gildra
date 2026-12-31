@@ -1,3 +1,4 @@
+import { incompatibleItemFacets } from "@/lib/library/itemFacets";
 import { invalidLibraryBounds, levelInterval, reversedBounds } from "@/lib/library/levelBounds";
 import { libraryCopy } from "@/components/library/libraryCopy";
 import type { ReactNode } from "react";
@@ -201,6 +202,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
             {dataset.entityCount === 0 ? <p>{dataset.applicability === "not_applicable"
               ? libraryCopy[lang].unavailableProduct
               : libraryCopy[lang].emptyProduct}</p>
+              : incompatibleItemFacets(facets) ? <h3>{libraryCardCopy[lang].incompatibleTypes}</h3>
               : tooShort ? <h3>{libraryCardCopy[lang].tooShort}</h3>
                 : <><h3>{copy.emptyTitle}</h3><p>{copy.emptyText}</p></>}
           </div>
