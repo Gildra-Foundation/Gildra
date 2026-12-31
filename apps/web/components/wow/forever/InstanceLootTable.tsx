@@ -83,7 +83,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, coverage, initi
           setInvalidLevel(null);
           updateLoot({ lootLevel: value });
         }} />}
-      <ForeverSelect id="loot-boss" fullRow width={320} label={t.enemy} value={boss} onChange={e => updateLoot({ lootFrom: e.target.value, raidItem: "" })} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
+      <ForeverSelect id="loot-boss" fullRow width={320} label={t.enemy} value={boss} onChange={e => updateLoot({ lootFrom: e.target.value, lootSearch: query, raidItem: "" })} options={[{ value: "", label: t.allEnemies }, ...Array.from(enemies, ([value, label]) => ({ value, label }))]} />
     </ForeverFilters>
     <div className={styles.tools}>
       <RaidGearFields lang={lang} value={gear} change={value => updateLoot({ ...value, showDrops: "", lootSpec: "" })} />
