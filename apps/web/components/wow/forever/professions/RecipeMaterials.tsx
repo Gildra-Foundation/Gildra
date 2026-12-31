@@ -1,6 +1,7 @@
 'use client';
 import { useState, type ReactNode } from 'react';
 import { AtlasInput } from '@gildra/atlas-ui/AtlasField';
+import { useStored } from '@/lib/client/stored';
 import { AtlasSplit } from '@gildra/atlas-ui/AtlasSplit';
 import { batchQuantity, craftCount } from './batch';
 import { AtlasSection } from '@gildra/atlas-ui/AtlasSection';
@@ -13,14 +14,17 @@ import styles from './professions.module.css';
 type RecipeItem = { id: number; quantity: number; name: string; icon: string; quality: number; href: string };
 
 /** Both sides of the recipe always describe the same batch. */
-export function RecipeMaterials({ reagents, output, tools, learning, lang }: {
+export function RecipeMaterials({ recipeId, reagents, output, tools, learning, lang }: {
+  recipeId: number;
   reagents: RecipeItem[];
   output: (RecipeItem & { quantityRange: number[] | null }) | null;
   tools: ReactNode;
   learning: ReactNode;
   lang: 'en' | 'ru';
 }) {
-  const [value, setValue] = useState('1');
+  const [saved, save] = useStored(`gildra:forever:crafts:${recipeId}`, raw => craftCount(raw ?? '') ?? 1, 'session');
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? String(saved);
   const crafts = craftCount(value);
   const c = copy[lang];
   function row(item: RecipeItem, size: number) {
@@ -33,7 +37,11 @@ export function RecipeMaterials({ reagents, output, tools, learning, lang }: {
       <AtlasSection id="materials" title={c.materials} aside={<label className={styles.crafts}>{c.crafts}
         <AtlasInput type="number" inputMode="numeric" min={1} max={999} required value={value}
           aria-invalid={crafts === null} aria-describedby={crafts === null ? 'craft-error' : undefined}
-          onChange={event => setValue(event.target.value)} />
+          onChange={event => {
+            const next = event.target.value;
+            setDraft(next);
+            if (craftCount(next) !== null) save(next);
+          }} />
       </label>}>
         {crafts === null && <p id="craft-error" role="alert" className={styles.text}>{c.craftError}</p>}
         <ForeverList label={c.materials}>{reagents.map(item => row(item, 36))}</ForeverList>
