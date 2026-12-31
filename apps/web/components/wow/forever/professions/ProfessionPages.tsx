@@ -119,7 +119,7 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
   const stats = [{ value: recipe.requiredSkill, label: c.required }, { value: recipe.yellow, label: c.yellow }, { value: recipe.grey, label: c.grey }]
     .filter((stat): stat is { value: number; label: string } => stat.value !== null);
   const learned = recipe.auto || recipe.trainers.length > 0 || recipe.sourceItems.length > 0;
-  return <ForeverFrame lang={lang} page="professions">
+  return <ForeverFrame lang={lang} page="professions" className={styles.recipePage}>
     <ForeverHero lang={lang} trail={[{ label: c.crumb, href: path(lang) }, { label: prof.name[lang], href: path(lang, slug) }, { label: recipe.name[lang] }]}
       eyebrow={recipe.new ? `${prof.name[lang]} · ${c.fresh}` : prof.name[lang]}
       crest={<Image src={professionIcon(recipe.icon)} alt="" width={64} height={64} unoptimized priority />}

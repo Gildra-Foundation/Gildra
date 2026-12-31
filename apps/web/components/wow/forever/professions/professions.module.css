@@ -1,4 +1,6 @@
 /* atlas:strict — Forever professions: the recipe table, skill ranks, trainers. */
+/* Keep the footer next to short recipes on tall screens. */
+.recipePage[data-atlas-frame] main { flex-grow: 0; }
 .check { display: flex; align-items: center; min-height: var(--atlas-control-height); }
 .recipes { --atlas-row-indent: 48px; margin-top: var(--atlas-space-4); }
 .name { display: flex; min-height: 36px; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-text-strong); text-decoration: none; }
