@@ -74,7 +74,7 @@ const listedCounts = new Map<string, { count: number; at: number }>();
 const listedCounting = new Map<string, Promise<number | undefined>>();
 const LISTED_COUNT_TTL = 6 * 3600_000;
 
-/** The number of records a dataset's list shows; undefined while a long first count is still running (the catalog's own count stands in) or when it fails. */
+/** The number of records a dataset's list shows; undefined while a long first count is still running or when it fails. */
 async function listedCount(locale: "en_US" | "ru_RU", product: string, dataset: string): Promise<number | undefined> {
   const key = `${locale}|${product}|${dataset}`;
   const known = listedCounts.get(key);
@@ -91,11 +91,15 @@ async function listedCount(locale: "en_US" | "ru_RU", product: string, dataset: 
 }
 
 /** The datasets with the counted ones showing what their lists show. */
-async function withListedCounts<T extends { slug: string; entityCount: number }>(datasets: T[], locale: "en_US" | "ru_RU", product: string): Promise<T[]> {
+export async function withListedCounts<T extends { slug: string; entityCount: number }>(datasets: T[], locale: "en_US" | "ru_RU", product: string) {
   const counted = datasets.filter((dataset) => LIBRARY_COUNTED_DATASETS.includes(dataset.slug) && dataset.entityCount > 0);
   const counts = await Promise.all(counted.map((dataset) => listedCount(locale, product, dataset.slug)));
   const bySlug = new Map(counted.map((dataset, index) => [dataset.slug, counts[index]]));
-  return datasets.map((dataset) => { const count = bySlug.get(dataset.slug); return count ? { ...dataset, entityCount: count } : dataset; });
+  return datasets.map((dataset) => {
+    if (!bySlug.has(dataset.slug)) return dataset;
+    const count = bySlug.get(dataset.slug);
+    return count === undefined ? { ...dataset, pendingCount: true } : { ...dataset, entityCount: count };
+  });
 }
 
 export async function getLibraryLandingData(locale: "en_US" | "ru_RU", product: string) {

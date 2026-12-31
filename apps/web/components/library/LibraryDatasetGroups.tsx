@@ -24,7 +24,7 @@ export function LibraryDatasetGroups({ lang, datasets, product = "wow", picture 
       {children}
       {Array.from(Map.groupBy(listedDatasets(datasets), (dataset) => dataset.group)).map(([group, entries]) => (
         <LibraryLinkGroup key={group} id={`library-group-${group}`} title={libraryGroupText[group]?.[lang] ?? group}
-          links={entries.map((dataset) => ({ href: datasetHref(lang, dataset.slug, product), name: dataset.name, count: formatNumber(dataset.entityCount, lang), icon: <RecordIcon url={picture(dataset)} symbol={dataset.iconSymbol} size={28} /> }))} />
+          links={entries.map((dataset) => ({ href: datasetHref(lang, dataset.slug, product), name: dataset.name, count: "pendingCount" in dataset ? undefined : formatNumber(dataset.entityCount, lang), icon: <RecordIcon url={picture(dataset)} symbol={dataset.iconSymbol} size={28} /> }))} />
       ))}
     </div>
   );

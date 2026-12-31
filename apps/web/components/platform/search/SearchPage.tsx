@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { AtlasButton, AtlasFrame, AtlasHero } from "@/components/atlas";
 import { LibraryDatasetGroups, LibraryLinkGroup } from "@/components/library/LibraryDatasetGroups";
 import { pageGlyphs } from "@/components/platform/navigation/SiteGlyphs";
+import { withListedCounts } from "@/lib/library/server";
 import { getLibraryDatasets } from "@/lib/api/client";
 import { libraryProductPath } from "@/lib/library/product";
 import { p } from "@/lib/i18n-paths";
@@ -198,7 +199,10 @@ async function SearchResultCount({
 
 /** What a player can open without a query: the site's tools and every section of the library. */
 async function SearchStart({ lang, product }: { lang: Lang; product: string }) {
-  const datasets = await getLibraryDatasets(lang === "ru" ? "ru_RU" : "en_US", product).catch(() => []);
+  const locale = lang === "ru" ? "ru_RU" : "en_US";
+  const datasets = await getLibraryDatasets(locale, product)
+    .then((entries) => withListedCounts(entries, locale, product))
+    .catch(() => []);
   return (
     <LibraryDatasetGroups product={product} lang={lang} datasets={datasets}>
       <LibraryLinkGroup id="search-tools" title={searchCopy[lang].tools} links={popularTools(lang).map((link) => {
