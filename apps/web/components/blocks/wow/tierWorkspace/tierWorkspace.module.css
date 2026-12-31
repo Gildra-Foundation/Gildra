@@ -156,8 +156,8 @@
   /* The view switch is its three icons on the heading's line: one row less above the tiers. */
   .viewSwitch :global(.ui-segmented-control__label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .filterRow { grid-template-columns: minmax(0, 1fr); }
-  /* A dozen icons need no search on a phone; the class filter stays. */
-  .filterRow > .searchControl { display: none; }
+  /* Keep an active search reachable after resizing until the player clears it. */
+  .filterRow > .searchControl:has(input:placeholder-shown):not(:focus-within) { display: none; }
   .tierBoard { padding: 14px; }
   .tierRow { grid-template-columns: 34px minmax(0, 1fr); }
   .tierBadge { font-size: 1.375rem; }
