@@ -1,4 +1,4 @@
-import { invalidLibraryBounds, reversedBounds } from "@/lib/library/levelBounds";
+import { invalidLibraryBounds, levelInterval, reversedBounds } from "@/lib/library/levelBounds";
 import { libraryCopy } from "@/components/library/libraryCopy";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -77,7 +77,11 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
   ];
   const selectedCategory = (filter: Filter) => filter.categories.find((category) => facets.includes(category.path));
   const known = new Map(filters.flatMap((filter) => filter.categories.map((category) => [category.path, category] as const)));
-  const levelCount = items ? LEVELS.filter((key) => levels[key]).length : 0;
+  const ranges = items ? ([
+    [copy.itemChip, "minLevel", "maxLevel"],
+    [copy.characterChip, "minRequiredLevel", "maxRequiredLevel"],
+  ] as const).filter(([, from, to]) => levels[from] || levels[to]) : [];
+  const levelCount = ranges.length;
   const invalidBounds = invalidLibraryBounds(state);
   const tooShort = searchTooShort(query);
   const narrowed = Boolean(query.trim() || facets.length || levelCount);
@@ -171,7 +175,11 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
                   {known.get(facet) ? categoryName(known.get(facet)!, lang) : facet.split("/").pop()}<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden>
                 </a></li>
               ))}
-              {levelCount ? <li><a className={styles.chip} href={link({ minLevel: "", maxLevel: "", minRequiredLevel: "", maxRequiredLevel: "" })} data-catalog-nav>{copy.levelsTitle}<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden></a></li> : null}
+              {ranges.map(([label, from, to]) => (
+                <li key={from}><a className={styles.chip} href={link({ [from]: "", [to]: "" })} data-catalog-nav>
+                  {label} {levelInterval(levels[from], levels[to])}<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden>
+                </a></li>
+              ))}
             </ul>
             <a className={styles.reset} href={href(base, { product: selectedProduct, q: "", cursor: "", facets: [], minLevel: "", maxLevel: "", minRequiredLevel: "", maxRequiredLevel: "" })} data-catalog-nav>{copy.reset}</a>
           </div>

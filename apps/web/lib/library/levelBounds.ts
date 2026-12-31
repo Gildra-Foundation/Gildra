@@ -12,3 +12,8 @@ export function invalidLibraryBounds(filters: LibraryBounds) {
   return reversedBounds(filters.minLevel, filters.maxLevel)
     || reversedBounds(filters.minRequiredLevel, filters.maxRequiredLevel);
 }
+
+export function levelInterval(from: string, to: string) {
+  if (!from) return to ? `≤ ${to}` : "";
+  return to ? (from === to ? from : `${from}–${to}`) : `≥ ${from}`;
+}
