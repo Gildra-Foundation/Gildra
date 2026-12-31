@@ -122,6 +122,8 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const wowgg = source === "wowgg" && !compare;
   const info = tabInfo(source);
   const showBracket = mode === "pvp" && (compare || !info?.anyBracket);
+  const overallPvp = mode === "pvp" && !showBracket;
+  const pageHeading = overallPvp ? sourceCopy.overallPvp : tierModeHeading(lang, mode, bracket);
   const showRegion = mode === "pvp" && !compare && (source === "gildra" || Boolean(info?.regions));
 
   const contexts = useMemo(() => {
@@ -287,12 +289,16 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     set("gear", sim ? gear : "best", "best");
     // The mode (and the arena bracket) is the path: the page of each renders on the server.
     url.pathname = p(lang, tierModePath(mode, bracket));
-    if (url.href === window.location.href) return;
-    window.history.replaceState(window.history.state, "", url);
-    document.title = tierModeMeta(lang, mode, bracket).title;
-    const heading = document.getElementById(TIER_HEADING_ID);
-    if (heading) heading.textContent = tierModeHeading(lang, mode, bracket);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
   }, [urlRead, lang, source, compare, mode, role, sourceDifficulty, difficulty, bracket, region, showRegion, layout, sim, targets, gear]);
+
+  // Direct links to a source can change the heading without changing the address.
+  useEffect(() => {
+    if (!urlRead) return;
+    document.title = tierModeMeta(lang, mode, bracket, overallPvp).title;
+    const heading = document.getElementById(TIER_HEADING_ID);
+    if (heading) heading.textContent = pageHeading;
+  }, [urlRead, overallPvp, pageHeading, lang, mode, bracket]);
 
   const switchMode = (value: string) => {
     if (!isTierMode(value)) return;
@@ -414,7 +420,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     </>
   ) : sim && simData.error ? simCopy.loadError : sample && !roleEntries.length ? copy.emptySample : sim ? simCopy.empty : copy.empty;
   const listLabels = {
-    caption: `${tierModeHeading(lang, mode, bracket)}: ${copy.roles[role]}`, rank: copy.rank, spec: copy.spec, tier: copy.tier, score: copy.score, rate: rateLabel,
+    caption: `${pageHeading}: ${copy.roles[role]}`, rank: copy.rank, spec: copy.spec, tier: copy.tier, score: copy.score, rate: rateLabel,
     maxKey: copy.maxKey, trend: copy.trend, popularity: metricsKey === "ladder" ? sourceCopy.share : copy.popularity, popularityShort: metricsKey === "ladder" ? sourceCopy.share : copy.popularityShort,
     dps: simCopy.dps, behind: simCopy.behind, rating: sourceCopy.rating, players: sourceCopy.players, winRate: sourceCopy.winRate,
   };

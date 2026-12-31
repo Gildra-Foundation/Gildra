@@ -9,6 +9,15 @@ import { talentSpecThemes } from "../../lib/talentSpecThemes.ts";
 import { midnightSpecializations } from "../../lib/data/wow/specializations.ts";
 
 describe("tier-list modes: one address each", () => {
+  it("uses a single localized title across brackets only for overall PvP lists", () => {
+    for (const lang of ["en", "ru"] as const) {
+      const overall = tierModeMeta(lang, "pvp", "rbg", true);
+      assert.equal(overall.title, lang === "ru" ? "Общий тир-лист PvP — WowArcana" : "Overall PvP tier list — WowArcana");
+      assert.deepEqual(tierModeMeta(lang, "pvp", "3v3", true), overall);
+      assert.match(tierModeMeta(lang, "pvp", "rbg").title, /RBG/);
+    }
+  });
+
   it("paths of every mode and bracket are unique and round-trip", () => {
     const paths = tierModePaths();
     assert.equal(new Set(paths).size, paths.length);

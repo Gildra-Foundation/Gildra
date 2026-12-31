@@ -2,6 +2,7 @@
  *  /tier-lists/arena (3v3) and /tier-lists/arena/<bracket>. Shared by the routes (title, description,
  *  canonical), the sitemap and the client workspace (it moves the address when the mode changes). */
 import type { Lang } from "@/lib/i18n-paths";
+import { tierSourcesCopy } from "./tierSourcesCopy";
 import { PVP_BRACKETS, type PvpBracket, type TierMode } from "./tierSourceKeys";
 
 /** The bracket part of an arena address; 3v3 is the arena page itself. */
@@ -39,7 +40,11 @@ export function tierModeHeading(lang: Lang, mode: TierMode, bracket: PvpBracket 
 }
 
 /** Title and description of a mode's page. */
-export function tierModeMeta(lang: Lang, mode: TierMode, bracket: PvpBracket = "3v3"): { title: string; description: string } {
+export function tierModeMeta(lang: Lang, mode: TierMode, bracket: PvpBracket = "3v3", overallPvp = false): { title: string; description: string } {
+  if (mode === "pvp" && overallPvp) return {
+    title: `${tierSourcesCopy[lang].overallPvp} — WowArcana`,
+    description: tierSourcesCopy[lang].overallPvpDescription,
+  };
   const name = bracketNames[bracket];
   if (lang === "ru") {
     if (mode === "raid") return {

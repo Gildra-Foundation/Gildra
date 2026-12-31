@@ -33,7 +33,7 @@ const specNames: Record<Lang, TierSpecNames> = {
  *  API is off, then the interactive tier board / list (client). design.md:
  *  it lives only on /tier-lists and is never embedded elsewhere. */
 /** The mode the page opens on: /tier-lists (Mythic+), /tier-lists/raid, /tier-lists/arena[/<bracket>]. */
-type TierWorkspaceProps = { mode?: TierMode; bracket?: PvpBracket };
+type TierWorkspaceProps = { mode?: TierMode; bracket?: PvpBracket; overall?: boolean };
 /** Meta intelligence, the source tabs that have a published list and, on an arena page, its ladder list. */
 type TierWorkspaceData = GameIntelligence & { sourceTabs: TierSourceTabs; slices?: TierSourceSlices };
 
@@ -66,7 +66,7 @@ async function ladderSlice(bracket: PvpBracket): Promise<TierSourceSlices> {
   }
 }
 
-function TierWorkspace({ lang, data, mode = "mythic_plus", bracket = "3v3" }: BlockComponentProps<TierWorkspaceProps, TierWorkspaceData>) {
+function TierWorkspace({ lang, data, mode = "mythic_plus", bracket = "3v3", overall = false }: BlockComponentProps<TierWorkspaceProps, TierWorkspaceData>) {
   const copy = tierCopy[lang];
   const sample = usesSample(data);
 
@@ -74,10 +74,10 @@ function TierWorkspace({ lang, data, mode = "mythic_plus", bracket = "3v3" }: Bl
     <AtlasFrame lang={lang} scene="tierLists" className={styles.frame} dataAttributes={{ "data-tier-workspace": true }}>
       {sample ? null : <JsonLd data={tierListLd(lang, data, mode, bracket)} />}
       <AtlasHero
-        breadcrumbs={mode === "mythic_plus" || sample ? trail(lang, "tierLists") : trail(lang, "tierLists", { label: mode === "pvp" && bracket !== "3v3" ? `${copy.modes.pvp} ${tierSourcesCopy[lang].brackets[bracket]}` : copy.modes[mode] })}
+        breadcrumbs={mode === "mythic_plus" || sample ? trail(lang, "tierLists") : trail(lang, "tierLists", { label: copy.modes[mode] })}
         breadcrumbsLabel={copy.breadcrumbsLabel}
         titleId={TIER_HEADING_ID}
-        title={tierModeHeading(lang, sample ? "mythic_plus" : mode, bracket)}
+        title={overall && !sample ? tierSourcesCopy[lang].overallPvp : tierModeHeading(lang, sample ? "mythic_plus" : mode, bracket)}
       />
       {sample ? <AtlasNotice tone="caution" title={copy.noticeTitle} className={styles.notice}>{copy.noticeText(sampleCount)}</AtlasNotice> : null}
       <TierSection lang={lang} intelligence={data} sample={sample} sampleRoles={sample ? sampleRoles : undefined} specNames={specNames[lang]} sourceTabs={sample ? undefined : data.sourceTabs}

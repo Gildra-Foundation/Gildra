@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { internalApiJson } from "@/lib/api/internal";
 import { runtimeFlags } from "@/lib/flags";
 import { LEGACY_SOURCES, TIER_MODES, isTierSource, type TierSourceInfo, type TierSourceTabs } from "@/components/blocks/wow/tierWorkspace/tierSourceKeys";
@@ -7,7 +8,7 @@ type SourcesResponse = { sources: { id: string; activities: string[]; anyBracket
 
 /** The source tabs /tier-lists offers: every source with a published list, in the API's order.
  *  An API without the sources endpoint gets the tabs every version serves; with the meta API off, none. */
-export async function getTierSources(): Promise<TierSourceTabs> {
+export const getTierSources = cache(async function getTierSources(): Promise<TierSourceTabs> {
   if (!runtimeFlags().wowMetaApi) return { tabs: [], ladder: false };
   try {
     const response = await internalApiJson<SourcesResponse>("/v1/meta/wow/tier-list/sources", {
@@ -25,4 +26,4 @@ export async function getTierSources(): Promise<TierSourceTabs> {
     console.error("tier-list sources unavailable", error);
     return { tabs: LEGACY_SOURCES, ladder: false };
   }
-}
+});
