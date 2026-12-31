@@ -1,11 +1,12 @@
 import { incompatibleItemFacets } from "@/lib/library/itemFacets";
 import { invalidLibraryBounds, levelInterval, reversedBounds } from "@/lib/library/levelBounds";
+import { libraryProductPath } from "@/lib/library/product";
+import { p, type Lang } from "@/lib/i18n-paths";
 import { libraryCopy } from "@/components/library/libraryCopy";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { formatNumber } from "@/lib/format";
-import type { Lang } from "@/lib/i18n-paths";
 import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import type { CatalogCategory, CatalogEntityType, CatalogPage, CatalogProduct, LibraryDataset } from "@/lib/api/client";
 import { AtlasButton, AtlasError, AtlasField, AtlasHidden, AtlasInput, AtlasSelect, AtlasWorkbench } from "@/components/atlas";
@@ -199,9 +200,13 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
             actions={<AtlasButton data-catalog-retry>{libraryCardCopy[lang].retry}</AtlasButton>} />
         ) : (
           <div className={styles.empty} role="status">
-            {dataset.entityCount === 0 ? <p>{dataset.applicability === "not_applicable"
-              ? libraryCopy[lang].unavailableProduct
-              : libraryCopy[lang].emptyProduct}</p>
+            {dataset.entityCount === 0 ? <>
+              <h3>{dataset.applicability === "not_applicable" ? libraryCopy[lang].unavailableProduct : libraryCopy[lang].emptyProduct}</h3>
+              <div className={styles.applied}>
+                <Link className={styles.reset} href={p(lang, libraryProductPath("/library", selectedProduct))}>{libraryCopy[lang].datasetsTitle}</Link>
+                {selectedProduct !== "wow" && <Link className={styles.reset} href={base}>{libraryCopy[lang].openRetail}</Link>}
+              </div>
+            </>
               : incompatibleItemFacets(facets) ? <h3>{libraryCardCopy[lang].incompatibleTypes}</h3>
               : tooShort ? <h3>{libraryCardCopy[lang].tooShort}</h3>
                 : <><h3>{copy.emptyTitle}</h3><p>{copy.emptyText}</p></>}

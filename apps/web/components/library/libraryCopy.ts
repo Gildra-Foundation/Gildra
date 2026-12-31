@@ -3,6 +3,7 @@ import type { Lang } from "@/lib/i18n";
 /** Interface copy of /library and /library/<dataset> (RU and EN). Dataset names and descriptions come from the API. */
 export const libraryCopy = {
   ru: {
+    openRetail: "Открыть в Retail",
     emptyProduct: "Пока нет данных",
     unavailableProduct: "Недоступно в этом издании",
     title: "Библиотека World of Warcraft",
@@ -22,6 +23,7 @@ export const libraryCopy = {
     loading: "Загружаем…",
   },
   en: {
+    openRetail: "Open in Retail",
     emptyProduct: "No data yet",
     unavailableProduct: "Unavailable in this edition",
     title: "World of Warcraft Library",
