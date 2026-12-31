@@ -94,7 +94,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const [role, setRole] = useState<TierRole>("dps");
   const [bracket, setBracket] = useState<PvpBracket>(initialBracket);
   const [region, setRegion] = useState<PvpRegion>("all");
-  const [cls, setCls] = useState("all");
+  const [requestedClass, setCls] = useState("all");
   const [q, setQ] = useState("");
   const [contextValue, setContextValue] = useState("all:all");
   const [keyType, setKeyType] = useState<KeyRange>("all");
@@ -185,6 +185,8 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     roleEntries.forEach((entry) => seen.set(entry.classSlug, entry.className));
     return [...seen].sort((a, b) => a[1].localeCompare(b[1], lang));
   }, [roleEntries, lang]);
+  // A stale class in a link must never empty the list while the control reads "All".
+  const cls = classes.some(([slug]) => slug === requestedClass) ? requestedClass : "all";
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
     return roleEntries.filter((entry) => (cls === "all" || entry.classSlug === cls)
@@ -260,6 +262,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     // `source=compare` is the comparison's address before it became a view.
     if (viewParam === "compare" || sourceParam === "compare") setLayout("compare");
     else if (viewParam === "list") setLayout("list");
+    setCls(params.get("class") || "all");
     const roleParam = params.get("role");
     if (roleParam === "tank" || roleParam === "healer") setRole(roleParam);
     const difficultyParam = params.get("difficulty");
@@ -281,6 +284,8 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     const set = (key: string, value: string, fallback: string) => { if (value === fallback) url.searchParams.delete(key); else url.searchParams.set(key, value); };
     set("source", compare ? "gildra" : source, "gildra");
     set("role", role, "dps");
+    // Remote sources populate classes asynchronously. Preserve the request until then.
+    if (compare || classes.length) set("class", compare ? "all" : cls, "all");
     const raidDifficulty = mode !== "raid" ? DEFAULT_SOURCE_DIFFICULTY : source === "wowgg" && !compare ? difficulty : sourceDifficulty;
     set("difficulty", raidDifficulty, DEFAULT_SOURCE_DIFFICULTY);
     set("region", showRegion ? region : "all", "all");
@@ -290,7 +295,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     // The mode (and the arena bracket) is the path: the page of each renders on the server.
     url.pathname = p(lang, tierModePath(mode, bracket));
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [urlRead, lang, source, compare, mode, role, sourceDifficulty, difficulty, bracket, region, showRegion, layout, sim, targets, gear]);
+  }, [urlRead, lang, source, compare, mode, role, cls, classes.length, sourceDifficulty, difficulty, bracket, region, showRegion, layout, sim, targets, gear]);
 
   // Direct links to a source can change the heading without changing the address.
   useEffect(() => {
