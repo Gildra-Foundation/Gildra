@@ -47,7 +47,7 @@ export function TierListsPage({ lang, mode, classSlug }: { lang: Lang; mode?: st
       </section>)}</div> : <ForeverEmpty lang={lang} reset={`${base}?mode=${board.id}#ranking`} />}
     </AtlasSection>
     <AtlasSection id="mine" title={c.personal}>
-      <PersonalRanking lang={lang} title={board.title[lang]} items={board.entries.map(e => ({ id: e.classSlug, name: names[e.classSlug][lang], image: classIcon(names[e.classSlug].icon)!, note: e.rationale[lang] }))} placement={Object.fromEntries(TIERS.map(tier => [tier, board.entries.filter(e => e.tier === tier).map(e => e.classSlug)]))} />
+      <PersonalRanking key={board.id} mode={board.id} lang={lang} title={board.title[lang]} items={board.entries.map(e => ({ id: e.classSlug, name: names[e.classSlug][lang], image: classIcon(names[e.classSlug].icon)!, note: e.rationale[lang] }))} placement={Object.fromEntries(TIERS.map(tier => [tier, board.entries.filter(e => e.tier === tier).map(e => e.classSlug)]))} />
     </AtlasSection>
   </ForeverFrame>;
 }

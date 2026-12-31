@@ -90,3 +90,13 @@ test("class links keep applied filters and restart pagination", () => {
   assert.deepEqual(Object.fromEntries(url.searchParams), { class: "mage", kind: "talent", status: "moved", q: "Fire & Лёд" });
   assert.equal(changesHref("/wow/forever/classes/mage", {}, undefined, 2), "/wow/forever/classes/mage?page=2#changes");
 });
+
+import { readRankingDraft } from "../../components/wow/forever/tierLists/rankingDraft.ts";
+
+test("personal tier lists restore moved and unranked classes and ignore malformed drafts", () => {
+  const draft = { S: [], A: ["mage"], B: [], C: ["hunter", "warrior"] };
+  assert.deepEqual(readRankingDraft(JSON.stringify(draft)), draft);
+  for (const raw of [null, "{", "null", "[]", "{}", JSON.stringify({...draft, A: [1]})]) {
+    assert.equal(readRankingDraft(raw), undefined);
+  }
+});
