@@ -32,6 +32,7 @@ function createRaidSearch() {
       return (row: RaidSearchFields) => [row.item, row.spell, row.aura, row.npc, row.encounter].includes(value);
     }
     const terms = searchText(query).split(/\s+/).filter(Boolean);
+    if (!terms.length && query.trim()) return () => false;
     return (row: RaidSearchFields) => match(row, terms);
   };
 }

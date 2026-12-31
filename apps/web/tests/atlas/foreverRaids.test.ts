@@ -111,6 +111,8 @@ test("boss search accepts log aliases, encounter IDs and NPCs without partial nu
     assert.ok(find(r.name.ru).includes(r.encounter));
     assert.ok(find(r.name.en).includes(r.encounter));
   }
+  for (const empty of ["'", " ’ ", "‘'"]) assert.deepEqual(find(empty), []);
+  assert.equal(find("").length, rows.length);
   assert.deepEqual(find("Sonya Darkhollow"), [3490]);
   assert.deepEqual(find("Umbrinoth"), [3490]);
   assert.deepEqual(find("Умбринот"), [3490]);
