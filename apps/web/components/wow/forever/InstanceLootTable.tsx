@@ -60,6 +60,9 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, coverage, initi
   const slotId = Number(params.get("lootSlot"));
   const slot = slotId && items.some(row => row.slot === slotId) ? t.slots[slotId] || t.other : "";
   const filtered = Boolean(gear.player || query || slot || boss || level || levelError);
+  const compare = new URLSearchParams({ dungeon: slug });
+  if (gear.player) compare.set("player", gear.player);
+  if (gear.spec) compare.set("spec", gear.spec);
   const reset = () => {
     setInvalidLevel(null);
     updateLoot({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
@@ -84,7 +87,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, coverage, initi
     </ForeverFilters>
     <div className={styles.tools}>
       <RaidGearFields lang={lang} value={gear} change={value => updateLoot({ ...value, showDrops: "", lootSpec: "" })} />
-      <AtlasLinkButton prefetch={false} icon={<AuctionIcon />} href={p(lang, `/wow/forever/auction?dungeon=${slug}`)}>{text.compareInSimulator}</AtlasLinkButton>
+      <AtlasLinkButton prefetch={false} icon={<AuctionIcon />} href={p(lang, `/wow/forever/auction?${compare}`)}>{text.compareInSimulator}</AtlasLinkButton>
     </div>
     {rows.length ? <>
       <AtlasTable className={styles.loot} label={t.loot} rows={shown} rowKey={row => `${row.id}-${row.boss}`} columns={[

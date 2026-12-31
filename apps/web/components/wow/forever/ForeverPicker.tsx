@@ -11,6 +11,7 @@ import {foreverPickerCopy,marketLabel,pickerFailure} from "./foreverPickerCopy";
 import {LocationChoice,SlotChoice} from "./picker/PickerChoices";
 import {encounterName,encounters,names,preset,scenarios} from "./picker/pickerModel";
 import {PickerResults} from "./picker/PickerResults";
+import {guideDemo,guideProfile} from "./picker/guideProfile";
 import {usePicker} from "./picker/usePicker";
 import {ForeverSkeleton} from "./shared/ForeverStates";
 import styles from "./foreverPicker.module.css";
@@ -18,8 +19,10 @@ import styles from "./foreverPicker.module.css";
 export {rotationReplay} from "./picker/pickerModel";
 
 export function ForeverPicker({lang}:{lang:Lang}) {
-  const dungeon = useSearchParams().get("dungeon");
-  return <PickerForm key={dungeon} lang={lang} dungeon={dungeon} />;
+  const params = useSearchParams();
+  const dungeon = params.get("dungeon");
+  const guide = guideProfile(params, lang);
+  return <PickerForm key={JSON.stringify([dungeon, guide])} lang={lang} dungeon={dungeon} guide={guide} />;
 }
 
 function EncounterNumber({id,label,min,max,value,setValue,lang}:{
@@ -41,11 +44,11 @@ function EncounterNumber({id,label,min,max,value,setValue,lang}:{
   </AtlasField>;
 }
 
-export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;hero?:Hero}) {
+export function PickerForm({lang,dungeon,hero,guide}:{lang:Lang;dungeon:string|null;hero?:Hero;guide?:ReturnType<typeof guideProfile>}) {
   const copy=foreverPickerCopy[lang];
   const ru=lang==="ru";
   const t=(en:string,ruText:string)=>ru?ruText:en;
-  const picker=usePicker({lang,dungeon,hero});
+  const picker=usePicker({lang,dungeon,hero,guide});
   const {options,forever,useMain,demo,choose,file,resetImport,inventory,changeInventory,storage,confirmedBags,setConfirmedBags,
     source,changeSource,locations,setLocations,hasRolls,randomProperties,setRandomProperties,faction,house,setHouse,budget,setBudget,invalidBudget,
     selected,changeSlots,mode,setMode,scenario,setScenario,seconds,setSeconds,targets,setTargets,primary,sameAsPrimary,compare,setCompare,
@@ -63,7 +66,9 @@ export function PickerForm({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;he
   return <div className={styles.body}>
     <AtlasSection id="auction-search">
       <form className={styles.form} data-source={source} inert={!options} onSubmit={submit}>
-        {!hero && <AtlasField className={styles.wide} htmlFor="fa-profile" label={t("Character","Персонаж")}>
+        {!hero && <AtlasField className={styles.wide} htmlFor="fa-profile"
+          hint={guide && options && !useMain && !demo && !file && !guideDemo(guide, options.profiles) ? guide.label + ". " + copy.noExample : undefined}
+          label={t("Character","Персонаж")}>
           <AtlasSelect id="fa-profile" disabled={!options} value={useMain?"main":demo} onChange={e=>{resetImport(null);choose(e.target.value);}}>
             {!options && <option value={demo}>{t("Loading…","Загрузка…")}</option>}
             {forever && <option value="main">{forever.name} · {forever.realm}</option>}

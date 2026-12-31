@@ -9,13 +9,14 @@ import {foreverControls} from "@/lib/wow/gear/foreverControls";
 import {foreverStorage} from "@/lib/wow/gear/foreverStorage";
 import {parseSimcExport} from "@/lib/wow/gear/simcImport";
 import {useAuctionCalibration} from "@/lib/wow/gear/useAuctionCalibration";
+import {guideDemo,type guideProfile} from "./guideProfile";
 import {foreverPickerCopy} from "../foreverPickerCopy";
 import {pickerLocations,rememberSearch,restoreSearch,validSlots} from "../foreverPickerRestore";
 import {clearPickerSwitch,readPickerSwitch,savePickerSwitch} from "./pickerLocale";
 import {active,api,encounters,preset,rotationReplay,validBudget,type Job,type Options,type Scenario} from "./pickerModel";
 
 /** Everything the search form holds: whose character it is, what to look for, the search that runs and the one restored. */
-export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;hero?:Hero}) {
+export function usePicker({lang,dungeon,hero,guide:requested}:{lang:Lang;dungeon:string|null;hero?:Hero;guide?:ReturnType<typeof guideProfile>}) {
   const copy=foreverPickerCopy[lang];
   const t=(en:string,ruText:string)=>lang==="ru"?ruText:en;
   const [scenario,setScenario]=useState<Scenario|"profile">("profile");
@@ -30,9 +31,12 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
   const [incoming] = useState(()=>hero ? undefined : readPickerSwitch(lang,dungeon));
   const handoff = useRef(incoming);
   const [choice,choose] = useState<string | undefined>(incoming?.choice);
-  const useMain = !!forever?.profile && (choice===undefined || choice==="main");
+  const fromLoot = !!requested;
+  const matchesMain = !requested || (!requested.spec && forever?.className === requested.player);
+  const useMain = !!forever?.profile && ((choice===undefined && matchesMain) || choice==="main");
+  const defaultDemo = requested ? guideDemo(requested, options?.profiles ?? []) : "warrior-fury";
   const selectedHero = useMain || hero ? forever?.id : undefined;
-  const demo = hero || useMain ? "" : choice==="main" ? "" : choice??"warrior-fury";
+  const demo = hero || useMain ? "" : choice==="main" ? "" : choice??defaultDemo;
   const [preferredHouse,setHouse]=useState(0), [budget,setBudget]=useState("10000");
   const [inventory,setInventory]=useState("");
   const [confirmedBags,setConfirmedBags]=useState(false);
@@ -101,7 +105,7 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
     api<Options>(endpoint).then(async o=>{
       if(!live) return;
       const {availableIds,guide} = pickerLocations(o.locations,reload.openCurrent ? null : dungeon);
-      const restored = useMain && !heroKey && !reload.openCurrent ? null : await restoreSearch(o.latest,guide,async id=>{
+      const restored = (fromLoot || (useMain && !heroKey)) && !reload.openCurrent ? null : await restoreSearch(o.latest,guide,async id=>{
         if(!live) return null;
         try { return await api<Job>(endpoint+"?id="+encodeURIComponent(id)); }
         catch(e) {
@@ -149,7 +153,7 @@ export function usePicker({lang,dungeon,hero}:{lang:Lang;dungeon:string|null;her
       }
     }).catch(e=>{if(live) setError(e.message)});
     return ()=>{live=false};
-  },[reload,dungeon,useMain,selectedHero,heroKey]);
+  },[reload,dungeon,useMain,selectedHero,heroKey,fromLoot]);
   const validHouses=options?.houses.filter(h=>!faction||h.faction===faction||h.faction===3)??[];
   const house=validHouses.some(h=>h.id===preferredHouse)?preferredHouse:
     (validHouses.find(h=>h.id===defaultHouse(faction))??validHouses[0])?.id??0;

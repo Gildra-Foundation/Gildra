@@ -100,3 +100,20 @@ test("the other language receives an isolated picker draft with no imported char
     clearPickerSwitch();
   }
 });
+
+import { guideDemo, guideProfile } from "../../components/wow/forever/picker/guideProfile.ts";
+
+test("the guide never substitutes a different class or specialization for missing examples", () => {
+  const params = new URLSearchParams("dungeon=blackrock-spire&player=mage&spec=arcane");
+  const examples = [{id:"warrior-fury"}, {id:"mage-fire"}];
+  const arcane = guideProfile(params, "ru")!;
+  assert.equal(arcane.label, "Маг · Тайная магия");
+  assert.equal(guideDemo(arcane, examples), "");
+  assert.equal(guideDemo(arcane, [...examples, {id:"mage-arcane"}]), "mage-arcane");
+  params.set("spec", "fire");
+  assert.equal(guideDemo(guideProfile(params, "en")!, examples), "mage-fire");
+  params.delete("spec");
+  assert.equal(guideDemo(guideProfile(params, "en")!, examples), "mage-fire");
+  params.delete("dungeon");
+  assert.equal(guideProfile(params, "en"), undefined);
+});

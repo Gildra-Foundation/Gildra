@@ -11,6 +11,7 @@ export function marketLabel(house: { id: number; faction: number; name: string }
 
 export const foreverPickerCopy = {
   en: {
+    noExample: "No matching example. Import a matching character or choose another profile to compare.",
     integerHint: "Enter a whole number in the range ",
     budgetRange: "Whole gold, 0 to 10,000,000.",
     budgetError: "Enter a whole number from 0 to 10,000,000.",
@@ -95,6 +96,7 @@ export const foreverPickerCopy = {
     buyouts: "Buyout listings",
   },
   ru: {
+    noExample: "Подходящего примера нет. Загрузите подходящего персонажа или выберите другой профиль для сравнения.",
     integerHint: "Введите целое число в диапазоне ",
     budgetRange: "Целое число от 0 до 10 000 000.",
     budgetError: "Введите целое число от 0 до 10 000 000.",
