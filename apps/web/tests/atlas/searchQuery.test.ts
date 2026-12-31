@@ -36,3 +36,10 @@ describe("catalog search text", () => {
     for (const text of ["", "  ", "щит"]) assert.ok(!searchTooShort(text), text);
   });
 });
+
+it("avoids a catalog request when a numeric query cannot fit an external ID", () => {
+  assert.equal(catalogSearchQuery("9223372036854775807"), "9223372036854775807");
+  assert.equal(catalogSearchQuery("9223372036854775808"), "");
+  assert.equal(catalogSearchQuery('"12345678901234567890123"'), "");
+  assert.equal(catalogSearchQuery("0000000000000000019019"), "0000000000000000019019");
+});

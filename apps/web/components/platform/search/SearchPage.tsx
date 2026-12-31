@@ -18,7 +18,7 @@ import { distinctRows, searchListParams, type SearchListQuery } from "./searchLi
 import { searchRow } from "./searchRow";
 import type { Lang } from "@/lib/i18n";
 import { catalogGames, type CatalogGameId, type CatalogQueryResult, type SearchKind } from "@/lib/platform/catalog/types";
-import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
+import { searchIdOutOfRange, searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import styles from "./searchPage.module.css";
 
 const editions: Record<string, string> = { wow_classic: "Classic", wow_classic_era: "Classic Era", wow_classic_hardcore: "Classic Hardcore" };
@@ -191,7 +191,7 @@ async function SearchResultCount({
   // A catalog that did not answer has found nothing and counted nothing: its own line under this one says so.
   if (unavailable) return null;
   return <>
-    <p className={styles.resultCount} role="status">{searchTooShort(query) ? <b>{t.tooShort}</b> : !count ? <><b>{t.empty}</b> {t.emptyHint}</> : total !== undefined ? t.foundFor(total, query) : <SearchShownCount lang={lang} initial={count} query={query} />}</p>
+    <p className={styles.resultCount} role="status">{searchIdOutOfRange(query) ? <b>{t.idOutOfRange}</b> : searchTooShort(query) ? <b>{t.tooShort}</b> : !count ? <><b>{t.empty}</b> {t.emptyHint}</> : total !== undefined ? t.foundFor(total, query) : <SearchShownCount lang={lang} initial={count} query={query} />}</p>
     {!count ? <SearchStart product={product} lang={lang} /> : null}
   </>;
 }

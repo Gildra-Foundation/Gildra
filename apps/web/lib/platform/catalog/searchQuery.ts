@@ -24,7 +24,18 @@ export function searchTooShort(raw: string) {
   return raw.trim() !== "" && tooShort(cleanedSearch(raw));
 }
 
+// The catalog matches exact IDs against a signed 64-bit external_id.
+function exceedsIdRange(cleaned: string) {
+  if (!/^\d+$/.test(cleaned)) return false;
+  const digits = cleaned.replace(/^0+/, "");
+  return digits.length > 19 || (digits.length === 19 && digits > "9223372036854775807");
+}
+
+export function searchIdOutOfRange(raw: string) {
+  return exceedsIdRange(cleanedSearch(raw));
+}
+
 export function catalogSearchQuery(raw: string): string {
   const cleaned = cleanedSearch(raw);
-  return tooShort(cleaned) ? "" : cleaned;
+  return tooShort(cleaned) || exceedsIdRange(cleaned) ? "" : cleaned;
 }
