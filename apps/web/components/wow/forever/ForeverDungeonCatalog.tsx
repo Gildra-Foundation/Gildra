@@ -151,7 +151,7 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
       } : undefined}
         search={<DungeonSearch lang={lang} resetLimit={() => setLimit(8)} />}>
         <ForeverLevel id="dungeon-level" label={t.yourLevel} value={invalidLevel ?? options.rawLevel}
-          error={levelError ? c.levelError : undefined} onChange={event => {
+          error={levelError ? c.levelError + " " + c.appliedLevel(level) : undefined} onChange={event => {
             const { value, validity } = event.currentTarget;
             if (validity.badInput || !validDungeonLevel(value)) return setInvalidLevel(value);
             setInvalidLevel(null);

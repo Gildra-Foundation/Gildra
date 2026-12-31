@@ -77,7 +77,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, coverage, initi
       search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => updateLoot({ lootSearch: e.target.value, raidItem: "", lootFrom: boss })} />}>
       <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => updateLoot({ lootSlot: e.target.value ? String(items.find(row => (t.slots[row.slot] || t.other) === e.target.value)?.slot) : "" })} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
       {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={invalidLevel ?? rawLevel}
-        error={levelError ? finderCopy[lang].levelError : undefined} onChange={event => {
+        error={levelError ? finderCopy[lang].levelError + " " + finderCopy[lang].appliedLevel(level) : undefined} onChange={event => {
           const { value, validity } = event.currentTarget;
           if (validity.badInput || !validDungeonLevel(value)) return setInvalidLevel(value);
           setInvalidLevel(null);
