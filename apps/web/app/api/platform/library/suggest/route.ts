@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCatalogPage } from "@/lib/api/client";
+import { rewardName } from "@/lib/platform/catalog/rewardName";
+import { getCatalogEntity, getCatalogPage } from "@/lib/api/client";
 import { catalogReadable, catalogSessionPresent } from "@/lib/library/server";
 import { libraryRecordView, parseLibraryListQuery, rankLibrarySuggestions } from "@/components/library/libraryRecordView";
 import { invalidLibraryBounds } from "@/lib/library/levelBounds";
@@ -35,6 +36,15 @@ export async function GET(request: NextRequest) {
       minRequiredLevel: filters?.minRequiredLevel, maxRequiredLevel: filters?.maxRequiredLevel,
       limit: 100, includeTotal: false, timeoutMs: 6000 });
     const records = rankLibrarySuggestions(page.data.map((entity) => libraryRecordView(entity, lang, product)), q, 8);
+    // Rank the original ID match before replacing an internal title with the localized contents.
+    // Only the exact package can need one extra request, never every suggestion.
+    const exact = records.find(record => record.type === "quest_reward_package" && record.externalId === Number(q));
+    const details = exact ? await getCatalogEntity(exact.id, lang === "ru" ? "ru_RU" : "en_US").catch(() => null) : null;
+    for (const record of records) {
+      if (record.type !== "quest_reward_package") continue;
+      const source = record === exact ? details : page.data.find(item => item.id === record.id);
+      record.name = rewardName(source?.tooltip?.blocks) || `${record.typeLabel} #${record.externalId}`;
+    }
     return NextResponse.json({ records }, {
       headers: { "Cache-Control": privateRead ? "private, no-store" : "public, max-age=300, stale-while-revalidate=3600" },
     });
