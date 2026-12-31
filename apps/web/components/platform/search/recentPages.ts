@@ -10,14 +10,25 @@ const LIMIT = 8;
 
 type RecentPage = { h: string; t: string };
 
+// A translated library slug can change on each language switch. The record UUID stays the same.
+const pageKey = (path: string) => path.match(/^\/library\/[^/]+\/([a-f0-9-]{36})(?:\/|$)/i)?.[1]?.toLowerCase() ?? path;
+
 export function readRecentPages(): RecentPage[] {
   const value = readStoredJson(KEY);
-  return Array.isArray(value) ? value.filter((entry): entry is RecentPage => typeof entry?.h === "string" && typeof entry?.t === "string") : [];
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  return value.filter((entry): entry is RecentPage => {
+    if (typeof entry?.h !== "string" || typeof entry?.t !== "string") return false;
+    const key = pageKey(entry.h);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, LIMIT);
 }
 
 export function rememberPage(path: string, title: string) {
   if (path === "/" || !title) return;
-  writeStoredJson(KEY, [{ h: path, t: title }, ...readRecentPages().filter((entry) => entry.h !== path)].slice(0, LIMIT));
+  writeStoredJson(KEY, [{ h: path, t: title }, ...readRecentPages().filter((entry) => pageKey(entry.h) !== pageKey(path))].slice(0, LIMIT));
 }
 
 /** The page's own title without the " — WowArcana" tail. */
