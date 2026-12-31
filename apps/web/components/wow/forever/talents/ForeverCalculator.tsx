@@ -94,6 +94,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
     setMessage(ok ? t.saved : t.saveFailed);
   }
   async function share() {
+    if (error) return;
     sync(build);
     try { await copyText(character ? location.origin + publicPath() : window.location.href); setMessage(t.copied); }
     catch { setMessage(t.copyFailed); }
@@ -178,7 +179,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
           if (character) setDraftName(name);
           else void save(window.prompt(t.buildName,name) ?? "");
         }}>{t.saveBuild}</AtlasButton>}
-        <AtlasButton icon={<Copy aria-hidden size={16} />} onClick={share}>{t.share}</AtlasButton>
+        <AtlasButton icon={<Copy aria-hidden size={16} />} disabled={!!error} onClick={share}>{t.share}</AtlasButton>
       </div>
     </div>
     {draftName !== null && <form className={styles.saveForm} onSubmit={e=>{ e.preventDefault(); void save(draftName); }}>
