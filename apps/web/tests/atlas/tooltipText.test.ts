@@ -44,3 +44,8 @@ test("the facts of a record are the ones its tooltip has", () => {
   const record = { tooltip: { blocks: [{ type: "item_level", value: 160 }, { type: "slot", code: 1 }, { type: "stack_limit", value: 1 }, { type: "price", sell: 0 }] } } as unknown as CatalogRecord;
   assert.deepEqual(recordFacts(record, "en").map(({ key, value }) => [key, value]), [["itemLevel", "160"], ["slot", "Head"]]);
 });
+
+test("an unresolved aura reference leaves the readable part of the spell intact", () => {
+  assert.equal(safeTooltipText("$@spellaura440513", "en"), "");
+  assert.equal(safeTooltipText("Призывает маунта. $@spellaura440513", "ru").trim(), "Призывает маунта.");
+});

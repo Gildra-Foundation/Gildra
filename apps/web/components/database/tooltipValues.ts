@@ -6,7 +6,7 @@
 // Blizzard DB2 descriptions can contain value placeholders that are only
 // meaningful after a build-specific lookup. Never render those tokens as if
 // they were player-facing text; the API keeps the raw value for diagnostics.
-export const UNRESOLVED_TEMPLATE = /\$(?:@spelldesc|[0-9]*[dD]|[0-9]*s[0-9]+|[st][0-9]+|[dD]|[A-Za-z]|[<{])/;
+export const UNRESOLVED_TEMPLATE = /\$(?:@spell(?:desc|aura)|[0-9]*[dD]|[0-9]*s[0-9]+|[st][0-9]+|[dD]|[A-Za-z]|[<{])/;
 
 // The game stores these resources in fractions of the unit a player spends: rage, runic power,
 // soul shards and astral power in tenths (Mortal Strike 300 = 30 rage, Chaos Bolt 20 = 2 shards),

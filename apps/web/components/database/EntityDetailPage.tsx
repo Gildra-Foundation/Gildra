@@ -23,6 +23,7 @@ import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
 import { entityDetailCopy } from "@/components/database/entityDetailCopy";
 import { withCatalogIcon } from "@/lib/games/wow/assets";
 import { getCatalogPage, type CatalogEntityType, type CatalogRelationship, type GameEntity } from "@/lib/api/client";
+import { UNRESOLVED_TEMPLATE } from "./tooltipValues";
 import { cleanGameText } from "@/components/database/gameMarkup";
 import type { Lang } from "@/lib/i18n";
 import styles from "./entityDetail.module.css";
@@ -35,10 +36,6 @@ type Props = { entity: GameEntity; entityType?: CatalogEntityType; relationships
   model?: ReactNode;
   /** Canonical address of the record (the hero trail carries the BreadcrumbList). */
   canonicalPath?: string };
-
-function hasUnresolvedTemplate(value: string) {
-  return /\$(?:@spelldesc|[0-9]*[dD]|[0-9]*s[0-9]+|[st][0-9]+|[dD]|[A-Za-z]|[<{])/.test(value);
-}
 
 /**
  * The record endpoint names the icon but carries no media URL; the summary of
@@ -87,7 +84,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const copy = entityDetailCopy[lang];
   const prefix = lang === "ru" ? "/ru" : "";
   const rawDescription = cleanGameText(entity.description, lang);
-  const unresolvedDescription = hasUnresolvedTemplate(rawDescription);
+  const unresolvedDescription = UNRESOLVED_TEMPLATE.test(rawDescription);
   // Blizzard placeholders such as $s1 or $@spelldesc never reach the public UI.
   const description = unresolvedDescription ? "" : rawDescription;
   const guide = isKeystoneGuide(entity);
@@ -136,7 +133,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   // Without one the list keeps what the label line does not say (slot and type stand there).
   const listed = tooltipEntity ? [] : facts.filter((entry) => entry.key !== "slot" && entry.key !== "subclass");
   // The tooltip already carries the description; the page repeats it only when there is no tooltip.
-  const text = !tooltipEntity && !hasUnresolvedTemplate(heroDescription) ? heroDescription.trim() : "";
+  const text = !tooltipEntity && !UNRESOLVED_TEMPLATE.test(heroDescription) ? heroDescription.trim() : "";
   const long = text.length > 180;
 
   const rail = art || tooltipEntity || listed.length || isMap ? <>

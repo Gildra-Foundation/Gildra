@@ -100,6 +100,7 @@ describe("library record: tooltip values", () => {
     assert.equal(spellDescriptionText({ type: "spell", resolvedDescription: null }, template), template);
     assert.equal(spellDescriptionText({ type: "spell" }, template), template);
     assert.equal(spellDescriptionText({ type: "spell", resolvedDescription: "Deals $s1 damage." }, template), template, "a raw token is not a resolved text");
+    assert.equal(spellDescriptionText({ type: "spell", resolvedDescription: "$@spellaura440513" }, template), template);
     assert.equal(spellDescriptionText({ type: "item", resolvedDescription: "Another text." }, "Flavour text."), "Flavour text.", "an item's quote is its own block");
     // Russian has no resolved numbers yet: the same sentence comes back and still reads as X.
     const russian = "Жестокий удар, наносящий значение, определяемое игрой ед. физического урона.";
