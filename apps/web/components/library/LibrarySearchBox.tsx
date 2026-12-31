@@ -13,7 +13,7 @@ import { librarySuggestionFilters, matchLibraryDatasets, type LibraryRecordView 
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
 import { isCancelled, requestJson } from "@/lib/client/request";
 import type { Lang } from "@/lib/i18n-paths";
-import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
+import { searchIdOutOfRange, searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import styles from "./librarySearchBox.module.css";
 
 export type LibrarySearchSection = { slug: string; name: string; href: string; iconUrl?: string; iconSymbol?: string };
@@ -64,7 +64,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
   const trimmed = query.trim();
   const key = `${lang}|${dataset ?? ""}|${product}|${filters}|${trimmed.toLocaleLowerCase()}`;
   // Records of an older query are not shown under a newer one; the field is busy until they arrive.
-  const searchable = trimmed !== "" && !searchTooShort(trimmed);
+  const searchable = trimmed !== "" && !searchTooShort(trimmed) && !searchIdOutOfRange(trimmed);
   const records = searchable && result.key === key ? result.records : [];
   const busy = open && searchable && result.key !== key;
   const matchedSections = matchLibraryDatasets(sections, trimmed);

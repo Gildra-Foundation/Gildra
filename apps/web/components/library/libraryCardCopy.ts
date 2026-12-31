@@ -1,8 +1,10 @@
+import { searchCopy } from "@/components/platform/search/searchCopy";
 import type { Lang } from "@/lib/i18n-paths";
 
 /** Interface copy of library record lists, the search suggestions and the hover preview (no lib/i18n: used by client code too). */
 export const libraryCardCopy = {
   ru: {
+    idOutOfRange: searchCopy.ru.idOutOfRange,
     keystoneGuide: "Справка по эпохальным ключам",
     instant: "Мгновенно",
     range: (yards: string) => `Дальность ${yards} м`,
@@ -31,6 +33,7 @@ export const libraryCardCopy = {
     tooShort: "Введите номер или хотя бы три буквы",
   },
   en: {
+    idOutOfRange: searchCopy.en.idOutOfRange,
     keystoneGuide: "Mythic+ guide",
     instant: "Instant",
     range: (yards: string) => `Range ${yards} yd`,
