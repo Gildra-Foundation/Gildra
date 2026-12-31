@@ -51,11 +51,12 @@ function RealmLots({ itemId, region, realm, lang }: { itemId: number; region: Au
 
 /** The item's own view: price summary, what a quantity costs, the depth of the market and its cheapest levels.
  *  `beside`: a panel next to the list; otherwise a dialog over it. */
-export function AuctionItemDetail({ beside, itemId, market, region, realm, lang, preview, picked, onToggle, onClose }: {
+export function AuctionItemDetail({ beside, itemId, market, region, realm, lang, preview, picked, quantity, onQuantity, onToggle, onClose }: {
   beside: boolean; itemId: number; market: "commodities" | "realm"; region: AuctionRegion; realm: string; lang: "ru" | "en";
+  quantity: number; onQuantity: (value: number) => void;
   preview?: AuctionMarketItem; picked: boolean; onToggle: (item: AuctionMarketItem) => void; onClose: () => void;
 }) {
-  const c = auctionCopy[lang], [quantity, setQuantity] = useState(20);
+  const c = auctionCopy[lang];
   const result = useRequest<AuctionMarketView>(auctionApi({ action: "market", region, lang, items: String(itemId), ...(market === "realm" && realm ? { realm } : {}) }), auctionRequest);
   const item = result.data?.items.find(row => row.itemId === itemId && row.market === market);
   const shown = item ?? preview;
@@ -86,7 +87,7 @@ export function AuctionItemDetail({ beside, itemId, market, region, realm, lang,
           </div>
         : !item.ladder?.length ? <p role="status">{c.noPrices}</p>
         : <>
-            <div className={styles.buyRow}><AuctionQuantity id={`auction-buy-${itemId}`} value={quantity} onChange={setQuantity} lang={lang} /><BuyCost ladder={item.ladder} quantity={quantity} lang={lang} /></div>
+            <div className={styles.buyRow}><AuctionQuantity id={`auction-buy-${itemId}`} value={quantity} onChange={onQuantity} lang={lang} /><BuyCost ladder={item.ladder} quantity={quantity} lang={lang} /></div>
             <AuctionDepthChart ladder={item.ladder} median={item.medianPrice} lang={lang} marker={quantity} />
             <Ladder ladder={item.ladder} lang={lang} />
         </>}

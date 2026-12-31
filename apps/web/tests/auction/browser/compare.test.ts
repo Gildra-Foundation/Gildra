@@ -63,3 +63,12 @@ test("units to buy and the compare sort live in the address", () => {
   assert.deepEqual(nextCompareSort({ csort: "", cdir: "asc" }, "quantity"), { csort: "quantity", cdir: "desc" });
   assert.deepEqual(nextCompareSort({ csort: "cost", cdir: "asc" }, "cost"), { csort: "cost", cdir: "desc" });
 });
+
+test("the open item and the comparison keep one quantity when the dialog closes", () => {
+  const view = readAuctionView(new URLSearchParams("items=123,456&view=compare&qty=371"));
+  const opened = readAuctionView(writeAuctionView({ ...view, item: 123 }));
+  assert.equal(opened.qty, 371);
+  const closed = readAuctionView(writeAuctionView({ ...opened, qty: 22, item: null }));
+  assert.equal(closed.qty, 22);
+  assert.equal(closed.compare, true);
+});

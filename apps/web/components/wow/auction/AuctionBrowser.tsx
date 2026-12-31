@@ -207,6 +207,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   </div>;
 
   const detail = view.item ? <AuctionItemDetail key={`${view.itemMarket}:${view.item}`} beside={beside} itemId={view.item} market={view.itemMarket} region={view.region} realm={view.realm} lang={lang}
+    quantity={view.qty} onQuantity={qty => go({ qty }, "replace")}
     preview={knownItems.get(view.item)} picked={view.items.includes(view.item)} onToggle={toggle} onClose={closeItem} /> : null;
 
   return <AtlasWorkbench rail={rail} width={264} className={styles.browser}>
