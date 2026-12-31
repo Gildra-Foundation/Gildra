@@ -242,7 +242,7 @@ td[data-best] .metricTrack > span { background: var(--atlas-accent); }
 
 /* ---------- Item: summary, cost of N units, depth, cheapest levels ---------- */
 .detailDialog { max-width: min(36rem, calc(100vw - 2rem)); }
-.detail { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--atlas-space-4); max-height: 86dvh; padding: var(--atlas-space-4); overflow: auto; overscroll-behavior: contain; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; min-height: 0; gap: var(--atlas-space-4); max-height: 86dvh; padding: var(--atlas-space-4); overflow: auto; overscroll-behavior: contain; }
 .detailPanel { position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); max-height: calc(100dvh - var(--atlas-sticky-top) - var(--atlas-space-5)); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); outline: none; scrollbar-width: thin; }
 .detailPanel:focus-visible { border-color: var(--atlas-accent); }
 .detailHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--atlas-space-2); }
