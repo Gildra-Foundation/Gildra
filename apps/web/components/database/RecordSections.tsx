@@ -11,7 +11,7 @@ import { CatalogRecordList, CatalogRecordRow, RecordIcon } from "@/components/da
 import { recordFacts } from "@/components/database/recordFacts";
 import { entityDetailCopy, relationTitle, relationshipAttributes } from "@/components/database/entityDetailCopy";
 import {
-  bossNeighbours, encounterInstance, instanceBosses, itemLevelCell, lootLookups, lootRows, mapLimit, relationGroups, sameName,
+  bossNeighbours, encounterInstance, instanceBosses, itemLevelCell, lootLookups, lootRows, mapLimit, mountAchievementName, relationGroups, sameName,
   type LootFacts, type LootRow, type RelatedRecord, type Relationship,
 } from "@/components/database/recordSections";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
@@ -29,7 +29,7 @@ import { entityTypeLabel } from "@/lib/platform/catalog/entityTypeLabel";
 import type { Lang } from "@/lib/i18n";
 import sections from "./recordSections.module.css";
 
-type Props = { entity: GameEntity; relationships: Relationship[]; lang: Lang;
+type Props = { entity: GameEntity; relationships: Relationship[]; lang: Lang; mountSource?: string;
   /** The record's dataset: its neighbouring records close the page. */
   dataset?: { slug: string; name: string; href: string } };
 
@@ -136,7 +136,7 @@ async function professionRecipesHref(entity: GameEntity, lang: Lang) {
  * profession a link to all its recipes. The rest are the related groups and,
  * last, the records numbered next to this one. Rendered inside a Suspense boundary: the hero paints before these reads end.
  */
-export async function RecordSections({ entity, relationships: related, lang, dataset }: Props) {
+export async function RecordSections({ entity, relationships: related, lang, dataset, mountSource = "" }: Props) {
   // Related records carry no edition of their own: they stand in the edition of the page's record.
   const href = (record: RelatedRecord) => libraryRecordPath(lang, record.type, record.id, record.slug || record.externalId, entity.product);
   const relationships = related.map((entry) => ({ ...entry, entity: withCatalogIcon(entry.entity, entity.product) }));
@@ -146,7 +146,8 @@ export async function RecordSections({ entity, relationships: related, lang, dat
 
   const guide = isKeystoneGuide(entity);
   const instance = entity.type === "encounter" && !guide ? encounterInstance(relationships) : undefined;
-  const [loot, instanceRelations, sourceInstances, namesakes, recipesHref, neighbours] = await Promise.all([
+  const achievement = mountAchievementName(mountSource);
+  const [loot, instanceRelations, sourceInstances, namesakes, recipesHref, sourceRecord, neighbours] = await Promise.all([
     entity.type === "encounter" && !guide ? lootFacts(relationships, lang, entity.product).then((facts) => lootRows(relationships, facts)) : Promise.resolve([] as LootRow[]),
     instance ? relationsOf(instance.id, lang) : Promise.resolve([] as Relationship[]),
     entity.type === "item"
@@ -154,6 +155,8 @@ export async function RecordSections({ entity, relationships: related, lang, dat
       : Promise.resolve(new Map<string, RelatedRecord | undefined>()),
     entity.type === "creature" ? namesakeBosses(entity, lang) : Promise.resolve([] as RelatedRecord[]),
     entity.type === "profession" ? professionRecipesHref(entity, lang) : Promise.resolve(undefined),
+    achievement ? getCatalogPage({ locale: locale(lang), product: entity.product, dataset: "achievements", query: achievement, limit: 8, timeoutMs: 3000 })
+      .then(page => page.data.find(record => sameName(record.name, achievement))).catch(() => undefined) : undefined,
     // Keep instance navigation for bosses. An encounter with no steps still needs a way back into the catalog.
     dataset && !["class", "specialization"].includes(entity.type) && (entity.type !== "encounter" || relationships.length < 3)
       ? neighbourRecords(entity, lang, new Set(relationships.map((entry) => entry.entity.id)), dataset.slug)
@@ -238,7 +241,7 @@ export async function RecordSections({ entity, relationships: related, lang, dat
     const sampled = recipesHref !== undefined && key === "outgoing:teaches";
     const entries = sampled ? all.slice(0, PROFESSION_SAMPLE) : all;
     // One type in the whole group (ten items of a boss): the type would repeat on every row.
-    const mixed = entries.some((entry) => entry.entity.type !== entries[0].entity.type);
+    const mixed = entity.type === "mount" || entries.some((entry) => entry.entity.type !== entries[0].entity.type);
     const rows = distinctBy(entries.map(({ entity: related, attributes }) => {
       const home = sourceInstances.get(related.id);
       return { related, meta: [...(home ? [shownName(lang, home)] : []), ...relationshipAttributes(attributes, short, copy)] };
@@ -249,6 +252,10 @@ export async function RecordSections({ entity, relationships: related, lang, dat
     return (
       <Section key={key} id={`record-${key.replace(/\W/g, "-")}`} title={entries.every(entry => isKeystoneGuide(entry.entity)) ? copy.keystoneGuide : relationTitle(direction, relation, short)}
         more={sampled && recipesHref ? { href: recipesHref, label: copy.allRecipes(shownName(lang, entity as RelatedRecord)) } : undefined}>
+        {key === "outgoing:obtained_from" && mountSource ? (
+          sourceRecord ? <Link className={sections.mountSource} prefetch={false} href={href(sourceRecord)}>{mountSource}</Link>
+            : <p className={sections.mountSource}>{mountSource}</p>
+        ) : null}
         <CatalogRecordList>{folded.length ? rows.slice(0, GROUP_ROWS) : rows}</CatalogRecordList>
         {folded.length ? <AtlasDisclosure className={sections.rest} summary={copy.showAll(folded.length)}><CatalogRecordList>{folded}</CatalogRecordList></AtlasDisclosure> : null}
       </Section>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  bossNeighbours, encounterInstance, instanceBosses, itemLevelCell, lootLookups, lootRows, mapLimit, relationGroups, sameName,
+  bossNeighbours, encounterInstance, instanceBosses, itemLevelCell, lootLookups, lootRows, mapLimit, mountAchievementName, relationGroups, sameName,
   type LootFacts, type Relationship,
 } from "../../components/database/recordSections.ts";
 import { formatQuestText, playerText } from "../../lib/gameText.ts";
@@ -245,4 +245,11 @@ it("toy flavour survives once while resolved effects take precedence over templa
   assert.deepEqual(toyBlocks([flavour, effect, { type: "description", text: flavour.text + "\n" + effect.text }], "en"), [flavour, effect]);
   const russian = { type: "effect", text: "Призывает Хрустящик на 5 мин." };
   assert.deepEqual(toyBlocks([russian, { type: "description", text: "Призывает Хрустящик на значение, определяемое игрой." }], "ru"), [russian]);
+});
+
+it("links a single named mount achievement without guessing for other sources", () => {
+  assert.equal(mountAchievementName('Достижение: "Да я его в одиночку: Киндо\'джан"'), "Да я его в одиночку: Киндо'джан");
+  assert.equal(mountAchievementName("Achievement: Let Me Solo Him: Kindo'Jan"), "Let Me Solo Him: Kindo'Jan");
+  assert.equal(mountAchievementName("Achievement: Test\nZone: Other"), undefined);
+  assert.equal(mountAchievementName("Vendor: Test"), undefined);
 });

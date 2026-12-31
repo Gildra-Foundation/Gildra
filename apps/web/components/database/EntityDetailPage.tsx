@@ -15,6 +15,8 @@ import { ResilientImage } from "@/components/media/ResilientImage";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import { RecordIcon } from "@/components/database/CatalogRecordRow";
 import { RecordSections, RecordSectionsSkeleton } from "@/components/database/RecordSections";
+import { cleanWowText, safeTooltipText } from "./tooltipText";
+import { relationGroups } from "./recordSections";
 import { recordFacts } from "@/components/database/recordFacts";
 import { TooltipBody, tooltipClassName } from "@/components/database/TooltipContent";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
@@ -114,7 +116,14 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const art = model ? undefined : recordArt(entity);
   const plainTooltip = tooltipBlocks.every((block) => String(block.type ?? "") === "description"
     || (String(block.type ?? "") === "creature_info" && ![block.roles, block.locations, block.loot_tables].some((list) => Array.isArray(list) && list.length) && !block.creature_family));
-  const tooltipEntity = entity.tooltip && tooltipBlocks.length && !(art && plainTooltip) ? withVariantQuality({ ...entity, name: displayName }) : null;
+  // Move the acquisition line next to the mount's source item on the detail page only.
+  const source = entity.type === "mount" && relationGroups(relationships).some(group => group.key === "outgoing:obtained_from")
+    ? tooltipBlocks.find(block => block.type === "collection_info")?.source_text : undefined;
+  const mountSource = typeof source === "string" ? safeTooltipText(cleanWowText(source, lang), lang) : "";
+  const tooltip = mountSource && entity.tooltip
+    ? { ...entity.tooltip, blocks: entity.tooltip.blocks.filter(block => block.type !== "effect" || block.text !== source) }
+    : entity.tooltip;
+  const tooltipEntity = tooltip && tooltipBlocks.length && !(art && plainTooltip) ? withVariantQuality({ ...entity, tooltip, name: displayName }) : null;
   const heroDescription = description || (art && plainTooltip ? cleanGameText(String(tooltipBlocks.find((block) => String(block.type ?? "") === "description")?.text ?? ""), lang) : "");
   // The label line: quality in its colour, slot and armour/weapon type; without a slot the record's type closes it.
   const creature = (entity.tooltip?.blocks ?? []).find((block) => String(block.type ?? "") === "creature_info");
@@ -174,7 +183,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
     {model ? <figure className={styles.model} aria-label={copy.modelLabel(displayName)}>{model}</figure> : null}
     {/* Loot tables, boss lists and sources read more records: they stream in after the hero. */}
     <Suspense fallback={<RecordSectionsSkeleton />}>
-      <RecordSections entity={entity} relationships={relationships} lang={lang}
+      <RecordSections entity={entity} relationships={relationships} lang={lang} mountSource={mountSource}
         dataset={libraryDataset ? { ...libraryDataset, href: `${prefix}/library/${encodeURIComponent(libraryDataset.slug)}${productQuery}` } : undefined} />
     </Suspense>
   </>;

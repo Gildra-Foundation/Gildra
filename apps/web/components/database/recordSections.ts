@@ -159,3 +159,8 @@ export async function mapLimit<T, R>(values: T[], limit: number, task: (value: T
   await Promise.all(Array.from({ length: Math.min(limit, values.length) }, worker));
   return results;
 }
+
+/** A single achievement named by the collection entry, without the game's localized quotes. */
+export function mountAchievementName(source: string) {
+  return /^(?:Achievement|Достижение):[ \t]*([^\n\r]+)$/i.exec(source.trim())?.[1].replace(/^["«“]|["»”]$/g, "").trim();
+}

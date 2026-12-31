@@ -3,6 +3,9 @@
 .sections { display: grid; gap: var(--atlas-space-5); min-width: 0; }
 .sections > * { min-width: 0; }
 
+.mountSource { display: block; margin: 0; padding-block: var(--atlas-space-2); overflow-wrap: anywhere; color: var(--atlas-text); font-size: var(--atlas-text-body); }
+a.mountSource { min-height: 44px; color: var(--atlas-accent); }
+
 .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--atlas-space-4); margin-bottom: var(--atlas-space-1); }
 .head h2 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-h3) / 1.6 var(--atlas-font-display); }
 .head a { display: inline-flex; align-items: center; gap: var(--atlas-space-1); color: var(--atlas-accent); font-size: var(--atlas-text-small); font-weight: 600; text-decoration: none; }
