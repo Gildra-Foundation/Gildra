@@ -80,6 +80,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   // The canvas shows once the first picture (the era of the link) is in place.
   const [started, setStarted] = useState(false);
   // The first view is loaded: the overview inset (its own pictures) comes after, never competing with it.
+  const [tilesLoading, setTilesLoading] = useState(false);
   const [resident, setResident] = useState(false);
   const { full, setFull, toggle: toggleFull } = useFullScreen(stage);
   // Wide screens hang the place panel under the title; phones get a bottom sheet.
@@ -119,6 +120,9 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       if (atIn !== zoomLimit.in || atOut !== zoomLimit.out) setZoomLimit({ in: atIn, out: atOut });
     }
     const engine = engineRef.current;
+    // A pin can arrive before its terrain. Report pending tiles separately from the bundle.
+    const pending = Boolean(engine?.tiles.pending);
+    if (pending !== tilesLoading) setTilesLoading(pending);
     if (engine && markers.current?.frame(info)) locatorFollow.current?.([...engine.unproject(0, 0), ...engine.unproject(info.width, info.height)]);
   });
 
@@ -484,7 +488,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
             onPosition={setPosition} onCompareLeft={(left) => setCompare({ left })} onEvent={openEvent} onCompare={toggleCompare} />
         ) : null}
       </div>
-      {!bundle ? <p className={styles.loading} role="status">{copy.loading}</p> : null}
+      {!bundle || (tilesLoading && selected) ? <p className={styles.loading} role="status">{copy.loading}</p> : null}
     </>
   );
 }

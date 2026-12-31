@@ -543,6 +543,16 @@
   font-size: var(--atlas-text-small);
 }
 
+.loading {
+  top: 35%;
+  width: max-content;
+  max-width: 90%;
+  background: var(--atlas-surface);
+  color: var(--atlas-text-strong);
+  border-radius: var(--atlas-radius-control);
+  pointer-events: none;
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 700px) {
   /* The results span the whole header row (the slot), not just the narrow field. */
