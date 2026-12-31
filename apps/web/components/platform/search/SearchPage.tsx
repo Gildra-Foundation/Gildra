@@ -78,7 +78,7 @@ export function SearchPage({
         className={styles.hero}
         actions={<>
           <SearchRouteForm key={query} className={styles.searchForm} action={`${prefix}/search`} role="search"
-            tabs={query ? { query, label: t.kindsLabel, choices: kinds.map((value) => ({
+            tabs={query || kind !== "all" ? { query, label: t.kindsLabel, choices: kinds.map((value) => ({
               current: kind === value, href: searchHref(lang, "", value, selectedGames, product),
               title: value === "all" ? t.all : value === "characters" ? t.characters : t.items,
             })) } : undefined}>
@@ -89,7 +89,7 @@ export function SearchPage({
               {kind !== "all" ? <input type="hidden" name="type" value={kind} /> : null}
               {selectedGames.length < catalogGames.length ? selectedGames.map((game) => <input key={game} type="hidden" name="game" value={game} />) : null}
               {query
-                ? <Link className={styles.clearQuery} href={searchHref(lang, "", kind, selectedGames, product)} aria-label={t.clearQuery}><X aria-hidden="true" /></Link>
+                ? <Link className={styles.clearQuery} href={searchHref(lang, "", "all", selectedGames, product)} aria-label={t.clearQuery}><X aria-hidden="true" /></Link>
                 : <kbd title={t.shortcut} aria-label={t.shortcut}>/</kbd>}
             </span>
             <AtlasButton type="submit" variant="primary">{t.submit}</AtlasButton>
