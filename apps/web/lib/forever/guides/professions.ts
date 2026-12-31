@@ -1,4 +1,5 @@
 import 'server-only';
+import { filterNumber } from '../filterNumber';
 import snapshot from '@/data/wow/forever/professions/catalog.json';
 type LocaleText = { en: string; ru: string };
 export type Recipe = {
@@ -18,10 +19,10 @@ export const professionBySlug = (slug: string) => professions.find(p => p.slug =
 export type RecipeFilters = { q?: string; source?: string; skill?: string; camp?: string; page?: string; fresh?: string };
 export function filterRecipes(profession: Profession, filters: RecipeFilters) {
   const query = (filters.q ?? '').normalize('NFKC').trim().toLocaleLowerCase();
-  const skill = /^\d{1,3}$/.test(filters.skill ?? '') ? Math.min(300, Number(filters.skill)) : null;
+  const skill = filterNumber(filters.skill);
   return profession.recipes.filter(r => {
     const names = [r.name.en, r.name.ru, ...r.reagents.flatMap(x => Object.values(profession.items[x.id].name))].join(' ').normalize('NFKC').toLocaleLowerCase();
-    return (!query || names.includes(query)) && (skill === null || (r.requiredSkill !== null && r.requiredSkill <= skill)) &&
+    return (!query || names.includes(query)) && (skill === undefined || (r.requiredSkill !== null && r.requiredSkill <= skill)) &&
       (filters.camp !== 'yes' || r.campTier !== null) && (filters.fresh !== 'yes' || r.new) &&
       (!filters.source || filters.source === 'all' || (filters.source === 'trainer' && r.trainers.length > 0) || (filters.source === 'recipe' && r.sourceItems.length > 0) || (filters.source === 'automatic' && r.auto));
   });
@@ -34,7 +35,7 @@ export function pageNumber(value: string | undefined, count: number, size = 50) 
 /** Keep unknown minima separate. The yellow and grey thresholds say nothing about when a skill can be learned. */
 export function recipesForPage(profession: Profession, filters: RecipeFilters, size: number) {
   const matches = filterRecipes(profession, filters);
-  const unknown = /^\d{1,3}$/.test(filters.skill ?? '') ? filterRecipes(
+  const unknown = filterNumber(filters.skill) !== undefined ? filterRecipes(
     { ...profession, recipes: profession.recipes.filter(recipe => recipe.requiredSkill === null) },
     { ...filters, skill: undefined },
   ) : [];

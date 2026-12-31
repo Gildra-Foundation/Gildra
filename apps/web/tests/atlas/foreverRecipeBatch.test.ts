@@ -60,3 +60,14 @@ test("no recipe total is shown for an invalid craft count", () => {
   for (const raw of ["", "0", "-1", "1.5", "1e2", "1000"]) assert.equal(craftCount(raw), null);
   for (const n of [1, 25, 999]) assert.equal(craftCount(String(n)), n);
 });
+
+test("equivalent native skill values keep the same results and unknown minima", () => {
+  const engineering = professionBySlug("engineering")!;
+  const expected = recipesForPage(engineering, {skill:"1"}, 300);
+  assert.ok(expected.recipes.every(row => row.requiredSkill === 1));
+  assert.ok(filterRecipes(engineering, {q:"Bent Goggles"}).length);
+  for (const skill of ["1.0", "0001", "1e0", "0.1e1"]) {
+    assert.equal(filterRecipes(engineering, {skill, q:"Bent Goggles"}).length, 0);
+    assert.deepEqual(recipesForPage(engineering, {skill}, 300), expected);
+  }
+});
