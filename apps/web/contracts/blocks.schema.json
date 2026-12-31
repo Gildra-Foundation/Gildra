@@ -277,6 +277,9 @@
               "blitz",
               "rbg"
             ]
+          },
+          "overall": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
