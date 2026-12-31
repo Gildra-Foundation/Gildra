@@ -14,6 +14,10 @@ const EntityTooltip = dynamic(loadTooltip, {
   loading: () => <div className="db-tooltip-loading" data-atlas-scope aria-hidden="true"><span /></div>,
 });
 
+// A page has many row buttons but only one modal. A later choice supersedes
+// both pending record fetches and the first lazy import of the dialog.
+let lastChoice = 0;
+
 type Labels = { label: string; loading: string; error: string; retry: string };
 
 /**
@@ -34,18 +38,17 @@ export function RecordPreviewButton({ id, externalId, type, lang, iconSymbol, ic
   const close = useCallback(() => setOpen(false), []);
 
   async function openPreview() {
-    prefetch();
+    const choice = ++lastChoice;
     trackCatalogEvent("catalog_tooltip_opened", lang, { id: externalId, type });
-    if (entity) { setOpen(true); return; }
     setState("loading");
     try {
-      const record = await loadRecordPreview(id, lang, iconUrl);
+      const [record] = await Promise.all([entity ?? loadRecordPreview(id, lang, iconUrl), loadTooltip()]);
       if (!record) throw new Error("no tooltip");
       setEntity(record);
       setState("idle");
-      setOpen(true);
+      if (choice === lastChoice) setOpen(true);
     } catch {
-      setState("error");
+      setState(choice === lastChoice ? "error" : "idle");
     }
   }
 
