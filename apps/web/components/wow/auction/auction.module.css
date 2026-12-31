@@ -8,7 +8,7 @@
 
 /* ---------- Rail: search, region, realm (only when the view needs one), categories ---------- */
 .rail { display: grid; gap: var(--atlas-space-3); min-width: 0; scroll-margin-top: calc(var(--atlas-sticky-top) + var(--atlas-space-4)); }
-.toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-2); }
+.toolbar { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-2); }
 .toolbar[data-realm] { grid-template-columns: 84px minmax(0, 1fr); }
 .toolbar[data-realm] .findField { grid-column: 1 / -1; }
 .regionField { min-width: 0; }
