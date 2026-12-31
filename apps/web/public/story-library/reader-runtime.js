@@ -164,10 +164,17 @@ function releaseBook(){
 }
 function updatePhonePage(){if(!phoneMode||!phoneQuery.matches)return;phonePage=viewport.scrollLeft>viewport.clientWidth/2?1:0;tabs.forEach((tab,i)=>tab.setAttribute('aria-current',i===phonePage?'page':'false'));}
 function turnTo(index){if(phase==='open')viewport.scrollTo({left:index*viewport.clientWidth,behavior:reduced.matches?'instant':'smooth'});}
+// Keep a bookmark in the shareable address without adding a Back step per page.
+const readerWindow = libraryMode ? window.parent : window;
+const bookmark = /^#chapter-(\d{1,2})$/.exec(readerWindow.location.hash);
 function selectChapter(index,focus=true){
   current=Math.max(0,Math.min(chapters.length-1,index));chapters.forEach((c,i)=>c.hidden=i!==current);links.forEach((a,i)=>a.setAttribute('aria-current',i===current?'page':'false'));story.scrollTop=0;
   $('#prev').disabled=current===0;$('#next').disabled=current===chapters.length-1;$('#counter').textContent=current===0?(en?'Preface':'Предисловие'):(en?`Chapter ${current} of ${chapters.length-1}`:`Глава ${current} из ${chapters.length-1}`);$('#chapterLabel').textContent=links[current].querySelector('span:last-child').textContent;
-  readingProgress=0;if(!focus)return;phonePage=1;if(phoneMode)turnTo(1);story.focus({preventScroll:true});
+  readingProgress=0;if(!focus)return;
+  const url = new URL(readerWindow.location.href);
+  url.hash = current ? 'chapter-' + current : '';
+  readerWindow.history.replaceState(readerWindow.history.state, '', url.href);
+  phonePage=1;if(phoneMode)turnTo(1);story.focus({preventScroll:true});
   if(!reduced.matches)story.animate([{opacity:.3,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
 }
 cover.onclick=openBook;closeButton.onclick=closeBook;holdButton.onclick=liftBook;
@@ -220,7 +227,7 @@ window.addEventListener('resize',()=>{
 ['pointerenter','pointerdown','focus'].forEach(event=>cover.addEventListener(event,warmBook,{passive:true}));
 const idleWarm=()=>window.requestIdleCallback?requestIdleCallback(warmBook,{timeout:1200}):setTimeout(warmBook,300);
 if(document.readyState==='complete')idleWarm();else window.addEventListener('load',idleWarm,{once:true});
-selectChapter(0,false);setPhase('closed');
+selectChapter(bookmark && Number(bookmark[1]) < chapters.length ? Number(bookmark[1]) : 0,false);setPhase('closed');
 
 if(new URLSearchParams(location.search).get('read')==='1'){
   if(document.readyState==='complete')openBook();
