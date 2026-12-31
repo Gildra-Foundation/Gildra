@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { compactQuery, searchTooLong } from "@/lib/platform/catalog/searchQuery";
 import styles from "./searchPage.module.css";
 
@@ -27,9 +27,11 @@ export function SearchRouteForm({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(tabs?.query ?? "");
 
   const tooLong = (text: string) => maxUnits ? compactQuery(text).length > maxUnits : searchTooLong(text);
+  const rejected = Boolean(lengthError && tooLong(draft));
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -44,20 +46,26 @@ export function SearchRouteForm({
   };
 
   return <>
-    <form action={action} className={className} role={role} aria-label={label} onSubmit={submit} onInput={(event) => {
+    <form ref={form} action={action} className={className} role={role} aria-label={label} onSubmit={submit} onInput={(event) => {
       if (event.target instanceof HTMLInputElement && event.target.name === "q") {
         setDraft(event.target.value);
         event.target.setCustomValidity(lengthError && tooLong(event.target.value) ? lengthError : "");
       }
     }}>{children}
-      {lengthError && tooLong(draft) ? <span className={styles.lengthError} role="alert">{lengthError}</span> : null}
+      {rejected ? <span className={styles.lengthError} role="alert">{lengthError}</span> : null}
     </form>
     {tabs ? <nav className={styles.kindTabs} aria-label={tabs.label}>
       {tabs.choices.map(({ current, href, title }) => {
         const [path, search] = href.split("?");
         const params = new URLSearchParams(search);
-        if (compactQuery(draft)) params.set("q", compactQuery(draft));
+        const value = compactQuery(rejected ? tabs.query : draft);
+        if (value && !tooLong(value)) params.set("q", value);
         return <Link key={href} prefetch={false} aria-current={current ? "page" : undefined}
+          aria-disabled={rejected || undefined} onClick={(event) => {
+            if (!rejected) return;
+            event.preventDefault();
+            form.current?.querySelector<HTMLInputElement>("input[name=q]")?.focus();
+          }}
           href={params.size ? `${path}?${params}` : path}>{title}</Link>;
       })}
     </nav> : null}

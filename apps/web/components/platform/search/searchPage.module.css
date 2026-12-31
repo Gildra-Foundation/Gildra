@@ -36,6 +36,7 @@
 .kindTabs a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--atlas-space-3); border-radius: var(--atlas-radius-control); color: var(--atlas-text-muted); font-size: var(--atlas-text-body); font-weight: 600; text-decoration: none; }
 .kindTabs a:hover { color: var(--atlas-text-strong); background: var(--atlas-accent-wash); }
 .kindTabs a[aria-current="page"] { color: var(--atlas-text-strong); background: var(--atlas-surface-selected); }
+.kindTabs a[aria-disabled=true] { color: var(--atlas-text-subtle); cursor: not-allowed; }
 
 /* ---------- Layout ---------- */
 .layout { display: grid; gap: var(--atlas-space-5); align-items: start; margin-top: var(--atlas-space-4); }
