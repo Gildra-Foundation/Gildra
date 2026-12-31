@@ -91,7 +91,9 @@
 .talent[data-dimmed]:is(:hover, [data-shown]) :is(img, span) { opacity: .85; }
 
 .detail, .inlineDetail { display: grid; gap: var(--atlas-space-3); padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
-.detail { position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); }
+/* Let only the talent rows determine board height. A shorter hovered description must not move the page under the pointer. */
+.detailSlot { align-self: stretch; contain: size; }
+.detail { max-height: 100%; overflow-y: auto; position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); }
 .inlineDetail { display: none; margin-block-start: 6px; }
 .cardHead { display: flex; align-items: center; gap: var(--atlas-space-3); }
 .cardHead img { flex: none; border-radius: 6px; }
@@ -101,7 +103,7 @@
 
 @media (max-width: 900px) {
   .board { grid-template-columns: minmax(0, 1fr); }
-  .detail { display: none; }
+  .detailSlot { display: none; }
   .inlineDetail { display: grid; }
 }
 @media (max-width: 560px) {

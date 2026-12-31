@@ -93,7 +93,7 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
           {shown.tier === tierIndex && <div className={styles.inlineDetail}><TalentCard talent={detail} /></div>}
         </li>)}
       </ol>
-      <aside className={styles.detail}><TalentCard talent={detail} /></aside>
+      <div className={styles.detailSlot}><aside className={styles.detail}><TalentCard talent={detail} /></aside></div>
     </div>
   </div>;
 }
