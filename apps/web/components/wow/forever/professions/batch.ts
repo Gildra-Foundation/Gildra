@@ -2,3 +2,8 @@
 export function batchQuantity({ quantity, quantityRange }: { quantity: number; quantityRange?: number[] | null }, crafts: number) {
   return (quantityRange?.length ? quantityRange : [quantity]).map(amount => amount * crafts).join("–");
 }
+
+export function craftCount(value: string) {
+  const count = Number(value);
+  return /^\d+$/.test(value) && count >= 1 && count <= 999 ? count : null;
+}

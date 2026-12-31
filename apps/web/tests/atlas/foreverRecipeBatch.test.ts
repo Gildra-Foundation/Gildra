@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { trainerName } from "../../lib/forever/guides/professionNames.ts";
-import { batchQuantity } from "../../components/wow/forever/professions/batch.ts";
+import { batchQuantity, craftCount } from "../../components/wow/forever/professions/batch.ts";
 import { filterRecipes, professionBySlug, professions, recipeExample, recipesForPage } from "../../lib/forever/guides/professions.ts";
 
 test("the output and each reagent use the same craft count", () => {
@@ -54,4 +54,9 @@ test("every profession suggests a short example that finds a real recipe in each
       if (profession.slug === "fishing") assert.equal(q, lang === "en" ? "Fish Bowl" : "Аквариум");
     }
   }
+});
+
+test("no recipe total is shown for an invalid craft count", () => {
+  for (const raw of ["", "0", "-1", "1.5", "1e2", "1000"]) assert.equal(craftCount(raw), null);
+  for (const n of [1, 25, 999]) assert.equal(craftCount(String(n)), n);
 });

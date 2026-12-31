@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { AtlasInput } from '@gildra/atlas-ui/AtlasField';
 import { AtlasSplit } from '@gildra/atlas-ui/AtlasSplit';
-import { batchQuantity } from './batch';
+import { batchQuantity, craftCount } from './batch';
 import { AtlasSection } from '@gildra/atlas-ui/AtlasSection';
 import { itemQualityColors } from '@/lib/atlas/dataPalette';
 import { ForeverList, ForeverListRow } from '../shared/ForeverCards';
@@ -21,18 +21,21 @@ export function RecipeMaterials({ reagents, output, tools, learning, lang }: {
   lang: 'en' | 'ru';
 }) {
   const [value, setValue] = useState('1');
-  const crafts = Math.min(999, Math.max(1, Math.floor(Number(value)) || 1));
+  const crafts = craftCount(value);
   const c = copy[lang];
   function row(item: RecipeItem, size: number) {
     return <ForeverListRow key={item.id} href={item.href} icon={<ForeverIcon src={item.icon} size={size} />}
       title={<span style={{ color: itemQualityColors[item.quality as keyof typeof itemQualityColors]?.text }}>{item.name}</span>}
-      values={<span aria-live="polite" aria-atomic="true">× {batchQuantity(item, crafts)}</span>} />;
+      values={<span aria-live="polite" aria-atomic="true">{crafts === null ? '—' : `× ${batchQuantity(item, crafts)}`}</span>} />;
   }
   return <AtlasSplit weights={output || learning ? [3, 2] : undefined}>
     <div>
       <AtlasSection id="materials" title={c.materials} aside={<label className={styles.crafts}>{c.crafts}
-        <AtlasInput type="number" inputMode="numeric" min={1} max={999} value={value} onChange={event => setValue(event.target.value)} onBlur={() => setValue(String(crafts))} />
+        <AtlasInput type="number" inputMode="numeric" min={1} max={999} required value={value}
+          aria-invalid={crafts === null} aria-describedby={crafts === null ? 'craft-error' : undefined}
+          onChange={event => setValue(event.target.value)} />
       </label>}>
+        {crafts === null && <p id="craft-error" role="alert" className={styles.text}>{c.craftError}</p>}
         <ForeverList label={c.materials}>{reagents.map(item => row(item, 36))}</ForeverList>
       </AtlasSection>
       {tools}
