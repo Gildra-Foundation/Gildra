@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { usePathname } from "next/navigation";
 import { requestJson, RequestError } from "@/lib/client/request";
-import { readStored, writeStored } from "@/lib/client/stored";
+import { updateLocalStudio } from "./localRotationStudio";
+import { readStored, readStoredJson, subscribeStored, writeStored } from "@/lib/client/stored";
 import { langOf, type Lang } from "@/lib/i18n-paths";
 
 const syncEnglish: Record<string, string> = {
@@ -74,6 +75,10 @@ export function useCharacterWorkspaceDocument<T>({
   // Retain edits synchronously: a view switch can unmount the action bar
   // before either the persistence effect or its server debounce runs.
   const setValue = useCallback((update: SetStateAction<T>) => {
+    if (!enabled && kind === "rotation-studio") {
+      void updateLocalStudio(localStorageKey, initialValueRef.current, validateRef.current, update);
+      return;
+    }
     if (kind !== "trainer-settings") {
       setValueState(update);
       return;
@@ -120,8 +125,17 @@ export function useCharacterWorkspaceDocument<T>({
     const finish = (next: T, state: WorkspaceSyncState, nextRevision=0) => {
       if (!active || (kind === "trainer-settings" && localEpoch.current !== initialEpoch)) return;
       revision.current=nextRevision; lastSerialized.current=JSON.stringify(next); valueRef.current=next; setValueState(next); setSyncState(state); setHydrated(true);
-      writeStored(localStorageKey, JSON.stringify(next));
+      if (enabled || kind !== "rotation-studio") writeStored(localStorageKey, JSON.stringify(next));
     };
+    if (!enabled && kind === "rotation-studio") {
+      const refresh = () => {
+        const raw = readStoredJson(localStorageKey);
+        finish(raw === null ? initialValueRef.current : validateRef.current(raw), "local");
+      };
+      const unsubscribe = subscribeStored(localStorageKey, refresh);
+      refresh();
+      return unsubscribe;
+    }
     if (!enabled) { finish(local,"local"); return () => { active=false; }; }
     void (async () => {
       try {
@@ -145,7 +159,8 @@ export function useCharacterWorkspaceDocument<T>({
   }, [channel, enabled, kind, localStorageKey, scope]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    // A render can lag behind a more recent write in another tab.
+    if (!hydrated || (!enabled && kind === "rotation-studio")) return;
     const serialized=JSON.stringify(value);
     writeStored(localStorageKey,serialized);
     if (!enabled || serialized===lastSerialized.current) return;
