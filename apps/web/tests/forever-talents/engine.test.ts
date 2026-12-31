@@ -147,3 +147,9 @@ test("deterministic random edits preserve invariants, budget, share roundtrip an
     for(const bad of ['x',token+'1',token+'.extra','1.'.repeat(150)])assert.ok(decodeBuild(cls,data.snapshot,bad).error);
   }
 });
+
+test("Boot Knife uses the Russian preposition for every rank", () => {
+  const knife = data.classes.flatMap(allNodes).find(node => node.id === 105750)!;
+  assert.equal(knife.descriptions.ru.length, 5);
+  for (const text of knife.descriptions.ru) assert.match(text, /^С вероятностью /);
+});
