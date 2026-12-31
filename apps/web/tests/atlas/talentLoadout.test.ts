@@ -266,6 +266,11 @@ describe("one step of a build", () => {
     const url = withBuildInUrl("https://x.test/talents/arms-warrior?loadout=old&utm=1", data, root);
     assert.deepEqual([...url.searchParams.keys()], ["utm", "hero", "build"]);
     assert.equal(withBuildInUrl(url.href, data, empty).search, "?utm=1&hero=62");
+    const shared = withBuildInUrl(url.href, data, empty, true);
+    assert.deepEqual(loadoutFromSearch(data, shared.searchParams), { loadout: empty, source: "url" });
+    assert.equal(withBuildInUrl(shared.href, data, empty).href, shared.href);
+    assert.equal(withBuildInUrl(shared.href, data, root).searchParams.has("empty"), false);
+    assert.equal(loadoutFromSearch(data, new URLSearchParams()).source, "none");
   });
 });
 

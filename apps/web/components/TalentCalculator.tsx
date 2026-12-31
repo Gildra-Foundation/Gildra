@@ -351,7 +351,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
         </div>
         <div className={bench.actions}>
           <button type="button" className={bench.iconButton} onClick={() => setImportOpen(true)} title={copy.importTitle} data-build-import-open=""><Upload aria-hidden="true" /><span>{copy.importShort}</span></button>
-          <button type="button" className={bench.iconButton} onClick={() => void copyOut(withBuildInUrl(window.location.href, data, loadout).toString(), copy.linkCopied)} title={copy.share} disabled={Boolean(review)} data-share-link=""><Link2 aria-hidden="true" /><span>{copy.linkShort}</span></button>
+          <button type="button" className={bench.iconButton} onClick={() => void copyOut(withBuildInUrl(window.location.href, data, loadout, true).toString(), copy.linkCopied)} title={copy.share} disabled={Boolean(review)} data-share-link=""><Link2 aria-hidden="true" /><span>{copy.linkShort}</span></button>
           <button type="button" className={bench.iconButton} onClick={reset} title={copy.resetShort} disabled={review === "invalid"} data-reset=""><RotateCcw aria-hidden="true" /><span>{copy.resetShort}</span></button>
           <button type="button" className={bench.copy} onClick={() => void copyOut(encodeWoWTalentLoadout(data, loadout.ranks, loadout.choices), copy.gameStringCopied)} disabled={Boolean(review)} data-copy-game-string=""><ClipboardCopy aria-hidden="true" /><span>{copy.copyGameString}</span></button>
         </div>

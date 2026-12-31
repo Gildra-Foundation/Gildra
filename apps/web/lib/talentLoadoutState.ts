@@ -256,12 +256,17 @@ export function buildSearchParams(data: TalentCalculatorData, loadout: Loadout, 
 }
 
 /** The address of the page with this build in place of the one it names. */
-export function withBuildInUrl(address: string, data: TalentCalculatorData, loadout: Loadout) {
+export function withBuildInUrl(address: string, data: TalentCalculatorData, loadout: Loadout, share = false) {
   const url = new URL(address);
   for (const key of ["build", "pvp", "loadout", "import"]) url.searchParams.delete(key);
   const params = buildSearchParams(data, loadout);
+  // A plain specialization address reopens the last saved build. Mark an
+  // intentionally shared empty tree, including on subsequent page reloads.
+  if (!params.has("build") && (share || url.searchParams.get("empty") === "1")) {
+    params.set("empty", "1");
+  } else url.searchParams.delete("empty");
   // A build names its hero path, so the link opens the same tree (the server also follows the string).
-  if (params.has("build") || url.searchParams.has("hero")) url.searchParams.set("hero", String(data.heroSubtreeId));
+  if (params.has("build") || params.has("empty") || url.searchParams.has("hero")) url.searchParams.set("hero", String(data.heroSubtreeId));
   params.forEach((value, key) => url.searchParams.set(key, value));
   return url;
 }
@@ -279,6 +284,7 @@ export function loadoutFromSearch(data: TalentCalculatorData, params: URLSearchP
     const decoded = decodeLoadout(compact);
     return decoded ? { loadout: sanitizeLoadout(data, decoded), source: "url" } : { loadout: null, source: "invalid" };
   }
+  if (params.get("empty") === "1") return { loadout: emptyLoadout(data), source: "url" };
   return { loadout: null, source: "none" };
 }
 
