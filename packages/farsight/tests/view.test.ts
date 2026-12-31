@@ -36,10 +36,12 @@ describe("view", () => {
     class TestView extends MovingView {
       hasGround() { return true; }
       invalidate() {}
-      scheduleSettle() {}
+      settles = 0;
+      scheduleSettle() { this.settles++; }
       markMoving() {}
       setHover() {}
       blink(change: () => void) { change(); }
+      frame() { this.step(performance.now(), 16, false); }
     }
     for (const reducedMotion of [true, false]) {
       const view = new TestView(base, { ...viewOf(COAST).options, reducedMotion });
@@ -50,9 +52,24 @@ describe("view", () => {
       assert.equal(view.pendingFlight, true);
       assert.equal(view.takeFlown(), true);
       assert.equal(view.pendingFlight, false);
+      view.jumpToMap(ISLE);
       const saved = { ...view.camera, x: view.camera.x + 1 / view.camera.scale };
       view.jumpTo(saved, { restore: true });
       assert.deepEqual(view.camera, saved);
+      // The outgoing sheet still takes up space for several frames after Forward.
+      view.options.insets = { ...view.insets, bottom: 380, left: 300 };
+      for (let frame = 0; frame < 5; frame++) view.frame();
+      assert.deepEqual(view.camera, saved);
+      view.options.insets = { ...view.insets, bottom: 0, left: 0 };
+      view.frame();
+      assert.deepEqual(view.camera, saved);
+      view.jumpToMap(ISLE);
+      assert.notDeepEqual(view.camera, saved);
+      // A late panel change after an instant flight must update browser history too.
+      view.options.insets = { ...view.insets, bottom: 380, left: 300 };
+      view.settles = 0;
+      for (let frame = 0; frame < (reducedMotion ? 1 : 50); frame++) view.frame();
+      assert.ok(view.settles > 0, "write the final camera after spring-back");
     }
   });
 

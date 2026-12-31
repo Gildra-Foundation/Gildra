@@ -148,7 +148,7 @@ export class Farsight extends MovingView {
     const sides = now && (now.top !== was.top || now.right !== was.right || now.bottom !== was.bottom || now.left !== was.left);
     if (home !== null && sides) this.refitHome(home);
     // (Panels that changed once a zoom out came to rest, the top map then shown smaller than whole: up to it at once.)
-    else if (sides && !this.moving) {
+    else if (sides && !this.moving && !this.atRestoredView) {
       const b = this.bounds(this.camera);
       if (b && this.camera.scale < b.min * (1 - 1e-6)) { this.camera = this.limits.limit(this.camera); this.scheduleSettle(); }
     }

@@ -126,6 +126,13 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   const settle = useEffectEvent((focused: AtlasMap, camera: Camera, refresh: boolean) => {
     const engine = engineRef.current;
     if (!engine || !started || (refresh && (engine.pendingFlight || restoring.current))) return;
+    // A relative zoom computed while the outgoing sheet is still open would
+    // overwrite the destination URL even though the saved camera hasn't moved.
+    if (!refresh && engine.atRestoredView) {
+      restoring.current = false;
+      engine.takeFlown();
+      return;
+    }
     const poi = selected?.type === "poi" ? selected.poi : null;
     let page = engine.chain(focused.id).findLast((map) => map.page || map.id === homeId) ?? focused;
     // The phone's dock can put the screen centre in a neighbouring zone.

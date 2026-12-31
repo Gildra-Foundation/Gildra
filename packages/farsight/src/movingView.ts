@@ -43,6 +43,10 @@ export abstract class MovingView extends MapView {
   home: { id: number; camera: Camera; point?: [number, number, number] } | null = null;
   /** The view springs back inside its pin this frame. */
   private springing = false;
+  // A saved camera is already settled. Any pan, zoom, resize or jump replaces
+  // the camera object and lets the ordinary limits take over again.
+  private restored: Camera | null = null;
+  get atRestoredView() { return this.camera === this.restored; }
   /** The map a zoom out stops at, shown whole (see detentOut): it becomes the map shown whole once the zoom rests. */
   private detent: number | null = null;
   private detentHome: number | null = null;
@@ -113,9 +117,10 @@ export abstract class MovingView extends MapView {
   jumpTo(camera: Camera, options?: { restore?: boolean }) {
     this.letGo();
     this.flight = null;
-    // A settled camera restored from history may already be off centre. Do not
-    // recenter it against the panels of the view we are leaving.
-    this.camera = this.limits.limit(camera, undefined, options?.restore ? camera : null);
+    // On Forward, the previous sheet may still determine the zoom limits.
+    this.restored = options?.restore ? { ...camera } : null;
+    if (this.restored) this.home = null;
+    this.camera = this.restored ?? this.limits.limit(camera, undefined, null);
     this.invalidate();
     this.scheduleSettle();
   }
@@ -375,14 +380,14 @@ export abstract class MovingView extends MapView {
 
   /** At rest off its pin (a drag past the edge, a place newly in view): the view springs inside (~0.07 s time constant). Returns whether it moved. */
   private springBack(dt: number) {
-    if (this.flight || this.wheel || this.pointers.size) return false;
+    if (this.atRestoredView || this.flight || this.wheel || this.pointers.size) return false;
     const off = this.limits.pinOff(this.camera);
     if (!off || (!off.x && !off.y)) return false;
     const { x, y, scale } = this.camera;
     const near = Math.hypot(off.x, off.y) * scale < 1;
     const k = near || this.options.reducedMotion ? 1 : 1 - Math.exp(-dt / 55);
     this.camera = { scale, x: x - off.x * k, y: y - off.y * k };
-    if (near) this.scheduleSettle();
+    if (k === 1) this.scheduleSettle();
     return true;
   }
 }
