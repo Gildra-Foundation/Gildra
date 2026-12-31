@@ -21,3 +21,4 @@
   .tier b { font-size: 1.375rem; }
   .tier ul { padding: 0 var(--atlas-space-3); }
 }
+.editable :global(.ui-tier-list__hint) { display: block; font-size: var(--atlas-text-small); }
