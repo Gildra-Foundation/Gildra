@@ -36,7 +36,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   const [draftName, setDraftName] = useState<string | null>(null);
   const [build, setBuild] = useState(initial);
   const [error, setError] = useState(initialError);
-  const [history, setHistory] = useState<TalentBuild[]>([]);
+  const [history, setHistory] = useState<{ build: TalentBuild; error: BuildError | null; original?: string }[]>([]);
   const [shown, setShown] = useState({ tree: cls.trees[0], node: cls.trees[0].nodes[0] });
   const [activeTree, setActiveTree] = useState(String(cls.trees[0].id));
   const [focusNodes, setFocusNodes] = useState<Record<number, number>>({});
@@ -70,7 +70,9 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
     notifyForeverNavigation();
   }
   function commit(next: TalentBuild, announcement = "") {
-    setHistory(items => [...items.slice(-99), build]);
+    // An invalid link and a deliberately blank tree share the same ranks, but only one can be copied.
+    const original = error && !character ? window.location.search : undefined;
+    setHistory(items => [...items.slice(-99), { build, error, original }]);
     setBuild(next); setError(null); setMessage(announcement, true); sync(next);
   }
   function edit(node: TalentNode, delta: 1 | -1) {
@@ -92,7 +94,13 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   }
   function undo() {
     const previous = history[history.length - 1];
-    setHistory(items => items.slice(0, -1)); setBuild(previous); setMessage(""); sync(previous);
+    if (!previous) return;
+    setHistory(items => items.slice(0, -1));
+    setBuild(previous.build); setError(previous.error); setMessage("");
+    if (previous.original !== undefined) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + previous.original + window.location.hash);
+      notifyForeverNavigation();
+    } else sync(previous.build);
   }
   async function save(title: string) {
     if (!hero || !title.trim() || error) return;
