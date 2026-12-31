@@ -67,8 +67,11 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
   const rows = compareTable(items, quantity, sort, dir, lang);
   const maxPrice = Math.max(0, ...items.map(item => Math.max(item.minPrice, item.medianPrice)));
   const maxQuantity = Math.max(0, ...items.map(item => item.quantity));
-  const maxCost = Math.max(0, ...rows.map(row => row.cost?.total ?? 0));
-  const costLabel = `${c.costOf} ${quantity.toLocaleString(lang)} ${c.units}`;
+  // Totals for unequal amounts cannot be ranked. The comparison already uses the average unit price.
+  const partial = rows.some(row => row.short && row.cost?.bought);
+  const metric = partial ? "average" : "total";
+  const maxCost = Math.max(0, ...rows.map(row => row.cost?.[metric] ?? 0));
+  const costLabel = partial ? c.perUnit : `${c.costOf} ${quantity.toLocaleString(lang)} ${c.units}`;
 
   /* A newly added row is briefly marked so the eye finds it. */
   const seen = useRef<readonly number[]>(ids), [fresh, setFresh] = useState<number | null>(null);
@@ -83,7 +86,7 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
 
   const head = (key: CompareSortKey, text: string, numeric = true) =>
     <AuctionSortHead direction={sort === key ? dir : null} onSort={() => onSort(key)} numeric={numeric}>{text}</AuctionSortHead>;
-  const sortOptions: [CompareSortKey, "asc" | "desc", string][] = [["cost", "asc", `${c.cost} ↑`], ["cost", "desc", `${c.cost} ↓`], ["min", "asc", `${c.minPrice} ↑`], ["min", "desc", `${c.minPrice} ↓`],
+  const sortOptions: [CompareSortKey, "asc" | "desc", string][] = [["cost", "asc", `${partial ? c.perUnit : c.cost} ↑`], ["cost", "desc", `${partial ? c.perUnit : c.cost} ↓`], ["min", "asc", `${c.minPrice} ↑`], ["min", "desc", `${c.minPrice} ↓`],
     ["median", "asc", `${c.median} ↑`], ["median", "desc", `${c.median} ↓`], ["quantity", "desc", `${c.available} ↓`], ["quantity", "asc", `${c.available} ↑`], ["name", "asc", `${c.item} ↑`], ["name", "desc", `${c.item} ↓`]];
   const sortValue = sort ? `${sort}:${dir}` : "";
 
@@ -122,12 +125,14 @@ export function AuctionCompare({ ids, region, realm, lang, known, quantity, onQu
                 <td data-numeric data-label={c.available} data-best={row.best.quantity || undefined}><Metric value={item.quantity} max={maxQuantity} best={row.best.quantity} lang={lang}><span className={styles.quantity}>{item.quantity.toLocaleString(lang)}</span></Metric></td>
                 <td data-numeric data-label={costLabel} data-best={row.best.cost || undefined} className={styles.costCell}>
                   {cost ? <>
-                    <Metric value={cost.total} max={maxCost} best={row.best.cost} lang={lang}><AtlasMoney value={cost.total} locale={lang} /></Metric>
-                    {row.short ? <span className={styles.compareNote}>{c.shortfall} {cost.bought.toLocaleString(lang)} {c.units}</span> : null}
+                    <Metric value={cost[metric]} max={maxCost} best={row.best.cost} lang={lang}><AtlasMoney value={cost[metric]} locale={lang} /></Metric>
+                    {partial ? <span className={styles.compareNote}>
+                      {row.short ? c.shortfall : c.total} {cost.bought.toLocaleString(lang)} {c.units} · <AtlasMoney value={cost.total} locale={lang} />
+                    </span> : null}
                   </> : <span className={styles.cellSkeleton} aria-hidden="true" />}
                 </td>
                 <td data-numeric data-label={c.difference} className={styles.diffCell}>
-                  {row.best.cost ? <span className={styles.cheapestTag}>{c.cheapest}</span>
+                  {row.best.cost ? <span className={styles.cheapestTag}>{partial ? c.bestUnit : c.cheapest}</span>
                     : ratio ? <span className={styles.ratio} data-high={row.ratio !== null && row.ratio >= 2 || undefined}>{ratio}</span>
                     : cost ? <span className={styles.muted}>—</span> : <span className={styles.cellSkeleton} aria-hidden="true" />}
                 </td>

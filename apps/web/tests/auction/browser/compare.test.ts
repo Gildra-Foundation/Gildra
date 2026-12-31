@@ -72,3 +72,9 @@ test("the open item and the comparison keep one quantity when the dialog closes"
   assert.equal(closed.qty, 22);
   assert.equal(closed.compare, true);
 });
+
+test("partial purchases rank by unit price even when their totals rank in reverse", () => {
+  const rows = compareTable([row(1, "A", 10, 10, 5, [[10, 5]]), row(2, "B", 20, 20, 1, [[20, 1]])], 100, "cost");
+  assert.deepEqual(rows.map(r => [r.cost?.average, r.cost?.total, r.short, r.best.cost, r.ratio]),
+    [[10, 50, true, true, 1], [20, 20, true, false, 2]]);
+});
