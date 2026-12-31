@@ -18,20 +18,24 @@ type MistsSpec = { id: number; slug: string; name: MistsWords; role: MistsRole; 
 export type MistsClass = { id: number; slug: string; name: MistsWords; color: string; icon: string; specs: MistsSpec[]; tiers: MistsTier[] };
 
 /** A build in the address: `?spec=<slug>&talents=<one digit per tier, 0 = none, 1–3 = column>`. */
-export type MistsBuild = { spec: string | null; picks: number[] };
+export type MistsBuild = { spec: string | null; picks: number[]; damaged?: number[] };
 
 export function parseMistsBuild(cls: MistsClass, spec: string | null | undefined, talents: string | null | undefined): MistsBuild {
+  const damaged: number[] = [];
   const picks = cls.tiers.map((_, tier) => {
+    if (talents && !/^[0-3]$/.test(talents[tier] ?? "")) damaged.push(tier);
     const digit = Number(talents?.[tier] ?? 0);
     return Number.isInteger(digit) && digit >= 1 && digit <= 3 ? digit : 0;
   });
-  return { spec: cls.specs.some((item) => item.slug === spec) ? spec! : null, picks };
+  return { spec: cls.specs.some((item) => item.slug === spec) ? spec! : null, picks, ...(damaged.length ? { damaged } : {}) };
 }
 
 export function mistsBuildQuery(build: MistsBuild) {
   const params = new URLSearchParams();
   if (build.spec) params.set("spec", build.spec);
-  if (build.picks.some(Boolean)) params.set("talents", build.picks.join(""));
+  // An unreadable choice must not turn into an intentionally empty tier on reload.
+  const digits = build.picks.map((pick, index) => build.damaged?.includes(index) ? "X" : pick);
+  if (digits.some(Boolean)) params.set("talents", digits.join(""));
   const query = params.toString();
   return query ? `?${query}` : "";
 }

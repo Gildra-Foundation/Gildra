@@ -31,7 +31,7 @@ test("a build round-trips through the address and ignores junk", () => {
   const build = parseMistsBuild(mage, "fire", "120301");
   assert.deepEqual(build, { spec: "fire", picks: [1, 2, 0, 3, 0, 1] });
   assert.equal(mistsBuildQuery(build), "?spec=fire&talents=120301");
-  assert.deepEqual(parseMistsBuild(mage, "holy", "9x4"), { spec: null, picks: [0, 0, 0, 0, 0, 0] });
+  assert.deepEqual(parseMistsBuild(mage, "holy", "9x4"), { spec: null, picks: [0, 0, 0, 0, 0, 0], damaged: [0, 1, 2, 3, 4, 5] });
   assert.equal(mistsBuildQuery({ spec: null, picks: [0, 0, 0, 0, 0, 0] }), "");
 });
 
@@ -49,4 +49,13 @@ test("both locale links retain the active Mists build, including picks made afte
   }
   assert.equal(localeQuery("/account", query), "");
   assert.equal(localeQuery(null, query), "");
+});
+
+test("a broken Mists tier survives reload until it is repaired", () => {
+  const warrior = mistsClasses.find(cls => cls.slug === "warrior")!;
+  const build = parseMistsBuild(warrior, "arms", "13X331");
+  assert.deepEqual(build.damaged, [2]);
+  assert.deepEqual(build.picks, [1, 3, 0, 3, 3, 1]);
+  assert.equal(mistsBuildQuery(build), "?spec=arms&talents=13X331");
+  assert.equal(parseMistsBuild(warrior, "arms", "130331").damaged, undefined);
 });

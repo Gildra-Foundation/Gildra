@@ -13,7 +13,7 @@ export type CalculatorClass = {
   specs: { slug: string; name: string; icon: string }[];
   tiers: { level: number; talents: CalculatorTalent[] }[];
 };
-type Copy = { spec: string; level: string; tiers: string; reset: string };
+type Copy = { spec: string; level: string; tiers: string; repair: string; reset: string };
 type Spot = { tier: number; column: number };
 
 function TalentCard({ talent }: { talent: CalculatorTalent }) {
@@ -48,7 +48,7 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
 
   const pick = (tier: number, column: number) => {
     setShown({ tier, column });
-    setBuild(current => ({ ...current, picks: current.picks.map((value, index) => index === tier ? (value === column + 1 ? 0 : column + 1) : value) }));
+    setBuild(current => ({ ...current, damaged: current.damaged?.filter(index => index !== tier), picks: current.picks.map((value, index) => index === tier ? (value === column + 1 ? 0 : column + 1) : value) }));
   };
   const detail = cls.tiers[shown.tier].talents[shown.column];
 
@@ -60,12 +60,13 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
         <img src={spec.icon} alt="" width={28} height={28} decoding="async" />{spec.name}
       </button>)}
       <span className={styles.share}>{share}</span>
-      <button type="button" className={styles.reset} disabled={!build.spec && !build.picks.some(Boolean)}
+      <button type="button" className={styles.reset} disabled={!build.spec && !build.picks.some(Boolean) && !build.damaged?.length}
         onClick={() => setBuild({ spec: null, picks: build.picks.map(() => 0) })}>
         <RotateCcw aria-hidden="true" />{copy.reset}
       </button>
     </div>
 
+    {!!build.damaged?.length && <p role="alert">{copy.repair} {build.damaged.map(index => cls.tiers[index].level).join(", ")}.</p>}
     <div className={styles.board}>
       <ol className={styles.tiers} aria-label={copy.tiers}>
         {cls.tiers.map((tier, tierIndex) => <li key={tier.level} className={styles.tier}>

@@ -10,6 +10,7 @@ export const mistsCopy = {
     spec: "Specialization",
     level: "Level",
     tiers: "Talent tiers",
+    repair: "Invalid build link. Choose talents again for these levels:",
     reset: "Reset",
   },
   ru: {
@@ -23,6 +24,7 @@ export const mistsCopy = {
     spec: "Специализация",
     level: "Уровень",
     tiers: "Ряды талантов",
+    repair: "Ссылка повреждена. Заново выберите таланты для уровней:",
     reset: "Сбросить",
   },
 } as const;
