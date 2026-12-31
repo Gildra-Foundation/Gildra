@@ -68,19 +68,17 @@ function ChangeRow({ row, lang }: { row: ClassChange; lang: Lang }) {
 /** The changes of one class: the filter bar, two columns of folded rows, paging. The filters live in the address. */
 export function ClassChanges({ lang, classSlug, query, action, chooseClass = false }: { lang: Lang; classSlug: ClassSlug; query: ChangeQuery; action: string; /** The page lists every class (/changes): the class stays in the address. */ chooseClass?: boolean }) {
   const t = classesCopy[lang];
-  const own = changes.filter(row => row.classSlug === classSlug);
   const filtered = matchesChanges(changes, classSlug, query);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = pageNumber(query.page, filtered.length);
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const base = `${p(lang, action)}${chooseClass ? `?class=${classSlug}` : ''}#changes`;
   const href = (nextPage: number) => changesHref(p(lang, action), query, chooseClass ? classSlug : undefined, nextPage);
-  // The hint names what can be typed: two changes of this class and one of its trees.
-  const hint = [own.find(row => row.status === 'changed'), own.find(row => row.status === 'added')].flatMap(row => row ? [row.name[lang]] : []).concat(classTrees[classSlug][0].name[lang]).join(', ');
+  const hint = changes.find(row => row.classSlug === classSlug && row.name[lang].length <= 10)?.name[lang] ?? '';
   return <>
     <ForeverFilters key={href(page)} lang={lang} inline action={`${p(lang, action)}#changes`} hidden={{ class: chooseClass ? classSlug : undefined }}
       reset={query.kind || query.status || query.q ? base : undefined}
-      search={<ForeverSearch name="q" label={t.search} placeholder={`${hint}…`} defaultValue={query.q || ''} />}>
+      search={<ForeverSearch name="q" label={t.search} placeholder={hint} defaultValue={query.q || ''} />}>
       <ForeverSelect name="kind" label={t.kind} defaultValue={query.kind || ''} options={[{ value: '', label: t.all }, { value: 'spellbook', label: t.spellbook }, { value: 'talent', label: t.talents }]} />
       <ForeverSelect name="status" label={t.status} defaultValue={query.status || ''} options={[{ value: '', label: t.all }, ...changeStatuses.map(value => ({ value, label: t[value] }))]} />
     </ForeverFilters>
