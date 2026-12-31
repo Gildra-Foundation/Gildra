@@ -1,6 +1,6 @@
 import { incompatibleItemFacets } from "@/lib/library/itemFacets";
 import { invalidLibraryBounds, levelInterval, reversedBounds } from "@/lib/library/levelBounds";
-import { libraryProductPath } from "@/lib/library/product";
+import { libraryEditions, libraryProductPath } from "@/lib/library/product";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { libraryCopy } from "@/components/library/libraryCopy";
 import type { ReactNode } from "react";
@@ -167,10 +167,13 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
         ) : null}
       </>}>
       <div className={styles.results} id={RESULTS_ID}>
-        {narrowed ? (
+        {narrowed || selectedProduct !== "wow" ? (
           <div className={styles.applied} aria-live="polite">
             {totalCount}
             <ul className={styles.chips} aria-label={copy.appliedLabel}>
+              {selectedProduct !== "wow" ? <li><a className={styles.chip} href={link({ product: "wow" })} data-catalog-nav>
+                {libraryEditions[selectedProduct]}<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden>
+              </a></li> : null}
               {query.trim() ? <li><a className={styles.chip} href={link({ q: "" })} data-catalog-nav>«{query.trim()}»<X aria-hidden="true" /><AtlasHidden>{copy.remove}</AtlasHidden></a></li> : null}
               {facets.map((facet) => (
                 <li key={facet}><a className={styles.chip} href={link({ facets: facets.filter((entry) => entry !== facet) })} data-catalog-nav>
@@ -183,7 +186,7 @@ export function LibraryWorkspace({ lang, dataset, catalog, categories, entityTyp
                 </a></li>
               ))}
             </ul>
-            <a className={styles.reset} href={href(base, { product: selectedProduct, q: "", cursor: "", facets: [], minLevel: "", maxLevel: "", minRequiredLevel: "", maxRequiredLevel: "" })} data-catalog-nav>{copy.reset}</a>
+            <a className={styles.reset} href={base} data-catalog-nav>{copy.reset}</a>
           </div>
         ) : null}
         {/* Record names are row headers (h1 → h2 for screen readers, the table carries the rest). */}
