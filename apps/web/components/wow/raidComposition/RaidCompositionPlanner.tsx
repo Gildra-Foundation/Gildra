@@ -22,7 +22,7 @@ import {
   emptyRoster, encodeRoster, isRaidSize, resizeRoster, roleCounts, specBySlug, spellOf,
   type CoverageItem, type PlannerSpec, type Roster,
 } from "@/lib/wow/raidComposition/model";
-import { readDrafts, storeDrafts, switchDraft } from "@/lib/wow/raidComposition/drafts";
+import { previewRoster, readDrafts, storeDrafts, switchDraft } from "@/lib/wow/raidComposition/drafts";
 import { raidCompositionCopy, type RaidCompositionCopy } from "./raidCompositionCopy";
 import styles from "./raidComposition.module.css";
 
@@ -82,28 +82,30 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
   const [pending, setPending] = useState<"typical" | "clear" | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState("");
-  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<"opening" | "editing" | "preview">("opening");
   const dragging = useRef<Drag | null>(null);
   const [dropTarget, setDropTarget] = useState<number | "palette" | null>(null);
 
   // State from the shared link first, otherwise the visitor's last roster.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const saved = readStoredJson(STORAGE_KEY);
+    const opened = readDrafts(params, saved);
     // The address and storage exist only in the browser: read once after hydration so the server HTML stays the empty roster.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDrafts(readDrafts(params, readStoredJson(STORAGE_KEY)));
-    setReady(true);
+    setDrafts(opened);
+    setMode(previewRoster(opened, saved) ? "preview" : "editing");
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
+    if (mode === "opening") return;
     const code = encodeRoster(roster);
     const url = new URL(window.location.href);
     if (size === "mythic") url.searchParams.delete("size"); else url.searchParams.set("size", size);
     if (code) url.searchParams.set("r", code); else url.searchParams.delete("r");
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-    writeStoredJson(STORAGE_KEY, storeDrafts(drafts));
-  }, [ready, drafts, roster, size]);
+    if (mode === "editing") writeStoredJson(STORAGE_KEY, storeDrafts(drafts));
+  }, [mode, drafts, roster, size]);
 
   const coverage = useMemo(() => coverageOf(roster), [roster]);
   const roles = useMemo(() => roleCounts(roster), [roster]);
@@ -238,6 +240,20 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
         </AtlasDialog>
       ) : null}
       <div className={styles.controls}>
+        {mode === "preview" ? (
+          <>
+            <span role="status">{copy.preview}</span>
+            <div className={styles.presets}>
+              <AtlasButton size="sm" onClick={() => {
+                setDrafts(readDrafts(new URLSearchParams(), readStoredJson(STORAGE_KEY)));
+                setSelected(null);
+                announce("");
+                setMode("editing");
+              }}>{copy.restore}</AtlasButton>
+              <AtlasButton size="sm" onClick={() => setMode("editing")}>{copy.adopt}</AtlasButton>
+            </div>
+          </>
+        ) : null}
         <AtlasSegmented aria-label={copy.size} value={size} onValueChange={chooseSize} fullWidth
           options={(["mythic", "flex"] as const).map((value) => ({ value, label: copy.sizes[value] }))} />
         <div className={styles.presets} role="group" aria-label={copy.presets}>

@@ -27,3 +27,11 @@ export function readDrafts(params: URLSearchParams, saved: unknown): Drafts {
   const other = size === localSize ? drafts.other : typeof local?.r === "string" ? drafts.roster : undefined;
   return { size, roster: decodeRoster(params.get("r") ?? "", size), other };
 }
+
+// Loading the link (including a link to another difficulty) must not adopt it
+// as this browser's draft. A reload of our own current address stays editable.
+export function previewRoster(drafts: Drafts, saved: unknown) {
+  const local = readDrafts(new URLSearchParams(), saved);
+  return Boolean((local.roster.some(Boolean) || local.other?.some(Boolean))
+    && (local.size !== drafts.size || encodeRoster(local.roster) !== encodeRoster(drafts.roster)));
+}
