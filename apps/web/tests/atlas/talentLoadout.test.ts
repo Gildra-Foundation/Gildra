@@ -126,6 +126,9 @@ describe("talent loadout transport", () => {
     assert.equal(loadoutFromSearch(data, new URLSearchParams({ loadout: code })).loadout?.ranks.get("spec-22"), 1);
     assert.equal(loadoutFromSearch(data, new URLSearchParams({ loadout: "%%%" })).source, "invalid");
     assert.equal(loadoutFromSearch(data, new URLSearchParams({ build: "AAAA" })).source, "invalid");
+    for (const query of ["build=BADCODE", "build=", "import=", "loadout="]) {
+      assert.equal(loadoutFromSearch(data, new URLSearchParams(query)).source, "invalid");
+    }
   });
 });
 

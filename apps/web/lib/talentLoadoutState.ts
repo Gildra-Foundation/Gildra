@@ -270,12 +270,12 @@ export function withBuildInUrl(address: string, data: TalentCalculatorData, load
 export function loadoutFromSearch(data: TalentCalculatorData, params: URLSearchParams): { loadout: SanitizedLoadout; source: "url" } | { loadout: null; source: "invalid" | "none" } {
   const build = params.get("build") ?? params.get("import");
   const compact = params.get("loadout");
-  if (build) {
+  if (build !== null) {
     const decoded = decodeWoWTalentLoadout(data, build);
     if (!decoded || decoded.truncated) return { loadout: null, source: "invalid" };
     return { loadout: sanitizeLoadout(data, { ...decoded, pvp: decodePvp(params.get("pvp")) }), source: "url" };
   }
-  if (compact) {
+  if (compact !== null) {
     const decoded = decodeLoadout(compact);
     return decoded ? { loadout: sanitizeLoadout(data, decoded), source: "url" } : { loadout: null, source: "invalid" };
   }

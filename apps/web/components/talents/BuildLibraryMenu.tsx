@@ -11,6 +11,7 @@ type Props = {
   name: string;
   builds: SavedBuild[];
   activeId: string | null;
+  canSave: boolean;
   copy: TalentCalculatorCopy;
   onRename: (name: string) => void;
   onNew: () => void;
@@ -20,14 +21,14 @@ type Props = {
   onDelete: (build: SavedBuild) => void;
 };
 
-export function BuildLibraryMenu({ name, builds, activeId, copy, onRename, onNew, onSave, onLoad, onDelete }: Props) {
+export function BuildLibraryMenu({ name, builds, activeId, canSave, copy, onRename, onNew, onSave, onLoad, onDelete }: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const items = () => [...box.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menu"] input') ?? []];
+    const items = () => [...box.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled), [role="menu"] input') ?? []];
     const focusItem = (index: number) => { const all = items(); all[(index + all.length) % all.length]?.focus(); };
     const close = () => { setOpen(false); trigger.current?.focus(); };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -55,8 +56,8 @@ export function BuildLibraryMenu({ name, builds, activeId, copy, onRename, onNew
       <div className={panels.popoverHead}><span><b>{copy.libraryTitle}</b></span><button {...item} onClick={() => { onNew(); setOpen(false); }}><Plus />{copy.newBuild}</button></div>
       <label className={panels.buildName}><span>{copy.buildNameLabel}</span><input value={name} maxLength={BUILD_NAME_LIMIT} onChange={(event) => onRename(event.target.value)} /></label>
       <div className={panels.buildActions}>
-        <button {...item} onClick={() => { onSave(false); setOpen(false); }}><Save />{activeId ? copy.saveChanges : copy.saveBuild}</button>
-        <button {...item} onClick={() => { onSave(true); setOpen(false); }}>{copy.saveCopy}</button>
+        <button {...item} disabled={!canSave} onClick={() => { onSave(false); setOpen(false); }}><Save />{activeId ? copy.saveChanges : copy.saveBuild}</button>
+        <button {...item} disabled={!canSave} onClick={() => { onSave(true); setOpen(false); }}>{copy.saveCopy}</button>
       </div>
       <div className={panels.buildList} role="group" aria-label={copy.savedBuildsLabel}>
         {builds.map((build) => <div className={panels.buildRow} data-active={build.id === activeId || undefined} key={build.id}>
