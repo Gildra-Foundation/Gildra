@@ -97,12 +97,14 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
 
   // Letters typed before the page became interactive stay in the field.
   useEffect(() => {
-    const typed = input.current?.value ?? "";
+    const saved = window.history.state?.libraryDraft;
+    const restored = saved?.id === id && saved.address === location.href && typeof saved.query === "string" ? saved.query : "";
+    const typed = input.current?.value || restored;
     if (typed && typed !== defaultValue) {
       setQuery(typed);
       if (input.current && document.activeElement === input.current) refreshOnHydration(input.current);
     }
-  }, [defaultValue]);
+  }, [defaultValue, id]);
 
   // Prefetch the highlighted record so Enter opens it at once.
   const activeOption = shown && active >= 0 ? options[active] : undefined;
@@ -116,6 +118,12 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
     if (form) form.requestSubmit();
   };
 
+  // Scope the draft to this history entry so a fresh visit starts clean.
+  const rememberDraft = () => {
+    window.history.replaceState({ ...window.history.state, libraryDraft: { id, address: location.href, query } }, "");
+    setOpen(false);
+  };
+
   const choose = (option: Option) => {
     if (option.kind === "all") { submit(); return; }
     setOpen(false);
@@ -127,6 +135,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
       });
       setFilters("");
     }
+    if (option.kind === "record" || option.kind === "section") rememberDraft();
     router.push(option.href);
   };
 
@@ -175,7 +184,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
             return (
               <li key={option.key} {...common} data-first={first || undefined}>
                 {group}
-                <Link href={option.href} prefetch={false} tabIndex={-1} className={styles.link} onClick={() => setOpen(false)}>
+                <Link href={option.href} prefetch={false} tabIndex={-1} className={styles.link} onClick={rememberDraft}>
                   <span className={styles.icon} aria-hidden="true">
                     <ResilientImage src={option.section.iconUrl} alt="" width={28} height={28} loading="lazy" fallback={option.section.iconSymbol ? <CatalogGlyph symbol={option.section.iconSymbol} /> : <ArrowRight />} />
                   </span>
@@ -191,7 +200,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
             <li key={option.key} {...common} data-first={first || undefined}
               style={colour ? { "--record-quality": colour.frame, "--record-quality-text": colour.text } as CSSProperties : undefined}>
               {group}
-              <Link href={record.href} prefetch={false} tabIndex={-1} className={styles.link} onClick={() => setOpen(false)}>
+              <Link href={record.href} prefetch={false} tabIndex={-1} className={styles.link} onClick={rememberDraft}>
                 <span className={styles.icon} data-quality={colour ? record.quality : undefined} aria-hidden="true">
                   <ResilientImage src={record.iconUrl} alt="" width={28} height={28} loading="lazy" fallback={<CatalogGlyph symbol="#ic-gem" />} />
                 </span>
