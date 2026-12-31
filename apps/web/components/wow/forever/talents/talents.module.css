@@ -101,11 +101,11 @@
   .treeHead > :not(.treeReset) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .treeReset :global(.ui-button__label) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
-/* ---------- Phone: the talent panel docks under the tree ---------- */
+/* ---------- Phone: the talent panel stays with the tree ---------- */
 @media (max-width: 700px) {
   .toolbar { gap: var(--atlas-space-3); }
   .toolbar .fields { flex: 1 1 100%; }
-  /* The dock under the tree counts the points left; the bar keeps only the level the build needs. */
+  /* The dock counts the points left; the bar keeps only the level the build needs. */
   .toolbar .budget { display: block; flex: 1 1 100%; min-height: 0; }
   .toolbar .budget:not(:has(small)), .toolbar .budget > :not(small) { display: none; }
   .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
@@ -115,6 +115,28 @@
   .workspace { display: block; }
   .tree { --cell: 44px; --row: 60px; }
   .detail { top: auto; bottom: var(--cookie-notice-space, 0px); z-index: 3; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--atlas-space-2) var(--atlas-space-3); max-height: 42svh; margin-top: var(--atlas-space-3); padding: var(--atlas-space-3) var(--atlas-space-3) calc(var(--atlas-space-2) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--atlas-line-soft); border-left: 0; background: var(--atlas-surface); }
+  /* On the public page, dock above the tree so its first rows stay clear
+     and the text list follows the last row immediately. The profile editor
+     has its own header and keeps its bottom dock. */
+  [data-forever-calculator]:not([data-arcana-editor]) .workspace {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--atlas-space-3);
+  }
+  [data-forever-calculator]:not([data-arcana-editor]) .detail {
+    order: -1;
+    top: var(--atlas-sticky-top);
+    bottom: auto;
+    margin-top: 0;
+    padding-bottom: var(--atlas-space-2);
+    border-top: 0;
+    border-bottom: 1px solid var(--atlas-line-soft);
+  }
+  [data-forever-calculator]:not([data-arcana-editor]) :is(.node, .treeReset) {
+    scroll-margin-top: calc(var(--atlas-sticky-top) + 42svh);
+  }
+  [data-forever-calculator]:not([data-arcana-editor]) .dockMore { transform: scaleY(-1); }
   .detail > span:first-child { --forever-icon: 40px !important; }
   .detailName h2 { font-size: var(--atlas-text-body); }
   .detailName p { margin: 0; font-size: var(--atlas-text-meta); }
