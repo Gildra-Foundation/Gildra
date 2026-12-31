@@ -55,7 +55,7 @@ export function AchievementTooltip({ block, product, lang }: { block: Data; prod
     {typeof block.points === "number" ? <div>{copy.points}: {block.points}</div> : null}
     {block.account_wide === true ? <div>{copy.account}</div> : null}
     {block.faction === "alliance" || block.faction === "horde" ? <div>{copy[block.faction]}</div> : null}
-    {criteria ? <div><strong>{copy.criteria}</strong><Criterion product={product} node={criteria} lang={lang} root /></div> : null}
+    {criteria ? <div><div><strong>{copy.criteria}</strong></div><Criterion product={product} node={criteria} lang={lang} root /></div> : null}
     {rewardText || rewards.length ? <div className="db-tooltip-set"><strong>{copy.reward}</strong>{rewardText ? <div>{rewardText}</div> : null}{rewards.length ? <ul>{rewards.map((reward) => <li key={`${reward.type}:${reward.external_id}`}><RecordLink product={product} record={reward} lang={lang} /></li>)}</ul> : null}</div> : null}
     {previous ? <div>{copy.previous}: <RecordLink product={product} record={previous} lang={lang} /></div> : null}
     {next.map((record) => <div key={`${record.type}:${record.external_id}`}>{copy.next}: <RecordLink product={product} record={record} lang={lang} /></div>)}
