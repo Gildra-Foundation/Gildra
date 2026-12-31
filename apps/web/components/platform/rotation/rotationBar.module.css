@@ -22,6 +22,7 @@
 .readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atlas-space-3); margin: 0; }
 .readout dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .readout dd { margin: 0; overflow: hidden; color: var(--atlas-text-strong); font-weight: 600; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.readout > :last-child dd { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
 .playback { display: grid; grid-template-columns: 44px 44px auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--atlas-space-2); color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-variant-numeric: tabular-nums; }
 .playback button { display: grid; place-items: center; height: 44px; border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-surface); color: var(--atlas-text-strong); cursor: pointer; }
 .playback svg { width: 18px; height: 18px; }
