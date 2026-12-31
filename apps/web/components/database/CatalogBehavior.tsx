@@ -60,6 +60,16 @@ export function CatalogBehavior({ rootId, lang, zeroResults }: { rootId: string;
       trackCatalogEvent(name as CatalogEvent, lang, { ...properties, ...extra });
     };
 
+    // Native validation precedes submit. Reveal invalid fields synchronously
+    // so the browser can focus the first one and display its validation hint.
+    const onInvalid = (event: Event) => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement) || !field.closest("[data-level-range]")) return;
+      const toggle = field.form?.querySelector<HTMLInputElement>("#library-filters-toggle");
+      if (toggle) toggle.checked = true;
+      field.setAttribute("aria-invalid", "true");
+    };
+
     const onInput = (event: Event) => {
       if (!(event.target instanceof HTMLInputElement)) return;
       const range = event.target.closest<HTMLElement>("[data-level-range]");
@@ -123,11 +133,13 @@ export function CatalogBehavior({ rootId, lang, zeroResults }: { rootId: string;
       if (select instanceof HTMLSelectElement && select.hasAttribute("data-autosubmit")) select.form?.requestSubmit();
     };
 
+    root.addEventListener("invalid", onInvalid, true);
     root.addEventListener("input", onInput);
     root.addEventListener("click", onClick);
     root.addEventListener("submit", onSubmit);
     root.addEventListener("change", onChange);
     return () => {
+      root.removeEventListener("invalid", onInvalid, true);
       root.removeEventListener("input", onInput);
       root.removeEventListener("click", onClick);
       root.removeEventListener("submit", onSubmit);
