@@ -95,7 +95,8 @@
 
 /* ---------- Notices: one line at the bottom of the screen ---------- */
 .toast { position: fixed; z-index: 70; bottom: calc(var(--atlas-space-4) + env(safe-area-inset-bottom, 0px)); left: 50%; display: flex; align-items: center; gap: var(--atlas-space-3); width: max-content; max-width: min(560px, calc(100vw - 2 * var(--atlas-space-3))); min-height: var(--atlas-control-height); padding: var(--atlas-space-1) var(--atlas-space-2) var(--atlas-space-1) var(--atlas-space-4); border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); box-shadow: var(--atlas-shadow-lift); color: var(--atlas-text-strong); font: 500 var(--atlas-text-small) / 1.35 var(--atlas-font-ui); translate: -50% 0; animation: toastIn var(--atlas-duration) var(--atlas-ease); }
-.toast button { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-accent-strong); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
+.toast > span { min-width: 0; overflow-wrap: anywhere; }
+.toast button { flex: none; display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-accent-strong); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); cursor: pointer; }
 .toast button svg { width: 16px; height: 16px; color: var(--atlas-text-muted); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
 /* With the talent sheet open (phones), notices sit at the top so they never cover its buttons. */
@@ -155,7 +156,8 @@
 /* Touch: 44 px targets and a 16 px search field (no iOS zoom on focus). */
 @media (pointer: coarse) {
   .chip { height: 44px; }
-  .search button, .toast button { width: 44px; height: 44px; }
+  .search button { width: 44px; height: 44px; }
+  .toast button { min-width: 44px; height: 44px; }
   .search input { font-size: max(16px, 1em); }
 }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
