@@ -123,7 +123,7 @@ export function RecipePage({ lang, slug, recipeId }: { lang: Lang; slug: string;
     <ForeverHero lang={lang} trail={[{ label: c.crumb, href: path(lang) }, { label: prof.name[lang], href: path(lang, slug) }, { label: recipe.name[lang] }]}
       eyebrow={recipe.new ? `${prof.name[lang]} · ${c.fresh}` : prof.name[lang]}
       crest={<Image src={professionIcon(recipe.icon)} alt="" width={64} height={64} unoptimized priority />}
-      title={recipe.name[lang]} lede={recipe.requiredSkill === null ? c.unknownSkill : undefined} stats={stats.length ? stats : undefined} />
+      title={recipe.name[lang]} lede={recipe.requiredSkill === null ? c.unknownSkill : recipe.grey !== null && recipe.grey <= recipe.requiredSkill ? c.greyAtLearn : undefined} stats={stats.length ? stats : undefined} />
     <RecipeMaterials lang={lang} reagents={recipe.reagents.map(recipeItem)} output={output}
       tools={recipe.tools.length > 0 || recipe.station ? <dl className={styles.facts}>
           {recipe.tools.length > 0 && <div><dt>{c.tools}</dt><dd>{recipe.tools.map(tool => gearName(tool, lang)).join(', ')}</dd></div>}
