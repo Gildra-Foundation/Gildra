@@ -11,3 +11,12 @@ test("the corrective search swaps the levels without losing name, quality or rel
     assert.equal(correctedLevelRange({ ...query, maxLevel }), undefined);
   }
 });
+
+test("equivalent integer formats still swap conflicting item-level bounds", () => {
+  for (const minLevel of ["80", "80.0", "0080", "8e1"]) {
+    assert.equal(correctedLevelRange({minLevel, maxLevel:"1.0"}), "minLevel=1&maxLevel=80");
+  }
+  for (const minLevel of ["8.5", "0x80", "-10", "1e90", "Infinity"]) {
+    assert.equal(correctedLevelRange({minLevel, maxLevel:"1"}), undefined);
+  }
+});

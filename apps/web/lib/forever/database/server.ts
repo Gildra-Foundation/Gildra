@@ -1,3 +1,4 @@
+import { filterNumber } from "../filterNumber";
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { gunzip } from "node:zlib";
@@ -204,8 +205,8 @@ export async function foreverSearch(query: ForeverQuery) {
   // checking short, frequent words on each candidate. Keep index order.
   if (terms.length > 1) terms.sort((a, b) => b.length - a.length);
   const quality = /^\d$/.test(query.quality ?? "") ? Number(query.quality) : undefined;
-  const min = /^\d{1,3}$/.test(query.minLevel ?? "") ? Number(query.minLevel) : undefined;
-  const max = /^\d{1,3}$/.test(query.maxLevel ?? "") ? Number(query.maxLevel) : undefined;
+  const min = filterNumber(query.minLevel);
+  const max = filterNumber(query.maxLevel);
   const { index, names, starts, categories } = await searchIndex(type);
   let related: Set<number> | undefined;
   if (query.related) {
