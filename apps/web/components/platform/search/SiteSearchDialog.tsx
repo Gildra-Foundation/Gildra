@@ -12,7 +12,7 @@ import { isCancelled } from "@/lib/client/request";
 import { p } from "@/lib/i18n-paths";
 import type { SiteSearchGroup } from "@/lib/search/siteIndex";
 import { knownLibraryHits, libraryQueryKey, loadLibraryHits, type LibraryHit } from "./librarySuggest";
-import { readRecentPages, readRecentQueries, rememberQuery } from "./recentPages";
+import { clearSearchHistory, readRecentPages, readRecentQueries, rememberQuery } from "./recentPages";
 import { indexFailed, loadedIndex, loadIndex, subscribeIndex, type SiteIndex } from "./siteSearchIndex";
 import { pageGlyphs } from "../navigation/SiteGlyphs";
 import { siteSearchCopy, type SiteSearchLang } from "./siteSearchCopy";
@@ -172,8 +172,8 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
   // follow in a render of their own, inside the unfold, before its content fades in.
   const rowsReady = useDeferredValue(true, false);
   const [active, setActive] = useState(0);
-  const [recent] = useState(readRecentPages);
-  const [queries] = useState(readRecentQueries);
+  const [recent, setRecent] = useState(readRecentPages);
+  const [queries, setQueries] = useState(readRecentQueries);
 
   // The panel unfolds from the toolbar's field: it starts as that field's box
   // and opens to its own, the contents fading in behind the edge.
@@ -343,9 +343,17 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
         {!index && !failed ? <div className={styles.skeleton} aria-hidden="true"><i /><i /><i /><i /></div> : null}
       </div>
       <AtlasHidden aria-live="polite">{trimmed && index ? copy.count(hitCount) : ""}</AtlasHidden>
-      <div className={styles.foot} aria-hidden="true" data-search-reveal>
-        <span>{trimmed && index ? copy.count(hitCount) : ""}</span>
-        <span className={styles.hints}>
+      <div className={styles.foot} data-search-reveal>
+        {!query && (recent.length || queries.length) ? (
+          <button type="button" className={styles.clearHistory} onClick={() => {
+            clearSearchHistory();
+            setRecent([]);
+            setQueries([]);
+            setActive(0);
+            input.current?.focus();
+          }}>{copy.clearHistory}</button>
+        ) : <span aria-hidden="true">{trimmed && index ? copy.count(hitCount) : ""}</span>}
+        <span className={styles.hints} aria-hidden="true">
           {copy.hints.map(([key, label]) => <span key={key}><kbd>{key}</kbd> {label}</span>)}
         </span>
       </div>

@@ -198,6 +198,16 @@
   font-size: var(--atlas-text-meta);
 }
 
+.clearHistory {
+  min-height: var(--atlas-control-height);
+  border: 0;
+  background: none;
+  color: var(--atlas-accent);
+  font-size: var(--atlas-text-small);
+  cursor: pointer;
+}
+.clearHistory:focus-visible { outline: 2px solid var(--atlas-accent-strong); }
+.foot:has(.clearHistory) { padding-block: 0; }
 .hints { display: flex; gap: var(--atlas-space-3); }
 
 /* Next to the full realm bar the shortcut hint gives way to the sections. */
@@ -205,7 +215,7 @@
 @media (max-width: 720px) {
   .trigger { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
   .triggerKey,
-  .foot { display: none; }
+  .foot:not(:has(.clearHistory)), .hints { display: none; }
   /* Icon only on phones; the label stays for screen readers. */
   .triggerLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

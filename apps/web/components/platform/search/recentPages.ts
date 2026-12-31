@@ -1,4 +1,5 @@
-import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
+import { readBrowserConsent } from "@/lib/browserConsent";
+import { readStoredJson, writeStored, writeStoredJson } from "@/lib/client/stored";
 
 /**
  * "Recently opened" of the quick search: the last inner pages the reader
@@ -27,7 +28,7 @@ export function readRecentPages(): RecentPage[] {
 }
 
 export function rememberPage(path: string, title: string) {
-  if (path === "/" || !title) return;
+  if (path === "/" || !title || readBrowserConsent() !== "accepted") return;
   writeStoredJson(KEY, [{ h: path, t: title }, ...readRecentPages().filter((entry) => pageKey(entry.h) !== pageKey(path))].slice(0, LIMIT));
 }
 
@@ -47,6 +48,11 @@ export function readRecentQueries(): string[] {
 
 export function rememberQuery(query: string) {
   const text = query.trim().slice(0, 60);
-  if (text.length < 2) return;
+  if (text.length < 2 || readBrowserConsent() !== "accepted") return;
   writeStoredJson(QUERIES_KEY, [text, ...readRecentQueries().filter((entry) => entry.toLowerCase() !== text.toLowerCase())].slice(0, QUERIES_LIMIT));
+}
+
+export function clearSearchHistory() {
+  writeStored(KEY, null);
+  writeStored(QUERIES_KEY, null);
 }

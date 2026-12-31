@@ -5,13 +5,13 @@ import type { LegalProps } from "@/components/blocks/shared/legal";
 const EN: LegalProps = {
   title: "Privacy Policy",
   lede: "WowArcana privacy policy: what the site stores in your browser, which data it collects and how you control it.",
-  updated: "2026-10-23",
+  updated: "2026-12-31",
   updatedLabel: "Updated",
   crumbs: [{ label: "WowArcana", href: "/" }, { label: "Privacy" }],
   sections: [
     {
       heading: "What we store in your browser",
-      text: "WowArcana keeps a small amount of data in your browser’s local storage: interface preferences and your cookie choice itself. Local interface preferences stay on your device. If you sign in and save talent builds to your account, their names and talent export strings are stored on WowArcana servers so you can access them on other devices. Local builds are transferred only when you choose to move them to your account. You can delete saved builds from the list.",
+      text: "WowArcana keeps a small amount of data in your browser’s local storage: interface preferences and your cookie choice itself. If you accept, the site also saves up to four recent searches and eight recently opened pages in this browser. To remove them, open site search with an empty field and select “Clear history”. If you sign in and save talent builds to your account, their names and talent export strings are stored on WowArcana servers so you can access them on other devices. Local builds are transferred only when you choose to move them to your account. You can delete saved builds from the list.",
     },
     {
       heading: "What we collect",
@@ -27,13 +27,13 @@ const EN: LegalProps = {
 const RU: LegalProps = {
   title: "Политика конфиденциальности",
   lede: "Политика конфиденциальности WowArcana: что сайт хранит в вашем браузере, какие данные собирает и как ими распоряжаться.",
-  updated: "2026-10-23",
+  updated: "2026-12-31",
   updatedLabel: "Обновлено",
   crumbs: [{ label: "WowArcana", href: "/" }, { label: "Конфиденциальность" }],
   sections: [
     {
       heading: "Что мы храним в вашем браузере",
-      text: "WowArcana хранит небольшой объём данных в локальном хранилище браузера: настройки интерфейса и ваш выбор в отношении файлов cookie. Локальные настройки интерфейса остаются на вашем устройстве. Если вы вошли и сохраняете билды талантов в аккаунт, их названия и строки экспорта хранятся на серверах WowArcana, чтобы быть доступными с других устройств. Локальные билды переносятся только по вашей команде. Сохранённые билды можно удалить из списка.",
+      text: "WowArcana хранит небольшой объём данных в локальном хранилище браузера: настройки интерфейса и ваш выбор в отношении файлов cookie. С вашего согласия в этом браузере также сохраняются до четырёх недавних запросов и восьми открытых страниц. Чтобы удалить их, откройте поиск по сайту с пустым полем и нажмите «Очистить историю». Если вы вошли и сохраняете билды талантов в аккаунт, их названия и строки экспорта хранятся на серверах WowArcana, чтобы быть доступными с других устройств. Локальные билды переносятся только по вашей команде. Сохранённые билды можно удалить из списка.",
     },
     {
       heading: "Что мы собираем",
