@@ -1,4 +1,5 @@
 "use client";
+import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { usePortalPath } from "@/components/platform/navigation/toolbarPath";
 import { FooterNavigation } from "@/components/atlas/FooterNavigation";
 
@@ -30,6 +31,7 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
   const stage = useRef<HTMLElement>(null);
   const [heading, setHeading] = useState({ title, line, description: description || line });
   const [trail, setTrail] = useState(crumbs);
+  const compactTrail = useMediaQuery("(max-width: 500px)") && trail.length > 3;
   const [live, setLive] = useState(false);
   const [start, setStart] = useState(false);
   const [full, setFull] = useState(false);
@@ -76,13 +78,6 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
     syncHead(lang, trail, homeId, heading.description);
   }, [trail, heading, lang, homeId, crumbs]);
 
-  // On phones the trail is one scrolling row: keep its deepest step in sight.
-  const trailList = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    const list = trailList.current;
-    if (list && list.scrollWidth > list.clientWidth) list.scrollLeft = list.scrollWidth;
-  }, [trail]);
-
   const crumbClick = useCallback((event: MouseEvent<HTMLAnchorElement>, crumb: StageCrumb) => {
     if (crumb.mapId === undefined || !crumbHandler.current || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
@@ -101,13 +96,14 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
       ) : null}
       <header className={styles.titleBar} data-map-ui>
         <nav aria-label={worldMapCopy[lang].trail} className={styles.trail}>
-          <ol ref={trailList}>
+          <ol>
             {trail.map((crumb, index) => {
               const last = index === trail.length - 1;
+              const short = index === 0 ? "WoW" : crumb.label === worldMapCopy[lang].title ? worldMapCopy[lang].map : crumb.label;
               return (
                 <li key={`${crumb.label}-${index}`}>
                   {crumb.href && !last
-                    ? <a href={crumb.href} onClick={(event) => crumbClick(event, crumb)}>{crumb.label}</a>
+                    ? <a href={crumb.href} title={crumb.label} aria-label={crumb.label} onClick={(event) => crumbClick(event, crumb)}><span>{compactTrail ? short : crumb.label}</span></a>
                     : <span aria-current={last ? "page" : undefined}>{crumb.label}</span>}
                   {/* The open place is the heading below, not a step of the row: no arrow points at it. */}
                   {index < trail.length - 2 ? <ChevronRight aria-hidden="true" /> : null}
