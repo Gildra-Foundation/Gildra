@@ -479,7 +479,9 @@ export function BuildOptimizer({ slug, specialization, lang, abilities, scenario
             <button type="button" onClick={() => onUseCombo(trainingCombo(combo))}><Dumbbell aria-hidden="true" />{copy.trainNow}</button>
             <button type="button" aria-label={`${copy.share}: ${comboLabel(combo)}`} onClick={() => void exportCombo(combo)}><Share2 aria-hidden="true" />{copy.share}</button>
             <button type="button" aria-label={`${copy.edit}: ${comboLabel(combo)}`} onClick={() => editCombo(combo)}><Edit3 aria-hidden="true" />{copy.edit}</button>
-            <button type="button" aria-label={`${copy.delete}: ${comboLabel(combo)}`} onClick={() => setCombos((current) => current.filter((item) => item.id !== combo.id))}><Trash2 aria-hidden="true" />{copy.delete}</button>
+            <button type="button" aria-label={`${copy.delete}: ${comboLabel(combo)}`} onClick={() => {
+              if (window.confirm(copy.deleteCombo(comboLabel(combo)))) setCombos((current) => current.filter((item) => item.id !== combo.id));
+            }}><Trash2 aria-hidden="true" />{copy.delete}</button>
           </div>
         </li>)}</ul> : null}
       </details>
