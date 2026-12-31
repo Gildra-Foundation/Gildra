@@ -34,6 +34,7 @@ export const worldMapCopy = {
     places: "Places",
     events: "Events",
     loading: "Loading the map",
+    staticMap: "WebGL unavailable. Search shows place details on a static map.",
     noWebgl: "This browser cannot draw the interactive map.",
     instances: "Dungeons and raids",
     layer: {
@@ -113,6 +114,7 @@ export const worldMapCopy = {
     places: "Места",
     events: "События",
     loading: "Карта загружается",
+    staticMap: "WebGL недоступен. Карта статичная, поиск открывает описание места.",
     noWebgl: "Этот браузер не может показать интерактивную карту.",
     instances: "Подземелья и рейды",
     layer: {

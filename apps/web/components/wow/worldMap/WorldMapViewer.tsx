@@ -8,7 +8,7 @@ import { entranceTarget } from "../forever/entranceTarget";
 import { instanceName } from "../forever/instanceLocalization";
 import { contains, type Camera } from "@gildra/farsight/camera";
 import type { MapSet } from "@gildra/farsight/sets";
-import type { FrameInfo, Insets, MapEffect } from "@gildra/farsight/types";
+import type { FrameInfo, MapEffect } from "@gildra/farsight/types";
 import { Farsight } from "@gildra/farsight/Farsight";
 import { foreverEntranceSet } from "./foreverEntranceSet";
 import { MapLocator } from "./MapLocator";
@@ -19,7 +19,8 @@ import type { StageHandle } from "./stage";
 import { MapControls } from "./ui/MapControls";
 import { MapPlacePanel, type PanelSelection } from "./ui/MapPlacePanel";
 import { MapSearchBox } from "./ui/MapSearchBox";
-import { measureInsets, NARROW_QUERY } from "./ui/layout";
+import { stageInsets, useMapRoom } from "./ui/useMapRoom";
+import { NARROW_QUERY } from "./ui/layout";
 import { placeFacts } from "./ui/placeFacts";
 import { useLessMotion } from "./ui/useLessMotion";
 import { cameraOf, mapAddress, readAddress } from "./viewer/address";
@@ -65,8 +66,6 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   const [position, setPosition] = useState<number | null>(null);
   const [compare, setCompare] = useState<{ left: number } | null>(null);
   const [divider, setDivider] = useState(0.5);
-  // The free stretch of the stage between the title column and the tools (fractions): the divider's tags keep inside it.
-  const [room, setRoom] = useState<readonly [number, number]>([0, 1]);
   const [activeSet, setActiveSet] = useState<MapSet | null>(null);
   // The dungeon or raid of a guide's link (`?entrance=`).
   const [guide, setGuide] = useState(link.entrance);
@@ -78,6 +77,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   /** The view at its deepest / widest zoom (the zoom buttons show it). */
   const [zoomLimit, setZoomLimit] = useState({ in: false, out: false });
   // The canvas shows once the first picture (the era of the link) is in place.
+  const [staticMap, setStaticMap] = useState(false);
   const [started, setStarted] = useState(false);
   // The first view is loaded: the overview inset (its own pictures) comes after, never competing with it.
   const [tilesLoading, setTilesLoading] = useState(false);
@@ -192,13 +192,6 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   });
 
   // ------------------------------------------------------------ engine
-  const insets = useEffectEvent((): Insets => {
-    const base = measureInsets(stage.current, stage.current?.querySelector("header") ?? null, dock.current, tools.current);
-    // The overview inset in the lower right (hidden on small screens: then no corner).
-    const box = stage.current?.querySelector("[data-map-locator]")?.getBoundingClientRect();
-    return box && box.width > 0 ? { ...base, corner: { width: box.width + 12, height: box.height + 12 } } : base;
-  });
-
   /** Opens the link: its moment, its map or view; what needs the first picture waits in `opening`. */
   const openLink = useEffectEvent((engine: Farsight) => {
     if (!bundle) return;
@@ -221,6 +214,15 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     entry.current = { mapId: map.id, depth: map.depth };
   });
 
+  const showPoster = useEffectEvent(() => {
+    if (!bundle) return;
+    setStaticMap(true);
+    const poi = bundle.pois.find(point => point.id === link.poi);
+    const event = bundle.events.find(entry => entry.id === link.event);
+    setFocus(bundle.maps.find(map => map.id === start) ?? null);
+    if (event) setSelected({ type: "event", event });
+    else if (poi) setSelected({ type: "poi", poi });
+  });
   const createEngine = useEffectEvent(() => {
     if (!base || !canvas.current || !surface.current) return null;
     return new Farsight(canvas.current, surface.current, base, {
@@ -231,13 +233,12 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       background: () => setSelected(null),
       set: setActiveSet,
       resident: () => setResident(true),
-    }, { alive: layers.alive, reducedMotion: reduced, insets: insets() });
+    }, { alive: layers.alive, reducedMotion: reduced, insets: stageInsets(stage.current, dock.current, tools.current) });
   });
   useEffect(() => {
     if (!bundle) return;
     let engine: Farsight | null;
-    // (No WebGL: the first picture and the lists stay.)
-    try { engine = createEngine(); } catch { return; }
+    try { engine = createEngine(); } catch { showPoster(); return; }
     if (!engine) return;
     const opened = engine, stageHandle = handle.current;
     engineRef.current = opened;
@@ -252,27 +253,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     };
   }, [bundle, handle]);
 
-  // Panels change size: the engine fits maps into what stays free.
-  useEffect(() => {
-    const engine = engineRef.current, el = stage.current;
-    if (!bundle || !engine || !el) return;
-    const update = () => {
-      const next = insets(), width = el.clientWidth;
-      engine.setOptions({ insets: next });
-      if (width) setRoom((was) => { const free = [next.left / width, 1 - next.right / width] as const; return Math.abs(free[0] - was[0]) + Math.abs(free[1] - was[1]) < 1e-3 ? was : free; });
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    // The dock spans the stage and never moves; its panels come, go and change height.
-    const panels = () => { observer.disconnect(); for (const panel of [el.querySelector("header"), ...(dock.current?.children ?? [])]) if (panel) observer.observe(panel); };
-    panels();
-    const docked = new MutationObserver(() => { panels(); update(); });
-    if (dock.current) docked.observe(dock.current, { childList: true });
-    // The cookie notice lifts the dock by a property written on the stage; the overview inset comes and goes.
-    const lifted = new MutationObserver(update);
-    lifted.observe(el, { attributes: true, attributeFilter: ["style"], childList: true });
-    return () => { observer.disconnect(); docked.disconnect(); lifted.disconnect(); };
-  }, [bundle, stage]);
+  const room = useMapRoom(Boolean(bundle), stage, dock, tools, engineRef);
   useEffect(() => { setSlot(stage.current?.querySelector<HTMLElement>("[data-map-slot]") ?? null); }, [stage]);
   useEffect(() => { engineRef.current?.setOptions({ alive: layers.alive, reducedMotion: reduced }); }, [layers.alive, reduced]);
 
@@ -378,10 +359,14 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   }, [full, handle]);
 
   // ------------------------------------------------------------ actions
-  const openMap = (id: number) => { setSelected(null); engineRef.current?.flyToMap(id); };
+  const openMap = (id: number) => {
+    setSelected(null);
+    if (staticMap) setFocus(byId?.get(id) ?? null);
+    else engineRef.current?.flyToMap(id);
+  };
   const openPoi = (poi: AtlasPoi) => {
     const engine = engineRef.current;
-    if (!engine) return;
+    if (!engine) { setSelected({ type: "poi", poi }); return; }
     // A point that is a place of its own (Dalaran over the Broken Isles) opens that map.
     if (poi.target !== undefined && engine.maps.has(poi.target)) { openMap(poi.target); return; }
     if (!engine.maps.has(poi.map)) return;
@@ -447,6 +432,16 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     <MapPlacePanel lang={lang} facts={facts} places={list?.places ?? []} placesTitle={list?.title ?? copy.places} placesKind={list?.kind ?? "city"} current={focus?.id ?? null} selection={selection} sheet={narrow}
       onClose={() => setSelected(null)} onPoi={openPoi} onEvent={openEvent} onMap={openMap} onHoverMap={highlight} />
   ) : null;
+  const search = searchBundle ? <MapSearchBox lang={lang} bundle={searchBundle} bundleUrl={bundleUrl} byId={byId} exists={existsNow} onPick={pickHit} /> : null;
+  if (staticMap) return <>
+    {slot ? createPortal(<>{search}{narrow ? null : panel}</>, slot) : null}
+    <div className={styles.dock} data-map-ui>
+      <p className={styles.staticNotice} role="status">{copy.staticMap}
+        {!selected && focus ? <strong>{focus.name}</strong> : null}
+      </p>
+      {narrow ? panel : null}
+    </div>
+  </>;
   const controls = (
     <MapControls lang={lang} canUp={Boolean(focus && focus.parent !== null)} full={full} layers={layers} layersOpen={layersOpen} limit={zoomLimit}
       onZoom={(factor) => engineRef.current?.zoomBy(factor)} onWhole={() => engineRef.current?.showWhole()} onUp={() => engineRef.current?.up()} onLayersOpen={setLayersOpen} onLayers={setLayers} onFull={toggleFull} />
@@ -474,7 +469,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
       ) : null}
 
       {/* Search and the place panel live in the title column (wide screens); on phones the search and tools share the header row. */}
-      {slot ? createPortal(<>{searchBundle ? <MapSearchBox lang={lang} bundle={searchBundle} bundleUrl={bundleUrl} byId={byId} exists={existsNow} onPick={pickHit} /> : null}{narrow ? controls : panel}</>, slot) : null}
+      {slot ? createPortal(<>{search}{narrow ? controls : panel}</>, slot) : null}
       {narrow ? null : <div ref={tools} className={styles.tools}>{controls}</div>}
       {overview && focus && byId ? (
         <MapLocator key={overview.id} lang={lang} map={overview} here={focus} followRef={locatorFollow} onPick={(id, x, y) => openMap(childAt(byId, id, x, y) ?? id)} />

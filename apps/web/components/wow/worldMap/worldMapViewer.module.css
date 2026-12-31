@@ -653,3 +653,13 @@
   font-weight: 700;
 }
 .entrancePin svg { display: block; margin: auto; width: 36px; height: 36px; fill: var(--atlas-negative); }
+
+.staticNotice {
+  margin: 0;
+  padding: var(--atlas-space-3);
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  font-size: var(--atlas-text-small);
+  text-align: center;
+}
+.staticNotice strong { display: block; color: var(--atlas-text-strong); }
