@@ -20,6 +20,8 @@ describe("catalog search text", () => {
     for (const id of ["1", "17", "017", "1234"]) {
       assert.equal(catalogSearchQuery(` ${id} `), id);
       assert.equal(searchTooShort(id), false);
+      assert.equal(searchTooShort(`"${id}"`), false);
+      assert.equal(catalogSearchQuery(`"${id}"`), id);
     }
   });
 
