@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
@@ -46,6 +46,7 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
   const router = useRouter();
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const cache = useRef(new Map<string, LibraryRecordView[]>());
   const [query, setQuery] = useState(defaultValue);
   const [filters, setFilters] = useState("");
@@ -106,6 +107,34 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
     }
   }, [defaultValue, id]);
 
+  // The keyboard can shrink the visible viewport independently of the page.
+  useLayoutEffect(() => {
+    const menu = list.current;
+    if (!shown || !menu) return;
+    const viewport = window.visualViewport;
+    const fit = () => {
+      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      const available = bottom - menu.getBoundingClientRect().top - 8;
+      menu.style.setProperty("--list-space", `${Math.max(96, available)}px`);
+    };
+    fit();
+    window.addEventListener("scroll", fit, { passive: true });
+    window.addEventListener("resize", fit);
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+    return () => {
+      window.removeEventListener("scroll", fit);
+      window.removeEventListener("resize", fit);
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+    };
+  }, [shown]);
+
+  useLayoutEffect(() => {
+    if (!shown) return;
+    list.current?.children[active]?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [active, shown]);
+
   // Prefetch the highlighted record so Enter opens it at once.
   const activeOption = shown && active >= 0 ? options[active] : undefined;
   useEffect(() => {
@@ -164,11 +193,11 @@ export function LibrarySearchBox({ lang, id, name = "q", defaultValue = "", plac
         role="combobox" aria-autocomplete="list" aria-expanded={shown} aria-controls={listId} aria-busy={busy || undefined}
         aria-activedescendant={activeOption ? `${listId}-${activeOption.key}` : undefined}
         onChange={(event) => { setQuery(event.target.value); refresh(event.currentTarget); }} onFocus={(event) => refresh(event.currentTarget)} onKeyDown={onKeyDown} />
-      <ul id={listId} role="listbox" aria-label={copy.suggestionsLabel} className={styles.list} hidden={!shown}>
+      <ul ref={list} id={listId} role="listbox" aria-label={copy.suggestionsLabel} className={styles.list} hidden={!shown}>
         {options.map((option, index) => {
           const selected = index === active;
           const common = { id: `${listId}-${option.key}`, role: "option", "aria-selected": selected, className: styles.option, "data-kind": option.kind,
-            onMouseEnter: () => setActive(index), onMouseDown: (event: MouseEvent) => event.preventDefault() } as const;
+            onMouseMove: () => setActive(index), onMouseDown: (event: MouseEvent) => event.preventDefault() } as const;
           if (option.kind === "clear" || option.kind === "all") {
             return (
               <li key={option.key} {...common} data-kind="all" onClick={() => choose(option)}>

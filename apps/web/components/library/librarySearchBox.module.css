@@ -13,7 +13,7 @@
   left: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-height: min(70vh, 520px);
+  max-height: min(70vh, 520px, var(--list-space, 520px));
   margin: 0;
   padding: var(--atlas-space-1);
   overflow-y: auto;
