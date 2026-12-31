@@ -231,10 +231,10 @@ function Unavailable({ locale, copy, finder, id, search, run }: {
   const saved = run && "savedAt" in run ? new Intl.DateTimeFormat(copy.dateLocale, {
     day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC",
   }).format(run.savedAt) : "";
-  const actions = <>
+  const actions = <div className={styles.links}>
     <a className={shared.link} href={`${finder}/${id}${search}`}>{copy.retry}</a>
     <a className={shared.link} href={`${finder}${search}#run-${id}`}>{copy.run.toFinder}</a>
-  </>;
+  </div>;
   return (
     <RankingsPage locale={locale} current="routes" breadcrumbs={trail(locale, "mythicPlusRoutes", { label: title })} title={title}
       facts={timing && run ? [
