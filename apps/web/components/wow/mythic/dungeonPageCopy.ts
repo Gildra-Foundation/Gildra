@@ -59,7 +59,7 @@ const ru: Copy = {
     Repentance: "Покаяние", Fear: "Страх", Disorient: "Дезориентация", Stun: "Оглушение", Imprison: "Пленение",
   },
   searchEnemies: "Противник или способность", actionFilter: "Что делать", allActions: "Любое действие", noEnemies: "Таких противников нет.", showAll: (count) => `Показать все: ${count}`,
-  searchItems: "Название предмета", key: "Уровень ключа", andUp: "и выше", endOfRun: "В конце забега", vault: "Великое хранилище", allBosses: "Все боссы", allSlots: "Все слоты", allClasses: "Все классы", allSpecs: "Все специализации", bossFilter: "Босс", slotFilter: "Слот", classFilter: "Класс", specFilter: "Специализация", mySpec: "Мой спек", noItems: "Таких предметов нет.", upgrades: "Подобрать улучшения персонажу",
+  searchItems: "Название предмета", key: "Уровень ключа", andUp: "и выше", endOfRun: "В конце забега", vault: "Великое хранилище", allBosses: "Все боссы", allSlots: "Все слоты", allClasses: "Все классы", allSpecs: "Все спеки", bossFilter: "Босс", slotFilter: "Слот", classFilter: "Класс", specFilter: "Специализация", mySpec: "Мой спек", noItems: "Таких предметов нет.", upgrades: "Подобрать улучшения персонажу",
   slots: { HEAD: "Голова", NECK: "Шея", SHOULDER: "Плечи", BACK: "Спина", CHEST: "Грудь", WRIST: "Запястья", HANDS: "Кисти", WAIST: "Пояс", LEGS: "Ноги", FEET: "Ступни", FINGER_1: "Кольцо", TRINKET_1: "Аксессуар", MAIN_HAND: "Оружие", OFF_HAND: "Левая рука" },
   tools: "Инструменты", mdtRoute: "Маршрут для MDT", history: "Мои забеги", best: "Лучший",
 };
