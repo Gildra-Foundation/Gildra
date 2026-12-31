@@ -182,6 +182,7 @@ export function ProfessionLeveling(props: Props) {
   const available = useMemo(() => ROUTE_SOURCES.filter((source) => recipes.some((recipe) => recipe.source === source)), [recipes]);
   const { from, setFrom, sources, setSources, have, setHave } = useLevelingSettings(props.slug, maxSkill, available);
   const [legend, setLegend] = useState(false);
+  const [stockError, setStockError] = useState<{ item: number; large: boolean } | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const route = useMemo(() => planRoute(recipes, items, prices, { from, to: maxSkill, sources }), [recipes, items, prices, from, maxSkill, sources]);
   const extension = useMemo(() => {
@@ -259,11 +260,22 @@ export function ProfessionLeveling(props: Props) {
                       <ProfessionIcon url={professionIconUrl(info?.icon)} size={24} />
                       <span><ItemName id={entry.item} name={info?.name[lang] ?? String(entry.item)} records={records} lang={lang} libraryOpen={libraryOpen} /><span className={styles.qty} aria-hidden="true"> ×{entry.qty.toLocaleString(lang)}</span>{"\u00a0"}<ProfessionRank rank={info?.ranks && entry.buy && !entry.buy.vendor ? entry.buy.rank : null} lang={lang} /></span>
                     </span>
+                    {stockError?.item === entry.item ? <span id={`${listId}-stock-error`} className={styles.short} role="alert">{stockError.large ? c.stockLarge : c.stockRange}</span> : null}
                     {cost && cost.short > 0 ? <span className={styles.short}>{c.short} {(entry.qty - cost.short).toLocaleString(lang)}</span> : null}
                   </th>
                   <td data-numeric className={clsx(styles.need, styles.needCell)}>{entry.qty.toLocaleString(lang)}</td>
                   <td data-numeric><input className={styles.have} type="number" inputMode="numeric" min={0} value={have[entry.item] ?? ""} placeholder="0" aria-label={`${c.have}: ${info?.name[lang] ?? entry.item}`}
-                    onChange={(event) => { const value = Math.max(0, Math.floor(Number(event.target.value) || 0)); setHave(entry.item, value); }} /></td>
+                    aria-describedby={stockError?.item === entry.item ? `${listId}-stock-error` : undefined}
+                    onChange={(event) => {
+                      const field = event.currentTarget;
+                      const value = field.value === "" ? 0 : field.valueAsNumber;
+                      if (field.validity.badInput || !Number.isSafeInteger(value) || value < 0) {
+                        setStockError({ item: entry.item, large: value > Number.MAX_SAFE_INTEGER });
+                        return;
+                      }
+                      setStockError(null);
+                      setHave(entry.item, value);
+                    }} /></td>
                   {route.priced ? <td data-numeric>{cost ? <AtlasMoney value={tidy(cost.total)} locale={lang} /> : <span className={shared.note}>{c.noPrice}</span>}</td> : null}
                 </tr>;
               })}
