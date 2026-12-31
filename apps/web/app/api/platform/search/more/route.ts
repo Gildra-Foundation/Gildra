@@ -1,3 +1,4 @@
+import { compactQuery, searchTooLong } from "@/lib/platform/catalog/searchQuery";
 import { NextResponse, type NextRequest } from "next/server";
 import { libraryProduct } from "@/lib/library/product";
 import { catalogReadable, catalogSessionPresent } from "@/lib/library/server";
@@ -13,7 +14,7 @@ import { searchRow } from "@/components/platform/search/searchRow";
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const query = (params.get("q") ?? "").trim().slice(0, 200);
+  const query = compactQuery(params.get("q") ?? "");
   const cursor = searchCursor(params.get("cursor"));
   const product = libraryProduct(params.get("product") ?? undefined);
   const lang = params.get("lang") === "ru" ? "ru" : "en";
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
   const kind: SearchKind = type === "characters" || type === "items" ? type : "all";
   const named = params.get("game");
   const game = named && isCatalogGame(named) ? named : "wow";
-  if (!query || !product || !cursor || !catalogGames.some((entry) => entry.id === game && entry.available)) {
+  if (!query || searchTooLong(query) || !product || !cursor || !catalogGames.some((entry) => entry.id === game && entry.available)) {
     return NextResponse.json({ message: "Invalid search query" }, { status: 400 });
   }
   if (!(await catalogReadable())) return NextResponse.json({ message: "The library is closed" }, { status: 401 });

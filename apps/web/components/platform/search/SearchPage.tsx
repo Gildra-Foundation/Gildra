@@ -18,7 +18,7 @@ import { distinctRows, searchListParams, type SearchListQuery } from "./searchLi
 import { searchRow } from "./searchRow";
 import type { Lang } from "@/lib/i18n";
 import { catalogGames, type CatalogGameId, type CatalogQueryResult, type SearchKind } from "@/lib/platform/catalog/types";
-import { searchIdOutOfRange, searchTooShort } from "@/lib/platform/catalog/searchQuery";
+import { searchIdOutOfRange, searchTooLong, searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import styles from "./searchPage.module.css";
 
 const editions: Record<string, string> = { wow_classic: "Classic", wow_classic_era: "Classic Era", wow_classic_hardcore: "Classic Hardcore" };
@@ -77,7 +77,7 @@ export function SearchPage({
         title={editions[product] ? `${t.title} · ${editions[product]}` : t.title}
         className={styles.hero}
         actions={<>
-          <SearchRouteForm key={query} className={styles.searchForm} action={`${prefix}/search`} role="search"
+          <SearchRouteForm key={query} className={styles.searchForm} lengthError={t.tooLong} action={`${prefix}/search`} role="search"
             tabs={query || kind !== "all" ? { query, label: t.kindsLabel, choices: kinds.map((value) => ({
               current: kind === value, href: searchHref(lang, "", value, selectedGames, product),
               title: value === "all" ? t.all : value === "characters" ? t.characters : t.items,
@@ -120,7 +120,7 @@ export function SearchPage({
 
         <section className={styles.results} data-results={query ? "" : undefined} aria-label={query ? t.results : undefined}>
           <SearchCounts key={JSON.stringify([query, kind, product, selectedGames, cursor])}>
-            {query ? (
+            {query && !searchTooLong(query) ? (
               <Suspense fallback={<p className={styles.resultCount} aria-live="polite">{t.counting}</p>}>
                 <SearchResultCount product={product} results={results} lang={lang} query={query} />
               </Suspense>

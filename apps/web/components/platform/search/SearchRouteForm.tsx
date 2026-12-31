@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { compactQuery, searchTooLong } from "@/lib/platform/catalog/searchQuery";
 import styles from "./searchPage.module.css";
 
 export function SearchRouteForm({
@@ -10,11 +11,13 @@ export function SearchRouteForm({
   className,
   role,
   tabs,
+  lengthError,
   children,
 }: {
   action: string;
   className?: string;
   role?: string;
+  lengthError?: string;
   tabs?: { query: string; label: string; choices: { current: boolean; href: string; title: string }[] };
   children: ReactNode;
 }) {
@@ -25,7 +28,9 @@ export function SearchRouteForm({
     event.preventDefault();
     const params = new URLSearchParams();
     new FormData(event.currentTarget).forEach((value, key) => {
-      if (typeof value === "string" && value) params.append(key, value);
+      if (typeof value !== "string") return;
+      const text = key === "q" ? compactQuery(value) : value;
+      if (text) params.append(key, text);
     });
     const query = params.toString();
     router.push(query ? `${action}?${query}` : action);
@@ -33,13 +38,18 @@ export function SearchRouteForm({
 
   return <>
     <form action={action} className={className} role={role} onSubmit={submit} onInput={(event) => {
-      if (tabs && event.target instanceof HTMLInputElement && event.target.name === "q") setDraft(event.target.value);
-    }}>{children}</form>
+      if (event.target instanceof HTMLInputElement && event.target.name === "q") {
+        setDraft(event.target.value);
+        event.target.setCustomValidity(lengthError && searchTooLong(event.target.value) ? lengthError : "");
+      }
+    }}>{children}
+      {lengthError && searchTooLong(draft) ? <span className={styles.lengthError} role="alert">{lengthError}</span> : null}
+    </form>
     {tabs ? <nav className={styles.kindTabs} aria-label={tabs.label}>
       {tabs.choices.map(({ current, href, title }) => {
         const [path, search] = href.split("?");
         const params = new URLSearchParams(search);
-        if (draft.trim()) params.set("q", draft.trim());
+        if (compactQuery(draft)) params.set("q", compactQuery(draft));
         return <Link key={href} prefetch={false} aria-current={current ? "page" : undefined}
           href={params.size ? `${path}?${params}` : path}>{title}</Link>;
       })}

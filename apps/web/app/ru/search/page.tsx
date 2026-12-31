@@ -1,3 +1,4 @@
+import { compactQuery, searchTooLong } from "@/lib/platform/catalog/searchQuery";
 import { libraryProduct } from "@/lib/library/product";
 import type { Metadata } from "next";
 import { pairedAlternates } from "@/lib/seo/metadata";
@@ -18,7 +19,7 @@ type Params = { product?: string; q?: string; type?: string; game?: string | str
 
 export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
-  const query = (params.q ?? "").trim().slice(0, 200);
+  const query = compactQuery(Array.isArray(params.q) ? params.q[0] ?? "" : params.q ?? "");
   const product = libraryProduct(params.product) ?? "wow";
   const cursor = searchCursor(params.cursor);
   const kind: SearchKind = params.type === "characters" || params.type === "items" ? params.type : "all";
@@ -26,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   const selectedGames = rawGames.filter(isCatalogGame).filter((id) => catalogGames.find((game) => game.id === id)?.available) as CatalogGameId[];
   const games = selectedGames.length ? selectedGames : catalogGames.filter((game) => game.available).map((game) => game.id);
   // Without a query the page shows an empty state, not sample records.
-  const results = !query ? [] : games.map((gameId) => ({
+  const results = !query || searchTooLong(query) ? [] : games.map((gameId) => ({
     gameId,
     // The first page asks the catalog to count every match; a later page (the address without JavaScript) only continues.
     result: searchCatalogGame({ gameId, kind, query, product, locale: "ru_RU", limitPerGame: searchPageSize, ...(cursor ? { cursor } : { includeTotal: true }) }),

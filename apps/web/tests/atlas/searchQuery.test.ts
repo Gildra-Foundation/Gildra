@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { catalogSearchQuery, searchTooShort } from "../../lib/platform/catalog/searchQuery.ts";
+import { catalogSearchQuery, compactQuery, searchTooLong, searchTooShort } from "../../lib/platform/catalog/searchQuery.ts";
 
 describe("catalog search text", () => {
   it("drops quotes, brackets and sentence punctuation, keeps the words", () => {
@@ -42,4 +42,12 @@ it("avoids a catalog request when a numeric query cannot fit an external ID", ()
   assert.equal(catalogSearchQuery("9223372036854775808"), "");
   assert.equal(catalogSearchQuery('"12345678901234567890123"'), "");
   assert.equal(catalogSearchQuery("0000000000000000019019"), "0000000000000000019019");
+});
+
+it("measures normalized pasted queries without cutting off the final word", () => {
+  const pasted = "Thunderfury" + " ".repeat(195) + "Fire";
+  assert.equal(compactQuery(pasted), "Thunderfury Fire");
+  assert.equal(searchTooLong(pasted), false);
+  assert.equal(searchTooLong("я".repeat(200)), false);
+  assert.equal(searchTooLong("я".repeat(201)), true);
 });

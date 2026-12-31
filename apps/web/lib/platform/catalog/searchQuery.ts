@@ -39,3 +39,11 @@ export function catalogSearchQuery(raw: string): string {
   const cleaned = cleanedSearch(raw);
   return tooShort(cleaned) || exceedsIdRange(cleaned) ? "" : cleaned;
 }
+
+export function compactQuery(raw: string) {
+  return raw.replace(/\s+/gu, " ").trim();
+}
+
+export function searchTooLong(raw: string) {
+  return Array.from(compactQuery(raw)).length > 200;
+}

@@ -84,3 +84,5 @@
 
 /* Touch: 44 px clear button. */
 @media (pointer: coarse) { .clearQuery { width: 44px; height: 42px; } }
+
+.lengthError { grid-column: 1 / -1; color: var(--atlas-text-strong); font-size: var(--atlas-text-small); }
