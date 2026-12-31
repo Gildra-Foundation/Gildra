@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Clock, DoorOpen, Hourglass, MapPin, Search, X } from "lucide-react";
+import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { requestJson } from "@/lib/client/request";
 import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import type { AtlasBundle, AtlasMap, Lang } from "@/lib/wow/worldMap/bundle";
@@ -31,6 +32,7 @@ export function MapSearchBox({ lang, bundle, bundleUrl, byId, exists, onPick }: 
   onPick(hit: SearchHit): void;
 }) {
   const copy = worldMapCopy[lang];
+  const compact = useMediaQuery("(max-width: 410px)");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -83,7 +85,7 @@ export function MapSearchBox({ lang, bundle, bundleUrl, byId, exists, onPick }: 
     <div className={styles.searchBox} data-map-ui data-open={showing ? "" : undefined}>
       <label className={styles.searchField}>
         <Search aria-hidden="true" />
-        <input ref={input} type="search" value={query} placeholder={copy.search} aria-label={copy.searchLabel}
+        <input ref={input} type="search" value={query} placeholder={compact ? copy.shortSearch : copy.search} aria-label={copy.searchLabel}
           role="combobox" aria-expanded={showing} aria-controls="world-map-hits" aria-autocomplete="list"
           aria-activedescendant={showing && hits[active] ? `hit-${hits[active].key}` : undefined}
           onFocus={() => { setOpen(true); wantAlt(); }} onBlur={() => window.setTimeout(() => setOpen(false), 150)}
