@@ -14,12 +14,16 @@ export type TransmogState = {
   format: FrameFormatId;
   background: string;
   pose: Pose;
+  brightness: number;
+  contrast: number;
+  shadow: number;
   title: string;
   subtitle: string;
   mark: boolean;
 };
 
 export const defaultTransmogState: TransmogState = {
+  brightness: 1, contrast: 1, shadow: 0.6,
   race: "human", gender: "m", cls: "", looks: {}, hidden: [], format: "4x5", background: "vault", pose: "Stand", title: "", subtitle: "", mark: true,
 };
 
@@ -49,6 +53,12 @@ export function parseTransmogState(params: URLSearchParams): TransmogState {
   if (bg && backgrounds.some((entry) => entry.id === bg)) state.background = bg;
   const pose = params.get("pose");
   if (pose && (poses as readonly string[]).includes(pose)) state.pose = pose as Pose;
+  for (const [key, min, max] of [["brightness", 0.6, 1.5], ["contrast", 0.7, 1.4], ["shadow", 0, 1]] as const) {
+    const raw = params.get(key);
+    if (!raw || !/^\d(?:\.\d{1,2})?$/.test(raw)) continue;
+    const value = Number(raw);
+    if (value >= min && value <= max && Number.isInteger(value * 20)) state[key] = value;
+  }
   state.title = (params.get("t") ?? "").slice(0, MAX_TEXT);
   state.subtitle = (params.get("n") ?? "").slice(0, MAX_TEXT);
   if (params.get("mark") === "0") state.mark = false;
@@ -71,6 +81,9 @@ export function serializeTransmogState(state: TransmogState, ownLooks = false): 
   if (state.format !== defaultTransmogState.format) params.set("f", state.format);
   if (state.background !== defaultTransmogState.background) params.set("bg", state.background);
   if (state.pose !== defaultTransmogState.pose) params.set("pose", state.pose);
+  for (const key of ["brightness", "contrast", "shadow"] as const) {
+    if (state[key] !== defaultTransmogState[key]) params.set(key, String(state[key]));
+  }
   if (state.title) params.set("t", state.title.slice(0, MAX_TEXT));
   if (state.subtitle) params.set("n", state.subtitle.slice(0, MAX_TEXT));
   if (!state.mark) params.set("mark", "0");

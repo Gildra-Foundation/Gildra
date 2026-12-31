@@ -185,3 +185,13 @@ describe("transmog catalog requests", () => {
     assert.equal(defaultArmor("back", look("back", 1), "mage"), "all");
   });
 });
+
+it("round-trips lighting for starter outfits including a disabled shadow", () => {
+  for (const shadow of [0, 0.1, 1]) {
+    const state = { ...defaultTransmogState, brightness: 0.65, contrast: 1.3, shadow };
+    const shared = new URLSearchParams(serializeTransmogState(state));
+    assert.equal(hasOwnLooks(shared), false);
+    assert.deepEqual(parseTransmogState(shared), state);
+  }
+  assert.deepEqual(parseTransmogState(new URLSearchParams("brightness=9&shadow=&contrast=0.73")), defaultTransmogState);
+});

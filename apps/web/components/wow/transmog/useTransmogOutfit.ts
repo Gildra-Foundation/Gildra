@@ -51,15 +51,15 @@ export function useTransmogOutfit(lang: "ru" | "en") {
     return () => controller.abort();
   }, [failed, lang]);
 
+  const query = serializeTransmogState({ ...state, looks: edited ? lookIds(looks) : {} }, edited);
   // Keep the address bar a share link of the current outfit and frame.
   useEffect(() => {
     if (!ready) return;
     const timer = window.setTimeout(() => {
-      const query = serializeTransmogState({ ...state, looks: edited ? lookIds(looks) : {} }, edited);
       window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [edited, looks, ready, state]);
+  }, [query, ready]);
 
   const patch = (next: Partial<TransmogState>) => setState((previous) => ({ ...previous, ...next }));
   /** One step of undo. `slots` show that their models are loading. */
@@ -87,7 +87,7 @@ export function useTransmogOutfit(lang: "ru" | "en") {
   }, []);
 
   return {
-    state, patch, looks, wearingSet, edited, ready, rolling, notice, setNotice, preview, busySlots,
+    state, query, patch, looks, wearingSet, edited, ready, rolling, notice, setNotice, preview, busySlots,
     canUndo: history.length > 0,
     /** Viewer slot → display id of everything visible on the mannequin. */
     items,

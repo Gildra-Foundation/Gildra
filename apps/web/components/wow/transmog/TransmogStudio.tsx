@@ -58,7 +58,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
   const [paused, setPaused] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState("");
-  const [light, setLight] = useState({ brightness: 1, contrast: 1, shadow: 0.6 });
+  const light = { brightness: state.brightness, contrast: state.contrast, shadow: state.shadow };
   const [output, setOutput] = useState<{ scale: 1 | 2; type: FrameSettings["type"] }>({ scale: 1, type: "image/png" });
   const maxScale = useMediaQuery("not all and (pointer: coarse)") ? 2 : 1, scale = Math.min(output.scale, maxScale);
 
@@ -75,7 +75,9 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
 
   const share = async () => {
     try {
-      await copyText(window.location.href);
+      const link = new URL(window.location.href);
+      link.search = outfit.query;
+      await copyText(link.href);
       setNotice(c.copied);
     } catch {
       setNotice(c.copyFailed);
@@ -250,8 +252,7 @@ export function TransmogStudio({ lang, hero }: { lang: Lang; hero: ReactNode }) 
             { id: "sets", label: c.tabs.sets, content: <SetPicker lang={lang} cls={state.cls} wearing={outfit.wearingSet} onWear={(entry) => void outfit.wear(entry.id)} /> },
             { id: "frame", label: c.tabs.frame, content: <TransmogFramePanel lang={lang} settings={frameSettings} maxScale={maxScale}
               onChange={(change) => {
-                const { brightness, contrast, shadow, scale, type, ...rest } = change;
-                if (brightness !== undefined || contrast !== undefined || shadow !== undefined) setLight((previous) => ({ brightness: brightness ?? previous.brightness, contrast: contrast ?? previous.contrast, shadow: shadow ?? previous.shadow }));
+                const { scale, type, ...rest } = change;
                 if (scale !== undefined || type !== undefined) setOutput((previous) => ({ scale: scale ?? previous.scale, type: type ?? previous.type }));
                 if (Object.keys(rest).length) patch(rest);
               }} /> },
