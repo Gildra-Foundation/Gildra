@@ -11,6 +11,9 @@ export const mistsCopy = {
     level: "Level",
     tiers: "Talent tiers",
     repair: "Invalid build link. Choose talents again for these levels:",
+    invalidSpec: "This specialization is unavailable for this class.",
+    extraTalents: "The link contains more than six talent choices.",
+    accept: "Keep valid choices and update link",
     reset: "Reset",
   },
   ru: {
@@ -25,6 +28,9 @@ export const mistsCopy = {
     level: "Уровень",
     tiers: "Ряды талантов",
     repair: "Ссылка повреждена. Заново выберите таланты для уровней:",
+    invalidSpec: "Такой специализации нет у этого класса.",
+    extraTalents: "В ссылке указано больше шести талантов.",
+    accept: "Оставить доступное и обновить ссылку",
     reset: "Сбросить",
   },
 } as const;

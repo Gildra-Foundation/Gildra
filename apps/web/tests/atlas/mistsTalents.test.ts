@@ -26,12 +26,12 @@ test("every class has six tiers of three talents with text and icons in both lan
   }
 });
 
-test("a build round-trips through the address and ignores junk", () => {
+test("a build round-trips through the address and flags unknown choices", () => {
   const mage = mistsClasses.find(cls => cls.slug === "mage")!;
   const build = parseMistsBuild(mage, "fire", "120301");
   assert.deepEqual(build, { spec: "fire", picks: [1, 2, 0, 3, 0, 1] });
   assert.equal(mistsBuildQuery(build), "?spec=fire&talents=120301");
-  assert.deepEqual(parseMistsBuild(mage, "holy", "9x4"), { spec: null, picks: [0, 0, 0, 0, 0, 0], damaged: [0, 1, 2, 3, 4, 5] });
+  assert.deepEqual(parseMistsBuild(mage, "holy", "9x4"), { spec: null, picks: [0, 0, 0, 0, 0, 0], damaged: [0, 1, 2, 3, 4, 5], invalidSpec: true });
   assert.equal(mistsBuildQuery({ spec: null, picks: [0, 0, 0, 0, 0, 0] }), "");
 });
 
@@ -58,4 +58,13 @@ test("a broken Mists tier survives reload until it is repaired", () => {
   assert.deepEqual(build.picks, [1, 3, 0, 3, 3, 1]);
   assert.equal(mistsBuildQuery(build), "?spec=arms&talents=13X331");
   assert.equal(parseMistsBuild(warrior, "arms", "130331").damaged, undefined);
+});
+
+test("an unknown spec and an extra seventh digit do not hide the six readable Mists tiers", () => {
+  const druid = mistsClasses.find(cls => cls.slug === "druid")!;
+  assert.deepEqual(parseMistsBuild(druid, "fire", "1231233"), {
+    spec: null, picks: [1, 2, 3, 1, 2, 3], invalidSpec: true, extraTalents: true,
+  });
+  assert.equal(parseMistsBuild(druid, undefined, "0000000").extraTalents, true);
+  assert.equal(parseMistsBuild(druid, "fire", "").invalidSpec, true);
 });

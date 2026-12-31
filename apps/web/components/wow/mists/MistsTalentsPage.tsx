@@ -54,7 +54,8 @@ export function MistsClassTalentsPage({ lang, cls, build }: { lang: Lang; cls: M
       breadcrumbs={trail(lang, "wow", { label: t.title, href: p(lang, "/wow/mists") }, { label: title })} />
     <ClassPicker lang={lang} current={cls.slug} />
     <MistsCalculator key={cls.slug} cls={forCalculator(cls, lang)} initial={build}
-      copy={{ spec: t.spec, level: t.level, tiers: t.tiers, reset: t.reset, repair: t.repair }}
+      copy={{ spec: t.spec, level: t.level, tiers: t.tiers, reset: t.reset, repair: t.repair,
+        invalidSpec: t.invalidSpec, extraTalents: t.extraTalents, accept: t.accept }}
       share={<AtlasShareButton title={`${title} — ${t.title}`} locale={lang} />} />
   </AtlasFrame>;
 }

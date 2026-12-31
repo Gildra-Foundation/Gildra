@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { RotateCcw } from "lucide-react";
 import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { mistsBuildQuery, type MistsBuild } from "@/lib/wow/mists/types";
@@ -13,7 +14,7 @@ export type CalculatorClass = {
   specs: { slug: string; name: string; icon: string }[];
   tiers: { level: number; talents: CalculatorTalent[] }[];
 };
-type Copy = { spec: string; level: string; tiers: string; repair: string; reset: string };
+type Copy = { spec: string; level: string; tiers: string; repair: string; reset: string; invalidSpec: string; extraTalents: string; accept: string };
 type Spot = { tier: number; column: number };
 
 function TalentCard({ talent }: { talent: CalculatorTalent }) {
@@ -38,13 +39,15 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
   const firstPicked = initial.picks.findIndex(Boolean);
   const [shown, setShown] = useState<Spot>(firstPicked >= 0 ? { tier: firstPicked, column: initial.picks[firstPicked] - 1 } : { tier: 0, column: 0 });
 
+  const warning = [build.invalidSpec && copy.invalidSpec, build.extraTalents && copy.extraTalents].filter(Boolean).join(" ");
   useLayoutEffect(() => {
+    if (warning) return;
     const url = `${window.location.pathname}${mistsBuildQuery(build)}`;
     if (url !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(window.history.state, "", url);
       notifyLocaleQuery();
     }
-  }, [build]);
+  }, [build, warning]);
 
   const pick = (tier: number, column: number) => {
     setShown({ tier, column });
@@ -53,14 +56,17 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
   const detail = cls.tiers[shown.tier].talents[shown.column];
 
   return <div className={styles.calculator} style={{ "--class-color": cls.color } as CSSProperties}>
+    {warning && <div role="alert">
+      {warning} <AtlasButton onClick={() => setBuild({ spec: build.spec, picks: build.picks, damaged: build.damaged })}>{copy.accept}</AtlasButton>
+    </div>}
     <div className={styles.specs} role="group" aria-label={copy.spec}>
-      {cls.specs.map(spec => <button key={spec.slug} type="button" className={styles.spec} aria-pressed={build.spec === spec.slug}
+      {cls.specs.map(spec => <button key={spec.slug} type="button" className={styles.spec} disabled={!!warning} aria-pressed={build.spec === spec.slug}
         onClick={() => setBuild(current => ({ ...current, spec: current.spec === spec.slug ? null : spec.slug }))}>
         {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
         <img src={spec.icon} alt="" width={28} height={28} decoding="async" />{spec.name}
       </button>)}
-      <span className={styles.share}>{share}</span>
-      <button type="button" className={styles.reset} disabled={!build.spec && !build.picks.some(Boolean) && !build.damaged?.length}
+      <span className={styles.share}>{!warning && share}</span>
+      <button type="button" className={styles.reset} disabled={!warning && !build.spec && !build.picks.some(Boolean) && !build.damaged?.length}
         onClick={() => setBuild({ spec: null, picks: build.picks.map(() => 0) })}>
         <RotateCcw aria-hidden="true" />{copy.reset}
       </button>
@@ -74,7 +80,7 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
             <span className={styles.tierLevel} aria-hidden="true">{tier.level}</span>
             {tier.talents.map((talent, column) => {
               const chosen = build.picks[tierIndex] === column + 1;
-              return <button key={talent.name} type="button" className={styles.talent} aria-pressed={chosen}
+              return <button key={talent.name} type="button" className={styles.talent} disabled={!!warning} aria-pressed={chosen}
                 data-dimmed={build.picks[tierIndex] !== 0 && !chosen || undefined}
                 data-shown={shown.tier === tierIndex && shown.column === column || undefined}
                 onClick={() => pick(tierIndex, column)}

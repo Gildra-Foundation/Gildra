@@ -18,7 +18,7 @@ type MistsSpec = { id: number; slug: string; name: MistsWords; role: MistsRole; 
 export type MistsClass = { id: number; slug: string; name: MistsWords; color: string; icon: string; specs: MistsSpec[]; tiers: MistsTier[] };
 
 /** A build in the address: `?spec=<slug>&talents=<one digit per tier, 0 = none, 1–3 = column>`. */
-export type MistsBuild = { spec: string | null; picks: number[]; damaged?: number[] };
+export type MistsBuild = { spec: string | null; picks: number[]; damaged?: number[]; invalidSpec?: boolean; extraTalents?: boolean };
 
 export function parseMistsBuild(cls: MistsClass, spec: string | null | undefined, talents: string | null | undefined): MistsBuild {
   const damaged: number[] = [];
@@ -27,7 +27,14 @@ export function parseMistsBuild(cls: MistsClass, spec: string | null | undefined
     const digit = Number(talents?.[tier] ?? 0);
     return Number.isInteger(digit) && digit >= 1 && digit <= 3 ? digit : 0;
   });
-  return { spec: cls.specs.some((item) => item.slug === spec) ? spec! : null, picks, ...(damaged.length ? { damaged } : {}) };
+  const selected = cls.specs.find(item => item.slug === spec);
+  return {
+    spec: selected?.slug ?? null,
+    picks,
+    ...(damaged.length ? { damaged } : {}),
+    ...(spec && !selected ? { invalidSpec: true } : {}),
+    ...(talents && talents.length > cls.tiers.length ? { extraTalents: true } : {}),
+  };
 }
 
 export function mistsBuildQuery(build: MistsBuild) {
