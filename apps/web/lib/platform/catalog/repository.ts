@@ -1,7 +1,8 @@
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { entityTypeLabel } from "./entityTypeLabel";
 import "server-only";
-import { getCatalogPage, type CatalogPage } from "@/lib/api/client";
+import { rewardName } from "./rewardName";
+import { getCatalogEntity, getCatalogPage, type CatalogPage } from "@/lib/api/client";
 import { catalogIconUrl } from "@/lib/games/wow/assets";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { libraryRecordViews } from "@/components/library/libraryRecordView";
@@ -217,8 +218,18 @@ async function searchOneGame(gameId: CatalogGameId, kind: SearchKind, query: str
     });
     const page = withoutInternalRecords(found, locale);
     if (kind === "items") return { items: wowItemRows(page, locale, product), ...wowPaging(found) };
+    // Fetch at most one detail for an exact ID, never a request per search row.
+    const exact = page.data.find(item => item.type === "quest_reward_package" && item.externalId === Number(query));
+    const reward = exact ? await getCatalogEntity(exact.id, locale).catch(() => null) : null;
     // An English-only record keeps its English name (game names stay English) instead of "Spell #id".
-    page.data = page.data.map((item) => { const view = catalogLocaleView(item, locale === "ru_RU" ? "ru" : "en"); return { ...view, name: view.name || item.name }; });
+    page.data = page.data.map((item) => {
+      const view = catalogLocaleView(item, locale === "ru_RU" ? "ru" : "en");
+      if (item.type === "quest_reward_package") {
+        const name = rewardName((item.id === exact?.id ? reward?.tooltip : item.tooltip)?.blocks);
+        return { ...view, name: name || (view.name.includes("#") ? "" : view.name) };
+      }
+      return { ...view, name: view.name || item.name };
+    });
     return {
       items: page.data.map((item): PlatformCatalogItem => ({
         id: `wow:${item.id}`, gameId: "wow", kind: item.type === "item" ? "items" : "entities", entityType: item.type,
