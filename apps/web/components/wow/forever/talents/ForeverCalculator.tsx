@@ -54,6 +54,14 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   function publicPath() {
     return foreverCalculatorPath(lang,cls.slug)+"?build="+encodeBuild(cls,snapshot,build);
   }
+  function selectTree(tree: Tree) {
+    setActiveTree(String(tree.id));
+    if (character) return;
+    const hash = `#tree-${treeKey(tree)}`;
+    if (window.location.hash === hash) return;
+    window.history.replaceState(window.history.state, "", hash);
+    notifyForeverNavigation();
+  }
   function sync(next: TalentBuild) {
     if (character) return;
     const url = new URL(window.location.href);
@@ -67,8 +75,11 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   }
   function edit(node: TalentNode, delta: 1 | -1) {
     const next = changeRank(cls, build, node.id, delta);
-    if (next) commit(next, `${node.name[lang]} ${(next.ranks[node.id] ?? 0)}/${node.maxRanks} · ${t.remaining}: ${pointBudget(next.level, next.talented) - spentPoints(next.ranks)}`);
-    else setMessage(t.unavailable);
+    if (next) {
+      const tree = cls.trees.find(item => item.nodes.includes(node));
+      if (tree) selectTree(tree);
+      commit(next, `${node.name[lang]} ${(next.ranks[node.id] ?? 0)}/${node.maxRanks} · ${t.remaining}: ${pointBudget(next.level, next.talented) - spentPoints(next.ranks)}`);
+    } else setMessage(t.unavailable);
   }
   function setLevel(field: "level" | "talented", value: number) {
     const next = { ...build, [field]: value };
@@ -96,7 +107,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   async function share() {
     if (error) return;
     sync(build);
-    try { await copyText(character ? location.origin + publicPath() : window.location.href); setMessage(t.copied); }
+    try { await copyText(character ? location.origin + publicPath() + `#tree-${treeKey(cls.trees.find(tree => String(tree.id) === activeTree)!)}` : window.location.href); setMessage(t.copied); }
     catch { setMessage(t.copyFailed); }
   }
 
@@ -129,7 +140,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
   }
 
   function focusNode(tree: Tree, node: TalentNode) {
-    setFocusNodes(current => ({ ...current, [tree.id]: node.id })); setActiveTree(String(tree.id)); setShown({ tree, node });
+    setFocusNodes(current => ({ ...current, [tree.id]: node.id })); selectTree(tree); setShown({ tree, node });
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-node="${node.id}"]`)?.focus());
   }
   function navigate(event: KeyboardEvent<HTMLButtonElement>, tree: Tree, node: TalentNode) {
@@ -156,7 +167,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
 
   const openTree = (id: string) => {
     const tree = cls.trees.find(item => String(item.id) === id)!;
-    setActiveTree(id); setShown({ tree, node: tree.nodes.find(node => node.id === focusNodes[tree.id]) ?? tree.nodes[0] });
+    selectTree(tree); setShown({ tree, node: tree.nodes.find(node => node.id === focusNodes[tree.id]) ?? tree.nodes[0] });
   };
 
   return <>
