@@ -9,10 +9,10 @@
 .slot:disabled { opacity: .5; cursor: default; }
 
 /* ---------- Saved builds: opens above the picker ---------- */
-.popover { position: absolute; z-index: 30; bottom: calc(100% + var(--atlas-space-2)); left: 0; display: grid; gap: var(--atlas-space-3); width: min(360px, calc(100vw - 32px)); max-height: min(60dvh, 480px); padding: var(--atlas-space-3); overflow-y: auto; border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); box-shadow: var(--atlas-shadow-lift); }
+.popover { position: absolute; z-index: 30; bottom: calc(100% + var(--atlas-space-2)); left: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--atlas-space-3); width: min(360px, calc(100vw - 32px)); max-height: min(60dvh, 480px); padding: var(--atlas-space-3); overflow-y: auto; border: 1px solid var(--atlas-line-strong); border-radius: var(--atlas-radius); background: var(--atlas-surface-raised); box-shadow: var(--atlas-shadow-lift); }
 .popoverHead { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-2); color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.2 var(--atlas-font-ui); }
 .buildName { display: grid; gap: var(--atlas-space-1); color: var(--atlas-text-muted); font: 500 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); }
-.buildName input { width: 100%; height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-strong); font: 500 max(16px, var(--atlas-text-body)) / 1.2 var(--atlas-font-ui); }
+.buildName input { min-width: 0; width: 100%; height: var(--atlas-control-height); padding: 0 var(--atlas-space-3); border: 1px solid var(--atlas-line); border-radius: var(--atlas-radius); background: var(--atlas-bg); color: var(--atlas-text-strong); font: 500 max(16px, var(--atlas-text-body)) / 1.2 var(--atlas-font-ui); }
 .buildActions { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); }
 .buildActions button { flex: 1 1 auto; }
 .buildList { display: grid; }
