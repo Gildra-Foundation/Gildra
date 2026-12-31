@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { activeBuildKey, libraryKey, openBuildLibrary, parseBuildLibrary, withBuild } from "../../components/talents/savedBuilds.ts";
+import { activeBuildKey, copyBuildName, libraryKey, openBuildLibrary, parseBuildLibrary, withBuild } from "../../components/talents/savedBuilds.ts";
 import { readStored } from "../../lib/client/stored.ts";
 
 const kept = new Map<string, string>();
@@ -36,4 +36,16 @@ test("saving replaces the opened build and puts it first; a copy is a new one", 
   assert.equal(added.builds.length, 2);
   assert.notEqual(added.saved.id, "a");
   assert.equal(added.saved.name.length, 48);
+});
+
+test("a full-length name keeps a distinct label for each copy", () => {
+  for (const suffix of [" (copy)", " — копия"]) {
+    const name = "X".repeat(48);
+    const first = copyBuildName([], name, suffix);
+    const second = copyBuildName([{ ...build("a"), name: first }], name, suffix);
+    assert.equal(first.length, 48);
+    assert.equal(second.length, 48);
+    assert.ok(first.endsWith(suffix));
+    assert.ok(second.endsWith(suffix + " 2"));
+  }
 });

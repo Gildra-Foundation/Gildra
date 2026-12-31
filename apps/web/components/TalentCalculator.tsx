@@ -12,7 +12,7 @@ import { BuildImportDialog } from "@/components/talents/BuildImportDialog";
 import { BuildLibraryMenu } from "@/components/talents/BuildLibraryMenu";
 import { PopularBuilds } from "@/components/talents/PopularBuilds";
 import { PvpCard, PvpPicker, PvpSlotRow } from "@/components/talents/PvpTalents";
-import { activeBuildKey, BUILD_NAME_LIMIT, libraryKey, openBuildLibrary, parseBuildLibrary, withBuild, writeBuildLibrary, type SavedBuild } from "@/components/talents/savedBuilds";
+import { activeBuildKey, BUILD_NAME_LIMIT, copyBuildName, libraryKey, openBuildLibrary, parseBuildLibrary, withBuild, writeBuildLibrary, type SavedBuild } from "@/components/talents/savedBuilds";
 import { SpecMenu } from "@/components/talents/SpecMenuLazy";
 import { TalentCardBody, TalentSheet } from "@/components/talents/TalentCard";
 import { TalentHero } from "@/components/talents/TalentHero";
@@ -245,7 +245,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
   const saveBuild = (asCopy = false) => {
     if (review) { showNotice(copy.reviewImport); return; }
     const name = opened.name.trim() || defaultBuildName;
-    const { saved, builds: library } = withBuild(savedBuilds, theme.slug, asCopy ? null : opened.id, { name: asCopy ? `${name}${copy.copySuffix}` : name, loadout: signature, buildVersion: data.buildVersion });
+    const { saved, builds: library } = withBuild(savedBuilds, theme.slug, asCopy ? null : opened.id, { name: asCopy ? copyBuildName(savedBuilds, name, copy.copySuffix) : name, loadout: signature, buildVersion: data.buildVersion });
     setOpened({ name: saved.name, id: saved.id, signature });
     keep(library, saved.id, asCopy ? copy.copySaved : copy.buildSaved(saved.name));
   };

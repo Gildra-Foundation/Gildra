@@ -21,7 +21,7 @@
 .buildRow[data-active] { background: var(--atlas-surface-selected); }
 .buildRow button { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-3); min-width: 0; min-height: 44px; padding: 0 var(--atlas-space-2); border: 0; background: transparent; color: var(--atlas-text); font: 500 var(--atlas-text-small) / 1.2 var(--atlas-font-ui); text-align: start; cursor: pointer; }
 .buildRow button:hover { color: var(--atlas-text-strong); }
-.buildRow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buildRow span { min-width: 0; overflow-wrap: anywhere; }
 .buildRow small { flex: none; color: var(--atlas-text-muted); font-size: var(--atlas-text-meta); font-variant-numeric: tabular-nums; }
 .buildRow svg { width: 16px; height: 16px; margin: auto; }
 

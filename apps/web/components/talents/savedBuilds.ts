@@ -55,3 +55,14 @@ export function withBuild(builds: SavedBuild[], specSlug: string, id: string | n
   const saved: SavedBuild = { ...build, id: known, name: build.name.slice(0, BUILD_NAME_LIMIT), savedAt: new Date().toISOString() };
   return { saved, builds: [saved, ...builds.filter((item) => item.id !== known)].slice(0, LIBRARY_LIMIT) };
 }
+
+/** Keep the copy label visible even when the original has reached the name limit. */
+export function copyBuildName(builds: SavedBuild[], name: string, suffix: string) {
+  const names = new Set(builds.map((build) => build.name));
+  for (let n = 1; ; n++) {
+    const tag = n === 1 ? suffix : `${suffix} ${n}`;
+    const base = name.slice(0, BUILD_NAME_LIMIT - tag.length).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
+    const candidate = base + tag;
+    if (!names.has(candidate)) return candidate;
+  }
+}
