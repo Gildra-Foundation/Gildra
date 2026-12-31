@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/i18n";
 export const libraryCopy = {
   ru: {
     openRetail: "Открыть в Retail",
+    foreverQueryLength: "Сократите запрос до 120 символов.",
     emptyProduct: "Пока нет данных",
     unavailableProduct: "Недоступно в этом издании",
     title: "Библиотека World of Warcraft",
@@ -24,6 +25,7 @@ export const libraryCopy = {
   },
   en: {
     openRetail: "Open in Retail",
+    foreverQueryLength: "Shorten your search to 120 characters.",
     emptyProduct: "No data yet",
     unavailableProduct: "Unavailable in this edition",
     title: "World of Warcraft Library",

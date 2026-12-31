@@ -12,18 +12,24 @@ export function SearchRouteForm({
   role,
   tabs,
   lengthError,
+  label,
+  maxUnits,
   children,
 }: {
   action: string;
   className?: string;
   role?: string;
   lengthError?: string;
+  label?: string;
+  /** The Forever catalog limits queries in UTF-16 code units. */
+  maxUnits?: number;
   tabs?: { query: string; label: string; choices: { current: boolean; href: string; title: string }[] };
   children: ReactNode;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState(tabs?.query ?? "");
 
+  const tooLong = (text: string) => maxUnits ? compactQuery(text).length > maxUnits : searchTooLong(text);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -32,18 +38,19 @@ export function SearchRouteForm({
       const text = key === "q" ? compactQuery(value) : value;
       if (text) params.append(key, text);
     });
+    if (lengthError && tooLong(params.get("q") ?? "")) return;
     const query = params.toString();
     router.push(query ? `${action}?${query}` : action);
   };
 
   return <>
-    <form action={action} className={className} role={role} onSubmit={submit} onInput={(event) => {
+    <form action={action} className={className} role={role} aria-label={label} onSubmit={submit} onInput={(event) => {
       if (event.target instanceof HTMLInputElement && event.target.name === "q") {
         setDraft(event.target.value);
-        event.target.setCustomValidity(lengthError && searchTooLong(event.target.value) ? lengthError : "");
+        event.target.setCustomValidity(lengthError && tooLong(event.target.value) ? lengthError : "");
       }
     }}>{children}
-      {lengthError && searchTooLong(draft) ? <span className={styles.lengthError} role="alert">{lengthError}</span> : null}
+      {lengthError && tooLong(draft) ? <span className={styles.lengthError} role="alert">{lengthError}</span> : null}
     </form>
     {tabs ? <nav className={styles.kindTabs} aria-label={tabs.label}>
       {tabs.choices.map(({ current, href, title }) => {
