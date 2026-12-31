@@ -2,11 +2,14 @@ package catalog
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func TestSummaryHighlightsAreBoundedAndSourceBacked(t *testing.T) {
@@ -168,5 +171,75 @@ func TestPageSearchTimeoutOnlyExtendsBoundedRetailItemText(t *testing.T) {
 		if got := p.pageSearchTimeout(); got != 8*time.Second {
 			t.Errorf("%+v got %s", p, got)
 		}
+	}
+}
+
+func TestBroadSearchRecoversOneStatementTimeout(t *testing.T) {
+	s := NewService(nil)
+	ctx := t.Context()
+	params := SummaryParams{Query: "fire", Locale: "ru_RU", IncludeTotal: true, Limit: 24}
+	timeout := fmt.Errorf("iterate game entity summaries: %w", &pgconn.PgError{
+		Code: "57014", Message: "canceling statement due to statement timeout",
+	})
+	for _, retryErr := range []error{nil, timeout} {
+		calls := 0
+		err := s.runSearchPage(ctx, params, func(attempt context.Context, budget time.Duration) error {
+			calls++
+			if calls == 1 {
+				if attempt != ctx || budget != 8*time.Second {
+					t.Fatalf("unexpected first attempt: %v", budget)
+				}
+				return timeout
+			}
+			deadline, ok := attempt.Deadline()
+			if !ok || budget != 3*time.Second || time.Until(deadline) > budget {
+				t.Fatalf("unbounded retry: %v, %v", budget, deadline)
+			}
+			return retryErr
+		})
+		if calls != 2 || err != retryErr {
+			t.Fatalf("got %d calls and %v, want 2 and %v", calls, err, retryErr)
+		}
+	}
+}
+
+func TestBroadSearchSkipsUnsafeRetries(t *testing.T) {
+	ctx := t.Context()
+	expired, cancel := context.WithCancel(ctx)
+	cancel()
+	short, stop := context.WithTimeout(ctx, time.Second)
+	defer stop()
+	timeout := &pgconn.PgError{Code: "57014", Message: "canceling statement due to statement timeout"}
+	params := SummaryParams{Query: "fire"}
+	for _, tc := range []struct {
+		name   string
+		ctx    context.Context
+		params SummaryParams
+		err    error
+	}{
+		{"success", ctx, params, nil},
+		{"scan failure", ctx, params, errors.New("bad row")},
+		{"user canceled", ctx, params, &pgconn.PgError{Code: "57014", Message: "canceling statement due to user request"}},
+		{"connection gone", expired, params, timeout},
+		{"short deadline", short, params, timeout},
+		{"filtered search", ctx, SummaryParams{Query: "fire", Type: "item"}, timeout},
+		{"empty query", ctx, SummaryParams{}, timeout},
+		{"busy", ctx, params, timeout},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := NewService(nil)
+			if tc.name == "busy" {
+				s.searchRetry.Lock()
+				defer s.searchRetry.Unlock()
+			}
+			calls := 0
+			err := s.runSearchPage(tc.ctx, tc.params, func(context.Context, time.Duration) error {
+				calls++
+				return tc.err
+			})
+			if calls != 1 || err != tc.err {
+				t.Fatalf("got %d calls and %v, want 1 and %v", calls, err, tc.err)
+			}
+		})
 	}
 }

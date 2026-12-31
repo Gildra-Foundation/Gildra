@@ -395,3 +395,38 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 		}
 	}
 }
+
+// Exercise PostgreSQL's actual cancellation code and the rollback between
+// attempts. Only a disposable PostgreSQL instance is needed for this test.
+func TestSearchPageStatementTimeout(t *testing.T) {
+	url := os.Getenv("DELIVERY_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("DELIVERY_TEST_DATABASE_URL required")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	service := NewService(db)
+	attempts := 0
+	err = service.runSearchPage(ctx, SummaryParams{Query: "fire"}, func(attempt context.Context, timeout time.Duration) error {
+		attempts++
+		return service.inSearchTransactionWithTimeout(attempt, timeout, func(tx pgx.Tx) error {
+			if attempts == 1 {
+				if _, err := tx.Exec(attempt, "SET LOCAL statement_timeout = 20"); err != nil {
+					return err
+				}
+				_, err := tx.Exec(attempt, "SELECT pg_sleep(0.2)")
+				return err
+			}
+			_, err := tx.Exec(attempt, "SELECT 1")
+			return err
+		})
+	})
+	if err != nil || attempts != 2 {
+		t.Fatalf("attempts=%d, error=%v", attempts, err)
+	}
+}

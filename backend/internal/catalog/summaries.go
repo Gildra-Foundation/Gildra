@@ -13,6 +13,7 @@ import (
 	"github.com/Gildra-Foundation/Gildra/backend/internal/itemslot"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type Highlight struct {
@@ -371,12 +372,16 @@ func (s *Service) summaryPage(ctx context.Context, params SummaryParams) (Summar
 		// request instead of returning a silently truncated page.
 		err = scan(rows)
 	} else {
-		err = s.inSearchTransactionWithTimeout(ctx, params.pageSearchTimeout(), func(tx pgx.Tx) error {
-			rows, err := tx.Query(ctx, summaryQuery, queryArgs...)
-			if err != nil {
-				return fmt.Errorf("list game entity summaries: %w", err)
-			}
-			return scan(rows)
+		err = s.runSearchPage(ctx, params, func(attempt context.Context, timeout time.Duration) error {
+			// A timed-out statement may already have streamed part of the page.
+			entities = entities[:0]
+			return s.inSearchTransactionWithTimeout(attempt, timeout, func(tx pgx.Tx) error {
+				rows, err := tx.Query(attempt, summaryQuery, queryArgs...)
+				if err != nil {
+					return fmt.Errorf("list game entity summaries: %w", err)
+				}
+				return scan(rows)
+			})
 		})
 	}
 	if err != nil {
@@ -816,6 +821,35 @@ func (p SummaryParams) pageSearchTimeout() time.Duration {
 		}
 	}
 	return searchStatementTimeout
+}
+
+// A broad site search can hit statement_timeout while reading cold ranking
+// data. Retry the same page once in a fresh read-only transaction, without
+// repeating the count or changing ranks/cursors. Keep at most one retry in
+// flight per service and never queue others behind a slow database.
+func (s *Service) runSearchPage(ctx context.Context, p SummaryParams, run func(context.Context, time.Duration) error) error {
+	err := run(ctx, p.pageSearchTimeout())
+	if err == nil || ctx.Err() != nil || strings.TrimSpace(p.Query) == "" || p.Type != "" ||
+		p.Dataset != "" || p.Expansion != "" || p.Category != "" || len(p.Facets) != 0 ||
+		p.MinItemLevel != nil || p.MaxItemLevel != nil || p.MinRequiredLevel != nil || p.MaxRequiredLevel != nil ||
+		p.ItemClassID != nil || len(p.ItemSubclassIDs) != 0 || len(p.ExcludedItemSubclassIDs) != 0 {
+		return err
+	}
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) || pgErr.Code != "57014" || !strings.Contains(pgErr.Message, "statement timeout") {
+		return err
+	}
+	const budget = 3 * time.Second
+	if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) < budget {
+		return err
+	}
+	if !s.searchRetry.TryLock() {
+		return err
+	}
+	defer s.searchRetry.Unlock()
+	retry, cancel := context.WithTimeout(ctx, budget)
+	defer cancel()
+	return run(retry, budget)
 }
 
 // inSearchTransaction runs a catalog text search with the fuzzy threshold and a

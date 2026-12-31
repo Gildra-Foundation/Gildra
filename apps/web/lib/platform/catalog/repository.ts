@@ -42,10 +42,10 @@ type LeagueChampion = {
   assets?: { icon?: string };
 };
 
-// Unfiltered catalog text search ranks every locale and alias and takes
-// 6–20 s on production (2026-10-12); a 3 s cut-off showed "temporarily
-// unavailable" for most queries. Stopgap until the API query is indexed.
 const catalogLookupTimeoutMs = 10_000;
+// Allow 2 s for an optional total, 8 s for ranking, one bounded 3 s
+// statement-timeout recovery and 2 s for enrichment and transport.
+const rankedSearchTimeoutMs = 15_000;
 
 function request<T>(path: string): Promise<T> {
   const query = new URLSearchParams(path.split("?", 2)[1] ?? "");
@@ -212,7 +212,8 @@ async function searchOneGame(gameId: CatalogGameId, kind: SearchKind, query: str
     const product = paging.product ?? "wow";
     const found = await getCatalogPage({
       locale, product, ...(kind === "items" ? { type: "item" } : {}), query, limit,
-      cursor: paging.cursor, includeTotal: paging.includeTotal ?? false, timeoutMs: catalogLookupTimeoutMs,
+      cursor: paging.cursor, includeTotal: paging.includeTotal ?? false,
+      timeoutMs: kind === "all" && query.trim() ? rankedSearchTimeoutMs : catalogLookupTimeoutMs,
     });
     const page = withoutInternalRecords(found, locale);
     if (kind === "items") return { items: wowItemRows(page, locale, product), ...wowPaging(found) };

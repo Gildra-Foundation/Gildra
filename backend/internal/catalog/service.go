@@ -9,6 +9,7 @@ import (
 	"github.com/Gildra-Foundation/Gildra/backend/internal/itemquality"
 	"math"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -119,6 +120,7 @@ type Page struct {
 }
 
 type Service struct {
+	searchRetry    sync.Mutex
 	postgres       *pgxpool.Pool
 	totals         *totalCache
 	midnightCounts midnightCountCache
