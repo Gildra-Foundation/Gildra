@@ -11,6 +11,13 @@ type CatalogText = {
 /** A display projection only: keep the API's original source payload intact. */
 export function catalogLocaleView<T extends CatalogText>(record: T, lang: Lang): T {
   const display = localizedRecord(record, lang);
+  // A package can have an English-only generated heading while its reward
+  // rows already contain the requested locale. Preserve just those rows.
+  if (record.type === "quest_reward_package" && !display.tooltip && record.tooltip) {
+    const blocks = (record.tooltip as { blocks?: { type?: string }[] }).blocks;
+    const rewards = Array.isArray(blocks) && blocks.filter(block => block?.type === "quest_reward_package");
+    if (rewards && rewards.length) return { ...display, tooltip: { ...record.tooltip, blocks: rewards } };
+  }
   if (!display.name?.includes("|A:Professions-") && !record.name?.includes("|A:Professions-")) return display;
   const recipe = record.type === "recipe" ? refiningRecipe(display.tooltip, record.localizations?.en_US?.resolvedDescription ?? "", lang) : undefined;
   if (recipe) return { ...display, ...recipe, name: craftingText(display.name || record.name, lang), resolvedDescription: recipe.description };

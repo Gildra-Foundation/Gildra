@@ -171,3 +171,13 @@ test("explicit English fallback keeps the achievement name and requirement for a
   assert.equal(display.description, original.resolvedDescription);
   assert.equal(display.localeFallback, true);
 });
+
+test("package rows remain localized even when the heading falls back to English", () => {
+  const reward = { type: "quest_reward_package", items: [{ name: "Кольцо", quantity: 1 }] };
+  const record = { type: reward.type, localeFallback: true, resolvedLocale: "en_US", name: "Quest reward package #1",
+    tooltip: { blocks: [{ type: "name", text: "English" }, reward] } };
+  const ru = catalogLocaleView(record, "ru");
+  assert.deepEqual(ru.tooltip?.blocks, [reward]);
+  assert.deepEqual(catalogLocaleView(ru, "ru").tooltip?.blocks, [reward]);
+  assert.equal(record.tooltip.blocks.length, 2);
+});
