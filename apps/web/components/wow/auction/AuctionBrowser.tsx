@@ -55,6 +55,7 @@ const WIDE = "(min-width: 1100px)";
 export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const c = auctionCopy[lang], searchParams = useSearchParams();
   const [memory] = useState(remembered);
+  const realmHistory = useRef({ ...memory.realms });
   const view = useMemo(() => {
     const params = new URLSearchParams(searchParams.toString()), region = params.get("region") ?? memory.region ?? "eu";
     return readAuctionView(params, { region: memory.region, realm: memory.realms?.[region] });
@@ -71,7 +72,14 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   }, [view, memory.region]);
 
   const category = auctionCategory(view.category);
-  const needsRealm = category?.market === "realm" || view.q !== "" || view.itemMarket === "realm" && view.item !== null;
+  const needsRealm = view.compare || category?.market === "realm" || view.q !== "" || view.itemMarket === "realm" && view.item !== null;
+
+  function switchRegion(region: AuctionRegion) {
+    // Include realms opened from a shared link, even when browser storage is unavailable.
+    if (view.realm) realmHistory.current[view.region] = view.realm;
+    setRealmText(null);
+    go({ region, realm: realmHistory.current[region] ?? "" });
+  }
 
   /* Realms load only when the realm field is on screen. */
   const realms = useRequest<{ realms: { slug: string; name: string }[] }>(needsRealm ? api({ action: "realms", region: view.region, lang }) : null, auctionRequest);
@@ -191,7 +199,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
           if (view.compare && item) { add(item); setFindText(""); return; }
           setFindText(null); open({ itemId: Number(id), market: market === "realm" ? "realm" : "commodities" });
         }} />
-      <AtlasSelect className={styles.regionField} aria-label={c.region} value={view.region} onChange={event => { const region = event.target.value as AuctionRegion; setRealmText(null); go({ region, realm: memory.realms?.[region] ?? "" }); }}>
+      <AtlasSelect className={styles.regionField} aria-label={c.region} value={view.region} onChange={event => switchRegion(event.target.value as AuctionRegion)}>
         {auctionRegions.map(region => <option key={region} value={region}>{region.toUpperCase()}</option>)}
       </AtlasSelect>
       {needsRealm ? <AuctionCombobox id="auction-realm" className={styles.realmField} label={c.realm} value={realmText ?? realmName}
