@@ -103,3 +103,9 @@
 
 /* Touch: 16 px fields, so iOS does not zoom on focus. */
 @media (pointer: coarse) { .toolbar.toolbar :is(input:not([type=checkbox]), select) { font-size: max(16px, 1em); } }
+
+/* Let the field use a whole row when the search and filter buttons crowd its hint. */
+@media (max-width: 389px) {
+  .toolbar .search { grid-column: 1 / -1; }
+  .toolbar .filtersButton { grid-column: 1 / -1; justify-self: start; }
+}
