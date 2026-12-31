@@ -1,3 +1,5 @@
+import { professionName } from "@/lib/library/professionNames";
+
 /** Letters and digits a catalog search needs. */
 const SEARCH_MIN = 3;
 const searchLetters = (text: string) => text.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
@@ -37,7 +39,7 @@ export function searchIdOutOfRange(raw: string) {
 
 export function catalogSearchQuery(raw: string): string {
   const cleaned = cleanedSearch(raw);
-  return tooShort(cleaned) || exceedsIdRange(cleaned) ? "" : cleaned;
+  return tooShort(cleaned) || exceedsIdRange(cleaned) ? "" : professionName(cleaned);
 }
 
 export function compactQuery(raw: string) {

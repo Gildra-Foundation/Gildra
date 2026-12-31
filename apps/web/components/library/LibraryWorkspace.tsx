@@ -1,3 +1,4 @@
+import { professionName } from "@/lib/library/professionNames";
 import { incompatibleItemFacets } from "@/lib/library/itemFacets";
 import { invalidLibraryBounds, levelInterval, reversedBounds } from "@/lib/library/levelBounds";
 import { libraryEditions, libraryProductPath } from "@/lib/library/product";
@@ -231,6 +232,7 @@ const CATEGORY_NAMES: Record<string, Partial<Record<Lang, string>>> = {
 };
 
 function categoryName(category: CatalogCategory, lang: Lang) {
+  if (category.facet === "profession" && lang === "ru") return professionName(category.name);
   return CATEGORY_NAMES[category.path]?.[lang] ?? category.name;
 }
 

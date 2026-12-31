@@ -1,3 +1,4 @@
+import { professionName } from "./library/professionNames";
 import { craftingText, refiningRecipe } from "./library/crafting";
 import { isInternalRecord } from "./library/internalName";
 import type { Lang } from "./i18n-paths";
@@ -11,6 +12,9 @@ type CatalogText = {
 /** A display projection only: keep the API's original source payload intact. */
 export function catalogLocaleView<T extends CatalogText>(record: T, lang: Lang): T {
   const display = localizedRecord(record, lang);
+  if (lang === "ru" && record.type === "profession" && display.name) {
+    return { ...display, name: professionName(display.name) };
+  }
   // A package can have an English-only generated heading while its reward
   // rows already contain the requested locale. Preserve just those rows.
   if (record.type === "quest_reward_package" && !display.tooltip && record.tooltip) {
@@ -57,7 +61,7 @@ function localizedRecord<T extends CatalogText>(record: T, lang: Lang): T {
  * A name the catalog labels with the page's language but that is not in it: the game left the record
  * untranslated, so "ru_RU" carries the English original ("Bloodthirsty Gaze", "Garrison - Horde - Jewelcrafting 2").
  * A Russian name keeps the game's own Latin parts — expansion names, numerals, abbreviations, a stray Latin
- * letter ("Ювелирное дело Midnight", "Од'рей III", "Cнятие шкур Midnight") — so only a name without a single
+ * letter ("Ювелирное дело Midnight", "Од'рей III", "Братство Трюмных Крыс C") — so only a name without a single
  * Cyrillic letter is English. An English name never carries Cyrillic.
  */
 function wrongName(value: string, lang: Lang, type?: string) {

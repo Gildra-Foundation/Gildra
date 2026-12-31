@@ -1,3 +1,4 @@
+import { professionName } from "@/lib/library/professionNames";
 import { recipeItemNames } from "@/lib/library/crafting";
 import "server-only";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
@@ -120,7 +121,7 @@ async function neighbourRecords(entity: GameEntity, lang: Lang, known: Set<strin
 /** /library/recipes filtered by the profession, when the recipe list has that profession as a filter. */
 async function professionRecipesHref(entity: GameEntity, lang: Lang) {
   const categories = await getCatalogCategories(locale(lang), "recipe", entity.product).catch(() => []);
-  const category = categories.find((entry) => entry.facet === "profession" && entry.count > 0 && sameName(entry.name, entity.name));
+  const category = categories.find((entry) => entry.facet === "profession" && entry.count > 0 && sameName(professionName(entry.name), entity.name));
   if (!category) return undefined;
   const query = new URLSearchParams({ facet: category.path });
   if (entity.product !== "wow") query.set("product", entity.product);

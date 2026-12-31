@@ -102,8 +102,7 @@ test("a Russian catalog name keeps the game's Latin words, numerals and abbrevia
   // Names of live records the Russian record pages lost (library audit, 12 Nov 2026).
   const russian = [
     ["profession", "Ювелирное дело Midnight"], ["profession", "Горное дело Midnight"], ["profession", "Снятие шкур Legion"],
-    // The game's own typo: the first letter is a Latin "C".
-    ["profession", "Cнятие шкур Midnight"],
+    ["profession", "Снятие шкур Midnight"],
     ["achievement", "Боец II: 1-й сезон Dragonflight"], ["achievement", "Астральный гладиатор: 3-й сезон The War Within"],
     ["achievement", "Ужасающий гладиатор: 1-й сезон Battle for Azeroth"], ["achievement", "Рейд-питомник V: Котоклизм"],
     ["achievement", "Знаток вылазок Midnight – лекарь"],
@@ -180,4 +179,16 @@ test("package rows remain localized even when the heading falls back to English"
   assert.deepEqual(ru.tooltip?.blocks, [reward]);
   assert.deepEqual(catalogLocaleView(ru, "ru").tooltip?.blocks, [reward]);
   assert.equal(record.tooltip.blocks.length, 2);
+});
+
+test("Russian Skinning keeps the existing slug but uses the Cyrillic initial for display and search", async () => {
+  const { catalogSearchQuery } = await import("@/lib/platform/catalog/searchQuery");
+  const source = { name: "Cнятие шкур Midnight", type: "profession", slug: "cнятие-шкур-midnight" };
+  const display = catalogLocaleView(source, "ru");
+  assert.equal(display.name, "Снятие шкур Midnight");
+  assert.equal(display.slug, source.slug);
+  assert.equal(source.name[0], "C");
+  assert.equal(catalogSearchQuery(source.name), catalogSearchQuery(display.name));
+  assert.equal(catalogSearchQuery("cнятие шкур"), "снятие шкур");
+  assert.equal(catalogSearchQuery("Classic Skinning"), "Classic Skinning");
 });
