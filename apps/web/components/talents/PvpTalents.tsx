@@ -142,11 +142,12 @@ export function PvpPicker({ talents, pvp, slot, specName, copy, onChoose, onClea
           tabIndex={talent === firstFree ? 0 : -1}
           aria-selected={selected}
           disabled={disabled}
+          aria-describedby={`pvp-effect-${talent.externalId}`}
           aria-label={disabled ? copy.pvpTakenAria(talent.name, takenSlot) : talent.name}
           onClick={() => onChoose(talent.externalId)}
         >
           <PvpIcon talent={talent} />
-          <span className={panels.optionCopy}><strong>{talent.name}</strong><small>{talent.description}</small></span>
+          <span className={panels.optionCopy}><strong>{talent.name}</strong><small id={`pvp-effect-${talent.externalId}`}>{talent.description}</small></span>
           <span className={panels.optionState}>{selected ? <><Check aria-hidden="true" />{copy.pvpPicked}</> : disabled ? copy.pvpSlotN(takenSlot) : copy.pvpPick}</span>
         </button>;
       })}

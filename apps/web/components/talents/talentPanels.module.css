@@ -60,7 +60,7 @@
 .option:disabled { opacity: .5; cursor: default; }
 .optionCopy { display: grid; gap: 2px; min-width: 0; }
 .optionCopy strong { color: var(--atlas-text-strong); font: 600 var(--atlas-text-body) / 1.25 var(--atlas-font-ui); }
-.optionCopy small { display: -webkit-box; overflow: hidden; color: var(--atlas-text-muted); font: 400 var(--atlas-text-small) / 1.4 var(--atlas-font-ui); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.optionCopy small { overflow-wrap: anywhere; color: var(--atlas-text-muted); font: 400 var(--atlas-text-small) / 1.4 var(--atlas-font-ui); }
 .optionState { display: inline-flex; align-items: center; gap: 4px; color: var(--atlas-accent); font: 600 var(--atlas-text-small) / 1 var(--atlas-font-ui); }
 .optionState svg { width: 16px; height: 16px; }
 .empty { display: grid; justify-items: start; gap: var(--atlas-space-3); padding: var(--atlas-space-4) 0; }
