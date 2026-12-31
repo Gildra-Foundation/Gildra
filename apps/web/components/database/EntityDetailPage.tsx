@@ -127,6 +127,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
       {libraryEditions[entity.product] ? <span>{libraryEditions[entity.product]}</span> : null}
       {qualityColour && quality !== undefined ? <span className={styles.qualityValue} style={heroStyle}>{copy.qualityNames[quality]}</span> : null}
       {labelParts.map((part) => <span key={part}>{part}</span>)}
+      {entity.type === "spell" && entity.externalId > 0 ? <span>ID {entity.externalId}</span> : null}
     </span>
   );
   // Every fact is read from the tooltip's own blocks: with the tooltip on the page the list would only repeat it.
