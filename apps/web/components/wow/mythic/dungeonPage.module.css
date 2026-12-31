@@ -22,6 +22,7 @@
 .facts dt { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); }
 .facts dd { color: var(--atlas-text-strong); font-size: var(--atlas-text-h3); font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .nav { margin-bottom: var(--atlas-space-3); }
+.page:has(section[data-expanded]) .nav { visibility: hidden; }
 
 /* Shared pieces */
 .icon { flex: none; align-self: flex-start; border-radius: var(--atlas-radius-control); object-fit: cover; background: var(--atlas-surface-raised); }
