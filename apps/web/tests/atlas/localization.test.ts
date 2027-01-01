@@ -192,3 +192,22 @@ test("Russian Skinning keeps the existing slug but uses the Cyrillic initial for
   assert.equal(catalogSearchQuery("cнятие шкур"), "снятие шкур");
   assert.equal(catalogSearchQuery("Classic Skinning"), "Classic Skinning");
 });
+
+test("an untranslated quest retains its game title and localized requirements and rewards on repeated projection", () => {
+  const title = { name: "Midnight (80) E", description: "English text", resolvedDescription: "" };
+  const facts = { type: "quest_info", requirements: { min_level: 80, max_level: 80 },
+    rewards: [{ type: "experience", amount: 17650 }, { type: "item", name: "Контейнер с товарами поля битвы" }] };
+  const tooltip = { blocks: [{ type: "description", text: title.description }, facts] };
+  const quest = { ...title, type: "quest", tooltip, locale: "ru_RU", localeFallback: false };
+  const variants: Record<string, typeof title>[] = [{ en_US: title, ru_RU: title }, { en_US: title }];
+  for (const localizations of variants) {
+    const display = catalogLocaleView({ ...quest, localizations }, "ru");
+    assert.equal(display.name, title.name);
+    assert.equal(display.localeFallback, true);
+    assert.equal(display.description, "");
+    assert.deepEqual(display.tooltip.blocks, [facts]);
+    assert.deepEqual(catalogLocaleView(display, "ru"), display);
+  }
+  assert.equal(tooltip.blocks.length, 2);
+  assert.equal(catalogLocaleView({ ...quest, locale: "en_US" }, "en").tooltip, tooltip);
+});

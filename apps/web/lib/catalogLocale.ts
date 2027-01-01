@@ -15,6 +15,16 @@ export function catalogLocaleView<T extends CatalogText>(record: T, lang: Lang):
   if (lang === "ru" && record.type === "profession" && display.name) {
     return { ...display, name: professionName(display.name) };
   }
+  // The game can repeat the English title under ru_RU. Quest requirements
+  // and rewards are structured independently of the title and story text.
+  if (lang === "ru" && record.type === "quest" && !display.name) {
+    const name = record.localizations?.en_US?.name || record.name;
+    const blocks = (record.tooltip as { blocks?: { type?: string }[] } | undefined)?.blocks;
+    const facts = Array.isArray(blocks) && blocks.filter(block => block?.type === "quest_info");
+    if (name && facts && facts.length) {
+      return { ...display, name, localeFallback: true, tooltip: { blocks: facts } };
+    }
+  }
   // A package can have an English-only generated heading while its reward
   // rows already contain the requested locale. Preserve just those rows.
   if (record.type === "quest_reward_package" && !display.tooltip && record.tooltip) {
