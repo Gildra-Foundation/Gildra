@@ -146,7 +146,7 @@ export function PickerForm({lang,dungeon,hero,guide}:{lang:Lang;dungeon:string|n
             {scenarios.map(name=><option key={name} value={name}>{encounters[name][ru?"ru":"en"]}</option>)}
           </AtlasSelect>
         </AtlasField>
-        {scenario!=="profile" && <EncounterNumber id="fa-seconds" label={t("Duration in seconds","Длительность в секундах")}
+        {scenario!=="profile" && <EncounterNumber id="fa-seconds" label={t("Duration, s","Длительность, с")}
           min={30} max={600} value={seconds} setValue={setSeconds} lang={lang}/>}
         {scenario==="aoe" && <EncounterNumber id="fa-targets" label={t("Targets","Число целей")}
           min={1} max={8} value={targets} setValue={setTargets} lang={lang}/>}
