@@ -2,6 +2,8 @@
 import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { RotateCcw } from "lucide-react";
+import { CatalogGlyph } from "@/components/database/CatalogGlyph";
+import { ResilientImage } from "@/components/media/ResilientImage";
 import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { mistsBuildQuery, type MistsBuild } from "@/lib/wow/mists/types";
 import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
@@ -20,8 +22,7 @@ type Spot = { tier: number; column: number };
 function TalentCard({ talent }: { talent: CalculatorTalent }) {
   return <>
     <div className={styles.cardHead}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
-      <img src={talent.icon} alt="" width={44} height={44} decoding="async" />
+      <ResilientImage src={talent.icon} alt="" width={44} height={44} fallback={<CatalogGlyph symbol="#ic-spark" />} />
       <h2>{talent.name}</h2>
     </div>
     {talent.meta.length > 0 && <ul className={styles.meta}>{talent.meta.map(line => <li key={line}>{line}</li>)}</ul>}
@@ -62,8 +63,7 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
     <div className={styles.specs} role="group" aria-label={copy.spec}>
       {cls.specs.map(spec => <button key={spec.slug} type="button" className={styles.spec} disabled={!!warning} aria-pressed={build.spec === spec.slug}
         onClick={() => setBuild(current => ({ ...current, spec: current.spec === spec.slug ? null : spec.slug }))}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
-        <img src={spec.icon} alt="" width={28} height={28} decoding="async" />{spec.name}
+        <ResilientImage src={spec.icon} alt="" width={28} height={28} fallback={<CatalogGlyph symbol="#ic-spark" />} />{spec.name}
       </button>)}
       <span className={styles.share}>{!warning && share}</span>
       <button type="button" className={styles.reset} disabled={!warning && !build.spec && !build.picks.some(Boolean) && !build.damaged?.length}
@@ -89,8 +89,7 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
                   // Touch focuses before click. Moving inline details then would move the button out from under the finger.
                   if (event.currentTarget.matches(":focus-visible")) setShown({ tier: tierIndex, column });
                 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- Blizzard's icon server */}
-                <img src={talent.icon} alt="" width={40} height={40} decoding="async" />
+                <ResilientImage src={talent.icon} alt="" width={40} height={40} fallback={<CatalogGlyph symbol="#ic-spark" />} />
                 <span>{talent.name}</span>
               </button>;
             })}

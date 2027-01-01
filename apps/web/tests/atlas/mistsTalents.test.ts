@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { existsSync } from "node:fs";
+import { localGameIcon } from "../../lib/games/wow/gameIcon.ts";
 import { localeQuery } from "../../components/platform/locale/useLocaleQuery.ts";
 import { footerLanguageHref } from "../../components/atlas/footerLanguageHref.ts";
 import { mistsClasses } from "../../lib/wow/mists/data.ts";
@@ -67,4 +69,14 @@ test("an unknown spec and an extra seventh digit do not hide the six readable Mi
   });
   assert.equal(parseMistsBuild(druid, undefined, "0000000").extraTalents, true);
   assert.equal(parseMistsBuild(druid, "fire", "").invalidSpec, true);
+});
+
+test("Asphyxiate resolves to its shipped icon even when Classic render is unavailable", () => {
+  const dk = mistsClasses.find(cls => cls.slug === "death-knight")!;
+  const talent = dk.tiers[2].talents.find(row => row.spellId === 108194)!;
+  const src = localGameIcon(talent.icon);
+  assert.match(src, /^\/assets\/.+\/ability_deathknight_asphixiate\.jpg$/);
+  assert.ok(existsSync("public" + src));
+  const other = dk.tiers[2].talents[0].icon;
+  assert.equal(localGameIcon(other), other);
 });

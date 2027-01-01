@@ -19,9 +19,10 @@ const catalog = new Map([
 ]);
 
 export function localGameIcon(src: string) {
-  const match = /^https:\/\/render\.worldofwarcraft\.com\/[a-z]+\/icons\/\d+\/([a-z0-9_-]+)\.jpg(?:\?.*)?$/i.exec(src);
+  const match = /^https:\/\/render\.worldofwarcraft\.com\/(?:classic-)?[a-z]+\/icons\/\d+\/([a-z0-9_-]+)\.jpg(?:\?.*)?$/i.exec(src);
   if (!match) return src;
   const name = match[1].toLowerCase();
+  if (name === "ability_deathknight_asphixiate") return "/assets/wow/mythic/player-tools/ability_deathknight_asphixiate.jpg";
   const file = catalog.get(name);
   if (file) return `/images/wow/catalog-icons/${file}.jpg`;
   const id = mounts[name];

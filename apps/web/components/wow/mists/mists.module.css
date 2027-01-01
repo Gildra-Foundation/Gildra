@@ -83,12 +83,12 @@
   background: var(--atlas-surface);
   cursor: pointer;
 }
-.talent img { flex: none; width: 40px; height: 40px; border-radius: 6px; }
+.talent :is(img, svg) { flex: none; width: 40px; height: 40px; border-radius: 6px; }
 .talent > span { min-width: 0; overflow-wrap: anywhere; }
 .talent:hover, .talent[data-shown] { border-color: var(--atlas-line-strong); }
 .talent[aria-pressed="true"] { color: var(--atlas-text-strong); border-color: color-mix(in srgb, var(--class-color) 85%, var(--atlas-line-strong)); background: var(--atlas-surface-selected); }
-.talent[data-dimmed] :is(img, span) { opacity: .5; }
-.talent[data-dimmed]:is(:hover, [data-shown]) :is(img, span) { opacity: .85; }
+.talent[data-dimmed] :is(img, svg, span) { opacity: .5; }
+.talent[data-dimmed]:is(:hover, [data-shown]) :is(img, svg, span) { opacity: .85; }
 
 .detail, .inlineDetail { display: grid; gap: var(--atlas-space-3); padding: var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 /* Let only the talent rows determine board height. A shorter hovered description must not move the page under the pointer. */
@@ -96,7 +96,7 @@
 .detail { max-height: 100%; overflow-y: auto; position: sticky; top: calc(var(--atlas-sticky-top) + var(--atlas-space-3)); }
 .inlineDetail { display: none; margin-block-start: 6px; }
 .cardHead { display: flex; align-items: center; gap: var(--atlas-space-3); }
-.cardHead img { flex: none; border-radius: 6px; }
+.cardHead :is(img, svg) { width: 44px; height: 44px; flex: none; border-radius: 6px; }
 .cardHead h2 { margin: 0; color: var(--atlas-text-strong); font: var(--atlas-weight-display) var(--atlas-text-title) / 1.25 var(--atlas-font-display); }
 .meta { display: flex; flex-wrap: wrap; gap: 4px var(--atlas-space-3); margin: 0; padding: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); list-style: none; }
 .description { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.5; white-space: pre-line; }
