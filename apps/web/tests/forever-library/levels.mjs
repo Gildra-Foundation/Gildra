@@ -25,6 +25,38 @@ try {
     await page.waitForURL(url => url.searchParams.has("q"));
     assert.equal(new URL(page.url()).searchParams.get("minLevel"), "1");
     assert.equal(new URL(page.url()).searchParams.get("maxLevel"), "60");
+    const reset = form.locator("a");
+    const submit = form.locator('button[type="submit"]');
+    await page.goto(base + prefix + "/wow/forever/library?type=item&quality=4");
+    const quality = form.locator('[name="quality"]');
+    assert.equal(await quality.inputValue(), "4");
+    await reset.click();
+    await reset.waitFor({ state: "detached" });
+    assert.equal(await quality.inputValue(), "");
+    await submit.click();
+    await page.waitForURL(url => url.searchParams.has("q"));
+    assert.equal(new URL(page.url()).searchParams.get("quality"), "");
+
+    await page.goto(base + prefix + "/wow/forever/professions/alchemy");
+    const source = form.locator('[name="source"]');
+    const camp = form.locator('[name="camp"]');
+    const fresh = form.locator('[name="fresh"]');
+    await source.selectOption("trainer");
+    await camp.selectOption("yes");
+    await fresh.check();
+    await submit.click();
+    await page.waitForURL(url => url.searchParams.get("fresh") === "yes");
+    await reset.click();
+    await reset.waitFor({ state: "detached" });
+    assert.equal(await source.inputValue(), "all");
+    assert.equal(await camp.inputValue(), "all");
+    assert.equal(await fresh.isChecked(), false);
+    await submit.click();
+    await page.waitForURL(url => url.searchParams.has("source"));
+    const params = new URL(page.url()).searchParams;
+    assert.equal(params.get("source"), "all");
+    assert.equal(params.get("camp"), "all");
+    assert.equal(params.has("fresh"), false);
     await page.close();
   }
 } finally {
