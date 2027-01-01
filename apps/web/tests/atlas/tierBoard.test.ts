@@ -85,6 +85,8 @@ describe("empty arena ranking", () => {
   it("explains the missing source and offers the actual consensus count", () => {
     assert.equal(tierCopy.ru.noArenaData("WowArcana", "tank", "3v3", ""), "У WowArcana пока нет данных по танкам в 3v3.");
     assert.equal(tierCopy.en.noArenaData("WowArcana", "tank", "3v3", "EU"), "WowArcana has no data for tanks in 3v3 (EU) yet.");
+    assert.equal(tierCopy.ru.noArenaData("Icy Veins", "tank", "", ""), "У Icy Veins пока нет данных по танкам.");
+    assert.equal(tierCopy.en.noArenaData("Icy Veins", "tank", "", ""), "Icy Veins has no data for tanks yet.");
     assert.equal(tierCopy.ru.compareAvailable(6), "Сравнить 6 специализаций");
     assert.equal(tierCopy.ru.compareAvailable(1), "Сравнить 1 специализацию");
     assert.equal(tierCopy.en.compareAvailable(6), "Compare 6 specializations");

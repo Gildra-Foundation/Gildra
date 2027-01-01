@@ -51,7 +51,7 @@ export const tierCopy = {
     trendFlat: "без изменений",
     empty: "По выбранным фильтрам специализаций нет.",
     noArenaData: (source: string, role: TierRole, bracket: string, region: string) =>
-      `У ${source} пока нет данных по ${{ tank: "танкам", healer: "лекарям", dps: "бойцам" }[role]} в ${bracket}${region ? ` (${region})` : ""}.`,
+      `У ${source} пока нет данных по ${{ tank: "танкам", healer: "лекарям", dps: "бойцам" }[role]}${bracket ? ` в ${bracket}` : ""}${region ? ` (${region})` : ""}.`,
     compareAvailable: (count: number) => `Сравнить ${count} ${pluralRu(count, "специализацию", "специализации", "специализаций")}`,
     allRegions: "По всем регионам",
     emptySample: "В образце есть только специализации бойцов для Mythic+.",
@@ -102,7 +102,7 @@ export const tierCopy = {
     trendFlat: "no change",
     empty: "No specializations match the selected filters.",
     noArenaData: (source: string, role: TierRole, bracket: string, region: string) =>
-      `${source} has no data for ${{ tank: "tanks", healer: "healers", dps: "damage dealers" }[role]} in ${bracket}${region ? ` (${region})` : ""} yet.`,
+      `${source} has no data for ${{ tank: "tanks", healer: "healers", dps: "damage dealers" }[role]}${bracket ? ` in ${bracket}` : ""}${region ? ` (${region})` : ""} yet.`,
     compareAvailable: (count: number) => `Compare ${count} ${count === 1 ? "specialization" : "specializations"}`,
     allRegions: "All regions",
     emptySample: "The sample only holds Mythic+ DPS specializations.",

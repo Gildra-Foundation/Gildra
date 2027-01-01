@@ -162,7 +162,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   }, [sim, simTables, targets, gear, activeRoles, specNames]);
   const roleEntries = useMemo(() => entriesFor(role), [entriesFor, role]);
   // Only an empty, successfully loaded source warrants a comparison lookup.
-  const emptyArena = mode === "pvp" && !compare && showBracket && Boolean(list.data) && !roleEntries.length;
+  const emptyArena = mode === "pvp" && !compare && Boolean(list.data) && !roleEntries.length;
   const needComparison = compare || emptyArena;
   const comparison = useTierCompare(useMemo(() => needComparison ? { mode, role, bracket, difficulty: sourceDifficulty } : null, [needComparison, mode, role, bracket, sourceDifficulty]));
   const classes = useMemo(() => {
@@ -399,10 +399,11 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const comparisonCount = comparison.data?.consensus.length ?? 0;
   const emptyText = emptyArena ? (
     <>
-      {copy.noArenaData(sourceLabel(source), role, sourceCopy.brackets[bracket], showRegion && region !== "all" ? sourceCopy.regions[region] : "")}
+      {copy.noArenaData(sourceLabel(source), role, showBracket ? sourceCopy.brackets[bracket] : "", showRegion && region !== "all" ? sourceCopy.regions[region] : "")}
       {comparisonCount ? (
         <span className={styles.compareAction}>
           <AtlasButton size="sm" onClick={() => setLayout("compare")}>{copy.compareAvailable(comparisonCount)}</AtlasButton>
+          {overallPvp ? <span>{sourceCopy.brackets[bracket]}</span> : null}
           {showRegion && region !== "all" ? <span>{copy.allRegions}</span> : null}
         </span>
       ) : null}
