@@ -15,7 +15,7 @@ type Copy = {
   leveling: string; from: string; recipesFrom: string; sources: Record<RecipeSource, string>;
   addSources: (names: string) => string; extendTo: (skill: number) => string;
   skill: string; recipe: string; reagents: string; cost: string;
-  stepsLabel: string; shopping: string; item: string; need: string; have: string; stockRange: string; stockLarge: string; band: (yellow: number, green: number, grey: number) => string;
+  stepsLabel: string; shopping: string; item: string; need: string; have: string; stockRejected: (large: boolean, saved: string) => string; band: (yellow: number, green: number, grey: number) => string;
   training: string; noPrice: string; short: string; reachedOnly: (skill: number) => string;
   noPrices: string; noRoute: string; complete: string; skillRange: string;
   profit: string; profitLabel: string; sale: string; median: string; margin: string; perCraft: string; showAll: (n: number) => string; showLess: string; noProfit: string;
@@ -52,7 +52,8 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     sources: { start: "Known", trainer: "Trainer", research: "Discovery", specialization: "Specialization", vendor: "Vendor", quest: "Quest", drop: "Drop" },
     addSources: (names) => `To continue, include recipes from these sources: ${names}.`, extendTo: (skill) => `Show route to ${skill}`,
     skill: "Skill", recipe: "Recipe", reagents: "Reagents", cost: "Cost",
-    stepsLabel: "Leveling steps", shopping: "Shopping list", item: "Reagent", need: "Need", have: "Have", stockRange: "Enter a whole number, zero or above.", stockLarge: "Number too large. Stock unchanged.",
+    stepsLabel: "Leveling steps", shopping: "Shopping list", item: "Reagent", need: "Need", have: "Have",
+    stockRejected: (large, saved) => `${large ? "Number too large." : "Only whole numbers from zero are allowed."} Kept ${saved}.`,
     band: (yellow, green, grey) => `Orange to ${yellow}, yellow to ${green}, green to ${grey}`,
     training: "Trainer recipes", noPrice: "No price", short: "Market has only", reachedOnly: (skill) => `These recipes stop giving skill at ${skill}. Add more recipe sources to go further.`,
     noPrices: "Auction prices are unavailable right now: the route uses the fewest reagents.", noRoute: "No recipe of the chosen sources gives skill from this level.",
@@ -97,7 +98,8 @@ export const professionsCopy: Record<"en" | "ru", Copy> = {
     sources: { start: "Известные", trainer: "Наставник", research: "Открытие", specialization: "Специализация", vendor: "Торговец", quest: "Задание", drop: "Добыча" },
     addSources: (names) => `Чтобы продолжить, добавьте источники рецептов: ${names}.`, extendTo: (skill) => `Показать путь до ${skill}`,
     skill: "Навык", recipe: "Рецепт", reagents: "Реагенты", cost: "Цена",
-    stepsLabel: "Шаги прокачки", shopping: "Список покупок", item: "Реагент", need: "Нужно", have: "Есть", stockRange: "Введите целое число от нуля.", stockLarge: "Слишком большое число. Запас не изменён.",
+    stepsLabel: "Шаги прокачки", shopping: "Список покупок", item: "Реагент", need: "Нужно", have: "Есть",
+    stockRejected: (large, saved) => `${large ? "Слишком большое число." : "Нужны целые числа от нуля."} Оставлено ${saved}.`,
     band: (yellow, green, grey) => `Оранжевый до ${yellow}, жёлтый до ${green}, зелёный до ${grey}`,
     training: "Рецепты у наставника", noPrice: "Нет цены", short: "На рынке только", reachedOnly: (skill) => `Эти рецепты перестают давать навык на ${skill}. Добавьте другие источники рецептов, чтобы идти дальше.`,
     noPrices: "Цены аукциона сейчас недоступны: путь построен по наименьшему числу реагентов.", noRoute: "С этого уровня ни один рецепт из выбранных не даёт навык.",

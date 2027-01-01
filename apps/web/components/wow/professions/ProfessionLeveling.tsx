@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { formatNumber } from "@/lib/format";
 import clsx from "clsx";
 import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, ChevronDown, FlaskConical, GitBranch, GraduationCap, Info, ScrollText, Skull, Store } from "lucide-react";
@@ -260,7 +261,7 @@ export function ProfessionLeveling(props: Props) {
                       <ProfessionIcon url={professionIconUrl(info?.icon)} size={24} />
                       <span><ItemName id={entry.item} name={info?.name[lang] ?? String(entry.item)} records={records} lang={lang} libraryOpen={libraryOpen} /><span className={styles.qty} aria-hidden="true"> ×{entry.qty.toLocaleString(lang)}</span>{"\u00a0"}<ProfessionRank rank={info?.ranks && entry.buy && !entry.buy.vendor ? entry.buy.rank : null} lang={lang} /></span>
                     </span>
-                    {stockError?.item === entry.item ? <span id={`${listId}-stock-error`} className={styles.short} role="alert">{stockError.large ? c.stockLarge : c.stockRange}</span> : null}
+                    {stockError?.item === entry.item ? <span id={`${listId}-stock-error`} className={styles.short} role="alert">{c.stockRejected(stockError.large, formatNumber(have[entry.item] ?? 0, lang))}</span> : null}
                     {cost && cost.short > 0 ? <span className={styles.short}>{c.short} {(entry.qty - cost.short).toLocaleString(lang)}</span> : null}
                   </th>
                   <td data-numeric className={clsx(styles.need, styles.needCell)}>{entry.qty.toLocaleString(lang)}</td>
