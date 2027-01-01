@@ -32,3 +32,11 @@ it("keeps a Latin instance title with the Russian guide and map in its preview",
   assert.equal(preview?.description, guide.resolvedDescription);
   assert.deepEqual(preview?.tooltip?.blocks, blocks);
 });
+
+it("only opens a map preview when the world block has a verified plan", async () => {
+  const block = { type: "world_info", map_pictures: [] as object[] };
+  globalThis.fetch = async () => Response.json({ name: "Prison", type: "map", tooltip: { blocks: [block] } });
+  assert.equal(await loadRecordPreview("map-empty", "en"), null);
+  block.map_pictures.push({ ui_map_id: 2669, image_url: "/maps/tiles/2669/0/0_0.webp" });
+  assert.deepEqual((await loadRecordPreview("map-plan", "en"))?.tooltip?.blocks, [block]);
+});

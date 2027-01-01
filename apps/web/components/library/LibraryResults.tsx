@@ -47,7 +47,7 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
   const gameId = (row: LibraryRecordView) => row.type === "creature"
     || (row.type === "item" && ((items.get(row.name)?.length ?? 0) > 1 || Number(query.q) === row.externalId))
     ? gameIdLabel(row.externalId) : undefined;
-  const preview = (row: LibraryRecordView) => (
+  const preview = (row: LibraryRecordView) => row.hasMapPicture === false ? null : (
     <RecordPreviewButton id={row.id} externalId={row.externalId} type={row.type} lang={lang} iconSymbol={iconSymbol} iconUrl={row.iconUrl}
       labels={{ label: copy.previewLabel([row.name, gameId(row)].filter(Boolean).join(" · ")), loading: copy.previewLoading, error: copy.previewError, retry: copy.retry }}
       className={styles.preview} href={row.href} />
@@ -67,7 +67,7 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
           {rows.map((row) => (
             <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} iconSymbol={iconSymbol} quality={row.quality} description={row.type === "pvp_talent" ? undefined : row.description}
               wrapMeta={row.type === "pvp_talent"}
-              meta={[gameId(row), row.spellContext, row.slot]} previewId={row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
+              meta={[gameId(row), row.spellContext, row.slot]} previewId={row.hasMapPicture === false ? undefined : row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
           ))}
         </CatalogRecordList>
       ) : null}

@@ -1,3 +1,5 @@
+import { recordMapCopy } from "@/lib/library/recordMapCopy";
+import mapStyles from "./recordMap.module.css";
 import { toyBlocks } from "./toyText";
 import { battlePetBlocks } from "./petAbilityText";
 import { ResilientImage } from "@/components/media/ResilientImage";
@@ -82,6 +84,18 @@ function TooltipBlock({ block, entityType, product, lang, mentions }: { block: B
   const copy = tooltipContentCopy[lang];
   const type = String(block.type ?? "");
   if (type === "name") return null;
+  if (type === "world_info" && entityType === "map") {
+    const captions = recordMapCopy[lang];
+    return rows(block.map_pictures).map((picture, index) => {
+      const id = Number(picture.ui_map_id);
+      const url = String(picture.image_url ?? "");
+      if (!url.startsWith("/maps/tiles/")) return null;
+      return <figure className={mapStyles.thumbnail} key={id}>
+        <img src={url} alt="" loading="lazy" />
+        <figcaption>{captions.plans[id] ?? captions.preview(index + 1)}</figcaption>
+      </figure>;
+    });
+  }
   if (type === "achievement_info") return <AchievementTooltip product={product} block={block} lang={lang} />;
   if (type === "item_level") return <div className="db-tooltip-level">
     {copy.itemLevel} {String(block.value ?? "")}

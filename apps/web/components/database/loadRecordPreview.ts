@@ -14,6 +14,8 @@ export async function loadRecordPreview(id: string, lang: Lang, iconUrl?: string
   if (!record) return null;
   // The display projection can keep structured facts under an English title.
   const view = catalogLocaleView({ ...record, iconUrl: catalogIconUrl({ ...record, iconUrl: record.iconUrl || iconUrl }) }, lang);
+  if (view.type === "map" && !view.tooltip?.blocks?.some(block =>
+    block.type === "world_info" && Array.isArray(block.map_pictures) && block.map_pictures.length)) return null;
   return view.tooltip?.blocks?.some(block => block.type !== "name" && block.type !== "provenance")
     ? withVariantQuality(view) : null;
 }

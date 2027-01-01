@@ -128,6 +128,9 @@ func (s *Service) Summaries(ctx context.Context, params SummaryParams) (SummaryP
 			card.Description = ""
 		}
 	}
+	if err := s.resolveMapSummaries(ctx, page.Entities); err != nil {
+		return SummaryPage{}, err
+	}
 	if err := s.resolveSpellSummaries(ctx, page.Entities); err != nil {
 		return SummaryPage{}, err
 	}

@@ -18,3 +18,5 @@
   .dialog.dialog:global(.ui-dialog) { width: 100vw; }
   .zoom.zoom output { display: block; }
 }
+.thumbnail { display: grid; margin: var(--atlas-space-2) 0 0; gap: var(--atlas-space-1); }
+.thumbnail img { width: 100%; max-width: 256px; height: auto; }

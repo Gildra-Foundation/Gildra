@@ -35,6 +35,7 @@ export type LibraryRecordView = {
   slot?: string;
   requiredLevel?: number;
   /** Spell school and cast time, as the player reads them. */
+  hasMapPicture?: boolean;
   spellContext?: string;
   school?: string;
   castTime?: string;
@@ -106,6 +107,7 @@ export function libraryRecordView(entity: LibrarySummary, lang: Lang, product = 
     ...(entity.itemLevel ? { itemLevel: entity.itemLevel } : {}),
     ...(slot ? { slot } : {}),
     ...(required > 0 ? { requiredLevel: required } : {}),
+    ...(entity.type === "map" ? { hasMapPicture: highlight("map_picture") === "1" } : {}),
     ...(spellContext ? { spellContext } : {}),
     ...(school ? { school: highlightLabel("school", school, lang) } : {}),
     ...(cast ? { castTime: castTimeLabel(cast, lang) } : {}),
