@@ -124,7 +124,7 @@ function Results({ data, query, copy, locale, base, prefix, specs }: Ctx) {
         ]}
       />
       {data.runs.length < data.sample.runs && limit < 100
-        ? <a className={`${shared.link} ${styles.more}`} href={`${hrefWith(base, { ...query, limit: Math.min(100, limit + pageSize) })}#runs`}>{copy.routes.more}</a>
+        ? <a className={`${shared.link} ${styles.more}`} href={`${hrefWith(base, { ...query, limit: Math.min(100, limit + pageSize) })}#run-${data.runs[data.runs.length - 1].id}`}>{copy.routes.more}</a>
         : null}
     </AtlasSection>
   );
