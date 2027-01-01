@@ -1,6 +1,7 @@
 "use client";
 
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
+import { isReputationActivity } from "@/lib/library/skillLines";
 import { gameIdLabel } from "@/lib/library/gameId";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import { CatalogRecordList, CatalogRecordRow } from "@/components/database/CatalogRecordRow";
@@ -40,7 +41,8 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
   });
 
   const guides = query.dataset === "encounters" && query.product === "wow" ? list.rows.filter(isKeystoneGuide) : [];
-  const rows = guides.length ? list.rows.filter(row => !isKeystoneGuide(row)) : list.rows;
+  const activities = query.dataset === "professions" && query.product === "wow" ? list.rows.filter(isReputationActivity) : [];
+  const rows = guides.length || activities.length ? list.rows.filter(row => !guides.includes(row) && !activities.includes(row)) : list.rows;
   const gameId = (row: LibraryRecordView) => row.type === "creature" ? gameIdLabel(row.externalId) : undefined;
   const preview = (row: LibraryRecordView) => (
     <RecordPreviewButton id={row.id} externalId={row.externalId} type={row.type} lang={lang} iconSymbol={iconSymbol} iconUrl={row.iconUrl}
@@ -68,10 +70,10 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
       ) : null}
 
       <ListMore lang={lang} list={list} nextHref={nextHref} styles={styles} />
-      {guides.length ? (
-        <AtlasSection id="keystone-guide" title={copy.keystoneGuide}>
+      {guides.length || activities.length ? (
+        <AtlasSection id={guides.length ? "keystone-guide" : "activities"} title={guides.length ? copy.keystoneGuide : copy.activities}>
           <CatalogRecordList>
-            {guides.map(row => <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} description={row.description} />)}
+            {[...guides, ...activities].map(row => <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} description={row.description} />)}
           </CatalogRecordList>
         </AtlasSection>
       ) : null}

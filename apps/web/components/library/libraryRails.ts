@@ -54,6 +54,7 @@ const FACET_ORDER = ["class", "specialization", "race", "profession", "equipment
 function groupFacets(categories: CatalogCategory[]) {
   const grouped = new Map<string, CatalogCategory[]>();
   for (const category of categories) {
+    if (category.path === "professions/hungry-tortollan") continue;
     if (!FACET_LABELS[category.facet] || category.count <= 0) continue;
     const entries = grouped.get(category.facet) ?? [];
     entries.push(category);

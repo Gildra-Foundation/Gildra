@@ -7,6 +7,7 @@ const ENTITY_TYPE_LABELS: Record<string, [en: string, ru: string]> = {
   class: ["Class", "Класс"], specialization: ["Specialization", "Специализация"], talent: ["Talent", "Талант"],
   pvp_talent: ["PvP talent", "PvP-талант"], talent_tree: ["Talent tree", "Дерево талантов"],
   instance: ["Dungeon or raid", "Подземелье или рейд"], encounter: ["Boss encounter", "Сражение с боссом"],
+  activity: ["Activity", "Занятие"],
   profession: ["Profession", "Профессия"], recipe: ["Recipe", "Рецепт"], creature: ["Creature", "Существо"],
   quest_reward_package: ["Quest reward set", "Набор наград за задание"], quest: ["Quest", "Задание"],
   map: ["Map", "Карта"], ui_map: ["Interface map", "Карта интерфейса"], area: ["Zone", "Зона"], faction: ["Faction", "Фракция"],

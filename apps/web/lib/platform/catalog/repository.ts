@@ -1,3 +1,4 @@
+import { isReputationActivity } from "@/lib/library/skillLines";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { entityTypeLabel } from "./entityTypeLabel";
 import "server-only";
@@ -232,7 +233,7 @@ async function searchOneGame(gameId: CatalogGameId, kind: SearchKind, query: str
     });
     return {
       items: page.data.map((item): PlatformCatalogItem => ({
-        id: `wow:${item.id}`, gameId: "wow", kind: item.type === "item" ? "items" : "entities", entityType: item.type,
+        id: `wow:${item.id}`, gameId: "wow", kind: item.type === "item" ? "items" : "entities", entityType: isReputationActivity(item) ? "activity" : item.type,
         name: item.name || `${entityTypeLabel(item.type, locale === "ru_RU" ? "ru" : "en")} #${item.externalId}`, description: compactText(item.description, ""),
         iconUrl: catalogIconUrl(item, product), href: libraryRecordPath(locale === "ru_RU" ? "ru" : "en", item.type, item.id, item.slug || item.externalId, item.product || product),
         meta: ["World of Warcraft"],

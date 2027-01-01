@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/i18n-paths";
 export const libraryCardCopy = {
   ru: {
     idOutOfRange: searchCopy.ru.idOutOfRange,
+    activities: "Занятия для повышения репутации",
     keystoneGuide: "Справка по эпохальным ключам",
     instant: "Мгновенно",
     range: (yards: string) => `Дальность ${yards} м`,
@@ -34,6 +35,7 @@ export const libraryCardCopy = {
   },
   en: {
     idOutOfRange: searchCopy.en.idOutOfRange,
+    activities: "Reputation activities",
     keystoneGuide: "Mythic+ guide",
     instant: "Instant",
     range: (yards: string) => `Range ${yards} yd`,

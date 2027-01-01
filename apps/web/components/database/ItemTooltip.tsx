@@ -1,3 +1,4 @@
+import { recipeSkills } from "@/lib/library/skillLines";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { formatNumber } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
@@ -16,12 +17,14 @@ export function ItemRegistry({ block, lang }: { block: Block; lang: Lang }) {
 
 export function RecipeInfo({ block, lang, product }: { block: Block; lang: Lang; product: string }) {
   const copy = tooltipContentCopy[lang];
-  const professions = rows(block.professions);
+  const { skills, activity } = recipeSkills(rows(block.professions), product);
   const reagents = rows(block.reagents);
   const currencies = rows(block.currencies);
   const outputs = rows(block.outputs);
   return <div className="db-tooltip-recipe-info">
-    {professions.length ? <div><b>{copy.profession}:</b> {professions.map((entry) => `${String(entry.name || entry.external_id)}${Number(entry.min_skill_rank ?? 0) > 0 ? ` (${String(entry.min_skill_rank)})` : ""}`).join(", ")}</div> : null}
+    {activity ? <div><b>{copy.activity}:</b> {activity}</div> : null}
+    {skills.length ? <div><b>{copy.profession}:</b> {skills.map(({ name, rank, alchemyResearch }) =>
+      `${alchemyResearch ? `${copy.alchemy} · ` : ""}${name}${rank ? ` (${rank})` : ""}`).join(", ")}</div> : null}
     {outputs.length ? <div className="db-tooltip-related"><b>{copy.creates}:</b>{outputs.map((entry) => <span key={String(entry.external_id)}>{String(entry.name || `Item #${entry.external_id}`)}</span>)}</div> : null}
     {reagents.length ? <div className="db-tooltip-related"><b>{copy.reagents}:</b>{reagents.map((entry, index) => <span key={`${String(entry.external_id)}-${index}`}>{String(entry.name || `Item #${entry.external_id}`)} ×{String(entry.quantity ?? 0)}{Number(entry.recraft_quantity ?? 0) > 0 ? ` (${copy.recraft}: ${String(entry.recraft_quantity)})` : ""}</span>)}</div> : null}
     {currencies.length ? <div className="db-tooltip-related"><b>{copy.currency}:</b>{currencies.map((entry) => <span key={String(entry.external_id)}>

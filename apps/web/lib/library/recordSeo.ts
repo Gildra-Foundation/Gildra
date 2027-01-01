@@ -1,3 +1,4 @@
+import { isReputationActivity, recipeSkills } from "@/lib/library/skillLines";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import type { Lang } from "@/lib/i18n-paths";
 import { clipDescription } from "@/lib/seo/metadata";
@@ -68,8 +69,8 @@ function recordDetails(record: SeoRecord, lang: Lang, facts: readonly SeoFact[])
     }
     case "recipe": {
       const recipe = block("recipe_info");
-      const profession = list(recipe?.professions)[0];
-      const skill = Number(profession?.min_skill_rank);
+      const profession = recipeSkills(list(recipe?.professions)).skills[0];
+      const skill = Number(profession?.rank);
       return { before: text(profession?.name), after: "", facts: [text(profession?.name), skill > 1 && copy.skill(skill), names(recipe?.reagents) && copy.reagents(names(recipe?.reagents))] };
     }
     case "pvp_talent": {
@@ -108,7 +109,7 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 export function recordWords(record: SeoRecord, lang: Lang, facts: readonly SeoFact[] = []): PageWords {
   const copy = recordSeoCopy[lang];
   const { name } = record;
-  const kind = recordKinds[isKeystoneGuide(record) ? "keystone_guide" : record.type]?.[lang] ?? copy.record;
+  const kind = recordKinds[isReputationActivity(record) ? "activity" : isKeystoneGuide(record) ? "keystone_guide" : record.type]?.[lang] ?? copy.record;
   const details = recordDetails(record, lang, facts);
   const shown = details.facts.filter(isText);
   const known = shown.filter((entry, index) => !shown.slice(0, index).some((earlier) => earlier.includes(entry)));

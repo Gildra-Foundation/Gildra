@@ -4,6 +4,7 @@ type Kind = { en: string; ru: string };
 
 /** What a record is, the way a player searches for it: "WoW Epic Item", «задание WoW». */
 export const recordKinds: Record<string, Kind> = {
+  activity: { en: "Reputation Activity", ru: "занятие для повышения репутации" },
   item: { en: "Item", ru: "предмет" }, spell: { en: "Spell", ru: "заклинание" }, creature: { en: "NPC", ru: "NPC" },
   quest: { en: "Quest", ru: "задание" }, recipe: { en: "Recipe", ru: "рецепт" }, mount: { en: "Mount", ru: "транспорт" },
   toy: { en: "Toy", ru: "игрушка" }, battle_pet: { en: "Battle Pet", ru: "боевой питомец" },

@@ -1,3 +1,4 @@
+import { isReputationActivity } from "@/lib/library/skillLines";
 import { gameIdLabel } from "@/lib/library/gameId";
 import { libraryEditions } from "@/lib/library/product";
 import { LocaleQuerySignal } from "@/components/platform/locale/useLocaleQuery";
@@ -91,7 +92,7 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   // Blizzard placeholders such as $s1 or $@spelldesc never reach the public UI.
   const description = unresolvedDescription ? "" : rawDescription;
   const guide = isKeystoneGuide(entity);
-  const typeLabel = guide ? copy.keystoneGuide : entityTypeLabel(entity.type, lang, entityType?.label);
+  const typeLabel = isReputationActivity(entity) ? copy.activity : guide ? copy.keystoneGuide : entityTypeLabel(entity.type, lang, entityType?.label);
   const displayName = entity.name || englishName || `${typeLabel} #${entity.externalId}`;
   const productQuery = entity.product === "wow" ? "" : `?product=${encodeURIComponent(entity.product)}`;
   const iconSymbol = entityType?.iconSymbol ?? "#ic-gem";
