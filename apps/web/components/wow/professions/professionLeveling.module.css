@@ -133,8 +133,6 @@
 }
 @media (max-width: 600px) {
   .summary.summary { padding: 14px; }
-  .sources { flex-wrap: nowrap; margin-inline: -14px; padding: 2px 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .chip, .legendButton { flex: none; }
   .shopTable tbody th, .shopTable td { padding-inline-start: 6px; }
   .shopTable tbody th { padding-inline-start: 0; }
   .shopTable .needCell { display: none; }
