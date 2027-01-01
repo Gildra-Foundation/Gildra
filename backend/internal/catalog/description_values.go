@@ -829,7 +829,7 @@ func resolveDescriptionTextAtDepth(text string, currentSpellID int64, values map
 		}
 		return token
 	})
-	return sanitizeUnresolvedDescriptionTemplates(resolvePlural(text, locale), locale)
+	return readableSpeedEffects(sanitizeUnresolvedDescriptionTemplates(resolvePlural(text, locale), locale))
 }
 
 func sanitizeUnresolvedDescriptionTemplates(text, locale string) string {
@@ -943,8 +943,7 @@ func resolveConditionalDescriptionTokens(text string, currentSpellID int64, valu
 		falseText = resolveConditionalDescriptionTokens(falseText, currentSpellID, values, locale)
 		trueText = resolveDescriptionTextWithoutConditionals(trueText, currentSpellID, values, locale)
 		falseText = resolveDescriptionTextWithoutConditionals(falseText, currentSpellID, values, locale)
-		label := conditionalLabel(condition, values)
-		replacement := formatConditionalDescription(label, trueText, falseText, locale)
+		replacement := describeCondition(condition, trueText, falseText, values, locale)
 		if start > 0 {
 			previous := rune(text[start-1])
 			if !unicode.IsSpace(previous) && previous != '(' && previous != '[' {
