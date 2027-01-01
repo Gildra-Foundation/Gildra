@@ -23,7 +23,7 @@ import { stageInsets, useMapRoom } from "./ui/useMapRoom";
 import { NARROW_QUERY } from "./ui/layout";
 import { placeFacts } from "./ui/placeFacts";
 import { useLessMotion } from "./ui/useLessMotion";
-import { cameraOf, mapAddress, readAddress } from "./viewer/address";
+import { cameraOf, clearPosterSelection, mapAddress, navigatePoster, readAddress } from "./viewer/address";
 import { CompareDivider } from "./viewer/CompareDivider";
 import { eraIndex } from "./viewer/eraIndex";
 import { MapMarkers, type MarkersHandle } from "./viewer/MapMarkers";
@@ -359,13 +359,20 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   }, [full, handle]);
 
   // ------------------------------------------------------------ actions
+  const openPoster = (id: number | null, poi?: string, event?: string) =>
+    navigatePoster(lang, bundle?.maps ?? [], homeId, id, poi, event);
+  const dismiss = () => {
+    setSelected(null);
+    if (staticMap) clearPosterSelection();
+  };
   const openMap = (id: number) => {
     setSelected(null);
-    if (staticMap) setFocus(byId?.get(id) ?? null);
+    if (staticMap) openPoster(id);
     else engineRef.current?.flyToMap(id);
   };
   const openPoi = (poi: AtlasPoi) => {
     const engine = engineRef.current;
+    if (staticMap) return openPoster(poi.map, poi.id);
     if (!engine) { setSelected({ type: "poi", poi }); return; }
     // A point that is a place of its own (Dalaran over the Broken Isles) opens that map.
     if (poi.target !== undefined && engine.maps.has(poi.target)) { openMap(poi.target); return; }
@@ -376,6 +383,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     engine.flyToPoint(poi.map, poi.x, poi.y, isWide(engine.maps.get(poi.map)) ? 5 : 1.8);
   };
   const openEvent = (event: AtlasEvent) => {
+    if (staticMap) return openPoster(event.map ?? start, undefined, event.id);
     setSelected({ type: "event", event });
     setPosition(eventMoment(event, art));
     flyToEvent(event);
@@ -408,7 +416,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   useEffect(() => { if (started && focus) compareLink(); }, [started, focus]);
 
   const onEscape = useEffectEvent((event: KeyboardEvent) => {
-    if (selected) setSelected(null);
+    if (selected) dismiss();
     else if (compare && event.target !== surface.current) setCompare(null);
     else if (full && !document.fullscreenElement) setFull(false);
     // Nothing to close: one level up, like the game's map.
@@ -430,7 +438,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
   const selection: PanelSelection = selected?.type === "poi" ? { ...selected, where: byId ? whereabouts(byId, selected.poi.map) : "", target: leadsTo(byId, selected.poi) } : selected;
   const panel = bundle ? (
     <MapPlacePanel lang={lang} facts={facts} places={list?.places ?? []} placesTitle={list?.title ?? copy.places} placesKind={list?.kind ?? "city"} current={focus?.id ?? null} selection={selection} sheet={narrow}
-      onClose={() => setSelected(null)} onPoi={openPoi} onEvent={openEvent} onMap={openMap} onHoverMap={highlight} />
+      onClose={dismiss} onPoi={openPoi} onEvent={openEvent} onMap={openMap} onHoverMap={highlight} />
   ) : null;
   const search = searchBundle ? <MapSearchBox lang={lang} bundle={searchBundle} bundleUrl={bundleUrl} byId={byId} exists={existsNow} onPick={pickHit} /> : null;
   if (staticMap) return <>

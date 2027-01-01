@@ -46,3 +46,22 @@ export function mapAddress(prefix: string, page: AtlasMap, homeId: number | null
   const query = params.toString();
   return `${prefix}${page.id === homeId ? "/wow/map" : mapPagePath(page)}${query ? `?${query}` : ""}`;
 }
+
+/** A static poster is rendered by its page. Indoor maps may only have a parent page. */
+export function navigatePoster(lang: string, maps: readonly AtlasMap[], homeId: number | null, id: number | null, poi?: string, event?: string) {
+  let page = maps.find(map => map.id === id);
+  while (page && !page.page && page.id !== homeId) {
+    const parent = page.parent;
+    page = maps.find(map => map.id === parent);
+  }
+  if (!page) return;
+  const url = mapAddress(lang === "ru" ? "/ru" : "", page, homeId, { view: null, era: null, at: null, poi, event });
+  if (url !== window.location.pathname + window.location.search) window.location.assign(url);
+}
+
+export function clearPosterSelection() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("poi");
+  url.searchParams.delete("event");
+  window.history.replaceState(null, "", url);
+}
