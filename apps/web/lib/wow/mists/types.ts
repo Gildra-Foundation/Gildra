@@ -46,3 +46,12 @@ export function mistsBuildQuery(build: MistsBuild) {
   const query = params.toString();
   return query ? `?${query}` : "";
 }
+
+/** Only an explicit selection edits the link or repairs a damaged tier. */
+export function toggleMistsTalent(build: MistsBuild, tier: number, column: number): MistsBuild {
+  return {
+    ...build,
+    damaged: build.damaged?.filter(index => index !== tier),
+    picks: build.picks.map((value, index) => index === tier ? (value === column + 1 ? 0 : column + 1) : value),
+  };
+}

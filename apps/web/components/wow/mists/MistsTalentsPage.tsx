@@ -55,7 +55,7 @@ export function MistsClassTalentsPage({ lang, cls, build }: { lang: Lang; cls: M
     <ClassPicker lang={lang} current={cls.slug} />
     <MistsCalculator key={cls.slug} cls={forCalculator(cls, lang)} initial={build}
       copy={{ spec: t.spec, level: t.level, tiers: t.tiers, reset: t.reset, repair: t.repair,
-        invalidSpec: t.invalidSpec, extraTalents: t.extraTalents, accept: t.accept }}
+        invalidSpec: t.invalidSpec, extraTalents: t.extraTalents, accept: t.accept, choose: t.choose, remove: t.remove }}
       share={<AtlasShareButton title={`${title} — ${t.title}`} locale={lang} />} />
   </AtlasFrame>;
 }

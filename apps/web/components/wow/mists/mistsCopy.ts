@@ -14,6 +14,8 @@ export const mistsCopy = {
     invalidSpec: "This specialization is unavailable for this class.",
     extraTalents: "The link contains more than six talent choices.",
     accept: "Keep valid choices and update link",
+    choose: "Choose talent",
+    remove: "Remove talent",
     reset: "Reset",
   },
   ru: {
@@ -31,6 +33,8 @@ export const mistsCopy = {
     invalidSpec: "Такой специализации нет у этого класса.",
     extraTalents: "В ссылке указано больше шести талантов.",
     accept: "Оставить доступное и обновить ссылку",
+    choose: "Выбрать талант",
+    remove: "Снять талант",
     reset: "Сбросить",
   },
 } as const;

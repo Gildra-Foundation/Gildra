@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { useMediaQuery } from "@/lib/client/useMediaQuery";
-import { mistsBuildQuery, type MistsBuild } from "@/lib/wow/mists/types";
+import { mistsBuildQuery, toggleMistsTalent, type MistsBuild } from "@/lib/wow/mists/types";
 import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
 import styles from "./mists.module.css";
 
@@ -16,7 +16,7 @@ export type CalculatorClass = {
   specs: { slug: string; name: string; icon: string }[];
   tiers: { level: number; talents: CalculatorTalent[] }[];
 };
-type Copy = { spec: string; level: string; tiers: string; repair: string; reset: string; invalidSpec: string; extraTalents: string; accept: string };
+type Copy = { spec: string; level: string; tiers: string; repair: string; reset: string; invalidSpec: string; extraTalents: string; accept: string; choose: string; remove: string };
 type Spot = { tier: number; column: number };
 
 function TalentCard({ talent }: { talent: CalculatorTalent }) {
@@ -36,7 +36,7 @@ function TalentCard({ talent }: { talent: CalculatorTalent }) {
  */
 export function MistsCalculator({ cls, initial, copy, share }: { cls: CalculatorClass; initial: MistsBuild; copy: Copy; share: ReactNode }) {
   const [build, setBuild] = useState(initial);
-  const inlineDetail = useMediaQuery("(max-width: 900px)");
+  const inlineDetail = useMediaQuery("(max-width: 900px), (hover: none)");
   const firstPicked = initial.picks.findIndex(Boolean);
   const [shown, setShown] = useState<Spot>(firstPicked >= 0 ? { tier: firstPicked, column: initial.picks[firstPicked] - 1 } : { tier: 0, column: 0 });
 
@@ -52,7 +52,7 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
 
   const pick = (tier: number, column: number) => {
     setShown({ tier, column });
-    setBuild(current => ({ ...current, damaged: current.damaged?.filter(index => index !== tier), picks: current.picks.map((value, index) => index === tier ? (value === column + 1 ? 0 : column + 1) : value) }));
+    setBuild(current => toggleMistsTalent(current, tier, column));
   };
   const detail = cls.tiers[shown.tier].talents[shown.column];
 
@@ -83,7 +83,14 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
               return <button key={talent.name} type="button" className={styles.talent} disabled={!!warning} aria-pressed={chosen}
                 data-dimmed={build.picks[tierIndex] !== 0 && !chosen || undefined}
                 data-shown={shown.tier === tierIndex && shown.column === column || undefined}
-                onClick={() => pick(tierIndex, column)}
+                aria-expanded={inlineDetail ? shown.tier === tierIndex && shown.column === column : undefined}
+                onClick={event => {
+                  if (!inlineDetail) return pick(tierIndex, column);
+                  setShown({ tier: tierIndex, column });
+                  // Opening the new details removes the previous card above the tapped row.
+                  const row = event.currentTarget.closest("li");
+                  requestAnimationFrame(() => row?.scrollIntoView({ block: "nearest", behavior: "instant" }));
+                }}
                 onPointerEnter={event => { if (!inlineDetail && event.pointerType === "mouse") setShown({ tier: tierIndex, column }); }}
                 onFocus={event => {
                   // Touch focuses before click. Moving inline details then would move the button out from under the finger.
@@ -95,7 +102,12 @@ export function MistsCalculator({ cls, initial, copy, share }: { cls: Calculator
             })}
           </div>
           {/* Phones: the text opens under its own row instead of a side panel far below. */}
-          {shown.tier === tierIndex && <div className={styles.inlineDetail}><TalentCard talent={detail} /></div>}
+          {shown.tier === tierIndex && <div className={styles.inlineDetail}>
+            <TalentCard talent={detail} />
+            <AtlasButton disabled={!!warning} onClick={() => pick(tierIndex, shown.column)}>
+              {build.picks[tierIndex] === shown.column + 1 ? copy.remove : copy.choose}
+            </AtlasButton>
+          </div>}
         </li>)}
       </ol>
       <div className={styles.detailSlot}><aside className={styles.detail}><TalentCard talent={detail} /></aside></div>

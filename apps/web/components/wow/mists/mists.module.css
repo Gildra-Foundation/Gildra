@@ -101,7 +101,8 @@
 .meta { display: flex; flex-wrap: wrap; gap: 4px var(--atlas-space-3); margin: 0; padding: 0; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); list-style: none; }
 .description { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-body); line-height: 1.5; white-space: pre-line; }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (hover: none) {
+  .tier { scroll-margin-block-start: var(--atlas-sticky-top); }
   .board { grid-template-columns: minmax(0, 1fr); }
   .detailSlot { display: none; }
   .inlineDetail { display: grid; }

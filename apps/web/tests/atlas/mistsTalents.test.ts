@@ -5,7 +5,7 @@ import { localGameIcon } from "../../lib/games/wow/gameIcon.ts";
 import { localeQuery } from "../../components/platform/locale/useLocaleQuery.ts";
 import { footerLanguageHref } from "../../components/atlas/footerLanguageHref.ts";
 import { mistsClasses } from "../../lib/wow/mists/data.ts";
-import { mistsBuildQuery, parseMistsBuild } from "../../lib/wow/mists/types.ts";
+import { mistsBuildQuery, parseMistsBuild, toggleMistsTalent } from "../../lib/wow/mists/types.ts";
 
 test("every class has six tiers of three talents with text and icons in both languages", () => {
   assert.equal(mistsClasses.length, 11);
@@ -79,4 +79,15 @@ test("Asphyxiate resolves to its shipped icon even when Classic render is unavai
   assert.ok(existsSync("public" + src));
   const other = dk.tiers[2].talents[0].icon;
   assert.equal(localGameIcon(other), other);
+});
+
+test("explicit Mists choices replace or clear just the inspected tier", () => {
+  const druid = mistsClasses.find(cls => cls.slug === "druid")!;
+  const build = parseMistsBuild(druid, "balance", "212122");
+  const changed = toggleMistsTalent(build, 5, 2);
+  assert.equal(mistsBuildQuery(build), "?spec=balance&talents=212122");
+  assert.equal(mistsBuildQuery(changed), "?spec=balance&talents=212123");
+  assert.equal(mistsBuildQuery(toggleMistsTalent(changed, 5, 2)), "?spec=balance&talents=212120");
+  const damaged = parseMistsBuild(druid, "balance", "21X12X");
+  assert.equal(mistsBuildQuery(toggleMistsTalent(damaged, 5, 1)), "?spec=balance&talents=21X122");
 });
