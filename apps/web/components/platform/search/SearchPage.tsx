@@ -78,7 +78,7 @@ export function SearchPage({
         title={editions[product] ? `${t.title} · ${editions[product]}` : t.title}
         className={styles.hero}
         actions={<>
-          <SearchRouteForm key={query} className={styles.searchForm} lengthError={t.tooLong} action={`${prefix}/search`} role="search"
+          <SearchRouteForm className={styles.searchForm} lengthError={t.tooLong} action={`${prefix}/search`} role="search"
             tabs={query || kind !== "all" ? { query, label: t.kindsLabel, choices: kinds.map((value) => ({
               current: kind === value, href: searchHref(lang, "", value, selectedGames, product),
               title: value === "all" ? t.all : value === "characters" ? t.characters : t.items,

@@ -28,7 +28,17 @@ export function SearchRouteForm({
 }) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
-  const [draft, setDraft] = useState(tabs?.query ?? "");
+  const current = tabs?.query ?? "";
+  const [draft, setDraft] = useState(current);
+  const [navigation, setNavigation] = useState({ current, pending: null as string | null, revision: 0 });
+
+  // Keep the live field, selection and edits while our own response arrives.
+  // Clear and history navigation must instead restore the query from the URL.
+  if (current !== navigation.current) {
+    const restore = current !== navigation.pending;
+    if (restore) setDraft(current);
+    setNavigation({ current, pending: null, revision: navigation.revision + Number(restore) });
+  }
 
   const tooLong = (text: string) => maxUnits ? compactQuery(text).length > maxUnits : searchTooLong(text);
   const rejected = Boolean(lengthError && tooLong(draft));
@@ -41,12 +51,14 @@ export function SearchRouteForm({
       if (text) params.append(key, text);
     });
     if (lengthError && tooLong(params.get("q") ?? "")) return;
+    const requested = params.get("q") ?? "";
+    setNavigation({ ...navigation, pending: requested === current ? null : requested });
     const query = params.toString();
     router.push(query ? `${action}?${query}` : action);
   };
 
   return <>
-    <form ref={form} action={action} className={className} role={role} aria-label={label} onSubmit={submit} onInput={(event) => {
+    <form key={navigation.revision} ref={form} action={action} className={className} role={role} aria-label={label} onSubmit={submit} onInput={(event) => {
       if (event.target instanceof HTMLInputElement && event.target.name === "q") {
         setDraft(event.target.value);
         event.target.setCustomValidity(lengthError && tooLong(event.target.value) ? lengthError : "");
