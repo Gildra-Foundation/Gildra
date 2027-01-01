@@ -123,6 +123,8 @@ a.itemName:focus-visible { outline: 2px solid var(--atlas-accent-strong); outlin
   a.itemName::after { position: absolute; inset: -12px -4px; content: ""; }
 }
 @media (forced-colors: active) { .slot, .panel, .palette { border-color: CanvasText; } .slot[data-selected] { outline: 2px solid Highlight; } }
+/* The mobile confirmation sheet shares the bottom edge with queued roster notices. */
+body:has(.confirm) :global(.ui-toaster-region) { display: none; }
 .confirm { display: grid; gap: var(--atlas-space-3); padding: var(--atlas-space-4); }
 .confirm ul { max-height: 36vh; overflow-y: auto; margin: 0; padding-inline-start: var(--atlas-space-4); }
 .paletteHeading a { display: none; }
