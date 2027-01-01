@@ -1,5 +1,7 @@
 "use client";
 
+import { characterEnchant } from "./characterEnchant";
+import type { Lang } from "@/lib/i18n";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Gem, PackageOpen, Sparkles } from "lucide-react";
 import { itemQualityColors } from "@/lib/atlas/dataPalette";
@@ -102,7 +104,7 @@ export function UpgradeOverview({ request, snapshot, farm, auction, objective, s
           {best ? <>
             <label className={styles.slotLabel}>{checkbox}<span>{name}</span></label>
             <div className={styles.swap}>
-              {item || best.currentItem ? <GearPlannerItem item={best.currentItem ?? equippedItem(item!, index)} locale={locale} compact />
+              {item || best.currentItem ? <GearPlannerItem item={best.currentItem ?? equippedItem(item!, locale, index)} locale={locale} compact />
                 : <PackageOpen aria-label={ru ? "Пусто" : "Empty"} />}
               <ArrowRight aria-hidden="true" />
               <GearPlannerItem item={{ ...best.item, source: best.priceCopper !== undefined ? formatGold(best.priceCopper, locale)
@@ -134,9 +136,9 @@ export function UpgradeOverview({ request, snapshot, farm, auction, objective, s
 }
 
 // An older search can lack the equipped item's presentation. Use only facts from this character.
-function equippedItem(item: CharacterAuditSnapshot["gear"][number], quality?: number): GearPlannerItemData {
+function equippedItem(item: CharacterAuditSnapshot["gear"][number], lang: Lang, quality?: number): GearPlannerItemData {
   const d = item.details;
   return { itemId: item.itemId ?? 0, name: item.name, iconUrl: item.iconUrl, quality, itemLevel: item.itemLevel,
     statLines: [d.armor, d.primary, d.stamina, d.weapon?.damage, d.weapon?.dps, ...d.secondaries.map(stat => `${stat.value} ${stat.label}`)].filter((line): line is string => Boolean(line)),
-    effects: [d.enchant?.active && d.enchant.name, ...(d.sockets?.map(socket => socket.filled && socket.gem) ?? [])].filter((effect): effect is string => Boolean(effect)) };
+    effects: [d.enchant?.active && characterEnchant(d.enchant.name, lang), ...(d.sockets?.map(socket => socket.filled && socket.gem) ?? [])].filter((effect): effect is string => Boolean(effect)) };
 }

@@ -14,6 +14,7 @@ import type { AuditGearItem, AuditGearQuality, CharacterAuditSnapshot } from "@/
 import type { Lang } from "@/lib/i18n";
 import { WarcraftTooltip } from "./WarcraftTooltip";
 import type { ModelViewerStatus } from "./CharacterModelViewer";
+import { characterEnchant } from "./characterEnchant";
 import { characterPageCopy, type CharacterPageCopy } from "./characterPageCopy";
 import styles from "./characterEquipment.module.css";
 
@@ -108,14 +109,15 @@ function CharacterFigure({ snapshot, copy, lang, modelItemsUrl }: { snapshot: Ch
 function GearRow({ item, copy, lang, pinned, hoverDisabled, onToggle, onPick }: { onPick?: PickSource; item: AuditGearItem; copy: CharacterPageCopy; lang: Lang; pinned: boolean; hoverDisabled: boolean; onToggle: () => void }) {
   const { enchant, sockets = [] } = item.details;
   const warn = item.state === "issue" || item.state === "missing";
+  const enchantText = enchant ? (enchant.active ? characterEnchant(enchant.name, lang) : copy.noEnchant) : "";
   const marks = [
-    enchant ? (enchant.active ? `${copy.enchant}: ${enchant.name}` : copy.noEnchant) : "",
+    enchantText,
     ...sockets.map((socket) => socket.filled ? socket.gem : copy.emptySocket),
   ].filter(Boolean).join(", ");
   const slot = upgradeSlotOf(item);
   const labels = characterUpgradesCopy(lang === "ru");
   return <WarcraftTooltip block pinned={pinned} hoverDisabled={hoverDisabled} onPinnedClose={onToggle} locale={lang} atlasScope content={<>
-    <GearTooltip item={item} copy={copy} />
+    <GearTooltip item={item} copy={copy} enchantText={enchantText} />
     {pinned && onPick && slot ? <div className={styles.find} data-find-slot={slot}>
       {(["loot", "auction"] as const).map(source => <button key={source} type="button" className={tools.quiet} data-find-source={source}
         onClick={() => { onToggle(); onPick({ source, slot }); }}>
@@ -143,7 +145,7 @@ function GearRow({ item, copy, lang, pinned, hoverDisabled, onToggle, onPick }: 
   </WarcraftTooltip>;
 }
 
-function GearTooltip({ item, copy }: { item: AuditGearItem; copy: CharacterPageCopy }) {
+function GearTooltip({ item, copy, enchantText }: { item: AuditGearItem; copy: CharacterPageCopy; enchantText: string }) {
   const details = item.details;
   const quality = copy.quality[details.quality];
   const secondaries = details.secondaries.map((stat) => `${stat.value} ${stat.label}`.trim()).filter(Boolean);
@@ -160,7 +162,7 @@ function GearTooltip({ item, copy }: { item: AuditGearItem; copy: CharacterPageC
       {details.stamina ? <li>{details.stamina}</li> : null}
       {secondaries.map((stat) => <li key={stat} data-secondary>{stat}</li>)}
     </ul> : null}
-    {details.enchant ? <p className={styles.tipMod} data-active={details.enchant.active || undefined}>{details.enchant.active ? details.enchant.name : copy.noEnchant}{!details.enchant.active && details.enchant.effect ? <small>{details.enchant.effect}</small> : null}</p> : null}
+    {details.enchant ? <p className={styles.tipMod} data-active={details.enchant.active || undefined}>{enchantText}{!details.enchant.active && details.enchant.effect ? <small>{details.enchant.effect}</small> : null}</p> : null}
     {details.sockets?.map((socket, index) => <p key={index} className={styles.tipMod} data-socket data-active={socket.filled || undefined}>{socket.filled ? socket.gem : copy.emptySocket}</p>)}
     {details.set ? <div className={styles.tipSet}>
       <strong>{details.set.name}{details.set.total ? ` (${details.set.equipped}/${details.set.total})` : ""}</strong>
