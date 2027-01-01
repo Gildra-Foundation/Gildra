@@ -22,6 +22,12 @@
 /* Before sign-in: what the page gives, the button, and the pages that work without an account. */
 .intro { display: grid; justify-items: start; gap: var(--atlas-space-4); }
 .wrap .intro p { margin: 0; color: var(--atlas-text); font-size: var(--atlas-text-lead); }
+.exportHelp a { display: inline-flex; align-items: center; min-height: var(--atlas-control-height); }
+@media (min-width: 860px) {
+  .intro[data-import] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exportHelp { grid-area: 1 / 2 / 3; }
+  .intro[data-import] :is(.gives, .publicTools) { grid-column: 1 / -1; }
+}
 .gives { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--atlas-space-3); width: 100%; margin: 0; padding: 0; list-style: none; }
 .gives li { display: grid; align-content: start; grid-template-columns: 20px minmax(0, 1fr); gap: 2px var(--atlas-space-3); padding: var(--atlas-space-3) var(--atlas-space-4); border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 .gives svg { grid-row: 1 / span 2; margin-top: 2px; color: var(--atlas-accent); }

@@ -1,4 +1,5 @@
 "use client";
+import { foreverSimulator, visualCopy } from "./visualCopy";
 import { Skeleton } from "./Skeleton";
 import { useState, type FormEvent } from "react";
 import { AtlasField, AtlasInput, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
@@ -122,6 +123,7 @@ export function Characters({edition,ru,journal}:{edition:Edition;ru:boolean;jour
     </section>)}
     {forever && <form id="import" onSubmit={upload}>
       <h3>{t("Import from WoWSims","Импорт из WoWSims")}</h3>
+      <p><a href={foreverSimulator} target="_blank" rel="noopener noreferrer">WoWSims Forever ↗</a>{" "}{visualCopy[lang].exportSteps}</p>
       <AtlasField label={t("Realm","Сервер")} htmlFor="realm"><AtlasInput id="realm" name="realm" required maxLength={64}/></AtlasField>
       <AtlasField label="WoWSims JSON" htmlFor="profile" hint={t("The whole export is stored in your private account. Use a named player with equipment, rotation and encounter settings. Up to 250 KiB.","Весь файл сохранится в вашем аккаунте. Нужен герой с именем, экипировкой, ротацией и настройками боя. До 250 КиБ.")}>
         <input id="profile" type="file" name="profile" accept=".json,application/json" required/>

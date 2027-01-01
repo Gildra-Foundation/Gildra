@@ -17,7 +17,7 @@ import { RetailGear, useSnapshot } from "./Gear";
 import { RetailBuilds, ForeverBuilds } from "./Builds";
 import { HeroPortrait } from "./HeroPortrait";
 import { SectionIcon } from "./SectionIcon";
-import { visualCopy } from "./visualCopy";
+import { foreverSimulator, visualCopy } from "./visualCopy";
 import { Navigation } from "./Navigation";
 import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { accountLink } from "./accountLink";
@@ -90,7 +90,7 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
     ["history",t("How item level, rating and talents changed","Как менялись уровень предметов, рейтинг и таланты")],
     ["favorites",t("Guides and items you saved","Сохранённые гайды и предметы")],
   ] as const;
-  const intro = (guest || firstVisit) && <div className={styles.intro} data-guest={guest || undefined}>
+  const intro = (guest || firstVisit) && <div className={styles.intro} data-guest={guest || undefined} data-import={edition==="forever" || undefined}>
     <p>{edition==="retail"
       ? guest
         ? t("Sign in with Battle.net, choose a character and select gear slots to find upgrades from the auction house, dungeons or raids.","Войдите через Battle.net, выберите персонажа и слоты экипировки. Ищите улучшения на аукционе, в подземельях или рейдах.")
@@ -99,6 +99,10 @@ export function Dashboard({ lang, version, raids, characterId }: {raids:Record<E
     {guest
       ? <AtlasButton variant="primary" onClick={()=>void signIn("battlenet",{redirectTo:location.href})}>{t("Sign in with Battle.net","Войти через Battle.net")}</AtlasButton>
       : <a href="#characters">{edition==="forever"?t("Import a WoWSims character","Импортировать героя WoWSims"):t("Choose your Battle.net character","Выбрать героя Battle.net")}</a>}
+    {edition==="forever" && <p className={styles.exportHelp}>
+      <a href={foreverSimulator} target="_blank" rel="noopener noreferrer">WoWSims Forever ↗</a>{" "}
+      {visualCopy[lang].exportSteps}
+    </p>}
     <ul className={styles.gives}>{gives.filter(([id]) => edition === "retail" || (id !== "weekly" && id !== "alts" && id !== "history")).map(([id,text])=><li key={id}><SectionIcon section={id}/><h2>{sections[id][ru?1:0]}</h2><span>{text}</span></li>)}</ul>
     {guest && edition === "forever" && <nav className={styles.publicTools} aria-label={t("Without signing in", "Без входа")}>
       <Link href={prefix+"/wow/forever/auction"}>{t("Gear finder","Подбор экипировки")}</Link>

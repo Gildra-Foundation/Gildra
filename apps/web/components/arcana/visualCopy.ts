@@ -1,7 +1,10 @@
+export const foreverSimulator = "https://www.wowsims.com/forever/";
+
 export const visualCopy = {
   "en": {
     "retailEdition": "Midnight (Retail)",
-    "foreverGuest": "Sign in with Battle.net. Then enter your realm and upload your character’s JSON file from WoWSims. Forever characters are imported manually.",
+    "foreverGuest": "Sign in with Battle.net, enter your realm and upload your character’s JSON file.",
+    "exportSteps": "Choose your class, set your character’s name and gear, then use Export → JSON → Download.",
     "foreverImport": "Enter your realm and upload your character’s JSON file from WoWSims to see gear and talents.",
     "overview": "My characters",
     "characters": "Switch character",
@@ -35,7 +38,8 @@ export const visualCopy = {
   },
   "ru": {
     "retailEdition": "Midnight (Retail)",
-    "foreverGuest": "Войдите через Battle.net. Затем укажите сервер и загрузите JSON-файл персонажа из WoWSims. Героев Forever нужно импортировать вручную.",
+    "foreverGuest": "Войдите через Battle.net, укажите сервер и загрузите JSON-файл персонажа.",
+    "exportSteps": "Выберите класс, укажите имя и экипировку персонажа. Скачайте файл через Export → JSON → Download.",
     "foreverImport": "Укажите сервер и загрузите JSON-файл персонажа из WoWSims, чтобы увидеть экипировку и таланты.",
     "overview": "Мои персонажи",
     "characters": "Сменить персонажа",
