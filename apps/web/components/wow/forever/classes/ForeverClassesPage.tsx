@@ -90,11 +90,12 @@ export function ForeverClassPage({ lang, c, query }: { lang: Lang; c: ForeverCla
     <AtlasSection id="combat" title={t.highlights}>
       <AtlasFillGrid as="ul" min={400} max={2} gap="lg">{classHighlights[c.slug].map(h => {
         const change = rows.find(row => row.classSlug === c.slug && row.kind === 'talent' && row.name.en === h.talent);
+        const name = change?.name[lang] ?? h.talent;
         const icon = classChangeIconUrl(change?.icon);
         return <div key={h.talent} className={styles.highlight}>
           {icon ? <ForeverIcon src={icon} size={40} /> : null}
           <div>
-            <h3><a href={`${page}?q=${encodeURIComponent(h.talent)}#changes`}>{change?.name[lang] ?? h.talent}</a></h3>
+            <h3><a href={changesHref(page, { q: name })}>{name}</a></h3>
             <p>{h.text[lang]}</p>
           </div>
         </div>;

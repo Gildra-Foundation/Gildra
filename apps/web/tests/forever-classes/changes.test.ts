@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { changeStatuses, matchesChanges, pageNumber, classSpellPath, type ClassChange } from '../../data/wow/forever/classes/model.ts';
 import { diffWords } from '../../data/wow/forever/classes/diff.ts';
 import { foreverClasses } from '../../data/wow/forever/classes/roster.ts';
+import { withRussianName } from '../../data/wow/forever/classes/names.ts';
 import { classHighlights } from '../../data/wow/forever/classes/highlights.ts';
 const snapshot = JSON.parse(readFileSync(new URL('../../data/wow/forever/classes/changes.json', import.meta.url), 'utf8'));
 const rows: ClassChange[] = snapshot.records;
@@ -74,9 +75,11 @@ test('word diff preserves both exact texts and isolates changed numbers', () => 
   assert.ok(diffWords('same','same').before.every(t=>!t.changed));
 });
 test('every original combat explanation resolves to a current talent with EN/RU gameplay text', () => {
+  const localized = rows.map(withRussianName);
   for (const c of foreverClasses) for (const h of classHighlights[c.slug]) {
-    const row = rows.find(r => r.classSlug === c.slug && r.kind === 'talent' && r.name.en === h.talent && r.status !== 'removed');
+    const row = localized.find(r => r.classSlug === c.slug && r.kind === 'talent' && r.name.en === h.talent && r.status !== 'removed');
     assert.ok(row, `${c.slug}: ${h.talent}`);
+    for (const q of [row.name.ru, row.name.en]) assert.ok(matchesChanges(localized, c.slug, { q }).includes(row), q);
     assert.ok(h.text.ru && h.text.en && h.text.ru !== h.text.en);
   }
 });
