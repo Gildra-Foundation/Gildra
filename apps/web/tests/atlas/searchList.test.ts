@@ -42,3 +42,11 @@ it("retains namesake NPCs with different game IDs and never prints internal keys
   assert.deepEqual(distinctRows(rows).map(row => row.meta), [["ID 234700"], ["ID 234701"]]);
   for (const id of ["uuid", -1, 0, "0x1", "", null]) assert.equal(gameIdLabel(id), undefined);
 });
+
+it("merges talents with the same effect across record-specific icon URLs only", () => {
+  const row = { id: "a", name: "Golden Hour", typeLabel: "Talent", talent: true as const, description: "Heals", iconUrl: "/a", href: "/a", meta: [] };
+  const duplicate = { ...row, id: "b", iconUrl: "/b", href: "/b" };
+  assert.deepEqual(distinctRows([row, duplicate, { ...duplicate, description: "Shields" }, { ...duplicate, meta: ["Rank 2"] }]).map(r => r.id), ["a", "b", "b"]);
+  assert.equal(distinctRows([row, duplicate].map(r => ({ ...r, description: "" }))).length, 2);
+  assert.equal(distinctRows([row, duplicate].map(r => ({ ...r, talent: undefined, typeLabel: "Item" }))).length, 2);
+});

@@ -8,6 +8,7 @@ import type { SearchKind } from "@/lib/platform/catalog/types";
 export type SearchRow = {
   id: string;
   spellId?: number;
+  talent?: true;
   href: string;
   name: string;
   typeLabel: string;
@@ -53,8 +54,9 @@ export function searchCursor(value: string | string[] | null | undefined) {
  */
 export function distinctRows(rows: SearchRow[]) {
   const seen = new Set<string>();
-  return rows.filter(({ typeLabel, name, description, iconUrl, quality, meta, spellId }) => {
-    const look = JSON.stringify([typeLabel, name, description, iconUrl, quality, meta, spellId]);
+  return rows.filter(({ typeLabel, name, description, iconUrl, quality, meta, spellId, talent }) => {
+    // Equivalent talents can serve the same artwork under different record URLs.
+    const look = JSON.stringify([typeLabel, name, description, talent && description ? undefined : iconUrl, quality, meta, spellId]);
     return !seen.has(look) && seen.add(look);
   });
 }

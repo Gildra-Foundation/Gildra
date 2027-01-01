@@ -42,6 +42,7 @@ export function searchRow(item: PlatformCatalogItem, lang: Lang): SearchRow {
   const iconSymbol = wow ? TYPE_SYMBOLS[item.entityType] : undefined;
   return {
     id: item.id,
+    ...(wow && item.entityType === "talent" ? { talent: true } : {}),
     ...(wow && item.entityType === "spell" && typeof item.attributes["Spell ID"] === "number" ? { spellId: item.attributes["Spell ID"] } : {}),
     href: item.href,
     name: item.name,
