@@ -13,7 +13,8 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ANCHORS } from "@/lib/anchors";
 import type { GameIntelligence, TierContext, TierEntry, TierRole } from "@/lib/platform/games/intelligence";
-import { tierCopy, type KeyRange, type TierCopy } from "@/components/blocks/wow/tierWorkspace/tierCopy";
+import { contextKey, KEY_RANGES, tierFilters } from "@/components/blocks/wow/tierWorkspace/tierFilters";
+import { tierCopy, type TierCopy } from "@/components/blocks/wow/tierWorkspace/tierCopy";
 import styles from "@/components/blocks/wow/tierWorkspace/tierWorkspace.module.css";
 import { SourceCompare, useTierCompare, useTierList } from "@/components/blocks/wow/tierWorkspace/TierSources";
 import {
@@ -33,8 +34,6 @@ import { classStyle, tierStyle } from "@/components/blocks/wow/tierWorkspace/tie
 
 
 const ROLES = ["dps", "healer", "tank"] as const;
-const KEY_RANGES: KeyRange[] = ["all", "high", "middle", "low"];
-const RAID_LEVELS = ["raid_myth", "raid_hero", "raid_normal"];
 const EMPTY_ROLES: Record<TierRole, TierEntry[]> = { dps: [], healer: [], tank: [] };
 const NO_SLICES: TierSourceSlices = {};
 const MODE_ICONS: Record<TierMode, ReactNode> = { mythic_plus: <MythicPlusIcon aria-hidden="true" />, raid: <RaidsIcon aria-hidden="true" />, pvp: <MeleeIcon aria-hidden="true" /> };
@@ -54,7 +53,6 @@ const CARD_METRICS: Partial<Record<TierSourceId | "ladder", Metric[]>> = {
   sim: ["simDps", "behind"],
 };
 
-function contextKey(context: TierContext) { return `${context.selectionType}:${context.selectionId}:${context.addonKey}`; }
 function contextLabel(context: TierContext) { return context.addonKey === "midnight" ? context.selectionName : `${context.selectionName} · ${context.addonName}`; }
 const isGear = (value: string | null): value is SimGear => Boolean(value && (SIM_GEAR as readonly string[]).includes(value));
 const isTargets = (value: number): value is SimTargets => (SIM_TARGETS as readonly number[]).includes(value);
@@ -96,9 +94,9 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const [region, setRegion] = useState<PvpRegion>("all");
   const [requestedClass, setCls] = useState("all");
   const [q, setQ] = useState("");
-  const [contextValue, setContextValue] = useState("all:all");
-  const [keyType, setKeyType] = useState<KeyRange>("all");
-  const [difficulty, setDifficulty] = useState("raid_hero");
+  const [requestedContext, setContextValue] = useState("all:all");
+  const [requestedKey, setKeyType] = useState("all");
+  const [requestedDifficulty, setDifficulty] = useState("raid_hero");
   const [targets, setTargets] = useState<SimTargets>(1);
   const [gear, setGear] = useState<SimGear>("best");
 
@@ -127,26 +125,10 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const pageHeading = overallPvp ? sourceCopy.overallPvp : tierModeHeading(lang, mode, bracket);
   const showRegion = mode === "pvp" && !compare && (source === "gildra" || Boolean(info?.regions));
 
-  const contexts = useMemo(() => {
-    const unique = new Map<string, TierContext>();
-    if (mode === "pvp") return [];
-    for (const context of intelligence.tierContexts ?? []) {
-      if (context.activity !== mode || context.selectionType === "all") continue;
-      // New encounters can still have the Russian source name until the English journal catches up.
-      if (lang !== "ru" && /[Ѐ-ӿ]/.test(context.selectionName)) continue;
-      unique.set(contextKey(context), context);
-    }
-    return [...unique.values()].sort((a, b) => a.selectionName.localeCompare(b.selectionName, lang === "ru" ? "ru" : "en"));
-  }, [mode, intelligence.tierContexts, lang]);
-  const selectedContext = contexts.find((context) => contextKey(context) === contextValue);
-  /** The published "all dungeons" slice lets the key range work without picking a dungeon. */
-  const allContext = useMemo(() => (intelligence.tierContexts ?? []).find((context) => context.activity === mode && context.selectionType === "all"), [mode, intelligence.tierContexts]);
-  const queryContext = selectedContext ?? (mode === "mythic_plus" && keyType !== "all" ? allContext : undefined);
-  const keyRangeEnabled = wowgg && mode === "mythic_plus" && Boolean(selectedContext || allContext);
-  const raidDifficulties = useMemo(() => {
-    if (!selectedContext || mode !== "raid") return RAID_LEVELS;
-    return [...new Set((intelligence.tierContexts ?? []).filter((item) => item.activity === "raid" && contextKey(item) === contextKey(selectedContext) && item.difficulty).map((item) => item.difficulty as string))];
-  }, [mode, intelligence.tierContexts, selectedContext]);
+  const { options: contexts, contextValue, queryContext, canChooseKey, keyType, raidDifficulties, difficulty } =
+    useMemo(() => tierFilters(intelligence.tierContexts ?? [], mode, lang, requestedContext, requestedDifficulty, requestedKey),
+      [intelligence.tierContexts, mode, lang, requestedContext, requestedDifficulty, requestedKey]);
+  const keyRangeEnabled = wowgg && canChooseKey;
 
   /** What the open tab loads: nothing for Gildra's server-rendered Mythic+/raid lists and the sims. */
   const listQuery = useMemo<ListQuery | null>(() => {
@@ -268,7 +250,11 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     if (roleParam === "tank" || roleParam === "healer") setRole(roleParam);
     const difficultyParam = params.get("difficulty");
     if (difficultyParam && SOURCE_DIFFICULTIES.includes(difficultyParam)) setSourceDifficulty(difficultyParam);
-    if (difficultyParam && RAID_LEVELS.includes(difficultyParam)) setDifficulty(difficultyParam);
+    if (sourceParam === "wowgg") {
+      setContextValue(params.get("context") || "all:all");
+      setKeyType(params.get("keyType") || "all");
+      setDifficulty(difficultyParam || DEFAULT_SOURCE_DIFFICULTY);
+    }
     const regionParam = params.get("region");
     if (isRegion(regionParam)) setRegion(regionParam);
     const targetParam = Number(params.get("targets"));
@@ -289,6 +275,8 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     if (compare || classes.length) set("class", compare ? "all" : cls, "all");
     const raidDifficulty = mode !== "raid" ? DEFAULT_SOURCE_DIFFICULTY : source === "wowgg" && !compare ? difficulty : sourceDifficulty;
     set("difficulty", raidDifficulty, DEFAULT_SOURCE_DIFFICULTY);
+    set("context", wowgg ? contextValue : "all:all", "all:all");
+    set("keyType", wowgg ? keyType : "all", "all");
     set("region", showRegion ? region : "all", "all");
     set("view", layout, "tiers");
     set("targets", sim ? String(targets) : "1", "1");
@@ -296,7 +284,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     // The mode (and the arena bracket) is the path: the page of each renders on the server.
     url.pathname = p(lang, tierModePath(mode, bracket));
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [urlRead, lang, source, compare, mode, role, cls, classes.length, sourceDifficulty, difficulty, bracket, region, showRegion, layout, sim, targets, gear]);
+  }, [urlRead, lang, source, compare, mode, role, cls, classes.length, sourceDifficulty, difficulty, bracket, region, showRegion, layout, sim, targets, gear, wowgg, contextValue, keyType]);
 
   // Direct links to a source can change the heading without changing the address.
   useEffect(() => {
@@ -328,13 +316,6 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     if (value !== "dps" && value !== "healer" && value !== "tank") return;
     setRole(value);
     setCls("all");
-  };
-
-  const chooseContext = (value: string) => {
-    setContextValue(value);
-    if (mode !== "raid") return;
-    const available = (intelligence.tierContexts ?? []).filter((item) => item.activity === "raid" && contextKey(item) === value && item.difficulty).map((item) => item.difficulty as string);
-    if (available.length && !available.includes(difficulty)) setDifficulty(available.includes("raid_hero") ? "raid_hero" : available[0]);
   };
 
   const sourceLabel = useCallback((id: string) => {
@@ -380,8 +361,8 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const options = [
     showBracket ? segmented(sourceCopy.bracket, bracket, (value) => { if (isBracket(value)) setBracket(value); }, PVP_BRACKETS.map((value) => ({ value, label: sourceCopy.brackets[value] }))) : null,
     showRegion ? segmented(sourceCopy.region, region, (value) => { if (isRegion(value)) setRegion(value); }, PVP_REGIONS.map((value) => ({ value, label: sourceCopy.regions[value] }))) : null,
-    wowgg && mode !== "pvp" && contexts.length ? select("tier-content", copy.content, contextValue, chooseContext, contentOptions, true) : null,
-    keyRangeEnabled ? select("tier-key", copy.keyRange, keyType, (value) => setKeyType(value as KeyRange), KEY_RANGES.map((value) => <option key={value} value={value}>{copy.keys[value]}</option>), true) : null,
+    wowgg && mode !== "pvp" && contexts.length ? select("tier-content", copy.content, contextValue, setContextValue, contentOptions, true) : null,
+    keyRangeEnabled ? select("tier-key", copy.keyRange, keyType, setKeyType, KEY_RANGES.map((value) => <option key={value} value={value}>{copy.keys[value]}</option>), true) : null,
     wowgg && mode === "raid" ? segmented(copy.difficulty, difficulty, setDifficulty, raidDifficulties.map((value) => ({ value, label: copy.difficulties[value] ?? value }))) : null,
     (source === "ugg" || compare) && mode === "raid" ? segmented(copy.difficulty, sourceDifficulty, setSourceDifficulty, SOURCE_DIFFICULTIES.map((value) => ({ value, label: value === "all" ? sourceCopy.allDifficulties : copy.difficulties[value] }))) : null,
     sim ? segmented(simCopy.targets, String(targets), (value) => { const count = Number(value); if (isTargets(count)) setTargets(count); }, SIM_TARGETS.map((count) => ({ value: String(count), label: simCopy.targetsLabel(count) }))) : null,

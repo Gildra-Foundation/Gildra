@@ -90,3 +90,36 @@ describe("empty arena ranking", () => {
     assert.equal(tierCopy.en.compareAvailable(6), "Compare 6 specializations");
   });
 });
+
+import { contextKey, tierFilters } from "../../components/blocks/wow/tierWorkspace/tierFilters.ts";
+import type { TierContext } from "../../lib/platform/games/intelligence.ts";
+
+describe("wow.gg shared tier filters", () => {
+  const dungeon: TierContext = { activity: "mythic_plus", selectionType: "dungeon", selectionId: "12", selectionName: "A", addonName: "Midnight", addonKey: "midnight", recordCount: 1 };
+  const all: TierContext = { ...dungeon, selectionType: "all" };
+  const raid: TierContext = { ...dungeon, activity: "raid", selectionType: "raid", difficulty: "raid_myth" };
+  const boss: TierContext = { ...raid, selectionType: "boss", difficulty: "raid_n10", addonKey: "classic" };
+  const contexts = [all, dungeon, raid, boss];
+
+  it("keeps the dungeon and range including ranges across all dungeons", () => {
+    const chosen = tierFilters(contexts, "mythic_plus", "ru", contextKey(dungeon), "", "high");
+    assert.equal(chosen.queryContext, dungeon);
+    assert.equal(chosen.keyType, "high");
+    assert.equal(tierFilters(contexts, "mythic_plus", "en", "all:all", "", "low").queryContext, all);
+  });
+
+  it("distinguishes a boss and a raid with the same id and validates difficulty", () => {
+    const chosen = tierFilters(contexts, "raid", "en", contextKey(boss), "raid_n10", "high");
+    assert.equal(chosen.queryContext, boss);
+    assert.equal(chosen.difficulty, "raid_n10");
+    assert.equal(chosen.keyType, "all");
+    assert.equal(tierFilters(contexts, "raid", "ru", contextKey(raid), "raid_hero", "").difficulty, "raid_myth");
+  });
+
+  it("drops malformed or foreign selections", () => {
+    const invalid = tierFilters(contexts, "mythic_plus", "ru", contextKey(raid), "invalid", "invalid");
+    assert.equal(invalid.contextValue, "all:all");
+    assert.equal(invalid.keyType, "all");
+    assert.equal(invalid.queryContext, undefined);
+  });
+});
