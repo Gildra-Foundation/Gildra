@@ -180,7 +180,5 @@
   .featureArt { min-height: 0; aspect-ratio: 3; }
   .feature[data-stacked] .featureArt { aspect-ratio: 2; }
   .featureEntries { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--atlas-space-3); }
-  .featureLinks { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .featureLinks::-webkit-scrollbar { display: none; }
   .featureLinks a { min-height: 44px; }
 }
