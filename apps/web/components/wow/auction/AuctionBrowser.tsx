@@ -66,7 +66,19 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
     // An explicit EU choice must override a previously remembered non-EU region.
     if (memory.region && next.region !== memory.region) params.set("region", next.region);
     const query = params.toString().replace(/%2C/g, ","), url = `${window.location.pathname}${query ? `?${query}` : ""}`;
-    if (mode === "push") window.history.pushState(null, "", url); else window.history.replaceState(null, "", url);
+    const history = window.history;
+    if (mode === "push" && next.item !== null && view.item === null) {
+      // Pair the list with this particular detail entry, including after Forward.
+      const listId = performance.now();
+      history.replaceState({ auctionList: listId }, "", window.location.href);
+      history.pushState({ auctionParent: listId }, "", url);
+    } else if (mode === "push") history.pushState(null, "", url);
+    else {
+      const state = next.item === null
+        ? { auctionList: history.state?.auctionList }
+        : { auctionParent: history.state?.auctionParent };
+      history.replaceState(state, "", url);
+    }
     notifyLocaleQuery();
     if (patch.region !== undefined || patch.realm !== undefined) remember(next.region, next.realm);
   }, [view, memory.region]);
@@ -142,19 +154,25 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
     const items = toggleItem(view.items, item.itemId);
     go({ items, compare: view.compare && items.length > 0 }, "replace");
   };
-  /* The item opens as a history step, so Back closes it. Closing it ourselves steps back the same way, unless the list
-     was changed meanwhile (sorted, compared): then the address only drops the item. */
   const wide = useMediaQuery(WIDE), beside = wide && !view.compare;
-  const listAddress = writeAuctionView({ ...view, item: null }).toString();
-  const [openedFrom, setOpenedFrom] = useState<string | null>(null);
+  // The router can commit the destination before a popstate listener runs.
+  // Carry edits across that render only when returning to this detail's list.
+  const detailOrigin = useRef<{ parent: number; view: AuctionView } | null>(null);
+  useLayoutEffect(() => {
+    const parent = window.history.state?.auctionParent;
+    const previous = detailOrigin.current;
+    detailOrigin.current = view.item !== null && parent != null ? { parent, view } : null;
+    if (view.item === null && previous && previous.parent === window.history.state?.auctionList) {
+      go({ ...previous.view, item: null }, "replace");
+    }
+  }, [go, view]);
   const open = (item: Pick<AuctionMarketItem, "itemId" | "market">) => {
-    if (view.item === null) setOpenedFrom(listAddress);
     go({ item: item.itemId, itemMarket: item.market }, view.item === null ? "push" : "replace");
   };
   const closeItem = () => {
     if (beside) document.querySelector<HTMLElement>(`[data-item-open="${view.itemMarket}:${view.item}"]`)?.focus({ preventScroll: true });
-    if (openedFrom === listAddress) window.history.back(); else go({ item: null }, "replace");
-    setOpenedFrom(null);
+    if (window.history.state?.auctionParent != null) window.history.back();
+    else go({ item: null }, "replace");
   };
   const sortBy = (key: AuctionSortKey | "", dir?: "asc" | "desc") => go(!key ? { sort: "", dir: "asc" } : dir ? { sort: key, dir } : nextSort(view, key), "replace");
   const sortCompareBy = (key: CompareSortKey | "", dir?: "asc" | "desc") => go(!key ? { csort: "", cdir: "asc" } : dir ? { csort: key, cdir: dir } : nextCompareSort(view, key), "replace");
