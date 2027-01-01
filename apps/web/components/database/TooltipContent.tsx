@@ -145,7 +145,7 @@ function TooltipBlock({ block, entityType, product, lang, mentions }: { block: B
   if (type === "quest_info") return <QuestInfo product={product} block={block} wow={wow} lang={lang} />;
   if (type === "quest_reward_package") return <QuestRewardPackage product={product} block={block} wow={wow} lang={lang} />;
   if (type === "creature_info") return <CreatureInfo product={product} block={block} lang={lang} />;
-  if (type === "spell_effects" && Array.isArray(block.entries)) return <SpellEffects entries={block.entries as Block[]} lang={lang} />;
+  if (type === "spell_effects" && Array.isArray(block.entries)) return <SpellEffects entries={block.entries as Block[]} product={product} lang={lang} />;
   if (type === "unique_equipped") return <div>{copy.uniqueEquipped}</div>;
   if (type === "use" || type === "equip") { const text = safeTooltipText(block.text, lang); return text ? <div className="db-tooltip-effect">{text}</div> : null; }
   if (type === "pet_ability") return <div className="db-tooltip-pet-ability">

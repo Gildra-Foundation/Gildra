@@ -5,12 +5,16 @@ import { tooltipContentCopy } from "./tooltipContentCopy";
 import { specializationName, spellTalentRelationLabel, talentRelationLabel } from "./tooltipNames";
 import { formatDuration, formatGameNumber, rows, type Block } from "./tooltipText";
 
-export function SpellEffects({ entries, lang }: { entries: Block[]; lang: Lang }) {
+export function SpellEffects({ entries, product, lang }: { entries: Block[]; product: string; lang: Lang }) {
   const copy = tooltipContentCopy[lang];
   const meaningful = entries.filter((effect) => Number(effect.base_points ?? 0) !== 0 || Number(effect.coefficient ?? 0) !== 0 || Number(effect.attack_power_coefficient ?? 0) !== 0 || Number(effect.amplitude_ms ?? 0) > 0 || Number(effect.chain_targets ?? 0) > 0 || Number((effect.attributes as Block | undefined)?.trigger_spell_id ?? 0) > 0);
   if (!meaningful.length) return null;
   return <div className="db-tooltip-spell-effects"><b>{copy.effectParameters}</b>{meaningful.map((effect, index) => {
     const attributes = (effect.attributes ?? {}) as Block;
+    const trigger = Number(attributes.trigger_spell_id);
+    const link = attributes.trigger_entity_id && trigger > 0
+      ? libraryRecordPath(lang, "spell", String(attributes.trigger_entity_id), String(attributes.trigger_slug || trigger), product)
+      : undefined;
     return <div key={`${String(effect.index)}-${String(effect.difficulty_id)}-${index}`}>
       <span>#{String(Number(effect.index ?? 0) + 1)}</span>
       {Number(effect.base_points ?? 0) !== 0 ? <span>{copy.base} {formatGameNumber(Number(effect.base_points))}</span> : null}
@@ -18,7 +22,9 @@ export function SpellEffects({ entries, lang }: { entries: Block[]; lang: Lang }
       {Number(effect.attack_power_coefficient ?? 0) !== 0 ? <span>AP ×{formatGameNumber(Number(effect.attack_power_coefficient))}</span> : null}
       {Number(effect.amplitude_ms ?? 0) > 0 ? <span>{copy.period} {formatDuration(Number(effect.amplitude_ms), lang)}</span> : null}
       {Number(effect.chain_targets ?? 0) > 0 ? <span>{copy.targets} {String(effect.chain_targets)}</span> : null}
-      {Number(attributes.trigger_spell_id ?? 0) > 0 ? <span>{copy.triggersSpell} {String(attributes.trigger_spell_id)}</span> : null}
+      {trigger > 0 && (link
+        ? <a href={link} className="db-tooltip-inline-ability" title={String(attributes.trigger_name ?? "")}>{copy.triggersSpell} {trigger}</a>
+        : <span>{copy.triggersSpell} {trigger}</span>)}
     </div>;
   })}</div>;
 }
@@ -43,7 +49,7 @@ export function TalentSpells({ entries, product, lang }: { entries: Block[]; pro
       <a className="db-tooltip-owner-badge" href={libraryRecordPath(lang, "spell", String(entry.entity_id ?? ""), String(entry.external_id ?? "spell"), product)}>
         {icon ? <img src={icon} alt="" loading="lazy" /> : null}<span>{talentRelationLabel(relation, lang)}: {String(entry.name || `Spell #${String(entry.external_id)}`)}</span>
       </a>
-      <SpellEffects entries={effects} lang={lang} />
+      <SpellEffects entries={effects} product={product} lang={lang} />
     </div>;
   })}</div>;
 }

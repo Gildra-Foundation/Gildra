@@ -818,7 +818,7 @@ func (s *Service) GetInExpansion(ctx context.Context, id uuid.UUID, locale, expa
 	if err := s.resolveDescriptions(ctx, []*Entity{&entity}); err != nil {
 		return Entity{}, err
 	}
-	if err := s.enrichRecipeTargets(ctx, &entity); err != nil {
+	if err := s.enrichTooltipTargets(ctx, &entity); err != nil {
 		return Entity{}, err
 	}
 	if err := s.enrichMedia(ctx, []*Entity{&entity}); err != nil {
