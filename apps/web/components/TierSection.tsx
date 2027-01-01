@@ -18,7 +18,7 @@ import styles from "@/components/blocks/wow/tierWorkspace/tierWorkspace.module.c
 import { SourceCompare, useTierCompare, useTierList } from "@/components/blocks/wow/tierWorkspace/TierSources";
 import {
   DEFAULT_SOURCE_DIFFICULTY, PVP_BRACKETS, PVP_REGIONS, SOURCE_DIFFICULTIES, SOURCE_SITES, TIER_MODES,
-  isBracket, isRegion, isTierMode, isTierSource,
+  isBracket, isRegion, isTierMode, isTierSource, tierRole,
   type ListQuery, type PvpBracket, type PvpRegion, type TierMode, type TierSourceId, type TierSourceInfo, type TierSourceSlices, type TierSourceTabs,
 } from "@/components/blocks/wow/tierWorkspace/tierSourceKeys";
 import { TIER_HEADING_ID, tierModeHeading, tierModeMeta, tierModePath } from "@/components/blocks/wow/tierWorkspace/tierModes";
@@ -91,7 +91,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const [sourceDifficulty, setSourceDifficulty] = useState(DEFAULT_SOURCE_DIFFICULTY);
   const [urlRead, setUrlRead] = useState(false);
   const [mode, setMode] = useState<TierMode>(initialMode);
-  const [role, setRole] = useState<TierRole>("dps");
+  const [requestedRole, setRole] = useState<TierRole>("dps");
   const [bracket, setBracket] = useState<PvpBracket>(initialBracket);
   const [region, setRegion] = useState<PvpRegion>("all");
   const [requestedClass, setCls] = useState("all");
@@ -119,6 +119,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const source: TierSourceId = modeTabs.includes(tab) ? tab : modeTabs[0] ?? "gildra";
   const compare = layout === "compare" && !sample;
   const sim = source === "sim" && !compare;
+  const role = tierRole(requestedRole, sim);
   const wowgg = source === "wowgg" && !compare;
   const info = tabInfo(source);
   const showBracket = mode === "pvp" && (compare || !info?.anyBracket);
@@ -321,7 +322,6 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     setTab(id);
     setCls("all");
     setContextValue("all:all");
-    if (id === "sim" && role === "healer") setRole("dps");
   };
 
   const chooseRole = (value: string) => {

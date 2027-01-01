@@ -39,9 +39,16 @@ describe("tier board rows", () => {
   });
 });
 
-import { listParams, sourceKey, isTierMode, isBracket } from "../../components/blocks/wow/tierWorkspace/tierSourceKeys.ts";
+import { listParams, sourceKey, isTierMode, isBracket, tierRole } from "../../components/blocks/wow/tierWorkspace/tierSourceKeys.ts";
 
 describe("tier source requests", () => {
+  it("allows healer comparisons but always reopens a supported simulation role", () => {
+    assert.equal(tierRole("healer", false), "healer");
+    assert.equal(tierRole("healer", true), "dps");
+    assert.equal(tierRole("tank", true), "tank");
+    assert.equal(tierRole("dps", true), "dps");
+  });
+
   it("keys a list by every part its mode uses", () => {
     assert.equal(sourceKey({ source: "wowhead", mode: "mythic_plus" }), "wowhead|mythic_plus");
     assert.equal(sourceKey({ source: "ugg", mode: "raid", difficulty: "raid_myth" }), "ugg|raid|raid_myth");

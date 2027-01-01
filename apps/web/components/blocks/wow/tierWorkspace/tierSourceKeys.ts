@@ -21,6 +21,12 @@ export function isTierSource(value: string | null): value is TierSourceId {
   return Boolean(value && (TIER_SOURCES as string[]).includes(value));
 }
 
+/** Comparison can show healers, simulated damage cannot. Resolve the role
+ * for both the board and its address, including direct links and view switches. */
+export function tierRole(requested: TierRole, simulation: boolean): TierRole {
+  return simulation && requested === "healer" ? "dps" : requested;
+}
+
 /** One source tab as the API lists it (GET /v1/meta/wow/tier-list/sources). */
 export type TierSourceInfo = { id: ListTierSource; activities: TierMode[]; anyBracket?: boolean; regions?: boolean };
 
