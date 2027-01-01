@@ -25,7 +25,7 @@ import styles from "./run.module.css";
 
 const duration = (ms: number) => `PT${Math.round(ms / 1000)}S`;
 
-/** /wow/mythic-plus/routes/<id>: one top run — its numbers, the route on the map, the group and the bosses. */
+/** /wow/mythic-plus/routes/<id>: one top run — its numbers, the group and the bosses, the route on the map. */
 export function RunPage({ locale, load, id, search }: { locale: Locale; load: RunLoad; id: number; search: string }) {
   const copy = communityCopy[locale];
   const prefix = locale === "ru" ? "/ru" : "";
@@ -91,8 +91,17 @@ function RunBody({ run, season, copy, locale, prefix, view, fallback }: BodyProp
     season ? <a key="guru" className={shared.link} href={`https://keystone.guru/routes/retail/${season}`} rel="noreferrer" target="_blank">{copy.run.guru}<ArrowUpRight aria-hidden="true" /></a> : null,
     ...run.videos.map((video) => <a key={video.url} className={shared.link} href={video.url} rel="noreferrer" target="_blank"><Clapperboard aria-hidden="true" />{copy.run.videos}: {video.player || video.kind}</a>),
   ].filter(Boolean);
+  const group = <Group run={run} copy={copy} locale={locale} prefix={prefix} stats={view?.replay.stats ?? []} links={links} />;
   return (
     <>
+      {/* Keep the selected run above the streamed map, which may be from another run. */}
+      {run.encounters.length ? (
+        <AtlasSplit weights={[5, 2]}>
+          {group}
+          <Bosses run={run} copy={copy} locale={locale} />
+        </AtlasSplit>
+      ) : group}
+      {view ? null : <RunClock run={run} copy={copy} />}
       {view ? <RouteSection run={run} view={view} season={season} copy={copy} locale={locale} />
         : fallback ? (
           <RouteSection run={fallback.run} view={fallback.view} season={season} copy={copy} locale={locale}
@@ -104,13 +113,6 @@ function RunBody({ run, season, copy, locale, prefix, view, fallback }: BodyProp
             </AtlasSection>
           )
             : season ? <AtlasSection id="route" title={copy.replay.title}><div className={styles.pending} aria-hidden="true" /></AtlasSection> : null}
-      {view ? null : <RunClock run={run} copy={copy} />}
-      {run.encounters.length ? (
-        <AtlasSplit weights={[5, 2]}>
-          <Group run={run} copy={copy} locale={locale} prefix={prefix} stats={view?.replay.stats ?? []} links={links} />
-          <Bosses run={run} copy={copy} locale={locale} />
-        </AtlasSplit>
-      ) : <Group run={run} copy={copy} locale={locale} prefix={prefix} stats={view?.replay.stats ?? []} links={links} />}
     </>
   );
 }
@@ -189,9 +191,9 @@ function Group({ run, copy, locale, prefix, stats, links }: { run: RunDetail; co
     ...(has(output) ? [{ key: "output", header: `${copy.run.dps} / ${copy.run.hps}`, numeric: true, cell: (player: RunPlayer) => { const value = output(player); return value === undefined ? null : <b className={shared.strong}>{compact(value, locale)}</b>; } }] : []),
     ...(has(interrupts) ? [{ key: "interrupts", header: copy.run.interrupts, numeric: true, className: rankColumns.wide, cell: (player: RunPlayer) => { const value = interrupts(player); return value === undefined ? null : formatNumber(value, locale); } }] : []),
     ...(has(deaths) ? [{ key: "deaths", header: copy.run.deaths, numeric: true, className: rankColumns.mid, cell: (player: RunPlayer) => { const value = deaths(player); return value === undefined ? null : formatNumber(value, locale); } }] : []),
-    ...(run.players.some((player) => player.loadout) ? [{ key: "talents", header: <AtlasHidden>{copy.run.talents}</AtlasHidden>, numeric: true, cell: (player: RunPlayer) => {
+    ...(run.players.some((player) => player.loadout) ? [{ key: "talents", header: copy.run.talents, numeric: true, cell: (player: RunPlayer) => {
       const spec = leaderboardSpec(player.specId);
-      return spec && player.loadout ? <a className={`${shared.link} ${styles.talents}`} href={talentsUrl(spec, player.loadout, player.heroId, prefix)} aria-label={copy.run.talentsOf(player.name)}><TalentsIcon size={18} /><span>{copy.run.talents}</span></a> : null;
+      return spec && player.loadout ? <a className={`${shared.link} ${styles.talents}`} href={talentsUrl(spec, player.loadout, player.heroId, prefix)} aria-label={copy.run.talentsOf(player.name)}><TalentsIcon size={18} /></a> : null;
     } }] : []),
   ];
   return (

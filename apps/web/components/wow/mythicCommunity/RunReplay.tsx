@@ -305,7 +305,8 @@ function Timeline({ replay, timerMs, clearMs, selected, shown, colors, copy, onC
   return (
     <div className={styles.timeline} role="group" aria-label={copy.timeline}>
       <div className={styles.plot}>
-        <svg className={styles.curve} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <svg className={styles.curve} viewBox="0 0 100 100" preserveAspectRatio="none" role="img"
+          aria-label={`${copy.forces} · ${replay.curve.at(-1)?.[1] ?? 0}${replay.totalForces ? ` / ${replay.totalForces}` : ""} · ${clock(replay.durationMs)}`}>
           <path d={area} className={styles.curveArea} />
           <path d={line} className={styles.curveLine} />
         </svg>
