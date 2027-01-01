@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  "apps/web/lib/wow/gear/foreverOutcome.ts": {
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
   "apps/web/lib/wow/gearFarm/wait.ts": {
     "no-restricted-syntax": {
       "count": 2
