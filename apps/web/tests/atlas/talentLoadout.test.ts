@@ -329,3 +329,20 @@ describe("leaderboard imports", () => {
     assert.equal(imported?.adjusted, false);
   });
 });
+
+describe("talent search", () => {
+  it("finds the named node first and counts each node once on the correct tab", async () => {
+    const { talentSearch } = await import("../../components/talents/talentSearch.ts");
+    for (const name of ["Идол Н’Зота", "Idol of N'Zoth"]) {
+      const nodes = [
+        node("class", 1, 0, 0, { choices: [{ ...choiceA, description: name }] }),
+        node("spec", 2, 0, 0, { choices: [{ ...choiceA, name }, { ...choiceB, name }] }),
+      ];
+      const result = talentSearch(nodes, name.toLowerCase().replace("’", "'"))!;
+      assert.deepEqual([...result.matches], ["spec-2", "class-1"]);
+      assert.deepEqual(result.counts, { class: 1, hero: 0, spec: 1 });
+      assert.equal(talentSearch(nodes, "  "), null);
+      assert.equal(talentSearch(nodes, "missing")?.matches.size, 0);
+    }
+  });
+});

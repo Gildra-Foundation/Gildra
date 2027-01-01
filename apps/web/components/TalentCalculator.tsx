@@ -16,6 +16,7 @@ import { activeBuildKey, BUILD_NAME_LIMIT, copyBuildName, libraryKey, openBuildL
 import { SpecMenu } from "@/components/talents/SpecMenuLazy";
 import { TalentCardBody, TalentSheet } from "@/components/talents/TalentCard";
 import { TalentHero } from "@/components/talents/TalentHero";
+import { talentSearch } from "@/components/talents/talentSearch";
 import { TalentSearchField } from "@/components/talents/TalentSearchField";
 import { TalentTip, type TalentTipHandle } from "@/components/talents/TalentTip";
 import { TalentTree, type TalentTreeActions } from "@/components/talents/TalentTree";
@@ -191,11 +192,17 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
     },
   }), [cycleNodeChoice, rankOf, setNodeRank, setSheetId]);
 
-  const searchMatches = useMemo(() => {
-    const wanted = deferredQuery.trim().toLowerCase();
-    if (!wanted) return null;
-    return new Set([...nodeById.values()].filter((node) => node.choices.some((choice) => `${choice.name} ${choice.description}`.toLowerCase().includes(wanted))).map((node) => node.id));
-  }, [deferredQuery, nodeById]);
+  const reveal = useRef<((kind: TalentKind, node: HTMLElement) => void) | null>(null);
+  const searchResult = useMemo(() => talentSearch(nodeById.values(), deferredQuery), [deferredQuery, nodeById]);
+  const searchMatches = searchResult?.matches ?? null;
+  const jumpToMatch = useCallback((value: string) => {
+    // Enter can precede the debounced update of the highlights.
+    setQuery(value);
+    const id = talentSearch(nodeById.values(), value)?.matches.values().next().value;
+    if (!id) return;
+    const node = treesRef.current?.querySelector<HTMLElement>(`[data-talent-node="${CSS.escape(id)}"]`);
+    if (node) reveal.current?.(kindOfNode(id), node);
+  }, [nodeById, setQuery]);
 
   const cardOf = (node: TalentNode) => {
     const rank = loadout.ranks.get(node.id) ?? 0;
@@ -357,7 +364,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
         </div>
       </section>
       <PopularBuilds builds={builds} data={data} theme={theme} lang={lang} loadout={loadout} heroIcon={heroIcon} onLoad={loadPopularBuild} onOtherHero={openOtherHero} />
-      <TreeTabs copy={copy} spent={spent} budgets={budgets} trees={treesRef} onSelect={closeSheet} />
+      <TreeTabs copy={copy} counts={searchResult?.counts} reveal={reveal} spent={spent} budgets={budgets} trees={treesRef} onSelect={closeSheet} />
       <section className={bench.workspace} style={{ "--fr-class": `${geometry.class.cellsX}fr`, "--fr-hero": `${Math.max(geometry.hero.cellsX, 6)}fr`, "--fr-spec": `${geometry.spec.cellsX}fr` } as CSSProperties}>
         <div className={bench.trees} ref={treesRef} data-tree-strip="">
           {renderTree("class")}
@@ -369,7 +376,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
             <span className={bench.sideLabel}>{copy.pvpTalents}</span>
             <PvpSlotRow talents={pvpById} pvp={loadout.pvp} openSlot={pvpSlot} tip={tipRef} copy={copy} onOpen={setPvpSlot} onClear={(slot) => build.setPvp(slot, null)} />
           </div>
-          <TalentSearchField count={searchMatches?.size ?? 0} copy={copy} onQueryChange={setQuery} />
+          <TalentSearchField onFind={jumpToMatch} count={searchMatches?.size ?? 0} copy={copy} onQueryChange={setQuery} />
           <div className={bench.library}>
             <BuildLibraryMenu canSave={!review} name={opened.name} builds={savedBuilds} activeId={opened.id} copy={copy} onRename={(name) => setOpened({ ...opened, name, signature: null })} onNew={createNewBuild} onSave={saveBuild} onLoad={loadSavedBuild} onDelete={deleteSavedBuild} />
             <button type="button" className={bench.save} data-saved={buildSaved && !rotationFlow || undefined} disabled={Boolean(review) || (rotationFlow && !build.complete)} onClick={rotationFlow ? sendToRotation : () => saveBuild()}>

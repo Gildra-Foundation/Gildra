@@ -87,6 +87,7 @@ const ru = {
   errorTitle: (spec: string) => `Дерево «${spec}» недоступно`,
   errorBody: "Не удалось получить актуальный игровой срез. Обновите страницу, чтобы повторить запрос.",
   // Search
+  found: (count: number) => `Найдено ${count}`,
   searchTalents: "Поиск талантов",
   searchPlaceholder: "Поиск по талантам",
   clearSearch: "Очистить поиск",
@@ -222,6 +223,7 @@ const en: TalentCalculatorCopy = {
   removeFromSlot: (slot) => `Clear slot ${slot}`,
   errorTitle: (spec) => `The ${spec} tree is unavailable`,
   errorBody: "The current game data could not be loaded. Reload the page to try again.",
+  found: (count: number) => `${count} found`,
   searchTalents: "Search talents",
   searchPlaceholder: "Search talents",
   clearSearch: "Clear search",
