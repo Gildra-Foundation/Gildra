@@ -83,10 +83,12 @@ export function ForeverClassPage({ lang, c, query }: { lang: Lang; c: ForeverCla
       <ForeverHero lang={lang} className={styles.classHero} trail={[{ label: t.classes, href: p(lang, '/wow/forever/classes') }, { label: c.name[lang] }]}
         eyebrow={rolesOf(c.slug).map(role => t.roles[role]).join(' · ')}
         crest={<Image src={classIcon(c.icon)!} alt="" width={64} height={64} priority />}
-        title={c.name[lang]} lede={c.description[lang]}
-        actions={<AtlasLinkButton icon={<TalentsIcon />} prefetch={false} href={foreverCalculatorPath(lang, c.slug)}>{t.calculator}</AtlasLinkButton>} />
+        title={c.name[lang]} lede={c.description[lang]} />
     </div>
-    <AtlasSection id="talents" title={t.talents}><div className={styles.treeRow}><Trees c={c} lang={lang} /></div></AtlasSection>
+    <AtlasSection id="talents" title={t.talents}
+      aside={<AtlasLinkButton icon={<TalentsIcon />} prefetch={false} href={foreverCalculatorPath(lang, c.slug)}>{t.calculator}</AtlasLinkButton>}>
+      <div className={styles.treeRow}><Trees c={c} lang={lang} /></div>
+    </AtlasSection>
     <AtlasSection id="combat" title={t.highlights}>
       <AtlasFillGrid as="ul" min={400} max={2} gap="lg">{classHighlights[c.slug].map(h => {
         const change = rows.find(row => row.classSlug === c.slug && row.kind === 'talent' && row.name.en === h.talent);

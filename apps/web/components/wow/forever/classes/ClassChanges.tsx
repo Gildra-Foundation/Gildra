@@ -3,7 +3,7 @@ import { AtlasBadge, type AtlasBadgeTone } from '@gildra/atlas-ui/AtlasBadge';
 import { AtlasDisclosure } from '@gildra/atlas-ui/AtlasDisclosure';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { changeStatuses, classChangeIconUrl, classSpellPath, matchesChanges, pageNumber, PAGE_SIZE, type ChangeQuery, type ChangeRank, type ChangeStatus, type ClassChange, type ClassSlug } from '@/lib/data/wow/foreverClasses';
-import { classesSnapshot as snapshot, classTrees, diffWords } from '@/lib/data/wow/foreverClasses';
+import { classesSnapshot as snapshot, classTrees, diffWords, effectText } from '@/lib/data/wow/foreverClasses';
 import { formatNumber } from "@/lib/format";
 import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverPager, ForeverSearch, ForeverSelect, foreverLink } from '../shared';
 import { changesHref } from './query';
@@ -18,16 +18,21 @@ const ICON = 36;
 function ChangeRankView({ rank, lang }: { rank: ChangeRank; lang: Lang }) {
   const t = classesCopy[lang];
   const href = classSpellPath(rank.spellId);
-  const before = rank.before?.[lang], after = rank.after?.[lang];
-  const comparable = lang === 'en' || (rank.before?.ru !== rank.before?.en && rank.after?.ru !== rank.after?.en);
-  const diff = comparable && before && after ? diffWords(before, after) : null;
+  const before = effectText(rank.before, lang), after = effectText(rank.after, lang);
+  // An editorial explanation need not use the same wording as the client.
+  const comparable = before?.lang === lang && after?.lang === lang && !before.original && !after.original;
+  const diff = comparable && before.text && after.text ? diffWords(before.text, after.text) : null;
   const percent = (value: number) => formatNumber(value, lang, { style: 'percent', maximumFractionDigits: 1 });
   return <div className={styles.rank}>
     <h4 className={styles.rankTitle}>{t.rank} {rank.rank}{rank.level ? <span> · {t.level} {rank.level}</span> : null}</h4>
-    {before || after ? <div className={styles.comparison} data-single={!before || !after ? '' : undefined}>
-      {before ? <div className={styles.side} data-side="before"><h5>{t.before}</h5><p lang={lang === 'ru' && rank.before!.ru === rank.before!.en ? 'en' : undefined}>{diff ? diff.before.map((token, i) => token.changed ? <del key={i}>{token.text}</del> : token.text) : before}</p></div> : null}
-      {after ? <div className={styles.side} data-side="after"><h5>{t.after}</h5><p lang={lang === 'ru' && rank.after!.ru === rank.after!.en ? 'en' : undefined}>{diff ? diff.after.map((token, i) => token.changed ? <ins key={i}>{token.text}</ins> : token.text) : after}</p></div> : null}
+    {before?.text || after?.text ? <div className={styles.comparison} data-single={!before?.text || !after?.text ? '' : undefined}>
+      {before?.text ? <div className={styles.side} data-side="before"><h5>{t.before}</h5><p lang={before.lang}>{diff ? diff.before.map((token, i) => token.changed ? <del key={i}>{token.text}</del> : token.text) : before.text}</p></div> : null}
+      {after?.text ? <div className={styles.side} data-side="after"><h5>{t.after}</h5><p lang={after.lang}>{diff ? diff.after.map((token, i) => token.changed ? <ins key={i}>{token.text}</ins> : token.text) : after.text}</p></div> : null}
     </div> : null}
+    {before?.original || after?.original ? <AtlasDisclosure summary={t.original}>
+      {before?.original && <p lang="en">{t.before} · {before.original}</p>}
+      {after?.original && <p lang="en">{t.after} · {after.original}</p>}
+    </AtlasDisclosure> : null}
     {rank.coefficient ? <p className={styles.fact}><span>{t.coefficient}</span><b><span aria-label={t.before}>{percent(rank.coefficient.before)}</span><ArrowRight aria-hidden="true" /><span aria-label={t.after}>{percent(rank.coefficient.after)}</span></b></p> : null}
     {href ? <a className={foreverLink} href={p(lang, href)}>{t.record}<ArrowRight aria-hidden="true" /></a> : null}
   </div>;

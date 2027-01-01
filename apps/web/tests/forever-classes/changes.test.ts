@@ -93,3 +93,29 @@ test('no identical before/after text is presented as a difference and every move
     if (row.status === 'moved') assert.ok(row.previousRow !== row.row || row.previousColumn !== row.column || row.previousTree !== row.tree.en || row.previousMaxRank !== row.ranks.length, row.key);
   }
 });
+
+import { effectText } from '../../data/wow/forever/classes/effectText.ts';
+
+test('every untranslated talent rank has a Russian explanation with matching values and an English original', () => {
+  const values = (text: string) => (text.match(/\d*[.,]\d+|\d+/g) ?? []).map(n => Number(n.replace(',', '.'))).sort((a,b) => a-b);
+  for (const row of rows.filter(r => r.kind === 'talent')) for (const rank of row.ranks) {
+    for (const source of [rank.before, rank.after]) {
+      if (!source?.en) continue;
+      assert.deepEqual(effectText(source, 'en'), { text: source.en, lang: 'en' });
+      const translation = effectText(source, 'ru')!;
+      assert.equal(translation.lang, 'ru', row.key);
+      if (source.ru !== source.en) {
+        assert.equal(translation.text, source.ru);
+        continue;
+      }
+      assert.match(translation.text, /[а-яё]/i);
+      assert.equal(translation.original, source.en);
+      assert.deepEqual(values(translation.text), values(source.en), row.key);
+    }
+  }
+  const hawk = rows.find(row => row.name.en === 'Deadly Aspects')!.ranks[0];
+  assert.match(effectText(hawk.before, 'ru')!.text, /обычная атака дальнего боя.*1%.*30%.*12 сек/);
+  assert.match(effectText(hawk.after, 'ru')!.text, /автоматическая стрельба.*2%.*Духа зверя/);
+  const changed = hawk.before!.en.replace('1%', '6%');
+  assert.deepEqual(effectText({ en: changed, ru: changed }, 'ru'), { text: changed, lang: 'en' });
+});

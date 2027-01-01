@@ -37,7 +37,7 @@ Run `node --experimental-strip-types --no-warnings --test apps/web/tests/forever
 - Calculator links use `/[ru/]wow/forever/talent-calc/{classSlug}#tree-{tree-name-kebab}`. Coordinator must align anchor identifiers with TALENTS.
 - `components/wow/forever/classes/classesKit.ts` is the temporary `library` kit adapter; coordinator replaces its export with the shared Forever kit.
 - Server data boundary: `lib/data/wow/foreverClasses.ts`. No snapshot enters a client component. Native GET forms and disclosures work without JavaScript.
-- Current names use verified native-ID Russian strings; untranslated names and descriptions retain English. Classic before text remains English, with a matching language attribute. Do not silently machine-translate names and claim official localization.
+- Current names use verified native-ID Russian strings where available. `talentEffectsRu.json` contains Russian editorial explanations of Classic talent effects and gaps in Forever talent text. Keys are complete English descriptions from this snapshot. An adaptation retains its English source under a disclosure and is excluded from verbatim word diffs. The tests check numeric values and coverage after each refresh. Unknown text remains English with a matching language attribute.
 
 ## Attribution
 

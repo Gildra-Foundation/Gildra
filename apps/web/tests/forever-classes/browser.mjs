@@ -54,14 +54,21 @@ try {
         assert.equal(await page.locator('#forever-roster li[data-roles]:visible').count(), 3);
         // The class page: three tree cards into the calculator, the changes fold and unfold.
         await visit(page, `${prefix}/wow/forever/classes/warrior`);
-        assert.deepEqual(await page.locator('#talents a').evaluateAll(links => links.map(a => new URL(a.href).hash)), ['#tree-arms', '#tree-fury', '#tree-protection']);
+        assert.equal(await page.locator('#talents a[href$="/talent-calc/warrior"]').count(), 1);
+        assert.deepEqual(await page.locator('#talents li a').evaluateAll(links => links.map(a => new URL(a.href).hash)), ['#tree-arms', '#tree-fury', '#tree-protection']);
         assert.equal(await page.locator('#combat li img').count(), 2);
         const first = page.locator('#changes li > details').first();
         assert.equal(await first.evaluate(el => el.open), false);
         await first.locator('> summary').click();
         await first.locator('[data-side="after"]').first().waitFor();
-        // Classic text is English: the changed words are marked where both sides are in one language.
+        // Only verbatim comparisons get word-level markers.
         if (lang === 'en') assert.ok(await first.locator('del').count() && await first.locator('ins').count());
+        else {
+          assert.match(await first.locator('[data-side="before"] p').first().innerText(), /[а-яё]/i);
+          const source = first.locator('details').first();
+          await source.locator('> summary').click();
+          assert.match(await source.locator('p[lang=en]').first().innerText(), /Rend/);
+        }
         // Paging, a filter with a second page, search, the empty state.
         await visit(page, `${prefix}/wow/forever/changes?class=warrior`);
         assert.equal(await page.locator('#changes li > details').count(), 18);
