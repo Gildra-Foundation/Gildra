@@ -108,7 +108,7 @@ export function PickerForm({lang,dungeon,hero,guide,slot}:{lang:Lang;slot?:numbe
           </AtlasSelect>
         </AtlasField>}
         {source!=="loot" && <>
-        <AtlasField htmlFor="fa-market" label={t("Auction · EU","Аукцион · EU")}>
+        <AtlasField className={styles.wide} htmlFor="fa-market" label={t("Auction · EU","Аукцион · EU")}>
           <AtlasSelect id="fa-market" value={house} onChange={e=>setHouse(Number(e.target.value))}>
             {!options && <option value={0}>{t("Loading markets…","Загружаем аукционы…")}</option>}
             {options?.houses.filter(h=>!faction||h.faction===faction||h.faction===3).map(h=><option key={h.id} value={h.id}>
@@ -116,7 +116,7 @@ export function PickerForm({lang,dungeon,hero,guide,slot}:{lang:Lang;slot?:numbe
             </option>)}
           </AtlasSelect>
         </AtlasField>
-        <AtlasField htmlFor="fa-budget" label={t("Budget, gold","Бюджет, золото")}
+        <AtlasField className={styles.wide} htmlFor="fa-budget" label={t("Budget, gold","Бюджет, золото")}
           hint={<span id="fa-budget-help">{copy.budgetRange}</span>}
           error={invalidBudget && <span id="fa-budget-help">{copy.budgetError}</span>}>
           <AtlasInput id="fa-budget" aria-invalid={invalidBudget || undefined} aria-describedby="fa-budget-help"

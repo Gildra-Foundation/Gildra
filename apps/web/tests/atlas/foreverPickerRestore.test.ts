@@ -66,12 +66,17 @@ test("raid and dungeon guide links both select their own verified drops", async 
   assert.deepEqual((await restoreSearch(job.id, guide, async () => raidJob))?.job, raidJob);
 });
 
-test("narrow auction selectors show the distinguishing number first in both languages", () => {
-  for (const id of [110, 111, 112]) {
-    const house = { id, faction: 1, name: "Alliance Auction House" };
-    assert.equal(marketLabel(house, "en"), `${id} · Alliance`);
-    assert.equal(marketLabel(house, "ru"), `${id} · Альянс`);
+test("auction choices distinguish rulesets and keep the number first in both languages", () => {
+  const name = "Auction House";
+  for (const [id, en, ru] of [[110, "PvP", "PvP"], [111, "Normal", "Обычный"], [112, "Hardcore", "Хардкор"]] as const) {
+    const house = { id, faction: 1, name };
+    assert.equal(marketLabel(house, "en"), `${id} · ${en} · Alliance`);
+    assert.equal(marketLabel(house, "ru"), `${id} · ${ru} · Альянс`);
   }
+  assert.equal(marketLabel({ id: 120, faction: 2, name }, "ru"), "120 · RP · Орда");
+  assert.equal(marketLabel({ id: 125, faction: 3, name }, "en"), "125 · RP-PvP · Blackwater");
+  assert.equal(marketLabel({ id: 126, faction: 1, name }, "en"), "126 · Alliance");
+  assert.equal(marketLabel({ id: 110, faction: 2, name }, "ru"), "110 · Орда");
 });
 
 test("auction budgets accept whole gold within the worker limits", () => {

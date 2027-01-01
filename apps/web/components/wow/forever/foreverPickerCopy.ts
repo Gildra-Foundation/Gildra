@@ -5,8 +5,21 @@ const marketNames = {
   ru: ["", "Альянс", "Орда", "Нейтральный"],
 };
 
+// The Forever index reports faction names only and lists houses across rulesets.
+// EU house IDs by ruleset and faction (Alliance, Horde, Blackwater):
+// https://us.forums.blizzard.com/en/blizzard/t/wow-forever-auction-api-what-do-the-5-sets-of-auction-house/60822/2
+const marketRulesets = [
+  { houses: [110, 113, 116], en: "PvP", ru: "PvP" },
+  { houses: [111, 114, 117], en: "Normal", ru: "Обычный" },
+  { houses: [112, 115, 118], en: "Hardcore", ru: "Хардкор" },
+  { houses: [119, 120, 121], en: "RP", ru: "RP" },
+  { houses: [123, 124, 125], en: "RP-PvP", ru: "RP-PvP" },
+];
+
 export function marketLabel(house: { id: number; faction: number; name: string }, lang: Lang) {
-  return `${house.id} · ${marketNames[lang][house.faction] || house.name}`;
+  const ruleset = marketRulesets.find(entry => entry.houses[house.faction - 1] === house.id);
+  const faction = marketNames[lang][house.faction] || house.name;
+  return [house.id, ruleset?.[lang], faction].filter(Boolean).join(" · ");
 }
 
 export const foreverPickerCopy = {
