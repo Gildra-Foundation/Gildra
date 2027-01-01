@@ -13,6 +13,12 @@ export function storeDrafts({ size, roster, other }: Drafts) {
   return { size, r: encodeRoster(roster), other: other && encodeRoster(other) };
 }
 
+// A bare URL restores the visitor's drafts. A dash is an explicit empty slot
+// and keeps an empty shared roster distinct even if empty query values are removed.
+export function rosterLinkCode(roster: Roster) {
+  return encodeRoster(roster) || "-";
+}
+
 export function readDrafts(params: URLSearchParams, saved: unknown): Drafts {
   const local = saved as { size?: string; r?: unknown; other?: unknown } | null;
   const localSize = isRaidSize(local?.size) ? local.size : "mythic";

@@ -19,10 +19,10 @@ import { readStoredJson, subscribeStored, writeStoredJson } from "@/lib/client/s
 import { classIcon, specIcon } from "@/lib/games/wow/assets";
 import {
   ARMORS, COVERAGE, GROUP_SIZE, PLANNER_CLASSES, RAID_SIZES, ROLES, TYPICAL_MYTHIC, armorCounts, coverageOf,
-  emptyRoster, encodeRoster, isRaidSize, resizeRoster, roleCounts, specBySlug, spellOf,
+  emptyRoster, isRaidSize, resizeRoster, roleCounts, specBySlug, spellOf,
   type CoverageItem, type PlannerSpec, type Roster,
 } from "@/lib/wow/raidComposition/model";
-import { currentDraft, mergeDraft, previewRoster, readDrafts, storeDrafts, switchDraft } from "@/lib/wow/raidComposition/drafts";
+import { currentDraft, mergeDraft, previewRoster, readDrafts, rosterLinkCode, storeDrafts, switchDraft } from "@/lib/wow/raidComposition/drafts";
 import { raidCompositionCopy, type RaidCompositionCopy } from "./raidCompositionCopy";
 import styles from "./raidComposition.module.css";
 
@@ -101,10 +101,9 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
 
   useEffect(() => {
     if (mode === "opening") return;
-    const code = encodeRoster(roster);
     const url = new URL(window.location.href);
     if (size === "mythic") url.searchParams.delete("size"); else url.searchParams.set("size", size);
-    if (code) url.searchParams.set("r", code); else url.searchParams.delete("r");
+    url.searchParams.set("r", rosterLinkCode(roster));
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
   }, [mode, roster, size]);
 

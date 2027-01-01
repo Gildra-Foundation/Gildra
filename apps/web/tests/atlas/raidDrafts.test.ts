@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { currentDraft, mergeDraft, previewRoster, readDrafts, storeDrafts, switchDraft } from "../../lib/wow/raidComposition/drafts.ts";
+import { currentDraft, mergeDraft, previewRoster, readDrafts, rosterLinkCode, storeDrafts, switchDraft } from "../../lib/wow/raidComposition/drafts.ts";
 import { encodeRoster, TYPICAL_MYTHIC } from "../../lib/wow/raidComposition/model.ts";
 
 test("the 21st flex player survives Mythic, edits, reload and a return to flex", () => {
@@ -55,4 +55,15 @@ test("switching tabs or difficulty cannot restore a stale Mythic roster", () => 
   const refreshed = currentDraft("mythic", separate);
   assert.equal(storeDrafts(mergeDraft(old, old, separate, true)!).other, "gr");
   assert.equal(storeDrafts(mergeDraft(refreshed, refreshed, { ...separate, other: "grN" })!).other, "grN");
+});
+
+test("an explicitly shared empty roster opens empty without replacing the recipient's draft", () => {
+  const saved = { size: "mythic", r: "aa" };
+  const blank = readDrafts(new URLSearchParams(), null);
+  const code = rosterLinkCode(blank.roster);
+  assert.ok(code);
+  const opened = readDrafts(new URLSearchParams({ r: code }), saved);
+  assert.deepEqual(opened.roster, blank.roster);
+  assert.equal(previewRoster(opened, saved), true);
+  assert.equal(rosterLinkCode(readDrafts(new URLSearchParams(), saved).roster), saved.r);
 });
