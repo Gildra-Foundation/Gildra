@@ -1,0 +1,20 @@
+/* atlas:strict — a tiled map inside the shared zoom controls. */
+.preview { display: grid; width: 100%; gap: var(--atlas-space-1); margin: 0; padding: 0; border: 0; color: var(--atlas-accent); font: inherit; background: none; text-align: left; cursor: zoom-in; }
+.preview:focus-visible { outline: 2px solid var(--atlas-accent-strong); outline-offset: 2px; }
+.preview:hover { color: var(--atlas-accent-strong); }
+.caption, .heading { display: flex; align-items: center; justify-content: space-between; gap: var(--atlas-space-2); }
+.caption { min-height: var(--atlas-control-compact); font-size: var(--atlas-text-small); }
+.caption svg, .heading button { flex: none; }
+.tiles { display: block; position: relative; overflow: hidden; width: 100%; border-radius: var(--atlas-radius-card); }
+.tiles.tiles img { position: absolute; max-width: none; border-radius: 0; background: none; }
+.dialog.dialog:global(.ui-dialog) { width: min(1120px, 100vw - 2 * var(--atlas-gutter)); max-height: 95dvh; }
+.plan { display: grid; gap: var(--atlas-space-2); grid-template-columns: minmax(0, 1fr); overflow: auto; padding: var(--atlas-space-3); }
+.heading { color: var(--atlas-text-strong); font-size: var(--atlas-text-body); }
+.zoom [role="region"] { max-height: 65dvh; }
+.zoom [role="region"] > div { aspect-ratio: var(--map-ratio); overflow: hidden; }
+.zoom [role="region"] > div > img { position: absolute; inset: 0 auto auto 0; width: var(--map-overview); }
+.zoom .tiles { position: absolute; inset: 0; border-radius: 0; }
+@media (max-width: 720px) {
+  .dialog.dialog:global(.ui-dialog) { width: 100vw; }
+  .zoom.zoom output { display: block; }
+}

@@ -1,3 +1,4 @@
+import { recordMapCopy } from "./recordMapCopy";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { localArt, mapPagePath, type AtlasMap } from "@/lib/wow/worldMap/bundle";
 import type { MapRecord } from "@/lib/wow/worldMap/types";
@@ -7,7 +8,7 @@ import type { MapRecord } from "@/lib/wow/worldMap/types";
 export function recordMaps(uiIds: unknown, records: readonly MapRecord[], pages: readonly AtlasMap[], lang: Lang) {
   if (!Array.isArray(uiIds)) return [];
   const seen = new Set<string>();
-  return [...new Set(uiIds)].flatMap(id => {
+  const maps = [...new Set(uiIds)].flatMap(id => {
     const record = records.find(map => map.id === id);
     if (!record?.art || seen.has(record.art.url)) return [];
     seen.add(record.art.url);
@@ -20,5 +21,11 @@ export function recordMaps(uiIds: unknown, records: readonly MapRecord[], pages:
       art: localArt(record.art, lang),
       href: page ? p(lang, mapPagePath(page)) : undefined,
     }];
+  });
+  const copy = recordMapCopy[lang];
+  return maps.map((map, index) => {
+    const repeated = maps.some(other => other.id !== map.id && other.name === map.name);
+    const name = copy.plans[map.id] ?? (repeated ? copy.numbered(map.name, index + 1) : map.name);
+    return { ...map, name };
   });
 }

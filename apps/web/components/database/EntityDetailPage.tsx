@@ -8,6 +8,7 @@ import { recordName } from "./CatalogRecordRow";
 import { RecordSearch } from "./RecordSearch";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
+import { RecordMap } from "./RecordMap";
 import { pictureTiles } from "@gildra/farsight/tiles";
 import { PictureTiles } from "@/components/wow/worldMap/ui/PictureTiles";
 import { recordMaps } from "@/lib/library/recordMaps";
@@ -82,10 +83,10 @@ function itemQuality(entity: GameEntity) {
  * and everything around it (3D model, loot, bosses, sources, uses, neighbouring records) beside it.
  * Build, completeness and the raw record are not shown. Server-only: no tooltip code ships to the browser.
  */
-export async function EntityDetailPage({ entity, entityType, relationships, lang, libraryDataset, model }: Props) {
+export async function EntityDetailPage({ entity: sourceEntity, entityType, relationships, lang, libraryDataset, model }: Props) {
   // An English-only record keeps its English name on the Russian page (game names stay English) instead of "Spell #id".
-  const englishName = entity.name;
-  entity = await withSummaryIcon(catalogLocaleView(entity, lang), lang);
+  const englishName = sourceEntity.name;
+  const entity = await withSummaryIcon(catalogLocaleView(sourceEntity, lang), lang);
   const copy = entityDetailCopy[lang];
   const prefix = lang === "ru" ? "/ru" : "";
   const rawDescription = cleanGameText(entity.description, lang);
@@ -154,9 +155,9 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
     {isMap && !maps.length ? <p className={styles.text}>{copy.mapMissing}</p> : null}
     {maps.map(({ id, name, art, href }, index) => (
       <figure key={id} className={styles.art} data-answer>
-        <div className={styles.map} role="img" aria-label={name} style={{ aspectRatio: art.width / art.height }}>
+        <RecordMap id={id} name={name} art={art} lang={lang}>
           <PictureTiles tiles={pictureTiles(art, id, 480)} loading={index ? "lazy" : "eager"} />
-        </div>
+        </RecordMap>
         {href ? <figcaption><AtlasLinkButton href={href} prefetch={false}>{copy.mapOpen}</AtlasLinkButton></figcaption> : null}
       </figure>
     ))}

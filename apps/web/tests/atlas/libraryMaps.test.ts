@@ -24,3 +24,13 @@ it("keeps the distinct raid floor pictures without links to missing pages", () =
   assert.deepEqual(recordMaps([999999], maps, pages, "en"), []);
   assert.deepEqual(recordMaps(undefined, maps, pages, "en"), []);
 });
+
+it("identifies each prison plan from the actual UI map rather than the order returned by the API", () => {
+  for (const lang of ["en", "ru"] as const) {
+    const [hall, cave] = recordMaps([2670, 2669], maps, pages, lang);
+    assert.match(hall.name, lang === "en" ? /Hall and corridor/ : /Зал и коридор/);
+    assert.match(cave.name, lang === "en" ? /Cavern/ : /Пещера/);
+    assert.match(hall.art.url, /2670/);
+    assert.match(cave.art.url, /2669/);
+  }
+});
