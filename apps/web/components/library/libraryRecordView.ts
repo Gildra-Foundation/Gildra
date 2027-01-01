@@ -49,7 +49,7 @@ export type LibrarySummary = {
   locale?: string; localeFallback?: boolean;
 };
 
-import { isInternalRecord } from "@/lib/library/internalName";
+import { isInternalRecord, isPublicSpellSource } from "@/lib/library/internalName";
 
 function shortLine(value: string | undefined, max = 140) {
   const text = (value ?? "").replace(/\s+/g, " ").trim();
@@ -74,7 +74,7 @@ function spellSummary(entity: LibrarySummary, lang: Lang) {
   for (const { key, value } of entity.highlights ?? []) {
     if (key === "class_id") sources.add(className(Number(value), lang));
     if (key === "specialization_id") sources.add(specializationName(Number(value), lang));
-    if (key === "spell_source") sources.add(value);
+    if (key === "spell_source" && isPublicSpellSource(value)) sources.add(value.trim());
     if (key === "range_yards" && Number(value) > 0) range = copy.range(formatNumber(Number(value), lang, 2));
   }
   if (entity.type === "pvp_talent") return [...sources].filter(Boolean).join(" · ") || `ID ${entity.externalId}`;

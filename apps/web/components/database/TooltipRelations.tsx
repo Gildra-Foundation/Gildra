@@ -1,3 +1,4 @@
+import { isPublicSpellSource } from "@/lib/library/internalName";
 import type { ReactNode } from "react";
 import type { Lang } from "@/lib/i18n";
 import { tooltipRelationsCopy } from "./tooltipRelationsCopy";
@@ -7,7 +8,7 @@ import { className } from "./tooltipNames";
 export function TooltipOwners({ entries, lang }: { entries: Record<string, unknown>[]; lang: Lang }) {
 	const copy = tooltipRelationsCopy[lang];
 	const names = (ownerType: string) => [...new Set(entries.filter(entry => entry.owner_type === ownerType)
-		.map(entry => String(entry.name ?? "").trim()).filter(Boolean))].join(", ");
+		.map(entry => String(entry.name ?? "").trim()).filter(isPublicSpellSource))].join(", ");
 	const races = names("race");
 	const professions = names("profession");
 	const specs = entries.filter((entry) => String(entry.owner_type ?? "") === "specialization" && String(entry.name ?? ""));

@@ -147,13 +147,34 @@ func (s *Service) orderedSummaries(ctx context.Context, p SummaryParams, product
 		args = append(args, inventory)
 		slotPredicate = fmt.Sprintf(" AND upper(btrim(item.inventory_type))=ANY($%d::text[]) ", len(args))
 	}
+	// One root needs any descendant. Start from category assignments and
+	// use the published pointer and delivery identity indexes. OFFSET 0
+	// keeps sparse races from scanning every higher-ranked spell first.
+	deliveryRows := "catalog_delivery_order d"
+	categoryPredicate := ""
+	if len(paths) == 1 && (paths[0] == "races" || strings.HasPrefix(paths[0], "races/")) {
+		deliveryRows = `(
+ SELECT DISTINCT a.version_id FROM game_entity_categories a
+ WHERE a.category_id = ANY(ARRAY(SELECT id FROM selected_categories))
+ ) matches
+ JOIN LATERAL (
+ SELECT candidate.* FROM game_entities owner
+ JOIN catalog_delivery_order candidate ON candidate.product_id=owner.product_id
+  AND candidate.locale=$2 AND candidate.entity_id=owner.id AND candidate.version_id=owner.published_version_id
+ WHERE owner.published_version_id=matches.version_id AND owner.deleted_at IS NULL
+ OFFSET 0) d ON true`
+	} else if len(paths) > 0 {
+		// Keep the ordered scan for broad datasets and intersections of filters.
+		categoryPredicate = ` AND NOT EXISTS (SELECT 1 FROM requested_paths r WHERE NOT EXISTS (
+ SELECT 1 FROM game_entity_categories a JOIN selected_categories c ON c.id=a.category_id WHERE a.version_id=d.version_id AND c.root_path=r.path))`
+	}
 	query := `WITH RECURSIVE requested_paths(path) AS (SELECT unnest($4::text[])), selected_categories(root_path,id) AS (
  SELECT r.path,c.id FROM requested_paths r JOIN catalog_categories c ON c.path=r.path
  WHERE c.product_id=(SELECT id FROM game_products WHERE slug=$1) AND c.entity_type=$3
  UNION ALL SELECT s.root_path,c.id FROM catalog_categories c JOIN selected_categories s ON c.parent_id=s.id
  )
  SELECT d.entity_id,d.expansion_order,COALESCE(d.item_level,-1),COALESCE(d.required_level,-1),d.external_id,d.name
- FROM catalog_delivery_order d
+ FROM ` + deliveryRows + `
  JOIN LATERAL (SELECT e.id FROM game_entities e
  JOIN game_entity_versions v ON v.id=d.version_id
  LEFT JOIN catalog_items item ON item.version_id=d.version_id
@@ -167,8 +188,6 @@ func (s *Service) orderedSummaries(ctx context.Context, p SummaryParams, product
  AND (item.item_subclass_id IS NULL OR item.item_subclass_id<>ALL(COALESCE($7::int[],'{}')))
  AND ($8::int IS NULL OR item.item_level >= $8) AND ($9::int IS NULL OR item.item_level <= $9)
  AND ($10::int IS NULL OR item.required_level >= $10) AND ($11::int IS NULL OR item.required_level <= $11)
- AND NOT EXISTS (SELECT 1 FROM requested_paths r WHERE NOT EXISTS (
- SELECT 1 FROM game_entity_categories a JOIN selected_categories c ON c.id=a.category_id WHERE a.version_id=d.version_id AND c.root_path=r.path))
   OFFSET 0) visible ON true
  WHERE d.product_id=(SELECT id FROM game_products WHERE slug=$1) AND d.locale=$2 AND ($3='' OR d.entity_type=$3)
  AND d.name<>'' AND d.name !~* ` + publicCatalogJunkNamePattern + `
@@ -177,7 +196,7 @@ func (s *Service) orderedSummaries(ctx context.Context, p SummaryParams, product
  AND (d.item_subclass_id IS NULL OR d.item_subclass_id<>ALL(COALESCE($7::int[],'{}')))
  AND ($8::int IS NULL OR d.item_level >= $8) AND ($9::int IS NULL OR d.item_level <= $9)
  AND ($10::int IS NULL OR d.required_level >= $10) AND ($11::int IS NULL OR d.required_level <= $11)
- ` + seek + " ORDER BY " + order + " LIMIT $13"
+ ` + categoryPredicate + seek + " ORDER BY " + order + " LIMIT $13"
 	keys := []deliveryCursor{}
 	err = s.inSearchTransaction(ctx, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, query, args...)

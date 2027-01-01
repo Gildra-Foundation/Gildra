@@ -33,3 +33,8 @@ export function isInternalRecord(name: string | null | undefined, type?: string,
   return !value || LIBRARY_INTERNAL_NAME.test(value) || (type === "currency" && COUNTER_PATH.test(value))
     || Boolean(type && externalId !== undefined && NOT_PLAYABLE[type]?.(externalId));
 }
+
+/** A race placeholder can also arrive as a flattened spell highlight. */
+export function isPublicSpellSource(name: string) {
+  return !!name.trim() && !/^TBD\s+NPC\s+Race\b/i.test(name.trim()) && !LIBRARY_INTERNAL_NAME.test(name);
+}

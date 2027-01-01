@@ -107,6 +107,12 @@ describe("library: record rows", () => {
     assert.deepEqual(mergeLibraryRows(libraryRecordViews([spell("a", { name: "Fireball" })], "en"), libraryRecordViews([spell("b", { name: "Fireball" }), spell("c", { name: "Frostbolt" })], "en")).map((row) => row.id), ["a", "c"]);
   });
 
+  it("ignores NPC race placeholders and repeated sources in spell cards", () => {
+    const highlights = ["TBD NPC Race 1", "Драктир", "TBD NPC Race 2", "Драктир"]
+      .map(value => ({ key: "spell_source", value }));
+    assert.equal(libraryRecordView(summary({ type: "spell", externalId: 123, highlights }), "ru").spellContext, "ID 123 · Драктир");
+  });
+
   it("identifies each spell by its class, specialization, range and own ID", () => {
     const mage = summary({ type: "spell", name: "Frostbolt", externalId: 116, highlights: [
       { key: "class_id", value: "8" }, { key: "specialization_id", value: "64" }, { key: "range_yards", value: "40" },

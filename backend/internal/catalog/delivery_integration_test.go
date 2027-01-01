@@ -101,6 +101,17 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 			second = id
 		}
 	}
+	// A spell assigned to both a race group and its child occupies one page
+	// slot. Three qualifying spells span the two-row test cursor boundary.
+	var races, dracthyr int64
+	if err := db.QueryRow(ctx, `INSERT INTO catalog_categories(product_id,entity_type,facet,slug,path) VALUES($1,'spell','race','races','races') RETURNING id`, product).Scan(&races); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(ctx, `INSERT INTO catalog_categories(product_id,entity_type,facet,slug,path,parent_id) VALUES($1,'spell','race','dracthyr','races/dracthyr',$2) RETURNING id`, product, races).Scan(&dracthyr); err != nil {
+		t.Fatal(err)
+	}
+	exec(`INSERT INTO game_entity_categories(version_id,category_id,source) VALUES($1,$4,'db2'),($1,$5,'db2'),($2,$5,'db2'),($3,$4,'db2')`,
+		versions[201], versions[101], versions[100], races, dracthyr)
 	exec(`UPDATE catalog_categories SET parent_id=$2 WHERE id=$1`, child, parent)
 	exec(`INSERT INTO game_entity_categories(version_id,category_id,source) VALUES($1,$2,'db2'),($1,$3,'db2'),($4,$2,'db2')`, versions[30], child, second, versions[20])
 	exec(`UPDATE catalog_items SET inventory_type='LEGS' WHERE version_id=$1`, versions[30])
@@ -228,6 +239,14 @@ func TestDeliveryOrderingAndSearch(t *testing.T) {
 	}{{"older", 1}, {"newer", 3}, {"empty", 0}, {"missing", 0}} {
 		if got := ids(SummaryParams{Type: "item", Expansion: c.scope}); len(got) != c.want {
 			t.Fatalf("scope %s: %v", c.scope, got)
+		}
+	}
+	for _, locale := range []string{"ru_RU", "en_US"} {
+		for path, want := range map[string][]int64{"races": {201, 101, 100}, "races/dracthyr": {201, 101}} {
+			got := ids(SummaryParams{Type: "spell", Locale: locale, Facets: []string{path}})
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("single spell facet %s %s: got %v, want %v", locale, path, got, want)
+			}
 		}
 	}
 	for _, sort := range []string{"id", "current"} {
