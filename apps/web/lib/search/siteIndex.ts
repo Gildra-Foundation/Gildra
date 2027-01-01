@@ -1,3 +1,4 @@
+import { professionIndex } from "@/lib/data/wow/professionIndex";
 import { OPTIMIZED_IMAGE_PATH } from "@/lib/routes/optimizedImage";
 import { professions as foreverProfessions } from "@/lib/forever/guides/professions";
 import { foreverClasses } from "@/lib/data/wow/foreverClasses";
@@ -60,6 +61,10 @@ function entries(locale: Locale): SiteSearchEntry[] {
   const ru = locale === "ru";
   const list: SiteSearchEntry[] = sections.filter((section) => !section.only || section.only === locale).map((section) => ({ t: section[locale], s: label.section[locale], h: section.h, k: [section[other], section.k].filter(Boolean).join(" "), g: "section" }));
 
+  // Equal matches keep their index order. Forever filters this list to its own routes.
+  for (const entry of professionIndex) {
+    list.push({ t: entry.name[locale], s: label.profession[locale], h: `/wow/professions/${entry.slug}`, k: entry.name[other], g: "section", d: "Midnight" });
+  }
   for (const entry of foreverProfessions) {
     list.push({ t: entry.name[locale], s: label.profession[locale], h: `/wow/forever/professions/${entry.slug}`, k: entry.name[other], g: "section", d: "Forever" });
   }
