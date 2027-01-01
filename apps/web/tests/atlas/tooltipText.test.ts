@@ -49,3 +49,12 @@ test("an unresolved aura reference leaves the readable part of the spell intact"
   assert.equal(safeTooltipText("$@spellaura440513", "en"), "");
   assert.equal(safeTooltipText("Призывает маунта. $@spellaura440513", "ru").trim(), "Призывает маунта.");
 });
+
+test("chain effects distinguish an unknown cap from an exact target count and show the magnitude of an attack slow", () => {
+  assert.equal(safeTooltipText("Affects a game-defined value targets. A cyclone, slowing its attack speed by -20% for 12 sec.", "en"),
+    "The number of targets is unknown. A cyclone, slowing its attack speed by 20% for 12 sec.");
+  assert.equal(safeTooltipText("Поражает значение, определяемое игрой целей. Вихрь, снижая скорость ее атаки на -20% в течение 12 сек.", "ru"),
+    "Число целей неизвестно. Вихрь, снижая скорость ее атаки на 20% в течение 12 сек.");
+  assert.equal(safeTooltipText("Affects 3 targets. Attack speed -20%.", "en"), "Affects 3 targets. Attack speed -20%.");
+  assert.equal(safeTooltipText("Поражает 5 целей. Снижает скорость атаки на 5%.", "ru"), "Поражает 5 целей. Снижает скорость атаки на 5%.");
+});

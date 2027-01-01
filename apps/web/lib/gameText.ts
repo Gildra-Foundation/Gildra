@@ -20,6 +20,10 @@ export function playerText(text: string, lang: Lang) {
   // An aura reference can arrive next to a separate, readable effect block.
   const readable = text.replace(/\$@spellaura\d+/gi, "");
   return formatQuestText(readable.replaceAll(UNKNOWN_VALUE, "X"), lang)
+    // A jumping effect can have no target cap in this build. Its slowing aura
+    // stores a signed modifier, but the verb already expresses a decrease.
+    .replace(/\bAffects X targets(?=[.!?]|$)|Поражает X целей(?=[.!?]|$)/gi, gameTextCopy[lang].unknownTargetCount)
+    .replace(/(\b(?:slow(?:s|ing)?|reduc(?:es|ing)) (?:its |the target's )?attack speed by |снижа(?:я|ет) скорость (?:(?:его|е[её]|цели) )?атаки на )[-−](?=\d+(?:[.,]\d+)?%)/gi, "$1")
     // A level cap needs a number. The same unresolved counter may arrive in either language.
     .replace(/\s*Cannot be used by players higher than level (?:the maximum level|\$ctrmax\d+)\./gi, "")
     .replace(/\s*Игроки выше (?:the maximum level|максимальный уровень|\$ctrmax\d+)-го уровня не могут применить этот предмет\./gi, "")
