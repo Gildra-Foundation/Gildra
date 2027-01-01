@@ -83,13 +83,17 @@ export async function getCatalogTypesWithRecords(lang: TalentLang) {
   }
 }
 
-const talentSummaries = new Map<string, Remembered<CatalogRecord[]>>();
-
-export async function getTalentSummariesIfAvailable(lang: TalentLang, facet: string) {
-  const types = await getCatalogTypesWithRecords(lang);
-  if (!types.has("talent")) return [];
-  return remember(talentSummaries, `${lang}:${facet}`, () => getAllTalentSummaries(lang, facet), catalogRememberedForMs)
-    .catch(() => [] as CatalogRecord[]);
+/** Entry numbers in live trees can refer to unrelated records in an older
+ * talent catalog. Spells have their own stable ids and indexed bulk lookup. */
+export async function getTreeSpells(lang: TalentLang, spellIds: number[]) {
+  const ids = [...new Set(spellIds)].filter((id) => Number.isSafeInteger(id) && id > 0);
+  const pages = await Promise.all(Array.from({ length: Math.ceil(ids.length / 100) }, async (_, index) => {
+    const externalIds = ids.slice(index * 100, index * 100 + 100);
+    const page = await getCatalogPage({ type: "spell", locale: catalogLocale(lang), externalIds, limit: 100, timeoutMs: 5000 });
+    return page.data.filter((row) => row.type === "spell" && externalIds.includes(row.externalId))
+      .map((row) => catalogLocaleView(row, lang));
+  }).map((page) => page.catch(() => [])));
+  return new Map(pages.flat().map((row) => [row.externalId, row]));
 }
 
 export async function getTalentTreeEntity(lang: TalentLang, specId: number) {

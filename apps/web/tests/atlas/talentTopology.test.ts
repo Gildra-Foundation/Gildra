@@ -44,3 +44,27 @@ test("shared hero trees apply only prerequisites belonging to the current specia
     assert.deepEqual(placeTrees({ ...tree, fullNodeOrder: [] }, catalog).hero.nodes[0].requiresNodeIds, [requiredId]);
   }
 });
+
+test("Archon uses the current node's spell, keeping the tree entry and icon for both languages", async () => {
+  const { treeChoice } = await import("../../lib/talentTreeChoice.ts");
+  const spec = { specName: "Тьма", classSpecNames: ["Тьма", "Свет", "Послушание"] };
+  for (const [id, spellId, name, ru, icon] of [
+    [117280, 453917, "Perfected Form", "Идеальный облик", "inv_ability_holyfire_buff"],
+    [136035, 1272320, "Focused Outburst", "Концентрированный выброс", "ability_priest_spiritoftheredeemer"],
+    [117305, 449806, "Divine Halo", "Божественное сияние", "inv_ability_holyfire_nova"],
+  ] as const) {
+    for (const lang of ["en", "ru"] as const) {
+      const expected = lang === "en" ? name : ru;
+      const spells = new Map([
+        [id, { name: lang === "en" ? "Improved Execute" : "Улучшенная казнь", description: "Rage" }],
+        [spellId, { name: expected, description: expected }],
+      ]);
+      const choice = treeChoice({ id, spellId, name, icon, maxRanks: 1, index: 0, type: "passive" }, lang, spec, spells);
+      assert.equal(choice.name, expected);
+      assert.equal(choice.description, expected);
+      assert.ok(choice.iconUrl?.endsWith(`/${icon}.jpg`));
+      assert.equal(choice.externalId, id);
+      assert.equal(choice.spellId, spellId);
+    }
+  }
+});

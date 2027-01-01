@@ -1,32 +1,16 @@
 import type { CatalogRecord } from "@/lib/api/client";
 import { getLocalizedTalentSpells } from "@/lib/wow/localizedTalentSpells";
-import { talentCalculatorDataCopy } from "./talentCalculatorDataCopy";
-import type { PvPTalent, TalentCalculatorData, TalentChoice, TalentLang } from "./talentCalculatorTypes";
-import { getPvpTalentSummaries, getTalentSummariesIfAvailable } from "./talentCatalog";
+import { treeChoice } from "./talentTreeChoice";
+import type { PvPTalent, TalentCalculatorData, TalentLang } from "./talentCalculatorTypes";
+import { getPvpTalentSummaries, getTreeSpells } from "./talentCatalog";
 import { cleanTalentDescription, talentTextSpec } from "./talentDescriptionText";
 import { resolveTalentIcon, UNVERIFIED_ICON } from "./talentIcons";
 import { getRaidbotsTalentSnapshot } from "./talentRaidbotsSnapshot";
 import type { TalentSpecTheme } from "./talentSpecThemes";
 import type { TalentTextSpec } from "./talentText";
-import { asNumber, asNumberArray, asRecord, asTalentType, inHeroPath, loadoutNodes, placeTrees, rawNodes, type NodeChoices, type RawEntry, type RawNode, type Topology } from "./talentTopology";
+import { asNumber, asNumberArray, asRecord, inHeroPath, loadoutNodes, placeTrees, rawNodes, type NodeChoices, type RawNode, type Topology } from "./talentTopology";
 
 const hasRussian = (text: string) => /[А-Яа-яЁё]/.test(text);
-
-function talentChoice(entry: RawEntry, lang: TalentLang, textSpec: TalentTextSpec, localized?: Pick<CatalogRecord, "name" | "description" | "iconUrl">): TalentChoice {
-  const source = localized && hasRussian(localized.name) === (lang === "ru") ? localized : undefined;
-  return {
-    externalId: entry.id,
-    spellId: entry.spellId,
-    definitionId: entry.definitionId,
-    entryIndex: entry.index,
-    name: source?.name || (lang === "en" ? entry.name : "") || `${talentCalculatorDataCopy[lang].talent} #${entry.spellId ?? entry.id}`,
-    description: cleanTalentDescription(source?.description, lang, textSpec),
-    ...resolveTalentIcon(entry.icon, [localized?.iconUrl], entry.icon),
-    iconName: entry.icon,
-    maxRanks: entry.maxRanks,
-    talentType: asTalentType(entry.type),
-  };
-}
 
 function pvpTalent(summary: CatalogRecord, topology: Topology, lang: TalentLang, textSpec: TalentTextSpec): PvPTalent {
   return {
@@ -52,11 +36,9 @@ function heroPathIcon(heroNodes: RawNode[], heroSubtreeId: number) {
 export async function loadRaidbotsTalentData(theme: TalentSpecTheme, heroPathId: number, lang: TalentLang): Promise<TalentCalculatorData> {
   const textSpec = talentTextSpec(theme);
   const requestedHero = theme.heroPaths.find((hero) => hero.id === heroPathId) ?? theme.heroPaths[0];
-  const facetName = (name: string) => name.toLowerCase().replaceAll(" ", "-");
-  const [snapshot, pvpSummaries, talentSummaries] = await Promise.all([
+  const [snapshot, pvpSummaries] = await Promise.all([
     getRaidbotsTalentSnapshot(),
     getPvpTalentSummaries(theme.specId, lang).catch(() => [] as CatalogRecord[]),
-    getTalentSummariesIfAvailable(lang, `classes/${facetName(theme.className)}/${facetName(theme.specName)}`),
   ]);
   const record = snapshot.records.map(asRecord).find((item) => asNumber(item?.specId) === theme.specId);
   if (!record) throw new Error(`Raidbots talent tree ${theme.specId} is unavailable`);
@@ -76,12 +58,13 @@ export async function loadRaidbotsTalentData(theme: TalentSpecTheme, heroPathId:
     buildId: buildNumber, buildVersion: snapshot.buildVersion, buildNumber,
   };
   const shownNodes = { ...nodes, hero: nodes.hero.filter((node) => inHeroPath(node, heroSubtreeId)) };
-  const localizedTalents = new Map(talentSummaries.map((entry) => [entry.externalId, entry]));
-  const missingSpellIds = lang === "ru" ? Object.values(shownNodes).flat().flatMap((node) => node.entries
-    .filter((entry) => !hasRussian(localizedTalents.get(entry.id)?.name ?? "")).map((entry) => entry.spellId ?? 0)) : [];
+  const spellIds = Object.values(shownNodes).flat().flatMap((node) => node.entries.map((entry) => entry.spellId ?? 0));
+  const spells = await getTreeSpells(lang, spellIds);
+  const missingSpellIds = lang === "ru" ? spellIds.filter((id) => !hasRussian(spells.get(id)?.name ?? "")) : [];
   const localizedSpells = await getLocalizedTalentSpells(missingSpellIds, lang);
+  const translations = new Map<number, Pick<CatalogRecord, "name" | "description">>([...spells, ...localizedSpells]);
   const choicesOf = (tree: RawNode[]) => new Map(tree.map((node) => [node.id, node.entries.map((entry) =>
-    talentChoice(entry, lang, textSpec, localizedSpells.get(entry.spellId ?? 0) ?? localizedTalents.get(entry.id)))]));
+    treeChoice(entry, lang, textSpec, translations))]));
   const choices: NodeChoices = { class: choicesOf(shownNodes.class), hero: choicesOf(shownNodes.hero), spec: choicesOf(shownNodes.spec) };
   const trees = placeTrees(topology, choices);
   if (!topology.fullNodeOrder.length || !trees.class.nodes.length || !trees.hero.nodes.length || !trees.spec.nodes.length) {
