@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { CatalogGlyph } from "@/components/database/CatalogGlyph";
 import { ResilientImage } from "@/components/media/ResilientImage";
 import { useMediaQuery } from "@/lib/client/useMediaQuery";
-import { mistsBuildQuery, toggleMistsTalent, type MistsBuild } from "@/lib/wow/mists/types";
+import { mistsBuildQuery, parseMistsBuild, toggleMistsTalent, type MistsBuild } from "@/lib/wow/mists/types";
 import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
 import styles from "./mists.module.css";
 
@@ -18,6 +18,11 @@ export type CalculatorClass = {
 };
 type Copy = { spec: string; level: string; tiers: string; repair: string; reset: string; invalidSpec: string; extraTalents: string; accept: string; choose: string; remove: string };
 type Spot = { tier: number; column: number };
+
+function firstChoice(build: MistsBuild): Spot {
+  const tier = build.picks.findIndex(Boolean);
+  return tier < 0 ? { tier: 0, column: 0 } : { tier, column: build.picks[tier] - 1 };
+}
 
 function TalentCard({ talent }: { talent: CalculatorTalent }) {
   return <>
@@ -35,39 +40,48 @@ function TalentCard({ talent }: { talent: CalculatorTalent }) {
  * (`?spec=…&talents=…`), so a copied link opens the same build.
  */
 export function MistsCalculator({ cls, initial, copy, share }: { cls: CalculatorClass; initial: MistsBuild; copy: Copy; share: ReactNode }) {
-  const [build, setBuild] = useState(initial);
+  const [build, restoreBuild] = useState(initial);
   const inlineDetail = useMediaQuery("(max-width: 900px), (hover: none)");
-  const firstPicked = initial.picks.findIndex(Boolean);
-  const [shown, setShown] = useState<Spot>(firstPicked >= 0 ? { tier: firstPicked, column: initial.picks[firstPicked] - 1 } : { tier: 0, column: 0 });
-
+  const [shown, setShown] = useState(() => firstChoice(initial));
   const warning = [build.invalidSpec && copy.invalidSpec, build.extraTalents && copy.extraTalents].filter(Boolean).join(" ");
+
+  // A class restored by Back may have cached server props from before the player edited or reset it.
   useLayoutEffect(() => {
-    if (warning) return;
-    const url = `${window.location.pathname}${mistsBuildQuery(build)}`;
-    if (url !== `${window.location.pathname}${window.location.search}`) {
-      window.history.replaceState(window.history.state, "", url);
-      notifyLocaleQuery();
+    function restore() {
+      const params = new URLSearchParams(window.location.search);
+      const current = parseMistsBuild(cls, params.get("spec"), params.get("talents"));
+      restoreBuild(current);
+      setShown(firstChoice(current));
     }
-  }, [build, warning]);
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [cls]);
+
+  function commit(next: MistsBuild) {
+    restoreBuild(next);
+    window.history.replaceState(window.history.state, "", window.location.pathname + mistsBuildQuery(next));
+    notifyLocaleQuery();
+  }
 
   const pick = (tier: number, column: number) => {
     setShown({ tier, column });
-    setBuild(current => toggleMistsTalent(current, tier, column));
+    commit(toggleMistsTalent(build, tier, column));
   };
   const detail = cls.tiers[shown.tier].talents[shown.column];
 
   return <div className={styles.calculator} style={{ "--class-color": cls.color } as CSSProperties}>
     {warning && <div role="alert">
-      {warning} <AtlasButton onClick={() => setBuild({ spec: build.spec, picks: build.picks, damaged: build.damaged })}>{copy.accept}</AtlasButton>
+      {warning} <AtlasButton onClick={() => commit({ spec: build.spec, picks: build.picks, damaged: build.damaged })}>{copy.accept}</AtlasButton>
     </div>}
     <div className={styles.specs} role="group" aria-label={copy.spec}>
       {cls.specs.map(spec => <button key={spec.slug} type="button" className={styles.spec} disabled={!!warning} aria-pressed={build.spec === spec.slug}
-        onClick={() => setBuild(current => ({ ...current, spec: current.spec === spec.slug ? null : spec.slug }))}>
+        onClick={() => commit({ ...build, spec: build.spec === spec.slug ? null : spec.slug })}>
         <ResilientImage src={spec.icon} alt="" width={28} height={28} fallback={<CatalogGlyph symbol="#ic-spark" />} />{spec.name}
       </button>)}
       <span className={styles.share}>{!warning && share}</span>
       <button type="button" className={styles.reset} disabled={!warning && !build.spec && !build.picks.some(Boolean) && !build.damaged?.length}
-        onClick={() => setBuild({ spec: null, picks: build.picks.map(() => 0) })}>
+        onClick={() => commit({ spec: null, picks: build.picks.map(() => 0) })}>
         <RotateCcw aria-hidden="true" />{copy.reset}
       </button>
     </div>

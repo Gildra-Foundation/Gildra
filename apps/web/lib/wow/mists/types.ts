@@ -20,7 +20,9 @@ export type MistsClass = { id: number; slug: string; name: MistsWords; color: st
 /** A build in the address: `?spec=<slug>&talents=<one digit per tier, 0 = none, 1–3 = column>`. */
 export type MistsBuild = { spec: string | null; picks: number[]; damaged?: number[]; invalidSpec?: boolean; extraTalents?: boolean };
 
-export function parseMistsBuild(cls: MistsClass, spec: string | null | undefined, talents: string | null | undefined): MistsBuild {
+type BuildLayout = { specs: readonly { slug: string }[]; tiers: readonly unknown[] };
+
+export function parseMistsBuild(cls: BuildLayout, spec: string | null | undefined, talents: string | null | undefined): MistsBuild {
   const damaged: number[] = [];
   const picks = cls.tiers.map((_, tier) => {
     if (talents && !/^[0-3]$/.test(talents[tier] ?? "")) damaged.push(tier);
