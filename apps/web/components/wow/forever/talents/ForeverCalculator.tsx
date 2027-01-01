@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useState, type KeyboardEvent } from "react";
 import { updateAccount, useArcana } from "@/lib/arcana/store";
 import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { Copy, RotateCcw, Undo2 } from "lucide-react";
@@ -119,7 +119,7 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
     catch { setMessage(t.copyFailed); }
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (character) return;
     const selectHash = () => {
       const tree = cls.trees.find(item => `#tree-${treeKey(item)}` === window.location.hash);
@@ -130,7 +130,8 @@ export function ForeverCalculator({ cls, snapshot, lang, initial, initialError, 
       const result = decodeBuild(cls, snapshot, params.getAll("build").length > 1 ? "invalid" : params.get("build"));
       setBuild(result.build); setError(result.error); setHistory([]); setMessage(""); selectHash();
     };
-    selectHash();
+    // Back can remount a cached class after popstate has fired. Its server props predate local edits.
+    restore();
     window.addEventListener("popstate", restore); window.addEventListener("hashchange", selectHash);
     return () => { window.removeEventListener("popstate", restore); window.removeEventListener("hashchange", selectHash); };
   }, [cls, snapshot, character]);

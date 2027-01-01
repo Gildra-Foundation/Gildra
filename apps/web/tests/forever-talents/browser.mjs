@@ -75,6 +75,14 @@ try {
  const tp=await tablet.newPage();await tp.goto(`${base}/wow/forever/talent-calc/warrior`,{waitUntil:'networkidle'});
  await tp.locator('[data-forever-calculator]:visible [data-node]').first().click();
  await tp.waitForFunction(()=>document.querySelector('[data-points-left]')?.textContent==='50');
+ // Back restores the last edited URL even if the router reused the initial class payload.
+ const edited = tp.url();
+ await tp.locator('main a[href="/wow/forever/talent-calc/mage"]').first().click();
+ await tp.locator('[data-forever-calculator="mage"]').waitFor();
+ await tp.goBack();
+ await tp.locator('[data-forever-calculator="warrior"] [data-node][data-rank="1"]').first().waitFor();
+ await tp.getByRole('button',{name:'Copy link',exact:true}).click();
+ check(tp.url()===edited && await tp.evaluate(()=>navigator.clipboard.readText())===edited,'restore before sharing');
  await tp.locator('#forever-level').selectOption('1');check(await tp.locator('#forever-level').inputValue()==='60','level lowering refused');
  await tp.getByRole('button',{name:'Copy link',exact:true}).click();
  check((await tp.evaluate(()=>navigator.clipboard.readText()))===tp.url(),'clipboard roundtrip');
