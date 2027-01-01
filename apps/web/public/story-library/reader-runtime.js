@@ -52,7 +52,21 @@ function shelfPull(pose,rect,base){
 function fitLeaf(pose){if(libraryMode){face.style.width='100%';face.style.height='100%';face.style.transform='none';return;}face.style.width=`${pose.width}px`;face.style.height=`${pose.height}px`;face.style.transform=`scale(${book.getBoundingClientRect().height/pose.height})`;}
 function play(element,frames,options){const animation=element.animate(frames,{fill:'both',...options});running.push(animation);return animation;}
 function clearMotion(){window.libraryJourney?.cleanup();running.forEach(a=>a.cancel());running=[];timers.forEach(clearTimeout);timers=[];artwork.style.clipPath='';motion.hidden=true;viewport.classList.remove('moving');finishMotion=null;}
-function finishOpen(){clearMotion();setPhase('open');if(phoneMode){viewport.scrollLeft=0;updatePhonePage();links[current].focus({preventScroll:true});}else story.focus({preventScroll:true});}
+function revealCurrentChapter(){
+  // Move only the contents list. Scrolling the whole book would also turn the phone page.
+  const link=links[current], list=link.parentElement;
+  const row=link.getBoundingClientRect(), bounds=list.getBoundingClientRect();
+  if(row.top<bounds.top || row.bottom>bounds.bottom)list.scrollTop+=row.top-bounds.top-(bounds.height-row.height)/2;
+}
+function finishOpen(){
+  clearMotion();setPhase('open');
+  if(phoneMode){
+    viewport.scrollTo({left:current ? viewport.clientWidth : 0,behavior:'instant'});
+    updatePhonePage();
+  }
+  revealCurrentChapter();
+  (phoneMode && !current ? links[current] : story).focus({preventScroll:true});
+}
 function finishClosed(){clearMotion();if(dialog.open)dialog.close();if(heldDialog.open)heldDialog.close();if(libraryDialog?.open)libraryDialog.close();readerHome.append(reader);document.body.style.overflow=savedOverflow;reader.hidden=true;intro.hidden=false;setPhase('closed');if(!libraryMode||window.libraryJourney?.keyboardOpened)cover.focus({preventScroll:true});}
 function waitMotion(finish){finishMotion=finish;Promise.all(running.map(a=>a.finished)).then(()=>{if(finishMotion===finish)finish();}).catch(()=>{});}
 async function openBook(){
@@ -171,6 +185,7 @@ function selectChapter(index,focus=true){
   current=Math.max(0,Math.min(chapters.length-1,index));chapters.forEach((c,i)=>c.hidden=i!==current);links.forEach((a,i)=>a.setAttribute('aria-current',i===current?'page':'false'));story.scrollTop=0;
   $('#prev').disabled=current===0;$('#next').disabled=current===chapters.length-1;$('#counter').textContent=current===0?(en?'Preface':'Предисловие'):(en?`Chapter ${current} of ${chapters.length-1}`:`Глава ${current} из ${chapters.length-1}`);$('#chapterLabel').textContent=links[current].querySelector('span:last-child').textContent;
   readingProgress=0;if(!focus)return;
+  revealCurrentChapter();
   const url = new URL(readerWindow.location.href);
   url.hash = current ? 'chapter-' + current : '';
   readerWindow.history.replaceState(readerWindow.history.state, '', url.href);
