@@ -43,7 +43,10 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
   const guides = query.dataset === "encounters" && query.product === "wow" ? list.rows.filter(isKeystoneGuide) : [];
   const activities = query.dataset === "professions" && query.product === "wow" ? list.rows.filter(isReputationActivity) : [];
   const rows = guides.length || activities.length ? list.rows.filter(row => !guides.includes(row) && !activities.includes(row)) : list.rows;
-  const gameId = (row: LibraryRecordView) => row.type === "creature" ? gameIdLabel(row.externalId) : undefined;
+  const items = Map.groupBy(rows.filter(row => row.type === "item"), row => row.name);
+  const gameId = (row: LibraryRecordView) => row.type === "creature"
+    || (row.type === "item" && ((items.get(row.name)?.length ?? 0) > 1 || Number(query.q) === row.externalId))
+    ? gameIdLabel(row.externalId) : undefined;
   const preview = (row: LibraryRecordView) => (
     <RecordPreviewButton id={row.id} externalId={row.externalId} type={row.type} lang={lang} iconSymbol={iconSymbol} iconUrl={row.iconUrl}
       labels={{ label: copy.previewLabel([row.name, gameId(row)].filter(Boolean).join(" · ")), loading: copy.previewLoading, error: copy.previewError, retry: copy.retry }}
@@ -56,7 +59,7 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
       {columns.length ? (
         <RecordTable nameLabel={copy.columns.name} columns={columns.map((key) => ({ key, label: copy.columns[key], numeric: key === "itemLevel" || key === "requiredLevel" }))}
           iconSymbol={iconSymbol} actionLabel={copy.preview} rows={rows.map((row) => ({
-            id: row.id, href: row.href, name: row.name, iconUrl: row.iconUrl, quality: row.quality, description: subline(row, columns), track: track(row), action: preview(row),
+            id: row.id, href: row.href, name: row.name, iconUrl: row.iconUrl, quality: row.quality, description: [gameId(row), subline(row, columns)].filter(Boolean).join(" · "), track: track(row), action: preview(row),
             facts: { ...row, quality: copy.quality[row.quality as keyof typeof copy.quality] },
           }))} />
       ) : rows.length ? (

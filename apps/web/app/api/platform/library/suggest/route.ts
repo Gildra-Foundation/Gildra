@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
       facets: filters?.facets, minItemLevel: filters?.minLevel, maxItemLevel: filters?.maxLevel,
       minRequiredLevel: filters?.minRequiredLevel, maxRequiredLevel: filters?.maxRequiredLevel,
       limit: 100, includeTotal: false, timeoutMs: 6000 });
-    const records = rankLibrarySuggestions(page.data.map((entity) => libraryRecordView(entity, lang, product)), q, 8);
+    const records = rankLibrarySuggestions(page.data.map((entity) => libraryRecordView(entity, lang, product)), q, 8, { lang, product, filters });
     // Rank the original ID match before replacing an internal title with the localized contents.
     // Only the exact package can need one extra request, never every suggestion.
     const exact = records.find(record => record.type === "quest_reward_package" && record.externalId === Number(q));

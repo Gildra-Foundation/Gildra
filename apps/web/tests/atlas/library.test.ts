@@ -242,3 +242,22 @@ it("reads the recipe quality instead of the game sprite code", () => {
   assert.equal(libraryRecordView({ ...recipe, name: `Стекло ${sprite}` }, "ru").name, "Стекло · Качество 2");
   assert.equal(libraryRecordView(recipe, "en").href, `/library/recipes/${id}/refine-glass`);
 });
+
+it("groups item versions without promoting the first level and keeps the filters or the exact game ID", () => {
+  const swords = [139037, 137225, 19019].map((externalId, index) => view({
+    id: String(index), name: "Thunderfury", externalId, itemLevel: index === 0 ? 1 : 29, href: "/card/" + externalId,
+  }));
+  const [group] = rankLibrarySuggestions(swords, "Thunderfury");
+  assert.equal(group.typeLabel, "Item · Multiple versions");
+  assert.equal(group.itemLevel, undefined);
+  assert.equal(group.href, "/search?q=Thunderfury&type=items");
+  const [filtered] = rankLibrarySuggestions(swords, "Thunderfury", 8, { lang: "ru",
+    filters: { q: "Thunderfury", dataset: "weapons", product: "wow_classic", minLevel: 20, facets: ["equipment/weapons/swords"] } });
+  assert.match(filtered.typeLabel, /Несколько вариантов/);
+  assert.equal(filtered.href, "/ru/library/weapons?product=wow_classic&q=Thunderfury&facet=equipment%2Fweapons%2Fswords&minLevel=20");
+  const [exact] = rankLibrarySuggestions(swords, "19019");
+  assert.equal(exact.href, "/card/19019");
+  assert.match(exact.typeLabel, /ID 19019/);
+  assert.equal(exact.itemLevel, 29);
+  assert.equal(swords[0].itemLevel, 1);
+});

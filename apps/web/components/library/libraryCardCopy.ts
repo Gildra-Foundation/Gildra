@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/i18n-paths";
 /** Interface copy of library record lists, the search suggestions and the hover preview (no lib/i18n: used by client code too). */
 export const libraryCardCopy = {
   ru: {
+    versions: "Несколько вариантов",
     idOutOfRange: searchCopy.ru.idOutOfRange,
     activities: "Занятия для повышения репутации",
     keystoneGuide: "Справка по эпохальным ключам",
@@ -34,6 +35,7 @@ export const libraryCardCopy = {
     tooShort: "Введите номер или хотя бы три буквы",
   },
   en: {
+    versions: "Multiple versions",
     idOutOfRange: searchCopy.en.idOutOfRange,
     activities: "Reputation activities",
     keystoneGuide: "Mythic+ guide",

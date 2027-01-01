@@ -1,6 +1,7 @@
 import { isReputationActivity } from "@/lib/library/skillLines";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
-import type { Lang } from "@/lib/i18n-paths";
+import { p, type Lang } from "@/lib/i18n-paths";
+import { gameIdLabel } from "@/lib/library/gameId";
 import { catalogLocaleView } from "@/lib/catalogLocale";
 import { formatNumber } from "@/lib/format";
 import { catalogIconUrl } from "@/lib/games/wow/assets";
@@ -175,15 +176,28 @@ function nameScore(name: string, query: string) {
  * named like their item), the closest names first, then the kinds of record
  * players search for most; records with an icon win a tie.
  */
-export function rankLibrarySuggestions(views: LibraryRecordView[], query: string, limit = 8): LibraryRecordView[] {
+export function rankLibrarySuggestions(views: LibraryRecordView[], query: string, limit = 8,
+  { lang = "en", product = "wow", filters }: { lang?: Lang; product?: string; filters?: LibraryListQuery } = {}): LibraryRecordView[] {
   const needle = query.trim().toLocaleLowerCase();
-  const seen = new Set<string>();
-  const unique = views.filter((view) => {
-    if (isInternalRecord(view.name, view.type, view.externalId)) return false;
-    const key = `${view.type}:${view.name.toLocaleLowerCase()}:${view.type === "pvp_talent" ? view.spellContext : ""}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
+  const listed = views.filter(view => !isInternalRecord(view.name, view.type, view.externalId));
+  const groups = Map.groupBy(listed, view =>
+    `${view.type}:${view.name.toLocaleLowerCase()}:${view.type === "pvp_talent" ? view.spellContext : ""}`);
+  const unique = Array.from(groups.values(), group => {
+    const first = group[0];
+    if (first.type !== "item" && first.type !== "creature") return first;
+    const exact = group.find(record => record.externalId === Number(needle));
+    if (exact || !group.some(record => record.externalId !== first.externalId)) {
+      const match = exact ?? first;
+      return { ...match, typeLabel: [match.typeLabel, gameIdLabel(match.externalId)].filter(Boolean).join(" · ") };
+    }
+    // A group links to all matching versions. No level, slot or required level
+    // of an arbitrary representative describes the group as a whole.
+    const params = new URLSearchParams({ q: query });
+    if (product !== "wow") params.set("product", product);
+    if (first.type === "item") params.set("type", "items");
+    const path = filters ? `/library/${filters.dataset}?${libraryListSearch({ ...filters, q: query }, "")}` : `/search?${params}`;
+    return { ...first, href: p(lang, path), itemLevel: undefined, requiredLevel: undefined, slot: undefined,
+      typeLabel: `${first.typeLabel} · ${libraryCardCopy[lang].versions}` };
   });
   const scored = unique.map((view, index) => ({ view, index, score: nameScore(view.name, needle), type: rank(view.type), icon: view.iconUrl ? 0 : 1 }));
   // Records found only by their text (or by the other language's name) stay out when names match;

@@ -103,7 +103,7 @@ function wowItemRows(page: CatalogPage, locale: ApiLocale, product = "wow"): Pla
   // An English-only record keeps its English name (game names stay English) instead of "Spell #id".
   page.data = page.data.map((item) => { const view = catalogLocaleView(item, locale === "ru_RU" ? "ru" : "en"); return { ...view, name: view.name || item.name }; });
   return page.data.map((item) => {
-    const attributes: Record<string, string | number> = {};
+    const attributes: Record<string, string | number> = { "Item ID": item.externalId };
     if (item.itemLevel !== undefined) attributes["Item Level"] = item.itemLevel;
     if (item.quality !== undefined) attributes.Quality = item.quality;
     if (item.buildId !== undefined) attributes["Build ID"] = item.buildId;
@@ -239,6 +239,7 @@ async function searchOneGame(gameId: CatalogGameId, kind: SearchKind, query: str
         meta: ["World of Warcraft"],
         attributes: {
           ...(item.quality !== undefined ? { Quality: item.quality } : {}), ...(item.itemLevel ? { "Item Level": item.itemLevel } : {}),
+          ...(item.type === "item" ? { "Item ID": item.externalId } : {}),
           ...(item.type === "spell" ? { "Spell ID": item.externalId } : {}),
           ...(item.type === "creature" ? { "Creature ID": String(item.externalId) } : {}),
           // The facts the summary carries (slot, required level, spell school, cast time), under the catalog's own keys like the item rows above.

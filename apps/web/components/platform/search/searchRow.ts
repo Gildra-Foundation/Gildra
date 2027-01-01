@@ -20,6 +20,7 @@ function wowFacts(item: PlatformCatalogItem, lang: Lang) {
   const itemLevel = item.attributes["Item Level"];
   const required = Number(text("required_level").match(/\d+/)?.[0]);
   return [
+    item.entityType === "item" ? gameIdLabel(item.attributes["Item ID"]) ?? "" : "",
     item.entityType === "creature" ? gameIdLabel(item.attributes["Creature ID"]) ?? "" : "",
     itemLevel ? `${searchCopy[lang].itemLevel}\u00a0${itemLevel}` : "",
     text("inventory_type"),
