@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { AtlasDisclosure, AtlasHidden, AtlasSection, AtlasSplit, AtlasTabs } from "@/components/atlas";
 import { RankingsPage } from "@/components/wow/shared/rankings/RankingsPage";
 import { Below, Change, Meter, MeterValue, rankColumns, rankingsStyles as shared, RankTable, roleIcons, SpecMark, Sparkline, type RankColumn } from "@/components/wow/shared/rankings/RankParts";
+import { leaderboardSearch } from "@/lib/games/wow/mplusLeaderboardView";
 import { loadMythicPlusStats } from "@/lib/games/wow/mythicPlusRuns";
 import {
   runsRegions, type CohortSpec, type CutoffTier, type DungeonStats, type RegionCutoffs, type RunsQuery, type RunsRegion,
@@ -199,7 +200,8 @@ function Ladder({ data, text, locale, scope }: Ctx) {
 
 type SpecRow = { spec: number; rank: number; presence?: SpecPresence; cohort?: CohortSpec };
 
-function Specs({ data, copy, text, locale, specs, prefix }: Ctx) {
+function Specs({ data, copy, text, locale, specs, prefix, scope }: Ctx) {
+  const region = leaderboardSearch({ region: scope === "world" ? undefined : scope });
   const cohorts = new Map((data.cohorts?.specs ?? []).map((item) => [item.spec, item]));
   const presence = new Map(data.specPresence.map((item) => [item.spec, item]));
   const rowsOf = (role: RunsRole): SpecRow[] => [...specs.values()]
@@ -212,7 +214,7 @@ function Specs({ data, copy, text, locale, specs, prefix }: Ctx) {
     const topTitle = Math.max(1, ...[...cohorts.values()].filter((item) => item.role === role).map((item) => item.titleShare));
     const columns: RankColumn<SpecRow>[] = [
       { key: "rank", header: copy.rank, className: rankColumns.rank, cell: (row) => row.rank },
-      { key: "spec", header: text.spec, rowHeader: true, cell: (row) => { const spec = specs.get(row.spec)!; return <SpecMark spec={spec} href={spec.slug ? `${prefix}/wow/mythic-plus/leaderboard/${spec.slug}` : undefined} />; } },
+      { key: "spec", header: text.spec, rowHeader: true, cell: (row) => { const spec = specs.get(row.spec)!; return <SpecMark spec={spec} href={spec.slug ? `${prefix}/wow/mythic-plus/leaderboard/${spec.slug}${region}` : undefined} />; } },
       { key: "runs", header: text.inTopRuns, cell: (row) => row.presence ? <MeterValue value={row.presence.presence} max={top} color={specs.get(row.spec)?.color}>{shareOf(row.presence.presence, row.presence.runs, locale)}</MeterValue> : "—" },
       { key: "delta", header: text.weekColumn, numeric: true, className: rankColumns.mid, cell: (row) => <Change value={row.presence?.delta} locale={locale} digits={1} hint={text.ppWeek} /> },
     ];
