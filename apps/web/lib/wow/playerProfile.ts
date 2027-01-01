@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { headers } from "next/headers";
+import { backgroundProfileRequest, profileBudget } from "./playerProfileBudget";
 import { unstable_cache } from "next/cache";
 import { getMidnightTalentData, type TalentCalculatorData } from "@/lib/talentCalculatorData";
 import { getTalentSpecThemeById } from "@/lib/talentSpecThemes";
@@ -23,7 +25,6 @@ import { withDeadline } from "@/lib/withDeadline";
  * run-page ids to the best runs, and its failure costs nothing but the links.
  */
 const revalidate = 45 * 60;
-const buildsPerMinute = 12;
 const raiderIoPerMinute = 20;
 const timeoutMs = 8_000;
 
@@ -52,7 +53,7 @@ function budget(perMinute: number) {
     return calls <= perMinute;
   };
 }
-const takeBuild = budget(buildsPerMinute);
+const takeBuild = profileBudget();
 const takeRaiderIo = budget(raiderIoPerMinute);
 
 let appToken: { value: string; expires: number } | null = null;
@@ -153,7 +154,6 @@ const plainGear = (snapshot: CharacterAuditSnapshot): CharacterAuditSnapshot => 
 });
 
 async function build(region: PlayerKey["region"], realm: string, name: string, locale: "en" | "ru"): Promise<PlayerProfileLoad> {
-  if (!takeBuild()) throw new Busy("player profile budget spent");
   const key: PlayerKey = { region, realm, name };
   const token = await battleNetAppToken();
   const root = characterRoot(key);
@@ -195,7 +195,19 @@ async function build(region: PlayerKey["region"], realm: string, name: string, l
   };
 }
 
-const cachedBuild = unstable_cache(build, ["player-profile", "v1"], { revalidate, tags: ["player-profile"] });
+const pending = new Map<string, Promise<PlayerProfileLoad>>();
+
+// Priority controls admission only. A successful build has the same cache key for
+// everyone, and a rejected background request never occupies an in-flight slot.
+const cachedBuild = (background: boolean) => unstable_cache(async (...args: Parameters<typeof build>) => {
+  const id = JSON.stringify(args);
+  const active = pending.get(id);
+  if (active) return active;
+  if (!takeBuild(background)) throw new Busy("player profile budget spent");
+  const result = build(...args).finally(() => pending.delete(id));
+  pending.set(id, result);
+  return result;
+}, ["player-profile", "v1"], { revalidate, tags: ["player-profile"] });
 
 async function lastStanding(key: PlayerKey) {
   try {
@@ -205,19 +217,15 @@ async function lastStanding(key: PlayerKey) {
   } catch { return null; }
 }
 
-const pending = new Map<string, Promise<PlayerProfileLoad>>();
-
 // The page and its metadata parse separate objects. Use primitive cache keys so both read one profile.
-const loadProfile = cache((region: PlayerKey["region"], realm: string, name: string, locale: "en" | "ru") => {
-  const id = JSON.stringify([region, realm, name, locale]);
-  const active = pending.get(id);
-  if (active) return active;
-  const result = cachedBuild(region, realm, name, locale).catch(async (error): Promise<PlayerProfileLoad> => {
+const loadProfile = cache(async (region: PlayerKey["region"], realm: string, name: string, locale: "en" | "ru"): Promise<PlayerProfileLoad> => {
+  const background = backgroundProfileRequest(await headers());
+  try {
+    return await cachedBuild(background)(region, realm, name, locale);
+  } catch (error) {
     if (!(error instanceof Busy)) console.error("Player profile unavailable", error);
     return { state: "unavailable", standing: await lastStanding({ region, realm, name }) };
-  }).finally(() => pending.delete(id));
-  pending.set(id, result);
-  return result;
+  }
 });
 
 export const loadPlayerProfile = (key: PlayerKey, locale: "en" | "ru") =>
