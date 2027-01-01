@@ -49,6 +49,23 @@ export function whereabouts(maps: Maps, id: number) {
   return names.join(", ");
 }
 
+/** The centre of an indoor map on the nearest parent with a poster. This isn't an entrance. */
+export function posterArea(maps: Maps, id: number) {
+  const map = maps.get(id);
+  if (!map || map.page) return null;
+  let parent = parentOf(maps, map);
+  while (parent && !parent.page) parent = parentOf(maps, parent);
+  if (!parent) return null;
+  const [left, top, right, bottom] = parent.frame;
+  const [x0, y0, x1, y1] = map.box;
+  const x = ((x0 + x1) / 2 - left) / (right - left);
+  const y = ((y0 + y1) / 2 - top) / (bottom - top);
+  const center = x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x: Math.round(x * 100), y: Math.round(y * 100) } : null;
+  return { type: "area" as const, map, parent, center };
+}
+
+export type PosterArea = NonNullable<ReturnType<typeof posterArea>>;
+
 /** The name of the map a portal leads to. */
 export const leadsTo = (maps: Maps | undefined, poi: AtlasPoi) => (poi.kind === "portal" && poi.target !== undefined ? maps?.get(poi.target)?.name : undefined);
 

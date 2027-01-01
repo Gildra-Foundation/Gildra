@@ -27,7 +27,7 @@ import { cameraOf, clearPosterSelection, mapAddress, navigatePoster, readAddress
 import { CompareDivider } from "./viewer/CompareDivider";
 import { eraIndex } from "./viewer/eraIndex";
 import { MapMarkers, type MarkersHandle } from "./viewer/MapMarkers";
-import { changedEras, childAt, leadsTo, listedPlaces, overviewOf, pictureName, trailOf, whereabouts } from "./viewer/places";
+import { changedEras, childAt, leadsTo, listedPlaces, overviewOf, pictureName, posterArea, trailOf, whereabouts, type PosterArea } from "./viewer/places";
 import { useFullScreen } from "./viewer/useFullScreen";
 import { useMapData, useMoments } from "./viewer/useMapData";
 import { worldMapCopy } from "./worldMapCopy";
@@ -40,7 +40,7 @@ function showsPoint(engine: Farsight, page: AtlasMap, poi: AtlasPoi) {
   return source && contains(page.frame, ...engine.mapPoint(source, poi.x, poi.y));
 }
 
-type Selected = { type: "poi"; poi: AtlasPoi; landing?: number } | { type: "event"; event: AtlasEvent } | null;
+type Selected = PosterArea | { type: "poi"; poi: AtlasPoi; landing?: number } | { type: "event"; event: AtlasEvent } | null;
 const isWide = (map: AtlasMap | undefined) => map?.type === "continent" || map?.type === "world";
 /** A moment as its patch: 4.1 → "5.1". */
 const patchOf = (at: number) => `${Math.floor(at) + 1}.${Math.floor((at % 1) * 10 + 1e-6)}`;
@@ -366,6 +366,8 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
     if (staticMap) clearPosterSelection();
   };
   const openMap = (id: number) => {
+    const area = staticMap && byId && posterArea(byId, id);
+    if (area) { clearPosterSelection(); setSelected(area); return; }
     setSelected(null);
     if (staticMap) openPoster(id);
     else engineRef.current?.flyToMap(id);
@@ -466,7 +468,7 @@ export default function WorldMapViewer({ stage, handle, lang, mapId, homeId, bun
         data-pointer={hoverMap !== null && hoverMap !== focus?.id ? "" : undefined}>
         <canvas ref={canvas} className={styles.canvas} role="img" aria-labelledby="world-map-title" />
         <MapMarkers ref={markers} engine={engineRef} surface={surface} lang={lang} index={index} points={points} layers={layers} era={era} still={reduced}
-          selected={selected ? (selected.type === "poi" ? `poi ${selected.poi.id}` : `event ${selected.event.id}`) : null} hoverMap={hoverMap} entrance={entrance?.era === era?.id ? entrance : null}
+          selected={selected?.type === "poi" ? `poi ${selected.poi.id}` : event ? `event ${event.id}` : null} hoverMap={hoverMap} entrance={entrance?.era === era?.id ? entrance : null}
           onHoverMap={highlight} onMap={openMap} onEvent={openEvent}
           onPoi={(poi) => { setSelected({ type: "poi", poi }); if (poi.target) engineRef.current?.flyToMap(poi.target); }} />
       </div>

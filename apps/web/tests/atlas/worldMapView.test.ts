@@ -6,7 +6,7 @@ import type { EraRecord, MapRecord, PoiRecord } from "@/lib/wow/worldMap/types";
 import { mapSet } from "@gildra/farsight/sets";
 import { mapAddress, readAddress } from "@/components/wow/worldMap/viewer/address";
 import { eraIndex } from "@/components/wow/worldMap/viewer/eraIndex";
-import { childAt, leadsTo, listedPlaces, overviewOf, trailOf, whereabouts } from "@/components/wow/worldMap/viewer/places";
+import { childAt, leadsTo, listedPlaces, overviewOf, posterArea, trailOf, whereabouts } from "@/components/wow/worldMap/viewer/places";
 
 const fixture = JSON.parse(readFileSync(new URL("../fixtures/world-map/engine.json", import.meta.url), "utf8")) as { maps: MapRecord[]; pois: PoiRecord[]; eras: EraRecord[] };
 const bundle = buildAtlasBundle({ ...fixture, events: [] }, "en");
@@ -32,6 +32,16 @@ describe("world map viewer", () => {
     const parsed = readAddress(new URL(address, "https://wowarcana.com").search);
     assert.deepEqual(parsed.view, view);
     assert.equal(parsed.poi, "flight:42");
+  });
+
+  it("locates a static indoor area on its parent poster without replacing regular page links", () => {
+    const parent: AtlasMap = { ...mapOf(DUROTAR), frame: [2, 1, 6, 3] };
+    const area: AtlasMap = { ...mapOf(ORGRIMMAR), page: false, parent: parent.id, box: [2.5, 2, 3.5, 3] };
+    const maps = new Map([[parent.id, parent], [area.id, area]]);
+    assert.equal(posterArea(maps, parent.id), null);
+    assert.deepEqual(posterArea(maps, area.id), { type: "area", map: area, parent, center: { x: 25, y: 75 } });
+    area.box = [0, 0, 1, 1];
+    assert.equal(posterArea(maps, area.id)?.center, null);
   });
 
   it("tells the places around the map in view", () => {

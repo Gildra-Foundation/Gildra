@@ -6,10 +6,11 @@ import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
 import { mapPagePath, type AtlasEvent, type AtlasMap, type AtlasPoi, type Lang } from "@/lib/wow/worldMap/bundle";
 import { worldMapCopy } from "../worldMapCopy";
 import { EVENT_ICON, KIND_ICON } from "./mapIcons";
+import type { PosterArea } from "@/components/wow/worldMap/viewer/places";
 import type { PlaceFacts } from "./placeFacts";
 import styles from "../worldMapViewer.module.css";
 
-export type PanelSelection = { type: "poi"; poi: AtlasPoi; where: string; target?: string } | { type: "event"; event: AtlasEvent } | null;
+export type PanelSelection = PosterArea | { type: "poi"; poi: AtlasPoi; where: string; target?: string } | { type: "event"; event: AtlasEvent } | null;
 /** A map one level down; on the map of the worlds each world brings its continents. */
 type PanelPlace = { map: AtlasMap; places?: AtlasMap[] };
 const SECTIONS = ["instances", "places", "events"] as const;
@@ -45,7 +46,7 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, cu
   const instances = facts?.instances ?? [];
   const hasLists = Boolean(instances.length || events.length || places.length);
   // Show the selected point without covering its pin with the list of other places.
-  const selectionKey = selection?.type === "poi" ? selection.poi.id : chosen;
+  const selectionKey = selection?.type === "poi" ? selection.poi.id : selection?.type === "area" ? selection.map.id : chosen;
   const [shown, setShown] = useState(selectionKey);
   if (shown !== selectionKey) { setShown(selectionKey); setOpen(selection?.type === "event" ? true : null); }
   if (!selection && !hasLists) return null;
@@ -58,9 +59,17 @@ export function MapPlacePanel({ lang, facts, places, placesTitle, placesKind, cu
   const instancesTitle = instances.some((poi) => poi.kind === "delve") ? copy.instancesAndDelves : copy.instances;
 
   const detail = selection ? (
-    <article className={styles.card} aria-live="polite" data-kind={selection.type === "poi" ? selection.poi.kind : "event"}>
+    <article className={styles.card} aria-live="polite" data-kind={selection.type === "poi" ? selection.poi.kind : selection.type}>
       <button type="button" className={styles.cardClose} onClick={onClose} aria-label={copy.close}><X aria-hidden="true" /></button>
-      {selection.type === "poi" ? (
+      {selection.type === "area" ? (
+        <>
+          <p className={styles.cardKind}>{copy.type[selection.map.type]}</p>
+          <h2 className={styles.cardTitle}>{selection.map.name}</h2>
+          {current === selection.parent.id ? <p className={styles.cardText}>{selection.parent.name}</p>
+            : <a className={styles.cardLink} href={`${prefix}${mapPagePath(selection.parent)}`}>{selection.parent.name}<ArrowUpRight aria-hidden="true" /></a>}
+          {selection.center ? <p className={styles.cardText}>{copy.areaCenter(selection.center.x, selection.center.y)}</p> : null}
+        </>
+      ) : selection.type === "poi" ? (
         <>
           <p className={styles.cardKind}>
             {copy.kind[selection.poi.kind]}{selection.poi.faction && selection.poi.faction !== "neutral" ? ` · ${copy.faction[selection.poi.faction]}` : ""}
