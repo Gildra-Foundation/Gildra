@@ -567,7 +567,13 @@
   .controlGroup { display: none; }
   /* The trail above is the way up on a phone; the row keeps room for the search. */
   .controls > button[data-up] { display: none; }
-  .layers { top: calc(100% + 6px); right: 0; }
+  .layers {
+    top: calc(100% + 6px);
+    right: 0;
+    max-height: max(132px, calc(100dvh - var(--map-top-offset, var(--atlas-sticky-top)) - var(--map-cookie) - 164px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .dock { left: 0; right: 0; bottom: 0; gap: 0; }
   .dock > * { width: 100%; }
   /* Bottom sheet: the place in focus or the chosen point, above the timeline. */

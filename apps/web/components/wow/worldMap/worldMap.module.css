@@ -138,6 +138,8 @@
   .poster[data-worlds] { bottom: calc(var(--map-dock) + 40dvh); }
   /* A compact header over the map: trail, name, line, then search and tools in one row. */
   .titleBar {
+    /* The search results and layers must also clear the selected place in the later dock. */
+    z-index: 7;
     inset: 0 0 auto;
     width: auto;
     padding: var(--atlas-space-1) var(--atlas-gutter) var(--atlas-space-2);
