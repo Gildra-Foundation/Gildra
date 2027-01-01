@@ -3,7 +3,7 @@
 .crest { display: block; width: auto; height: 28px; flex: none; }
 .crest img { display: block; width: auto; height: 100%; }
 .footerGroup { min-width: 0; }
-.footerGroup summary { display: flex; align-items: center; justify-content: space-between; min-height: 32px; color: var(--atlas-text-strong); list-style: none; }
+.footerGroup > h2, .footerGroup summary { display: flex; align-items: center; justify-content: space-between; min-height: 32px; color: var(--atlas-text-strong); list-style: none; }
 .footerGroup summary::-webkit-details-marker { display: none; }
 .footerGroup h2 { margin: 0; color: inherit; font: 600 var(--atlas-text-body) / var(--atlas-leading-snug) var(--atlas-font-ui); }
 .footerGroup ul { list-style: none; padding: 0; margin: 0; }
