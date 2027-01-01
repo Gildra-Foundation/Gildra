@@ -91,6 +91,7 @@ function RunBody({ run, season, copy, locale, prefix, view, fallback }: BodyProp
     season ? <a key="guru" className={shared.link} href={`https://keystone.guru/routes/retail/${season}`} rel="noreferrer" target="_blank">{copy.run.guru}<ArrowUpRight aria-hidden="true" /></a> : null,
     ...run.videos.map((video) => <a key={video.url} className={shared.link} href={video.url} rel="noreferrer" target="_blank"><Clapperboard aria-hidden="true" />{copy.run.videos}: {video.player || video.kind}</a>),
   ].filter(Boolean);
+  const timer = view ? null : <RunClock run={run} copy={copy} />;
   const group = <Group run={run} copy={copy} locale={locale} prefix={prefix} stats={view?.replay.stats ?? []} links={links} />;
   return (
     <>
@@ -101,18 +102,21 @@ function RunBody({ run, season, copy, locale, prefix, view, fallback }: BodyProp
           <Bosses run={run} copy={copy} locale={locale} />
         </AtlasSplit>
       ) : group}
-      {view ? null : <RunClock run={run} copy={copy} />}
+      {view === null && !fallback ? (
+        <AtlasSplit weights={[5, 2]} className={styles.timing}>
+          {timer}
+          <AtlasSection id="route" title={copy.replay.title}>
+            <AtlasEmpty title={copy.replay.noLogTitle} action={season ? <a className={shared.link} href={`${prefix}/wow/mythic-plus/midnight-season-2/${season}`}>{copy.run.dungeonRoute}</a> : undefined} />
+          </AtlasSection>
+        </AtlasSplit>
+      ) : timer}
       {view ? <RouteSection run={run} view={view} season={season} copy={copy} locale={locale} />
         : fallback ? (
           <RouteSection run={fallback.run} view={fallback.view} season={season} copy={copy} locale={locale}
             note={<>{viewer.similar}: +{fallback.run.level} · {clock(runClock(fallback.run).clearMs)} <a className={shared.link} href={runHref(prefix, fallback.run.id)}>{viewer.open}</a></>} />
-        )
-          : view === null ? (
-            <AtlasSection id="route" title={copy.replay.title}>
-              <AtlasEmpty title={copy.replay.noLogTitle} action={season ? <a className={shared.link} href={`${prefix}/wow/mythic-plus/midnight-season-2/${season}`}>{copy.run.dungeonRoute}</a> : undefined} />
-            </AtlasSection>
-          )
-            : season ? <AtlasSection id="route" title={copy.replay.title}><div className={styles.pending} aria-hidden="true" /></AtlasSection> : null}
+        ) : view === undefined && season ? (
+          <AtlasSection id="route" title={copy.replay.title}><div className={styles.pending} aria-hidden="true" /></AtlasSection>
+        ) : null}
     </>
   );
 }

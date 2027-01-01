@@ -10,7 +10,13 @@
 .pending { aspect-ratio: 2.1; border: 1px solid var(--atlas-line-soft); border-radius: var(--atlas-radius-card); background: var(--atlas-surface); }
 
 /* ---------- Clock ---------- */
+/* Unlike the group table, a clock and a short route message fit together on a tablet. */
+@media (min-width: 900px) {
+  .timing.timing { grid-template-columns: var(--split-columns); }
+}
 .bar { position: relative; margin: var(--atlas-space-5) var(--atlas-space-3) 0 0; padding-bottom: 26px; }
+/* Only reserve a row for boss numbers when the run has encounters. */
+.bar:not(:has(.pin)) { padding-bottom: var(--atlas-space-2); }
 .track { position: relative; display: block; block-size: 14px; overflow: hidden; border-radius: 4px; background: var(--atlas-line-soft); }
 .fill { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--atlas-accent); }
 .fill[data-over] { background: var(--atlas-negative); }
