@@ -57,8 +57,10 @@ test("every profession suggests a short example that finds a real recipe in each
 });
 
 test("no recipe total is shown for an invalid craft count", () => {
-  for (const raw of ["", "0", "-1", "1.5", "1e2", "1000"]) assert.equal(craftCount(raw), null);
-  for (const n of [1, 25, 999]) assert.equal(craftCount(String(n)), n);
+  for (const raw of ["", "0", "-1", "1.5", "2.1", "2.00000000000000001", "1e2", "1000", "1000.0"]) assert.equal(craftCount(raw), null);
+  for (const n of [1, 2, 25, 999]) {
+    for (const raw of [String(n), n + ".0", "00" + n + ".000"]) assert.equal(craftCount(raw), n);
+  }
 });
 
 test("equivalent native skill values keep the same results and unknown minima", () => {

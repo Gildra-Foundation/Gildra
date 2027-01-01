@@ -40,8 +40,10 @@ export function RecipeMaterials({ recipeId, reagents, output, tools, learning, l
           onChange={event => {
             const next = event.target.value;
             setDraft(next);
-            if (craftCount(next) !== null) save(next);
-          }} />
+            const count = craftCount(next);
+            if (count !== null) save(String(count));
+          }}
+          onBlur={() => { if (crafts !== null) setDraft(null); }} />
       </label>}>
         {crafts === null && <p id="craft-error" role="alert" className={styles.text}>{c.craftError}</p>}
         <ForeverList label={c.materials}>{reagents.map(item => row(item, 36))}</ForeverList>
