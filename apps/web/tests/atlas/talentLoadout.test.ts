@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import type { TalentCalculatorData, TalentKind, TalentNode } from "../../lib/talentCalculatorTypes.ts";
 import { canImportTalentString, encodeWoWTalentLoadout, peekWoWTalentLoadout } from "../../lib/wowTalentLoadout.ts";
 import {
-  buildSearchParams, countRanksByTree, createTalentNodeCatalog, decodeLoadout, encodeLoadout, loadoutFromSearch,
+  buildSearchParams, countRanksByTree, createTalentNodeCatalog, decodeLoadout, encodeLoadout, encodePvp, loadoutFromSearch,
   nodeAvailability, nodeShape, parseBuildInput, removeInvalidDependents, sanitizeLoadout, treeGeometry, withBuildInUrl, withNodeRank,
 } from "../../lib/talentLoadoutState.ts";
 import { placeTooltip, placeTooltipAbove } from "../../lib/talentTooltipPlacement.ts";
@@ -110,6 +110,15 @@ describe("talent loadout transport", () => {
     assert.deepEqual([...back.loadout!.ranks].sort(), [...build.ranks].sort());
     assert.equal(back.loadout!.choices.get("class-3"), 502);
     assert.deepEqual(back.loadout!.pvp, [null, 7, null]);
+  });
+
+  it("carries PvP slots independently of a popular build's game string", () => {
+    const other = { ...data, heroSubtreeId: 60, heroSelectionEntryIndex: 1 };
+    const game = encodeWoWTalentLoadout(other, build.ranks, build.choices);
+    const params = new URLSearchParams({ build: game, pvp: encodePvp([null, 7, 999]) });
+    assert.equal(params.get("pvp"), "0.7.999");
+    assert.deepEqual(loadoutFromSearch(other, params).loadout?.pvp, [null, 7, null]);
+    assert.equal(encodePvp([null, null, null]), "");
   });
 
   it("leaves the hero tree out for the other hero path's link and writes nothing for an empty build", () => {

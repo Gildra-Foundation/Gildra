@@ -229,7 +229,7 @@ export function decodeLoadout(value: string): Loadout | null {
 
 /* ---------- URL state: ?build=<in-game string>&pvp=<id.id.id> ---------- */
 
-function encodePvp(pvp: PvpSlots) {
+export function encodePvp(pvp: PvpSlots) {
   return pvp.some((id) => id !== null) ? pvp.map((id) => id ?? 0).join(".") : "";
 }
 
