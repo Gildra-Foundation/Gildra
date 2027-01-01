@@ -6,7 +6,7 @@ import { foreverClasses } from "@/lib/data/wow/foreverRoster";
 import { matchesGear, raidSpecs, selectedGear } from "./raids/gearFilter";
 import type { GuideIndex } from "./guide.types";
 import { finderCopy } from "./finderCopy";
-import { instanceDetailCopy } from "./instanceDetailCopy";
+import { instanceDetailCopy, lootSlotOptions } from "./instanceDetailCopy";
 import { dungeonText } from "../shared/dungeons/dungeonCopy";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -126,7 +126,7 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
     }
     for (const item of d.items) {
       const [id, name, , source, label, type, required] = item;
-      if (slot && slotName(type) !== slotName(Number(slot))) continue;
+      if (slot && type !== Number(slot)) continue;
       if ((level && required > Number(level)) || !matchesGear(id, gear)) continue;
       if (itemId) {
         if (String(id) !== itemId) continue;
@@ -134,6 +134,7 @@ const CatalogResults = memo(function CatalogResults({ lang, dungeons, filtersKey
       totalHits++;
       if (totalHits > limit) continue;
       const link = new URLSearchParams({ lootSearch: String(id) });
+      if (slot) link.set("lootSlot", slot);
       if (source) link.set("lootFrom", source);
       if (gear.player) link.set("player", gear.player);
       if (gear.spec) link.set("spec", gear.spec);
@@ -203,13 +204,7 @@ const CatalogTools = memo(function CatalogTools({
   const c = finderCopy[lang];
   const loot = instanceDetailCopy[lang];
   const { gear, slot, origin, region, progress, sort, gearOnly, filtered } = options;
-  const slots = useMemo(() => {
-    const labels = new Map<string, string>();
-    for (const dungeon of dungeons) for (const item of dungeon.items) {
-      labels.set(loot.slots[item[5]] || loot.other, String(item[5]));
-    }
-    return Array.from(labels, ([label, value]) => ({label, value})).sort((a,b) => a.label.localeCompare(b.label, lang));
-  }, [dungeons, lang, loot]);
+  const slots = useMemo(() => lootSlotOptions(dungeons.flatMap(d => d.items.map(item => item[5])), lang), [dungeons, lang]);
   const filters = [
     ["origin", c.type, origin, [["", c.any], ["new", t.newDungeons], ["classic", c.returning]]],
     ["region", c.region, region, [["", c.allRegions], ["12", dungeonText(ru).kalimdor], ["13", dungeonText(ru).easternKingdoms]]],
@@ -254,7 +249,7 @@ const CatalogTools = memo(function CatalogTools({
       </div>
       <div id="catalog-loot" className={css.tools} hidden={expanded !== "loot"}>
             <RaidGearFields lang={lang} value={gear} change={value => { setLimit(8); updateGuide(value); }} />
-            <ForeverSelect id="finder-slot" label={loot.slot} value={slot}
+            <ForeverSelect id="finder-slot" fullRow label={loot.slot} value={slot}
               onChange={e => { setLimit(8); updateGuide({ lootSlot: e.target.value }); }}
               options={[{ value: "", label: loot.allSlots }, ...slots]} />
       </div>

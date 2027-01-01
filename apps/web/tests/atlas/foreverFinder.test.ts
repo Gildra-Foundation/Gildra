@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { lootQueryId, matchesLoot } from "../../components/wow/forever/foreverFilters.ts";
+import { lootSlotOptions } from "../../components/wow/forever/instanceDetailCopy.ts";
 import { dungeonIndex } from "../../components/wow/forever/dungeonIndex.ts";
 import { dungeonGuides } from "../../components/wow/forever/dungeonGuides.ts";
 import { hallBosses, hallTrash } from "../../components/wow/forever/hallOfThanes.ts";
@@ -240,5 +241,14 @@ test("entry requirements distinguish locked gates from optional wings and shortc
     }
     assert.equal(dungeonAccess("blackrock-depths", lang), undefined);
     assert.equal(dungeonAccess("ragefire-chasm", lang), undefined);
+  }
+});
+
+test("inventory types have distinct bilingual options even when equipped in the same slot", () => {
+  const types = [5, 15, 18, 20, 22, 23, 24, 26];
+  for (const lang of ["en", "ru"] as const) {
+    const options = lootSlotOptions([...types, 22, 23], lang);
+    assert.deepEqual(options.map(row => Number(row.value)).sort((a,b) => a-b), types);
+    assert.equal(new Set(options.map(row => row.label)).size, types.length);
   }
 });

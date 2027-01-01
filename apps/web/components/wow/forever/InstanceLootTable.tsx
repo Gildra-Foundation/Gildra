@@ -19,7 +19,7 @@ import { AuctionIcon } from "@gildra/atlas-ui/icons/sections";
 import { p, type Lang } from "@/lib/i18n-paths";
 import { ForeverFilters, ForeverLevel, ForeverSearch, ForeverSelect } from "./shared/ForeverFilters";
 import { ForeverEmpty } from "./shared/ForeverStates";
-import { instanceDetailCopy } from "./instanceDetailCopy";
+import { instanceDetailCopy, lootSlotOptions } from "./instanceDetailCopy";
 import { instanceName } from "./instanceLocalization";
 import { matchesLoot, validDungeonLevel } from "./foreverFilters";
 import styles from "./instanceDetails.module.css";
@@ -57,8 +57,8 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, coverage, initi
   const selected = currentLootSource(slug, params.get("lootFrom") ?? raidBoss ?? "");
   const boss = enemies.has(selected) ? selected
     : selected === "Gelihast" && enemies.has("Geilhast") ? "Geilhast" : "";
-  const slotId = Number(params.get("lootSlot"));
-  const slot = slotId && items.some(row => row.slot === slotId) ? t.slots[slotId] || t.other : "";
+  const slots = lootSlotOptions(items.map(row => row.slot), lang);
+  const slot = slots.find(option => option.value === params.get("lootSlot"))?.value ?? "";
   const filtered = Boolean(gear.player || query || slot || boss || level || levelError);
   const compare = new URLSearchParams({ dungeon: slug });
   if (gear.player) compare.set("player", gear.player);
@@ -69,13 +69,13 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, coverage, initi
       lootFrom: "", lootSearch: "", lootSlot: "", showDrops: "" });
   };
   const rows = items.filter(row =>
-    matchesGear(row.id, gear) && matchesLoot(query, row) && (!slot || (t.slots[row.slot] || t.other) === slot) && (!boss || matchesDropBoss(row, boss) || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
+    matchesGear(row.id, gear) && matchesLoot(query, row) && (!slot || row.slot === Number(slot)) && (!boss || matchesDropBoss(row, boss) || groups.get(boss) === row.boss) && (!level || row.level <= Number(level)));
   const shown = all ? rows : rows.slice(0, FIRST_ROWS);
-  const slots = [...new Set(items.map(row => t.slots[row.slot] || t.other))].sort((a, b) => a.localeCompare(b, lang));
   return <AtlasSection id="loot" title={t.loot} description={coverage}>
     <ForeverFilters lang={lang} live inline onReset={filtered ? reset : undefined}
       search={<ForeverSearch id="loot-search" label={t.search} placeholder={t.searchHint} value={query} onChange={e => updateLoot({ lootSearch: e.target.value, raidItem: "", lootFrom: boss })} />}>
-      <ForeverSelect id="loot-slot" label={t.slot} value={slot} onChange={e => updateLoot({ lootSlot: e.target.value ? String(items.find(row => (t.slots[row.slot] || t.other) === e.target.value)?.slot) : "" })} options={[{ value: "", label: t.allSlots }, ...slots.map(value => ({ value, label: value }))]} />
+      <ForeverSelect id="loot-slot" label={t.slot} value={slot} fullRow width={222}
+        onChange={e => updateLoot({ lootSlot: e.target.value })} options={[{ value: "", label: t.allSlots }, ...slots]} />
       {!raid && <ForeverLevel id="loot-level" label={t.yourLevel} value={invalidLevel ?? rawLevel}
         error={levelError ? finderCopy[lang].levelError + " " + finderCopy[lang].appliedLevel(level) : undefined} onChange={event => {
           const { value, validity } = event.currentTarget;
