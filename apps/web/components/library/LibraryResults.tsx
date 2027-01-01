@@ -1,6 +1,7 @@
 "use client";
 
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
+import { gameIdLabel } from "@/lib/library/gameId";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
 import { CatalogRecordList, CatalogRecordRow } from "@/components/database/CatalogRecordRow";
 import { RecordPreviewButton } from "@/components/database/RecordPreviewButton";
@@ -40,9 +41,10 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
 
   const guides = query.dataset === "encounters" && query.product === "wow" ? list.rows.filter(isKeystoneGuide) : [];
   const rows = guides.length ? list.rows.filter(row => !isKeystoneGuide(row)) : list.rows;
+  const gameId = (row: LibraryRecordView) => row.type === "creature" ? gameIdLabel(row.externalId) : undefined;
   const preview = (row: LibraryRecordView) => (
     <RecordPreviewButton id={row.id} externalId={row.externalId} type={row.type} lang={lang} iconSymbol={iconSymbol} iconUrl={row.iconUrl}
-      labels={{ label: copy.previewLabel(row.name), loading: copy.previewLoading, error: copy.previewError, retry: copy.retry }}
+      labels={{ label: copy.previewLabel([row.name, gameId(row)].filter(Boolean).join(" · ")), loading: copy.previewLoading, error: copy.previewError, retry: copy.retry }}
       className={styles.preview} errorClassName={styles.previewError} />
   );
   const track = (row: LibraryRecordView) => ({ id: row.externalId, type: row.type });
@@ -60,7 +62,7 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
           {rows.map((row) => (
             <CatalogRecordRow key={row.id} href={row.href} name={row.name} iconUrl={row.iconUrl} iconSymbol={iconSymbol} quality={row.quality} description={row.type === "pvp_talent" ? undefined : row.description}
               wrapMeta={row.type === "pvp_talent"}
-              meta={[row.spellContext, row.slot]} previewId={row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
+              meta={[gameId(row), row.spellContext, row.slot]} previewId={row.id} track={{ event: "catalog_detail_opened", props: track(row) }} action={preview(row)} />
           ))}
         </CatalogRecordList>
       ) : null}

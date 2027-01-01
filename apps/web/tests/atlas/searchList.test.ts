@@ -33,3 +33,12 @@ it("distinguishes same-name spells after appending a page without mutating store
   assert.deepEqual(distinguishSpells(rows).map((entry) => entry.meta[0]), ["ID 3", "ID 7"]);
   assert.deepEqual(row.meta, ["Огонь"]);
 });
+
+it("retains namesake NPCs with different game IDs and never prints internal keys", async () => {
+  const { gameIdLabel } = await import("../../lib/library/gameId.ts");
+  const rows = ["234700", 234701].map(id => ({
+    id: String(id), name: "Orweyna", typeLabel: "NPC", meta: [gameIdLabel(id)!], href: "/npc",
+  }));
+  assert.deepEqual(distinctRows(rows).map(row => row.meta), [["ID 234700"], ["ID 234701"]]);
+  for (const id of ["uuid", -1, 0, "0x1", "", null]) assert.equal(gameIdLabel(id), undefined);
+});

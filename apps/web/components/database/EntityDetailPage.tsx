@@ -1,3 +1,4 @@
+import { gameIdLabel } from "@/lib/library/gameId";
 import { libraryEditions } from "@/lib/library/product";
 import { LocaleQuerySignal } from "@/components/platform/locale/useLocaleQuery";
 import { isKeystoneGuide } from "@/lib/library/journalGuide";
@@ -130,13 +131,13 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   // A creature's type ("Elemental") joins it when no tooltip on the page says it.
   const creatureType = !tooltipEntity && typeof creature?.creature_type === "string" && creature.creature_type.trim() ? creature.creature_type.trim() : undefined;
   const englishFallback = lang === "ru" && entity.type === "achievement" && entity.localeFallback && entity.resolvedLocale === "en_US";
-  const labelParts = [englishFallback ? copy.englishOriginal : undefined, fact("slot"), fact("subclass"), fact("slot") ? undefined : typeLabel, creatureType].filter(Boolean) as string[];
+  const gameId = ["spell", "creature"].includes(entity.type) ? gameIdLabel(entity.externalId) : undefined;
+  const labelParts = [englishFallback ? copy.englishOriginal : undefined, fact("slot"), fact("subclass"), fact("slot") ? undefined : typeLabel, creatureType, gameId].filter(Boolean) as string[];
   const label = (
     <span className={styles.label}>
       {libraryEditions[entity.product] ? <span>{libraryEditions[entity.product]}</span> : null}
       {qualityColour && quality !== undefined ? <span className={styles.qualityValue} style={heroStyle}>{copy.qualityNames[quality]}</span> : null}
       {labelParts.map((part) => <span key={part}>{part}</span>)}
-      {entity.type === "spell" && entity.externalId > 0 ? <span>ID {entity.externalId}</span> : null}
     </span>
   );
   // Every fact is read from the tooltip's own blocks: with the tooltip on the page the list would only repeat it.

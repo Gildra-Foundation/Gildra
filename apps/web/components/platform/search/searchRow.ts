@@ -1,3 +1,4 @@
+import { gameIdLabel } from "@/lib/library/gameId";
 import { TYPE_SYMBOLS } from "@/components/database/typeSymbols";
 import { highlightLabel } from "@/components/database/databaseCopy";
 import { cleanGameText } from "@/components/database/gameMarkup";
@@ -19,6 +20,7 @@ function wowFacts(item: PlatformCatalogItem, lang: Lang) {
   const itemLevel = item.attributes["Item Level"];
   const required = Number(text("required_level").match(/\d+/)?.[0]);
   return [
+    item.entityType === "creature" ? gameIdLabel(item.attributes["Creature ID"]) ?? "" : "",
     itemLevel ? `${searchCopy[lang].itemLevel}\u00a0${itemLevel}` : "",
     text("inventory_type"),
     required > 0 ? card.requiredLevel(required) : "",
