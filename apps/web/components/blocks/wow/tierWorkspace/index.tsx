@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { defineBlock, type BlockComponentProps } from "@/lib/blocks/types";
 import { ClassesIcon, CompsIcon, LeaderboardIcon, MetaIcon } from "@gildra/atlas-ui/icons/sections";
-import { AtlasFrame, AtlasHero, AtlasNotice } from "@/components/atlas";
+import { AtlasFrame, AtlasNotice } from "@/components/atlas";
 import { RelatedLinks } from "@/components/wow/shared/RelatedLinks";
 import { relatedCopy } from "@/components/wow/shared/relatedLinksCopy";
 import { p } from "@/lib/i18n-paths";
@@ -15,11 +15,8 @@ import type { TierEntry, TierRole } from "@/lib/platform/games/intelligence";
 import { talentSpecThemes } from "@/lib/talentSpecThemes";
 import type { Lang } from "@/lib/i18n-paths";
 import { tierCopy } from "./tierCopy";
-import { TIER_HEADING_ID, tierModeHeading } from "./tierModes";
-import { tierSourcesCopy } from "./tierSourcesCopy";
 import { sampleCount, sampleRoles, usesSample } from "./tierData";
 import styles from "./tierWorkspace.module.css";
-import { trail } from "@/lib/routes/registry";
 import { JsonLd } from "@/lib/seo/jsonld";
 import { tierListLd } from "@/lib/seo/itemLists";
 
@@ -73,15 +70,10 @@ function TierWorkspace({ lang, data, mode = "mythic_plus", bracket = "3v3", over
   return (
     <AtlasFrame lang={lang} scene="tierLists" className={styles.frame} dataAttributes={{ "data-tier-workspace": true }}>
       {sample ? null : <JsonLd data={tierListLd(lang, data, mode, bracket)} />}
-      <AtlasHero
-        breadcrumbs={mode === "mythic_plus" || sample ? trail(lang, "tierLists") : trail(lang, "tierLists", { label: copy.modes[mode] })}
-        breadcrumbsLabel={copy.breadcrumbsLabel}
-        titleId={TIER_HEADING_ID}
-        title={overall && !sample ? tierSourcesCopy[lang].overallPvp : tierModeHeading(lang, sample ? "mythic_plus" : mode, bracket)}
-      />
-      {sample ? <AtlasNotice tone="caution" title={copy.noticeTitle} className={styles.notice}>{copy.noticeText(sampleCount)}</AtlasNotice> : null}
       <TierSection lang={lang} intelligence={data} sample={sample} sampleRoles={sample ? sampleRoles : undefined} specNames={specNames[lang]} sourceTabs={sample ? undefined : data.sourceTabs}
-        initialMode={sample ? "mythic_plus" : mode} initialBracket={bracket} initialSlices={data.slices} />
+        initialMode={sample ? "mythic_plus" : mode} initialBracket={bracket} initialSlices={data.slices} initialOverall={overall && !sample}>
+        {sample ? <AtlasNotice tone="caution" title={copy.noticeTitle} className={styles.notice}>{copy.noticeText(sampleCount)}</AtlasNotice> : null}
+      </TierSection>
       <RelatedLinks label={relatedCopy[lang].label} links={[
         { href: p(lang, "/wow/mythic-plus/meta"), label: relatedCopy[lang].meta, icon: <MetaIcon aria-hidden="true" /> },
         { href: p(lang, "/wow/mythic-plus/comps"), label: relatedCopy[lang].comps, icon: <CompsIcon aria-hidden="true" /> },

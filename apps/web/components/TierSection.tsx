@@ -7,6 +7,7 @@ import { MythicPlusIcon, RaidsIcon } from "@gildra/atlas-ui/icons/sections";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasSwap } from "@gildra/atlas-ui/AtlasSwap";
+import { AtlasHero } from "@gildra/atlas-ui/AtlasHero";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
 import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { formatNumber, formatPercent } from "@/lib/format";
@@ -22,7 +23,7 @@ import {
   isBracket, isRegion, isTierMode, isTierSource, tierRole,
   type ListQuery, type PvpBracket, type PvpRegion, type TierMode, type TierSourceId, type TierSourceInfo, type TierSourceSlices, type TierSourceTabs,
 } from "@/components/blocks/wow/tierWorkspace/tierSourceKeys";
-import { TIER_HEADING_ID, tierModeHeading, tierModeMeta, tierModePath } from "@/components/blocks/wow/tierWorkspace/tierModes";
+import { tierTrail, tierModeHeading, tierModeMeta, tierModePath } from "@/components/blocks/wow/tierWorkspace/tierModes";
 import { tierSourcesCopy } from "@/components/blocks/wow/tierWorkspace/tierSourcesCopy";
 import { SIM_GEAR, SIM_TARGETS, simTierCopy, type SimGear, type SimTargets } from "@/components/blocks/wow/tierWorkspace/simTierCopy";
 import { simRows } from "@/components/blocks/wow/tierWorkspace/simTierRows";
@@ -77,9 +78,9 @@ function Trend({ value, change, copy }: { value?: number; change?: "up" | "down"
  * each renders on the server; a switch moves the address without a reload). Role, source, region, difficulty, view,
  * sim targets and gear set live in the query string.
  */
-export function TierSection({ lang, intelligence, sample = false, sampleRoles, specNames, sourceTabs, initialMode = "mythic_plus", initialBracket = "3v3", initialSlices }: {
+export function TierSection({ lang, intelligence, sample = false, sampleRoles, specNames, sourceTabs, initialMode = "mythic_plus", initialBracket = "3v3", initialSlices, initialOverall, children }: {
   lang: Lang; intelligence: GameIntelligence; sample?: boolean; sampleRoles?: Record<TierRole, TierEntry[]>; specNames: TierSpecNames; sourceTabs?: TierSourceTabs;
-  initialMode?: TierMode; initialBracket?: PvpBracket; initialSlices?: TierSourceSlices;
+  initialMode?: TierMode; initialBracket?: PvpBracket; initialSlices?: TierSourceSlices; initialOverall?: boolean; children?: ReactNode;
 }) {
   const copy = tierCopy[lang];
   const sourceCopy = tierSourcesCopy[lang];
@@ -122,7 +123,7 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   const info = tabInfo(source);
   const showBracket = mode === "pvp" && (compare || !info?.anyBracket);
   const overallPvp = mode === "pvp" && !showBracket;
-  const pageHeading = overallPvp ? sourceCopy.overallPvp : tierModeHeading(lang, mode, bracket);
+  const pageHeading = (urlRead ? overallPvp : initialOverall) ? sourceCopy.overallPvp : tierModeHeading(lang, mode, bracket);
   const showRegion = mode === "pvp" && !compare && (source === "gildra" || Boolean(info?.regions));
 
   const { options: contexts, contextValue, queryContext, canChooseKey, keyType, raidDifficulties, difficulty } =
@@ -286,13 +287,11 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
   }, [urlRead, lang, source, compare, mode, role, cls, classes.length, sourceDifficulty, difficulty, bracket, region, showRegion, layout, sim, targets, gear, wowgg, contextValue, keyType]);
 
-  // Direct links to a source can change the heading without changing the address.
+  // Direct links to a source can change the title without changing the address.
   useEffect(() => {
     if (!urlRead) return;
     document.title = tierModeMeta(lang, mode, bracket, overallPvp).title;
-    const heading = document.getElementById(TIER_HEADING_ID);
-    if (heading) heading.textContent = pageHeading;
-  }, [urlRead, overallPvp, pageHeading, lang, mode, bracket]);
+  }, [urlRead, overallPvp, lang, mode, bracket]);
 
   const switchMode = (value: string) => {
     if (!isTierMode(value)) return;
@@ -438,6 +437,9 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
   );
 
   return (
+    <>
+    <AtlasHero breadcrumbs={tierTrail(lang, mode)} breadcrumbsLabel={copy.breadcrumbsLabel} titleId="tier-list-heading" title={pageHeading} />
+    {children}
     <div className={styles.workspace} id={ANCHORS.tierList}>
       <AtlasSection id={ANCHORS.builds} className={styles.section} title={title}
         aside={<>{busy ? <span className={styles.count} aria-live="polite">{sim ? simCopy.loading : copy.updating}</span> : null}{layoutToggle}</>}>
@@ -456,5 +458,6 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
         ))}
       </AtlasSection>
     </div>
+    </>
   );
 }

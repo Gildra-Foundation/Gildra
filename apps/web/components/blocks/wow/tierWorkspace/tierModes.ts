@@ -1,6 +1,8 @@
 /** The address of each tier-list mode: Mythic+ is /tier-lists, the raids /tier-lists/raid, the arena
  *  /tier-lists/arena (3v3) and /tier-lists/arena/<bracket>. Shared by the routes (title, description,
  *  canonical), the sitemap and the client workspace (it moves the address when the mode changes). */
+import { trail } from "@/lib/routes/registry";
+import { tierCopy } from "./tierCopy";
 import type { Lang } from "@/lib/i18n-paths";
 import { tierSourcesCopy } from "./tierSourcesCopy";
 import { PVP_BRACKETS, type PvpBracket, type TierMode } from "./tierSourceKeys";
@@ -29,8 +31,10 @@ export const tierModePaths = (): string[] => [
 
 const bracketNames: Record<PvpBracket, string> = { "3v3": "3v3", "2v2": "2v2", shuffle: "Solo Shuffle", blitz: "Blitz", rbg: "RBG" };
 
-/** Id of the page's h1: the workspace renames it together with the address when the mode changes. */
-export const TIER_HEADING_ID = "tier-list-heading";
+/** Mythic+ is the section root. Raids and arena add their own current crumb. */
+export function tierTrail(lang: Lang, mode: TierMode) {
+  return mode === "mythic_plus" ? trail(lang, "tierLists") : trail(lang, "tierLists", { label: tierCopy[lang].modes[mode] });
+}
 
 /** The one heading of a mode's page. */
 export function tierModeHeading(lang: Lang, mode: TierMode, bracket: PvpBracket = "3v3") {

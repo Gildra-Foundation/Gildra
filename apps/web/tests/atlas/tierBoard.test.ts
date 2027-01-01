@@ -123,3 +123,19 @@ describe("wow.gg shared tier filters", () => {
     assert.equal(invalid.queryContext, undefined);
   });
 });
+
+import { tierTrail } from "../../components/blocks/wow/tierWorkspace/tierModes.ts";
+
+describe("tier navigation", () => {
+  it("uses the current mode's canonical trail in both languages", () => {
+    for (const lang of ["en", "ru"] as const) {
+      const root = tierTrail(lang, "mythic_plus");
+      assert.equal(root.at(-1)?.label, lang === "ru" ? "Тир-листы" : "Tier lists");
+      for (const mode of ["raid", "pvp"] as const) {
+        const path = tierTrail(lang, mode);
+        assert.equal(path.at(-1)?.label, tierCopy[lang].modes[mode]);
+        assert.equal(path.at(-2)?.href, lang === "ru" ? "/ru/tier-lists" : "/tier-lists");
+      }
+    }
+  });
+});
