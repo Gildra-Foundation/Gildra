@@ -82,6 +82,7 @@ export type AuctionMarketItem = {
   minPrice: number; medianPrice: number; quantity: number; lots: number;
   /** Price levels [copper per unit, units], cheapest first; only for compared items. */
   ladder?: (readonly [number, number])[];
+  medianTail?: boolean;
 };
 export type AuctionMarketView = {
   items: AuctionMarketItem[]; sourceUpdatedAt: string | null; stale: boolean; truncated: boolean;

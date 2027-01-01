@@ -256,9 +256,10 @@ function marketRows(summary: Map<number, AuctionItemSummary>, market: AuctionMar
   const rows: AuctionMarketItem[] = [];
   for (const [itemId, doc] of docs) {
     const item = summary.get(itemId); if (!item) continue;
+    const levels = ladder ? compactLadder(item.ladder) : null;
     rows.push({ itemId, market, name: doc?.names[lang] ?? null, iconUrl: null, qualityId: doc?.qualityId ?? null, classId: doc?.classId ?? null,
       subclassId: doc?.subclassId ?? null, level: doc?.level ?? null, rank: null, minPrice: item.minPrice, medianPrice: item.medianPrice,
-      quantity: item.quantity, lots: item.lots, ...(ladder ? { ladder: compactLadder(item.ladder) } : {}) });
+      quantity: item.quantity, lots: item.lots, ...(levels ? { ladder: levels, medianTail: levels.length < item.ladder.length } : {}) });
   }
   return rows;
 }

@@ -9,6 +9,8 @@ import { X } from "lucide-react";
 import type { AuctionMarketItem, AuctionMarketView, AuctionRegion, AuctionResult } from "@/lib/wow/auctionBrowser";
 import { ladderCost, type AuctionLadderStep } from "@/lib/wow/auctionMarketSummary";
 import { useRequest } from "@/lib/client/useRequest";
+import { priceRows } from "./auctionDepth";
+import { formatNumber } from "@/lib/format";
 import { auctionCopy } from "./auctionCopy";
 import { AuctionDepthChart } from "./AuctionDepthChart";
 import { AuctionListings } from "./AuctionListings";
@@ -30,12 +32,19 @@ function BuyCost({ ladder, quantity, lang }: { ladder: readonly AuctionLadderSte
 
 const Ladder = memo(function Ladder({ ladder, lang }: { ladder: readonly AuctionLadderStep[]; lang: "ru" | "en" }) {
   const c = auctionCopy[lang];
-  const rows = ladder.slice(0, 12).map(([price, qty], index, all) => ({ price, qty, total: all.slice(0, index + 1).reduce((sum, [, n]) => sum + n, 0) }));
-  return <AtlasTable className={styles.ladder} bare label={c.priceLevels} caption={c.priceLevels} rows={rows} rowKey={row => String(row.price)} columns={[
+  const [expanded, setExpanded] = useState(false);
+  const rows = priceRows(expanded ? ladder : ladder.slice(0, 12));
+  const caption = rows.length === ladder.length ? c.priceLevels : `${c.priceLevels} · ${rows.length} ${c.of} ${ladder.length}`;
+  return <>
+    <AtlasTable className={styles.ladder} bare label={c.priceLevels} caption={caption} rows={rows} rowKey={row => String(row.price)} columns={[
     { key: "price", header: c.unit, numeric: true, cell: row => <AtlasMoney value={row.price} locale={lang} /> },
-    { key: "qty", header: c.quantity, numeric: true, cell: row => row.qty.toLocaleString(lang) },
-    { key: "total", header: c.cumulative, numeric: true, cell: row => row.total.toLocaleString(lang) },
-  ]} />;
+    { key: "qty", header: c.quantity, numeric: true, cell: row => formatNumber(row.qty, lang) },
+    { key: "total", header: c.cumulative, numeric: true, cell: row => formatNumber(row.total, lang) },
+    ]} />
+    {ladder.length > 12 && <AtlasButton size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      {expanded ? c.fewerLevels : c.allLevels}
+    </AtlasButton>}
+  </>;
 });
 
 function RealmLots({ itemId, region, realm, lang }: { itemId: number; region: AuctionRegion; realm: string; lang: "ru" | "en" }) {
@@ -89,6 +98,7 @@ export function AuctionItemDetail({ beside, itemId, market, region, realm, lang,
         : <>
             <div className={styles.buyRow}><AuctionQuantity id={`auction-buy-${itemId}`} value={quantity} onChange={onQuantity} lang={lang} /><BuyCost ladder={item.ladder} quantity={quantity} lang={lang} /></div>
             <AuctionDepthChart ladder={item.ladder} median={item.medianPrice} lang={lang} marker={quantity} />
+            {item.medianTail && <p className={styles.ladderTitle}>{c.medianTail}</p>}
             <Ladder ladder={item.ladder} lang={lang} />
         </>}
       {market === "realm" && realm ? <RealmLots key={`${region}:${realm}`} itemId={itemId} region={region} realm={realm} lang={lang} /> : null}
