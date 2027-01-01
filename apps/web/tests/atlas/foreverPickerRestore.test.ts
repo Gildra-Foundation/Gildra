@@ -101,7 +101,7 @@ test("the other language receives an isolated picker draft with no imported char
   }
 });
 
-import { guideDemo, guideProfile } from "../../components/wow/forever/picker/guideProfile.ts";
+import { guideDemo, guideProfile, guideSlot } from "../../components/wow/forever/picker/guideProfile.ts";
 
 test("the guide never substitutes a different class or specialization for missing examples", () => {
   const params = new URLSearchParams("dungeon=blackrock-spire&player=mage&spec=arcane");
@@ -116,4 +116,14 @@ test("the guide never substitutes a different class or specialization for missin
   assert.equal(guideDemo(guideProfile(params, "en")!, examples), "mage-fire");
   params.delete("dungeon");
   assert.equal(guideProfile(params, "en"), undefined);
+});
+
+test("a single loot inventory type selects its simulator slot without guessing a hand or ring", () => {
+  for (const [type, index] of [["1", 0], ["16", 3], ["5", 4], ["20", 4], ["17", 14], ["21", 14],
+    ["14", 15], ["22", 15], ["23", 15], ["15", 16], ["25", 16], ["26", 16], ["28", 16]] as const) {
+    assert.equal(guideSlot(type), index, type);
+  }
+  for (const type of [null, "", "0", "11", "12", "13", "18", "24", "016", "0x10", "16.0", "16x", "99"]) {
+    assert.equal(guideSlot(type), undefined);
+  }
 });

@@ -16,7 +16,7 @@ import {clearPickerSwitch,readPickerSwitch,savePickerSwitch} from "./pickerLocal
 import {active,api,encounters,preset,rotationReplay,validBudget,type Job,type Options,type Scenario} from "./pickerModel";
 
 /** Everything the search form holds: whose character it is, what to look for, the search that runs and the one restored. */
-export function usePicker({lang,dungeon,hero,guide:requested}:{lang:Lang;dungeon:string|null;hero?:Hero;guide?:ReturnType<typeof guideProfile>}) {
+export function usePicker({lang,dungeon,hero,guide:requested,slot}:{lang:Lang;slot?:number;dungeon:string|null;hero?:Hero;guide?:ReturnType<typeof guideProfile>}) {
   const copy=foreverPickerCopy[lang];
   const t=(en:string,ruText:string)=>lang==="ru"?ruText:en;
   const [scenario,setScenario]=useState<Scenario|"profile">("profile");
@@ -31,7 +31,7 @@ export function usePicker({lang,dungeon,hero,guide:requested}:{lang:Lang;dungeon
   const [incoming] = useState(()=>hero ? undefined : readPickerSwitch(lang,dungeon));
   const handoff = useRef(incoming);
   const [choice,choose] = useState<string | undefined>(incoming?.choice);
-  const fromLoot = !!requested;
+  const fromLoot = !!requested || slot !== undefined;
   const matchesMain = !requested || (!requested.spec && forever?.className === requested.player);
   const useMain = !!forever?.profile && ((choice===undefined && matchesMain) || choice==="main");
   const defaultDemo = requested ? guideDemo(requested, options?.profiles ?? []) : "warrior-fury";
@@ -124,7 +124,7 @@ export function usePicker({lang,dungeon,hero,guide:requested}:{lang:Lang;dungeon
       setLocations(places);
       setRandomProperties(!!previous?.randomProperties);
       pendingSlots.current = restored?.slots ? undefined : previous?.id;
-      setSelected(restored?.slots ?? []);
+      setSelected(restored?.slots ?? (guide && slot !== undefined ? [slot] : []));
       if(previous) {
         if(previous.mode) setMode(previous.enhanced ? "enhanced" : previous.mode);
         if(previous.house) setHouse(previous.house);
@@ -153,7 +153,7 @@ export function usePicker({lang,dungeon,hero,guide:requested}:{lang:Lang;dungeon
       }
     }).catch(e=>{if(live) setError(e.message)});
     return ()=>{live=false};
-  },[reload,dungeon,useMain,selectedHero,heroKey,fromLoot]);
+  },[reload,dungeon,useMain,selectedHero,heroKey,fromLoot,slot]);
   const validHouses=options?.houses.filter(h=>!faction||h.faction===faction||h.faction===3)??[];
   const house=validHouses.some(h=>h.id===preferredHouse)?preferredHouse:
     (validHouses.find(h=>h.id===defaultHouse(faction))??validHouses[0])?.id??0;

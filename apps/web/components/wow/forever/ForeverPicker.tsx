@@ -11,7 +11,7 @@ import {foreverPickerCopy,marketLabel,pickerFailure} from "./foreverPickerCopy";
 import {LocationChoice,SlotChoice} from "./picker/PickerChoices";
 import {encounterName,encounters,names,preset,scenarios} from "./picker/pickerModel";
 import {PickerResults} from "./picker/PickerResults";
-import {guideDemo,guideProfile} from "./picker/guideProfile";
+import {guideDemo,guideProfile,guideSlot} from "./picker/guideProfile";
 import {usePicker} from "./picker/usePicker";
 import {ForeverSkeleton} from "./shared/ForeverStates";
 import styles from "./foreverPicker.module.css";
@@ -22,7 +22,8 @@ export function ForeverPicker({lang}:{lang:Lang}) {
   const params = useSearchParams();
   const dungeon = params.get("dungeon");
   const guide = guideProfile(params, lang);
-  return <PickerForm key={JSON.stringify([dungeon, guide])} lang={lang} dungeon={dungeon} guide={guide} />;
+  const slot = dungeon ? guideSlot(params.get("lootSlot")) : undefined;
+  return <PickerForm key={JSON.stringify([dungeon, guide, slot])} lang={lang} dungeon={dungeon} guide={guide} slot={slot} />;
 }
 
 function EncounterNumber({id,label,min,max,value,setValue,lang}:{
@@ -44,11 +45,11 @@ function EncounterNumber({id,label,min,max,value,setValue,lang}:{
   </AtlasField>;
 }
 
-export function PickerForm({lang,dungeon,hero,guide}:{lang:Lang;dungeon:string|null;hero?:Hero;guide?:ReturnType<typeof guideProfile>}) {
+export function PickerForm({lang,dungeon,hero,guide,slot}:{lang:Lang;slot?:number;dungeon:string|null;hero?:Hero;guide?:ReturnType<typeof guideProfile>}) {
   const copy=foreverPickerCopy[lang];
   const ru=lang==="ru";
   const t=(en:string,ruText:string)=>ru?ruText:en;
-  const picker=usePicker({lang,dungeon,hero,guide});
+  const picker=usePicker({lang,dungeon,hero,guide,slot});
   const {options,forever,useMain,demo,choose,file,resetImport,inventory,changeInventory,storage,confirmedBags,setConfirmedBags,
     source,changeSource,locations,setLocations,hasRolls,randomProperties,setRandomProperties,faction,house,setHouse,budget,setBudget,invalidBudget,
     selected,changeSlots,mode,setMode,scenario,setScenario,seconds,setSeconds,targets,setTargets,primary,sameAsPrimary,compare,setCompare,

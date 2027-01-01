@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { guideSlot } from "./picker/guideProfile";
 import { finderCopy } from "./finderCopy";
 import { GuideValue } from "./shared/GuideValue";
 import { lootFrequency, dropTables, dropTablesSource } from "./lootFrequency";
@@ -63,6 +64,7 @@ export function InstanceLootTable({ slug, items, lang, raidBoss, coverage, initi
   const compare = new URLSearchParams({ dungeon: slug });
   if (gear.player) compare.set("player", gear.player);
   if (gear.spec) compare.set("spec", gear.spec);
+  if (guideSlot(slot) !== undefined) compare.set("lootSlot", slot);
   const reset = () => {
     setInvalidLevel(null);
     updateLoot({ raidItem: "", player: "", spec: "", lootSpec: "", lootLevel: "",
