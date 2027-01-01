@@ -229,7 +229,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
     {view.compare ? <button type="button" className={styles.categoriesToggle} aria-expanded={categoriesOpen} aria-controls="auction-categories" onClick={() => setCategoriesOpen(value => !value)}>
       <span>{c.categoriesLabel}</span><ChevronDown size={16} aria-hidden="true" />
     </button> : null}
-    <CategoryNav lang={lang} active={!view.q && !view.compare ? view.category || null : null} hidden={view.compare && !categoriesOpen} onPick={pickCategoryStable} />
+    <CategoryNav lang={lang} region={view.region} realm={view.realm} active={!view.q && !view.compare ? view.category || null : null} hidden={view.compare && !categoriesOpen} onPick={pickCategoryStable} />
   </div>;
 
   const detail = view.item ? <AuctionItemDetail key={`${view.itemMarket}:${view.item}`} beside={beside} itemId={view.item} market={view.itemMarket} region={view.region} realm={view.realm} lang={lang}

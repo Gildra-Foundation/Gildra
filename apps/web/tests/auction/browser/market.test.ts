@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { auctionMarketQuery, parseAuctionListings } from "../../../lib/wow/auctionBrowser.ts";
 import { auctionCategories, auctionCategory, inAuctionCategory } from "../../../lib/wow/auctionMarketCategories.ts";
 import { compactLadder, ladderCost, ladderMedian, reagentRanks, sortSummaries, summarizeAuctions } from "../../../lib/wow/auctionMarketSummary.ts";
-import { currentItems, nextSort, readAuctionView, toggleItem, writeAuctionView } from "../../../components/wow/auction/auctionState.ts";
+import { categorySearch, currentItems, nextSort, readAuctionView, toggleItem, writeAuctionView } from "../../../components/wow/auction/auctionState.ts";
 
 const keys = auctionCategories.map(category => category.key);
 
@@ -103,4 +103,15 @@ test("current expansion filter, sort clicks and the compare limit", () => {
   assert.deepEqual(nextSort({ sort: "min", dir: "asc" }, "min"), { sort: "min", dir: "desc" });
   assert.deepEqual(toggleItem([1, 2], 2), [1]);
   assert.deepEqual(toggleItem([1, 2, 3, 4, 5, 6, 7, 8], 9), [1, 2, 3, 4, 5, 6, 7, 8]);
+});
+
+test("category destinations keep both explicit markets and the selected realm across tabs", () => {
+  for (const region of ["eu", "us"] as const) {
+    for (const category of ["ore", "cloth"] as const) {
+      const url = new URLSearchParams(categorySearch(category, region, "area-52"));
+      const target = readAuctionView(url, { region: region === "eu" ? "us" : "eu" });
+      assert.deepEqual([target.region, target.realm, target.category], [region, "area-52", category]);
+    }
+  }
+  assert.equal(categorySearch("ore"), "");
 });

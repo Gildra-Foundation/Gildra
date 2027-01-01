@@ -94,3 +94,12 @@ export function currentItems<T extends { level: number | null }>(rows: readonly 
 export function toggleItem(items: readonly number[], itemId: number) {
   return items.includes(itemId) ? items.filter(value => value !== itemId) : items.length >= AUCTION_COMPARE_LIMIT ? [...items] : [...items, itemId];
 }
+
+/** Standalone links must also work in a tab with a different remembered market. */
+export function categorySearch(category: AuctionCategoryKey, region?: AuctionRegion, realm?: string) {
+  const params = new URLSearchParams();
+  if (region) params.set("region", region);
+  if (realm) params.set("realm", realm);
+  if (category !== DEFAULT_CATEGORY) params.set("cat", category);
+  return params.size ? `?${params}` : "";
+}
