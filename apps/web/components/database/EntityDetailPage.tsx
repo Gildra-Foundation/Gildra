@@ -1,3 +1,4 @@
+import { isNpcEquipment } from "@/lib/library/internalName";
 import { isReputationActivity } from "@/lib/library/skillLines";
 import { gameIdLabel } from "@/lib/library/gameId";
 import { libraryEditions } from "@/lib/library/product";
@@ -133,7 +134,8 @@ export async function EntityDetailPage({ entity, entityType, relationships, lang
   const creatureType = !tooltipEntity && typeof creature?.creature_type === "string" && creature.creature_type.trim() ? creature.creature_type.trim() : undefined;
   const englishFallback = lang === "ru" && entity.type === "achievement" && entity.localeFallback && entity.resolvedLocale === "en_US";
   const gameId = ["spell", "creature", "item"].includes(entity.type) ? gameIdLabel(entity.externalId) : undefined;
-  const labelParts = [englishFallback ? copy.englishOriginal : undefined, fact("slot"), fact("subclass"), fact("slot") ? undefined : typeLabel, creatureType, gameId].filter(Boolean) as string[];
+  const npcEquipment = entity.type === "item" && isNpcEquipment(displayName);
+  const labelParts = [npcEquipment ? copy.npcEquipment : undefined, englishFallback ? copy.englishOriginal : undefined, fact("slot"), fact("subclass"), fact("slot") ? undefined : typeLabel, creatureType, gameId].filter(Boolean) as string[];
   const label = (
     <span className={styles.label}>
       {libraryEditions[entity.product] ? <span>{libraryEditions[entity.product]}</span> : null}

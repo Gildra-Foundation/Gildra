@@ -211,3 +211,17 @@ test("an untranslated quest retains its game title and localized requirements an
   assert.equal(tooltip.blocks.length, 2);
   assert.equal(catalogLocaleView({ ...quest, locale: "en_US" }, "en").tooltip, tooltip);
 });
+
+test("an English-only Classic item keeps its source name and structured item stats on the RU page", () => {
+  const title = { name: "Monster - Item, 2H Alliance Wood Axe", description: "", resolvedDescription: "" };
+  const facts = [{ type: "item_level", value: 1 }, { type: "subclass", class_id: 2, subclass_id: 1 },
+    { type: "required_level", value: 1 }, { type: "price", sell: 2 }];
+  const item = { ...title, type: "item", locale: "ru_RU", localizations: { ru_RU: title, en_US: title },
+    tooltip: { blocks: [{ type: "name", text: title.name }, ...facts] }, localeFallback: false };
+  const projected = catalogLocaleView(item, "ru");
+  assert.equal(projected.name, title.name);
+  assert.equal(projected.localeFallback, true);
+  assert.deepEqual(projected.tooltip.blocks, facts);
+  assert.deepEqual(catalogLocaleView(projected, "ru"), projected);
+  assert.equal(item.tooltip.blocks.length, 5);
+});

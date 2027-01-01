@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { LIBRARY_INTERNAL_NAME } from "../../lib/library/internalName.ts";
+import { LIBRARY_INTERNAL_NAME, isInternalRecord } from "../../lib/library/internalName.ts";
 import { libraryProduct, libraryProductPath, emptyProductDataset } from "../../lib/library/product.ts";
 it("hides internal markers and preserves Temple and contest", () => {
  for (const name of ["Conversation (DNT)", "<DNT> Eons Fringe", "[PH] Reward", "11.0 Warband Testing 2"]) assert.ok(LIBRARY_INTERNAL_NAME.test(name), name);
@@ -12,7 +12,6 @@ it("preserves product identity and only noindexes known empty datasets", () => {
  assert.ok(emptyProductDataset({entityCount:0}));assert.ok(!emptyProductDataset({entityCount:12}));assert.ok(!emptyProductDataset({}));
 });
 it("lists the 13 classes and 40 specializations a player chooses from", async () => {
-  const { isInternalRecord } = await import("../../lib/library/internalName.ts");
   const classes = Array.from({ length: 15 }, (_, index) => index + 1);
   assert.deepEqual(classes.filter((id) => !isInternalRecord("Class", "class", id)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
   // Every specialization id of the catalog (2026-11-12): the Initial ones, the Adventurer's and the pets' stay out.
@@ -29,7 +28,6 @@ it("lists the 13 classes and 40 specializations a player chooses from", async ()
 });
 
 it("drops sound anchors while preserving untranslated NPC names", async () => {
-  const { isInternalRecord } = await import("../../lib/library/internalName.ts");
   const { catalogLocaleView } = await import("../../lib/catalogLocale.ts");
   const marker = "Sound Stalker - 12.1 Raid - Temple of Ula'Tek";
   for (const name of [marker, "Hornswog Chorus Sound Stalker A", "Sound Event Stalker"]) {
@@ -41,4 +39,12 @@ it("drops sound anchors while preserving untranslated NPC names", async () => {
   const original = { name: "Lady Liadrin", description: "", resolvedDescription: "" };
   const display = catalogLocaleView({ type: "creature", name: original.name, localizations: { ru_RU: original, en_US: original } }, "ru");
   assert.equal(display.name, original.name);
+});
+
+it("excludes Classic NPC props from lists by marker and type, without hiding normal player items", () => {
+  for (const name of ["Monster - Item, 2H Alliance Wood Axe", "Monster - Item, 2H Horde Wood Axe", "Монстр – предмет, топор"]) {
+    assert.ok(isInternalRecord(name, "item"));
+    assert.ok(!isInternalRecord(name, "quest"));
+  }
+  for (const name of ["Monster Slayer", "Monster Item", "Monster - Itemized Ledger"]) assert.ok(!isInternalRecord(name, "item"));
 });

@@ -143,6 +143,7 @@ export function recordWords(record: SeoRecord, lang: Lang, facts: readonly SeoFa
  */
 const HELPER_SLUG = /\b(?:do not (?:use|disturb|translate)|kill credit|placeholder)\b|\b(?:hidden copy|temp name)$|^not used\b|\bnot used$|^\d+$/;
 const HELPER_SLUGS: Record<string, RegExp> = {
+  item: /^monster item(?: |$)/,
   creature: /(?<!\b(?:dust|hexed|noblegarden) )\bbunny\b|\binvisible stalker\b|\bcredit(?: [a-z0-9])?$|\b(?:template|generic|cosmetic|visual)\b|^tracker (?:dragon|skyriding) glyph$|\btrigger$/,
   spell: /\b(?:conversation|cosmetics?|visual|bunny|debug|area trigger|player detection)\b|\b(?:trigger|scene)$|^error\b|^(?:send event|cancel aura|tracking quest|ride vehicle|script effect.*)$/,
   quest: /\btemplate\b|\b(?:tbd|wip)$/,
