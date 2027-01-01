@@ -33,13 +33,13 @@ function money(copper: number, lang: ForeverLocale) {
 }
 
 /** Lines of the in-game tooltip of a Forever record, in the order the game prints them; empty when the record has nothing to say. */
-function tooltipLines(record: ForeverRecord, lang: ForeverLocale, questText?: ReactNode): ReactNode[] {
+function tooltipLines(record: ForeverRecord, lang: ForeverLocale, descriptionOverride?: ReactNode): ReactNode[] {
   const copy = tooltipContentCopy[lang], t = libraryCopy[lang], facts = record.facts;
   const fact = (key: string) => (typeof facts[key] === "number" ? facts[key] as number : undefined);
   const text = (key: string) => (facts[key] !== undefined && facts[key] !== "" ? String(facts[key]) : undefined);
   const lines: ReactNode[] = [];
   const add = (key: string, node: ReactNode, className?: string) => lines.push(<div key={key} className={className}>{node}</div>);
-  const description = questText || record.description?.[lang] || (lang === "ru" && record.description?.en ? <span lang="en">EN · {record.description.en}</span> : undefined);
+  const description = descriptionOverride || record.description?.[lang] || (lang === "ru" && record.description?.en ? <span lang="en">EN · {record.description.en}</span> : undefined);
 
   if (record.type === "item") {
     if (record.level) add("level", `${copy.itemLevel} ${record.level}`, "db-tooltip-level");
@@ -107,7 +107,7 @@ export const hasTooltip = (record: ForeverRecord, lang: ForeverLocale) => toolti
  * The in-game tooltip of a Forever record, in the markup and styles of the library of the live game
  * (components/database/TooltipContent): the icon with the quality on its edge, the name and the lines of the game.
  */
-export function RecordTooltip({ record, lang, questText }: { record: ForeverRecord; lang: ForeverLocale; questText?: ReactNode }) {
+export function RecordTooltip({ record, lang, descriptionOverride }: { record: ForeverRecord; lang: ForeverLocale; descriptionOverride?: ReactNode }) {
   const name = record.name[lang] || record.name.en;
   return <div data-atlas-scope className={`db-wow-tooltip quality-${record.quality ?? 0} is-detail-page`} role="region" aria-label={`${libraryCopy[lang].tooltip}: ${name}`}>
     <span className="db-tooltip-icon" aria-hidden="true">
@@ -115,7 +115,7 @@ export function RecordTooltip({ record, lang, questText }: { record: ForeverReco
     </span>
     <div className="db-tooltip-panel">
       <div className="db-tooltip-name">{name}</div>
-      {tooltipLines(record, lang, questText)}
+      {tooltipLines(record, lang, descriptionOverride)}
     </div>
   </div>;
 }

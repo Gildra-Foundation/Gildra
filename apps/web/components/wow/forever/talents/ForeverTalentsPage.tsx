@@ -55,7 +55,7 @@ export function ForeverTalentsClass({ lang, slug, token }: { lang: Lang; slug: s
     <AtlasSection id="talents" title={t.list}>
       {cls.trees.map(tree => <AtlasDisclosure key={tree.id} summary={tree.name[lang]}>
         <ul className={styles.list}>{tree.nodes.map(node => <li key={node.id}>
-          <a href={foreverTalentSpellPath(lang, node.rankSpellIds[0])}>{node.name[lang]}</a> <small>{t.ranks(node.maxRanks)}</small>
+          <a href={foreverTalentSpellPath(lang, node.rankSpellIds[node.maxRanks - 1], node.maxRanks > 1 ? node.maxRanks : undefined)}>{node.name[lang]}</a> <small>{t.ranks(node.maxRanks)}</small>
           <p>{node.descriptions[lang][node.maxRanks - 1]}</p>
         </li>)}</ul>
       </AtlasDisclosure>)}

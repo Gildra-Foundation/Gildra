@@ -36,3 +36,9 @@
 }
 
 .rangeError { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atlas-space-3); color: var(--atlas-negative); }
+
+.spellRanks { margin: 0; padding: 0; list-style: none; }
+.spellRanks li { padding: var(--atlas-space-2); scroll-margin-top: 25vh; }
+.spellRanks li + li { border-top: 1px solid var(--atlas-line-soft); }
+.spellRanks strong { color: var(--atlas-text-strong); }
+.spellRanks li:target, .spellRanks li[aria-current="location"] { background: var(--atlas-surface-selected); outline: 2px solid var(--atlas-accent-strong); }

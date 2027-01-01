@@ -27,7 +27,7 @@ export function TalentDetail({ tree, node, rank, lang, requirements, left, canAd
   return <>
     <ForeverIcon src={foreverTalentIcon(node.iconFileId)} size={56} />
     <div className={styles.detailName}>
-      <h2><a href={foreverTalentSpellPath(lang, node.rankSpellIds[Math.max(0, rank - 1)])} title={t.details}>{node.name[lang]}{"\u00a0"}<ArrowUpRight aria-hidden="true" /></a></h2>
+      <h2><a href={foreverTalentSpellPath(lang, node.rankSpellIds[Math.max(0, rank - 1)], node.maxRanks > 1 ? rank || 1 : undefined)} title={t.details}>{node.name[lang]}{"\u00a0"}<ArrowUpRight aria-hidden="true" /></a></h2>
       <p><span>{tree.name[lang]}</span><span>{t.rank} <strong data-selected-rank>{rank}/{node.maxRanks}</strong></span><span className={styles.dockLeft}>{t.remaining}: <strong>{left}</strong></span></p>
     </div>
     <div className={styles.detailActions}>

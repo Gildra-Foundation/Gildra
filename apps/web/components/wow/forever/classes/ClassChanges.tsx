@@ -4,6 +4,8 @@ import { AtlasDisclosure } from '@gildra/atlas-ui/AtlasDisclosure';
 import { p, type Lang } from '@/lib/i18n-paths';
 import { changeStatuses, classChangeIconUrl, classSpellPath, matchesChanges, pageNumber, PAGE_SIZE, type ChangeQuery, type ChangeRank, type ChangeStatus, type ClassChange, type ClassSlug } from '@/lib/data/wow/foreverClasses';
 import { classesSnapshot as snapshot, classTrees, diffWords, effectText } from '@/lib/data/wow/foreverClasses';
+import { talentRanks } from '@/lib/forever/talents/data';
+import { foreverTalentSpellPath } from '@/lib/forever/talents/links';
 import { formatNumber } from "@/lib/format";
 import { ForeverEmpty, ForeverFilters, ForeverIcon, ForeverPager, ForeverSearch, ForeverSelect, foreverLink } from '../shared';
 import { changesHref } from './query';
@@ -17,7 +19,11 @@ const ICON = 36;
 /** One rank: Classic beside Forever with the changed words marked, the spell power scaling and the way to the spell. */
 function ChangeRankView({ rank, lang }: { rank: ChangeRank; lang: Lang }) {
   const t = classesCopy[lang];
-  const href = classSpellPath(rank.spellId);
+  const path = classSpellPath(rank.spellId);
+  const rankedId = rank.spellId && talentRanks(rank.spellId) ? rank.spellId : undefined;
+  const href = rankedId
+    ? foreverTalentSpellPath(lang, rankedId, rank.rank)
+    : path && p(lang, path);
   const before = effectText(rank.before, lang), after = effectText(rank.after, lang);
   // An editorial explanation need not use the same wording as the client.
   const comparable = before?.lang === lang && after?.lang === lang && !before.original && !after.original;
@@ -34,7 +40,7 @@ function ChangeRankView({ rank, lang }: { rank: ChangeRank; lang: Lang }) {
       {after?.original && <p lang="en">{t.after} · {after.original}</p>}
     </AtlasDisclosure> : null}
     {rank.coefficient ? <p className={styles.fact}><span>{t.coefficient}</span><b><span aria-label={t.before}>{percent(rank.coefficient.before)}</span><ArrowRight aria-hidden="true" /><span aria-label={t.after}>{percent(rank.coefficient.after)}</span></b></p> : null}
-    {href ? <a className={foreverLink} href={p(lang, href)}>{t.record}<ArrowRight aria-hidden="true" /></a> : null}
+    {href ? <a className={foreverLink} href={href}>{t.record}<ArrowRight aria-hidden="true" /></a> : null}
   </div>;
 }
 
