@@ -12,7 +12,7 @@ export const libraryCopy = {
     editions: "Издание игры",
     datasetsTitle: "Все разделы",
     searchLabel: "Поиск по библиотеке",
-    searchPlaceholder: "Предмет, маунт, заклинание…",
+    searchPlaceholder: "Предмет, маунт…",
     searchSubmit: "Найти",
     searchTitle: "Поиск по библиотеке",
     searchFieldLabel: "Название на русском или английском",
