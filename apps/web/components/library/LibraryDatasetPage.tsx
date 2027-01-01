@@ -102,7 +102,7 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
   return (
     <PageShell lang={lang} frame>
       <AtlasFrame lang={lang} scene="archive" dataAttributes={{ "data-library-root": true }}>
-        <LocaleQuerySignal key={product} />
+        <LocaleQuerySignal key={JSON.stringify([product, filters])} />
         <AtlasHero
           eyebrow={libraryEditions[product]}
           breadcrumbs={[{ label: copy.wow, href: prefix || "/" }, { label: copy.library, href: `${prefix}/library${product === "wow" ? "" : `?product=${encodeURIComponent(product)}`}` }, { label: dataset.name }]}

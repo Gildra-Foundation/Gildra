@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasNotice } from "@gildra/atlas-ui/AtlasNotice";
 import { AtlasGlide } from "@gildra/atlas-ui/AtlasGlide";
@@ -157,7 +158,10 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
     if (review) return; // Keep the original link until the player accepts the imported ranks.
     const timer = window.setTimeout(() => {
       const url = withBuildInUrl(window.location.href, data, loadout);
-      if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+      if (url.href !== window.location.href) {
+        window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+        notifyLocaleQuery();
+      }
     }, 350);
     return () => window.clearTimeout(timer);
   }, [data, loadout, review]);
@@ -225,7 +229,10 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
       setOpened(opened);
       setReview(review);
       // A pending review owns the unmodified link, including rejected talents.
-      if (review) window.history.replaceState(window.history.state, "", original);
+      if (review) {
+        window.history.replaceState(window.history.state, "", original);
+        notifyLocaleQuery();
+      }
     });
     reviewImport(next);
     setSheetId(null);
@@ -283,6 +290,7 @@ function Calculator({ data, theme, lang, search = "", builds = [] }: Props & { d
       url.searchParams.set("hero", String(data.heroSubtreeId));
       source.forEach((value, key) => url.searchParams.set(key, value));
       window.history.replaceState(window.history.state, "", url);
+      notifyLocaleQuery();
     }
     setImportOpen(false);
     if (!next.adjusted && !next.differentTree) showNotice(copy.imported);

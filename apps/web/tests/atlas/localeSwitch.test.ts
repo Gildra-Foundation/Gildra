@@ -153,3 +153,17 @@ it("retains search criteria in language links without copying a locale-specific 
   }
   assert.equal(localeQuery("/search/other", "?q=a"), "");
 });
+
+it("keeps the active tool settings in both language links without sharing pagination or tracking", () => {
+  for (const prefix of ["", "/ru"]) {
+    for (const [path, criteria] of [
+      ["/tier-lists", "?role=tank&view=list"],
+      ["/tier-lists/raid", "?difficulty=heroic&class=mage"],
+      ["/talents/balance-druid", "?hero=11&build=abc%2B%2F&pvp=1%2C2"],
+      ["/library/items", "?facet=a&facet=b&minLevel=700&maxRequiredLevel=80"],
+    ]) {
+      assert.equal(localeQuery(prefix + path, criteria + "&cursor=old&extra=1"), criteria);
+    }
+    assert.equal(localeGuideHash(prefix + "/wow/professions/alchemy", "#knowledge"), "#knowledge");
+  }
+});

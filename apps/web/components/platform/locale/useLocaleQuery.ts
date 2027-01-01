@@ -20,9 +20,19 @@ export function localeQuery(path: string | null, search: string) {
     }
     return market.size ? `?${market}` : "";
   }
-  if (path && /^\/(?:ru\/)?library(?:\/|$)/.test(path)) {
-    const product = libraryProduct(new URLSearchParams(search).get("product") ?? undefined);
-    return product && product !== "wow" ? `?product=${product}` : "";
+  const route = path?.replace(/^\/ru\//, "/") ?? "";
+  if (/^\/tier-lists(?:\/|$)/.test(route)) {
+    return toolQuery(search, ["source", "role", "class", "difficulty", "context", "keyType", "region", "view", "targets", "gear"]);
+  }
+  if (/^\/talents\/[^/]+\/?$/.test(route)) {
+    return toolQuery(search, ["hero", "build", "pvp", "import", "loadout", "empty"]);
+  }
+  if (/^\/library(?:\/|$)/.test(route)) {
+    const params = new URLSearchParams(search);
+    const product = libraryProduct(params.get("product") ?? undefined);
+    if (!product || product === "wow") params.delete("product");
+    else params.set("product", product);
+    return toolQuery(params, ["product", "q", "facet", "minLevel", "maxLevel", "minRequiredLevel", "maxRequiredLevel"]);
   }
   if (path && /^\/(?:ru\/)?wow\/professions\/[^/]+\/?$/.test(path)) {
     return new URLSearchParams(search).get("region") === "us" ? "?region=us" : "";
@@ -37,6 +47,14 @@ export function localeQuery(path: string | null, search: string) {
   return build.size ? `?${build}` : "";
 }
 
+function toolQuery(search: string | URLSearchParams, allowed: string[]) {
+  const criteria = new URLSearchParams();
+  for (const [key, value] of new URLSearchParams(search)) {
+    if (value && allowed.includes(key)) criteria.append(key, value);
+  }
+  return criteria.size ? `?${criteria}` : "";
+}
+
 // Native replaceState in the calculator does not fire popstate.
 export function notifyLocaleQuery() {
   window.dispatchEvent(new Event("wow-locale-query"));
@@ -45,7 +63,7 @@ export function notifyLocaleQuery() {
 // Both the footer and header must name the selected encounter, even when
 // the link opens in another tab where the reading-position handoff is absent.
 export function localeGuideHash(path: string | null, hash: string) {
-  return path && /^\/(?:ru\/)?wow\/(?:raids|mythic-plus)(?:\/|$)/.test(path) ? hash : "";
+  return path && /^\/(?:ru\/)?wow\/(?:raids|mythic-plus|professions)(?:\/|$)/.test(path) ? hash : "";
 }
 
 function subscribe(update: () => void) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Columns3, LayoutGrid, List, Search } from "lucide-react";
 import { DamageIcon, HealerIcon, MeleeIcon, TankIcon } from "@gildra/atlas-ui/icons/game";
@@ -284,7 +285,10 @@ export function TierSection({ lang, intelligence, sample = false, sampleRoles, s
     set("gear", sim ? gear : "best", "best");
     // The mode (and the arena bracket) is the path: the page of each renders on the server.
     url.pathname = p(lang, tierModePath(mode, bracket));
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, "", url);
+      notifyLocaleQuery();
+    }
   }, [urlRead, lang, source, compare, mode, role, cls, classes.length, sourceDifficulty, difficulty, bracket, region, showRegion, layout, sim, targets, gear, wowgg, contextValue, keyType]);
 
   // Direct links to a source can change the title without changing the address.
