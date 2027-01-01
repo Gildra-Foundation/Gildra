@@ -12,7 +12,8 @@ import { withVariantQuality } from "@/lib/library/recordQuality";
 export async function loadRecordPreview(id: string, lang: Lang, iconUrl?: string | null): Promise<CatalogRecord | null> {
   const record = await cachedJson<CatalogRecord | undefined>(`/api/catalog/entities/${id}?locale=${lang === "ru" ? "ru_RU" : "en_US"}`, Infinity);
   if (!record) return null;
-  // The view drops a tooltip that is not in the page's language.
+  // The display projection can keep structured facts under an English title.
   const view = catalogLocaleView({ ...record, iconUrl: catalogIconUrl({ ...record, iconUrl: record.iconUrl || iconUrl }) }, lang);
-  return view.tooltip ? withVariantQuality(view) : null;
+  return view.tooltip?.blocks?.some(block => block.type !== "name" && block.type !== "provenance")
+    ? withVariantQuality(view) : null;
 }

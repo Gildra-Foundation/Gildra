@@ -44,6 +44,7 @@ export function RecordLink({
         {children}
       </a>
       <RecordPreviewButton
+        href={href}
         id={id}
         externalId={record?.externalId ?? 0}
         type={type}

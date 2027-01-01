@@ -47,7 +47,7 @@ export function LibraryResults({ lang, columns, rows: firstRows, next, query, ne
   const preview = (row: LibraryRecordView) => (
     <RecordPreviewButton id={row.id} externalId={row.externalId} type={row.type} lang={lang} iconSymbol={iconSymbol} iconUrl={row.iconUrl}
       labels={{ label: copy.previewLabel([row.name, gameId(row)].filter(Boolean).join(" · ")), loading: copy.previewLoading, error: copy.previewError, retry: copy.retry }}
-      className={styles.preview} errorClassName={styles.previewError} />
+      className={styles.preview} href={row.href} />
   );
   const track = (row: LibraryRecordView) => ({ id: row.externalId, type: row.type });
 
