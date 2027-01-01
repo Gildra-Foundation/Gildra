@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { libraryRails, offersTypeFacets } from "../../components/library/libraryRails.ts";
+import { libraryFilters, libraryRails, offersTypeFacets, selectedLibraryFacets } from "../../components/library/libraryRails.ts";
 
 const category = (patch: Record<string, unknown>) => ({ id: 1, type: "item", facet: "item_subclass", name: "Red", slug: "red", path: "item-types/gem/red", parentPath: "item-types/gem", description: "", count: 10, sortOrder: 1, ...patch }) as never;
 
@@ -33,4 +33,21 @@ describe("library: dataset filters", () => {
     // Other record types keep their placeholder categories ("Category 142") to themselves.
     assert.deepEqual(libraryRails("currencies", [category({ type: "currency", facet: "category", name: "Category 142", path: "categorys/category-142", parentPath: "categorys" }), category({ id: 2, type: "currency", facet: "category", name: "Category 143", path: "categorys/category-143", parentPath: "categorys" })], "en"), []);
   });
+});
+
+it("keeps only editable choices from the destination edition and dataset", () => {
+  const cloth = "equipment/armor/cloth";
+  const staff = "equipment/weapons/staves";
+  const weapons = [staff, "equipment/weapons/swords"].map(path => category({ path, facet: "weapon_type" }));
+  const armor = [cloth, "equipment/armor/leather"].map(path => category({ path, facet: "armor_type" }));
+  for (const lang of ["en", "ru"] as const) {
+    const dataset = { entityType: "item", slug: "items" };
+    const retail = libraryFilters(dataset, [...weapons, ...armor], lang);
+    assert.deepEqual(selectedLibraryFacets([cloth, staff], retail), [cloth, staff]);
+    const classic = libraryFilters(dataset, [...weapons, armor[0]], lang);
+    assert.deepEqual(selectedLibraryFacets([cloth, staff, staff, "unknown"], classic), [staff]);
+    assert.deepEqual(selectedLibraryFacets([cloth], libraryFilters(dataset, [], lang)), []);
+    const subset = libraryFilters({ ...dataset, slug: "armor" }, [...weapons, ...armor], lang);
+    assert.deepEqual(selectedLibraryFacets([staff, cloth], subset), [cloth]);
+  }
 });

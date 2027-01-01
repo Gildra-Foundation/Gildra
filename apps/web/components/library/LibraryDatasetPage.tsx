@@ -1,8 +1,9 @@
 import { invalidLibraryBounds } from "@/lib/library/levelBounds";
 import { LocaleQuerySignal } from "@/components/platform/locale/useLocaleQuery";
 import { libraryEditions, libraryProduct, libraryProductPath, emptyProductDataset } from "@/lib/library/product";
+import { libraryListSearch } from "./libraryRecordView";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AtlasFrame, AtlasHero } from "@/components/atlas";
 import { LibraryWorkspace } from "@/components/library/LibraryWorkspace";
 import styles from "./libraryWorkspace.module.css";
@@ -10,7 +11,7 @@ import { CatalogTotal } from "@/components/database/CatalogTotal";
 import { PageShell } from "@/components/layout/PageShell";
 import { LibraryUnavailable } from "@/components/library/LibraryUnavailable";
 import { LIBRARY_HIDDEN_DATASETS, libraryCopy, libraryDatasetLine, libraryGroupText } from "@/components/library/libraryCopy";
-import { libraryRails } from "@/components/library/libraryRails";
+import { libraryFilters, selectedLibraryFacets } from "@/components/library/libraryRails";
 import { getCatalogCategories, getCatalogEntityTypes, getCatalogPage, getCatalogProducts, getLibraryDatasets, type CatalogPage } from "@/lib/api/client";
 import { libraryDatasetHead, requireCatalogSession } from "@/lib/library/server";
 import { pageMetadata } from "@/lib/seo/pages";
@@ -56,22 +57,35 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
   const dataset = datasets.find((entry) => entry.slug === slug);
   if (!dataset) notFound();
   const facets = (Array.isArray(filters.facet) ? filters.facet : filters.facet ? [filters.facet] : []).filter(Boolean);
+  const available = getCatalogCategories(locale, dataset.entityType, product).then(categories => libraryFilters(dataset, categories, lang));
+  // Clean stale links before running any filtered page/count queries. Unfiltered reads stay concurrent.
+  if (facets.length) {
+    const choices = await available.catch(() => null);
+    if (!choices) return unavailable;
+    const valid = selectedLibraryFacets(facets, choices);
+    if (valid.length !== facets.length) {
+      const search = libraryListSearch({ product, dataset: slug, facets: valid, q: filters.q ?? "",
+        minLevel: optionalNumber(filters.minLevel), maxLevel: optionalNumber(filters.maxLevel),
+        minRequiredLevel: optionalNumber(filters.minRequiredLevel), maxRequiredLevel: optionalNumber(filters.maxRequiredLevel) }, "");
+      redirect(`${prefix}/library/${encodeURIComponent(slug)}${search ? `?${search}` : ""}`);
+    }
+  }
   const catalogParams = { locale, product, dataset: dataset.slug, facets, query: filters.q, cursor: filters.cursor, minItemLevel: optionalNumber(filters.minLevel), maxItemLevel: optionalNumber(filters.maxLevel), minRequiredLevel: optionalNumber(filters.minRequiredLevel), maxRequiredLevel: optionalNumber(filters.maxRequiredLevel) };
   // A filtered list the catalog cannot answer (a slow facet query) leaves the page and its filters in place;
   // only a failure of the plain list closes the page.
   const narrowed = facets.length > 0 || [filters.q, filters.cursor, filters.minLevel, filters.maxLevel, filters.minRequiredLevel, filters.maxRequiredLevel].some((value) => value?.trim());
   const invalidBounds = invalidLibraryBounds(filters);
   let listFailed = false;
-  let catalog, categories, entityTypes, products;
+  let catalog, choices, entityTypes, products;
   try {
-    [catalog, categories, entityTypes, products] = await Promise.all([
+    [catalog, choices, entityTypes, products] = await Promise.all([
       invalidBounds ? { data: [], pagination: { hasMore: false } } : getCatalogPage({ ...catalogParams, includeTotal: false }).catch((error): CatalogPage => {
         if (!narrowed) throw error;
         console.error("library filtered list unavailable", error);
         listFailed = true;
         return { data: [], pagination: { hasMore: false } };
       }),
-      getCatalogCategories(locale, dataset.entityType, product),
+      available,
       metadata.then(([types]) => { if (types.status === "rejected") throw types.reason; return types.value; }),
       metadata.then(([, products]) => { if (products.status === "rejected") throw products.reason; return products.value; }),
     ]);
@@ -101,7 +115,6 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
           dataset={dataset}
           totalCount={invalidBounds || listFailed || !narrowed ? undefined : <Suspense fallback={null}><CatalogTotal className={styles.found} params={{ ...catalogParams, cursor: undefined }} /></Suspense>}
           catalog={catalog}
-          categories={categories}
           entityType={entityTypes.find((entry) => entry.type === dataset.entityType)}
           products={products}
           query={filters.q ?? ""}
@@ -109,7 +122,7 @@ export async function LibraryDatasetPage({ lang, slug, filters }: { lang: "en" |
           selectedFacets={facets}
           cursor={filters.cursor ?? ""}
           levels={levels}
-          rails={libraryRails(dataset.slug, categories, lang)}
+          filters={choices}
           siblings={siblings}
           failed={listFailed}
         />

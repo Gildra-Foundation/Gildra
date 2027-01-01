@@ -1,3 +1,4 @@
+import { FACET_LABELS } from "@/components/database/databaseCopy";
 import type { CatalogCategory } from "@/lib/api/client";
 import type { Lang } from "@/lib/i18n-paths";
 import { LIBRARY_INTERNAL_NAME } from "@/lib/library/internalName";
@@ -46,4 +47,49 @@ export function libraryRails(slug: string, categories: CatalogCategory[], lang: 
     categories: categories.filter((category) => category.count > 0 && rule.pick(category) && !LIBRARY_INTERNAL_NAME.test(category.name))
       .sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder).slice(0, rule.limit ?? 80),
   })).filter((rail) => rail.categories.length > 1);
+}
+
+const FACET_ORDER = ["class", "specialization", "race", "profession", "equipment_slot", "armor_type", "weapon_type", "item_class"];
+
+function groupFacets(categories: CatalogCategory[]) {
+  const grouped = new Map<string, CatalogCategory[]>();
+  for (const category of categories) {
+    if (!FACET_LABELS[category.facet] || category.count <= 0) continue;
+    const entries = grouped.get(category.facet) ?? [];
+    entries.push(category);
+    grouped.set(category.facet, entries);
+  }
+  const byPath = new Map(categories.map((category) => [category.path, category]));
+  for (const [facet, entries] of grouped) {
+    entries.sort((a, b) => b.count - a.count || a.sortOrder - b.sortOrder);
+    // Specializations share names across classes (Holy, Frost, Restoration): the class tells them apart.
+    const names = Map.groupBy(entries, (entry) => entry.name);
+    grouped.set(facet, entries.map((entry) => {
+      const parent = entry.parentPath ? byPath.get(entry.parentPath)?.name : undefined;
+      return (names.get(entry.name)?.length ?? 0) > 1 && parent ? { ...entry, name: `${entry.name} · ${parent}` } : entry;
+    }));
+  }
+  return Array.from(grouped.entries()).sort(([left], [right]) => FACET_ORDER.indexOf(left) - FACET_ORDER.indexOf(right));
+}
+
+/** The exact same choices validate incoming URLs and populate the form. */
+export function libraryFilters(dataset: { slug: string; entityType: string }, categories: CatalogCategory[], lang: Lang): LibraryRail[] {
+  const rails = libraryRails(dataset.slug, categories, lang);
+  if (!offersTypeFacets(dataset)) return rails;
+  const used = new Set(rails.flatMap((rail) => rail.categories.map((category) => category.facet)));
+  const other = groupFacets(categories).filter(([facet, entries]) => entries.length > 1 && !used.has(facet))
+    .map(([facet, entries]) => ({ id: facet, label: FACET_LABELS[facet][lang === "ru" ? 1 : 0], categories: entries }));
+  return [...rails, ...other];
+}
+
+/** A single-select can carry only one path. Ignore hidden choices, including stale paths from another edition. */
+export function selectedLibraryFacets(paths: string[], filters: LibraryRail[]) {
+  const choices = new Map(filters.flatMap((filter) => filter.categories.map(({ path }) => [path, filter] as const)));
+  const used = new Set<LibraryRail>();
+  return paths.filter(path => {
+    const filter = choices.get(path);
+    if (!filter || used.has(filter)) return false;
+    used.add(filter);
+    return true;
+  });
 }
