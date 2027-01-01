@@ -33,7 +33,12 @@ export async function redirectDatabaseHub(lang: Lang, searchParams: Promise<Data
   }
   if (dataset) permanentRedirect(`${prefix}/library/${dataset}${query.size ? `?${query}` : ""}`);
   const text = filters.q?.trim();
-  if (text) permanentRedirect(`${prefix}/search?q=${encodeURIComponent(text)}`);
+  if (text) {
+    const search = new URLSearchParams({ q: text });
+    const product = query.get("product");
+    if (product) search.set("product", product);
+    permanentRedirect(`${prefix}/search?${search}`);
+  }
   permanentRedirect(`${prefix}/library${filters.product && filters.product !== "wow" ? `?product=${encodeURIComponent(filters.product)}` : ""}`);
 }
 
