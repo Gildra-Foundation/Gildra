@@ -5,6 +5,11 @@ import { libraryRecordPath } from "@/lib/library/recordPath";
 import { className } from "./tooltipNames";
 
 export function TooltipOwners({ entries, lang }: { entries: Record<string, unknown>[]; lang: Lang }) {
+	const copy = tooltipRelationsCopy[lang];
+	const names = (ownerType: string) => [...new Set(entries.filter(entry => entry.owner_type === ownerType)
+		.map(entry => String(entry.name ?? "").trim()).filter(Boolean))].join(", ");
+	const races = names("race");
+	const professions = names("profession");
 	const specs = entries.filter((entry) => String(entry.owner_type ?? "") === "specialization" && String(entry.name ?? ""));
 	const grouped = new Map<number, { name: string; iconURL: string; specs: Record<string, unknown>[] }>();
 	for (const spec of specs) {
@@ -19,20 +24,25 @@ export function TooltipOwners({ entries, lang }: { entries: Record<string, unkno
 	const coveredClasses = new Set(grouped.keys());
 	const standalone = entries.filter((entry) => {
 		const type = String(entry.owner_type ?? "");
-		return type !== "specialization" && !(type === "class" && coveredClasses.has(Number(entry.owner_id)));
+		return !["specialization", "race", "profession"].includes(type) && !(type === "class" && coveredClasses.has(Number(entry.owner_id)));
 	});
-	if (!grouped.size && !standalone.length) return null;
-	return <div className="db-tooltip-ownership">
-		<b>{tooltipRelationsCopy[lang].classAndSpecialization}</b>
-		<div className="db-tooltip-owner-paths">
-			{Array.from(grouped.entries()).map(([classID, group]) => <div className="db-tooltip-owner-path" key={classID}>
-				<OwnerBadge name={group.name || String(classID)} mediaURL={group.iconURL} />
-				<span className="db-tooltip-owner-arrow" aria-hidden="true">→</span>
-				<div className="db-tooltip-owner-specs">{group.specs.map((spec) => <OwnerBadge key={String(spec.owner_id)} name={String(spec.name)} mediaURL={verifiedMediaURL(String(spec.icon_url ?? ""))} />)}</div>
-			</div>)}
-			{standalone.map((entry) => <OwnerBadge key={`${String(entry.owner_type)}-${String(entry.owner_id)}`} name={String(entry.name || className(Number(entry.owner_id), lang) || entry.owner_id)} mediaURL={verifiedMediaURL(String(entry.icon_url ?? ""))} />)}
-		</div>
-	</div>;
+	const hasClass = grouped.size > 0 || standalone.length > 0;
+	if (!hasClass && !races && !professions) return null;
+	return <>
+		{races && <div className="db-tooltip-ownership"><b>{copy.races}</b>{races}</div>}
+		{professions && <div className="db-tooltip-ownership"><b>{copy.professions}</b>{professions}</div>}
+		{hasClass && <div className="db-tooltip-ownership">
+			<b>{copy.classAndSpecialization}</b>
+			<div className="db-tooltip-owner-paths">
+				{Array.from(grouped.entries()).map(([classID, group]) => <div className="db-tooltip-owner-path" key={classID}>
+					<OwnerBadge name={group.name || String(classID)} mediaURL={group.iconURL} />
+					<span className="db-tooltip-owner-arrow" aria-hidden="true">→</span>
+					<div className="db-tooltip-owner-specs">{group.specs.map((spec) => <OwnerBadge key={String(spec.owner_id)} name={String(spec.name)} mediaURL={verifiedMediaURL(String(spec.icon_url ?? ""))} />)}</div>
+				</div>)}
+				{standalone.map((entry) => <OwnerBadge key={`${String(entry.owner_type)}-${String(entry.owner_id)}`} name={String(entry.name || className(Number(entry.owner_id), lang) || entry.owner_id)} mediaURL={verifiedMediaURL(String(entry.icon_url ?? ""))} />)}
+			</div>
+		</div>}
+	</>;
 }
 
 export function RichDescription({ text, mentions, product, lang }: { text: string; mentions: Record<string, unknown>[]; product: string; lang: Lang }) {
