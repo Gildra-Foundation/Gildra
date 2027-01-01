@@ -37,6 +37,7 @@ const groupIcons: Partial<Record<RowIcon, ReactNode>> = {
   raid: <Swords size={16} strokeWidth={1.8} />,
   boss: <Skull size={16} strokeWidth={1.8} />,
   dungeon: <Castle size={16} strokeWidth={1.8} />,
+  foreverDungeon: <Castle size={16} strokeWidth={1.8} />,
 };
 
 /** The sections with the sign they carry in the menu, the most used first: the first ones greet an empty search. */

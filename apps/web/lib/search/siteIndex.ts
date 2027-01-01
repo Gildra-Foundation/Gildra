@@ -25,7 +25,7 @@ import type { Lang as Locale } from "@/lib/i18n-paths";
  * of the dialog, `d` is the short context drawn after the title (a boss's raid,
  * a spec's class) and `i` the entry's own picture when the site has one.
  */
-export type SiteSearchGroup = "section" | "raid" | "boss" | "dungeon" | "class" | "talents" | "place";
+export type SiteSearchGroup = "section" | "raid" | "boss" | "dungeon" | "foreverDungeon" | "class" | "talents" | "place";
 export type SiteSearchEntry = { t: string; s: string; h: string; k?: string; g?: SiteSearchGroup; d?: string; i?: string };
 
 /** A small variant of a large picture through the image optimiser (two device pixels per CSS pixel of the 32 px slot). */
@@ -77,7 +77,7 @@ function entries(locale: Locale): SiteSearchEntry[] {
   }
 
   for (const dungeon of [...newDungeons, ...returningDungeonDetails]) {
-    list.push({ t: instanceName(dungeon.name, locale), s: label.foreverDungeon[locale], h: `/wow/forever/dungeons/${dungeon.slug}`, k: instanceName(dungeon.name, other), g: "dungeon" });
+    list.push({ t: instanceName(dungeon.name, locale), s: label.foreverDungeon[locale], h: `/wow/forever/dungeons/${dungeon.slug}`, k: instanceName(dungeon.name, other), g: "foreverDungeon" });
   }
 
   // A raid of Forever is one page: the name of any of its bosses finds it.
