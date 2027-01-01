@@ -79,3 +79,24 @@ test("equipment media can start while statistics are still pending", async (t) =
   stats.resolve(Response.json({}));
   assert.equal((await result).equipment.length, 1);
 });
+
+test("equipment translates profession quality icons without changing the modification ids", async (t) => {
+  const character = { name: "Test", region: "eu", realm: { slug: "test" } } as BattleNetCharacter;
+  const marker = "|A:Professions-ChatIcon-Quality-12-Tier2:20:20|a";
+  t.mock.method(globalThis, "fetch", async (input: string) => {
+    const path = new URL(input).pathname;
+    if (path.endsWith("/equipment")) return Response.json({ equipped_items: [{
+      slot: { type: "CHEST" },
+      enchantments: [{ display_string: `A ${marker}`, enchantment_id: 84 }],
+      sockets: [{ item: { id: 33, name: `B ${marker}` } }],
+    }] });
+    if (path.endsWith("/specializations")) return Response.json({ active_specialization: { id: 258 } });
+    return Response.json({ id: 1, active_spec: { name: "Shadow" } });
+  });
+  for (const [lang, label] of [["ru", "Качество 2"], ["en", "Quality 2"]] as const) {
+    const { equipment: [chest] } = await getBattleNetCharacterDetails("test", character, lang);
+    assert.deepEqual(chest.enchantments, [`A · ${label}`]);
+    assert.equal(chest.sockets[0].label, `B · ${label}`);
+    assert.deepEqual(chest.modificationIds, { enchantments: [84], gems: [33] });
+  }
+});

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { craftingText } from "@/lib/library/crafting";
 import type { BattleNetCharacter } from "./battleNetCharacters";
 
 import { auctionItemIcon } from "./auctionItemDetails";
@@ -277,8 +278,8 @@ async function readEquipment(url: string, token: string, region: string, locale:
       name: item.name ?? `${locale === "ru" ? "Предмет" : "Item"} #${item.item?.id ?? ""}`, quality: item.quality?.type || item.quality?.name || "", itemLevel: item.level?.value ?? 0,
       iconUrl: await itemIcon(item, region, token),
       stats: (item.stats ?? []).map((stat) => stat.display?.display_string ?? `${stat.type?.name ?? stat.type?.type ?? ""} ${stat.value ?? ""}`.trim()),
-      enchantments: (item.enchantments ?? []).map((entry) => entry.display_string ?? `#${entry.enchantment_id}`).filter(Boolean),
-      sockets: (item.sockets ?? []).map((socket) => ({ filled: Boolean(socket.item), label: socket.item?.name ?? socket.display_string ?? socket.socket_type?.name ?? (locale === "ru" ? "Гнездо" : "Socket") })),
+      enchantments: (item.enchantments ?? []).map((entry) => craftingText(entry.display_string ?? `#${entry.enchantment_id}`, locale)).filter(Boolean),
+      sockets: (item.sockets ?? []).map((socket) => ({ filled: Boolean(socket.item), label: craftingText(socket.item?.name ?? socket.display_string ?? socket.socket_type?.name ?? (locale === "ru" ? "Гнездо" : "Socket"), locale) })),
       setName: item.set?.display_string,
       appearanceId: item.modified_appearance_id,
       modificationIds: {
