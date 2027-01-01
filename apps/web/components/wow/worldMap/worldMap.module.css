@@ -84,6 +84,11 @@
 /* The current place is the heading right below: the trail shows the way to it (screen readers still hear it). */
 .trail li:has(> [aria-current]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .trail svg { width: 12px; height: 12px; flex: none; color: var(--atlas-text-subtle); }
+/* Let whole links move to the next line in the narrow desktop column. */
+@media (min-width: 701px) {
+  .trail ol { flex-wrap: wrap; }
+  .trail li > span:not([aria-current]), .trail a span { white-space: normal; overflow-wrap: anywhere; }
+}
 .title {
   margin: var(--atlas-space-1) 0 0;
   color: var(--atlas-text-strong);

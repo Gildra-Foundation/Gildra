@@ -1,5 +1,4 @@
 "use client";
-import { useMediaQuery } from "@/lib/client/useMediaQuery";
 import { usePortalPath } from "@/components/platform/navigation/toolbarPath";
 import { FooterNavigation } from "@/components/atlas/FooterNavigation";
 
@@ -31,7 +30,7 @@ export function WorldMapStage({ lang, mapId, homeId, title, line, description, c
   const stage = useRef<HTMLElement>(null);
   const [heading, setHeading] = useState({ title, line, description: description || line });
   const [trail, setTrail] = useState(crumbs);
-  const compactTrail = useMediaQuery("(max-width: 500px)") && trail.length > 3;
+  const compactTrail = trail.length > 3;
   const [live, setLive] = useState(false);
   const [start, setStart] = useState(false);
   const [full, setFull] = useState(false);
