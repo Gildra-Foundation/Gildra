@@ -24,7 +24,7 @@ export function footerGroups(locale: Lang, mists = false) {
     { id: "economy", title: footerCopy[locale].economy, links: select(["auction", "professions"]) },
     { id: "world", title: footerCopy[locale].world, links: select(["library", "map", "stories"]) },
     { id: "versions", title: footerCopy[locale].versions, links: wowPortals.map(portal => ({ href: portal.path, label: portal.label })) },
-    { id: "site", title: "WowArcana", links: [{ href: "/privacy", label: { en: "Privacy", ru: "Конфиденциальность" } }] },
+    { id: "site", title: "WowArcana", links: [{ href: "/privacy", label: { en: "Privacy and cookies", ru: "Конфиденциальность и cookie" } }] },
   ];
   const used = new Set(groups.flatMap(group => group.links.map(link => link.href)));
   groups.find(group => group.id === "world")!.links.push(...all.filter(link => !used.has(link.href)));

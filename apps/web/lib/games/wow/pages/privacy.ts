@@ -5,7 +5,8 @@ import type { LegalProps } from "@/components/blocks/shared/legal";
 const EN: LegalProps = {
   title: "Privacy Policy",
   lede: "WowArcana privacy policy: what the site stores in your browser, which data it collects and how you control it.",
-  updated: "2026-12-31",
+  cookieSettings: true,
+  updated: "2027-01-01",
   updatedLabel: "Updated",
   crumbs: [{ label: "WowArcana", href: "/" }, { label: "Privacy" }],
   sections: [
@@ -27,7 +28,8 @@ const EN: LegalProps = {
 const RU: LegalProps = {
   title: "Политика конфиденциальности",
   lede: "Политика конфиденциальности WowArcana: что сайт хранит в вашем браузере, какие данные собирает и как ими распоряжаться.",
-  updated: "2026-12-31",
+  cookieSettings: true,
+  updated: "2027-01-01",
   updatedLabel: "Обновлено",
   crumbs: [{ label: "WowArcana", href: "/" }, { label: "Конфиденциальность" }],
   sections: [

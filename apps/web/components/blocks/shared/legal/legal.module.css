@@ -27,3 +27,4 @@
   text-wrap: pretty;
 }
 
+.actions { display: flex; flex-wrap: wrap; gap: var(--atlas-space-2); margin-block: var(--atlas-space-3); }

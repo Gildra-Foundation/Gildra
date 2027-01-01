@@ -14,6 +14,7 @@ export function CookieNoticeGate() {
   const pathname = usePathname();
   const [CookieNotice, setCookieNotice] = useState<CookieNoticeComponent | null>(null);
   const hidden = pathname.startsWith("/api-console")
+    || /^\/(?:ru\/)?privacy\/?$/.test(pathname)
     || pathname.includes("/talents")
     || pathname.includes("/wow/characters/");
 

@@ -35,3 +35,15 @@ test("search history is opt-in and clearing it does not reset consent", () => {
   rememberQuery("herb");
   assert.deepEqual(readRecentQueries(), ["herb"]);
 });
+
+test("revoking consent stops new entries without erasing old ones and can be reversed", () => {
+  clearSearchHistory();
+  writeStored("gildra-consent", "accepted");
+  rememberQuery("ore");
+  writeStored("gildra-consent", "declined");
+  rememberQuery("cloth");
+  assert.deepEqual(readRecentQueries(), ["ore"]);
+  writeStored("gildra-consent", "accepted");
+  rememberQuery("herb");
+  assert.deepEqual(readRecentQueries(), ["herb", "ore"]);
+});

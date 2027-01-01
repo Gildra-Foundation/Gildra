@@ -3,6 +3,7 @@ import { AtlasFrame, AtlasHero } from "@/components/atlas";
 import { defineBlock, type BlockComponentProps } from "@/lib/blocks/types";
 import { p } from "@/lib/i18n";
 import { trailLabel } from "@/lib/routes/registry";
+import { CookieSettings } from "./CookieSettings";
 import styles from "./legal.module.css";
 
 export type LegalProps = {
@@ -14,11 +15,12 @@ export type LegalProps = {
   updatedLabel: string;
   /** Breadcrumbs; hrefs are language-less and get the page's prefix. */
   crumbs: { label: string; href?: string }[];
+  cookieSettings?: boolean;
   sections: { heading: string; text: string }[];
 };
 
 /** Legal/prose page on the atlas kit: archive artwork, h1 with the update date, a readable column of h2 + paragraph sections. */
-function Legal({ title, lede, updated, updatedLabel, crumbs, sections, lang }: BlockComponentProps<LegalProps, undefined>) {
+function Legal({ title, lede, updated, updatedLabel, crumbs, sections, cookieSettings, lang }: BlockComponentProps<LegalProps, undefined>) {
   return (
     <AtlasFrame lang={lang} scene="archiveDeep">
       <AtlasHero title={title} lede={lede}
@@ -26,6 +28,7 @@ function Legal({ title, lede, updated, updatedLabel, crumbs, sections, lang }: B
         breadcrumbs={crumbs.map(crumb => crumb.href ? { ...crumb, href: p(lang, crumb.href) } : crumb)}
         breadcrumbsLabel={trailLabel(lang)} />
       <div className={styles.prose}>
+        {cookieSettings && <CookieSettings lang={lang} />}
         {sections.map((section) => (
           <section key={section.heading}>
             <h2>{section.heading}</h2>

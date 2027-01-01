@@ -120,6 +120,9 @@
               "additionalProperties": false
             }
           },
+          "cookieSettings": {
+            "type": "boolean"
+          },
           "sections": {
             "type": "array",
             "items": {
