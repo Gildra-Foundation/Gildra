@@ -22,7 +22,7 @@ export function StartRun({ slug, ru, floors, label, activeIndex }: { activeIndex
         return;
       }
       if (!run.started) save({ ...run, started: Date.now() });
-      if (index >= 0) navigateDungeon(`#pull-${index + 1}`, floors[index]);
+      if (index >= 0) navigateDungeon(`#pull-${index + 1}`, floors[index], "all");
       const map = document.getElementById("map");
       if (map) {
         map.tabIndex = -1;

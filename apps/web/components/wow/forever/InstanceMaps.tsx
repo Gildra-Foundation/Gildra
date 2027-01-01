@@ -99,16 +99,10 @@ export function InstanceMaps({ unplaced, otherBosses, flags, slug, maps, stops, 
     window.addEventListener("hashchange", reveal);
     return () => window.removeEventListener("hashchange", reveal);
   }, []);
-  const select = (i: number) => navigateDungeon(`#pull-${i + 1}`, stops[i].floor);
+  const select = (i: number) => navigateDungeon(`#pull-${i + 1}`, stops[i].floor, layer);
   function changeLayer(value: Layer) {
-    const link = new URL(window.location.href);
-    if (value === "all") link.searchParams.delete("layer");
-    else link.searchParams.set("layer", value);
     const first = value === "all" ? Math.max(index, 0) : flags.findIndex(f => f[value]);
-    link.hash = "pull-" + (first + 1);
-    link.searchParams.set("mapFloor", String(stops[first].floor));
-    window.history.pushState(window.history.state, "", link);
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    navigateDungeon(`#pull-${first + 1}`, stops[first].floor, value);
   }
   const floorName = (map: InstanceMap, i: number) => (slug !== "blackrock-spire" && map.label?.[lang]) || `${t.floor} ${i + 1}`;
   function content(map: InstanceMap, i: number) {
@@ -118,7 +112,7 @@ export function InstanceMaps({ unplaced, otherBosses, flags, slug, maps, stops, 
         {maps.length > 1 && <label className={styles.floor}><Layers size={16} aria-hidden="true" />
           <AtlasSelect aria-label={t.floor} value={floor} onChange={event => {
             const next = Number(event.target.value);
-            navigateDungeon(`#map-floor-${next}`, next);
+            navigateDungeon(`#map-floor-${next}`, next, layer);
           }}>{maps.map((entry, index) => <option key={entry.src} value={index + 1}>{floorName(entry, index)}</option>)}</AtlasSelect>
         </label>}
         {!!map.lines?.length && <button type="button" aria-pressed={showRoute} title={t.route} aria-label={t.route}
