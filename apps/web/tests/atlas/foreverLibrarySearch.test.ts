@@ -63,3 +63,15 @@ it("keeps mount variants first and skips a variant already linked from the card"
   assert.deepEqual(links.map(row => row.id), [1309348, 1309349, 1309350]);
   assert.deepEqual(await libraryNeighbors(mount, "en", 0), []);
 });
+
+it("counts the applied spell range separately from name-only matches in both languages", async () => {
+  for (const q of ["огонь", "fire"]) {
+    const query = { type: "spell", q };
+    const byName = await foreverSearch(query);
+    assert.ok(byName.total > 0);
+    const empty = await foreverSearch({ ...query, minLevel: "99", maxLevel: "99" });
+    assert.equal(empty.total, 0);
+    assert.deepEqual(empty.records, []);
+    assert.equal((await foreverSearch(query)).total, byName.total);
+  }
+});

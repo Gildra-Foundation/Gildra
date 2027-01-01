@@ -116,7 +116,12 @@ export async function LibraryPage({ lang, query }: { lang: ForeverLocale; query:
   return <ForeverFrame lang={lang} page="library">
     <ForeverHero lang={lang} trail={[{ label: t.crumb, href: base(lang) }, { label: t.types[type] }]}
       title={t.types[type]} lede={source ? [shownName(source, lang), edge].filter(Boolean).join(" · ") : t.typeNotes[type]} />
-    <ForeverTabs label={t.type} tabs={FOREVER_TYPES.map(entry => ({ href: tabUrl(entry), label: t.types[entry], current: entry === type, count: found?.[entry] }))} />
+    <ForeverTabs label={t.type} tabs={FOREVER_TYPES.map(entry => ({
+      label: t.types[entry],
+      current: entry === type,
+      href: entry === type ? pageUrl(result.page) : tabUrl(entry),
+      count: entry === type && filtered ? result.total : found?.[entry],
+    }))} />
     <ForeverStack>
       <ForeverFilters lang={lang} inline action={base(lang)} hidden={{ type, related: query.related, edge: query.edge }} reset={filtered ? typeUrl(lang, type) : undefined}
         search={<ForeverSearch name="q" label={t.search} placeholder={t.hints[type]} defaultValue={query.q} />}>
