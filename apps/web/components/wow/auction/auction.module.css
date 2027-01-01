@@ -224,16 +224,16 @@ td[data-best] .metricTrack > span { background: var(--atlas-accent); }
   .compareSort { display: block; flex: 1 1 12rem; max-width: 260px; }
   .compareTable thead { display: none; }
   .compareTable, .compareTable tbody { display: block; }
-  .compareTable tr { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px var(--atlas-space-3); padding: var(--atlas-space-2) 0 var(--atlas-space-3) var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
+  .compareTable tr { position: relative; display: flex; flex-wrap: wrap; gap: 6px var(--atlas-space-3); padding: var(--atlas-space-2) 0 var(--atlas-space-3) var(--atlas-space-2); border-bottom: 1px solid var(--atlas-line-soft); }
   .compareTable tbody tr:last-child { border-bottom: 0; }
   .compareTable tbody th, .compareTable td { display: block; min-width: 0; padding: 0; border: 0; }
-  .compareTable td[data-numeric] { grid-column: span 2; text-align: left; white-space: normal; }
+  .compareTable td[data-numeric] { flex: 1 0 calc((100% - 2 * var(--atlas-space-3)) / 3); min-width: min-content; text-align: left; white-space: normal; }
   .compareTable td[data-label]::before { display: block; color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; content: attr(data-label); }
-  .compareTable .compareItem { grid-column: 1 / -1; padding-inline-end: 44px; }
+  .compareTable .compareItem { flex: 1 0 100%; padding-inline-end: 44px; }
   .compareTable .removeCell { position: absolute; top: var(--atlas-space-2); right: 0; width: auto; }
-  .compareTable td.costCell { grid-column: 1 / 4; }
-  .compareTable td.diffCell { grid-column: 4 / -1; }
-  .absentCell { grid-column: 1 / -1; }
+  /* Coin groups stay intact. If either measurement needs more than half, wrap the difference. */
+  .compareTable td.costCell, .compareTable td.diffCell { flex-basis: calc((100% - var(--atlas-space-3)) / 2); }
+  .absentCell { flex-basis: 100%; }
   .metric { justify-items: start; width: 100%; min-width: 0; }
   .metricTrack > span { margin-inline-start: 0; }
   .compareRow[data-grouped] { box-shadow: inset 2px 0 var(--atlas-accent); }
