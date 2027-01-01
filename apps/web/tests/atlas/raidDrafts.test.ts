@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { previewRoster, readDrafts, storeDrafts, switchDraft } from "../../lib/wow/raidComposition/drafts.ts";
+import { currentDraft, mergeDraft, previewRoster, readDrafts, storeDrafts, switchDraft } from "../../lib/wow/raidComposition/drafts.ts";
 import { encodeRoster, TYPICAL_MYTHIC } from "../../lib/wow/raidComposition/model.ts";
 
 test("the 21st flex player survives Mythic, edits, reload and a return to flex", () => {
@@ -41,4 +41,18 @@ test("opening an older roster is a preview until explicitly adopted", () => {
   assert.equal(previewRoster(open(""), saved), false);
   assert.equal(previewRoster(open("r=gr"), null), false);
   assert.deepEqual(storeDrafts(open("")), saved);
+});
+
+test("switching tabs or difficulty cannot restore a stale Mythic roster", () => {
+  const old = currentDraft("mythic", { size: "mythic", r: "aa" });
+  const saved = { size: "mythic", r: "aaaaaaaa" };
+  const synced = currentDraft("mythic", saved);
+  const flex = mergeDraft(synced, switchDraft(synced, "flex"), saved)!;
+  assert.deepEqual(storeDrafts(flex), { size: "flex", r: saved.r, other: saved.r });
+  assert.equal(mergeDraft(old, switchDraft(old, "flex"), saved), null);
+  assert.equal(mergeDraft(old, old, saved), null);
+  const separate = { ...saved, other: "gr" };
+  const refreshed = currentDraft("mythic", separate);
+  assert.equal(storeDrafts(mergeDraft(old, old, separate, true)!).other, "gr");
+  assert.equal(storeDrafts(mergeDraft(refreshed, refreshed, { ...separate, other: "grN" })!).other, "grN");
 });

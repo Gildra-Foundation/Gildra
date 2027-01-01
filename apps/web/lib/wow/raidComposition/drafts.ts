@@ -35,3 +35,17 @@ export function previewRoster(drafts: Drafts, saved: unknown) {
   return Boolean((local.roster.some(Boolean) || local.other?.some(Boolean))
     && (local.size !== drafts.size || encodeRoster(local.roster) !== encodeRoster(drafts.roster)));
 }
+
+// Each tab keeps its open difficulty. The browser owns the latest pair of drafts.
+export function currentDraft(size: RaidSize, saved: unknown) {
+  return switchDraft(readDrafts(new URLSearchParams(), saved), size);
+}
+
+// A suspended tab may act before receiving the storage event. In that case
+// do not silently replace a newer draft, even if the change was a clear.
+export function mergeDraft(previous: Drafts, next: Drafts, saved: unknown, adopt = false): Drafts | null {
+  const latest = currentDraft(next.size, saved);
+  const original = switchDraft(previous, next.size);
+  if (!adopt && encodeRoster(original.roster) !== encodeRoster(latest.roster)) return null;
+  return { ...next, other: latest.other };
+}

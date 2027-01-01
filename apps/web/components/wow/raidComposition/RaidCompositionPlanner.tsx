@@ -15,14 +15,14 @@ import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { LibraryHoverPreview } from "@/components/library/LibraryHoverPreview";
 import { libraryRecordPath } from "@/lib/library/recordPath";
 import { classColors } from "@/lib/atlas/dataPalette";
-import { readStoredJson, writeStoredJson } from "@/lib/client/stored";
+import { readStoredJson, subscribeStored, writeStoredJson } from "@/lib/client/stored";
 import { classIcon, specIcon } from "@/lib/games/wow/assets";
 import {
   ARMORS, COVERAGE, GROUP_SIZE, PLANNER_CLASSES, RAID_SIZES, ROLES, TYPICAL_MYTHIC, armorCounts, coverageOf,
   emptyRoster, encodeRoster, isRaidSize, resizeRoster, roleCounts, specBySlug, spellOf,
   type CoverageItem, type PlannerSpec, type Roster,
 } from "@/lib/wow/raidComposition/model";
-import { previewRoster, readDrafts, storeDrafts, switchDraft } from "@/lib/wow/raidComposition/drafts";
+import { currentDraft, mergeDraft, previewRoster, readDrafts, storeDrafts, switchDraft } from "@/lib/wow/raidComposition/drafts";
 import { raidCompositionCopy, type RaidCompositionCopy } from "./raidCompositionCopy";
 import styles from "./raidComposition.module.css";
 
@@ -78,11 +78,11 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
   const copy = raidCompositionCopy[lang];
   const [drafts, setDrafts] = useState(() => readDrafts(new URLSearchParams(), null));
   const { size, roster } = drafts;
-  const setRoster = (edit: (current: Roster) => Roster) => setDrafts((prev) => ({ ...prev, roster: edit(prev.roster) }));
+
   const [pending, setPending] = useState<"typical" | "clear" | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState("");
-  const [mode, setMode] = useState<"opening" | "editing" | "preview">("opening");
+  const [mode, setMode] = useState<"opening" | "editing" | "preview" | "conflict">("opening");
   const dragging = useRef<Drag | null>(null);
   const [dropTarget, setDropTarget] = useState<number | "palette" | null>(null);
 
@@ -94,7 +94,9 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
     // The address and storage exist only in the browser: read once after hydration so the server HTML stays the empty roster.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDrafts(opened);
-    setMode(previewRoster(opened, saved) ? "preview" : "editing");
+    const preview = previewRoster(opened, saved);
+    setMode(preview ? "preview" : "editing");
+    if (!preview && (params.has("r") || params.has("size"))) writeStoredJson(STORAGE_KEY, storeDrafts(opened));
   }, []);
 
   useEffect(() => {
@@ -104,8 +106,31 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
     if (size === "mythic") url.searchParams.delete("size"); else url.searchParams.set("size", size);
     if (code) url.searchParams.set("r", code); else url.searchParams.delete("r");
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-    if (mode === "editing") writeStoredJson(STORAGE_KEY, storeDrafts(drafts));
-  }, [mode, drafts, roster, size]);
+  }, [mode, roster, size]);
+
+  useEffect(() => {
+    if (mode !== "editing") return;
+    return subscribeStored(STORAGE_KEY, () => {
+      const latest = currentDraft(size, readStoredJson(STORAGE_KEY));
+      setDrafts(latest);
+      setSelected(null);
+      setPending(null);
+    });
+  }, [mode, size]);
+
+  const changeDraft = (next: typeof drafts, adopt = false) => {
+    if (mode !== "editing" && !adopt) { setDrafts(next); return; }
+    const merged = mergeDraft(drafts, next, readStoredJson(STORAGE_KEY), adopt);
+    if (!merged) {
+      setDrafts(next);
+      setMode("conflict");
+      return;
+    }
+    writeStoredJson(STORAGE_KEY, storeDrafts(merged));
+    setDrafts(merged);
+    setMode("editing");
+  };
+  const setRoster = (edit: (current: Roster) => Roster) => changeDraft({ ...drafts, roster: edit(roster) });
 
   const coverage = useMemo(() => coverageOf(roster), [roster]);
   const roles = useMemo(() => roleCounts(roster), [roster]);
@@ -164,7 +189,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
 
   const chooseSize = (value: string) => {
     if (!isRaidSize(value) || value === size) return;
-    setDrafts(switchDraft(drafts, value));
+    changeDraft(switchDraft(drafts, value));
     setSelected(null);
     announce("");
   };
@@ -178,7 +203,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
   const applyPreset = (preset: "clear" | "typical") => {
     if (!pending && affected(preset).length) { setPending(preset); return; }
     if (preset === "clear") setRoster(() => emptyRoster(size));
-    else setDrafts({ ...switchDraft(drafts, "mythic"), roster: resizeRoster(TYPICAL_MYTHIC, "mythic") });
+    else changeDraft({ ...switchDraft(drafts, "mythic"), roster: resizeRoster(TYPICAL_MYTHIC, "mythic") });
     setPending(null);
     setSelected(null);
     announce(copy.rosterCount(preset === "clear" ? 0 : TYPICAL_MYTHIC.length, preset === "clear" ? max : RAID_SIZES.mythic.max));
@@ -240,9 +265,9 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
         </AtlasDialog>
       ) : null}
       <div className={styles.controls}>
-        {mode === "preview" ? (
+        {mode === "preview" || mode === "conflict" ? (
           <>
-            <span role="status">{copy.preview}</span>
+            <span role="status">{copy[mode]}</span>
             <div className={styles.presets}>
               <AtlasButton size="sm" onClick={() => {
                 setDrafts(readDrafts(new URLSearchParams(), readStoredJson(STORAGE_KEY)));
@@ -250,7 +275,7 @@ export function RaidCompositionPlanner({ lang, libraryOpen }: { lang: Lang; libr
                 announce("");
                 setMode("editing");
               }}>{copy.restore}</AtlasButton>
-              <AtlasButton size="sm" onClick={() => setMode("editing")}>{copy.adopt}</AtlasButton>
+              <AtlasButton size="sm" onClick={() => changeDraft(drafts, true)}>{copy.adopt}</AtlasButton>
             </div>
           </>
         ) : null}
