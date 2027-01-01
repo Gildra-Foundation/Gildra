@@ -19,3 +19,12 @@ for (const locale of ["en", "ru"] as const) test(`every dungeon page has the sam
     if (model.ordered) assert.ok(model.pulls.at(-1)!.total >= 100, `${at} route reaches 100% of the forces`);
   }
 });
+
+import { lootAnchor, lootBoss } from "../../components/wow/mythic/lootAnchor.ts";
+
+test("loot fragments always identify an actual boss of the selected dungeon", () => {
+  const bosses = [{ id: 2791 }, { id: 2792 }];
+  for (const id of [2791, 2792, 2791]) assert.equal(lootBoss(lootAnchor(id), bosses), id);
+  assert.equal(lootAnchor(0), "#loot");
+  for (const hash of ["#loot", "#loot-42", "#loot-2791extra", "#boss-2791"]) assert.equal(lootBoss(hash, bosses), undefined);
+});

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Lang } from "@/lib/i18n-paths";
 import { AtlasSection } from "@/components/atlas";
+import { lootAnchor } from "./lootAnchor";
 import { CastList } from "./CastList";
 import { UnitPortrait } from "./PictureIcons";
 import type { DungeonPageModel } from "./dungeonPage.types";
@@ -24,7 +25,7 @@ export function DungeonBosses({ model, locale }: { model: DungeonPageModel; loca
                   <h3>{boss.href ? <Link href={boss.href} prefetch={false}>{boss.name}</Link> : boss.name}</h3>
                   <p>
                     {boss.pull ? <a href={`#pull-${boss.pull}`}>{model.ordered ? copy.onPull([boss.pull]) : copy.onGroup([boss.pull])}</a> : null}
-                    {model.loot.some((item) => item.boss === boss.id) ? <a href={`#loot-${boss.id}`}>{copy.loot}</a> : null}
+                    {model.loot.some((item) => item.boss === boss.id) ? <a href={lootAnchor(boss.id)}>{copy.loot}</a> : null}
                   </p>
                 </div>
               </div>

@@ -6,6 +6,8 @@ import { Search } from "lucide-react";
 import { AtlasButton } from "@gildra/atlas-ui/AtlasButton";
 import { AtlasInput, AtlasSelect } from "@gildra/atlas-ui/AtlasField";
 import { AtlasSection } from "@gildra/atlas-ui/AtlasSection";
+import { notifyLocaleQuery } from "@/components/platform/locale/useLocaleQuery";
+import { lootAnchor, lootBoss } from "./lootAnchor";
 import { useArcana } from "@/lib/arcana/store";
 import { readStoredJson, useStored, writeStoredJson } from "@/lib/client/stored";
 import type { Lang } from "@/lib/i18n-paths";
@@ -41,15 +43,33 @@ export function DungeonLoot({ locale, slug, items, bosses, classes, specs, level
   useEffect(() => {
     // #loot-2488 (a boss's link) shows that boss's items.
     const follow = () => {
-      const id = Number(location.hash.match(/^#loot-(\d+)$/)?.[1]);
-      if (!bosses.some((entry) => entry.id === id)) return;
+      const id = lootBoss(location.hash, bosses);
+      if (!id) return;
       setBoss(id); setQuery(""); setSlot(""); setClass(0); setSpec(0);
       document.getElementById("loot")?.scrollIntoView();
     };
+    // A repeat visit to the current fragment does not fire hashchange.
+    const repeat = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (link?.getAttribute("href") === location.hash) follow();
+    };
+    const section = document.getElementById("bosses");
+    section?.addEventListener("click", repeat);
     const frame = requestAnimationFrame(follow);
     window.addEventListener("hashchange", follow);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange", follow); };
+    return () => {
+      cancelAnimationFrame(frame);
+      section?.removeEventListener("click", repeat);
+      window.removeEventListener("hashchange", follow);
+    };
   }, [bosses]);
+
+  const selectBoss = (id: number) => {
+    setBoss(id);
+    window.history.replaceState(window.history.state, "", lootAnchor(id));
+    notifyLocaleQuery();
+  };
 
   // Rewards stop growing at the last level of the list.
   const key = keyLevel && Number.isInteger(keyLevel) && keyLevel >= levels[0].key ? Math.min(keyLevel, levels[levels.length - 1].key) : 10;
@@ -68,7 +88,7 @@ export function DungeonLoot({ locale, slug, items, bosses, classes, specs, level
     </div>}>
       <div className={styles.filters}>
         <AtlasInput type="search" icon={<Search />} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={copy.searchItems} aria-label={copy.searchItems} />
-        <AtlasSelect aria-label={copy.bossFilter} value={boss} onChange={(event) => setBoss(Number(event.target.value))}>
+        <AtlasSelect aria-label={copy.bossFilter} value={boss} onChange={(event) => selectBoss(Number(event.target.value))}>
           <option value={0}>{copy.allBosses}</option>{bosses.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </AtlasSelect>
         <AtlasSelect aria-label={copy.slotFilter} value={slot} onChange={(event) => setSlot(event.target.value as LootSlot | "")}>
