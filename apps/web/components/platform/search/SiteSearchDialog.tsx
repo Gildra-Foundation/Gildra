@@ -11,7 +11,8 @@ import { AtlasHidden } from "@gildra/atlas-ui/AtlasHidden";
 import { isCancelled } from "@/lib/client/request";
 import { p } from "@/lib/i18n-paths";
 import type { SiteSearchGroup } from "@/lib/search/siteIndex";
-import { knownLibraryHits, libraryQueryKey, loadLibraryHits, type LibraryHit } from "./librarySuggest";
+import { searchCopy } from "./searchCopy";
+import { quickSearchIssue, knownLibraryHits, libraryQueryKey, loadLibraryHits, type LibraryHit } from "./librarySuggest";
 import { clearSearchHistory, readRecentPages, readRecentQueries, rememberQuery } from "./recentPages";
 import { indexFailed, loadedIndex, loadIndex, subscribeIndex, type SiteIndex } from "./siteSearchIndex";
 import { pageGlyphs } from "../navigation/SiteGlyphs";
@@ -193,11 +194,12 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
     panel.dataset.morph = "";
   }, [origin]);
 
+  const issue = quickSearchIssue(query);
   const trimmed = deferred.trim();
   // Records of the library come from the catalog (the index holds only the site's own pages):
   // asked for once the typing pauses, shown under the pages; records of an older query never
   // stand under a newer one.
-  const libraryKey = forever ? "" : libraryQueryKey(trimmed, lang);
+  const libraryKey = forever || issue ? "" : libraryQueryKey(trimmed, lang);
   const [library, setLibrary] = useState<{ key: string; hits: LibraryHit[] }>({ key: "", hits: [] });
   useEffect(() => {
     if (!libraryKey) return;
@@ -213,6 +215,7 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
   const libraryHits = libraryKey && library.key === libraryKey ? library.hits : undefined;
   const libraryBusy = Boolean(libraryKey) && !libraryHits;
   const groups = useMemo<Group[]>(() => {
+    if (issue) return [];
     const entries = (index?.[lang] ?? []).filter(entry => !forever || /^\/wow\/forever(?:\/|$)/.test(entry.h));
     if (!trimmed) {
       const queryRows: Row[] = queries.slice(0, 3).map((text) => ({ key: `q${text}`, href: "", title: text, icon: "recent", query: text }));
@@ -244,10 +247,10 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
         { key: "db", href: p(lang, `${forever ? "/wow/forever/library" : "/search"}?q=${encodeURIComponent(trimmed)}`), title: copy.library(trimmed), icon: "librarySearch" as const },
       ] },
     ];
-  }, [index, lang, trimmed, recent, queries, copy, forever, libraryHits]);
+  }, [index, lang, trimmed, recent, queries, copy, forever, libraryHits, issue]);
 
   const rows = groups.flatMap((group) => group.rows);
-  const hitCount = trimmed ? rows.length - 1 : 0;
+  const hitCount = trimmed && !issue ? rows.length - 1 : 0;
   const current = rows[Math.min(active, rows.length - 1)];
   const optionId = (row: Row) => `${id}-${row.key}`;
   // A new result list starts at its first row.
@@ -303,7 +306,7 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
     },
   }), [router]);
 
-  const status = failed ? copy.failed : index && trimmed && hitCount === 0 && !libraryBusy ? copy.nothing : null;
+  const status = issue ? searchCopy[lang][issue] : failed ? copy.failed : index && trimmed && hitCount === 0 && !libraryBusy ? copy.nothing : null;
   return (
     <AtlasDialog open={open} onClose={onClose} label={copy.dialog} variant="sheet" className={styles.dialog} initialFocusRef={input}>
       <div className={styles.head} ref={body}>
@@ -312,6 +315,8 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
           type="search"
           role="combobox"
           aria-label={copy.dialog}
+          aria-invalid={issue ? true : undefined}
+          aria-describedby={issue ? `${id}-issue` : undefined}
           aria-expanded={rows.length > 0}
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
@@ -338,11 +343,11 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
         </button>
       </div>
       <div className={styles.list} id={`${id}-list`} role="listbox" aria-label={copy.dialog} data-search-reveal>
-        {status ? <p className={styles.status}>{status}</p> : null}
+        {status ? <p id={`${id}-issue`} className={styles.status}>{status}</p> : null}
         {rowsReady ? <ResultList groups={groups} id={id} current={current?.key} query={trimmed} events={events} /> : null}
-        {!index && !failed ? <div className={styles.skeleton} aria-hidden="true"><i /><i /><i /><i /></div> : null}
+        {!index && !failed && !issue ? <div className={styles.skeleton} aria-hidden="true"><i /><i /><i /><i /></div> : null}
       </div>
-      <AtlasHidden aria-live="polite">{trimmed && index ? copy.count(hitCount) : ""}</AtlasHidden>
+      <AtlasHidden aria-live="polite">{issue ? status : trimmed && index ? copy.count(hitCount) : ""}</AtlasHidden>
       <div className={styles.foot} data-search-reveal>
         {!query && (recent.length || queries.length) ? (
           <button type="button" className={styles.clearHistory} onClick={() => {
@@ -352,7 +357,7 @@ export function SiteSearchDialog({ open, onClose, lang, initialQuery = "", origi
             setActive(0);
             input.current?.focus();
           }}>{copy.clearHistory}</button>
-        ) : <span aria-hidden="true">{trimmed && index ? copy.count(hitCount) : ""}</span>}
+        ) : <span aria-hidden="true">{!issue && trimmed && index ? copy.count(hitCount) : ""}</span>}
         <span className={styles.hints} aria-hidden="true">
           {copy.hints.map(([key, label]) => <span key={key}><kbd>{key}</kbd> {label}</span>)}
         </span>

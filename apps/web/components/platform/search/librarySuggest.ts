@@ -1,6 +1,6 @@
 import type { LibraryRecordView } from "@/components/library/libraryRecordView";
 import { requestJson } from "@/lib/client/request";
-import { searchTooShort } from "@/lib/platform/catalog/searchQuery";
+import { searchIdOutOfRange, searchTooLong, searchTooShort } from "@/lib/platform/catalog/searchQuery";
 import type { SiteSearchLang } from "./siteSearchCopy";
 
 /** What the quick search shows of a library record. */
@@ -9,10 +9,15 @@ export type LibraryHit = Pick<LibraryRecordView, "id" | "href" | "name" | "typeL
 /** Records of the library in the quick search: a few, the rest is one row away on the search page. */
 export const LIBRARY_LIMIT = 5;
 
-/** The key of a query's records; empty when the query is too short to ask. */
+export function quickSearchIssue(query: string) {
+  if (searchTooLong(query)) return "tooLong";
+  return searchIdOutOfRange(query) ? "idOutOfRange" : null;
+}
+
+/** Never send malformed IDs or oversized searches to the catalog. */
 export function libraryQueryKey(query: string, lang: SiteSearchLang) {
   const trimmed = query.trim();
-  return !trimmed || searchTooShort(trimmed) || trimmed.length > 200 ? "" : `${lang}|${trimmed.toLocaleLowerCase()}`;
+  return !trimmed || quickSearchIssue(trimmed) || searchTooShort(trimmed) ? "" : `${lang}|${trimmed.toLocaleLowerCase()}`;
 }
 
 export function librarySuggestUrl(query: string, lang: SiteSearchLang) {

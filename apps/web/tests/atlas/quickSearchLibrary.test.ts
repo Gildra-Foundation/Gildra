@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { LIBRARY_LIMIT, libraryHits, libraryQueryKey, librarySuggestUrl } from "../../components/platform/search/librarySuggest.ts";
+import { quickSearchIssue, LIBRARY_LIMIT, libraryHits, libraryQueryKey, librarySuggestUrl } from "../../components/platform/search/librarySuggest.ts";
 import { siteSearchCopy } from "../../components/platform/search/siteSearchCopy.ts";
 
 describe("quick search: library records", () => {
@@ -11,6 +11,11 @@ describe("quick search: library records", () => {
     assert.equal(libraryQueryKey(" Огненный Шар ", "ru"), "ru|огненный шар");
     assert.notEqual(libraryQueryKey("fireball", "en"), libraryQueryKey("fireball", "ru"));
     assert.equal(libraryQueryKey("x".repeat(201), "en"), "");
+    assert.equal(quickSearchIssue("я".repeat(201)), "tooLong");
+    assert.equal(quickSearchIssue("9223372036854775808"), "idOutOfRange");
+    assert.equal(libraryQueryKey("9223372036854775808", "ru"), "");
+    assert.equal(quickSearchIssue("9223372036854775807"), null);
+    assert.equal(libraryQueryKey("19019", "en"), "en|19019");
   });
 
   it("asks the suggestions endpoint of the library pages", () => {
