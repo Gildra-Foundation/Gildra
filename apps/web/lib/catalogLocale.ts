@@ -43,7 +43,11 @@ export function catalogLocaleView<T extends CatalogText>(record: T, lang: Lang):
 function localizedRecord<T extends CatalogText>(record: T, lang: Lang): T {
   const locale = lang === "ru" ? "ru_RU" : "en_US";
   const source = record.localizations?.[locale];
-  if (lang === "ru" && record.type === "creature" && (!source?.name || wrongName(source.name, lang, record.type))) {
+  // An expansion name can stay in Latin script on a fully localized instance.
+  const localizedInstance = record.type === "instance" && lang === "ru" && source?.name
+    && /[А-Яа-яЁё]/.test(source.resolvedDescription || source.description || "");
+  if (lang === "ru" && record.type === "creature"
+    && (!source?.name || wrongName(source.name, lang, record.type))) {
     const english = record.localizations?.en_US?.name;
     if (english && !isInternalRecord(english, "creature")) return { ...record, name: english, localeFallback: true,
       description: "", rawDescription: "", resolvedDescription: "", tooltip: undefined };
@@ -56,7 +60,7 @@ function localizedRecord<T extends CatalogText>(record: T, lang: Lang): T {
       rawDescription: english.description, resolvedDescription: english.resolvedDescription, tooltip: undefined };
   }
   if (source) {
-    const invalidName = wrongName(source.name, lang, record.type);
+    const invalidName = !localizedInstance && wrongName(source.name, lang, record.type);
     return { ...record, name: invalidName ? "" : source.name, description: invalidName ? "" : displayText(source.resolvedDescription || source.description, lang),
       rawDescription: invalidName ? "" : displayText(source.description, lang), resolvedDescription: invalidName ? "" : displayText(source.resolvedDescription, lang),
       ...(invalidName || record.localeFallback || (record.resolvedLocale && record.resolvedLocale !== locale) ? { tooltip: undefined } : {}) };

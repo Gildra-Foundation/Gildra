@@ -21,3 +21,14 @@ it("offers the record page instead of opening a blank tooltip for a name-only re
   globalThis.fetch = async () => Response.json({ name: "Thrall", type: "creature", tooltip: { blocks: [{ type: "name" }, { type: "provenance" }] } });
   assert.equal(await loadRecordPreview("empty", "en"), null);
 });
+
+it("keeps a Latin instance title with the Russian guide and map in its preview", async () => {
+  const guide = { name: "Midnight", resolvedDescription: "Битва началась." };
+  const blocks = [{ type: "description", text: guide.resolvedDescription }, { type: "world_info" }];
+  globalThis.fetch = async () => Response.json({ name: guide.name, type: "instance", resolvedLocale: "ru_RU",
+    localizations: { ru_RU: guide }, tooltip: { blocks } });
+  const preview = await loadRecordPreview("instance", "ru");
+  assert.equal(preview?.name, "Midnight");
+  assert.equal(preview?.description, guide.resolvedDescription);
+  assert.deepEqual(preview?.tooltip?.blocks, blocks);
+});
