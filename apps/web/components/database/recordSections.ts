@@ -61,9 +61,24 @@ function order(entry: Relationship) {
 
 /** Bosses of an instance in the Adventure Guide's order. */
 export function instanceBosses(relationships: Relationship[]) {
-  return relationships
+  const ordered = relationships
     .filter((entry) => entry.direction === "incoming" && entry.relation === "belongs_to" && entry.entity.type === "encounter" && !isKeystoneGuide(entry.entity))
-    .sort((left, right) => order(left) - order(right) || left.entity.name.localeCompare(right.entity.name));
+    .sort((left, right) => order(left) - order(right) || left.entity.name.localeCompare(right.entity.name)
+      || left.entity.externalId - right.entity.externalId);
+  // Distinct journal IDs can occupy the same named slot with separate loot.
+  const steps: { entity: RelatedRecord; versions: RelatedRecord[] }[] = [];
+  let previousOrder: number | undefined;
+  for (const entry of ordered) {
+    const previous = steps.at(-1);
+    const index = order(entry);
+    if (previous && index !== Number.MAX_SAFE_INTEGER && index === previousOrder && sameName(previous.entity.name, entry.entity.name)) {
+      if (!previous.versions.some(record => record.id === entry.entity.id)) previous.versions.push(entry.entity);
+    } else {
+      steps.push({ entity: entry.entity, versions: [entry.entity] });
+    }
+    previousOrder = index;
+  }
+  return steps;
 }
 
 /** The instance a boss belongs to (its outgoing "belongs_to"). */
@@ -73,10 +88,13 @@ export function encounterInstance(relationships: Relationship[]) {
 
 /** The bosses before and after `encounterId` in its instance (none at the ends). */
 export function bossNeighbours(instanceRelationships: Relationship[], encounterId: string) {
-  const bosses = instanceBosses(instanceRelationships).map((entry) => entry.entity);
-  const index = bosses.findIndex((boss) => boss.id === encounterId);
-  if (index < 0) return { previous: undefined, next: undefined };
-  return { previous: bosses[index - 1], next: bosses[index + 1] };
+  const bosses = instanceBosses(instanceRelationships);
+  const index = bosses.findIndex(boss => boss.versions.some(record => record.id === encounterId));
+  return {
+    previous: bosses[index - 1]?.entity,
+    next: index < 0 ? undefined : bosses[index + 1]?.entity,
+    versions: bosses[index]?.versions ?? [],
+  };
 }
 
 /** What the loot table knows of one item beyond the relationship: from its summary and, when read, its record. */

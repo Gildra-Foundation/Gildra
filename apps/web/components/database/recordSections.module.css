@@ -18,6 +18,7 @@ a.mountSource { min-height: 44px; color: var(--atlas-accent); }
 .bossStep,
 .bossHome { display: flex; align-items: center; gap: var(--atlas-space-2); min-width: 0; min-height: 48px; padding: var(--atlas-space-1) var(--atlas-space-3); border-radius: var(--atlas-radius-control); color: var(--atlas-text-strong); background: var(--atlas-surface-raised); font-size: var(--atlas-text-body); font-weight: 600; line-height: var(--atlas-leading-snug); text-decoration: none; }
 .bossStep { flex: 1 1 0; }
+.bossStep[aria-current] { background: var(--atlas-surface-selected); color: var(--atlas-accent); }
 .bossStep > span { display: grid; min-width: 0; }
 .bossStep small { color: var(--atlas-text-muted); font-size: var(--atlas-text-small); font-weight: 400; }
 .bossStep svg { flex: none; width: 18px; height: 18px; color: var(--atlas-accent); }

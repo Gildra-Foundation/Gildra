@@ -143,10 +143,26 @@ describe("library record: instances and bosses", () => {
     assert.deepEqual(instanceBosses(bosses).map((entry) => entry.entity.name), ["Lucifron", "Magmadar", "Ragnaros"]);
   });
 
+  it("keeps both loot versions in one numbered slot with the same previous and next boss", () => {
+    const duplicate = rel("incoming", "belongs_to", { id: "alt", type: "encounter", name: "Magmadar" }, { order_index: 2 });
+    const raid = [...bosses, duplicate, duplicate];
+    assert.equal(instanceBosses(raid).length, 3);
+    for (const id of ["mag", "alt"]) {
+      const { previous, next, versions } = bossNeighbours(raid, id);
+      assert.deepEqual([previous?.id, next?.id], ["luc", "rag"]);
+      assert.deepEqual(versions.map(v => v.id), ["mag", "alt"]);
+    }
+    assert.equal(instanceBosses([...bosses, { ...duplicate, attributes: { order_index: 3 } }]).length, 4);
+  });
+
   it("steps from a boss to the ones before and after it", () => {
-    assert.deepEqual(Object.values(bossNeighbours(bosses, "mag")).map((boss) => boss?.name), ["Lucifron", "Ragnaros"]);
-    assert.deepEqual(Object.values(bossNeighbours(bosses, "luc")).map((boss) => boss?.name), [undefined, "Magmadar"]);
-    assert.deepEqual(Object.values(bossNeighbours(bosses, "unknown")), [undefined, undefined]);
+    const names = (id: string) => {
+      const { previous, next } = bossNeighbours(bosses, id);
+      return [previous?.name, next?.name];
+    };
+    assert.deepEqual(names("mag"), ["Lucifron", "Ragnaros"]);
+    assert.deepEqual(names("luc"), [undefined, "Magmadar"]);
+    assert.deepEqual(names("unknown"), [undefined, undefined]);
     assert.equal(encounterInstance([rel("outgoing", "belongs_to", instance)])?.name, "Molten Core");
   });
 

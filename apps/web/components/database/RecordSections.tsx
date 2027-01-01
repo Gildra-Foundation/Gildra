@@ -166,7 +166,7 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   ]);
   const namesakeInstances = namesakes.length ? await bossInstances(namesakes, lang) : new Map<string, RelatedRecord | undefined>();
 
-  const steps = instance ? bossNeighbours(instanceRelations, entity.id) : { previous: undefined, next: undefined };
+  const steps = bossNeighbours(instanceRelations, entity.id);
   const bosses = entity.type === "instance" ? instanceBosses(relationships) : [];
   // What the dedicated sections show is not repeated as a group.
   if (loot.length) groups = groups.filter((group) => group.key !== "incoming:obtained_from");
@@ -280,6 +280,11 @@ export async function RecordSections({ entity, relationships: related, lang, dat
   return (
     <div id={ROOT_ID} className={sections.sections}>
       {bossNav}
+      {steps.versions.length > 1 && <div className={sections.bossNav}>
+        {steps.versions.map(version => version.id === entity.id
+          ? <span key={version.id} className={sections.bossStep} aria-current="page">{copy.encounterVersion(version.externalId)}</span>
+          : <Link key={version.id} className={sections.bossStep} href={href(version)} prefetch={false}>{copy.encounterVersion(version.externalId)}</Link>)}
+      </div>}
       {lootTable}
       {bossList}
       {namesakeList}
