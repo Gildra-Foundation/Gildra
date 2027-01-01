@@ -247,14 +247,17 @@ it("groups item versions without promoting the first level and keeps the filters
   const swords = [139037, 137225, 19019].map((externalId, index) => view({
     id: String(index), name: "Thunderfury", externalId, itemLevel: index === 0 ? 1 : 29, href: "/card/" + externalId,
   }));
-  const [group] = rankLibrarySuggestions(swords, "Thunderfury");
+  const [group] = rankLibrarySuggestions(swords, "Thunder");
   assert.equal(group.typeLabel, "Item · Multiple versions");
   assert.equal(group.itemLevel, undefined);
   assert.equal(group.href, "/search?q=Thunderfury&type=items");
-  const [filtered] = rankLibrarySuggestions(swords, "Thunderfury", 8, { lang: "ru",
+  const [filtered] = rankLibrarySuggestions(swords, "Thunder", 8, { lang: "ru",
     filters: { q: "Thunderfury", dataset: "weapons", product: "wow_classic", minLevel: 20, facets: ["equipment/weapons/swords"] } });
   assert.match(filtered.typeLabel, /Несколько вариантов/);
   assert.equal(filtered.href, "/ru/library/weapons?product=wow_classic&q=Thunderfury&facet=equipment%2Fweapons%2Fswords&minLevel=20");
+  const guards = swords.map(record => ({ ...record, type: "creature", name: "Stormwind Guard" }));
+  const [groupedNPC] = rankLibrarySuggestions(guards, "Storm", 8, { product: "wow_classic" });
+  assert.equal(groupedNPC.href, "/library/npcs?q=Stormwind+Guard&product=wow_classic");
   const [exact] = rankLibrarySuggestions(swords, "19019");
   assert.equal(exact.href, "/card/19019");
   assert.match(exact.typeLabel, /ID 19019/);

@@ -192,10 +192,12 @@ export function rankLibrarySuggestions(views: LibraryRecordView[], query: string
     }
     // A group links to all matching versions. No level, slot or required level
     // of an arbitrary representative describes the group as a whole.
-    const params = new URLSearchParams({ q: query });
+    const params = new URLSearchParams({ q: first.name });
     if (product !== "wow") params.set("product", product);
     if (first.type === "item") params.set("type", "items");
-    const path = filters ? `/library/${filters.dataset}?${libraryListSearch({ ...filters, q: query }, "")}` : `/search?${params}`;
+    const path = filters
+      ? `/library/${filters.dataset}?${libraryListSearch({ ...filters, q: first.name }, "")}`
+      : first.type === "creature" ? `/library/npcs?${params}` : `/search?${params}`;
     return { ...first, href: p(lang, path), itemLevel: undefined, requiredLevel: undefined, slot: undefined,
       typeLabel: `${first.typeLabel} · ${libraryCardCopy[lang].versions}` };
   });
