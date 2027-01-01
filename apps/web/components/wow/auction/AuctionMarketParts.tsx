@@ -62,5 +62,5 @@ export function AuctionSortHead({ direction, onSort, numeric = true, children }:
 
 /** What went wrong and the way to ask again. */
 export function AuctionError({ error, onRetry, lang }: { error: RequestError; onRetry: () => void; lang: "ru" | "en" }) {
-  return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(error.code, lang)}</p><AtlasButton size="sm" onClick={onRetry}>{auctionCopy[lang].retry}</AtlasButton></div>;
+  return <div className={styles.stateBox} role="alert"><p className={styles.stateText}>{auctionErrorMessage(error.code, lang)}</p>{error.code !== "invalid_query" && <AtlasButton size="sm" onClick={onRetry}>{auctionCopy[lang].retry}</AtlasButton>}</div>;
 }

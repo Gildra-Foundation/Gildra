@@ -22,6 +22,9 @@ export const validAuctionRealm = (value: string) => /^[\p{L}\p{N}][\p{L}\p{N}\p{
 export const serviceAuctionRealm = (slug: string) =>
   /^(?:eu|us|kr|tw|au|cn)\d/.test(slug) || /^(?:zzz)?rdb-/.test(slug) || /^gmsupport-/.test(slug) || /arena-pass/.test(slug);
 const positive = (n: unknown): n is number => Number.isSafeInteger(n) && Number(n) > 0;
+/** An all-digit search is an item ID, including one-digit IDs. */
+export const invalidAuctionItemId = (q: string) => /^\d+$/.test(q) && (!positive(Number(q)) || Number(q) > 10_000_000);
+
 export function auctionQuery(params: URLSearchParams): AuctionQuery {
   const region = params.get("region") ?? "eu", lang = params.get("lang") ?? "en";
   const market = params.get("market") ?? "realm", sort = params.get("sort") ?? "price";
@@ -31,7 +34,7 @@ export function auctionQuery(params: URLSearchParams): AuctionQuery {
     || !["realm", "commodities"].includes(market) || !["price", "quantity"].includes(sort)
     || !/^\d{1,6}$/.test(rawPage) || !positive(page) || page > 100000
     || (realm !== "" && !validAuctionRealm(realm)) || q.length > 100 || /[\u0000-\u001f]/.test(q)
-    || (q.length === 1 && !/^\d$/.test(q)) || (/^\d+$/.test(q) && (!positive(Number(q)) || Number(q) > 10000000))) {
+    || (q.length === 1 && !/^\d$/.test(q)) || invalidAuctionItemId(q)) {
     throw new Error("invalid_query");
   }
   return { region, lang, realm, market, q, sort, page } as AuctionQuery;
@@ -100,7 +103,7 @@ export function auctionMarketQuery(params: URLSearchParams, categoryKeys: readon
   if (!(auctionRegions as readonly string[]).includes(region) || !["en", "ru"].includes(lang) || modes !== 1
     || (realm !== "" && !validAuctionRealm(realm)) || (category !== "" && !categoryKeys.includes(category))
     || q.length > 100 || /[\u0000-\u001f]/.test(q) || (q !== "" && q.length < 2 && !/^\d$/.test(q))
-    || (/^\d+$/.test(q) && (!positive(Number(q)) || Number(q) > 10000000))
+    || invalidAuctionItemId(q)
     || items.length > AUCTION_COMPARE_LIMIT || items.some(id => !positive(id) || id > 10000000) || new Set(items).size !== items.length
     || !/^\d{1,2}$/.test(rawLimit) || limit > 20) throw new Error("invalid_query");
   return { region, lang, realm, category, q, items, limit } as AuctionMarketQuery;

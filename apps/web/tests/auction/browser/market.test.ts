@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { auctionMarketQuery, parseAuctionListings } from "../../../lib/wow/auctionBrowser.ts";
+import { auctionMarketQuery, invalidAuctionItemId, parseAuctionListings } from "../../../lib/wow/auctionBrowser.ts";
 import { auctionCategories, auctionCategory, inAuctionCategory } from "../../../lib/wow/auctionMarketCategories.ts";
 import { compactLadder, ladderCost, ladderMedian, reagentRanks, sortSummaries, summarizeAuctions } from "../../../lib/wow/auctionMarketSummary.ts";
 import { categorySearch, currentItems, nextSort, readAuctionView, toggleItem, writeAuctionView } from "../../../components/wow/auction/auctionState.ts";
@@ -114,4 +114,15 @@ test("category destinations keep both explicit markets and the selected realm ac
     }
   }
   assert.equal(categorySearch("ore"), "");
+});
+
+test("the market and search field agree on the numeric item ID range", () => {
+  for (const q of ["0", "00", "10000001", "9".repeat(90)]) {
+    assert.ok(invalidAuctionItemId(q));
+    assert.throws(() => auctionMarketQuery(new URLSearchParams({ q }), keys), /invalid_query/);
+  }
+  for (const q of ["1", "001", "10000000", "cloth", "2 herbs"]) {
+    assert.equal(invalidAuctionItemId(q), false);
+    assert.equal(auctionMarketQuery(new URLSearchParams({ q }), keys).q, q);
+  }
 });

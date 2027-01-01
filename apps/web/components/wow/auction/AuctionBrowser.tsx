@@ -8,7 +8,7 @@ import { AtlasMoney } from "@gildra/atlas-ui/AtlasMoney";
 import { AtlasSegmented } from "@gildra/atlas-ui/AtlasSegmented";
 import { AtlasSkeleton } from "@gildra/atlas-ui/AtlasState";
 import { AtlasWorkbench } from "@gildra/atlas-ui/AtlasWorkbench";
-import { AUCTION_COMPARE_LIMIT, auctionRegions, type AuctionMarketItem, type AuctionMarketView, type AuctionRegion } from "@/lib/wow/auctionBrowser";
+import { AUCTION_COMPARE_LIMIT, auctionRegions, invalidAuctionItemId, type AuctionMarketItem, type AuctionMarketView, type AuctionRegion } from "@/lib/wow/auctionBrowser";
 import { auctionCategory, type AuctionCategoryKey } from "@/lib/wow/auctionMarketCategories";
 import { sortSummaries, type AuctionSortKey } from "@/lib/wow/auctionMarketSummary";
 import type { CompareSortKey } from "@/lib/wow/auctionMarketCompare";
@@ -106,8 +106,8 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   /* Search box: suggestions from the market as you type, Enter shows every match. */
   const [findText, setFindText] = useState<string | null>(null);
   const typed = findText ?? view.q, settled = useDebounced(typed.trim(), 300);
-  const tooLong = typed.trim().length > 100;
-  const suggestUrl = !tooLong && findText !== null && settled === typed.trim() && settled.length >= 2 ? api({ action: "market", region: view.region, lang, q: settled, limit: "8", ...(view.realm ? { realm: view.realm } : {}) }) : null;
+  const queryError = typed.trim().length > 100 ? c.queryLimit : invalidAuctionItemId(typed.trim()) ? c.invalidId : undefined;
+  const suggestUrl = !queryError && findText !== null && settled === typed.trim() && settled.length >= 2 ? api({ action: "market", region: view.region, lang, q: settled, limit: "8", ...(view.realm ? { realm: view.realm } : {}) }) : null;
   const suggestions = useRequest<AuctionMarketView>(suggestUrl, auctionRequest);
   const suggestOptions = useMemo<ComboOption[]>(() => (suggestions.data?.items ?? []).map(item => ({
     key: `${item.market}:${item.itemId}`, label: item.name ?? String(item.itemId),
@@ -118,7 +118,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   })), [suggestions.data, lang, view.compare, view.items]);
 
   /* The list itself. */
-  const listUrl = view.compare ? null : view.q ? api({ action: "market", region: view.region, lang, q: view.q, ...(view.realm ? { realm: view.realm } : {}) })
+  const listUrl = view.compare || invalidAuctionItemId(view.q) ? null : view.q ? api({ action: "market", region: view.region, lang, q: view.q, ...(view.realm ? { realm: view.realm } : {}) })
     : category && (category.market === "commodities" || view.realm) ? api({ action: "market", region: view.region, lang, category: category.key, ...(category.market === "realm" ? { realm: view.realm } : {}) }) : null;
   const list = useRequest<AuctionMarketView>(listUrl, auctionRequest);
   const previousList = useDeferredValue(list.data);
@@ -194,7 +194,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
   const openStable = useStableHandler(open);
   const submitSearch = (text: string) => {
     const q = text.trim();
-    if (q.length > 100) return;
+    if (q.length > 100 || invalidAuctionItemId(q)) return;
     if (!q) {
       setFindText(null);
       if (view.q) go({ q: "", category: view.returnTo ?? DEFAULT_CATEGORY, sort: "", all: false, item: null });
@@ -211,7 +211,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
     <div className={styles.toolbar} data-realm={needsRealm || undefined}>
       <AuctionCombobox id="auction-find" className={styles.findField} label={c.find} value={typed} placeholder={view.compare ? c.addItem : c.findPlaceholder}
         icon={<Search size={16} />} busy={suggestions.loading} options={suggestOptions} empty={suggestions.data ? c.noSuggestions : undefined}
-        error={tooLong ? c.queryLimit : undefined} clearLabel={c.clearSearch} onText={setFindText} onSubmitText={submitSearch}
+        error={queryError} clearLabel={c.clearSearch} onText={setFindText} onSubmitText={submitSearch}
         onPick={option => {
           const [market, id] = option.key.split(":"), item = suggestions.data?.items.find(row => `${row.market}:${row.itemId}` === option.key);
           if (view.compare && item) { add(item); setFindText(""); return; }
@@ -252,6 +252,7 @@ export function AuctionBrowser({ lang }: { lang: "ru" | "en" }) {
         <div aria-busy={list.loading}>
           {view.compare ? <AuctionCompare key={`${view.region}:${view.realm}`} ids={view.items} region={view.region} realm={view.realm} lang={lang} known={knownItems} onOpen={open} onRemove={removeCompared}
               quantity={view.qty} onQuantity={qty => go({ qty }, "replace")} sort={view.csort} dir={view.cdir} onSort={sortCompareBy} />
+            : invalidAuctionItemId(view.q) ? <p className={styles.empty}>{c.invalidId}</p>
             : realmMissing ? <p className={styles.empty}>{c.realmNeeded}</p>
             : list.error ? <AuctionError error={list.error} onRetry={list.reload} lang={lang} />
             : (list.loading || list.data) && !deferred ? <AtlasSkeleton variant="rows" count={12} label={c.loading} className={styles.skeleton} />
